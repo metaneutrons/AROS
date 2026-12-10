@@ -211,6 +211,12 @@ BYTE FNAME_SDCIO(ReadSector32)(struct sdcard_Unit *unit, ULONG block,
         D(bug("[SDCard%02ld] %s: Sending CMD %d, block %08x, len %d [buffer @ 0x%p]\n", unit->sdcu_UnitNum, __PRETTY_FUNCTION__,
             sdcReadTags[0].ti_Data, sdcReadTags[1].ti_Data, sdcReadTags[5].ti_Data, sdcReadTags[4].ti_Data));
 
+        if (!SDCBUS_BeginTransaction(bus, TRUE))
+        {
+            retVal = IOERR_ABORTED;
+            break;
+        }
+
         if (SDCBUS_SendCmd(sdcReadTags, bus) == -1)
         {
             bug("[SDCard%02ld] %s: Error ..\n", unit->sdcu_UnitNum, __PRETTY_FUNCTION__);
@@ -228,6 +234,8 @@ BYTE FNAME_SDCIO(ReadSector32)(struct sdcard_Unit *unit, ULONG block,
 
         if (retVal == 0)
             *act += chunk << sectorShift;
+
+        SDCBUS_EndTransaction(bus);
 
         remaining -= chunk;
         curBlock += chunk;
@@ -298,6 +306,12 @@ BYTE FNAME_SDCIO(ReadSector64)(struct sdcard_Unit *unit, UQUAD block,
         D(bug("[SDCard%02ld] %s: Sending CMD %d, block %08x, len %d [buffer @ 0x%p]\n", unit->sdcu_UnitNum, __PRETTY_FUNCTION__,
             sdcReadTags[0].ti_Data, sdcReadTags[1].ti_Data, sdcReadTags[5].ti_Data, sdcReadTags[4].ti_Data));
 
+        if (!SDCBUS_BeginTransaction(bus, TRUE))
+        {
+            retVal = IOERR_ABORTED;
+            break;
+        }
+
         if (SDCBUS_SendCmd(sdcReadTags, bus) == -1)
         {
             bug("[SDCard%02ld] %s: Error ..\n", unit->sdcu_UnitNum, __PRETTY_FUNCTION__);
@@ -315,6 +329,8 @@ BYTE FNAME_SDCIO(ReadSector64)(struct sdcard_Unit *unit, UQUAD block,
 
         if (retVal == 0)
             *act += chunk << sectorShift;
+
+        SDCBUS_EndTransaction(bus);
 
         remaining -= chunk;
         curBlock += chunk;
@@ -384,6 +400,12 @@ BYTE FNAME_SDCIO(WriteSector32)(struct sdcard_Unit *unit, ULONG block,
         D(bug("[SDCard%02ld] %s: Sending CMD %d, block %08x, len %d [buffer @ 0x%p]\n", unit->sdcu_UnitNum, __PRETTY_FUNCTION__,
             sdcWriteTags[0].ti_Data, sdcWriteTags[1].ti_Data, sdcWriteTags[5].ti_Data, sdcWriteTags[4].ti_Data));
 
+        if (!SDCBUS_BeginTransaction(bus, TRUE))
+        {
+            retVal = IOERR_ABORTED;
+            break;
+        }
+
         if (SDCBUS_SendCmd(sdcWriteTags, bus) == -1)
         {
             bug("[SDCard%02ld] %s: Error ..\n", unit->sdcu_UnitNum, __PRETTY_FUNCTION__);
@@ -403,6 +425,8 @@ BYTE FNAME_SDCIO(WriteSector32)(struct sdcard_Unit *unit, ULONG block,
            blocks cannot be reported as safely on the card. */
         if (retVal == 0)
             *act += chunk << sectorShift;
+
+        SDCBUS_EndTransaction(bus);
 
         remaining -= chunk;
         curBlock += chunk;
@@ -471,6 +495,12 @@ BYTE FNAME_SDCIO(WriteSector64)(struct sdcard_Unit *unit, UQUAD block,
         D(bug("[SDCard%02ld] %s: Sending CMD %d, block %08x, len %d [buffer @ 0x%p]\n", unit->sdcu_UnitNum, __PRETTY_FUNCTION__,
             sdcWriteTags[0].ti_Data, sdcWriteTags[1].ti_Data, sdcWriteTags[5].ti_Data, sdcWriteTags[4].ti_Data));
 
+        if (!SDCBUS_BeginTransaction(bus, TRUE))
+        {
+            retVal = IOERR_ABORTED;
+            break;
+        }
+
         if (SDCBUS_SendCmd(sdcWriteTags, bus) == -1)
         {
             bug("[SDCard%02ld] %s: Error ..\n", unit->sdcu_UnitNum, __PRETTY_FUNCTION__);
@@ -490,6 +520,8 @@ BYTE FNAME_SDCIO(WriteSector64)(struct sdcard_Unit *unit, UQUAD block,
            blocks cannot be reported as safely on the card. */
         if (retVal == 0)
             *act += chunk << sectorShift;
+
+        SDCBUS_EndTransaction(bus);
 
         remaining -= chunk;
         curBlock += chunk;
