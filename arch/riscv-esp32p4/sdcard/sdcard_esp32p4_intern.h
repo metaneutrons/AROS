@@ -31,6 +31,7 @@ struct p4sd_private
      * Enumeration may replace this before same-media publication succeeds. */
     ULONG card_rca;
     BOOL card_can_write; /* A successful CMD9 reported no write protection. */
+    BOOL read_open; /* A CMD18 waits for its CMD12. */
     BOOL recovery_budget; /* This client started the current owned budget. */
 };
 
