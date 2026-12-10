@@ -8,7 +8,6 @@
 #define DEBUG 0
 #include <aros/debug.h>
 
-#include <aros/cacheops.h>
 #include <aros/kernel.h>
 #include <hardware/mmc.h>
 #include <hardware/sdhc.h>
@@ -264,6 +263,7 @@ static BOOL p4sd_host_init(struct sdcard_Bus *bus)
     priv->host_ready = FALSE;
     priv->card_rca = 0;
     priv->card_can_write = FALSE;
+    priv->read_open = FALSE;
     /* The first owner performs shared initialization. An already initialized
      * peer must retain its clocks, width and protocol state. A faulted host
      * requires an explicit full-reset/re-enumeration path, not slot joining. */
@@ -593,6 +593,12 @@ static ULONG p4sd_shared_command(struct sdcard_Bus *bus, ULONG index,
     struct P4HostCommandResult result;
     BOOL writing = index == MMC_CMD_WRITE_SINGLE_BLOCK;
 
+    /* sdcard.device ends a multi-block transfer with CMD12 after an error,
+     * too. A failed CMD18 was stopped here already, or never started. The card
+     * is in TRAN and would not answer, which would disable the host. */
+    if (index == MMC_CMD_STOP_TRANSMISSION && !priv->read_open)
+        return 0;
+
     memset(&request, 0, sizeof(request));
     request.slot = 0;
     request.generation = priv->host_generation;
@@ -631,6 +637,8 @@ static ULONG p4sd_shared_command(struct sdcard_Bus *bus, ULONG index,
         /* Known storage-only workaround, never enable for CMD17/SCR/radio.
          * The generic outer transaction must still issue physical CMD12/13. */
         request.early_cmd18 = index == MMC_CMD_READ_MULTIPLE_BLOCK;
+        if (request.early_cmd18)
+            priv->read_open = TRUE;
     }
 #if P4_SDCARD_TRACE
     if (index == MMC_CMD_READ_MULTIPLE_BLOCK && argument == P4SD_TRACE_LBA &&
@@ -687,6 +695,8 @@ static ULONG p4sd_shared_command(struct sdcard_Bus *bus, ULONG index,
         }
         else if (index == MMC_CMD_STOP_TRANSMISSION)
             priv->host_ready = FALSE;
+        if (index == MMC_CMD_READ_MULTIPLE_BLOCK)
+            priv->read_open = FALSE;
 #if P4_SDCARD_TRACE
         /* Dump collected samples even when a shared fault makes card recovery
          * unsafe. This does not read MMIO after ownership became uncertain. */
@@ -703,6 +713,8 @@ static ULONG p4sd_shared_command(struct sdcard_Bus *bus, ULONG index,
         /* CSD bits 13 and 12 are PERM_WRITE_PROTECT and TMP_WRITE_PROTECT. */
         priv->card_can_write = !(result.response[3] & (3UL << 12));
     }
+    if (index == MMC_CMD_STOP_TRANSMISSION)
+        priv->read_open = FALSE;
     if ((writing || index == MMC_CMD_STOP_TRANSMISSION) && !p4sd_confirm_tran(bus))
     {
         priv->host_ready = FALSE;
