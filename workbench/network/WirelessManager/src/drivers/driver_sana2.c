@@ -565,10 +565,11 @@ static int wpa_driver_sana2_get_capa(void *priv, struct wpa_driver_capa *capa)
 		drv->disconnect_reason =
 			(wireless_caps & S2WCAPF_DISCONNECT_REASON) != 0;
 		if ((wireless_caps & S2WCAPF_4WAY_HANDSHAKE_STA_PSK) != 0)
-			capa->flags |= WPA_DRIVER_FLAGS_4WAY_HANDSHAKE;
+			capa->flags |= WPA_DRIVER_FLAGS_PSK_OFFLOAD_STA;
 		if ((wireless_caps & S2WCAPF_SAE_OFFLOAD_STA) != 0)
 			capa->flags |= WPA_DRIVER_FLAGS_SAE_OFFLOAD_STA;
 	}
+	request->ios2_StatData = NULL;
 
 	return 0;
 }
@@ -824,7 +825,7 @@ static void wpa_driver_sana2_event_handler(int sig, void *sig_ctx)
 {
 	struct wpa_driver_sana2_data *drv = sig_ctx;
 	int i;
-	ULONG events;
+	ULONG events, reason;
 	struct IOSana2Req *request;
 	union wpa_event_data event_data;
 	struct TagItem *tag_list;
@@ -871,7 +872,9 @@ static void wpa_driver_sana2_event_handler(int sig, void *sig_ctx)
 			break;
 
 		case S2_ONEVENT:
+			/* GETNETWORKINFO below can reuse the same request. */
 			events = request->ios2_WireError;
+			reason = request->ios2_PacketType;
 			if (request->ios2_Req.io_Error != 0)
 				events = 0;
 			if (events & S2EVENT_CONNECT)
@@ -912,7 +915,6 @@ static void wpa_driver_sana2_event_handler(int sig, void *sig_ctx)
 
 			if (events & S2EVENT_DISCONNECT) {
 				union wpa_event_data loss;
-				ULONG reason = request->ios2_PacketType;
 
 				os_memset(&loss, 0, sizeof(loss));
 				if (drv->disconnect_reason && reason <= 0xffff)

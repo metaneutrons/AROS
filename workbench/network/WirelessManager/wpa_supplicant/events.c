@@ -345,7 +345,7 @@ static int wpa_supplicant_ssid_bss_match(struct wpa_supplicant *wpa_s,
 		}
 
 		if (!wpas_usable_key_mgmt(wpa_s, ie.key_mgmt &
-					  wpas_network_key_mgmt(wpa_s, ssid))) {
+					  ssid->key_mgmt)) {
 			wpa_printf(MSG_DEBUG, "   skip RSN IE - key mgmt "
 				   "mismatch");
 			break;
