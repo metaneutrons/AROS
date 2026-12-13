@@ -24,7 +24,10 @@ struct WifiNet
     TEXT    wn_SSID[WIFI_SSID_MAX];
     LONG    wn_Signal;              /* dBm */
     LONG    wn_Channel;
-    TEXT    wn_Protection[8];       /* "open", "WPA", "WPA2" */
+    TEXT    wn_Protection[12];
+    BOOL    wn_SAE;
+    BOOL    wn_PSK;
+    BOOL    wn_Strict;              /* saved SAE-only profile */
     LONG    wn_Known;               /* already in Wireless.prefs */
 };
 
@@ -76,6 +79,8 @@ struct WifiMsg
     TEXT            wm_SSID[WIFI_SSID_MAX];
     TEXT            wm_Key[WIFI_KEY_MAX];
     LONG            wm_Protected;
+    BOOL            wm_CanSAE;
+    BOOL            wm_RequireSAE;
 
     /* AUTORUN input, STATUS and AUTORUN output */
     LONG            wm_AutoRun;
