@@ -1865,6 +1865,19 @@ static int wifi_owner_query_link_snapshot(struct wifi_probe_context *context,
     if (context->link_snapshot.status == 0x300f) {
         base->associated = FALSE;
         p4host_zero(&base->observed_ap, sizeof(base->observed_ap));
+        /* A UID-zero hint can only explain a separately confirmed loss.
+         * Do not carry a reason across sessions or access points. */
+        const struct p4_hosted_link_observation *loss = &context->link_observation;
+        if (loss->kind == P4_HOSTED_LINK_DOWN && !loss->status &&
+            loss->generation == generation && loss->revision == revision &&
+            context->accepted_generation == generation &&
+            revision > context->accepted_revision && loss->reason <= 0xffffu) {
+            for (index = 0; index < sizeof(loss->bssid); ++index)
+                if (loss->bssid[index] != context->accepted_ap.bssid[index])
+                    break;
+            if (index == sizeof(loss->bssid))
+                base->observed_ap.disconnect_reason = (UWORD)loss->reason;
+        }
         base->link_state = P4_WIFI_LINK_DOWN;
     } else if (context->link_snapshot.status == 0 &&
                context->link_snapshot.ap.ssid_size > 0 &&
@@ -2614,13 +2627,13 @@ connect:
                     owned.authmode : (ULONG)control->ap_info.ap.authmode;
                 CopyMem(&base->confirmed_ap, &base->observed_ap,
                         sizeof(base->observed_ap));
-                if (owned.fullmac_profile) {
-                    CopyMem(&base->confirmed_ap, &context->accepted_ap,
-                            sizeof(context->accepted_ap));
-                    context->accepted_generation = generation;
-                    context->accepted_revision = revision;
-                    context->accepted_profile = owned.fullmac_profile;
-                }
+                /* Both association paths need the identity to match a later
+                 * disconnect. Only a typed profile pins security on refresh. */
+                CopyMem(&base->confirmed_ap, &context->accepted_ap,
+                        sizeof(context->accepted_ap));
+                context->accepted_generation = generation;
+                context->accepted_revision = revision;
+                context->accepted_profile = owned.fullmac_profile;
                 base->link_state = P4_WIFI_LINK_UP;
             }
             /* A radio snapshot is not the device's current selection commit.
