@@ -28,6 +28,37 @@ is resident in internal SRAM. It also checks the image against the
 [A/B boot profile](bootloader/README.md) bundles the kernel and BSP
 into each OTA image.
 
+## Guition panel selection
+
+By default, `P4_PANEL=board` uses the panel specified by `P4_BOARD`.
+To use one image for either JD9165 panel on the same GPIO0-reset wiring,
+add `P4_PANEL=auto` to the make command in a fresh build directory.
+Keep the board setting for the physical wiring, including SDIO and Wi-Fi.
+The board name still describes that setting.
+
+Before sending either initialisation table, the kernel reads page 1
+register 0x0d and page 0x0a register 2 twice. The console must show two
+identical JD9165 factory pairs followed by the selected panel and horizontal
+back porch. V1 uses D8/6F and 160 pixels, V2 uses 99/4F and 136 pixels.
+Read errors, inconsistent samples and unknown values disable the display.
+The porch is programmed by the host and cannot identify the panel.
+
+Run the selector test from this directory on the build host:
+
+```sh
+for mode in auto P4_JC1060_PANEL_V1 P4_JC1060_PANEL_V2; do
+    flags=
+    if [ "$mode" != auto ]; then flags="-D$mode=1"; fi
+    cc -std=c11 -Wall -Wextra -Werror $flags tests/test-jd9165.c -o /tmp/test-jd9165 &&
+        /tmp/test-jd9165 || exit 1
+done
+```
+
+For hardware qualification, test the same image on labelled V1 and V2
+units after power removal and warm resets. Check the console results
+against the labels and inspect both screen edges, colours and stability.
+A framebuffer capture alone cannot verify the physical timing.
+
 ## Guition boot check
 
 The ESP32-P4 revision 1.x on the Guition uses the existing Espressif
