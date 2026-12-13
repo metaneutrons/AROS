@@ -12,5 +12,5 @@ struct rd_service
 };
 void rd_service_clear(struct rd_service *);
 int rd_service_execute(struct rd_service *, unsigned, const uint8_t *, size_t, uint8_t *,
-                       size_t *);
+                       size_t, size_t *);
 #endif

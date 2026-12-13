@@ -794,13 +794,13 @@ static void test_readonly_snapshots(void)
     CHECK("ranged snapshot succeeds with short reads", status == RD_OK);
     CHECK("snapshot owns exact requested bytes",
           snapshot.data && snapshot.size == 5 && memcmp(snapshot.data, "23456", 5) == 0);
-    memcpy(report_node->data, "XXXXXXXXXX", 10);
+    set_data(report_node, "XXXXXXXXXX");
     CHECK("completed snapshot no longer depends on the source",
           snapshot.data && memcmp(snapshot.data, "23456", 5) == 0);
     FreeVec(snapshot.data);
     memset(&snapshot, 0, sizeof(snapshot));
 
-    memcpy(report_node->data, "0123456789", 10);
+    set_data(report_node, "0123456789");
     status = rd_files_snapshot(files, "docs/empty.bin", 0, 0, &snapshot);
     CHECK("zero-length empty-file snapshot succeeds",
           status == RD_OK && snapshot.data != NULL && snapshot.size == 0);

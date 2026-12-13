@@ -1,4 +1,5 @@
 /* Copyright (C) 2026, The AROS Development Team. All rights reserved. */
+#include "buffer.h"
 #include "backend.h"
 
 #ifdef RD_FILES_TEST
@@ -389,13 +390,48 @@ static int rd_lock_checked_entry(BPTR parent, const char *name,
     return RD_OK;
 }
 
+static int rd_unique_entry(BPTR parent, struct FileInfoBlock *fib,
+                           const char *component, size_t component_length,
+                           struct FileInfoBlock *entry)
+{
+    bool found = false;
+    unsigned int scanned;
+
+    for (scanned = 0; scanned < RD_FILE_ENUM_MAX; ++scanned)
+    {
+        if (!ExNext(parent, fib))
+        {
+            if ((LONG)IoErr() == ERROR_NO_MORE_ENTRIES)
+            {
+                return found ? RD_OK : RD_DENIED;
+            }
+            return RD_IO;
+        }
+
+        if (!rd_component_matches(fib->fib_FileName, sizeof(fib->fib_FileName), component,
+                                  component_length))
+        {
+            continue;
+        }
+
+        if (found)
+        {
+            return RD_CHANGED;
+        }
+        *entry = *fib;
+        found = true;
+    }
+
+    /* A bounded scan that did not observe EOF cannot prove the candidate is
+       unique, so do not lock or return any entry from that partial listing. */
+    return RD_LIMIT;
+}
+
 static int rd_find_child(BPTR parent, const char *component, size_t component_length,
                          struct FileInfoBlock *fib, BPTR *child_out,
                          struct FileInfoBlock *child_fib)
 {
     struct FileInfoBlock entry;
-    unsigned int scanned;
-    bool found = false, reached_end = false;
     int status;
 
     if (!Examine(parent, fib))
@@ -412,41 +448,10 @@ static int rd_find_child(BPTR parent, const char *component, size_t component_le
         return status;
     }
 
-    for (scanned = 0; scanned < RD_FILE_ENUM_MAX; ++scanned)
+    status = rd_unique_entry(parent, fib, component, component_length, &entry);
+    if (status != RD_OK)
     {
-        if (!ExNext(parent, fib))
-        {
-            if ((LONG)IoErr() == ERROR_NO_MORE_ENTRIES)
-            {
-                reached_end = true;
-                break;
-            }
-            return RD_IO;
-        }
-
-        if (!rd_component_matches(fib->fib_FileName, sizeof(fib->fib_FileName), component,
-                                  component_length))
-        {
-            continue;
-        }
-
-        if (found)
-        {
-            return RD_CHANGED;
-        }
-        entry = *fib;
-        found = true;
-    }
-
-    /* A bounded scan that did not observe EOF cannot prove the candidate is
-       unique, so do not lock or return any entry from that partial listing. */
-    if (!reached_end)
-    {
-        return RD_LIMIT;
-    }
-    if (!found)
-    {
-        return RD_DENIED;
+        return status;
     }
     if (rd_is_link_type(entry.fib_DirEntryType) || rd_check_object_type(&entry) != RD_OK)
     {
@@ -529,11 +534,12 @@ static int rd_resolve(struct rd_files *files, const char *relative, struct rd_wa
             ++position;
         }
         component_length = position - start;
-        if (!component_length || component_length >= sizeof(component))
+        if (!component_length ||
+            !rd_copy_at(component, sizeof(component) - 1, 0, relative + start,
+                        component_length))
         {
             return RD_BAD_REQUEST;
         }
-        memcpy(component, relative + start, component_length);
         component[component_length] = '\0';
         final = position == path_length;
         if (!final)

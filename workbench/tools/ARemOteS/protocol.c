@@ -1,4 +1,5 @@
 /* Copyright (C) 2026, The AROS Development Team. All rights reserved. */
+#include "buffer.h"
 #include "protocol.h"
 #include <string.h>
 uint32_t rd_u32(const uint8_t *p)
@@ -60,9 +61,10 @@ static void response(struct rd_link *l, int status, const uint8_t *p, size_t n)
     rd_put32(l->tx + 12, (uint32_t)n);
     rd_put32(l->tx + 16, l->request_id);
     rd_put64(l->tx + 20, l->session);
-    if (n)
+    if (!rd_copy_at(l->tx, sizeof(l->tx), RD_HEADER, p, n))
     {
-        memcpy(l->tx + RD_HEADER, p, n);
+        l->poisoned = true;
+        return;
     }
     rd_put32(l->tx + 28, frame_crc(l->tx, n));
     l->tx_size = RD_HEADER + n;
@@ -181,7 +183,11 @@ size_t rd_link_feed(struct rd_link *l, const uint8_t *data, size_t n)
         {
             count = n - used;
         }
-        memcpy(l->rx + l->rx_used, data + used, count);
+        if (!rd_copy_at(l->rx, sizeof(l->rx), l->rx_used, data + used, count))
+        {
+            l->poisoned = true;
+            break;
+        }
         l->rx_used += count;
         used += count;
         if (l->rx_used != l->rx_need)

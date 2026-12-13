@@ -9,8 +9,8 @@
 struct rd_stream
 {
     void *context;
-    long (*read)(void *, uint8_t *, size_t);
-    long (*write)(void *, const uint8_t *, size_t);
+    long (*receive)(void *, uint8_t *, size_t);
+    long (*send)(void *, const uint8_t *, size_t);
 };
 
 /* Keep the frame buffers off the caller's stack. */

@@ -1,4 +1,5 @@
 /* Copyright (C) 2026, The AROS Development Team. All rights reserved. */
+#include "buffer.h"
 #include "service.h"
 #include <string.h>
 #ifdef RD_SERVICE_TEST
@@ -68,7 +69,7 @@ static int status_reply(const struct rd_service *s, size_t n, uint8_t *out,
 }
 
 static int chunk(const struct rd_service *s, const uint8_t *p, size_t n, uint8_t *out,
-                 size_t *length)
+                 size_t capacity, size_t *length)
 {
     if (n != 12)
     {
@@ -84,7 +85,10 @@ static int chunk(const struct rd_service *s, const uint8_t *p, size_t n, uint8_t
     {
         return RD_LIMIT;
     }
-    memcpy(out, s->snapshot.data + offset, count);
+    if (!rd_copy_at(out, capacity, 0, s->snapshot.data + offset, count))
+    {
+        return RD_LIMIT;
+    }
     *length = count;
     return RD_OK;
 }
@@ -213,10 +217,14 @@ static int new_snapshot(struct rd_service *s, unsigned op, const uint8_t *p, siz
 }
 
 int rd_service_execute(struct rd_service *s, unsigned op, const uint8_t *p, size_t n,
-                       uint8_t *out, size_t *length)
+                       uint8_t *out, size_t capacity, size_t *length)
 {
+    if (!length)
+    {
+        return RD_BAD_REQUEST;
+    }
     *length = 0;
-    if ((n && !p) || !out || n > RD_REQUEST_MAX)
+    if (!s || (n && !p) || !out || n > RD_REQUEST_MAX)
     {
         return RD_BAD_REQUEST;
     }
@@ -224,9 +232,13 @@ int rd_service_execute(struct rd_service *s, unsigned op, const uint8_t *p, size
     switch (op)
     {
     case RD_STATUS:
+        if (capacity < 8)
+        {
+            return RD_LIMIT;
+        }
         return status_reply(s, n, out, length);
     case RD_CHUNK:
-        return chunk(s, p, n, out, length);
+        return chunk(s, p, n, out, capacity, length);
     case RD_RELEASE:
         return release_snapshot(s, p, n);
     case RD_MOVE:
@@ -234,9 +246,17 @@ int rd_service_execute(struct rd_service *s, unsigned op, const uint8_t *p, size
         return pointer(s, op, p, n);
     case RD_STAT:
     case RD_LIST:
+        if (capacity < RD_METADATA_SIZE)
+        {
+            return RD_LIMIT;
+        }
         return file_info(s, op, p, n, out, length);
     case RD_CAPTURE:
     case RD_READ:
+        if (capacity < 20)
+        {
+            return RD_LIMIT;
+        }
         return new_snapshot(s, op, p, n, out, length);
     default:
         return RD_BAD_REQUEST;

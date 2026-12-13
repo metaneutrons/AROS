@@ -9,7 +9,7 @@ static bool execute(void *context, uint32_t ticket, unsigned op, const uint8_t *
     struct rd_connection *connection = context;
     size_t size;
     int status = rd_service_execute(&connection->service, op, request, count,
-                                    connection->result, &size);
+                                    connection->result, sizeof(connection->result), &size);
 
     rd_link_complete(&connection->link, ticket, status, connection->result, size);
     return true;
@@ -22,7 +22,7 @@ static bool drain(struct rd_link *link, const struct rd_stream *stream)
 
     while ((size = rd_link_peek(link, &data)) != 0)
     {
-        long written = stream->write(stream->context, data, size);
+        long written = stream->send(stream->context, data, size);
         if (written <= 0 || !rd_link_consume(link, (size_t)written))
         {
             return false;
@@ -43,7 +43,7 @@ static enum rd_result exchange(struct rd_connection *connection,
          * next request while the client is still waiting for this reply. */
         size_t room = link->rx_need - link->rx_used;
         size_t limit = room < sizeof(buffer) ? room : sizeof(buffer);
-        long count = stream->read(stream->context, buffer, limit);
+        long count = stream->receive(stream->context, buffer, limit);
         if (count < 0 || (size_t)count > limit)
         {
             return RD_STREAM_INPUT;
