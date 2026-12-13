@@ -31,7 +31,7 @@
 #include "wifigui.h"
 #include "locale.h"
 
-#define VERSION "$VER: WiFi 1.1 (13.12.2026) AROS Dev Team"
+#define VERSION "$VER: WiFi 1.0 (20.08.2026) AROS Dev Team"
 
 static Object *app, *window, *list, *scanbtn, *connectbtn, *statustext;
 static Object *detailsbtn, *disconnectbtn, *devcycle, *autorunchk, *modecycle;
