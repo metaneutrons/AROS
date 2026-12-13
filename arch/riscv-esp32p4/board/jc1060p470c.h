@@ -67,10 +67,12 @@
    2026-10-03, are exactly these (HSA 43, HBP 245, HLINE 2423, bridge 1241). */
 #define P4_BOARD_PANEL_DPI_NOMINAL_MHZ  52
 #define P4_BOARD_PANEL_HSYNC            24
+#define P4_BOARD_HBP_OLD                160     /* IDF demo; Arduino differs */
+#define P4_BOARD_HBP_NEW                136     /* dtsi and datasheet */
 #ifdef P4_JC1060_PANEL_V1
-#define P4_BOARD_PANEL_HBP              160     /* IDF demo; Arduino differs */
+#define P4_BOARD_PANEL_HBP              P4_BOARD_HBP_OLD
 #else
-#define P4_BOARD_PANEL_HBP              136     /* dtsi and datasheet */
+#define P4_BOARD_PANEL_HBP              P4_BOARD_HBP_NEW
 #endif
 #define P4_BOARD_PANEL_HFP              160
 #define P4_BOARD_PANEL_VSYNC            2
