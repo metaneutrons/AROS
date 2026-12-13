@@ -4680,8 +4680,11 @@ static void wifi_identify(void)
 #if P4_WIFI_SDIO_HIGH_SPEED_TEST
                 data_clock_ok = wifi_select_speed(&context, &target);
 #endif
+                /* Gate the WLAN card clock between transfers. A continuous
+                 * 40 MHz clock stalls the C6 uplink on the JC1060.
+                 * Leave the identification clock and SD slot unchanged. */
                 data_clock_ok = data_clock_ok && host->set_clock(host,
-                    P4_BOARD_WIFI_SLOT, target, FALSE, &actual) &&
+                    P4_BOARD_WIFI_SLOT, target, TRUE, &actual) &&
                     host->slot_clock[0] == peer_clock && wifi_budget(&context);
             }
 #endif
