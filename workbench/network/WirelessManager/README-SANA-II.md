@@ -88,3 +88,10 @@ A device supporting explicit disassociation accepts a separate
 `S2EVENT_DISCONNECT` reports loss of the association. The event bit
 alone conveys no reason code. Unit online/offline state and DHCP lease
 state are separate from association.
+
+A device advertising `S2WCAPF_DISCONNECT_REASON` (bit 2) also returns
+a reason in `ios2_PacketType` on successful completion of `S2_ONEVENT`
+with `S2EVENT_DISCONNECT`. Save it before reusing the request, even if
+the mask also includes a connect event. Values 1 through 65535 are in
+host byte order and may be device-specific. Zero means unknown. Ignore
+the field on errors, without the capability or outside that range.
