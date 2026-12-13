@@ -126,6 +126,7 @@ ifeq ($(P4_FLASH_LAYOUT),ab)
 ifeq ($(P4_SYSTEM_VOLUME),sd)
 # The 64 MB card keeps the everyday commands above
 BASE_C += FlashDeploy Run WirelessManager
+#MM- kernel-basevolume-esp32p4-riscv : workbench-prefs-wifi workbench-classes-zune-lamp
 else
 BASE_C := Assign Copy Delete FlashDeploy Info List MakeDir Reboot Run scp Type
 endif
@@ -233,6 +234,7 @@ endif
 	@$(CP) $(SRCDIR)/$(CURDIR)/content/System/Network/AROSTCP/db/* \
 	    $(BASESTAGE)/System/Network/AROSTCP/db/
 ifeq ($(P4_SYSTEM_VOLUME),sd)
+	@$(CP) $(AROSDIR)/Prefs/WiFi $(BASESTAGE)/Prefs/
 	@# The WLAN, joined by WirelessManager. The two variables are the ones
 	@# the network preferences write and AROSTCP's Package-Startup reads;
 	@# the Startup-Sequence reads them the same way. DEFER: WirelessManager
@@ -251,7 +253,7 @@ endif
 	          $(BASESTAGE)/Devs/Networks/* \
 	          $(BASESTAGE)/Classes/Zune/* $(BASESTAGE)/Classes/DataTypes/* \
 	          $(BASESTAGE)/System/Wanderer/Wanderer \
-	          $(BASESTAGE)/Prefs/Touchscreen ; do \
+	          $(BASESTAGE)/Prefs/Touchscreen $(BASESTAGE)/Prefs/WiFi ; do \
 	    [ -f $$f ] || continue ; \
 	    $(TARGET_STRIP) --strip-debug $$f || exit 1 ; \
 	done
