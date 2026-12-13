@@ -28,6 +28,26 @@ is resident in internal SRAM. It also checks the image against the
 [A/B boot profile](bootloader/README.md) bundles the kernel and BSP
 into each OTA image.
 
+## Guition SD distribution
+
+Use a fresh build directory configured as above. Use the same profile
+on every make invocation in that directory.
+
+```sh
+make P4_PROFILE=guition kernel-distribution-esp32p4-riscv
+```
+
+This selects the JC1060 GPIO0-reset wiring (`jc1060p470c-v2`), automatic
+JD9165 detection, Wi-Fi, the desktop on SD and 16 MiB A/B flash. The
+same `aros-esp32p4.bin` contains both the kernel and its BSP and fits
+either 5 MiB OTA slot (0x40000 or 0x540000). Install it in the inactive
+slot. The 64 MiB `aros-desktop-sd.img` is separate. Both files are under
+`bin/esp32p4-riscv-smp/AROS/boot/esp32p4-smp/`. The bootloader, partition
+table and recovery volume are separate from an OTA update.
+
+V2 has passed a cold boot with display and touch. The same image still
+needs testing on a labelled V1 panel with compatible wiring.
+
 ## Guition panel selection
 
 By default, `P4_PANEL=board` uses the panel specified by `P4_BOARD`.
