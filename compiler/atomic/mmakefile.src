@@ -12,6 +12,9 @@ include $(SRCDIR)/config/aros.cfg
 
 #MM- core-linklibs : core-linklibs-atomic-$(AROS_TOOLCHAIN)
 #MM- core-linklibs-atomic-llvm : linklibs-atomic-helpers
+# GCC supplies libatomic through toolchain-linklibs. Its configure step
+# needs core-linklibs, so this selector must not pull it in recursively.
+#MM- core-linklibs-atomic-gnu :
 
 # clang refuses definitions of its __atomic_* builtins otherwise
 USER_CFLAGS := -fno-builtin
