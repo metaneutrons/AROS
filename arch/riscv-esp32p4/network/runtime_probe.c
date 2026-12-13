@@ -1755,7 +1755,7 @@ static int wifi_owner_query_link_snapshot(struct wifi_probe_context *context,
 #if defined(P4_WIFI_ASSOC_DIAGNOSTICS) && P4_WIFI_ASSOC_DIAGNOSTICS
     ULONG events_before;
 #endif
-    ULONG started, wait;
+    ULONG started;
     unsigned index;
     struct P4WifiBase *base = wifi_resource_base;
     context->link_query_revision = revision;
@@ -1793,24 +1793,10 @@ static int wifi_owner_query_link_snapshot(struct wifi_probe_context *context,
         p4host_zero(&control->ap_info, sizeof(control->ap_info));
         return 1;
     }
-    /* Exchange checks transport deadlines; include decode/callback time. */
-    if (!wifi_owner_remaining(context, started, timeout_us)) {
-        p4host_zero(&control->ap_info, sizeof(control->ap_info));
-        p4_hosted_owner_cancel(owner, fifo, generation);
-        return 0;
-    }
-    wait = wifi_owner_remaining(context, started, timeout_us);
-    if (wait > P4_HOSTED_OWNER_MAX_ACQUIRE_US)
-        wait = P4_HOSTED_OWNER_MAX_ACQUIRE_US;
-    if (!wait || !wifi_owner_acquire(context, wait)) {
-        p4host_zero(&control->ap_info, sizeof(control->ap_info));
-        p4_hosted_owner_cancel(owner, fifo, generation);
-        return 0;
-    }
-    index = wifi_tx_session(context, generation) && !owner->poisoned &&
-        !fifo->poisoned && wifi_owner_remaining(context, started, timeout_us);
-    wifi_owner_release(context);
-    if (!index) {
+    /* The SD slot can own the bus longer than a single acquisition slice
+     * after the AP reply. Recheck the session without repeating the RPC. */
+    if (!p4_hosted_owner_confirm_session(owner, fifo, &control->ops,
+            generation, started, timeout_us)) {
         p4host_zero(&control->ap_info, sizeof(control->ap_info));
         p4_hosted_owner_cancel(owner, fifo, generation);
         return 0;
