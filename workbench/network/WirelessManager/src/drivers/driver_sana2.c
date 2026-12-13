@@ -90,6 +90,7 @@ struct wpa_driver_sana2_data {
 	struct IOSana2Req *eapol_request;
 	struct IOSana2Req *mlme_requests[MLME_REQ_COUNT];
 	ULONG event_mask;
+	int disconnect_reason;
 	u8 addr[ETH_ALEN];
 	u8 bssid[ETH_ALEN];
 	char ssid[MAX_SSID_LEN + 1];
@@ -556,10 +557,13 @@ static int wpa_driver_sana2_get_capa(void *priv, struct wpa_driver_capa *capa)
 	 * S2_SETKEY. That is the case for bwfm: the newer FullMAC firmware
 	 * (CYW43456) has no internal supplicant - sup_wpa comes back
 	 * BCME_UNSUPPORTED - which is also how brcmfmac and OpenBSD's bwfm do it. */
+	drv->disconnect_reason = 0;
 	request->ios2_Req.io_Command = S2_GETWIRELESSCAPS;
 	request->ios2_StatData = &wireless_caps;
 	if (DoIO((APTR)request) == 0)
 	{
+		drv->disconnect_reason =
+			(wireless_caps & S2WCAPF_DISCONNECT_REASON) != 0;
 		if ((wireless_caps & S2WCAPF_4WAY_HANDSHAKE_STA_PSK) != 0)
 			capa->flags |= WPA_DRIVER_FLAGS_4WAY_HANDSHAKE;
 		if ((wireless_caps & S2WCAPF_SAE_OFFLOAD_STA) != 0)
@@ -907,8 +911,14 @@ static void wpa_driver_sana2_event_handler(int sig, void *sig_ctx)
 			}
 
 			if (events & S2EVENT_DISCONNECT) {
+				union wpa_event_data loss;
+				ULONG reason = request->ios2_PacketType;
+
+				os_memset(&loss, 0, sizeof(loss));
+				if (drv->disconnect_reason && reason <= 0xffff)
+					loss.disassoc_info.reason_code = (u16)reason;
 				wpa_supplicant_event(drv->ctx, EVENT_DISASSOC,
-					NULL);
+					loss.disassoc_info.reason_code ? &loss : NULL);
 
 				/* Stop periodic sending of null-data frames */
 				eloop_cancel_timeout(
@@ -935,6 +945,7 @@ static void wpa_driver_sana2_event_handler(int sig, void *sig_ctx)
 
 			/* Send request back to receive next event */
 			request->ios2_Req.io_Command = S2_ONEVENT;
+			request->ios2_PacketType = 0;
 			request->ios2_WireError = drv->event_mask;
 			SendIO((APTR)request);
 			break;
@@ -1166,6 +1177,7 @@ static void * wpa_driver_sana2_init(void *ctx, const char *ifname)
 				| S2EVENT_OFFLINE;
 		else
 			drv->event_mask = S2EVENT_OFFLINE;
+		request->ios2_PacketType = 0;
 		request->ios2_WireError = drv->event_mask;
 
 		drv->event_request = AllocVec(sizeof(struct IOSana2Req),
