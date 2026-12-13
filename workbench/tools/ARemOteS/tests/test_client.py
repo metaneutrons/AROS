@@ -184,6 +184,19 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(remote.requests[0][1:3], (1, 0))
         self.assertEqual(remote.requests[1][1:3], (2, 0x0102030405060708))
 
+    def test_future_status_bits_do_not_grant_input_or_end_session(self):
+        remote = FakeRemote(capabilities=client.CAP_SCREEN | (1 << 31))
+        peer, remote, _ = make_client(remote=remote, allow_input=True)
+        self.assertEqual(peer.status()["capabilities"],
+                         {"screen": True, "input": False, "files": False})
+        self.assertEqual(peer.capabilities, client.CAP_SCREEN)
+        with self.assertRaises(client.DiagError):
+            peer.move(1, 2)
+        remote.capabilities = 1 << 3
+        self.assertFalse(any(peer.status()["capabilities"].values()))
+        self.assertEqual([request[0] for request in remote.requests],
+                         [client.RD_HELLO, client.RD_STATUS, client.RD_STATUS])
+
     def test_new_client_hello_replaces_idle_session_without_transport_reset(self):
         remote = FakeRemote()
         transport = FragmentedTransport(remote)

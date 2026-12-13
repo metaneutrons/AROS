@@ -296,9 +296,8 @@ class ProtocolClient:
     def status(self) -> dict[str, Any]:
         payload = self._expect(*self._call(RD_STATUS), expected_length=8)
         capabilities, snapshot_id = struct.unpack("<II", payload)
-        if capabilities & ~CAP_MASK:
-            self.poisoned = True
-            raise ProtocolError("STATUS response contains unknown capability bits")
+        # Future capabilities are additive. Only expose bits we understand.
+        capabilities &= CAP_MASK
         self.capabilities = capabilities
         return {"capabilities": {
             "screen": bool(capabilities & CAP_SCREEN),

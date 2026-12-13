@@ -104,6 +104,21 @@ Status codes are OK (0), bad request (1), denied (2), unavailable (3),
 I/O error (4), changed (5), limit (6), session (7), busy (8) and end (9).
 A fresh HELLO on an idle stream invalidates the previous snapshot.
 
+### Extending RDG1
+
+Keep the version 1 HELLO and STATUS payloads at 16 and 8 bytes respectively.
+Capability bits are independent. Ignore unknown bits without enabling any
+operation. Existing opcodes and status values retain their meanings.
+
+Introduce optional services through separate, explicitly requested discovery
+with a versioned response. A legacy peer can reject an unknown operation
+with BAD_REQUEST. Only that response to a well-formed discovery probe may
+indicate legacy support. Keep the stream request-driven, with one outstanding
+request. Future event consumers can poll for bounded batches. Do not send
+unsolicited frames or change an existing response layout.
+
+### Snapshots
+
 The descriptor contains ID, byte length, width, height and whole-data CRC32.
 Pixels are packed RGB888. File dimensions are zero. A snapshot holds at most
 4 MiB. Replacement can temporarily require 8 MiB. Release snapshots promptly.
