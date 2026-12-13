@@ -16,8 +16,14 @@ else
 $(error Unsupported ESP32-P4 board '$(P4_BOARD)'; supported: jc1060p470c-v1, jc1060p470c-v2)
 endif
 
-# Both panel batches use the JD9165; P4_JC1060_PANEL_V1/V2 picks the
-# initialisation table inside jd9165_init.c.
+# Panel selection is independent of board wiring (C6, SDIO, audio).
+# Keep existing fixed profiles reproducible. Auto targets GPIO0-reset boards.
+P4_PANEL ?= board
+ifeq ($(P4_PANEL),auto)
+P4_BOARD_CPPFLAGS += -DP4_JD9165_AUTO=1
+else ifneq ($(P4_PANEL),board)
+$(error P4_PANEL must be board or auto)
+endif
 P4_BOARD_PANEL_TABLE := jd9165_init
 # The board's wiring code in esp32p4board.resource (board/jc1060p470c.c).
 P4_BOARD_SETUP := jc1060p470c
@@ -93,7 +99,7 @@ endif
 # includes-copy. Their build trees must not acquire an ESP32-P4 identity.
 ifeq ($(AROS_TARGET_ARCH)-$(AROS_TARGET_CPU),esp32p4-riscv)
 ifneq ($(strip $(TOP)),)
-P4_BUILD_PROFILE_CHECK := $(shell $(PYTHON) "$(SRCDIR)/arch/riscv-esp32p4/tools/check-build-profile.py" "$(TOP)" "$(P4_BOARD)" "$(P4_FLASH_LAYOUT)" --flash-mib "$(P4_BOARD_FLASH_MIB)" 2>&1)
+P4_BUILD_PROFILE_CHECK := $(shell $(PYTHON) "$(SRCDIR)/arch/riscv-esp32p4/tools/check-build-profile.py" "$(TOP)" "$(P4_BOARD)" "$(P4_FLASH_LAYOUT)" --flash-mib "$(P4_BOARD_FLASH_MIB)" --panel "$(P4_PANEL)" 2>&1)
 ifneq ($(strip $(P4_BUILD_PROFILE_CHECK)),OK)
 $(error $(P4_BUILD_PROFILE_CHECK))
 endif

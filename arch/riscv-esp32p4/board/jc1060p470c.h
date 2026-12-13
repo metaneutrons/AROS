@@ -17,8 +17,8 @@
  */
 /*
  * Two panel batches, one board ID each (board.mk): v1 is the vendor's
- * "Old_Panel", v2 its "New_Panel". Only the init table and the old batch's
- * horizontal back porch differ.
+ * "Old_Panel", v2 its "New_Panel". P4_JD9165_AUTO selects the LCD
+ * independently of the board wiring.
  */
 #if defined(P4_JC1060_PANEL_V1)
 #define P4_BOARD_NAME                   "jc1060p470c-v1"
@@ -67,11 +67,8 @@
    2026-10-03, are exactly these (HSA 43, HBP 245, HLINE 2423, bridge 1241). */
 #define P4_BOARD_PANEL_DPI_NOMINAL_MHZ  52
 #define P4_BOARD_PANEL_HSYNC            24
-#ifdef P4_JC1060_PANEL_V1
-#define P4_BOARD_PANEL_HBP              160     /* IDF demo; Arduino differs */
-#else
-#define P4_BOARD_PANEL_HBP              136     /* dtsi and datasheet */
-#endif
+#define P4_BOARD_HBP_OLD                160
+#define P4_BOARD_HBP_NEW                136
 #define P4_BOARD_PANEL_HFP              160
 #define P4_BOARD_PANEL_VSYNC            2
 #define P4_BOARD_PANEL_VBP              21

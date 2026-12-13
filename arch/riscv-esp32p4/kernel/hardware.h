@@ -1223,7 +1223,6 @@
 #endif
 
 #define P4_PANEL_HSYNC          P4_BOARD_PANEL_HSYNC
-#define P4_PANEL_HBP            P4_BOARD_PANEL_HBP
 #define P4_PANEL_HFP            P4_BOARD_PANEL_HFP
 #define P4_PANEL_VSYNC          P4_BOARD_PANEL_VSYNC
 /*
@@ -1451,12 +1450,6 @@
 #define P4_PANEL_DPI_NOMINAL_MHZ P4_PANEL_DPI_MHZ
 #endif
 #endif
-#define P4_PANEL_HTOTAL         (P4_PANEL_H_RES + P4_PANEL_HSYNC \
-                                 + P4_PANEL_HBP + P4_PANEL_HFP)
-#define P4_BRG_HTOTAL           ((P4_PANEL_HTOTAL * P4_PANEL_DPI_MHZ \
-                                  + P4_PANEL_DPI_NOMINAL_MHZ / 2) \
-                                 / P4_PANEL_DPI_NOMINAL_MHZ)
-
 /*
  * The crystal.  A SoC fact rather than a PSRAM one, which is where it lived
  * until I2C needed it: it is the one clock on this chip that no divider this
