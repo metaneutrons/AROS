@@ -11,12 +11,14 @@ DEFAULT_FLASH_MIB = 16
 SUPPORTED_FLASH_MIB = (8, 16, 32)
 
 
-def check(build, board, layout, flash_mib=DEFAULT_FLASH_MIB, panel="board"):
+def check(build, board, layout, flash_mib=DEFAULT_FLASH_MIB, panel="board", profile="custom"):
     if flash_mib not in SUPPORTED_FLASH_MIB:
         raise ValueError("unsupported flash capacity: choose 8, 16, or 32 MiB")
     if layout == "factory" and flash_mib != DEFAULT_FLASH_MIB:
         raise ValueError("factory layout requires the 16 MiB flash default")
     identity = {"board": board, "flash_mib": flash_mib}
+    if profile != "custom":
+        identity["profile"] = profile
     if panel != "board":
         identity["panel"] = panel
     if layout != "factory":
@@ -63,9 +65,10 @@ def main(argv=None):
                         default=DEFAULT_FLASH_MIB,
                         help="physical flash capacity in MiB (default: 16)")
     parser.add_argument("--panel", choices=("board", "auto"), default="board")
+    parser.add_argument("--profile", choices=("custom", "guition"), default="custom")
     args = parser.parse_args(argv)
     try:
-        check(args.build, args.board, args.layout, args.flash_mib, args.panel)
+        check(args.build, args.board, args.layout, args.flash_mib, args.panel, args.profile)
     except (OSError, ValueError) as exc:
         parser.exit(1, f"P4 build profile rejected: {exc}\n")
     print("OK")
