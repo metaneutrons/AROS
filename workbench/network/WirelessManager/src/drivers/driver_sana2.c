@@ -535,10 +535,11 @@ static int wpa_driver_sana2_get_capa(void *priv, struct wpa_driver_capa *capa)
 	if (DoIO((APTR)request) == 0)
 	{
 		if ((wireless_caps & S2WCAPF_4WAY_HANDSHAKE_STA_PSK) != 0)
-			capa->flags |= WPA_DRIVER_FLAGS_4WAY_HANDSHAKE;
+			capa->flags |= WPA_DRIVER_FLAGS_PSK_OFFLOAD_STA;
 		if ((wireless_caps & S2WCAPF_SAE_OFFLOAD_STA) != 0)
 			capa->flags |= WPA_DRIVER_FLAGS_SAE_OFFLOAD_STA;
 	}
+	request->ios2_StatData = NULL;
 
 	return 0;
 }

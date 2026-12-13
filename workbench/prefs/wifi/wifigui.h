@@ -18,6 +18,8 @@
 #define WIFI_SSID_MAX       33      /* 32 octets plus terminator */
 #define WIFI_KEY_MAX        64      /* 63-character passphrase plus terminator */
 
+enum WifiMode { WIFI_AUTO, WIFI_SAE, WIFI_PSK };
+
 /* One scan result, as the window wants to show it. */
 struct WifiNet
 {
@@ -27,7 +29,7 @@ struct WifiNet
     TEXT    wn_Protection[12];
     BOOL    wn_SAE;
     BOOL    wn_PSK;
-    BOOL    wn_Strict;              /* saved SAE-only profile */
+    LONG    wn_Mode;                /* saved key management policy */
     LONG    wn_Known;               /* already in Wireless.prefs */
 };
 
@@ -80,7 +82,7 @@ struct WifiMsg
     TEXT            wm_Key[WIFI_KEY_MAX];
     LONG            wm_Protected;
     BOOL            wm_CanSAE;
-    BOOL            wm_RequireSAE;
+    LONG            wm_Mode;
 
     /* AUTORUN input, STATUS and AUTORUN output */
     LONG            wm_AutoRun;

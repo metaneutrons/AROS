@@ -716,27 +716,14 @@ int wpas_usable_key_mgmt(struct wpa_supplicant *wpa_s, int key_mgmt)
 }
 
 
-/* Key management suites a network may use. A WPA-PSK network that has a
- * passphrase may also use SAE with the same password when the driver runs
- * SAE, so a network entered with a passphrase works with WPA3-Personal
- * access points too. A raw PSK is no SAE password. */
-int wpas_network_key_mgmt(struct wpa_supplicant *wpa_s, struct wpa_ssid *ssid)
-{
-	int key_mgmt = ssid->key_mgmt;
-
-	if ((wpa_s->drv_flags & WPA_DRIVER_FLAGS_SAE_OFFLOAD_STA) &&
-	    (key_mgmt & WPA_KEY_MGMT_PSK) && ssid->passphrase != NULL)
-		key_mgmt |= WPA_KEY_MGMT_SAE;
-	return key_mgmt;
-}
-
-
-/* Whether the driver completes the handshake for the current suite, so that
- * association alone completes the connection. */
+/* Keep PSK-only devices on the host handshake for enterprise networks. */
 int wpas_driver_handshake(struct wpa_supplicant *wpa_s)
 {
 	if (wpa_s->key_mgmt == WPA_KEY_MGMT_SAE)
 		return !!(wpa_s->drv_flags & WPA_DRIVER_FLAGS_SAE_OFFLOAD_STA);
+	if (wpa_s->key_mgmt == WPA_KEY_MGMT_PSK &&
+	    (wpa_s->drv_flags & WPA_DRIVER_FLAGS_PSK_OFFLOAD_STA))
+		return 1;
 	return (wpa_s->drv_flags & WPA_DRIVER_FLAGS_4WAY_HANDSHAKE) &&
 		wpa_key_mgmt_wpa_psk(wpa_s->key_mgmt);
 }
@@ -799,10 +786,10 @@ static int wpa_supplicant_suites_from_ai(struct wpa_supplicant *wpa_s,
 			ie->pairwise_cipher, ssid->pairwise_cipher);
 		return -1;
 	}
-	if (!(ie->key_mgmt & wpas_network_key_mgmt(wpa_s, ssid))) {
+	if (!(ie->key_mgmt & ssid->key_mgmt)) {
 		wpa_msg(wpa_s, MSG_INFO, "WPA: Driver used disabled key "
 			"management 0x%x (mask 0x%x) - reject",
-			ie->key_mgmt, wpas_network_key_mgmt(wpa_s, ssid));
+			ie->key_mgmt, ssid->key_mgmt);
 		return -1;
 	}
 
@@ -848,7 +835,7 @@ int wpa_supplicant_set_suites(struct wpa_supplicant *wpa_s,
 		bss_rsn = wpa_bss_get_ie(bss, WLAN_EID_RSN);
 	} else
 		bss_wpa = bss_rsn = NULL;
-	key_mgmt = wpas_network_key_mgmt(wpa_s, ssid);
+	key_mgmt = ssid->key_mgmt;
 
 	if (wpa_drv_get_capa(wpa_s, &capa) == 0) {
 		if (!(capa.key_mgmt & WPA_DRIVER_CAPA_KEY_MGMT_WPA2_PSK)) {
@@ -1259,9 +1246,11 @@ void wpa_supplicant_associate(struct wpa_supplicant *wpa_s,
 	}
 	params.wep_tx_keyidx = ssid->wep_tx_keyidx;
 
-	if ((wpa_s->drv_flags & WPA_DRIVER_FLAGS_4WAY_HANDSHAKE) &&
-	    (params.key_mgmt_suite == KEY_MGMT_PSK ||
-	     params.key_mgmt_suite == KEY_MGMT_FT_PSK)) {
+	if (((wpa_s->drv_flags & WPA_DRIVER_FLAGS_4WAY_HANDSHAKE) &&
+	     (params.key_mgmt_suite == KEY_MGMT_PSK ||
+	      params.key_mgmt_suite == KEY_MGMT_FT_PSK)) ||
+	    ((wpa_s->drv_flags & WPA_DRIVER_FLAGS_PSK_OFFLOAD_STA) &&
+	     params.key_mgmt_suite == KEY_MGMT_PSK)) {
 		params.passphrase = ssid->passphrase;
 		if (ssid->psk_set)
 			params.psk = ssid->psk;

@@ -62,8 +62,9 @@ static BOOL scan_on_open = TRUE;        /* scan once the first status is in */
  * and the same request sent again. */
 static TEXT pending_ssid[WIFI_SSID_MAX];
 static LONG pending_protected;
-static BOOL pending_sae, can_choose_sae;
-static const char *modes[] = { "WPA2/WPA3", "WPA3", NULL };
+static LONG pending_mode;
+static BOOL can_choose_sae;
+static const char *modes[] = { "WPA2/WPA3", "WPA3", "WPA2", NULL };
 
 /* ------------------------------------------------------------------------- */
 
@@ -166,6 +167,17 @@ static IPTR DisplayFunc(struct Hook *hook, STRPTR *columns, struct WifiNet *net)
     return 0;
 }
 
+static LONG NetworkMode(const struct WifiNet *net)
+{
+    if (net->wn_Known && net->wn_Mode == WIFI_SAE)
+        return WIFI_SAE;
+    if (net->wn_SAE && !net->wn_PSK)
+        return WIFI_SAE;
+    if (net->wn_Known)
+        return net->wn_Mode;
+    return can_choose_sae ? WIFI_AUTO : WIFI_PSK;
+}
+
 static IPTR SelectionFunc(struct Hook *hook, Object *caller, void *data)
 {
     struct WifiNet *net = NULL;
@@ -176,9 +188,8 @@ static IPTR SelectionFunc(struct Hook *hook, Object *caller, void *data)
     if (active != MUIV_List_Active_Off)
         DoMethod(list, MUIM_List_GetEntry, active, &net);
     can_choose_sae = net && net->wn_SAE && net->wn_PSK && msg->wm_CanSAE;
-    nnset(modecycle, MUIA_Cycle_Active, net && (net->wn_Strict ||
-        (net->wn_SAE && !net->wn_PSK)));
-    SET(modecycle, MUIA_ShowMe, net && (net->wn_SAE || net->wn_Strict));
+    nnset(modecycle, MUIA_Cycle_Active, net ? NetworkMode(net) : WIFI_PSK);
+    SET(modecycle, MUIA_ShowMe, net && (net->wn_SAE || net->wn_Mode == WIFI_SAE));
     UpdateButtons();
     return 0;
 }
@@ -232,7 +243,7 @@ static void StartConnect(CONST_STRPTR key)
     snprintf(msg->wm_Key, sizeof(msg->wm_Key), "%s",
         (const char *)(key != NULL ? key : (CONST_STRPTR)""));
     msg->wm_Protected = pending_protected;
-    msg->wm_RequireSAE = pending_sae;
+    msg->wm_Mode = pending_mode;
 
     {
         TEXT text[128];
@@ -264,9 +275,9 @@ static IPTR ConnectFunc(struct Hook *hook, Object *caller, void *data)
 
     snprintf(pending_ssid, sizeof(pending_ssid), "%s", net->wn_SSID);
     pending_protected = (strcmp(net->wn_Protection, "open") != 0);
-    pending_sae = can_choose_sae ? XGET(modecycle, MUIA_Cycle_Active) != 0 :
-        (net->wn_Strict || (net->wn_SAE && !net->wn_PSK));
-    if (pending_sae && (!msg->wm_CanSAE || !net->wn_SAE))
+    pending_mode = can_choose_sae ? (LONG)XGET(modecycle, MUIA_Cycle_Active) :
+        NetworkMode(net);
+    if (pending_mode == WIFI_SAE && (!msg->wm_CanSAE || !net->wn_SAE))
     {
         DoMethod(statustext, MUIM_SetAsString, MUIA_Text_Contents,
             __(MSG_ST_COULD_NOT_CONNECT), (IPTR)"WPA3");

@@ -261,40 +261,107 @@ static STRPTR ReadPrefs(CONST_STRPTR name, LONG *lenp)
     return buf;
 }
 
-/* TRUE if the stored configuration already has a key for this network. */
-static BOOL PrefsHaveNetwork(CONST_STRPTR ssid, BOOL *strict)
+/* Each setting belongs to a complete network block. WirelessManager reads
+ * fields in any order and ignores comments outside quoted strings. */
+static STRPTR ProfileLine(STRPTR line, size_t len)
 {
-    LONG len;
-    STRPTR buf = ReadPrefs(PREFS_ENVARC, &len);
-    STRPTR p;
-    TEXT needle[WIFI_SSID_MAX + 8];
-    BOOL found = FALSE;
+    STRPTR end, quote;
 
-    *strict = FALSE;
-    if (buf == NULL)
-        return FALSE;
+    STRPTR limit = line + len;
+
+    line += strspn(line, " \t");
+    quote = strrchr(line, '"');
+    end = strchr(quote ? quote + 1 : line, '#');
+    if (*line == '#')
+        return limit;
+    if (!end)
+        end = limit;
+    while (end > line && strchr(" \t\r", end[-1]))
+        --end;
+    *end = '\0';
+    return line;
+}
+
+static LONG ProfileMode(CONST_STRPTR value)
+{
+    BOOL sae = FALSE, psk = FALSE;
+
+    while (*value)
+    {
+        size_t len;
+        value += strspn(value, " \t");
+        len = strcspn(value, " \t");
+        if (len == 3 && !strncmp(value, "SAE", len))
+            sae = TRUE;
+        if (len == 7 && !strncmp(value, "WPA-PSK", len))
+            psk = TRUE;
+        value += len;
+    }
+    return sae ? (psk ? WIFI_AUTO : WIFI_SAE) : WIFI_PSK;
+}
+
+/* Return the exact byte range for replacement. Parse a copy of each
+ * line so comments and unrelated profiles can be written verbatim. */
+static STRPTR FindProfile(STRPTR p, CONST_STRPTR ssid, STRPTR *after,
+    LONG *mode, BOOL *has_key)
+{
+    TEXT needle[WIFI_SSID_MAX + 8], line[256];
+    STRPTR start = NULL;
+    BOOL match = FALSE;
 
     snprintf(needle, sizeof(needle), "ssid=\"%s\"", ssid);
-    for (p = buf; (p = strstr(p, needle)) != NULL; p += 1)
+    while (p && *p)
     {
-        /* A psk belongs to the same block, i.e. before the closing brace. */
-        STRPTR end = strstr(p, "}");
-        STRPTR psk = strstr(p, "psk=");
+        size_t len = strcspn(p, "\n");
+        STRPTR next = p + len;
 
-        if (psk != NULL && (end == NULL || psk < end))
+        if (*next)
+            ++next;
+        if (len < sizeof(line))
         {
-            STRPTR mode = strstr(p, "key_mgmt=SAE");
-            if (mode && (!end || mode < end))
-            {
-                mode += sizeof("key_mgmt=SAE") - 1;
-                mode += strspn(mode, " \t");
-                *strict = *mode == '\n' || *mode == '\r' || *mode == '#';
-            }
-            found = TRUE;
-            break;
-        }
-    }
+            STRPTR field;
 
+            CopyMem(p, line, len);
+            line[len] = '\0';
+            field = ProfileLine(line, len);
+            if (!strcmp(field, "network={"))
+            {
+                start = p;
+                match = FALSE;
+                *has_key = FALSE;
+                *mode = WIFI_PSK;
+            }
+            else if (start && !strcmp(field, "}"))
+            {
+                if (match)
+                {
+                    *after = next;
+                    return start;
+                }
+                start = NULL;
+            }
+            else if (start && !strncmp(field, "ssid=", 5))
+                match = !strcmp(field, needle);
+            else if (start && !strncmp(field, "psk=", 4))
+                *has_key = field[4] != '\0';
+            else if (start && !strncmp(field, "key_mgmt=", 9))
+                *mode = ProfileMode(field + 9);
+        }
+        p = next;
+    }
+    return NULL;
+}
+
+static BOOL PrefsHaveNetwork(CONST_STRPTR ssid, LONG *mode)
+{
+    LONG len;
+    STRPTR buf = ReadPrefs(PREFS_ENV, &len);
+    STRPTR after;
+    BOOL has_key;
+    BOOL found = FindProfile(buf, ssid, &after, mode, &has_key) && has_key;
+
+    if (!found)
+        *mode = WIFI_PSK;
     FreeVec(buf);
     return found;
 }
@@ -305,15 +372,14 @@ static BOOL PrefsHaveNetwork(CONST_STRPTR ssid, BOOL *strict)
  * what loses the networks a user set up elsewhere.
  */
 static BOOL MergePrefs(CONST_STRPTR name, CONST_STRPTR ssid,
-    CONST_STRPTR key, BOOL strict)
+    CONST_STRPTR key, LONG mode)
 {
     LONG len;
     STRPTR buf = ReadPrefs(name, &len);
-    TEXT needle[WIFI_SSID_MAX + 8];
     BPTR fh;
-    STRPTR p;
-
-    snprintf(needle, sizeof(needle), "ssid=\"%s\"", ssid);
+    STRPTR p, block, after;
+    BOOL has_key;
+    LONG previous;
 
     fh = Open(name, MODE_NEWFILE);
     if (fh == BNULL)
@@ -324,29 +390,17 @@ static BOOL MergePrefs(CONST_STRPTR name, CONST_STRPTR ssid,
 
     /* Copy the old file, skipping any block that names the same network. */
     p = buf;
-    while (p != NULL && *p != '\0')
+    while ((block = FindProfile(p, ssid, &after, &previous, &has_key)) != NULL)
     {
-        STRPTR blockstart, blockend, hit;
-
-        blockstart = strstr(p, "network={");
-        if (blockstart == NULL)
-        {
-            FPuts(fh, p);
-            break;
-        }
-
-        if (blockstart > p)
-            Write(fh, p, blockstart - p);
-
-        blockend = strstr(blockstart, "}");
-        if (blockend == NULL)
-            break;                          /* truncated file: drop the rest */
-        blockend++;
-
-        hit = (STRPTR)strstr((const char *)blockstart, (const char *)needle);
-        if (hit == NULL || hit > blockend)
-            Write(fh, blockstart, blockend - blockstart);
-        p = blockend;
+        if (block > p)
+            Write(fh, p, block - p);
+        p = after;
+    }
+    if (p && *p)
+    {
+        FPuts(fh, p);
+        if (buf[len - 1] != '\n')
+            FPuts(fh, "\n");
     }
 
     /* And append ours. */
@@ -355,7 +409,12 @@ static BOOL MergePrefs(CONST_STRPTR name, CONST_STRPTR ssid,
     if (key != NULL && key[0] != '\0')
     {
         FPrintf(fh, "\tpsk=\"%s\"\n", (IPTR)key);
-        FPuts(fh, strict ? "\tkey_mgmt=SAE\n\tproto=RSN\n" : "\tkey_mgmt=WPA-PSK\n");
+        if (mode == WIFI_SAE)
+            FPuts(fh, "\tkey_mgmt=SAE\n\tproto=RSN\n");
+        else if (mode == WIFI_AUTO)
+            FPuts(fh, "\tkey_mgmt=WPA-PSK SAE\n\tproto=RSN\n");
+        else
+            FPuts(fh, "\tkey_mgmt=WPA-PSK\n");
     }
     else
         FPuts(fh, "\tkey_mgmt=NONE\n");
@@ -1241,7 +1300,7 @@ static void DoScan(struct WifiMsg *m)
             snprintf(n->wn_Protection, sizeof(n->wn_Protection), "%s",
                 IEProtection(n, (const UBYTE *)
                     GetTagData(S2INFO_InfoElements, (IPTR)NULL, tl)));
-            n->wn_Known = PrefsHaveNetwork(n->wn_SSID, &n->wn_Strict);
+            n->wn_Known = PrefsHaveNetwork(n->wn_SSID, &n->wn_Mode);
             if (j == m->wm_Count)
                 m->wm_Count++;
         }
@@ -1456,7 +1515,8 @@ static void DoConnect(struct WifiMsg *m)
 {
     struct PrefsBackup backup = { NULL, 0, NULL, 0, FALSE };
     TEXT wanted[WIFI_SSID_MAX];
-    BOOL inrange, storedSAE;
+    BOOL inrange;
+    LONG stored_mode;
 
     m->wm_Result = WRES_FAILED;
 
@@ -1485,7 +1545,7 @@ static void DoConnect(struct WifiMsg *m)
      * separate round trip.
      */
     if (m->wm_Protected && m->wm_Key[0] == '\0' &&
-        (!PrefsHaveNetwork(m->wm_SSID, &storedSAE) || storedSAE != m->wm_RequireSAE))
+        (!PrefsHaveNetwork(m->wm_SSID, &stored_mode) || stored_mode != m->wm_Mode))
     {
         m->wm_Result = WRES_NEEDKEY;
         snprintf(m->wm_Status, sizeof(m->wm_Status),
@@ -1498,8 +1558,8 @@ static void DoConnect(struct WifiMsg *m)
     if (!m->wm_Protected || m->wm_Key[0] != '\0')
     {
         SavePrefs(&backup);
-        if (!MergePrefs(PREFS_ENVARC, m->wm_SSID, m->wm_Key, m->wm_RequireSAE) ||
-            !MergePrefs(PREFS_ENV, m->wm_SSID, m->wm_Key, m->wm_RequireSAE))
+        if (!MergePrefs(PREFS_ENVARC, m->wm_SSID, m->wm_Key, m->wm_Mode) ||
+            !MergePrefs(PREFS_ENV, m->wm_SSID, m->wm_Key, m->wm_Mode))
         {
             strcpy(m->wm_Status, (const char *)_(MSG_ST_CANNOT_WRITE_PREFS));
             RestorePrefs(&backup);
@@ -1521,7 +1581,7 @@ static void DoConnect(struct WifiMsg *m)
             if (!strcmp(m->wm_Nets[i].wn_SSID, wanted))
             {
                 m->wm_Nets[i].wn_Known = TRUE;
-                m->wm_Nets[i].wn_Strict = m->wm_RequireSAE;
+                m->wm_Nets[i].wn_Mode = m->wm_Mode;
             }
     }
     FreePrefsBackup(&backup);
