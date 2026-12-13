@@ -1,6 +1,7 @@
 /* Copyright (C) 2026, The AROS Development Team. All rights reserved. */
 #include "stream.h"
 #include <dos/dos.h>
+#include <dos/dosextens.h>
 #include <dos/rdargs.h>
 #include <exec/memory.h>
 #include <proto/dos.h>
@@ -76,6 +77,15 @@ done:
     return rc;
 }
 
+/* PIPE: sets fh_Interactive for line buffering. IsInteractive alone
+ * would reject the normal two-pipe transport. Check the console port. */
+static bool on_console(BPTR stream)
+{
+    const struct FileHandle *handle = BADDR(stream);
+    return IsInteractive(stream) && handle->fh_Type &&
+           handle->fh_Type == GetConsoleTask();
+}
+
 int main(int argc, char **argv)
 {
     SIPTR options[ARG_COUNT] = {0};
@@ -88,9 +98,9 @@ int main(int argc, char **argv)
         return RETURN_FAIL;
     }
     /* The output stream is binary. Never print a diagnostic into it. */
-    if (IsInteractive(Input()) || IsInteractive(Output()))
+    if (on_console(Input()) || on_console(Output()))
     {
-        if (IsInteractive(Output()))
+        if (on_console(Output()))
         {
             PutStr((CONST_STRPTR) "Usage: ARemOteS <requests >replies "
                                   "SCREEN/K,ROOT/K,MOUSE/S\n");

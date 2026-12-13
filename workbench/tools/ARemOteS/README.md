@@ -15,9 +15,13 @@ The normal Workbench tools build installs `SYS:Tools/ARemOteS`.
     SYS:Tools/ARemOteS <PIPE:in >PIPE:out SCREEN Workbench MOUSE ROOT RAM:Shared
 
 The first two examples replay complete request frames from a file. For a live
-session the peer must open both pipes, write one request, then read the whole
-reply before sending another. Use fresh output files and private stream
-endpoints. Interactive consoles are rejected. Only the screen and directory
+session the peer first opens the request pipe for writing. Start ARemOteS,
+then open the response pipe for reading as soon as its writer exists.
+The AROS pipe handler creates a named pipe when the writer opens it.
+Send one request and read the complete reply before sending another.
+Use fresh output files and private stream endpoints. The attached console
+is rejected even though PIPE: also reports itself as interactive.
+Only the screen and directory
 named on the command line can be requested. At least one of the following
 options is required.
 
