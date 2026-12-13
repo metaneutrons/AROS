@@ -18,7 +18,7 @@ struct rd_test_node
     LONG type;
     uint32_t protection;
     int32_t fib_size;
-    unsigned char data[128];
+    uint8_t data[128];
     size_t data_size;
     LONG days, minutes, ticks;
     LONG entry_type;
@@ -96,6 +96,18 @@ static unsigned failures;
         }                                                                                \
     } while (0)
 
+static bool copy_field(void *out, size_t capacity, const char *text)
+{
+    size_t length = strnlen(text, capacity);
+
+    if (length >= capacity)
+    {
+        return false;
+    }
+    memcpy(out, text, length + 1);
+    return true;
+}
+
 static struct rd_test_node *new_node(const char *name, LONG type,
                                      struct rd_test_node *parent)
 {
@@ -110,12 +122,11 @@ static struct rd_test_node *new_node(const char *name, LONG type,
     memset(node, 0, sizeof(*node));
     node->id = (unsigned)node_count + 1u;
     ++node_count;
-    if (strlen(name) >= sizeof(node->name))
+    if (!copy_field(node->name, sizeof(node->name), name))
     {
         ++hook_errors;
         return node;
     }
-    strcpy(node->name, name);
     node->type = type;
     node->parent = parent;
     node->volume = parent ? parent->volume : node;
@@ -130,7 +141,7 @@ static struct rd_test_node *new_node(const char *name, LONG type,
 
 static void set_data(struct rd_test_node *node, const char *data)
 {
-    size_t length = strlen(data);
+    size_t length = strnlen(data, sizeof(node->data) + 1);
 
     if (length > sizeof(node->data))
     {
@@ -158,7 +169,7 @@ static void fixture_reset(void)
     report_node->days = (LONG)0x87654321u;
     report_node->minutes = (LONG)0x81234567u;
     report_node->ticks = (LONG)0xfedcba98u;
-    strcpy(report_node->comment, "keep this comment");
+    copy_field(report_node->comment, sizeof(report_node->comment), "keep this comment");
     empty_node = new_node("empty.bin", ST_FILE, docs_node);
     secret_node = new_node("secret.bin", ST_FILE, docs_node);
     secret_node->protection = FIBF_READ | 0x12340000u;
@@ -178,7 +189,8 @@ static void fixture_reset(void)
     outside_same_node->ticks = report_node->ticks;
     outside_same_node->uid = report_node->uid;
     outside_same_node->gid = report_node->gid;
-    strcpy(outside_same_node->comment, report_node->comment);
+    copy_field(outside_same_node->comment, sizeof(outside_same_node->comment),
+               report_node->comment);
     hard_file_node = new_node("hard-file", ST_LINKFILE, docs_node);
     hard_dir_node = new_node("hard-dir", ST_LINKDIR, docs_node);
     oversized_node = new_node("oversized.bin", ST_FILE, docs_node);
@@ -264,7 +276,8 @@ static bool test_ascii_case_equal(const char *a, const char *b)
     return a[i] == b[i];
 }
 
-static struct rd_test_node *find_child(struct rd_test_node *parent, const char *name)
+static struct rd_test_node *find_child(const struct rd_test_node *parent,
+                                       const char *name)
 {
     size_t i;
 
@@ -287,19 +300,7 @@ static struct rd_test_node *find_child(struct rd_test_node *parent, const char *
     return NULL;
 }
 
-static bool copy_field(UBYTE *out, size_t capacity, const char *text)
-{
-    size_t length = strlen(text);
-
-    if (length >= capacity)
-    {
-        return false;
-    }
-    memcpy(out, text, length + 1);
-    return true;
-}
-
-static LONG fill_fib(struct rd_test_node *node, struct FileInfoBlock *fib)
+static LONG fill_fib(const struct rd_test_node *node, struct FileInfoBlock *fib)
 {
     memset(fib, 0, sizeof(*fib));
     fib->fib_DiskKey = node->id;
@@ -468,10 +469,10 @@ LONG SameLock(BPTR first, BPTR second)
     return -1;
 }
 
-LONG ReadLink(struct MsgPort *port, BPTR parent, const char *path, char *buffer,
+LONG ReadLink(const struct MsgPort *port, BPTR parent, const char *path, char *buffer,
               ULONG size)
 {
-    struct rd_test_node *node;
+    const struct rd_test_node *node;
 
     if (port != &test_port || !parent || parent->kind != HANDLE_LOCK || !path ||
         !buffer || !size)
@@ -700,14 +701,12 @@ void FreeVec(void *memory)
     free(memory);
 }
 
-#include "files_aros.c"
-
 static struct rd_files *open_backend(void)
 {
     struct rd_files *files = rd_files_open("operator-root");
 
     CHECK("backend opens the trusted root", files != NULL);
-    CHECK("open restores the worker CurrentDir", current_dir == &original_cwd);
+    CHECK("open restores CurrentDir", current_dir == &original_cwd);
     return files;
 }
 
@@ -767,6 +766,14 @@ static void test_metadata_and_list(void)
     CHECK("missing path components fail closed", status == RD_DENIED);
     status = rd_files_stat(files, "docs/report.bin/child", &metadata);
     CHECK("regular files cannot be traversed as directories", status == RD_DENIED);
+
+    const char *invalid[] = {"SYS:foo", "a/b", ".", "..", ""};
+    for (size_t i = 0; i < sizeof(invalid) / sizeof(*invalid); ++i)
+    {
+        copy_field(report_node->name, sizeof(report_node->name), invalid[i]);
+        CHECK("list rejects handler-supplied path syntax",
+              rd_files_list(files, "docs", 0, &metadata) == RD_DENIED);
+    }
 
     rd_files_close(files);
     check_clean("close restores CurrentDir");

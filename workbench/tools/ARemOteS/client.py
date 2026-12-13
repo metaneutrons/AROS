@@ -308,7 +308,7 @@ class ProtocolClient:
 
     def _require_input(self) -> None:
         if not self.allow_input:
-            raise DiagError("move/click requires the explicit --allow-input flag")
+            raise DiagError("move/click requires allow_input=True")
         if self.capabilities is None:
             self.status()
         if not self.capabilities & CAP_INPUT:
@@ -364,12 +364,13 @@ class ProtocolClient:
             if (zlib.crc32(data) & 0xFFFFFFFF) != expected_crc:
                 self.poisoned = True
                 raise ProtocolError("complete snapshot CRC mismatch")
-        except Exception:
+        except DiagError as transfer:
             if not self.poisoned:
                 try:
                     self._release(snapshot_id)
-                except Exception:
-                    pass
+                except DiagError as cleanup:
+                    self.poisoned = True
+                    raise transfer from cleanup
             raise
         self._release(snapshot_id)
         return bytes(data)

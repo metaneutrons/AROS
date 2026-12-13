@@ -113,6 +113,12 @@ static int rd_metadata_from_fib(const struct FileInfoBlock *fib,
         return RD_IO;
     }
 
+    if (name_length >= sizeof(metadata->name) ||
+        comment_length >= sizeof(metadata->comment))
+    {
+        return RD_LIMIT;
+    }
+
     memset(metadata, 0, sizeof(*metadata));
     metadata->protection = (uint32_t)fib->fib_Protection;
     metadata->size = size;
@@ -239,8 +245,8 @@ static bool rd_component_matches(const UBYTE *name, size_t name_capacity,
    -2 means that a link exists but its target did not fit. */
 static int rd_check_not_softlink(BPTR parent, const char *name)
 {
-    struct FileLock *parent_file_lock = (struct FileLock *)BADDR(parent);
-    char target[1];
+    const struct FileLock *parent_file_lock = (struct FileLock *)BADDR(parent);
+    UBYTE target = 0;
     LONG result, error;
 
     if (!parent_file_lock || !parent_file_lock->fl_Task)
@@ -249,7 +255,7 @@ static int rd_check_not_softlink(BPTR parent, const char *name)
     }
 
     result = ReadLink(parent_file_lock->fl_Task, parent, (CONST_STRPTR)name,
-                      (STRPTR)target, sizeof(target));
+                      (STRPTR)&target, sizeof(target));
     if (result >= 0 || result == -2)
     {
         return RD_DENIED;
@@ -463,7 +469,6 @@ static int rd_resolve(struct rd_files *files, const char *relative, struct rd_wa
                       struct FileInfoBlock *target_fib)
 {
     size_t path_length, position = 0;
-    BPTR target = BNULL;
     int status;
 
     if (!rd_valid_relative(relative))
@@ -477,10 +482,10 @@ static int rd_resolve(struct rd_files *files, const char *relative, struct rd_wa
         return status;
     }
 
-    path_length = strlen(relative);
+    path_length = strnlen(relative, RD_PATH_MAX);
     if (!path_length)
     {
-        target = DupLock(files->root);
+        BPTR target = DupLock(files->root);
         if (!target)
         {
             return RD_IO;
@@ -507,7 +512,7 @@ static int rd_resolve(struct rd_files *files, const char *relative, struct rd_wa
 
     while (position < path_length)
     {
-        char component[RD_PATH_MAX];
+        char component[sizeof(fib->fib_FileName)];
         size_t start = position, component_length;
         BPTR child = BNULL;
         bool final;
@@ -517,8 +522,7 @@ static int rd_resolve(struct rd_files *files, const char *relative, struct rd_wa
             ++position;
         }
         component_length = position - start;
-        if (!component_length || component_length >= sizeof(component) ||
-            component_length >= sizeof(fib->fib_FileName))
+        if (!component_length || component_length >= sizeof(component))
         {
             return RD_BAD_REQUEST;
         }
@@ -619,58 +623,77 @@ void rd_files_close(struct rd_files *files)
     FreeVec(files);
 }
 
-int rd_files_stat(struct rd_files *files, const char *relative,
-                  struct rd_metadata *metadata)
+/* Each operation owns one walk, one target lock and a reusable DOS FIB.
+ * Always restore CurrentDir before returning control to the transport. */
+struct rd_target
 {
     struct rd_walk walk;
-    struct FileInfoBlock *fib = NULL;
-    struct FileInfoBlock target_fib;
-    struct rd_metadata candidate;
-    BPTR target = BNULL;
+    BPTR lock;
+    struct FileInfoBlock identity;
+    struct FileInfoBlock *scratch;
+};
+
+static void rd_target_close(struct rd_target *target)
+{
+    if (target->lock)
+    {
+        UnLock(target->lock);
+    }
+    rd_walk_end(&target->walk);
+    if (target->scratch)
+    {
+        FreeDosObject(DOS_FIB, target->scratch);
+    }
+}
+
+static int rd_recheck(struct rd_files *files, BPTR lock,
+                      const struct FileInfoBlock *expected, struct FileInfoBlock *fib)
+{
+    int status = rd_verify_root_ancestry(files, lock, fib);
+    if (status != RD_OK)
+    {
+        return status;
+    }
+    if (!Examine(lock, fib))
+    {
+        return RD_IO;
+    }
+    return rd_fib_equal(expected, fib) ? RD_OK : RD_CHANGED;
+}
+
+static int rd_target_open(struct rd_files *files, const char *relative,
+                          struct rd_target *target)
+{
     int status;
 
-    if (!metadata)
-    {
-        return RD_BAD_REQUEST;
-    }
     if (!rd_valid_relative(relative))
     {
         return RD_BAD_REQUEST;
     }
-    fib = AllocDosObject(DOS_FIB, NULL);
-    if (!fib)
+    target->scratch = AllocDosObject(DOS_FIB, NULL);
+    if (!target->scratch)
     {
         return RD_IO;
     }
+    status = rd_resolve(files, relative, &target->walk, target->scratch, &target->lock,
+                        &target->identity);
+    if (status != RD_OK)
+    {
+        return status;
+    }
+    return rd_recheck(files, target->lock, &target->identity, target->scratch);
+}
 
-    status = rd_resolve(files, relative, &walk, fib, &target, &target_fib);
-    if (status == RD_OK)
-    {
-        status = rd_verify_root_ancestry(files, target, fib);
-    }
-    if (status == RD_OK && !Examine(target, fib))
-    {
-        status = RD_IO;
-    }
-    if (status == RD_OK && !rd_fib_equal(&target_fib, fib))
-    {
-        status = RD_CHANGED;
-    }
-    if (status == RD_OK)
-    {
-        status = rd_metadata_from_fib(fib, &candidate);
-    }
-    if (status == RD_OK)
-    {
-        status = rd_verify_root_ancestry(files, target, fib);
-    }
-    if (target)
-    {
-        UnLock(target);
-    }
-    rd_walk_end(&walk);
-    FreeDosObject(DOS_FIB, fib);
+static int rd_publish_metadata(struct rd_files *files, BPTR lock,
+                               struct FileInfoBlock *fib, struct rd_metadata *metadata)
+{
+    struct rd_metadata candidate;
+    int status = rd_metadata_from_fib(fib, &candidate);
 
+    if (status == RD_OK)
+    {
+        status = rd_verify_root_ancestry(files, lock, fib);
+    }
     if (status == RD_OK)
     {
         *metadata = candidate;
@@ -678,16 +701,91 @@ int rd_files_stat(struct rd_files *files, const char *relative,
     return status;
 }
 
+int rd_files_stat(struct rd_files *files, const char *relative,
+                  struct rd_metadata *metadata)
+{
+    struct rd_target target = {0};
+    int status;
+
+    if (!metadata)
+    {
+        return RD_BAD_REQUEST;
+    }
+    status = rd_target_open(files, relative, &target);
+    if (status == RD_OK)
+    {
+        status = rd_publish_metadata(files, target.lock, target.scratch, metadata);
+    }
+    rd_target_close(&target);
+    return status;
+}
+
+static int rd_entry_at(struct rd_target *dir, uint32_t index)
+{
+    BPTR current;
+
+    if (!rd_is_directory_type(dir->identity.fib_DirEntryType) ||
+        rd_check_readable(&dir->identity) != RD_OK)
+    {
+        return RD_DENIED;
+    }
+    current = DupLock(dir->lock);
+    if (!current)
+    {
+        return RD_IO;
+    }
+    rd_walk_advance(&dir->walk, current);
+    if (!Examine(dir->lock, dir->scratch))
+    {
+        return RD_IO;
+    }
+    for (uint32_t i = 0; i <= index; ++i)
+    {
+        int next = rd_next_entry(dir->lock, dir->scratch);
+        if (next != 1)
+        {
+            return next == 0 ? RD_END : RD_IO;
+        }
+    }
+    return rd_check_object_type(dir->scratch);
+}
+
+static int rd_child_metadata(struct rd_files *files, struct rd_target *dir,
+                             struct rd_metadata *metadata)
+{
+    struct FileInfoBlock entry = *dir->scratch;
+    const char *name = (const char *)entry.fib_FileName;
+    size_t length;
+    BPTR child = BNULL;
+    int status;
+
+    if (!rd_field_length(entry.fib_FileName, sizeof(entry.fib_FileName), &length))
+    {
+        return RD_IO;
+    }
+    /* An enumerated name is a single component, never a DOS path. */
+    if (!length || !rd_valid_relative(name) || strchr(name, '/'))
+    {
+        return RD_DENIED;
+    }
+    status = rd_lock_checked_entry(dir->lock, name, &entry, dir->scratch, &child);
+    if (status != RD_OK)
+    {
+        return status;
+    }
+    status = rd_recheck(files, child, &entry, dir->scratch);
+    if (status == RD_OK)
+    {
+        status = rd_publish_metadata(files, child, dir->scratch, metadata);
+    }
+    UnLock(child);
+    return status;
+}
+
 int rd_files_list(struct rd_files *files, const char *relative, uint32_t index,
                   struct rd_metadata *metadata)
 {
-    struct rd_walk walk;
-    struct FileInfoBlock *fib = NULL;
-    struct FileInfoBlock target_fib, entry;
-    struct rd_metadata candidate;
-    BPTR directory = BNULL, directory_current = BNULL;
-    BPTR previous_current = BNULL;
-    unsigned int scanned;
+    struct rd_target directory = {0};
     int status;
 
     if (!metadata || !rd_valid_relative(relative))
@@ -699,143 +797,144 @@ int rd_files_list(struct rd_files *files, const char *relative, uint32_t index,
         return RD_LIMIT;
     }
 
-    fib = AllocDosObject(DOS_FIB, NULL);
-    if (!fib)
+    status = rd_target_open(files, relative, &directory);
+    if (status == RD_OK)
     {
-        return RD_IO;
-    }
-    status = rd_resolve(files, relative, &walk, fib, &directory, &target_fib);
-    if (status != RD_OK)
-    {
-        goto cleanup;
-    }
-    status = rd_verify_root_ancestry(files, directory, fib);
-    if (status != RD_OK)
-    {
-        goto cleanup;
-    }
-    if (!Examine(directory, fib))
-    {
-        status = RD_IO;
-        goto cleanup;
-    }
-    if (!rd_fib_equal(&target_fib, fib))
-    {
-        status = RD_CHANGED;
-        goto cleanup;
-    }
-    if (!rd_is_directory_type(target_fib.fib_DirEntryType))
-    {
-        status = RD_DENIED;
-        goto cleanup;
-    }
-    status = rd_check_readable(&target_fib);
-    if (status != RD_OK)
-    {
-        goto cleanup;
-    }
-
-    directory_current = DupLock(directory);
-    if (!directory_current)
-    {
-        status = RD_IO;
-        goto cleanup;
-    }
-    previous_current = CurrentDir(directory_current);
-
-    if (!Examine(directory, fib))
-    {
-        status = RD_IO;
-        goto cleanup;
-    }
-    for (scanned = 0; scanned <= index; ++scanned)
-    {
-        int next = rd_next_entry(directory, fib);
-
-        if (next == 0)
-        {
-            status = RD_END;
-            goto cleanup;
-        }
-        if (next < 0)
-        {
-            status = RD_IO;
-            goto cleanup;
-        }
-    }
-
-    entry = *fib;
-    if (rd_is_link_type(entry.fib_DirEntryType))
-    {
-        status = RD_DENIED;
-        goto cleanup;
-    }
-    if (rd_check_object_type(&entry) != RD_OK)
-    {
-        status = RD_DENIED;
-        goto cleanup;
-    }
-    {
-        char name[sizeof(entry.fib_FileName)];
-        size_t name_length;
-        BPTR child = BNULL;
-        struct FileInfoBlock child_fib;
-
-        if (!rd_field_length(entry.fib_FileName, sizeof(entry.fib_FileName),
-                             &name_length) ||
-            name_length >= sizeof(name))
-        {
-            status = RD_IO;
-            goto cleanup;
-        }
-        memcpy(name, entry.fib_FileName, name_length + 1);
-        status = rd_lock_checked_entry(directory, name, &entry, fib, &child);
-        if (status != RD_OK)
-        {
-            goto cleanup;
-        }
-        child_fib = *fib;
-        status = rd_verify_root_ancestry(files, child, fib);
-        if (status == RD_OK && !Examine(child, fib))
-        {
-            status = RD_IO;
-        }
-        if (status == RD_OK && !rd_fib_equal(&child_fib, fib))
-        {
-            status = RD_CHANGED;
-        }
-        if (status == RD_OK)
-        {
-            status = rd_metadata_from_fib(fib, &candidate);
-        }
-        if (status == RD_OK)
-        {
-            status = rd_verify_root_ancestry(files, child, fib);
-        }
-        UnLock(child);
-    }
-
-cleanup:
-    if (directory_current)
-    {
-        BPTR active = CurrentDir(previous_current);
-        if (active)
-        {
-            UnLock(active);
-        }
-    }
-    if (directory)
-    {
-        UnLock(directory);
-    }
-    rd_walk_end(&walk);
-    if (fib)
-    {
-        FreeDosObject(DOS_FIB, fib);
+        status = rd_entry_at(&directory, index);
     }
     if (status == RD_OK)
     {
-        *metadata = candidate;
+        status = rd_child_metadata(files, &directory, metadata);
+    }
+    rd_target_close(&directory);
+    return status;
+}
+
+static int rd_check_range(const struct FileInfoBlock *fib, uint32_t offset,
+                          uint32_t length)
+{
+    uint32_t size;
+    if (!rd_is_regular_type(fib->fib_DirEntryType) || rd_check_readable(fib) != RD_OK)
+    {
+        return RD_DENIED;
+    }
+    if (!rd_fib_size_long(fib, &size))
+    {
+        return RD_LIMIT;
+    }
+    return offset > size || length > size - offset ? RD_BAD_REQUEST : RD_OK;
+}
+
+static int rd_check_handle(struct rd_target *target, BPTR file)
+{
+    BPTR lock = DupLockFromFH(file);
+    if (!lock)
+    {
+        return RD_IO;
+    }
+    LONG same = SameLock(target->lock, lock);
+    UnLock(lock);
+    if (same != LOCK_SAME)
+    {
+        return RD_CHANGED;
+    }
+
+    if (!ExamineFH(file, target->scratch))
+    {
+        return RD_IO;
+    }
+    if (!rd_is_regular_type(target->scratch->fib_DirEntryType) ||
+        rd_check_readable(target->scratch) != RD_OK)
+    {
+        return RD_DENIED;
+    }
+    return rd_fib_equal(&target->identity, target->scratch) ? RD_OK : RD_CHANGED;
+}
+
+static int rd_read_range(BPTR file, uint32_t offset, uint8_t *data, size_t remaining)
+{
+    if (Seek(file, (LONG)offset, OFFSET_BEGINNING) == -1)
+    {
+        return RD_IO;
+    }
+    while (remaining)
+    {
+        size_t part = remaining < RD_FILE_READ_CHUNK ? remaining : RD_FILE_READ_CHUNK;
+        LONG got = Read(file, data, (LONG)part);
+        if (got < 0 || (size_t)got > part)
+        {
+            return RD_IO;
+        }
+        if (!got)
+        {
+            return RD_CHANGED;
+        }
+        remaining -= (size_t)got;
+        data += got;
+    }
+    return RD_OK;
+}
+
+static int rd_copy_locked(struct rd_target *target, uint32_t offset, uint8_t *data,
+                          uint32_t length)
+{
+    BPTR copy = DupLock(target->lock);
+    if (!copy)
+    {
+        return RD_IO;
+    }
+    BPTR file = OpenFromLock(copy);
+    if (!file)
+    {
+        UnLock(copy);
+        return RD_IO;
+    }
+    /* OpenFromLock consumes copy on success. Never reopen by path. */
+    int status = rd_check_handle(target, file);
+    if (status == RD_OK)
+    {
+        status = rd_read_range(file, offset, data, length);
+    }
+    if (status == RD_OK)
+    {
+        if (!ExamineFH(file, target->scratch))
+        {
+            status = RD_IO;
+        }
+        else if (!rd_fib_equal(&target->identity, target->scratch))
+        {
+            status = RD_CHANGED;
+        }
+    }
+    return Close(file) ? status : RD_IO;
+}
+
+static int rd_snapshot_locked(struct rd_files *files, struct rd_target *target,
+                              uint32_t offset, uint32_t length, struct rd_snapshot *out)
+{
+    int status = rd_check_range(&target->identity, offset, length);
+    if (status != RD_OK)
+    {
+        return status;
+    }
+    uint8_t *data = AllocVec(length ? length : 1u, MEMF_PUBLIC);
+    if (!data)
+    {
+        return RD_IO;
+    }
+    status = rd_copy_locked(target, offset, data, length);
+    if (status == RD_OK)
+    {
+        status = rd_verify_root_ancestry(files, target->lock, target->scratch);
+    }
+    if (status == RD_OK)
+    {
+        out->data = data;
+        out->size = length;
+    }
+    else
+    {
+        FreeVec(data);
     }
     return status;
 }
@@ -843,223 +942,28 @@ cleanup:
 int rd_files_snapshot(struct rd_files *files, const char *relative, uint32_t offset,
                       uint32_t length, struct rd_snapshot *snapshot)
 {
-    struct rd_walk walk;
-    struct FileInfoBlock *fib = NULL;
-    struct FileInfoBlock target_fib, before_fib, after_fib;
-    BPTR target = BNULL, duplicate = BNULL, file = BNULL, opened_lock = BNULL;
-    uint8_t *data = NULL;
-    uint32_t file_size;
-    size_t copied = 0;
+    struct rd_target target = {0};
     int status;
 
-    if (!snapshot || !rd_valid_relative(relative))
+    if (!snapshot || snapshot->data || !rd_valid_relative(relative))
     {
         return RD_BAD_REQUEST;
     }
-    if (snapshot->data)
-    {
-        return RD_BAD_REQUEST;
-    }
-    snapshot->size = 0;
-    snapshot->width = 0;
-    snapshot->height = 0;
+    *snapshot = (struct rd_snapshot){0};
     if (length > RD_SNAPSHOT_MAX)
     {
         return RD_LIMIT;
     }
-    if (offset > (uint32_t)INT32_MAX ||
-        (uint64_t)offset + (uint64_t)length > (uint64_t)INT32_MAX)
+    if ((uint64_t)offset + length > INT32_MAX)
     {
         return RD_BAD_REQUEST;
     }
 
-    fib = AllocDosObject(DOS_FIB, NULL);
-    if (!fib)
-    {
-        return RD_IO;
-    }
-    status = rd_resolve(files, relative, &walk, fib, &target, &target_fib);
-    if (status != RD_OK)
-    {
-        goto cleanup;
-    }
-    status = rd_verify_root_ancestry(files, target, fib);
-    if (status != RD_OK)
-    {
-        goto cleanup;
-    }
-    if (!Examine(target, fib))
-    {
-        status = RD_IO;
-        goto cleanup;
-    }
-    if (!rd_fib_equal(&target_fib, fib))
-    {
-        status = RD_CHANGED;
-        goto cleanup;
-    }
-    target_fib = *fib;
-    if (!rd_is_regular_type(target_fib.fib_DirEntryType))
-    {
-        status = RD_DENIED;
-        goto cleanup;
-    }
-    if (!rd_fib_size_long(&target_fib, &file_size))
-    {
-        status = RD_LIMIT;
-        goto cleanup;
-    }
-    if (offset > file_size || length > file_size - offset)
-    {
-        status = RD_BAD_REQUEST;
-        goto cleanup;
-    }
-
-    data = AllocVec(length ? (size_t)length : 1u, MEMF_PUBLIC);
-    if (!data)
-    {
-        status = RD_IO;
-        goto cleanup;
-    }
-
-    duplicate = DupLock(target);
-    if (!duplicate)
-    {
-        status = RD_IO;
-        goto cleanup;
-    }
-    file = OpenFromLock(duplicate);
-    if (!file)
-    {
-        UnLock(duplicate);
-        duplicate = BNULL;
-        status = RD_IO;
-        goto cleanup;
-    }
-    duplicate = BNULL; /* OpenFromLock consumed the duplicate. */
-
-    opened_lock = DupLockFromFH(file);
-    if (!opened_lock)
-    {
-        status = RD_IO;
-        goto cleanup;
-    }
-    if (SameLock(target, opened_lock) != LOCK_SAME)
-    {
-        status = RD_CHANGED;
-        goto cleanup;
-    }
-    UnLock(opened_lock);
-    opened_lock = BNULL;
-
-    if (!ExamineFH(file, &before_fib))
-    {
-        status = RD_IO;
-        goto cleanup;
-    }
-    if (!rd_is_regular_type(before_fib.fib_DirEntryType) ||
-        rd_check_readable(&before_fib) != RD_OK)
-    {
-        status = RD_DENIED;
-        goto cleanup;
-    }
-    if (!rd_fib_equal(&target_fib, &before_fib))
-    {
-        status = RD_CHANGED;
-        goto cleanup;
-    }
-    if (!rd_fib_size_long(&before_fib, &file_size))
-    {
-        status = RD_LIMIT;
-        goto cleanup;
-    }
-    if (offset > file_size || length > file_size - offset)
-    {
-        status = RD_CHANGED;
-        goto cleanup;
-    }
-
-    if (Seek(file, (LONG)offset, OFFSET_BEGINNING) == -1)
-    {
-        status = RD_IO;
-        goto cleanup;
-    }
-    while (copied < (size_t)length)
-    {
-        size_t part = (size_t)length - copied;
-        LONG got;
-
-        if (part > RD_FILE_READ_CHUNK)
-        {
-            part = RD_FILE_READ_CHUNK;
-        }
-        got = Read(file, data + copied, (LONG)part);
-        if (got < 0)
-        {
-            status = RD_IO;
-            goto cleanup;
-        }
-        if (got == 0)
-        {
-            status = RD_CHANGED;
-            goto cleanup;
-        }
-        if ((size_t)got > part)
-        {
-            status = RD_IO;
-            goto cleanup;
-        }
-        copied += (size_t)got;
-    }
-
-    if (!ExamineFH(file, &after_fib))
-    {
-        status = RD_IO;
-        goto cleanup;
-    }
-    if (!rd_fib_equal(&before_fib, &after_fib))
-    {
-        status = RD_CHANGED;
-        goto cleanup;
-    }
-    status = rd_verify_root_ancestry(files, target, fib);
-    if (status != RD_OK)
-    {
-        goto cleanup;
-    }
-    status = RD_OK;
-
-cleanup:
-    if (opened_lock)
-    {
-        UnLock(opened_lock);
-    }
-    if (duplicate)
-    {
-        UnLock(duplicate);
-    }
-    if (file && !Close(file))
-    {
-        status = RD_IO;
-    }
-    if (target)
-    {
-        UnLock(target);
-    }
-    rd_walk_end(&walk);
-    if (fib)
-    {
-        FreeDosObject(DOS_FIB, fib);
-    }
+    status = rd_target_open(files, relative, &target);
     if (status == RD_OK)
     {
-        snapshot->data = data;
-        snapshot->size = length;
-        data = NULL;
+        status = rd_snapshot_locked(files, &target, offset, length, snapshot);
     }
-    if (data)
-    {
-        FreeVec(data);
-    }
+    rd_target_close(&target);
     return status;
 }

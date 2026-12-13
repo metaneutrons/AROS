@@ -31,14 +31,14 @@ struct rd_metadata
     int32_t type, days, minutes, ticks;
     char name[108], comment[80];
 };
-/* Native functions run only in an ordinary DOS worker, never an IRQ/USB callback.
+/* Native functions run only in an ordinary DOS task, never an interrupt callback.
    All pointers and events remain owned until synchronous native calls finish. */
 struct rd_screen;
 struct rd_files;
 struct rd_screen *rd_screen_open(const char *public_name, bool allow_mouse);
 bool rd_screen_has_mouse(const struct rd_screen *);
 void rd_screen_close(struct rd_screen *);
-int rd_screen_capture(struct rd_screen *, uint32_t x, uint32_t y, uint32_t width,
+int rd_screen_capture(const struct rd_screen *, uint32_t x, uint32_t y, uint32_t width,
                       uint32_t height, struct rd_snapshot *);
 int rd_screen_mouse(struct rd_screen *, uint32_t x, uint32_t y, unsigned button);
 /* button0 is move-only;1/2/3 are complete left/right/middle clicks. No held drag. */

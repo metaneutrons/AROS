@@ -77,7 +77,7 @@ LONG Examine(BPTR lock, struct FileInfoBlock *fib);
 LONG ExNext(BPTR lock, struct FileInfoBlock *fib);
 BPTR ParentDir(BPTR lock);
 LONG SameLock(BPTR first, BPTR second);
-LONG ReadLink(struct MsgPort *port, BPTR parent, const char *path, char *buffer,
+LONG ReadLink(const struct MsgPort *port, BPTR parent, const char *path, char *buffer,
               ULONG size);
 APTR AllocDosObject(ULONG type, const void *tags);
 void FreeDosObject(ULONG type, APTR object);

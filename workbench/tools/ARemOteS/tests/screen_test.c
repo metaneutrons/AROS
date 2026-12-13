@@ -21,7 +21,7 @@ static int failures;
 
 static void test_explicit_public_screen(void)
 {
-    struct rd_screen *screen;
+    const struct rd_screen *screen;
 
     rd_test_reset();
     CHECK(rd_screen_open(NULL, false) == NULL);
@@ -39,7 +39,7 @@ static void test_explicit_public_screen(void)
 
 static void test_open_failure_cleanup(void)
 {
-    struct rd_screen *screen;
+    const struct rd_screen *screen;
 
     rd_test_reset();
     rd_test.fail_cyber_open = true;
@@ -100,7 +100,7 @@ static void test_capture_validation_and_copy(void)
     screen = rd_screen_open("Public", false);
     CHECK(screen != NULL);
 
-    memset(&snapshot, 0xa5, sizeof(snapshot));
+    memset(&snapshot, 0, sizeof(snapshot));
     CHECK(rd_screen_capture(screen, 0, 0, 0, 0, &snapshot) == RD_OK);
     CHECK(snapshot.width == 640 && snapshot.height == 480);
     CHECK(snapshot.size == 640u * 480u * 3u);
@@ -111,7 +111,11 @@ static void test_capture_validation_and_copy(void)
     CHECK(rd_test.read_width == 640 && rd_test.read_height == 480);
     CHECK(rd_test.read_format == RECTFMT_RGB);
     CHECK(rd_test.unlock_calls == rd_test.lock_calls);
+    const uint8_t *owned = snapshot.data;
+    CHECK(rd_screen_capture(screen, 0, 0, 1, 1, &snapshot) == RD_BAD_REQUEST);
+    CHECK(snapshot.data == owned);
     FreeVec(snapshot.data);
+    snapshot.data = NULL;
 
     CHECK(rd_screen_capture(screen, 12, 7, 20, 13, &snapshot) == RD_OK);
     CHECK(snapshot.width == 20 && snapshot.height == 13);
@@ -120,6 +124,7 @@ static void test_capture_validation_and_copy(void)
     CHECK(rd_test.read_dest_modulo == 60);
     CHECK(rd_test.unlock_calls == rd_test.lock_calls);
     FreeVec(snapshot.data);
+    snapshot.data = NULL;
 
     CHECK(rd_screen_capture(screen, 0, 0, 0, 4, &snapshot) == RD_BAD_REQUEST);
     CHECK(snapshot.data == NULL && snapshot.size == 0);

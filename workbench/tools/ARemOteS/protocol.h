@@ -41,7 +41,7 @@ struct rd_link
 void rd_link_init(struct rd_link *, rd_submit_fn, void *);
 void rd_link_reset(struct rd_link *);
 size_t rd_link_feed(struct rd_link *, const uint8_t *, size_t);
-size_t rd_link_peek(struct rd_link *, const uint8_t **);
+size_t rd_link_peek(const struct rd_link *, const uint8_t **);
 bool rd_link_consume(struct rd_link *, size_t);
 void rd_link_complete(struct rd_link *, uint32_t ticket, int status, const uint8_t *,
                       size_t);

@@ -60,7 +60,7 @@ void FreeVec(APTR memory)
     }
 }
 
-struct Screen *LockPubScreen(UBYTE *name)
+struct Screen *LockPubScreen(const UBYTE *name)
 {
     ++rd_test.lock_calls;
     (void)snprintf(rd_test.last_screen_name, sizeof(rd_test.last_screen_name), "%s",

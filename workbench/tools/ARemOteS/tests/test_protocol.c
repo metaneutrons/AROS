@@ -302,6 +302,7 @@ static void test_bad_crc_version_and_oversized_header_poison(void)
 
     rd_link_reset(&link);
     length = request(frame, RD_HELLO, 1, 0, (const uint8_t *)"12345678", 8);
+    CHECK(length == RD_HEADER + 8);
     frame[4] = 2;
     CHECK(rd_link_feed(&link, frame, RD_HEADER) == RD_HEADER);
     CHECK(link.poisoned && !link.tx_size);
@@ -311,7 +312,7 @@ static void test_bad_crc_version_and_oversized_header_poison(void)
     rd_put32(frame + 12, RD_REQUEST_MAX + 1u);
     CHECK(rd_link_feed(&link, frame, RD_HEADER) == RD_HEADER);
     CHECK(link.poisoned && !link.tx_size);
-    (void)length;
+    CHECK(length == RD_HEADER);
 }
 
 static void test_max_request_and_invalid_completion(void)
@@ -412,6 +413,15 @@ static void test_ticket_exhaustion_poison_closes_link(void)
     CHECK(rd_link_feed(&link, frame, length) == 0);
 }
 
+static void test_generation_wrap(void)
+{
+    struct rd_link wrap;
+    rd_link_init(&wrap, NULL, NULL);
+    wrap.generation = UINT32_MAX;
+    rd_link_reset(&wrap);
+    CHECK(wrap.generation == 1);
+}
+
 int main(void)
 {
     test_hello_bytewise_and_fragmented_response();
@@ -423,6 +433,7 @@ int main(void)
     test_submit_busy_and_consume_bounds();
     test_fragmentation_sweep();
     test_ticket_exhaustion_poison_closes_link();
+    test_generation_wrap();
     if (failures)
     {
         return EXIT_FAILURE;

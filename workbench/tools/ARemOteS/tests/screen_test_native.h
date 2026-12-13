@@ -182,7 +182,7 @@ struct Library *OpenLibrary(const char *name, ULONG version);
 void CloseLibrary(struct Library *library);
 APTR AllocVec(ULONG size, ULONG flags);
 void FreeVec(APTR memory);
-struct Screen *LockPubScreen(UBYTE *name);
+struct Screen *LockPubScreen(const UBYTE *name);
 void UnlockPubScreen(UBYTE *name, struct Screen *screen);
 struct MsgPort *CreateMsgPort(void);
 void DeleteMsgPort(struct MsgPort *port);

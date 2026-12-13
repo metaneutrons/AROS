@@ -287,6 +287,23 @@ class ClientTests(unittest.TestCase):
                 client.write_exclusive(output, b"replacement")
             self.assertEqual(output.read_bytes(), ppm)
 
+    def test_failed_release_preserves_transfer_error_and_closes_session(self):
+        def changed(frame: bytes) -> bytes:
+            _, _, op, _, _, seq, session, _ = client.HEADER.unpack_from(frame)
+            if op == (client.RD_CHUNK | 0x8000):
+                return response_frame(client.RD_CHUNK, client.RD_CHANGED, seq, session)
+            return frame
+
+        remote = FakeRemote(response_filter=changed, drop_op=client.RD_RELEASE)
+        protocol, _, _ = make_client(remote=remote)
+        with self.assertRaises(client.ServerError) as error:
+            protocol.capture()
+        self.assertEqual(error.exception.status, client.RD_CHANGED)
+        self.assertIsInstance(error.exception.__cause__, client.ProtocolError)
+        self.assertTrue(protocol.poisoned)
+        self.assertEqual([r[0] for r in remote.requests],
+                         [client.RD_HELLO, client.RD_CAPTURE, client.RD_CHUNK, client.RD_RELEASE])
+
     def test_bad_snapshot_crc_stops_transfer_without_release_or_output(self):
         image = b"abcDEF"
         remote = FakeRemote(image=image)
