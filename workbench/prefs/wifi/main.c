@@ -31,10 +31,10 @@
 #include "wifigui.h"
 #include "locale.h"
 
-#define VERSION "$VER: WiFi 1.0 (20.08.2026) AROS Dev Team"
+#define VERSION "$VER: WiFi 1.1 (13.12.2026) AROS Dev Team"
 
 static Object *app, *window, *list, *scanbtn, *connectbtn, *statustext;
-static Object *detailsbtn, *disconnectbtn, *devcycle, *autorunchk;
+static Object *detailsbtn, *disconnectbtn, *devcycle, *autorunchk, *modecycle;
 static Object *lampobj;                 /* green lamp: connected, signal bar */
 static APTR lampimg;                    /* ... as a list image */
 static Object *lampoffobj;              /* unlit signal bar */
@@ -62,6 +62,9 @@ static BOOL scan_on_open = TRUE;        /* scan once the first status is in */
  * and the same request sent again. */
 static TEXT pending_ssid[WIFI_SSID_MAX];
 static LONG pending_protected;
+static LONG pending_mode;
+static BOOL can_choose_sae;
+static const char *modes[] = { "WPA2/WPA3", "WPA3", "WPA2", NULL };
 
 /* ------------------------------------------------------------------------- */
 
@@ -76,10 +79,15 @@ static BOOL wireless = TRUE;            /* the chosen device can do wireless */
  * only the wireless actions follow wm_Wireless. */
 static void UpdateButtons(void)
 {
+    if (!app)
+        return;
     SET(scanbtn, MUIA_Disabled, busy || !wireless);
+    SET(list, MUIA_Disabled, busy);
+    SET(devcycle, MUIA_Disabled, busy);
     SET(connectbtn, MUIA_Disabled, busy || !wireless);
     SET(disconnectbtn, MUIA_Disabled, busy || !wireless);
     SET(autorunchk, MUIA_Disabled, busy || !wireless);
+    SET(modecycle, MUIA_Disabled, busy || !wireless || !can_choose_sae);
     SET(detailsbtn, MUIA_Disabled, busy);
 }
 
@@ -159,6 +167,33 @@ static IPTR DisplayFunc(struct Hook *hook, STRPTR *columns, struct WifiNet *net)
     return 0;
 }
 
+static LONG NetworkMode(const struct WifiNet *net)
+{
+    if (net->wn_Known && net->wn_Mode == WIFI_SAE)
+        return WIFI_SAE;
+    if (net->wn_SAE && !net->wn_PSK)
+        return WIFI_SAE;
+    if (net->wn_Known)
+        return net->wn_Mode;
+    return can_choose_sae ? WIFI_AUTO : WIFI_PSK;
+}
+
+static IPTR SelectionFunc(struct Hook *hook, Object *caller, void *data)
+{
+    struct WifiNet *net = NULL;
+    LONG active = XGET(list, MUIA_List_Active);
+
+    if (busy)
+        return 0;
+    if (active != MUIV_List_Active_Off)
+        DoMethod(list, MUIM_List_GetEntry, active, &net);
+    can_choose_sae = net && net->wn_SAE && net->wn_PSK && msg->wm_CanSAE;
+    nnset(modecycle, MUIA_Cycle_Active, net ? NetworkMode(net) : WIFI_PSK);
+    SET(modecycle, MUIA_ShowMe, net && (net->wn_SAE || net->wn_Mode == WIFI_SAE));
+    UpdateButtons();
+    return 0;
+}
+
 static void FillList(void)
 {
     LONG i;
@@ -208,6 +243,7 @@ static void StartConnect(CONST_STRPTR key)
     snprintf(msg->wm_Key, sizeof(msg->wm_Key), "%s",
         (const char *)(key != NULL ? key : (CONST_STRPTR)""));
     msg->wm_Protected = pending_protected;
+    msg->wm_Mode = pending_mode;
 
     {
         TEXT text[128];
@@ -224,6 +260,8 @@ static IPTR ConnectFunc(struct Hook *hook, Object *caller, void *data)
     struct WifiNet *net = NULL;
     LONG active = 0;
 
+    if (busy)
+        return 0;
     GET(list, MUIA_List_Active, &active);
     if (active == MUIV_List_Active_Off)
     {
@@ -237,6 +275,14 @@ static IPTR ConnectFunc(struct Hook *hook, Object *caller, void *data)
 
     snprintf(pending_ssid, sizeof(pending_ssid), "%s", net->wn_SSID);
     pending_protected = (strcmp(net->wn_Protection, "open") != 0);
+    pending_mode = can_choose_sae ? (LONG)XGET(modecycle, MUIA_Cycle_Active) :
+        NetworkMode(net);
+    if (pending_mode == WIFI_SAE && (!msg->wm_CanSAE || !net->wn_SAE))
+    {
+        DoMethod(statustext, MUIM_SetAsString, MUIA_Text_Contents,
+            __(MSG_ST_COULD_NOT_CONNECT), (IPTR)"WPA3");
+        return 0;
+    }
     StartConnect(NULL);
     return 0;
 }
@@ -245,6 +291,14 @@ static IPTR KeyOkFunc(struct Hook *hook, Object *caller, void *data)
 {
     STRPTR key = (STRPTR)XGET(keystring, MUIA_String_Contents);
 
+    size_t length = key ? strnlen(key, WIFI_KEY_MAX) : 0;
+
+    if (pending_protected && (length < 8 || length > 63))
+    {
+        DoMethod(keytext, MUIM_SetAsString, MUIA_Text_Contents,
+            (IPTR)"%s 8-63", __(MSG_LAB_PASSWORD));
+        return 0;
+    }
     SET(keywindow, MUIA_Window_Open, FALSE);
     StartConnect(key);
     SET(keystring, MUIA_String_Contents, (IPTR)"");
@@ -411,7 +465,7 @@ int main(void)
 {
     struct Hook scan_hook, connect_hook, display_hook, keyok_hook, keycancel_hook;
     struct Hook details_hook, detailsok_hook, disconnect_hook, device_hook;
-    struct Hook autorun_hook;
+    struct Hook autorun_hook, selection_hook;
     TEXT configured[WIFI_DEV_MAX];
     LONG i, preselect = 0;
     ULONG sigs = 0, replysig;
@@ -508,6 +562,8 @@ int main(void)
         msg->wm_Unit = msg->wm_DeviceUnits[preselect];
     }
 
+    selection_hook.h_Entry = HookEntry;
+    selection_hook.h_SubEntry = (HOOKFUNC)SelectionFunc;
     scan_hook.h_Entry = HookEntry;
     scan_hook.h_SubEntry = (HOOKFUNC)ScanFunc;
     connect_hook.h_Entry = HookEntry;
@@ -565,6 +621,11 @@ int main(void)
                     MUIA_Text_Contents, __(MSG_STARTING),
                 End),
                 Child, (IPTR)(HGroup,
+                    Child, (IPTR)(modecycle = CycleObject,
+                        MUIA_Cycle_Entries, (IPTR)modes,
+                        MUIA_ShowMe, FALSE,
+                        MUIA_CycleChain, 1,
+                    End),
                     Child, (IPTR)(autorunchk = MUI_MakeObject(MUIO_Checkmark,
                         NULL)),
                     Child, (IPTR)LLabel1((char *)_(MSG_CHK_AUTORUN)),
@@ -674,6 +735,9 @@ int main(void)
         (IPTR)detailsbtn, 3, MUIM_CallHook, (IPTR)&details_hook, NULL);
     DoMethod(disconnectbtn, MUIM_Notify, MUIA_Pressed, FALSE,
         (IPTR)disconnectbtn, 3, MUIM_CallHook, (IPTR)&disconnect_hook, NULL);
+    SET(modecycle, MUIA_Disabled, TRUE);
+    DoMethod(list, MUIM_Notify, MUIA_List_Active, MUIV_EveryTime,
+        (IPTR)list, 3, MUIM_CallHook, (IPTR)&selection_hook, NULL);
     SET(autorunchk, MUIA_CycleChain, 1);
     DoMethod(autorunchk, MUIM_Notify, MUIA_Selected, MUIV_EveryTime,
         (IPTR)autorunchk, 3, MUIM_CallHook, (IPTR)&autorun_hook,
