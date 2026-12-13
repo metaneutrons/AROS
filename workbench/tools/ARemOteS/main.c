@@ -7,7 +7,7 @@
 #include <proto/dos.h>
 #include <proto/exec.h>
 
-static const char version[] __attribute__((used)) = "\0$VER: ARemOteS 1.0 (13.12.2026)";
+static const char version[] __attribute__((used)) = "\0$VER: ARemOteS 0.1 (14.12.2026)";
 
 enum
 {

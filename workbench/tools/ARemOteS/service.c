@@ -27,6 +27,18 @@ static const char *path_at(const uint8_t *p, size_t n, size_t offset)
     return rd_valid_relative(path) ? path : NULL;
 }
 
+/* RDG1 uses six little-endian words followed by two fixed-width fields.
+ * Derive the offsets from those fields, never from native struct padding. */
+enum
+{
+    RD_NAME_OFFSET = 6 * 4,
+    RD_COMMENT_OFFSET = RD_NAME_OFFSET + sizeof(((struct rd_metadata *)0)->name),
+    RD_METADATA_SIZE = RD_COMMENT_OFFSET + sizeof(((struct rd_metadata *)0)->comment)
+};
+_Static_assert(RD_COMMENT_OFFSET == 132 && RD_METADATA_SIZE == 212,
+               "RDG1 metadata layout changed");
+_Static_assert(RD_METADATA_SIZE <= RD_DATA_MAX, "metadata exceeds the reply buffer");
+
 static void metadata(uint8_t *out, const struct rd_metadata *m)
 {
     rd_put32(out, m->protection);
@@ -35,8 +47,8 @@ static void metadata(uint8_t *out, const struct rd_metadata *m)
     rd_put32(out + 12, (uint32_t)m->days);
     rd_put32(out + 16, (uint32_t)m->minutes);
     rd_put32(out + 20, (uint32_t)m->ticks);
-    memcpy(out + 24, m->name, sizeof(m->name));
-    memcpy(out + 132, m->comment, sizeof(m->comment));
+    memcpy(out + RD_NAME_OFFSET, m->name, sizeof(m->name));
+    memcpy(out + RD_COMMENT_OFFSET, m->comment, sizeof(m->comment));
 }
 
 static int status_reply(const struct rd_service *s, size_t n, uint8_t *out,
@@ -129,10 +141,10 @@ static int file_info(const struct rd_service *s, unsigned op, const uint8_t *p, 
         return status;
     }
     /* Always bounded C strings on the wire, no uninitialized padding. */
-    m.name[107] = 0;
-    m.comment[79] = 0;
+    m.name[sizeof(m.name) - 1] = 0;
+    m.comment[sizeof(m.comment) - 1] = 0;
     metadata(out, &m);
-    *length = 212;
+    *length = RD_METADATA_SIZE;
     return RD_OK;
 }
 

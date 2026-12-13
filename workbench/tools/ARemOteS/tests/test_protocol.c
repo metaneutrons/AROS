@@ -334,6 +334,21 @@ static void test_max_request_and_invalid_completion(void)
     rd_link_complete(&link, fake.ticket, RD_OK, large_body, RD_DATA_MAX + 1u);
     length = drain_response(&link, output, sizeof(output), 97);
     CHECK(response_is(output, length, RD_READ, RD_IO, 2, rd_u64(cookie), NULL, 0));
+
+    /* A failed backend may leave a partially filled result. The host
+       expects the error code alone and must be able to keep going. */
+    length = request(frame, RD_READ, 3, rd_u64(cookie), large_body, sizeof(large_body));
+    CHECK(rd_link_feed(&link, frame, length) == length);
+    rd_link_complete(&link, fake.ticket, RD_CHANGED, large_body, sizeof(large_body));
+    length = drain_response(&link, output, sizeof(output), 97);
+    CHECK(response_is(output, length, RD_READ, RD_CHANGED, 3, rd_u64(cookie), NULL, 0));
+
+    length = request(frame, RD_STATUS, 4, rd_u64(cookie), NULL, 0);
+    CHECK(rd_link_feed(&link, frame, length) == length);
+    rd_link_complete(&link, fake.ticket, RD_OK, cookie, sizeof(cookie));
+    length = drain_response(&link, output, sizeof(output), 97);
+    CHECK(response_is(output, length, RD_STATUS, RD_OK, 4, rd_u64(cookie), cookie,
+                      sizeof(cookie)));
 }
 
 static void test_submit_busy_and_consume_bounds(void)

@@ -464,6 +464,35 @@ static int rd_find_child(BPTR parent, const char *component, size_t component_le
     return RD_OK;
 }
 
+static int rd_resolve_root(struct rd_files *files, struct FileInfoBlock *fib,
+                           BPTR *target_out, struct FileInfoBlock *target_fib)
+{
+    int status;
+    BPTR target = DupLock(files->root);
+    if (!target)
+    {
+        return RD_IO;
+    }
+    if (!Examine(target, fib))
+    {
+        UnLock(target);
+        return RD_IO;
+    }
+    status = rd_check_object_type(fib);
+    if (status == RD_OK)
+    {
+        status = rd_check_readable(fib);
+    }
+    if (status != RD_OK)
+    {
+        UnLock(target);
+        return status;
+    }
+    *target_fib = *fib;
+    *target_out = target;
+    return RD_OK;
+}
+
 static int rd_resolve(struct rd_files *files, const char *relative, struct rd_walk *walk,
                       struct FileInfoBlock *fib, BPTR *target_out,
                       struct FileInfoBlock *target_fib)
@@ -485,29 +514,7 @@ static int rd_resolve(struct rd_files *files, const char *relative, struct rd_wa
     path_length = strnlen(relative, RD_PATH_MAX);
     if (!path_length)
     {
-        BPTR target = DupLock(files->root);
-        if (!target)
-        {
-            return RD_IO;
-        }
-        if (!Examine(target, fib))
-        {
-            UnLock(target);
-            return RD_IO;
-        }
-        status = rd_check_object_type(fib);
-        if (status == RD_OK)
-        {
-            status = rd_check_readable(fib);
-        }
-        if (status != RD_OK)
-        {
-            UnLock(target);
-            return status;
-        }
-        *target_fib = *fib;
-        *target_out = target;
-        return RD_OK;
+        return rd_resolve_root(files, fib, target_out, target_fib);
     }
 
     while (position < path_length)

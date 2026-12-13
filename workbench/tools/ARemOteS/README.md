@@ -1,4 +1,4 @@
-# ARemOteS
+# ARemOteS 0.1
 
 ARemOteS is an opt-in AROS command for inspecting a public screen, moving
 the pointer and reading files through a pair of binary DOS streams. A local
@@ -102,6 +102,7 @@ The following fields use unsigned 32-bit integers unless specified.
 
 Status codes are OK (0), bad request (1), denied (2), unavailable (3),
 I/O error (4), changed (5), limit (6), session (7), busy (8) and end (9).
+An error reply has an empty body.
 A fresh HELLO on an idle stream invalidates the previous snapshot.
 
 ### Extending RDG1

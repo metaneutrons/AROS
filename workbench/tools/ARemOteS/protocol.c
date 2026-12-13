@@ -239,6 +239,11 @@ void rd_link_complete(struct rd_link *l, uint32_t ticket, int status, const uint
     if (n > RD_DATA_MAX || (n && !p) || status < RD_OK || status > RD_END)
     {
         status = RD_IO;
+    }
+    /* A failed operation may have produced a partial result. RDG1
+       error replies carry only the status, never a partial payload. */
+    if (status != RD_OK)
+    {
         n = 0;
     }
     l->pending = false;
