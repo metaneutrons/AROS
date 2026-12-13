@@ -57,23 +57,9 @@ struct ScanEntry
 };
 
 
-/* The scan results belong to the supplicant. Keep a copy in the list pool
- * only for entries that the list constructs. */
-static IPTR ConstructFunc(struct Hook *hook, APTR pool,
-    const struct ScanEntry *entry)
-{
-    struct ScanEntry *copy = AllocPooled(pool, sizeof(*copy));
-
-    if (copy != NULL)
-        *copy = *entry;
-
-    return (IPTR) copy;
-}
-
-
 static IPTR DestructFunc(struct Hook *hook, APTR pool, struct ScanEntry *entry)
 {
-    FreePooled(pool, entry, sizeof(*entry));
+    FreeVec(entry);
     return 0;
 }
 
@@ -93,20 +79,28 @@ void wpa_gui_amiga_inspect_scan_results(struct wpa_supplicant *wpa_s,
     {
         struct wpa_scan_res *bss = scan_res->res[i];
         const u8 *ie = wpa_scan_get_ie(bss, WLAN_EID_SSID);
-        struct ScanEntry entry = {0};
+        struct ScanEntry *entry;
 
         if (ie == NULL || ie[1] > MAX_SSID_LEN)
             continue;
 
-        CopyMem(ie + 2, entry.name, ie[1]);
-        if (wpa_scan_get_ie(bss, WLAN_EID_RSN) != NULL)
-            entry.enc = 3;
-        else if (wpa_scan_get_ie(bss, (u8) WPA_IE_VENDOR_TYPE) != NULL)
-            entry.enc = 2;
-        else if ((bss->caps & IEEE80211_CAP_PRIVACY) != 0)
-            entry.enc = 1;
+        /* Allocate before insertion. The list takes ownership only on
+         * success and releases the whole row through its destruct hook. */
+        entry = AllocVec(sizeof(*entry), MEMF_CLEAR);
+        if (entry == NULL)
+            continue;
 
-        DoMethod(list, MUIM_List_InsertSingle, &entry, MUIV_List_Insert_Top);
+        CopyMem(ie + 2, entry->name, ie[1]);
+        if (wpa_scan_get_ie(bss, WLAN_EID_RSN) != NULL)
+            entry->enc = 3;
+        else if (wpa_scan_get_ie(bss, (u8) WPA_IE_VENDOR_TYPE) != NULL)
+            entry->enc = 2;
+        else if ((bss->caps & IEEE80211_CAP_PRIVACY) != 0)
+            entry->enc = 1;
+
+        if (DoMethod(list, MUIM_List_InsertSingle, entry,
+            MUIV_List_Insert_Top) == (IPTR) -1)
+            FreeVec(entry);
     }
 }
 
@@ -192,7 +186,7 @@ static IPTR ConnectFunc(struct Hook *hook, Object * caller, void *data)
 VOID MUIGUI(VOID)
 {
     struct Hook scan_hook, display_hook, connect_hook;
-    struct Hook construct_hook, destruct_hook;
+    struct Hook destruct_hook;
     Object *scan_list;
     struct DiskObject *dobj;
     ULONG sigs = 0;
@@ -201,8 +195,6 @@ VOID MUIGUI(VOID)
 
     scan_hook.h_Entry = HookEntry;
     scan_hook.h_SubEntry = (HOOKFUNC) ScanFunc;
-    construct_hook.h_Entry = HookEntry;
-    construct_hook.h_SubEntry = (HOOKFUNC) ConstructFunc;
     destruct_hook.h_Entry = HookEntry;
     destruct_hook.h_SubEntry = (HOOKFUNC) DestructFunc;
     display_hook.h_Entry = HookEntry;
@@ -222,7 +214,6 @@ VOID MUIGUI(VOID)
             WindowContents, VGroup,
                 Child, ListviewObject, MUIA_Listview_List,
                     (scan_list = ListObject, MUIA_List_DisplayHook, &display_hook,
-                        MUIA_List_ConstructHook, &construct_hook,
                         MUIA_List_DestructHook, &destruct_hook,
                         MUIA_List_Format, "WEIGHT=500 BAR, ",
                         MUIA_List_Title, TRUE,
