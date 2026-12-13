@@ -156,6 +156,7 @@ struct p4wlan_unit
      * S2_ONEVENT consumes the unit-wide latch. Repeated same-edge transitions
      * coalesce because this is a bitmask, not an event counter. */
     ULONG pending_events;
+    UWORD disconnect_reason;
     ULONG rx_sequence;
     ULONG rx_dropped_frames;
     ULONG rx_unmatched_frames;
