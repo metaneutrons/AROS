@@ -371,6 +371,19 @@ AROS_INTH1(e1000func_IntHandler,struct e1000Unit *,unit)
         return FALSE;  /* Not our interrupt */
     }
 
+    if ((icr & E1000_ICR_LSC) && (unit->e1ku_ifflags & IFF_UP))
+    {
+        ULONG status = E1000_READ_REG((struct e1000_hw *)unit->e1ku_Private00, E1000_STATUS);
+        BOOL link_up = (status & E1000_STATUS_LU) != 0;
+
+        if (link_up != unit->e1ku_link_up)
+        {
+            unit->e1ku_link_up = link_up;
+            ReportEvents(unit->e1ku_device, unit,
+                         link_up ? S2EVENT_CONNECT : S2EVENT_DISCONNECT);
+        }
+    }
+
     D(bug("Processing ..\n"));
     E1000_WRITE_REG((struct e1000_hw *)unit->e1ku_Private00, E1000_IMC, ~0);
     E1000_WRITE_FLUSH((struct e1000_hw *)unit->e1ku_Private00);

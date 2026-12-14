@@ -309,6 +309,7 @@ struct e1000Unit {
 
     ULONG                   e1ku_mtu;
     ULONG                   e1ku_ifflags;
+    BOOL                    e1ku_link_up;
     struct Sana2DeviceQuery e1ku_Sana2Info;
     struct Sana2DeviceStats e1ku_stats;
     ULONG                   e1ku_special_stats[SANA2_SPECIAL_STAT_COUNT];
