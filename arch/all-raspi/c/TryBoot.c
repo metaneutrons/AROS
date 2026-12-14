@@ -42,18 +42,19 @@
         REBOOT -- Restart the machine once the firmware has confirmed the
                   new state. Sets the flag unless CLEAR is given. The
                   restart can be stopped with Ctrl-C during the second
-                  before it; the flag is then put back as it was.
+                  before it. TryBoot then restores the previous flag
+                  and checks it with the firmware.
 
         QUIET  -- Do not show the state. Errors are still reported.
 
     RESULT
 
         RETURN_OK    -- The flag has the requested state.
-        RETURN_WARN  -- Stopped with Ctrl-C.
+        RETURN_WARN  -- Stopped with Ctrl-C and the old flag restored.
         RETURN_ERROR -- Not a Raspberry Pi, or the firmware does not know
                         the reboot flags, or bad arguments.
-        RETURN_FAIL  -- The firmware did not take the new state, or the
-                        machine could not be restarted.
+        RETURN_FAIL  -- Mailbox communication failed, a flag change or
+                        restoration failed, or the restart failed.
 
     EXAMPLE
 
@@ -92,9 +93,6 @@
 #include <proto/mbox.h>
 #include <proto/dos.h>
 
-static IPTR periiobase;
-
-#define ARM_PERIIOBASE periiobase
 #include <hardware/bcm2708.h>
 #include <hardware/videocore.h>
 
@@ -110,45 +108,74 @@ APTR MBoxBase;
 #define VCTAG_SETREBOOTFLAGS    0x00038064
 #define REBOOT_FLAG_TRYBOOT     0x00000001
 
-#define MSG_SIZE                32
+/* Reserve a complete cache line even after aligning the message. */
+#define MSG_ALLOC_SIZE          (MBOX_MSG_ALIGN + (MBOX_MSG_ALIGN - 1))
+
+struct Mailbox
+{
+    IPTR vcmb;
+    ULONG *msg;
+};
 
 #define TEMPLATE "SET/S,CLEAR/S,REBOOT/S,QUIET/S"
 
 enum { ARG_SET, ARG_CLEAR, ARG_REBOOT, ARG_QUIET, ARG_COUNT };
 
-/* One property call with a single 4-byte value. Returns the value the
- * firmware answered, or -1 if the call or the tag failed. */
-static LONG reboot_flags(IPTR vcmb, ULONG *mb, ULONG tag, ULONG value)
+/* A SET acknowledgement need not carry the new flags. Always follow it
+ * with a GET before reporting success or restarting the machine. */
+static BOOL reboot_flags(struct Mailbox *box, ULONG tag, ULONG *flags)
 {
-    ULONG c = 0;
+    ULONG *mb = box->msg;
+    ULONG response;
 
-    mb[c++] = 0;
-    mb[c++] = AROS_LONG2LE(VCTAG_REQ);
-    mb[c++] = AROS_LONG2LE(tag);
-    mb[c++] = AROS_LONG2LE(4);
-    mb[c++] = 0;
-    mb[c++] = AROS_LONG2LE(value);
-    mb[c++] = 0;
-    mb[0] = AROS_LONG2LE(c * 4);
+    mb[0] = AROS_LONG2LE(7 * sizeof(ULONG));
+    mb[1] = AROS_LONG2LE(VCTAG_REQ);
+    mb[2] = AROS_LONG2LE(tag);
+    mb[3] = AROS_LONG2LE(sizeof(ULONG));
+    mb[4] = 0;
+    mb[5] = AROS_LONG2LE(*flags);
+    mb[6] = 0;
 
-    if (MBoxCall((void *)vcmb, VCMB_PROPCHAN, mb) == (volatile unsigned int *)-1)
-        return -1;
-    if (mb[1] != AROS_LONG2LE(VCTAG_RESP) || !(AROS_LE2LONG(mb[4]) & 0x80000000))
-        return -1;
+    if (MBoxCall((void *)box->vcmb, VCMB_PROPCHAN, mb) != (volatile unsigned int *)mb)
+    {
+        /* A timeout does not cancel firmware access. Do not reuse or
+         * free the buffer without a matching reply (see MBoxCall). */
+        box->msg = NULL;
+        return FALSE;
+    }
 
-    return (LONG)AROS_LE2LONG(mb[5]);
+    if (AROS_LE2LONG(mb[0]) != 7 * sizeof(ULONG) || AROS_LE2LONG(mb[1]) != VCTAG_RESP
+        || AROS_LE2LONG(mb[2]) != tag || AROS_LE2LONG(mb[3]) != sizeof(ULONG)
+        || mb[6] != 0)
+        return FALSE;
+
+    response = AROS_LE2LONG(mb[4]);
+    if (tag == VCTAG_SETREBOOTFLAGS && response == VCTAG_RESP)
+        return TRUE;
+    if (response != (VCTAG_RESP | sizeof(ULONG)))
+        return FALSE;
+
+    *flags = AROS_LE2LONG(mb[5]);
+    return TRUE;
 }
 
-/* Set the flag to want and read it back. Returns the flag as read, or -1. */
-static LONG set_tryboot(IPTR vcmb, ULONG *mb, ULONG want)
+static BOOL set_flags(struct Mailbox *box, ULONG want)
 {
-    LONG flags;
+    ULONG value = want;
+    ULONG actual = 0;
 
-    /* The answer to the set call is not trusted; the read-back is. */
-    reboot_flags(vcmb, mb, VCTAG_SETREBOOTFLAGS, want);
-    flags = reboot_flags(vcmb, mb, VCTAG_GETREBOOTFLAGS, 0);
+    return reboot_flags(box, VCTAG_SETREBOOTFLAGS, &value)
+        && reboot_flags(box, VCTAG_GETREBOOTFLAGS, &actual)
+        && actual == want;
+}
 
-    return flags < 0 ? -1 : (flags & REBOOT_FLAG_TRYBOOT);
+static BOOL restore_flags(struct Mailbox *box, ULONG old)
+{
+    if (box->msg && set_flags(box, old))
+        return TRUE;
+
+    PutStr("TryBoot: cannot confirm restoration of the previous reboot flags\n");
+    return FALSE;
 }
 
 static void show_state(LONG flag)
@@ -173,9 +200,10 @@ static BOOL break_pending(void)
 
 /* Find the firmware mailbox and an aligned message buffer. Returns the
  * buffer to free, or NULL with the error reported. */
-static APTR open_mailbox(IPTR *vcmb, ULONG **mb, int *rc)
+static APTR open_mailbox(struct Mailbox *box, int *rc)
 {
     APTR KernelBase = OpenResource("kernel.resource");
+    UQUAD periiobase;
     APTR mbbuf;
 
     /* The generic kernel answers -1 where there is no SoC peripheral base. */
@@ -191,73 +219,72 @@ static APTR open_mailbox(IPTR *vcmb, ULONG **mb, int *rc)
 
     /* MBoxWrite truncates the buffer address to 32 bits, and the tag
      * buffer must own its cache lines - see <proto/mbox.h>. */
-    mbbuf = AllocMem(MBOX_MSG_ALIGN + MSG_SIZE, MEMF_31BIT | MEMF_CLEAR);
+    mbbuf = AllocMem(MSG_ALLOC_SIZE, MEMF_31BIT | MEMF_CLEAR);
     if (!mbbuf)
     {
         PrintFault(ERROR_NO_FREE_STORE, "TryBoot");
         *rc = RETURN_FAIL;
         return NULL;
     }
-    *mb = (ULONG *)(((IPTR)mbbuf + MBOX_MSG_ALIGN - 1) & ~(IPTR)(MBOX_MSG_ALIGN - 1));
-    *vcmb = periiobase
-          + (((UQUAD)periiobase == BCM2712_PERIIOBASE) ? VCMB_OFFSET_BCM2712 : VCMB_OFFSET);
+    box->msg = (ULONG *)(((IPTR)mbbuf + MBOX_MSG_ALIGN - 1) & ~(IPTR)(MBOX_MSG_ALIGN - 1));
+    box->vcmb = (IPTR)periiobase + (periiobase == BCM2712_PERIIOBASE
+                                  ? VCMB_OFFSET_BCM2712 : VCMB_OFFSET);
 
     return mbbuf;
 }
 
 /* Restart through the firmware, unless Ctrl-C comes first. The flag is
  * put back to old if the restart does not happen. */
-static int restart(IPTR vcmb, ULONG *mb, LONG old)
+static int restart(struct Mailbox *box, ULONG old)
 {
     if (break_pending())
     {
-        set_tryboot(vcmb, mb, old);
         PrintFault(ERROR_BREAK, "TryBoot");
-        return RETURN_WARN;
+        return restore_flags(box, old) ? RETURN_WARN : RETURN_FAIL;
     }
 
     /* Only a cold reboot passes the firmware, which acts on the flag. */
     ShutdownA(SD_ACTION_COLDREBOOT);
 
-    set_tryboot(vcmb, mb, old);
+    restore_flags(box, old);
     PutStr("TryBoot: this machine cannot be restarted from here\n");
     return RETURN_FAIL;
 }
 
 /* Show or change the flag, and restart if asked. */
-static int run(IPTR *args, IPTR vcmb, ULONG *mb)
+static int run(IPTR *args, struct Mailbox *box)
 {
     BOOL quiet = args[ARG_QUIET] ? TRUE : FALSE;
-    ULONG want = args[ARG_CLEAR] ? 0 : REBOOT_FLAG_TRYBOOT;
-    LONG old, flag;
+    ULONG old = 0, want;
 
-    old = reboot_flags(vcmb, mb, VCTAG_GETREBOOTFLAGS, 0);
-    if (old < 0)
+    if (!reboot_flags(box, VCTAG_GETREBOOTFLAGS, &old))
     {
-        PutStr("TryBoot: the firmware does not support reboot flags\n");
+        PutStr("TryBoot: cannot read firmware reboot flags\n");
+        if (!box->msg)
+            return RETURN_FAIL;
         SetIoErr(ERROR_NOT_IMPLEMENTED);
         return RETURN_ERROR;
     }
-    old &= REBOOT_FLAG_TRYBOOT;
 
     if (!args[ARG_SET] && !args[ARG_CLEAR] && !args[ARG_REBOOT])
     {
         if (!quiet)
-            show_state(old);
+            show_state(old & REBOOT_FLAG_TRYBOOT);
         return RETURN_OK;
     }
 
-    flag = set_tryboot(vcmb, mb, want);
-    if (flag < 0 || (ULONG)flag != want)
+    want = args[ARG_CLEAR] ? old & ~REBOOT_FLAG_TRYBOOT : old | REBOOT_FLAG_TRYBOOT;
+    if (!set_flags(box, want))
     {
-        PutStr("TryBoot: the firmware did not take the new state\n");
+        PutStr("TryBoot: cannot confirm the new reboot flags\n");
+        restore_flags(box, old);
         return RETURN_FAIL;
     }
     if (!quiet)
-        show_state(flag);
+        show_state(want & REBOOT_FLAG_TRYBOOT);
 
     if (args[ARG_REBOOT])
-        return restart(vcmb, mb, old);
+        return restart(box, old);
 
     return RETURN_OK;
 }
@@ -267,8 +294,7 @@ int main(void)
     IPTR args[ARG_COUNT] = { 0 };
     struct RDArgs *rda;
     APTR mbbuf;
-    ULONG *mb = NULL;
-    IPTR vcmb = 0;
+    struct Mailbox box = { 0 };
     int rc = RETURN_ERROR;
 
     if (!(rda = ReadArgs(TEMPLATE, args, NULL)))
@@ -282,10 +308,11 @@ int main(void)
         PutStr("TryBoot: SET and CLEAR exclude each other\n");
         SetIoErr(ERROR_TOO_MANY_ARGS);
     }
-    else if ((mbbuf = open_mailbox(&vcmb, &mb, &rc)) != NULL)
+    else if ((mbbuf = open_mailbox(&box, &rc)) != NULL)
     {
-        rc = run(args, vcmb, mb);
-        FreeMem(mbbuf, MBOX_MSG_ALIGN + MSG_SIZE);
+        rc = run(args, &box);
+        if (box.msg)
+            FreeMem(mbbuf, MSG_ALLOC_SIZE);
     }
 
     FreeArgs(rda);
