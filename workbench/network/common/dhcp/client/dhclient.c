@@ -3060,6 +3060,11 @@ void send_request (cpp)
 	} else
 #endif
 	if (destination.sin_addr.s_addr != INADDR_BROADCAST &&
+#if defined(__AROS__) && defined(SO_BINDTODEVICE)
+	    /* Renew on the lease's socket. The fallback route may send
+	     * via a different interface on the same subnet. */
+	    client->state != S_RENEWING &&
+#endif
 	    fallback_interface) {
 		result = send_packet(fallback_interface, NULL, &client->packet,
 				     client->packet_length, from, &destination,
