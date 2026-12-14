@@ -38,14 +38,21 @@ wpa_supplicant format, one block per network:
 ```
 network={
     ssid="My network"
+    proto=RSN
+    key_mgmt=WPA-PSK SAE
     psk="my passphrase"
 }
 ```
 
-Give the passphrase in quotes, as above. The same block works for WPA2,
-WPA3 and mixed WPA2/WPA3 networks: WirelessManager uses SAE where the
-network offers it and PSK otherwise. Several blocks are allowed; a
-block with a higher `priority=` value is preferred. Write the file to
+This profile allows both WPA2-Personal and WPA3-Personal. WirelessManager
+prefers SAE when the access point and device support it. Use
+`key_mgmt=SAE` to require WPA3 or `key_mgmt=WPA-PSK` for WPA2 only.
+A legacy profile containing just `ssid` and `psk` does not enable SAE.
+On a transition network, add the two lines shown above to an existing
+passphrase profile if association times out.
+
+Several blocks are allowed. A network with a higher `priority=` value
+is preferred. Write the file to
 `ENVARC:Sys/Wireless.prefs` and reboot, or copy it to `ENV:Sys/` and run
 `Run >NIL: C:WirelessManager DEVS:Networks/esphosted.device NOGUI`.
 Without the file WirelessManager reports that it cannot read its
@@ -65,8 +72,8 @@ device does not log it.
   the configured password as the SAE password (ESP-IDF's
   `wifi-security.rst` and `esp_wpa3.c`). A network configured with only a
   hexadecimal `psk` has no SAE password, so WirelessManager offers PSK, and
-  the device cannot join such an access point. With a passphrase
-  WirelessManager uses SAE there.
+  the device cannot join such an access point. Use a quoted passphrase and
+  include `SAE` in `key_mgmt` for a transition network.
 - WPA2-Personal and WPA3-Personal with CCMP for both the pairwise and the
   group cipher, and open networks. WPA, TKIP, WPA3-Enterprise and
   WPA-Enterprise networks are refused.
