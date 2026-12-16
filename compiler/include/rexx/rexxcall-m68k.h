@@ -7,6 +7,10 @@
 #ifndef AROS_REXXCALL_M68K_H
 #define AROS_REXXCALL_M68K_H
 
+#ifndef __mc68000
+#include <rexx/rexxcall.h>
+#else
+
 /* Some macros to make ARexx portable to non-m68k platforms */
 #define RexxCallQueryLibFunc(rexxmsg, libbase, offset, retargstringptr) \
   ({ \
@@ -42,4 +46,5 @@
   *_retargstringptr = arg; \
   return rc;
 
+#endif /* __mc68000 */
 #endif
