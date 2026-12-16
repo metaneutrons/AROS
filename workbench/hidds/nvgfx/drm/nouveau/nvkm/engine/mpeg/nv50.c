@@ -123,7 +123,7 @@ nv50_mpeg = {
 	.intr = nv50_mpeg_intr,
 	.cclass = &nv50_mpeg_cclass,
 	.sclass = {
-		{ -1, -1, NV31_MPEG, &nv31_mpeg_object },
+		{ -1, -1, NV31_MPEG, &nv31_mpeg_object, .ctor = NULL },
 		{}
 	}
 };

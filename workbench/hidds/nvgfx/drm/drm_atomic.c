@@ -635,7 +635,7 @@ static int drm_atomic_plane_check(const struct drm_plane_state *old_plane_state,
 		drm_dbg_atomic(plane->dev,
 			       "[PLANE:%d:%s] invalid pixel format %p4cc, modifier 0x%llx\n",
 			       plane->base.id, plane->name,
-			       &fb->format->format, fb->modifier);
+			       &fb->format->format, (unsigned long long)fb->modifier);
 		return -EINVAL;
 	}
 
@@ -1664,7 +1664,7 @@ static int update_output_state(struct drm_atomic_state *state,
 	}
 
 	/* Then set all connectors from set->connectors on the target crtc */
-	for (i = 0; i < set->num_connectors; i++) {
+	for (i = 0; (size_t)i < set->num_connectors; i++) {
 		new_conn_state = drm_atomic_get_connector_state(state,
 								set->connectors[i]);
 		if (IS_ERR(new_conn_state))

@@ -1784,7 +1784,7 @@ int drm_edid_header_is_valid(const void *_edid)
 	const struct edid *edid = _edid;
 	int i, score = 0;
 
-	for (i = 0; i < sizeof(edid_header); i++) {
+	for (i = 0; (size_t)i < sizeof(edid_header); i++) {
 		if (edid->header[i] == edid_header[i])
 			score++;
 	}
@@ -2953,7 +2953,7 @@ static u32 edid_get_quirks(const struct drm_edid *drm_edid)
 	const struct edid_quirk *quirk;
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(edid_quirk_list); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(edid_quirk_list); i++) {
 		quirk = &edid_quirk_list[i];
 		if (drm_edid_match(drm_edid, &quirk->ident))
 			return quirk->quirks;
@@ -3048,7 +3048,7 @@ struct drm_display_mode *drm_mode_find_dmt(struct drm_device *dev,
 {
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(drm_dmt_modes); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(drm_dmt_modes); i++) {
 		const struct drm_display_mode *ptr = &drm_dmt_modes[i];
 
 		if (hsize != ptr->hdisplay)
@@ -3473,7 +3473,7 @@ drm_mode_do_interlace_quirk(struct drm_display_mode *mode,
 	if (!(pt->misc & DRM_EDID_PT_INTERLACED))
 		return;
 
-	for (i = 0; i < ARRAY_SIZE(cea_interlaced); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(cea_interlaced); i++) {
 		if ((mode->hdisplay == cea_interlaced[i].w) &&
 		    (mode->vdisplay == cea_interlaced[i].h / 2)) {
 			mode->vdisplay *= 2;
@@ -3706,7 +3706,7 @@ static int drm_dmt_modes_for_range(struct drm_connector *connector,
 	struct drm_display_mode *newmode;
 	struct drm_device *dev = connector->dev;
 
-	for (i = 0; i < ARRAY_SIZE(drm_dmt_modes); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(drm_dmt_modes); i++) {
 		if (mode_in_range(drm_dmt_modes + i, drm_edid, timing) &&
 		    valid_inferred_mode(connector, drm_dmt_modes + i)) {
 			newmode = drm_mode_duplicate(dev, &drm_dmt_modes[i]);
@@ -3741,7 +3741,7 @@ static int drm_gtf_modes_for_range(struct drm_connector *connector,
 	struct drm_display_mode *newmode;
 	struct drm_device *dev = connector->dev;
 
-	for (i = 0; i < ARRAY_SIZE(extra_modes); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(extra_modes); i++) {
 		const struct minimode *m = &extra_modes[i];
 
 		newmode = drm_gtf_mode(dev, m->w, m->h, m->r, 0, 0);
@@ -3770,7 +3770,7 @@ static int drm_gtf2_modes_for_range(struct drm_connector *connector,
 	struct drm_display_mode *newmode;
 	struct drm_device *dev = connector->dev;
 
-	for (i = 0; i < ARRAY_SIZE(extra_modes); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(extra_modes); i++) {
 		const struct minimode *m = &extra_modes[i];
 
 		newmode = drm_gtf2_mode(dev, drm_edid, m->w, m->h, m->r);
@@ -3800,7 +3800,7 @@ static int drm_cvt_modes_for_range(struct drm_connector *connector,
 	struct drm_device *dev = connector->dev;
 	bool rb = drm_monitor_supports_rb(drm_edid);
 
-	for (i = 0; i < ARRAY_SIZE(extra_modes); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(extra_modes); i++) {
 		const struct minimode *m = &extra_modes[i];
 
 		newmode = drm_cvt_mode(dev, m->w, m->h, m->r, rb, 0, 0);
@@ -4715,7 +4715,7 @@ static int add_hdmi_mandatory_stereo_modes(struct drm_connector *connector)
 	INIT_LIST_HEAD(&stereo_modes);
 
 	list_for_each_entry(mode, &connector->probed_modes, head) {
-		for (i = 0; i < ARRAY_SIZE(stereo_mandatory_modes); i++) {
+		for (i = 0; (size_t)i < ARRAY_SIZE(stereo_mandatory_modes); i++) {
 			const struct stereo_mandatory_mode *mandatory;
 			struct drm_display_mode *new_mode;
 
@@ -5513,7 +5513,7 @@ match_identity(const struct detailed_timing *timing, void *data)
 	unsigned int i;
 	const char *name = closure->ident->name;
 	unsigned int name_len = strlen(name);
-	const char *desc = timing->data.other_data.data.str.str;
+	const char *desc = (const char *)timing->data.other_data.data.str.str;
 	unsigned int desc_len = ARRAY_SIZE(timing->data.other_data.data.str.str);
 
 	if (name_len > desc_len ||
@@ -5574,7 +5574,7 @@ monitor_name(const struct detailed_timing *timing, void *data)
 	if (!is_display_descriptor(timing, EDID_DETAIL_MONITOR_NAME))
 		return;
 
-	*res = timing->data.other_data.data.str.str;
+	*res = (const char *)timing->data.other_data.data.str.str;
 }
 
 static int get_monitor_name(const struct drm_edid *drm_edid, char name[13])
@@ -5683,7 +5683,7 @@ static void drm_edid_to_eld(struct drm_connector *connector,
 
 	mutex_lock(&connector->eld_mutex);
 
-	mnl = get_monitor_name(drm_edid, &eld[DRM_ELD_MONITOR_NAME_STRING]);
+	mnl = get_monitor_name(drm_edid, (char *)&eld[DRM_ELD_MONITOR_NAME_STRING]);
 	drm_dbg_kms(connector->dev, "[CONNECTOR:%d:%s] ELD monitor %s\n",
 		    connector->base.id, connector->name,
 		    &eld[DRM_ELD_MONITOR_NAME_STRING]);
@@ -6993,7 +6993,7 @@ static int _drm_edid_connector_property_update(struct drm_connector *connector,
 			connector->epoch_counter++;
 			drm_dbg_kms(dev, "[CONNECTOR:%d:%s] EDID changed, epoch counter %llu\n",
 				    connector->base.id, connector->name,
-				    connector->epoch_counter);
+				    (unsigned long long)connector->epoch_counter);
 		}
 	}
 
@@ -7536,9 +7536,9 @@ static void drm_parse_tiled_block(struct drm_connector *connector,
 		    connector->tile_h_loc, connector->tile_v_loc,
 		    tile->topology_id[0], tile->topology_id[1], tile->topology_id[2]);
 
-	tg = drm_mode_get_tile_group(connector->dev, tile->topology_id);
+	tg = drm_mode_get_tile_group(connector->dev, (const char *)tile->topology_id);
 	if (!tg)
-		tg = drm_mode_create_tile_group(connector->dev, tile->topology_id);
+		tg = drm_mode_create_tile_group(connector->dev, (const char *)tile->topology_id);
 	if (!tg)
 		return;
 

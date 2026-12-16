@@ -22,7 +22,7 @@ memx_out(struct nvkm_memx *memx)
 
 	if (memx->c.mthd) {
 		nvkm_wr32(device, 0x10a1c4, (memx->c.size << 16) | memx->c.mthd);
-		for (i = 0; i < memx->c.size; i++)
+		for (i = 0; (unsigned)i < memx->c.size; i++)
 			nvkm_wr32(device, 0x10a1c4, memx->c.data[i]);
 		memx->c.mthd = 0;
 		memx->c.size = 0;

@@ -175,13 +175,13 @@ nvbios_shadow(struct nvkm_bios *bios)
 	struct nvkm_subdev *subdev = &bios->subdev;
 	struct nvkm_device *device = subdev->device;
 	struct shadow mthds[] = {
-		{ 0, &nvbios_of },
-		{ 0, &nvbios_ramin },
-		{ 0, &nvbios_prom },
-		{ 0, &nvbios_acpi_fast },
-		{ 4, &nvbios_acpi_slow },
-		{ 1, &nvbios_pcirom },
-		{ 1, &nvbios_platform },
+		{ 0, &nvbios_of, .data = NULL },
+		{ 0, &nvbios_ramin, .data = NULL },
+		{ 0, &nvbios_prom, .data = NULL },
+		{ 0, &nvbios_acpi_fast, .data = NULL },
+		{ 4, &nvbios_acpi_slow, .data = NULL },
+		{ 1, &nvbios_pcirom, .data = NULL },
+		{ 1, &nvbios_platform, .data = NULL },
 		{}
 	}, *mthd, *best = NULL;
 	const char *optarg;

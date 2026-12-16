@@ -265,10 +265,10 @@ gk20a_gr = {
 	.grctx = &gk20a_grctx,
 	.zbc = &gf100_gr_zbc,
 	.sclass = {
-		{ -1, -1, FERMI_TWOD_A },
-		{ -1, -1, KEPLER_INLINE_TO_MEMORY_A },
-		{ -1, -1, KEPLER_C, &gf100_fermi },
-		{ -1, -1, KEPLER_COMPUTE_A },
+		{ -1, -1, FERMI_TWOD_A, .func = NULL },
+		{ -1, -1, KEPLER_INLINE_TO_MEMORY_A, .func = NULL },
+		{ -1, -1, KEPLER_C, &gf100_fermi, .ctor = NULL },
+		{ -1, -1, KEPLER_COMPUTE_A, .func = NULL },
 		{}
 	}
 };
@@ -335,7 +335,7 @@ gk20a_gr_load(struct gf100_gr *gr, int ver, const struct gf100_gr_fwif *fwif)
 
 static const struct gf100_gr_fwif
 gk20a_gr_fwif[] = {
-	{ 0, gk20a_gr_load, &gk20a_gr },
+	{ 0, gk20a_gr_load, &gk20a_gr, .fecs = NULL },
 	{}
 };
 

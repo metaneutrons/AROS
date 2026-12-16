@@ -123,7 +123,7 @@ nvkm_instobj_new(struct nvkm_instmem *imem, u32 size, u32 align, bool zero, bool
 	}
 
 	nvkm_trace(subdev, "new %08x %08x %d: %010llx %010llx\n", size, align,
-		   zero, nvkm_memory_addr(memory), nvkm_memory_size(memory));
+		   zero, (unsigned long long)nvkm_memory_addr(memory), (unsigned long long)nvkm_memory_size(memory));
 
 	if (!imem->func->zero && zero) {
 		void __iomem *map = nvkm_kmap(memory);

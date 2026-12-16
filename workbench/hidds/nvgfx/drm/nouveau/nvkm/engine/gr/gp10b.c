@@ -66,10 +66,10 @@ gp10b_gr = {
 	.grctx = &gp100_grctx,
 	.zbc = &gp100_gr_zbc,
 	.sclass = {
-		{ -1, -1, FERMI_TWOD_A },
-		{ -1, -1, KEPLER_INLINE_TO_MEMORY_B },
-		{ -1, -1, PASCAL_A, &gf100_fermi },
-		{ -1, -1, PASCAL_COMPUTE_A },
+		{ -1, -1, FERMI_TWOD_A, .func = NULL },
+		{ -1, -1, KEPLER_INLINE_TO_MEMORY_B, .func = NULL },
+		{ -1, -1, PASCAL_A, &gf100_fermi, .ctor = NULL },
+		{ -1, -1, PASCAL_COMPUTE_A, .func = NULL },
 		{}
 	}
 };
@@ -92,7 +92,7 @@ MODULE_FIRMWARE("nvidia/gp10b/gr/sw_method_init.bin");
 static const struct gf100_gr_fwif
 gp10b_gr_fwif[] = {
 	{  0, gm200_gr_load, &gp10b_gr, &gm20b_gr_fecs_acr, &gp10b_gr_gpccs_acr },
-	{ -1, gm200_gr_nofw },
+	{ -1, gm200_gr_nofw, .func = NULL },
 	{}
 };
 

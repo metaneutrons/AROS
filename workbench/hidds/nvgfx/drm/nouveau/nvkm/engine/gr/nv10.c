@@ -787,7 +787,7 @@ nv10_gr_ctx_regs_find_offset(struct nv10_gr *gr, int reg)
 {
 	struct nvkm_subdev *subdev = &gr->base.engine.subdev;
 	int i;
-	for (i = 0; i < ARRAY_SIZE(nv10_gr_ctx_regs); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(nv10_gr_ctx_regs); i++) {
 		if (nv10_gr_ctx_regs[i] == reg)
 			return i;
 	}
@@ -800,7 +800,7 @@ nv17_gr_ctx_regs_find_offset(struct nv10_gr *gr, int reg)
 {
 	struct nvkm_subdev *subdev = &gr->base.engine.subdev;
 	int i;
-	for (i = 0; i < ARRAY_SIZE(nv17_gr_ctx_regs); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(nv17_gr_ctx_regs); i++) {
 		if (nv17_gr_ctx_regs[i] == reg)
 			return i;
 	}
@@ -846,7 +846,7 @@ nv10_gr_load_dma_vtxbuf(struct nv10_gr_chan *chan, int chid, u32 inst)
 	st2_dh = nvkm_rd32(device, NV10_PGRAPH_FFINTFC_ST2_DH);
 	fifo_ptr = nvkm_rd32(device, NV10_PGRAPH_FFINTFC_FIFO_PTR);
 
-	for (i = 0; i < ARRAY_SIZE(fifo); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(fifo); i++)
 		fifo[i] = nvkm_rd32(device, 0x4007a0 + 4 * i);
 
 	/* Switch to the celsius subchannel */
@@ -865,7 +865,7 @@ nv10_gr_load_dma_vtxbuf(struct nv10_gr_chan *chan, int chid, u32 inst)
 	nvkm_mask(device, NV04_PGRAPH_FIFO, 0x00000001, 0x00000000);
 
 	/* Restore the FIFO state */
-	for (i = 0; i < ARRAY_SIZE(fifo); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(fifo); i++)
 		nvkm_wr32(device, 0x4007a0 + 4 * i, fifo[i]);
 
 	nvkm_wr32(device, NV10_PGRAPH_FFINTFC_FIFO_PTR, fifo_ptr);
@@ -887,11 +887,11 @@ nv10_gr_load_context(struct nv10_gr_chan *chan, int chid)
 	u32 inst;
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(nv10_gr_ctx_regs); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(nv10_gr_ctx_regs); i++)
 		nvkm_wr32(device, nv10_gr_ctx_regs[i], chan->nv10[i]);
 
 	if (device->card_type >= NV_11 && device->chipset >= 0x17) {
-		for (i = 0; i < ARRAY_SIZE(nv17_gr_ctx_regs); i++)
+		for (i = 0; (size_t)i < ARRAY_SIZE(nv17_gr_ctx_regs); i++)
 			nvkm_wr32(device, nv17_gr_ctx_regs[i], chan->nv17[i]);
 	}
 
@@ -913,11 +913,11 @@ nv10_gr_unload_context(struct nv10_gr_chan *chan)
 	struct nvkm_device *device = gr->base.engine.subdev.device;
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(nv10_gr_ctx_regs); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(nv10_gr_ctx_regs); i++)
 		chan->nv10[i] = nvkm_rd32(device, nv10_gr_ctx_regs[i]);
 
 	if (device->card_type >= NV_11 && device->chipset >= 0x17) {
-		for (i = 0; i < ARRAY_SIZE(nv17_gr_ctx_regs); i++)
+		for (i = 0; (size_t)i < ARRAY_SIZE(nv17_gr_ctx_regs); i++)
 			chan->nv17[i] = nvkm_rd32(device, nv17_gr_ctx_regs[i]);
 	}
 
@@ -1192,24 +1192,24 @@ nv10_gr = {
 	.tile = nv10_gr_tile,
 	.chan_new = nv10_gr_chan_new,
 	.sclass = {
-		{ -1, -1, 0x0012, &nv04_gr_object }, /* beta1 */
-		{ -1, -1, 0x0019, &nv04_gr_object }, /* clip */
-		{ -1, -1, 0x0030, &nv04_gr_object }, /* null */
-		{ -1, -1, 0x0039, &nv04_gr_object }, /* m2mf */
-		{ -1, -1, 0x0043, &nv04_gr_object }, /* rop */
-		{ -1, -1, 0x0044, &nv04_gr_object }, /* pattern */
-		{ -1, -1, 0x004a, &nv04_gr_object }, /* gdi */
-		{ -1, -1, 0x0052, &nv04_gr_object }, /* swzsurf */
-		{ -1, -1, 0x005f, &nv04_gr_object }, /* blit */
-		{ -1, -1, 0x0062, &nv04_gr_object }, /* surf2d */
-		{ -1, -1, 0x0072, &nv04_gr_object }, /* beta4 */
-		{ -1, -1, 0x0089, &nv04_gr_object }, /* sifm */
-		{ -1, -1, 0x008a, &nv04_gr_object }, /* ifc */
-		{ -1, -1, 0x009f, &nv04_gr_object }, /* blit */
-		{ -1, -1, 0x0093, &nv04_gr_object }, /* surf3d */
-		{ -1, -1, 0x0094, &nv04_gr_object }, /* ttri */
-		{ -1, -1, 0x0095, &nv04_gr_object }, /* mtri */
-		{ -1, -1, 0x0056, &nv04_gr_object }, /* celcius */
+		{ -1, -1, 0x0012, &nv04_gr_object, .ctor = NULL }, /* beta1 */
+		{ -1, -1, 0x0019, &nv04_gr_object, .ctor = NULL }, /* clip */
+		{ -1, -1, 0x0030, &nv04_gr_object, .ctor = NULL }, /* null */
+		{ -1, -1, 0x0039, &nv04_gr_object, .ctor = NULL }, /* m2mf */
+		{ -1, -1, 0x0043, &nv04_gr_object, .ctor = NULL }, /* rop */
+		{ -1, -1, 0x0044, &nv04_gr_object, .ctor = NULL }, /* pattern */
+		{ -1, -1, 0x004a, &nv04_gr_object, .ctor = NULL }, /* gdi */
+		{ -1, -1, 0x0052, &nv04_gr_object, .ctor = NULL }, /* swzsurf */
+		{ -1, -1, 0x005f, &nv04_gr_object, .ctor = NULL }, /* blit */
+		{ -1, -1, 0x0062, &nv04_gr_object, .ctor = NULL }, /* surf2d */
+		{ -1, -1, 0x0072, &nv04_gr_object, .ctor = NULL }, /* beta4 */
+		{ -1, -1, 0x0089, &nv04_gr_object, .ctor = NULL }, /* sifm */
+		{ -1, -1, 0x008a, &nv04_gr_object, .ctor = NULL }, /* ifc */
+		{ -1, -1, 0x009f, &nv04_gr_object, .ctor = NULL }, /* blit */
+		{ -1, -1, 0x0093, &nv04_gr_object, .ctor = NULL }, /* surf3d */
+		{ -1, -1, 0x0094, &nv04_gr_object, .ctor = NULL }, /* ttri */
+		{ -1, -1, 0x0095, &nv04_gr_object, .ctor = NULL }, /* mtri */
+		{ -1, -1, 0x0056, &nv04_gr_object, .ctor = NULL }, /* celcius */
 		{}
 	}
 };

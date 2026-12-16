@@ -2563,7 +2563,7 @@ drm_dp_get_quirks(const struct drm_dp_dpcd_ident *ident, bool is_branch)
 	int i;
 	u8 any_device[] = DEVICE_ID_ANY;
 
-	for (i = 0; i < ARRAY_SIZE(dpcd_quirk_list); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(dpcd_quirk_list); i++) {
 		quirk = &dpcd_quirk_list[i];
 
 		if (quirk->is_branch != is_branch)
@@ -2600,7 +2600,7 @@ static void drm_dp_dump_desc(struct drm_dp_aux *aux,
 		    "%s: %s: OUI %*phD dev-ID %*pE HW-rev %d.%d SW-rev %d.%d quirks 0x%04x\n",
 		    aux->name, device_name,
 		    (int)sizeof(ident->oui), ident->oui,
-		    (int)strnlen(ident->device_id, sizeof(ident->device_id)), ident->device_id,
+		    (int)strnlen((const char *)ident->device_id, sizeof(ident->device_id)), ident->device_id,
 		    ident->hw_rev >> 4, ident->hw_rev & 0xf,
 		    ident->sw_major_rev, ident->sw_minor_rev,
 		    desc->quirks);

@@ -885,7 +885,7 @@ r535_outp_acquire(struct nvkm_outp *outp, bool hda)
 		return ret;
 	}
 
-	for (or = 0; or < ARRAY_SIZE(ctrl->sorAssignListWithTag); or++) {
+	for (or = 0; (size_t)or < ARRAY_SIZE(ctrl->sorAssignListWithTag); or++) {
 		if (ctrl->sorAssignListWithTag[or].displayMask & BIT(outp->index)) {
 			disp->rm.assigned_sors |= BIT(or);
 			break;

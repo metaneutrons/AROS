@@ -65,7 +65,7 @@ cp_name(struct nvkm_grctx *ctx, int name)
 		return;
 
 	ctx->ctxprog_label[name] = ctx->ctxprog_len;
-	for (i = 0; i < ctx->ctxprog_len; i++) {
+	for (i = 0; (unsigned)i < ctx->ctxprog_len; i++) {
 		if ((ctxprog[i] & 0xfff00000) != 0xff400000)
 			continue;
 		if ((ctxprog[i] & CP_BRA_IP) != ((name) << CP_BRA_IP_SHIFT))
