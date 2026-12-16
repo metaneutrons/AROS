@@ -35,6 +35,9 @@ void FormatAlertExtra(char *buffer, APTR stack, UBYTE type, APTR data, struct Ex
     char *buf = buffer;
     APTR dissCtx;
 
+    if (!data)
+        type = AT_NONE;
+
     switch (type)
     {
     case AT_CPU:
@@ -54,17 +57,8 @@ void FormatAlertExtra(char *buffer, APTR stack, UBYTE type, APTR data, struct Ex
 
     }
 
-    /*
-     * Disassembling needs a CPU context to disassemble around, and data
-     * only is one when the type says so: the callers pass NULL for an
-     * alert with no context (see useralert.c), and for AT_MUNGWALL or
-     * AT_MEMORY they pass something else entirely. Reaching for ctx->PC
-     * without checking either turned an alert into a fault inside the
-     * alert display - which costs exactly the diagnosis the alert was
-     * raised to deliver, and only once debug.library is present with
-     * disassembly enabled, so it goes unnoticed until it does not.
-     */
-    if (DebugBase && (type == AT_CPU) && data &&
+    /* Only a CPU alert supplies a program counter. */
+    if (type == AT_CPU && DebugBase &&
         (((struct DebugBase *)DebugBase)->db_Flags & DBFF_DISASSEMBLE))
     {
         struct ExceptionContext *ctx = (struct ExceptionContext *)data;
