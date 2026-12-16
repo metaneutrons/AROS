@@ -1,0 +1,147 @@
+--- a/src/legacy.c
++++ b/src/legacy.c
+@@ -108,6 +108,14 @@
+     return ssh_userauth_publickey_auto(session, NULL, passphrase);
+ }
+ 
++static ssh_private_key legacy_privatekey_from_file(ssh_session session,
++                                     const char *filename,
++                                     int type,
++                                     const char *passphrase);
++static void legacy_privatekey_free(ssh_private_key prv);
++static ssh_string legacy_publickey_from_file(ssh_session session, const char *filename,
++    int *type);
++
+ int ssh_userauth_privatekey_file(ssh_session session,
+                                  const char *username,
+                                  const char *filename,
+@@ -127,21 +135,21 @@
+   }
+   snprintf(pubkeyfile, klen, "%s.pub", filename);
+ 
+-  pubkey = publickey_from_file(session, pubkeyfile, &type);
++  pubkey = legacy_publickey_from_file(session, pubkeyfile, &type);
+   if (pubkey == NULL) {
+     SSH_LOG(SSH_LOG_RARE, "Public key file %s not found. Trying to generate it.", pubkeyfile);
+     /* auto-detect the key type with type=0 */
+-    privkey = privatekey_from_file(session, filename, 0, passphrase);
++    privkey = legacy_privatekey_from_file(session, filename, 0, passphrase);
+   } else {
+     SSH_LOG(SSH_LOG_RARE, "Public key file %s loaded.", pubkeyfile);
+-    privkey = privatekey_from_file(session, filename, type, passphrase);
++    privkey = legacy_privatekey_from_file(session, filename, type, passphrase);
+   }
+   if (privkey == NULL) {
+     goto error;
+   }
+   /* ssh_userauth_pubkey is responsible for taking care of null-pubkey */
+   rc = ssh_userauth_pubkey(session, username, pubkey, privkey);
+-  privatekey_free(privkey);
++  legacy_privatekey_free(privkey);
+ 
+ error:
+   SAFE_FREE(pubkeyfile);
+@@ -422,6 +430,13 @@
+                                      const char *filename,
+                                      int type,
+                                      const char *passphrase) {
++    return legacy_privatekey_from_file(session, filename, type, passphrase);
++}
++
++static ssh_private_key legacy_privatekey_from_file(ssh_session session,
++                                     const char *filename,
++                                     int type,
++                                     const char *passphrase) {
+     ssh_auth_callback auth_fn = NULL;
+     void *auth_data = NULL;
+     ssh_private_key privkey = NULL;
+@@ -475,6 +490,10 @@
+ }
+ 
+ void privatekey_free(ssh_private_key prv) {
++    legacy_privatekey_free(prv);
++}
++
++static void legacy_privatekey_free(ssh_private_key prv) {
+   if (prv == NULL) {
+     return;
+   }
+@@ -492,6 +511,11 @@
+ }
+ 
+ ssh_string publickey_from_file(ssh_session session, const char *filename,
++    int *type) {
++    return legacy_publickey_from_file(session, filename, type);
++}
++
++static ssh_string legacy_publickey_from_file(ssh_session session, const char *filename,
+     int *type) {
+     ssh_key key = NULL;
+     ssh_string key_str = NULL;
+@@ -727,7 +751,7 @@
+      * We are sure both the private and public key file is readable. We return
+      * the public as a string, and the private filename as an argument
+      */
+-    pubkey_string = publickey_from_file(session, pubkey_file, &pubkey_type);
++    pubkey_string = legacy_publickey_from_file(session, pubkey_file, &pubkey_type);
+     if (pubkey_string == NULL) {
+         SSH_LOG(SSH_LOG_PACKET,
+                 "Wasn't able to open public key file %s: %s",
+--- a/src/sftpserver.c
++++ b/src/sftpserver.c
+@@ -1076,7 +1076,6 @@
+     int pending_times;
+ };
+ 
+-SSH_SFTP_CALLBACK(process_unsupported);
+ SSH_SFTP_CALLBACK(process_open);
+ SSH_SFTP_CALLBACK(process_read);
+ SSH_SFTP_CALLBACK(process_write);
+@@ -2135,16 +2134,6 @@
+ }
+ 
+ static int
+-process_unsupported(sftp_client_message client_msg)
+-{
+-    sftp_reply_status(client_msg, SSH_FX_OP_UNSUPPORTED,
+-                      "Operation not supported");
+-    SSH_LOG(SSH_LOG_PROTOCOL, "Message type %d not implemented",
+-            sftp_client_message_get_type(client_msg));
+-    return SSH_OK;
+-}
+-
+-static int
+ process_extended_statvfs(sftp_client_message client_msg)
+ {
+     const char *path = sftp_client_message_get_filename(client_msg);
+--- a/src/misc.c
++++ b/src/misc.c
+@@ -2490,9 +2490,9 @@
+ 
+     if ((size_t)sb.st_size > max_file_size) {
+         SSH_LOG(SSH_LOG_RARE,
+-                "The file %s is too large (%jd MB > %zu MB): skipping",
++                "The file %s is too large (%lld MB > %zu MB): skipping",
+                 filename,
+-                (intmax_t)sb.st_size / 1024 / 1024,
++                (long long)sb.st_size / 1024 / 1024,
+                 max_file_size / 1024 / 1024);
+         close(fd);
+         return NULL;
+--- a/src/external/bcrypt_pbkdf.c
++++ b/src/external/bcrypt_pbkdf.c
+@@ -65,8 +65,12 @@
+ static void
+ bcrypt_hash(ssh_blf_ctx *state, uint8_t *sha2pass, uint8_t *sha2salt, uint8_t *out)
+ {
+-	uint8_t ciphertext[BCRYPT_HASHSIZE] =
+-	    "OxychromaticBlowfishSwatDynamite";
++	uint8_t ciphertext[BCRYPT_HASHSIZE] = {
++	    'O', 'x', 'y', 'c', 'h', 'r', 'o', 'm',
++	    'a', 't', 'i', 'c', 'B', 'l', 'o', 'w',
++	    'f', 'i', 's', 'h', 'S', 'w', 'a', 't',
++	    'D', 'y', 'n', 'a', 'm', 'i', 't', 'e'
++	};
+ 	uint32_t cdata[BCRYPT_BLOCKS];
+ 	int i;
+ 	uint16_t j;
