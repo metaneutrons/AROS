@@ -30,10 +30,10 @@
 
 STRPTR TrimStr (STRPTR str) {
 	int i, ln;
-	ln = strlen(str);
+	ln = strlen((const char *)str);
 	for (i = ln-1; i >= 0 && isspace(str[i]); i--);
 	str[i + 1] = 0;
 	for (i = 0; str[i] && isspace(str[i]); i++);
-	if (i > 1) strcpy(str, &str[i]);
+	if (i) memmove(str, str + i, strlen((const char *)str + i) + 1);
 	return str;
 }

@@ -90,7 +90,7 @@ void LoadPlugins (struct DiskImageBase *libBase) {
 		BPTR seglist;
 		struct DiskImagePluginTable *plugin_table;
 		
-		dir = Lock("DEVS:DiskImage", ACCESS_READ);
+		dir = Lock((CONST_STRPTR)"DEVS:DiskImage", ACCESS_READ);
 		eac = AllocDosObject(DOS_EXALLCONTROL, NULL);
 		eabuffer = AllocVec(EA_BUFFER_SIZE, MEMF_ANY);
 		
@@ -103,10 +103,10 @@ void LoadPlugins (struct DiskImageBase *libBase) {
 				ead = eabuffer;
 				do {
 					// don't load *.dbg files
-					int slen = strlen(ead->ed_Name);
+					int slen = strlen((const char *)ead->ed_Name);
 					if (slen > 4)
 					{
-						if (!strcmp(ead->ed_Name + slen - 4, ".dbg"))
+						if (!strcmp((const char *)ead->ed_Name + slen - 4, ".dbg"))
 						{
 							continue;
 						}
@@ -134,7 +134,7 @@ void LoadPlugins (struct DiskImageBase *libBase) {
 		BPTR seglist;
 		struct DiskImagePluginTable *plugin_table;
 
-		dir = Lock("DEVS:DiskImage", ACCESS_READ);
+		dir = Lock((CONST_STRPTR)"DEVS:DiskImage", ACCESS_READ);
 		fib = AllocDosObject(DOS_FIB, NULL);
 
 		if (dir && fib && Examine(dir, fib)) {

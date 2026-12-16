@@ -88,7 +88,11 @@
 #undef INLINE
 #undef REGARGS
 #undef STDARGS
+#if defined(__AROS__)
+#include <exec/initializers.h>
+#else
 #undef OFFSET
+#endif
 #undef INTERRUPT
 #undef CHIP
 #undef FAR
@@ -112,7 +116,9 @@
   #define STACKEXT
   #define REGARGS
   #define INLINE static
-  #define OFFSET(p,m) __offsetof(struct p,m)
+  #if !defined(OFFSET)
+    #define OFFSET(p,m) __offsetof(struct p,m)
+  #endif
 
   #if defined(__PPC__)
     #define VARARGS68K __linearvarargs

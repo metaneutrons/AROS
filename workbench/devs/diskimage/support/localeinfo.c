@@ -30,7 +30,7 @@ static void InitLocaleInfoTags (APTR SysBase, struct LocaleInfo *li,
 	CONST_STRPTR catalog, struct TagItem *tags) {
 	struct Library *LocaleBase;
 	li->li_LocaleBase =
-	LocaleBase = OpenLibrary("locale.library", MIN_OS_VERSION);
+	LocaleBase = OpenLibrary((CONST_STRPTR)"locale.library", MIN_OS_VERSION);
 	if (LocaleBase) {
 		li->li_Catalog = OpenCatalogA(NULL, (STRPTR)catalog, tags);
 	}
