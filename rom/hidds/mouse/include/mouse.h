@@ -2,7 +2,7 @@
 #define HIDD_MOUSE_H
 
 /*
-    Copyright © 1995-2025, The AROS Development Team. All rights reserved.
+    Copyright © 1995-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     Desc: Include for the mouse hidd.
@@ -94,7 +94,7 @@ static inline OOP_MethodID HIDD_Mouse_GetMethodBase(OOP_Object *obj)
     {
         struct Library *OOPBase = (struct Library *)OOP_OOPBASE(obj);
 
-        MouseMethodBase = OOP_GetMethodID(IID_Hidd_Mouse, 0);
+        MouseMethodBase = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_Mouse, 0);
     }
 
     return MouseMethodBase;

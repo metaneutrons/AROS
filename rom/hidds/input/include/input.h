@@ -2,7 +2,7 @@
 #define HIDD_INPUT_H
 
 /*
-    Copyright © 2025, The AROS Development Team. All rights reserved.
+    Copyright © 2025-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     Desc: Include for the input hidd.
@@ -102,7 +102,7 @@ static inline OOP_MethodID HIDD_Input_GetMethodBase(OOP_Object *obj)
     {
         struct Library *OOPBase = (struct Library *)OOP_OOPBASE(obj);
 
-        InputMethodBase = OOP_GetMethodID(IID_Hidd_Input, 0);
+        InputMethodBase = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_Input, 0);
     }
 
     return InputMethodBase;
