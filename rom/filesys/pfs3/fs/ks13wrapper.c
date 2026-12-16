@@ -499,8 +499,8 @@ void FixStartupPacket(struct DosPacket *pkt, struct globaldata *g)
                         /* This is safe, Startup Packet is allocated from BCPL stack
                          * that goes away after DOS gets message reply.
                          */
-                        pkt->dp_Arg1 = dl->dol_Name;
-                        pkt->dp_Arg3 = MKBADDR(dl);
+                        pkt->dp_Arg1 = (SIPTR)dl->dol_Name;
+                        pkt->dp_Arg3 = (SIPTR)MKBADDR(dl);
                         break;
                 }
         }
