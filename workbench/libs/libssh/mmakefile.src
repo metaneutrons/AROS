@@ -25,7 +25,8 @@ LIBSSH_INCDIR := $(LIBSSH_SRCDIR)/include
 MBEDTLS_INCDIR := $(AROS_INCLUDES)
 
 #MM- workbench-libs-libssh : linklibs-ssh workbench-libs-libssh-includes
-#MM linklibs-ssh : libssh-fetch libssh-genversion workbench-libs-mbedtls
+#MM linklibs-ssh : linklibs-ssh-glue
+#MM linklibs-ssh-glue : libssh-fetch libssh-genversion workbench-libs-mbedtls
 #MM libssh-genversion : libssh-fetch
 
 # The public headers go into the standard include tree, as mbedTLS's do,
@@ -146,6 +147,12 @@ LIBSSH_GLUE_OBJ := $(addsuffix .o,$(addprefix $(GENDIR)/$(CURDIR)/libssh/,$(LIBS
     basenames="$(addprefix $(SRCDIR)/$(CURDIR)/,$(LIBSSH_GLUE))" \
     targetdir="$(GENDIR)/$(CURDIR)/libssh" \
     cppflags="$(CPPFLAGS)"
+
+# Build and track the local objects separately from the archive sources.
+#MM
+linklibs-ssh-glue : $(LIBSSH_GLUE_OBJ)
+.PHONY: linklibs-ssh-glue
+%include_deps depstargets=linklibs-ssh-glue deps="$(patsubst %.o,%.d,$(LIBSSH_GLUE_OBJ))"
 
 # the .c order-only prerequisites need the paths into the Ports tree;
 # files= stays relative for the object layout (see mesa for the pattern)
