@@ -70,7 +70,7 @@ PrefsObject *AllocPrefsString (CONST_STRPTR value) {
 	obj = AllocVec(sizeof(PrefsObject), MEMF_CLEAR);
 	if (obj) {
 		obj->type = PREFS_STRING;
-		obj->value.string = ASPrintf("%s", value);
+		obj->value.string = ASPrintf((CONST_STRPTR)"%s", value);
 		if (obj->value.string) {
 			return obj;
 		}
@@ -105,7 +105,7 @@ PrefsObject *DictGetObjectForKey (PrefsObject *dict, CONST_STRPTR key) {
 		PrefsObject *child;
 		child = (PrefsObject *)GetHead(dict->value.list);
 		while (child) {
-			if (!strcmp(child->key, key)) {
+			if (!strcmp((const char *)child->key, (const char *)key)) {
 				return child;
 			}
 			child = (PrefsObject *)GetSucc((struct Node *)child);
@@ -147,7 +147,7 @@ CONST_STRPTR DictGetStringForKey (PrefsObject *dict, CONST_STRPTR key, CONST_STR
 BOOL DictSetObjectForKey (PrefsObject *dict, PrefsObject *obj, CONST_STRPTR key) {
 	if (dict && dict->type == PREFS_DICTIONARY && obj && key) {
 		obj->parent = dict;
-		obj->key = ASPrintf("%s", key);
+		obj->key = ASPrintf((CONST_STRPTR)"%s", key);
 		if (obj->key) {
 			DictRemoveObjForKey(dict, key);
 			AddTail(dict->value.list, (struct Node *)obj);

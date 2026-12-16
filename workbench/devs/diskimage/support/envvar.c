@@ -55,7 +55,7 @@ BOOL SetEnvVar (CONST_STRPTR name, CONST_STRPTR contents, BOOL envarc) {
 	if (contents && contents[0]) {
 		ULONG flags = VAR_FLAGS;
 		if (envarc) flags |= GVF_SAVE_VAR;
-		return SetVar(name, contents, strlen(contents), flags);
+		return SetVar(name, contents, strlen((const char *)contents), flags);
 	} else {
 		return DeleteVar(name, VAR_FLAGS);
 	}

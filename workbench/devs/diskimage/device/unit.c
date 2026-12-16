@@ -123,17 +123,17 @@ int UnitProcMain (struct DiskImageUnit *unit) {
 	ObtainSemaphore(libBase->PluginSemaphore);
 	if (IsListEmpty(libBase->Plugins)) {
 		InitLocaleInfoVersion(SysBase, &libBase->LocaleInfo,
-			"diskimagedevice.catalog", CATALOG_VERSION);
+			(CONST_STRPTR)"diskimagedevice.catalog", CATALOG_VERSION);
 		LoadPlugins(libBase);
 	}
 	ReleaseSemaphore(libBase->PluginSemaphore);
 #endif
 
 	ReadUnitPrefs(unit);
-	unit->DeviceType = DictGetIntegerForKey(unit->Prefs, "DeviceType", DG_DIRECT_ACCESS);
-	unit->Flags = DictGetIntegerForKey(unit->Prefs, "Flags", DGF_REMOVABLE);
-	filename = DictGetStringForKey(unit->Prefs, "DiskImageFile", NULL);
-	plugin_name = DictGetStringForKey(unit->Prefs, "Plugin", NULL);
+	unit->DeviceType = DictGetIntegerForKey(unit->Prefs, (CONST_STRPTR)"DeviceType", DG_DIRECT_ACCESS);
+	unit->Flags = DictGetIntegerForKey(unit->Prefs, (CONST_STRPTR)"Flags", DGF_REMOVABLE);
+	filename = DictGetStringForKey(unit->Prefs, (CONST_STRPTR)"DiskImageFile", NULL);
+	plugin_name = DictGetStringForKey(unit->Prefs, (CONST_STRPTR)"Plugin", NULL);
 	if (filename) {
 		struct DiskImagePlugin *plugin = NULL;
 		ObtainSemaphoreShared(libBase->PluginSemaphore);
@@ -226,18 +226,18 @@ int UnitProcMain (struct DiskImageUnit *unit) {
 										if (unit->ImageData) {
 											DictSetObjectForKey(unit->Prefs,
 												AllocPrefsString(fullpath),
-												"DiskImageFile");
+												(CONST_STRPTR)"DiskImageFile");
 										} else {
 											DictRemoveObjForKey(unit->Prefs,
-												"DiskImageFile");
+												(CONST_STRPTR)"DiskImageFile");
 										}
 										if (unit->ImageData && plugin) {
 											DictSetObjectForKey(unit->Prefs,
-												AllocPrefsString(plugin->Node.ln_Name),
-												"Plugin");
+												AllocPrefsString((CONST_STRPTR)plugin->Node.ln_Name),
+												(CONST_STRPTR)"Plugin");
 										} else {
 											DictRemoveObjForKey(unit->Prefs,
-												"Plugin");
+												(CONST_STRPTR)"Plugin");
 										}
 										WriteUnitPrefs(unit, TRUE);
 									}
@@ -253,7 +253,7 @@ int UnitProcMain (struct DiskImageUnit *unit) {
 										*(STRPTR *)ti->ti_Data = NULL;
 										break;
 									}
-									*(STRPTR *)ti->ti_Data = ASPrintf("%s", unit->Name);
+									*(STRPTR *)ti->ti_Data = ASPrintf((CONST_STRPTR)"%s", unit->Name);
 									if (!ti->ti_Data) {
 										SetDiskImageError(NULL, unit, ERROR_NO_FREE_STORE, 0);
 										break;
@@ -276,7 +276,7 @@ int UnitProcMain (struct DiskImageUnit *unit) {
 										unit->DeviceType = ti->ti_Data;
 										DictSetObjectForKey(unit->Prefs,
 											AllocPrefsInteger(unit->DeviceType),
-											"DeviceType");
+											(CONST_STRPTR)"DeviceType");
 										WriteUnitPrefs(unit, TRUE);
 									}
 									break;
@@ -290,7 +290,7 @@ int UnitProcMain (struct DiskImageUnit *unit) {
 										unit->Flags = ti->ti_Data;
 										DictSetObjectForKey(unit->Prefs,
 											AllocPrefsInteger(unit->Flags),
-											"Flags");
+											(CONST_STRPTR)"Flags");
 										WriteUnitPrefs(unit, TRUE);
 									}
 									break;
@@ -437,9 +437,9 @@ int UnitProcMain (struct DiskImageUnit *unit) {
 
 static void ReadUnitPrefs (struct DiskImageUnit *unit) {
 	TEXT filename[64];
-	SNPrintf(filename, sizeof(filename), "ENV:DiskImage/unit_%ld.xml", unit->UnitNum);
+	SNPrintf(filename, sizeof(filename), (CONST_STRPTR)"ENV:DiskImage/unit_%ld.xml", unit->UnitNum);
 	if (!ReadPrefs(unit->Prefs, filename)) {
-		SNPrintf(filename, sizeof(filename), "ENVARC:DiskImage/unit_%ld.xml", unit->UnitNum);
+		SNPrintf(filename, sizeof(filename), (CONST_STRPTR)"ENVARC:DiskImage/unit_%ld.xml", unit->UnitNum);
 		ReadPrefs(unit->Prefs, filename);
 	}
 }
@@ -447,12 +447,12 @@ static void ReadUnitPrefs (struct DiskImageUnit *unit) {
 static void WriteUnitPrefs (struct DiskImageUnit *unit, BOOL envarc) {
 	TEXT filename[64];
 	if (envarc) {
-		UnLock(CreateDir("ENVARC:DiskImage"));
-		SNPrintf(filename, sizeof(filename), "ENVARC:DiskImage/unit_%ld.xml", unit->UnitNum);
+		UnLock(CreateDir((CONST_STRPTR)"ENVARC:DiskImage"));
+		SNPrintf(filename, sizeof(filename), (CONST_STRPTR)"ENVARC:DiskImage/unit_%ld.xml", unit->UnitNum);
 		WritePrefs(unit->Prefs, filename);
 	}
-	UnLock(CreateDir("ENV:DiskImage"));
-	SNPrintf(filename, sizeof(filename), "ENV:DiskImage/unit_%ld.xml", unit->UnitNum);
+	UnLock(CreateDir((CONST_STRPTR)"ENV:DiskImage"));
+	SNPrintf(filename, sizeof(filename), (CONST_STRPTR)"ENV:DiskImage/unit_%ld.xml", unit->UnitNum);
 	WritePrefs(unit->Prefs, filename);
 }
 
@@ -553,7 +553,7 @@ static void InsertDisk (struct DiskImageUnit *unit, BPTR dir, CONST_STRPTR filen
 	struct Library *DOSBase = unit->LibBase->DOSBase;
 	BPTR curr_dir, file;
 	curr_dir = CurrentDir(dir);
-	unit->Name = ASPrintf("%s", FilePart(filename));
+	unit->Name = ASPrintf((CONST_STRPTR)"%s", FilePart(filename));
 	file = Open(filename, MODE_OLDFILE);
 	if (unit->Name && file) {
 		if (fullpath && fullpath_size) {
