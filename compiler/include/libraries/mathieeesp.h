@@ -10,53 +10,39 @@
     Lang: english
 */
 
-#ifndef PI
-#define PI      ((float)3.141592653589793)
-#endif
+/* Precision-specific names remain valid when libraries are combined. */
+#define MATHIEEESP_PI ((float)3.141592653589793)
+#define MATHIEEESP_TWO_PI (((float) 2) * MATHIEEESP_PI)
+#define MATHIEEESP_PI2 (MATHIEEESP_PI/((float)2))
+#define MATHIEEESP_PI4 (MATHIEEESP_PI/((float)4))
+#define MATHIEEESP_E ((float)2.718281828459045)
+#define MATHIEEESP_LOG10 ((float)2.302585092994046)
+#define MATHIEEESP_FPTEN ((float)10.0)
+#define MATHIEEESP_FPONE ((float)1.0)
+#define MATHIEEESP_FPHALF ((float)0.5)
+#define MATHIEEESP_FPZERO ((float)0.0)
+#define MATHIEEESP_trunc(x) ((int)(x))
+#define MATHIEEESP_round(x) ((int)((x) + 0.5))
+#define MATHIEEESP_itof(i) ((float)(i))
+#define MATHIEEESP_fabs IEEESPAbs
+#define MATHIEEESP_floor IEEESPFloor
+#define MATHIEEESP_ceil IEEESPCeil
+#define MATHIEEESP_cos IEEESPCos
+#define MATHIEEESP_acos IEEESPAcos
+#define MATHIEEESP_cosh IEEESPCosh
+#define MATHIEEESP_sin IEEESPSin
+#define MATHIEEESP_asin IEEESPAsin
+#define MATHIEEESP_sinh IEEESPSinh
+#define MATHIEEESP_tan IEEESPTan
+#define MATHIEEESP_atan IEEESPAtan
+#define MATHIEEESP_tanh IEEESPTanh
+#define MATHIEEESP_exp IEEESPExp
+#define MATHIEEESP_pow(a,b) IEEESPPow((b),(a))
+#define MATHIEEESP_log IEEESPLog
+#define MATHIEEESP_log10 IEEESPLog10
+#define MATHIEEESP_sqrt IEEESPSqrt
 
-#define TWO_PI  (((float) 2) * PI)
-#define PI2     (PI/((float)2))
-#define PI4     (PI/((float)4))
-
-#ifndef E
-#define E       ((float)2.718281828459045)
-#endif
-
-#define LOG10   ((float)2.302585092994046)
-#define FPTEN   ((float)10.0)
-#define FPONE   ((float)1.0)
-#define FPHALF  ((float)0.5)
-#define FPZERO  ((float)0.0)
-#define trunc(x) ((int)(x))
-#define round(x) ((int)((x) + 0.5))
-#define itof(i)  ((float)(i))
-
-/* Now let's define the ANSI C functions and map them to the
-   IEEE signle precision functions
- */
-
-#define fabs    IEEESPAbs
-#define floor   IEEESPFloor
-#define ceil    IEEESPCeil
-
-#define cos     IEEESPCos
-#define acos    IEEESPAcos
-#define cosh    IEEESPCosh
-
-#define sin     IEEESPSin
-#define asin    IEEESPAsin
-#define sinh    IEEESPSinh
-
-#define tan     IEEESPTan
-#define atan    IEEESPAtan
-#define tanh    IEEESPTanh
-
-#define exp     IEEESPExp
-#define pow(a,b) IEEESPPow((b),(a))
-#define log     IEEESPLog
-#define log10   IEEESPLog10
-#define sqrt    IEEESPSqrt
-
+#include <libraries/mathaliases.h>
 
 /* I also include the function prototypes here! */
 #if 0
