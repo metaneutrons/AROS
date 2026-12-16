@@ -3989,10 +3989,17 @@ static ULONG nLiveCDEntryOffset(const UBYTE *buf)
 
 static BOOL nHasLiveCDLayout(const UBYTE *entry)
 {
+    /* xorriso marks the ISO data range as GPT Basic Data. Unused
+     * entries may still contain the original start LBA and name. */
+    static const UBYTE basicData[16] = {
+        0xa2, 0xa0, 0xd0, 0xeb, 0xe5, 0xb9, 0x33, 0x44,
+        0x87, 0xc0, 0x68, 0xb6, 0xb7, 0x26, 0x99, 0xc7
+    };
     static const UBYTE descriptorLBA[8] = { 64 };
-    static const UBYTE gapName[8] = { 'G', 0, 'a', 0, 'p', 0, '0', 0 };
+    static const UBYTE gapName[10] = { 'G', 0, 'a', 0, 'p', 0, '0', 0 };
 
-    return !memcmp(entry + 32, descriptorLBA, sizeof(descriptorLBA)) &&
+    return !memcmp(entry, basicData, sizeof(basicData)) &&
+           !memcmp(entry + 32, descriptorLBA, sizeof(descriptorLBA)) &&
            !memcmp(entry + 56, gapName, sizeof(gapName));
 }
 
