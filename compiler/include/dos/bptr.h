@@ -129,7 +129,7 @@ struct AROSSegment
  */
 #ifdef AROS_FAST_BSTR
 #   define AROS_BSTR_ADDR(s)        ((STRPTR)BADDR(s))
-#   define AROS_BSTR_strlen(s)      (strlen(AROS_BSTR_ADDR(s)))
+#   define AROS_BSTR_strlen(s)      (strlen((const char *)AROS_BSTR_ADDR(s)))
 #   define AROS_BSTR_setstrlen(s,l) (AROS_BSTR_ADDR(s)[l] = 0)
 #   define AROS_BSTR_MEMSIZE4LEN(l) ((l)+1)
 #else

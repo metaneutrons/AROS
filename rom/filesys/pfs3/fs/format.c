@@ -178,7 +178,7 @@ BOOL FDSFormat (DSTR diskname, LONG disktype, SIPTR *error, BOOL showrequesters,
 		return DOSFALSE;
 	}
 
-	if (g->softprotect && g->protectkey == ~0)
+	if (g->softprotect && g->protectkey == ~0U)
 		g->softprotect = g->protectkey = 0;
 
 	/* update dos envec and geom */
@@ -261,15 +261,16 @@ static void ShowVersion (globaldata *g)
   {
 	sizeof(struct EasyStruct),
 	0,
-	"Professional File System 3 V" RELEASE,
+	(CONST_STRPTR)"Professional File System 3 V" RELEASE,
 	(STRPTR)FORMAT_MESSAGE,
-	"OK"
+	(CONST_STRPTR)"OK"
   };
 
   ULONG iflags = IDCMP_INACTIVEWINDOW | IDCMP_MOUSEBUTTONS | IDCMP_INTUITICKS;
   ULONG regnr = 0;
   struct Window	*window;
-  ULONG rec_idcmp, retval, tick;
+  ULONG rec_idcmp, tick;
+  LONG retval;
 
 #ifdef KSWRAPPER
 	if (!g->v37DOS)
@@ -405,7 +406,7 @@ static rootblock_t *MakeRootBlock (DSTR diskname, BOOL showrequesters, globaldat
 	// rbl->roving_ptr = 0;
 
 	BCPLtoCString(c_diskname, diskname);
-	diskname_length = min(strlen(c_diskname), DNSIZE - 1);
+	diskname_length = min(strlen((const char *)c_diskname), DNSIZE - 1);
 	rbl->diskname[0] = diskname_length;
 	memcpy(rbl->diskname + 1, c_diskname, diskname_length);
 	MakeReservedBitmap(&rbl, numreserved, g);	// sets reserved_free & rblkcluster too
