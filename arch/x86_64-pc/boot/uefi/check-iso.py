@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026, The AROS Development Team. All rights reserved.
 """Check the boot catalog and compare the EFI partition with the ISO tree."""
+import argparse
 from pathlib import Path
 import re
 import subprocess
@@ -28,7 +29,31 @@ def check_native(iso, base, fat, report):
             raise ValueError(f"Unexpected legacy file: {path}")
 
 
-def check(iso, directory, native):
+def fat_file(image, path):
+    return subprocess.check_output(["mcopy", "-i", image, "::/" + path, "-"])
+
+
+def check_preserved(before, installed):
+    def entries(image):
+        listing = subprocess.check_output(
+            ["mdir", "-i", image, "-b", "-/", "::/"], text=True)
+        return {name[3:] for name in listing.splitlines() if name.startswith("::/")}
+
+    original = entries(before)
+    current = entries(installed)
+    if not original or not original.issubset(current):
+        raise ValueError("Empty reference or missing original ESP entries")
+    for path in sorted(current - original):
+        if path not in ("EFI/", "EFI/AROS/") and not path.startswith("EFI/AROS/"):
+            raise ValueError(f"Unexpected addition to shared ESP: {path}")
+    files = [path for path in original if not path.endswith("/")]
+    for path in sorted(files):
+        if fat_file(before, path) != fat_file(installed, path):
+            raise ValueError(f"Existing ESP file changed: {path}")
+    print(f"Preserved {len(files)} existing ESP files PASS")
+
+
+def check(iso, directory, native, installed=None, before=None):
     base = ["xorriso", "-osirrox", "on", "-indev", iso]
     signature = directory / "AROS.boot"
     subprocess.run(base + ["-extract", "/AROS.boot", signature], check=True,
@@ -53,17 +78,33 @@ def check(iso, directory, native):
     if native:
         check_native(iso, base, fat, result.stdout)
 
-    def compare(name):
-        data = subprocess.check_output(["mcopy", "-i", fat, "::/" + name, "-"])
+    def iso_file(name):
         target = directory / "readback"
         subprocess.run(base + ["-extract", "/" + name, target], check=True,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        if not data or data != target.read_bytes():
-            raise ValueError(f"EFI and ISO copies differ for {name}")
+        data = target.read_bytes()
         target.unlink()
         return data
 
-    loader = compare("EFI/BOOT/BOOTX64.EFI")
+    fallback = "EFI/BOOT/BOOTX64.EFI"
+    if before:
+        check_preserved(before, installed)
+        vendor = "EFI/AROS/BOOTX64.EFI"
+        binary = iso_file(vendor)
+        if b"AROS EFI: shared ESP" not in binary or fat_file(installed, vendor) != binary:
+            raise ValueError("Unexpected shared ESP loader")
+
+    def compare(name):
+        data = fat_file(fat, name)
+        if not data or data != iso_file(name):
+            raise ValueError(f"EFI and ISO copies differ for {name}")
+        if installed and not (before and name == fallback):
+            path = "EFI/AROS/" + name if before else name
+            if fat_file(installed, path) != data:
+                raise ValueError(f"Installed file differs from the ISO: {path}")
+        return data
+
+    loader = compare(fallback)
     if b"AROS EFI: direct x64 entry" not in loader:
         raise ValueError("Unexpected EFI loader")
     config = compare("aros.cfg").decode("ascii")
@@ -72,16 +113,23 @@ def check(iso, directory, native):
         raise ValueError("Empty boot configuration")
     for path in sorted(modules):
         compare(path)
+    if installed:
+        print(f"Installed EFI loader, configuration and {len(modules)} boot files PASS")
     mode = "UEFI-only" if native else "BIOS and UEFI"
     print(f"{mode} catalog, loader, configuration and {len(modules)} boot files PASS")
 
 
 if __name__ == "__main__":
-    native = sys.argv[1:2] == ["--uefi-only"]
-    if len(sys.argv) != (3 if native else 2):
-        sys.exit("Usage: check-iso.py [--uefi-only] IMAGE.iso")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--uefi-only", action="store_true")
+    parser.add_argument("--installed", help="Installed FAT image or disk.raw@@byte_offset")
+    parser.add_argument("--before", help="Original shared ESP, in the same format as --installed")
+    parser.add_argument("iso")
+    args = parser.parse_args()
+    if args.before and not args.installed:
+        parser.error("--before requires --installed")
     try:
         with tempfile.TemporaryDirectory() as temp:
-            check(sys.argv[-1], Path(temp), native)
+            check(args.iso, Path(temp), args.uefi_only, args.installed, args.before)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         sys.exit(f"ISO check failed: {error}")
