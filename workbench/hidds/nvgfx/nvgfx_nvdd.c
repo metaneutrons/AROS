@@ -181,7 +181,7 @@ static struct Library *nvdd_open(struct staticdata *sd, struct Library **lib, BO
     if (!*lib && !*failed)
     {
         nvdd_sd = sd;
-        *lib = OpenLibrary(name, 1);
+        *lib = OpenLibrary((CONST_STRPTR)name, 1);
         if (!*lib)
         {
             *failed = TRUE;

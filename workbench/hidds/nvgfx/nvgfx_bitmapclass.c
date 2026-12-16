@@ -233,7 +233,7 @@ exit_fail:
 
     if (o)
     {
-        OOP_MethodID disp_mid = OOP_GetMethodID(IID_Root, moRoot_Dispose);
+        OOP_MethodID disp_mid = OOP_GetMethodID((CONST_STRPTR)IID_Root, moRoot_Dispose);
         OOP_CoerceMethod(cl, o, (OOP_Msg) &disp_mid);
     }
 
@@ -1252,7 +1252,7 @@ VOID METHOD(NVGfxBitMap, Hidd_BitMap, DrawLine)
     LOCK_ENGINE   /* MAP_BUFFER kicks the shared pushbuf: libdrm state is not thread-safe */
     LOCK_BITMAP
 
-    if ((GC_DRMD(msg->gc) == vHidd_GC_DrawMode_Copy) && (GC_COLMASK(msg->gc) == ~0))
+    if ((GC_DRMD(msg->gc) == vHidd_GC_DrawMode_Copy) && (GC_COLMASK(msg->gc) == ~0U))
     {
         MAP_BUFFER
 
