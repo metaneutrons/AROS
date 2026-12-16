@@ -23,25 +23,25 @@ static ULONG NVGfx_Init(LIBBASETYPEPTR LIBBASE)
 {
     struct OOP_ABDescr attrbases[] = 
     {
-    { IID_Hidd,                 &LIBBASE->sd.hiddAttrBase },
-    { IID_Hidd_BitMap,          &LIBBASE->sd.bitMapAttrBase },
-    { IID_Hidd_PixFmt,	        &LIBBASE->sd.pixFmtAttrBase },
-    { IID_Hidd_Sync,            &LIBBASE->sd.syncAttrBase },
-    { IID_Hidd_Gfx,             &LIBBASE->sd.gfxAttrBase },
-    { IID_Hidd_Display,         &LIBBASE->sd.displayAttrBase },
-    { IID_Hidd_DMEnum,          &LIBBASE->sd.dmenumAttrBase },
-    { IID_Hidd_Gfx_NVGfx,     &LIBBASE->sd.gfxNVGfxAttrBase },
-    { IID_Hidd_PlanarBM,        &LIBBASE->sd.planarAttrBase },
-    { IID_Hidd_I2C_NVGfx,       &LIBBASE->sd.i2cNVGfxAttrBase },
-    { IID_Hidd_GC,              &LIBBASE->sd.gcAttrBase },
-    { IID_Hidd_BitMap_NVGfx,  &LIBBASE->sd.bitMapNVGfxAttrBase },
+    { (CONST_STRPTR)IID_Hidd,                 &LIBBASE->sd.hiddAttrBase },
+    { (CONST_STRPTR)IID_Hidd_BitMap,          &LIBBASE->sd.bitMapAttrBase },
+    { (CONST_STRPTR)IID_Hidd_PixFmt,	        &LIBBASE->sd.pixFmtAttrBase },
+    { (CONST_STRPTR)IID_Hidd_Sync,            &LIBBASE->sd.syncAttrBase },
+    { (CONST_STRPTR)IID_Hidd_Gfx,             &LIBBASE->sd.gfxAttrBase },
+    { (CONST_STRPTR)IID_Hidd_Display,         &LIBBASE->sd.displayAttrBase },
+    { (CONST_STRPTR)IID_Hidd_DMEnum,          &LIBBASE->sd.dmenumAttrBase },
+    { (CONST_STRPTR)IID_Hidd_Gfx_NVGfx,     &LIBBASE->sd.gfxNVGfxAttrBase },
+    { (CONST_STRPTR)IID_Hidd_PlanarBM,        &LIBBASE->sd.planarAttrBase },
+    { (CONST_STRPTR)IID_Hidd_I2C_NVGfx,       &LIBBASE->sd.i2cNVGfxAttrBase },
+    { (CONST_STRPTR)IID_Hidd_GC,              &LIBBASE->sd.gcAttrBase },
+    { (CONST_STRPTR)IID_Hidd_BitMap_NVGfx,  &LIBBASE->sd.bitMapNVGfxAttrBase },
     { NULL, NULL }
     };
 
     InitSemaphore(&globalLock);
 
     /* the DRM spinlocks (include/linux/spinlock.h) are kernel spinlocks */
-    KernelBase = OpenResource("kernel.resource");
+    KernelBase = OpenResource((CONST_STRPTR)"kernel.resource");
 
     D(bug("[Nouveau] %s: library init entered\n", __func__));
 
@@ -51,9 +51,9 @@ static ULONG NVGfx_Init(LIBBASETYPEPTR LIBBASE)
         return FALSE;
     }
 
-    LIBBASE->sd.basegc = OOP_FindClass(CLID_Hidd_GC);
-    LIBBASE->sd.basebm = OOP_FindClass(CLID_Hidd_BitMap);
-    LIBBASE->sd.basei2c = OOP_FindClass(CLID_Hidd_I2C);
+    LIBBASE->sd.basegc = OOP_FindClass((CONST_STRPTR)CLID_Hidd_GC);
+    LIBBASE->sd.basebm = OOP_FindClass((CONST_STRPTR)CLID_Hidd_BitMap);
+    LIBBASE->sd.basei2c = OOP_FindClass((CONST_STRPTR)CLID_Hidd_I2C);
     
     LIBBASE->sd.mid_CopyMemBox16    = OOP_GetMethodID((STRPTR)IID_Hidd_BitMap, moHidd_BitMap_CopyMemBox16);
     LIBBASE->sd.mid_CopyMemBox32    = OOP_GetMethodID((STRPTR)IID_Hidd_BitMap, moHidd_BitMap_CopyMemBox32);

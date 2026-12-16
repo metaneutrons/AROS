@@ -82,7 +82,7 @@ int request_threaded_irq(unsigned int irq, irq_handler_t handler, irq_handler_t 
 
     entry->is.is_Node.ln_Type = NT_INTERRUPT;
     entry->is.is_Node.ln_Pri = 10;
-    entry->is.is_Node.ln_Name = (STRPTR)(name ? name : "nouveau");
+    entry->is.is_Node.ln_Name = (char *)(name ? name : "nouveau");
     entry->is.is_Code = (VOID_FUNC)irq_dispatcher;
     entry->is.is_Data = entry;
 
