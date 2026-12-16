@@ -16,3 +16,29 @@ unit and geometry to match the actual partition. Control = "LONGNAMES"
 enables long filenames. See the BFS README for the full mount list and
 administration commands. For a mounted BFS0: volume, run C:bfs info BFS0:
 to inspect it.
+
+Booting from BFS on PC x86-64
+--------------------------------
+
+The native build also includes bfs-handler in aros-fs.pkg. It registers
+DosType 0x42465300 with FileSystem.resource before the boot volume scan.
+Use make kernel-package-fs-compress to rebuild the filesystem package.
+An explicit DOSDriver is not required for a native BFS GPT partition.
+
+C:Partition accepts SYSTYPE=BFS and WORKTYPE=BFS with SCHEME=gpt when the
+resident handler is available. If either requested volume uses BFS, both
+volumes use direct AROS GPT entries. Only the system volume is marked
+bootable. The partitioning tool applies a 124 GiB limit per BFS volume.
+For example, on an empty test disk with room for both volumes:
+
+  C:Partition DEVICE=ahci.device UNIT=0 SCHEME=gpt BOOTSIZE=100 BOOTTYPE=fat32 SYSTYPE=BFS SYSSIZE=1800 WORKTYPE=BFS MAXWORK
+
+Reboot from the installation medium after partitioning. The native EFI
+installer offers BFS on UEFI boots with the resident handler. Select the
+existing partitions and format only the intended new volumes. Install the
+loader and boot files on the FAT32 EFI system partition. Refresh the boot
+package on that partition when updating the resident handler.
+
+A loader which needs to read SYS: itself must support BFS independently.
+Including the handler does not give GRUB a BFS reader. The existing GPT
+layout with an RDB container remains the default for FFS and SFS.

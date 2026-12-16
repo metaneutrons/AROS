@@ -27,16 +27,25 @@ USER_CFLAGS := -std=gnu99
 
 BFS_CORE := alloc bootstrap_alloc btree cache crc32 crc32_zero dir extent file \
     fs fsck inode namespace refcount snapshot superblock txn
-BFS_HANDLER := startup_aros handler amiga_bio heap_aros
+BFS_HANDLER := handler amiga_bio heap_aros
 BFS_COMMAND := bfs bfs_common bfs_format bfs_snapshot bfs_check
 
 # The DOS handler provides its own process entry and Exec-backed heap.
 %build_prog mmake=workbench-fs-bfs-handler progname=bfshandler objdir=$(BFS_OBJ)/handler \
     targetdir=$(AROS_FS) usestartup=no ldflags="$(LDFLAGS) $(NOSTARTUP_OBJECTS) -static" \
     cflags="$(CFLAGS) -ffreestanding -fno-builtin -fno-stack-protector -fno-common" \
-    files="$(addprefix $(BFS_DIR)/src/amiga/,$(BFS_HANDLER)) $(addprefix $(BFS_DIR)/src/core/,$(BFS_CORE))"
+    files="$(addprefix $(BFS_DIR)/src/amiga/,startup_aros $(BFS_HANDLER)) $(addprefix $(BFS_DIR)/src/core/,$(BFS_CORE))"
 
 %build_prog mmake=workbench-fs-bfs-command progname=bfs objdir=$(BFS_OBJ)/command targetdir=$(AROS_C) \
     files="$(addprefix $(BFS_DIR)/tools/,$(BFS_COMMAND))"
+
+# Register the DosType before DOS scans for bootable volumes.
+#MM kernel-fs-bfs : workbench-fs-bfs-fetch includes
+USER_LDFLAGS := -static
+
+%build_module mmake=kernel-fs-bfs modname=bfs modtype=handler \
+    objdir=$(BFS_OBJ)/resident \
+    cflags="$(CFLAGS) -ffreestanding -fno-builtin -fno-stack-protector -fno-common" \
+    files="resident $(addprefix $(BFS_DIR)/src/amiga/,$(BFS_HANDLER)) $(addprefix $(BFS_DIR)/src/core/,$(BFS_CORE))"
 
 %common
