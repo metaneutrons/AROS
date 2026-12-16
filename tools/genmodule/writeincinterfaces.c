@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2012, The AROS Development Team
+ * Copyright (C) 2012-2026, The AROS Development Team
  * All right reserved.
  *
  * Licensed under the AROS PUBLIC LICENSE (APL) Version 1.1
@@ -59,7 +59,7 @@ static void writeincinterface(struct config *cfg, struct interfaceinfo *in)
             "    static OOP_MethodID %s_mid;\n"
             "    if (!%s_mid) {\n"
             "        struct Library *OOPBase = (struct Library *)OOP_OCLASS(obj)->OOPBasePtr;\n"
-            "        %s_mid = OOP_GetMethodID(IID_%s, 0);\n"
+            "        %s_mid = OOP_GetMethodID((CONST_STRPTR)IID_%s, 0);\n"
             "    }\n"
             "    return %s_mid;\n"
             "}\n"
