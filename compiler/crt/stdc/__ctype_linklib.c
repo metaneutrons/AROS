@@ -25,7 +25,7 @@ static int __ctype_init(struct ExecBase *SysBase)
      */
     if (!_StdCBase)
     {
-        _StdCBase = (struct StdCBase *)OpenLibrary("stdc.library", 0);
+        _StdCBase = (struct StdCBase *)OpenLibrary((CONST_STRPTR)"stdc.library", 0);
         opened = 1;
     }
     if (!_StdCBase)
