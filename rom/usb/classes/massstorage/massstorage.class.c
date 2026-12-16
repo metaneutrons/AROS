@@ -3968,17 +3968,32 @@ BOOL nApplyFallback(struct NepClassMS *ncm, ULONG flag, CONST_STRPTR name,
  * firmware partition is not the system volume. Require the xorriso
  * mapping of the first data partition to the ISO primary descriptor
  * before preferring the whole-device CD filesystem over partitions. */
-static BOOL nHasLiveCDLayout(const UBYTE *buf)
+/* The GPT array can move to accommodate an Apple partition map.
+ * Both the array and its first entry must fit before ISO sector 16.
+ * The bounds leave only the low byte of each little-endian field. */
+static ULONG nLiveCDEntryOffset(const UBYTE *buf)
 {
-    static const UBYTE entriesLBA[8] = { 2 };
+    const UBYTE *gpt = buf + 512;
+    static const UBYTE zero[7] = { 0 };
+    ULONG lba = gpt[72], count = gpt[80];
+
+    if(buf[450] != 0xee || buf[510] != 0x55 || buf[511] != 0xaa ||
+       memcmp(gpt, "EFI PART", 8) ||
+       lba < 2 || lba >= 64 || memcmp(gpt + 73, zero, 7) ||
+       !count || count > (64 - lba) * 4 || memcmp(gpt + 81, zero, 3) ||
+       gpt[84] != 128 || memcmp(gpt + 85, zero, 3))
+        return 0;
+
+    return lba * 512;
+}
+
+static BOOL nHasLiveCDLayout(const UBYTE *entry)
+{
     static const UBYTE descriptorLBA[8] = { 64 };
     static const UBYTE gapName[8] = { 'G', 0, 'a', 0, 'p', 0, '0', 0 };
 
-    return buf[450] == 0xee && buf[510] == 0x55 && buf[511] == 0xaa &&
-           !memcmp(buf + 512, "EFI PART", 8) &&
-           !memcmp(buf + 512 + 72, entriesLBA, sizeof(entriesLBA)) &&
-           !memcmp(buf + 1024 + 32, descriptorLBA, sizeof(descriptorLBA)) &&
-           !memcmp(buf + 1024 + 56, gapName, sizeof(gapName));
+    return !memcmp(entry + 32, descriptorLBA, sizeof(descriptorLBA)) &&
+           !memcmp(entry + 56, gapName, sizeof(gapName));
 }
 
 static BOOL nHasLiveCDDescriptors(const UBYTE *buf)
@@ -4008,6 +4023,7 @@ static BOOL nIsLiveCD(struct NepClassMS *ncm)
 {
     struct NepMSBase *nh = ncm->ncm_ClsBase;
     UBYTE *buf;
+    ULONG offset = 0;
     BOOL found;
 
     if(ncm->ncm_DeviceType != PDT_DIRECT_ACCESS ||
@@ -4018,7 +4034,10 @@ static BOOL nIsLiveCD(struct NepClassMS *ncm)
     if(!buf)
         return FALSE;
 
-    found = nReadLiveCD(ncm, buf, 0, 3 * 512) &&
+    if(nReadLiveCD(ncm, buf, 0, 2 * 512))
+        offset = nLiveCDEntryOffset(buf);
+
+    found = offset && nReadLiveCD(ncm, buf, offset, 512) &&
             nHasLiveCDLayout(buf) &&
             nReadLiveCD(ncm, buf, 16 * 2048, 4096) &&
             nHasLiveCDDescriptors(buf);
