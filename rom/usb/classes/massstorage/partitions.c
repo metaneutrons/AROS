@@ -30,6 +30,8 @@
 #include "massstorage.h"
 #include "massstorage.class.h"
 
+#include "../../../partition/hybridiso.h"
+
 #define PartitionBase ncm->ncm_ClsBase->nh_PartitionBase
 #define ExpansionBase ncm->ncm_ClsBase->nh_ExpansionBase
 
@@ -298,6 +300,12 @@ static BOOL CheckTables(struct NepClassMS *ncm,
        for any non-subtable partitions found */
     if (OpenPartitionTable(table) == 0)
     {
+        if (ncm->ncm_CUC->cuc_AutoMountCD && IsHybridISO(PartitionBase, table) &&
+            AutoMountCD(ncm))
+        {
+            ClosePartitionTable(table);
+            return TRUE;
+        }
         ph = (struct PartitionHandle *)table->table->list.lh_Head;
         while (ph->ln.ln_Succ)
         {
