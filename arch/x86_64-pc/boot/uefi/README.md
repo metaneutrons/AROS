@@ -4,15 +4,100 @@ BOOTX64.EFI starts the native PC SMP kernel in long mode. The application
 reads the original kernel.xz and five version 1 .pkg.xz files from its FAT
 volume. It links the shared AROS ELF loader directly into the EFI image,
 relocates the modules and builds the kernel tag list from the EFI memory
-map, system table and GOP framebuffer. SYS: comes from a data CD.
+map, system table and GOP framebuffer. The live CD supplies SYS:.
 
 The handoff installs an identity map and a temporary GDT, selects a new
 stack and calls the kernel with the tags and AROS boot magic. It clears
 CR0.WP after leaving firmware because early kernel setup writes through
 read-only mappings, as in the existing PC boot path. The kernel replaces
-the initial page tables. This experiment leaves BIOS and ISO targets alone.
+the initial page tables.
 
-## Build and run
+## Native EFI live ISO
+
+### UEFI only
+
+Configure a separate build directory with the usual toolchain options
+and `--target=pc-x86_64 --enable-target-variant=smp --with-bootloader=uefi`.
+Install xorriso, xz, mtools (mformat and mcopy) and the EFI compiler
+tools listed below. For an offline build set `AROS_XZ_EMBEDDED` to
+the absolute path of a Git clone containing the pinned revision.
+
+```sh
+src=/path/to/AROS/arch/x86_64-pc/boot/uefi
+gmake
+gmake bootiso
+python3 "$src/check-iso.py" --uefi-only distfiles/aros-smp-pc-x86_64.iso
+```
+
+When using an existing LLVM cross compiler, the default make target
+may try to rebuild host LLVM for the runtime libraries. To build the
+system with the installed runtimes instead, run these targets in order
+in place of the first `gmake` above.
+
+```sh
+for target in boot workbench-complete workbench compiler-stdc compiler-stdcio \
+              compiler-posixc external-openurl demos
+do
+    gmake "$target" || exit 1
+done
+```
+
+The boot target builds the PC kernel packages without the 32-bit
+Multiboot bootstrap or GRUB. The ISO target compiles BOOTX64.EFI
+and creates one UEFI El Torito entry. The GPT protective MBR has
+no boot code. Write the same image to optical media or a USB stick.
+DOS checks the x86_64 signature in `AROS.boot` at the volume root.
+
+### Hybrid BIOS and UEFI
+
+For a GRUB2 or GRUB2 graphics build with XZ boot files, use
+`gmake bootiso AROS_NATIVE_UEFI=yes` to combine the existing BIOS
+loader with native UEFI. Omit `--uefi-only` from the checker command.
+The default PC build still uses the original GRUB recipe.
+
+### Image layout and tests
+
+The UEFI entry uses a 16 MiB FAT image, also exposed as the EFI system
+partition in the GPT. The ISO and FAT roots contain matching copies of
+`EFI/BOOT/BOOTX64.EFI` and `aros.cfg`. The ISO recipe generates the
+kernel and module paths in each entry from `../modules.default` in the
+same order as GRUB. It stages the files outside the shared AROS tree.
+The checker verifies the boot catalog and compares the loader, configuration
+and configured module files on the two filesystems.
+
+For automated QEMU validation, use a disposable staging tree.
+For hybrid images only, add `debug=serial` to the default BIOS kernel
+arguments in grub.cfg. Put the following commands in `S/User-Startup`
+before packaging the test ISO. The regular recipe adds no test commands.
+
+```
+Echo >DEBUG: "AROS-ISO-SHELL-OK"
+SYS:Tools/ShowConfig >DEBUG:
+Version >DEBUG:
+```
+
+```sh
+python3 "$src/smoke.py" --uefi-only /path/to/test.iso \
+    /path/to/edk2-x86_64-code.fd /path/to/edk2-i386-vars.fd
+```
+
+The UEFI-only test runs OVMF once each with CD, EHCI and xHCI.
+For hybrid testing, replace `--uefi-only` with `--iso` for CD or
+`--usb` to attach the image
+as a removable USB disk on an EHCI controller. Use `--xhci` to test
+the same disk on an xHCI controller. Each hybrid test boots OVMF
+and SeaBIOS with only the selected medium and checks the startup
+marker, loader identity reported by ShowConfig and Workbench version.
+The USB disk uses a temporary write overlay.
+
+For USB boot, the mass-storage class must recognize the hybrid disk
+as a whole-device CD filesystem. The GPT exposes the firmware partition
+but it contains only boot files. The probe expects 512-byte sectors,
+the xorriso Gap0 mapping at LBA 64, the AROS Live CD volume identifier
+and an El Torito boot record. A different partition layout requires
+retesting this path.
+
+## Standalone build and run
 
 Use an empty output directory, the generated headers of an LLVM pc-x86_64
 SMP build and its matching ISO. Use absolute paths. The host needs Clang
@@ -115,5 +200,5 @@ in a 16 MiB staging area with at most 512 modules. Kickstart and the
 transition tables are allocated below 2 GiB. Transition memory remains
 reserved. The test assumes four-level paging, COM1 and a 32-bit RGB or
 BGR GOP mode. It uses private EFI declarations and a COFF type adapter
-for the generated AROS headers. Hardware, Secure Boot and
-distribution build integration are outside this test.
+for the generated AROS headers. Physical hardware, Secure Boot,
+32-bit EFI and installation to disk are outside this test.
