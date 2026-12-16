@@ -50,6 +50,9 @@ done
 # providing firmware with an alternate boot path.
 printf 'Echo >DEBUG: "AROS-EFI-SHELL-OK"\nSYS:Tools/ShowConfig >DEBUG:\nVersion >DEBUG:\n' > startup
 xorriso -indev "$iso" -outdev system.iso -boot_image any discard \
-    -rm_r /boot/grub /boot/pc-smp/bootstrap.xz /efi.img /efi /mach_kernel /System/Library/CoreServices/boot.efi \
-    /Extras /Developer /C/Install-grub /C/Install-grub2 -- \
+    -find / -wholename /boot/grub -or -wholename /boot/pc-smp/bootstrap.xz \
+        -or -wholename /efi.img -or -wholename /efi -or -wholename /EFI -or -wholename /mach_kernel \
+        -or -wholename /System/Library/CoreServices/boot.efi -or -wholename /Extras \
+        -or -wholename /Developer -or -wholename /C/Install-grub \
+        -or -wholename /C/Install-grub2 -exec rm_r -- \
     -map startup /S/User-Startup -commit -end
