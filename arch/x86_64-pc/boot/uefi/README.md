@@ -90,9 +90,9 @@ The installed loader opens `EFI/AROS/aros.cfg` and resolves the module
 paths relative to that directory. The ISO also contains this installer
 binary, separate from the live boot image.
 
-The installer leaves the fallback loader, firmware boot order and other
-boot managers' menus alone. Use the firmware's boot-from-file option for
-`\EFI\AROS\BOOTX64.EFI` or configure the existing manager. For example,
+The installer preserves the fallback loader and other boot managers'
+menus. As an alternative to the firmware entry, select
+`\EFI\AROS\BOOTX64.EFI` manually or configure the existing manager. For example,
 a systemd-boot entry in `loader/entries/aros.conf` can contain
 
 ```text
@@ -113,6 +113,32 @@ python3 "$src/check-iso.py" --uefi-only --before before.raw@@1048576 \
 
 Boot the original default system before and after the install. Then
 select the AROS loader and verify SYS: with the ISO removed.
+
+### Firmware boot registration
+
+After copying the native loader to a GPT partition, InstallAROS uses
+EFI runtime services to create an active AROS entry with the partition
+number, starting LBA, length, unique GPT partition GUID and the actual
+loader path. It appends the new number to BootOrder without changing
+the prior entries or BootNext. An identical entry in BootOrder is reused.
+If writing BootOrder fails, the installer attempts to remove only its new
+variable. A warning gives the manual boot path if registration fails.
+
+To check a new registration under QEMU, keep a writable OVMF variable
+store across launches. Snapshot it after the installer ISO has booted
+and again after installation, before rebooting or removing the ISO.
+Firmware can remove unused entries and change the DVD entry on restart.
+For the 512-byte-sector test disk use
+
+```sh
+virt-fw-vars -i pre.fd --output-json pre.json
+virt-fw-vars -i post.fd --output-json post.json
+python3 "$src/check-boot-order.py" --shared pre.json post.json disk.raw
+```
+
+Omit `--shared` for an empty ESP. Use `--partition N` for a GPT slot other
+than 1. Boot once without input to verify the existing default, then
+select AROS in the firmware boot manager with the ISO removed.
 
 ### Hybrid BIOS and UEFI
 
