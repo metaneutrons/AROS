@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2015-2017, The AROS Development Team. All rights reserved.
+    Copyright (C) 2015-2026, The AROS Development Team. All rights reserved.
 */
 
 #define DEBUG 0
@@ -32,6 +32,7 @@
         Frees a lock on the task lists given by LockTaskList().
 
     INPUTS
+        tlist - iterator returned by LockTaskList() to this task.
         flags - the same value as given to LockTaskList().
 
     RESULT
@@ -52,23 +53,16 @@
     AROS_LIBFUNC_INIT
 
 #ifdef TASKRES_ENABLE
-    struct TaskListPrivate *taskList, *tltmp, *found;
-#endif /* TASKRES_ENABLE */
+    struct TaskListPrivate *taskList, *tltmp, *found = NULL;
+    const struct Task *thisTask = FindTask(NULL);
 
-    D(bug("[TaskRes] UnLockTaskList: flags = $%lx\n", flags));
-
-#ifdef TASKRES_ENABLE
-    /*
-     * The handle names the iterator: a task may hold several with the
-     * same flags, nested, and the one to drop is the one passed in. The
-     * semaphore is released only for an iterator that was found, as only
-     * those took it, and only after the iterator is off the list.
-     */
-    found = NULL;
+    /* Nested iterators can have the same owner and flags. */
     task_ListLock(TaskResBase);
     ForeachNodeSafe(&TaskResBase->trb_LockedLists, taskList, tltmp)
     {
-        if (taskList == (struct TaskListPrivate *)tlist)
+        if (taskList == (struct TaskListPrivate *)tlist &&
+            (struct Task *)taskList->tlp_Node.ln_Name == thisTask &&
+            taskList->tlp_Flags == flags)
         {
             D(bug("[TaskRes] UnLockTaskList: Releasing TaskList @ 0x%p\n", taskList));
             Remove(&taskList->tlp_Node);
@@ -82,13 +76,14 @@
     {
         FreeMem(found, sizeof(struct TaskListPrivate));
         ReleaseSemaphore(&TaskResBase->trb_Sem);
+        task_CleanList(NULL, TaskResBase);
     }
-
-    /* Purge expired entries from the list... */
-    task_CleanList(NULL, TaskResBase);
 #else
-    Enable();
-    FreeVec(tlist);
+    if (tlist)
+    {
+        Enable();
+        FreeVec(tlist);
+    }
 #endif /* TASKRES_ENABLE */
 
     AROS_LIBFUNC_EXIT
