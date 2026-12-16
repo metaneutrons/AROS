@@ -91,7 +91,7 @@ static SIPTR __attribute__((noinline)) __startup_entry_body(STRPTR argstr, ULONG
 
     D(bug("%s(\"%s\", %d, %x)\n", __func__, argstr, argsize, sysBase));
 
-    _TaskResBase = OpenResource("task.resource");
+    _TaskResBase = OpenResource((CONST_STRPTR)"task.resource");
     if ((TaskResBase = _TaskResBase) != NULL)
         InitTaskHooks(__startup_latehook_dispatcher, TASKHOOK_TYPE_LATEINIT, THF_IAR);
 

@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2007, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Support files for purify (incomplete)
 */
@@ -196,10 +196,10 @@ extern void RT_ShowRTStack (void);
             || mem+size <= nodeAfter->Memory
         )
         {
-            kprintf ("Purify: Tried to set state %s for unpurifed memory at %p:%ld\n"
+            kprintf ("Purify: Tried to set state %s for unpurifed memory at %p:%lu\n"
                 , pmsNames[state]
                 , memPtr
-                , size
+                , (unsigned long)size
             );
             return;
         }
@@ -212,11 +212,11 @@ extern void RT_ShowRTStack (void);
         if (mem+size <= node->Memory+node->Size)
             memset (&node->State[mem - node->Memory], state, size);
         else
-            kprintf ("Purify: %p:%ld exceeds PNode %p:%ld\n"
+            kprintf ("Purify: %p:%lu exceeds PNode %p:%lu\n"
                 , mem
-                , size
+                , (unsigned long)size
                 , node->Memory
-                , node->Size
+                , (unsigned long)node->Size
             );
     }
 } /* Purify_SetState */
@@ -273,20 +273,20 @@ extern void RT_ShowRTStack (void);
     /* Is there one ? */
     if (!node)
     {
-        kprintf ("Purify: Illegal access %p:%ld\n"
+        kprintf ("Purify: Illegal access %p:%lu\n"
             , mem
-            , size
+            , (unsigned long)size
         );
         RT_ShowRTStack ();
     }
     else
     {
         if (mem+size > node->Memory+node->Size)
-            kprintf ("Purify: Access %p:%ld beyond bounds %p:%ld\n"
+            kprintf ("Purify: Access %p:%lu beyond bounds %p:%lu\n"
                 , mem
-                , size
+                , (unsigned long)size
                 , node->Memory
-                , node->Size
+                , (unsigned long)node->Size
             );
         else
         {

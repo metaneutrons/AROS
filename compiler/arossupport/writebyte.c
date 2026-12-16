@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2001, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Write a big endian byte from a streamhook
 */
@@ -50,6 +50,6 @@
 ******************************************************************************/
 {
     struct BEIOM_Write wr = {BEIO_WRITE, data};
-    return (CallHookA (hook, stream, &wr) != EOF);
+    return (CallHookA (hook, stream, &wr) != (IPTR)EOF);
 } /* WriteByte */
 

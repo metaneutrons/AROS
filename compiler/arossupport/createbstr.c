@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2014, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <dos/bptr.h>
@@ -11,7 +11,7 @@
 BSTR CreateBSTR(CONST_STRPTR src)
 {
     STRPTR dst;
-    ULONG len = strlen(src);
+    ULONG len = strlen((const char *)src);
     ULONG size = AROS_BSTR_MEMSIZE4LEN(len);
 
     dst = AllocVec(size, MEMF_ANY);

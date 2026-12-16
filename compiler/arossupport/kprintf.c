@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2022, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Formats a message and makes sure the user will see it.
 */
@@ -62,7 +62,7 @@ extern int vkprintf (const char * format, va_list args);
     int          result;
 
     va_start (ap, fmt);
-    struct Library *KernelBase = OpenResource("kernel.resource");
+    struct Library *KernelBase = OpenResource((CONST_STRPTR)"kernel.resource");
     if (KernelBase)
     {
         result = KrnBug(fmt, ap);

@@ -99,7 +99,7 @@ void *_set_libinitbase(const struct __aros_libinit_sets *s, struct Library *lib,
 
     if (oopbaseptr)
     {
-        *oopbaseptr = OpenLibrary("oop.library", 0);
+        *oopbaseptr = OpenLibrary((CONST_STRPTR)"oop.library", 0);
         if (*oopbaseptr == NULL)
             return NULL;
     }

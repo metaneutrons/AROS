@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2016, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Prints a hexdump of a memory region
 */
@@ -59,7 +59,7 @@
     for (t=0; t<end; t++)
     {
         if ((t&15) == 0)
-            kprintf ("%p:", offset+t);
+            kprintf ("%p:", (void *)(offset+t));
 
         if ((t&3) == 0)
             kprintf (" ");

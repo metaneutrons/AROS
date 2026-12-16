@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2017, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Read a big endian structure from a streamhook
 */
@@ -223,7 +223,7 @@ struct ReadLevel
 
         case SDT_IGNORE: {   /* Ignore x bytes */
         struct BEIOM_Ignore ig = {BEIO_IGNORE, IDESC};
-            if (CallHookA (hook, stream, &ig) == EOF)
+            if (CallHookA (hook, stream, &ig) == (IPTR)EOF)
                 goto error;
 
             break; }
@@ -266,7 +266,7 @@ struct ReadLevel
 
         struct BEIOM_Ignore ig = {BEIO_IGNORE, count};
 
-            if (CallHookA (hook, stream, &ig) == EOF)
+            if (CallHookA (hook, stream, &ig) == (IPTR)EOF)
                 goto error;
 
             memset (curr->s + offset, value, count);
@@ -284,7 +284,7 @@ struct ReadLevel
 
         struct BEIOM_Ignore ig = {BEIO_IGNORE, count << 2};
 
-            if (CallHookA (hook, stream, &ig) == EOF)
+            if (CallHookA (hook, stream, &ig) == (IPTR)EOF)
                 goto error;
 
             while (count --)
