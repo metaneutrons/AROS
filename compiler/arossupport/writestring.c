@@ -49,11 +49,11 @@
 
 ******************************************************************************/
 {
-    struct BEIOM_Write wr = {BEIO_WRITE,};
+    struct BEIOM_Write wr = { BEIO_WRITE, 0 };
     do
     {
       wr.Data = *data;
-        if (CallHookA (hook, stream, &wr) == EOF)
+        if (CallHookA (hook, stream, &wr) == (IPTR)EOF)
             return FALSE;
     } while (*data ++);
 

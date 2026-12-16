@@ -198,7 +198,7 @@ BOOL InitCoolImageClass(struct Library *CyberGfxBase)
     {
         if (!cool_imageclass)
         {
-            cool_imageclass = MakeClass(NULL, IMAGECLASS, NULL, sizeof(struct CoolImageData), 0UL);
+            cool_imageclass = MakeClass(NULL, (ClassID)IMAGECLASS, NULL, sizeof(struct CoolImageData), 0UL);
         }
         
         if (cool_imageclass)
