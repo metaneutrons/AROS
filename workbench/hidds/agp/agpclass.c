@@ -32,12 +32,12 @@ OOP_Object * METHOD(AGP, Root, New)
     {
         struct HIDDAGPData * adata = OOP_INST_DATA(cl, o);
         NEWLIST(&adata->classes);
-        HiddAgpRegisterClass(adata, CLID_Hidd_i845BridgeDevice);
-        HiddAgpRegisterClass(adata, CLID_Hidd_i7505BridgeDevice);
-        HiddAgpRegisterClass(adata, CLID_Hidd_SiSBridgeDevice);
-        HiddAgpRegisterClass(adata, CLID_Hidd_VIABridgeDevice);
-        HiddAgpRegisterClass(adata, CLID_Hidd_VIAAgp3BridgeDevice);
-        HiddAgpRegisterClass(adata, CLID_Hidd_SiSAgp3BridgeDevice);
+        HiddAgpRegisterClass(adata, (STRPTR)CLID_Hidd_i845BridgeDevice);
+        HiddAgpRegisterClass(adata, (STRPTR)CLID_Hidd_i7505BridgeDevice);
+        HiddAgpRegisterClass(adata, (STRPTR)CLID_Hidd_SiSBridgeDevice);
+        HiddAgpRegisterClass(adata, (STRPTR)CLID_Hidd_VIABridgeDevice);
+        HiddAgpRegisterClass(adata, (STRPTR)CLID_Hidd_VIAAgp3BridgeDevice);
+        HiddAgpRegisterClass(adata, (STRPTR)CLID_Hidd_SiSAgp3BridgeDevice);
     }
 
     return o;
@@ -65,7 +65,7 @@ OOP_Object * METHOD(AGP, Hidd_AGP, GetBridgeDevice)
         ForeachNode(&adata->classes, name)
         {
             struct pHidd_AGPBridgeDevice_Initialize imsg = {
-            .mID    = OOP_GetMethodID(IID_Hidd_AGPBridgeDevice, moHidd_AGPBridgeDevice_Initialize)
+            .mID    = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_AGPBridgeDevice, moHidd_AGPBridgeDevice_Initialize)
             };
 
             OOP_Object * bridgedevice = OOP_NewObject(NULL, name->name, NULL);
