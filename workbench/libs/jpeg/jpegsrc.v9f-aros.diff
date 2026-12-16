@@ -579,3 +579,21 @@ diff -ruN jpeg-9f/jmemamiga.c jpeg-9f.aros/jmemamiga.c
 +
 +ADD2INITLIB(JPEG_Init, 0);
 +ADD2EXPUNGELIB(JPEG_Expunge, 0)
+--- jpeg-9f/jmorecfg.h
++++ jpeg-9f.aros/jmorecfg.h
+@@ -244,5 +244,14 @@
+ #define LOCAL(type)		static type
+ /* a function referenced thru EXTERNs: */
+-#define GLOBAL(type)		type
++
++#ifndef JPEG_GLOBAL
++#define JPEG_GLOBAL(type) type
++#ifdef __AROS_ALIAS_GLOBAL
++# undef GLOBAL
++#else
++# define __AROS_ALIAS_GLOBAL
++# define GLOBAL(type) JPEG_GLOBAL(type)
++#endif
++#endif
+ /* a reference to a GLOBAL function: */
+ #define EXTERN(type)		extern type

@@ -82,8 +82,22 @@
 #define SCSI_WRITE_UNCORRECTABLE                 0x45
 #define SCSI_READ_VERIFY_SECTORS                 0x40
 #define SCSI_READ_VERIFY_SECTORS_EXT             0x42
-#define SCSI_READ_BUFFER                         0xE4
-#define SCSI_WRITE_BUFFER                        0xE8
+
+#define HW_SCSI_READ_BUFFER 0xE4
+#ifdef __AROS_ALIAS_SCSI_READ_BUFFER
+# undef SCSI_READ_BUFFER
+#else
+# define __AROS_ALIAS_SCSI_READ_BUFFER
+# define SCSI_READ_BUFFER HW_SCSI_READ_BUFFER
+#endif
+
+#define HW_SCSI_WRITE_BUFFER 0xE8
+#ifdef __AROS_ALIAS_SCSI_WRITE_BUFFER
+# undef SCSI_WRITE_BUFFER
+#else
+# define __AROS_ALIAS_SCSI_WRITE_BUFFER
+# define SCSI_WRITE_BUFFER HW_SCSI_WRITE_BUFFER
+#endif
 #define SCSI_EXECUTE_DEVICE_DIAG                 0x90
 #define SCSI_EXECUTE_DIAG                        SCSI_EXECUTE_DEVICE_DIAG
 #define SCSI_SET_FEATURES                        0xEF

@@ -105,14 +105,26 @@
     (APTR) Trampoline_##name};                                              \
     SAVEDS ASM void name( chr, buffer)
 
-  #define ENTRY(func) (APTR)&Gate_##func
+#define SDI_MISC_ENTRY(func) (APTR)&Gate_##func
+#ifdef __AROS_ALIAS_ENTRY
+# undef ENTRY
+#else
+# define __AROS_ALIAS_ENTRY
+# define ENTRY(func) SDI_MISC_ENTRY(func)
+#endif
 
 #else
 
   #define PUTCHARPROTO(name, chr, buffer)                                   \
     SAVEDS ASM void name(REG(d0, chr), REG(a3, buffer))
 
-  #define ENTRY(func) (APTR)func
+#define SDI_MISC_ENTRY(func) (APTR)func
+#ifdef __AROS_ALIAS_ENTRY
+# undef ENTRY
+#else
+# define __AROS_ALIAS_ENTRY
+# define ENTRY(func) SDI_MISC_ENTRY(func)
+#endif
 
 #endif /* __MORPHOS__ */
 
