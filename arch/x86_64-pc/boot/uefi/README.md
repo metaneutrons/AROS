@@ -1,0 +1,119 @@
+# AROS x86-64 EFI boot experiment
+
+BOOTX64.EFI starts the native PC SMP kernel in long mode. The application
+reads the original kernel.xz and five version 1 .pkg.xz files from its FAT
+volume. It links the shared AROS ELF loader directly into the EFI image,
+relocates the modules and builds the kernel tag list from the EFI memory
+map, system table and GOP framebuffer. SYS: comes from a data CD.
+
+The handoff installs an identity map and a temporary GDT, selects a new
+stack and calls the kernel with the tags and AROS boot magic. It clears
+CR0.WP after leaving firmware because early kernel setup writes through
+read-only mappings, as in the existing PC boot path. The kernel replaces
+the initial page tables. This experiment leaves BIOS and ISO targets alone.
+
+## Build and run
+
+Use an empty output directory, the generated headers of an LLVM pc-x86_64
+SMP build and its matching ISO. Use absolute paths. The host needs Clang
+with COFF support, lld-link, Git, tar, xxd, xorriso, Python 3 with lzma, QEMU
+and OVMF.
+
+The build fetches a pinned revision of [XZ Embedded](https://github.com/tukaani-project/xz-embedded)
+under 0BSD. For offline builds pass an absolute path to a local clone
+containing that revision as the third argument to build.sh. The build
+exports the source and license into xz-src in the output directory.
+
+```sh
+src=/path/to/AROS/arch/x86_64-pc/boot/uefi
+"$src/build.sh" /path/to/build/bin/pc-x86_64-smp/gen /path/to/AROS-nightly-smp.iso
+python3 "$src/smoke.py" /path/to/edk2-x86_64-code.fd /path/to/edk2-i386-vars.fd
+```
+
+The test uses QEMU TCG, four CPUs, fresh OVMF variables and a FAT snapshot.
+The data ISO omits the EFI boot files, GRUB, the PC bootstrap and the El
+Torito boot catalog. At 512 and 256 MiB the test checks the direct handoff,
+six successful decompressions, four usable APICs and shell output from Echo
+and Version. A third boot uses uncompressed files at 256 MiB.
+
+Disposable FAT copies exercise a missing filesystem package, a truncated
+base package and a malformed kernel. XZ tests cover a bad block CRC,
+a truncated footer, concatenated streams, oversized output and a missing
+block check. Each must fail before the handoff. The bad CRC case also
+provides a valid uncompressed kernel to check the fallback policy.
+
+## Boot menu
+
+The supplied configuration selects the first entry after three seconds.
+The second entry adds `nomonitors` to skip disk-based display drivers.
+Both use the same SMP files. In the UEFI text console, Up and Down move
+the selection and wrap around. The first key stops the countdown.
+Press Enter to boot or E to edit the selected arguments for one boot.
+Left, Right, Home, End, Backspace and Delete work in the editor. Enter
+boots with the edited line. Esc discards it and returns to the menu.
+The loader never writes the configuration back to the volume.
+
+The QEMU tests send keys through the emulated keyboard and verify the
+resulting arguments with ShowConfig. Tests also cover a non-first
+default, automatic startup, cancellation and skipping the menu.
+
+## Boot configuration
+
+Edit `aros.cfg` in the root of the EFI FAT volume. The build copies the
+[default file](aros.cfg) there and embeds the same configuration in the
+EFI executable for volumes without this file. A present but invalid file
+stops the boot with a serial diagnostic.
+
+Use ASCII text up to 8192 bytes. Blank lines and lines starting with
+`#` after optional whitespace are ignored. LF and CRLF both work.
+Use lowercase directives with a space or tab before the value.
+
+* `default N` chooses an entry by number, starting at 1. The default is 1.
+* `timeout N` sets 0 to 300 seconds. Zero boots immediately. Named entries
+  default to five seconds. Put both global settings before the entries.
+* `entry title` begins a self-contained boot entry. Use up to 12 entries
+  with unique titles of up to 60 printable characters. Each entry has
+  its own kernel, modules and arguments. The original single profile
+  without an entry heading still boots immediately unless a timeout is set.
+* `kernel path` selects one ELF kernel. It must precede all modules.
+* `module path` adds a version 1 package or a single relocatable ELF
+  object in file order. The limit is 64 files including the kernel.
+* `args text` supplies the kernel command line once. Omitting it gives
+  an empty command line. Keep `debug=serial` for the serial smoke tests.
+
+Paths are relative to the FAT root. Use forward slashes for directories
+and at most 240 characters. Spaces within a path are literal. Use no
+quotes, drive names or dot components. An explicit lowercase `.xz`
+suffix requires that exact compressed file. For other names the loader
+tries the compressed variant and falls back as described below.
+
+The custom QEMU case relocates the kernel, splits one ELF member out
+of the USB package and checks the additional argument through the
+running system's ShowConfig command. Other cases check missing and
+invalid configuration files. Run the standalone parser tests with
+
+```sh
+clang -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined \
+    "$src/config.c" "$src/test_config.c" -o test-config
+./test-config
+```
+
+## Compression
+
+The loader tries the .xz name first and opens the plain file only when
+the compressed file is absent. It accepts a single LZMA2 stream with
+CRC32 and requires the decoder to consume the whole file. XZ_SINGLE uses
+the output as its dictionary. The compressed input and decoder state are
+released after each file. Each input is limited to 16 MiB.
+
+## Limits
+
+Use trusted local images only. The parser checks package boundaries and
+ELF section extents. It relies on the shared loader for relocation and
+assumes valid symbol and relocation records. The configured files must fit
+in a 16 MiB staging area with at most 512 modules. Kickstart and the
+transition tables are allocated below 2 GiB. Transition memory remains
+reserved. The test assumes four-level paging, COM1 and a 32-bit RGB or
+BGR GOP mode. It uses private EFI declarations and a COFF type adapter
+for the generated AROS headers. Hardware, Secure Boot and
+distribution build integration are outside this test.
