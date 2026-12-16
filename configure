@@ -1033,6 +1033,7 @@ enable_amigaos_compliance
 with_kernel_toolchain_prefix
 with_elf_toolchain_prefix
 with_aros_toolchain
+with_bootloader
 with_grub2_version
 with_grub2_splash
 enable_lzma
@@ -1049,7 +1050,6 @@ with_cpu
 with_fpu
 with_float
 with_portssources
-with_bootloader
 with_iconset
 with_theme
 with_mesagl
@@ -1826,6 +1826,8 @@ Optional Packages:
   --with-aros-toolchain=PREFIX
                           Specify prebuilt AROS toolchain. Use yes for default
                           name
+  --with-bootloader=NAME  Use a specific bootloader (uefi for native PC x86_64
+                          SMP)
   --with-grub2-version=VERSION
                           Use Grub2-VERSION for building AROS
   --with-grub2-splash=... Specify the splash image to use for grub2 (defaults
@@ -1846,7 +1848,6 @@ Optional Packages:
   --with-float=<spec>     Specify floating point ABI
                           (default=$gcc_default_float_abi).
   --with-portssources=DIR Where to download sourcecode for external ports
-  --with-bootloader=NAME  Use a specific bootloader
   --with-iconset=NAME     Use a specific Icon-set (default=Gorilla).
   --with-theme=NAME       Use a specific GUI Theme
   --with-mesagl=family    Which version of MesaGL to build
@@ -12047,6 +12048,36 @@ else
     esac
 fi
 
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking which bootloader to use" >&5
+printf %s "checking which bootloader to use... " >&6; }
+
+# Check whether --with-bootloader was given.
+if test ${with_bootloader+y}
+then :
+  withval=$with_bootloader; target_bootloader=$withval
+else case e in #(
+  e) target_bootloader=$target_bootloader ;;
+esac
+fi
+
+if test "$target_bootloader" = "none"; then
+    aros_target_bootloader=""
+else
+    aros_target_bootloader="$target_bootloader"
+fi
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $target_bootloader" >&5
+printf "%s\n" "$target_bootloader" >&6; }
+
+if test "$target_bootloader" = uefi; then
+    if test "$aros_target_arch-$aros_target_cpu-$aros_target_variant" != pc-x86_64-smp; then
+        as_fn_error $? "The native UEFI loader requires pc-x86_64 with --enable-target-variant=smp" "$LINENO" 5
+    fi
+    # The GRUB installer commands are normally part of workbench-c.
+    for dir in grub-tools grub2-tools grub2-host grub2-aros; do
+        mmake_ignore_dirs="$mmake_ignore_dirs$export_newline""ignoredir $dir"
+    done
+fi
+
 case "$target_bootloader" in
     grub2*)
         { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking which version of grub2 to build" >&5
@@ -12188,6 +12219,11 @@ fi
           have_lzma=no
         fi
 
+        ;;
+esac
+
+case "$target_bootloader" in
+    grub2*|uefi)
         # Extract the first word of "xorriso", so it can be a program name with args.
 set dummy xorriso; ac_word=$2
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
@@ -12299,6 +12335,11 @@ fi
 "
         fi
 
+        ;;
+esac
+
+case "$target_bootloader" in
+    grub2*)
                for ac_header in libelf.h
 do :
   ac_fn_c_check_header_compile "$LINENO" "libelf.h" "ac_cv_header_libelf_h" "$ac_includes_default"
@@ -13101,26 +13142,6 @@ else
 fi
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $AROS_PORTSSRCDIR" >&5
 printf "%s\n" "$AROS_PORTSSRCDIR" >&6; }
-
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking which bootloader to use" >&5
-printf %s "checking which bootloader to use... " >&6; }
-
-# Check whether --with-bootloader was given.
-if test ${with_bootloader+y}
-then :
-  withval=$with_bootloader; target_bootloader=$withval
-else case e in #(
-  e) target_bootloader=$target_bootloader ;;
-esac
-fi
-
-if test "$target_bootloader" = "none"; then
-    aros_target_bootloader=""
-else
-    aros_target_bootloader="$target_bootloader"
-fi
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $target_bootloader" >&5
-printf "%s\n" "$target_bootloader" >&6; }
 
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking which icon-set to use" >&5
 printf %s "checking which icon-set to use... " >&6; }

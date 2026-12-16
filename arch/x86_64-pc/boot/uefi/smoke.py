@@ -117,7 +117,7 @@ def prepare(esp, case, failure):
         path.write_bytes(lzma.compress(payload, check=check))
 
 
-def boot(case, code, template, ram, failure=None):
+def boot(case, code, template, ram, failure=None, iso=None):
     log = Path(case + ".serial")
     log.write_text("")
     with tempfile.TemporaryDirectory(dir=".") as scratch:
@@ -133,16 +133,33 @@ def boot(case, code, template, ram, failure=None):
             "-accel", "tcg,thread=multi", "-m", str(ram), "-smp", "4",
             "-display", "none", "-nic", "none", "-monitor", "stdio", "-no-reboot",
             "-serial", f"file:{log}",
-            "-drive", f"if=pflash,format=raw,readonly=on,file={code}",
-            "-drive", f"if=pflash,format=raw,file={variables}",
-            "-drive", f"if=ide,index=0,format=raw,snapshot=on,file=fat:ro:{esp}",
-            "-cdrom", "system.iso", "-boot", "c",
         ]
+        bios = case.endswith("-bios")
+        if not bios:
+            args += [
+                "-drive", f"if=pflash,format=raw,readonly=on,file={code}",
+                "-drive", f"if=pflash,format=raw,file={variables}",
+            ]
+        if case.startswith(("usb-", "xhci-")):
+            controller = "qemu-xhci" if case.startswith("xhci-") else "usb-ehci"
+            args += [
+                "-device", f"{controller},id=usb",
+                "-drive", f"if=none,id=stick,format=raw,snapshot=on,file={iso}",
+                "-device", "usb-storage,bus=usb.0,drive=stick,removable=on,bootindex=1",
+            ]
+        elif iso:
+            args += ["-cdrom", iso, "-boot", "d"]
+        else:
+            args += [
+                "-drive", f"if=ide,index=0,format=raw,snapshot=on,file=fat:ro:{esp}",
+                "-cdrom", "system.iso", "-boot", "c",
+            ]
         stop = "AROS EFI: load failed" if failure else "Workbench "
         sent = False
         with subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL) as guest:
             try:
-                deadline = time.monotonic() + 90
+                timeout = 240 if case.startswith(("usb-", "xhci-")) else 90
+                deadline = time.monotonic() + timeout
                 while guest.poll() is None and time.monotonic() < deadline:
                     text = log.read_text(errors="replace")
                     if case in KEYS and not sent and "AROS EFI: menu ready" in text:
@@ -158,9 +175,19 @@ def boot(case, code, template, ram, failure=None):
                 except subprocess.TimeoutExpired:
                     guest.kill()
         text = log.read_text(errors="replace")
-        if "Multiboot2" in text or "[bootstrap:" in text or "SYSTEM PANIC" in text:
-            raise RuntimeError(f"{case}: unexpected boot path or panic, see {log}")
-        markers = ["AROS EFI x64"]
+        if "SYSTEM PANIC" in text or "System halted." in text:
+            raise RuntimeError(f"{case}: guest halted, see {log}")
+        if iso and "AROS-ISO-SHELL-OK" not in text:
+            raise RuntimeError(f"{case}: no system startup marker, see {log}")
+        if bios:
+            if "AROS EFI x64" in text:
+                raise RuntimeError("Unexpected EFI boot via BIOS")
+            markers = ["AROS64", "4 usable", "AROS-ISO-SHELL-OK",
+                       "Loader           GRUB", "Kickstart ", "Workbench "]
+        else:
+            if "Multiboot2" in text or "[bootstrap:" in text:
+                raise RuntimeError(f"{case}: unexpected boot path, see {log}")
+            markers = ["AROS EFI x64"]
         if failure:
             markers += [failure, stop]
             if case in CONFIG_ERRORS:
@@ -171,7 +198,7 @@ def boot(case, code, template, ram, failure=None):
                 raise RuntimeError(f"{case}: failure at wrong stage")
             if "direct x64 entry" in text:
                 raise RuntimeError(f"{case}: unexpected handoff")
-        else:
+        elif not bios:
             if text.count("XZ ready") != (0 if case == "raw" else 6):
                 raise RuntimeError(f"{case}: unexpected XZ count")
             if ("built-in configuration" in text) != (case == "fallback"):
@@ -198,7 +225,8 @@ def boot(case, code, template, ram, failure=None):
             if not re.search(r"Arguments +" + re.escape(expected) + r"$", text, re.M):
                 raise RuntimeError(f"{case}: kernel arguments differ, see {log}")
             markers += ["[BOOT]", "Loader           AROS EFI", "GOP ready", "direct x64 entry",
-                        "AROS64", "ACPI:", "4 usable", "AROS-EFI-SHELL-OK",
+                        "AROS64", "ACPI:", "4 usable",
+                        "AROS-ISO-SHELL-OK" if iso else "AROS-EFI-SHELL-OK",
                         "Kickstart ", "Workbench "]
         for marker in markers:
             if marker not in text:
@@ -207,6 +235,17 @@ def boot(case, code, template, ram, failure=None):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 5 and sys.argv[1] == "--uefi-only":
+        iso, code, template = sys.argv[2:]
+        for medium in ("iso", "usb", "xhci"):
+            boot(f"{medium}-efi", code, template, 512, iso=iso)
+        sys.exit(0)
+    if len(sys.argv) == 5 and sys.argv[1] in ("--iso", "--usb", "--xhci"):
+        iso, code, template = sys.argv[2:]
+        medium = sys.argv[1][2:]
+        for case in (f"{medium}-efi", f"{medium}-bios"):
+            boot(case, code, template, 512, iso=iso)
+        sys.exit(0)
     code, template = sys.argv[1:]
     if Path("esp/bootstrap").exists():
         raise RuntimeError("unexpected legacy bootstrap")
