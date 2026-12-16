@@ -10,9 +10,10 @@ Supported USB clases -:
  - printer.class delivering an usbparallel.device for printing (tested with Canon S400/S450/S500, Hewlett Packard printers)
  - massstorage.class for flash card readers and other mass media.
    With **AutoMount CD/DVD** enabled, the class can mount the live filesystem
-   of an AROS hybrid ISO written directly to a USB drive. It recognises the
-   AROS Live CD layout with a GPT Basic Data entry named `Gap0` on drives
-   reporting 512-byte sectors. The CD filesystem sees the whole drive.
+   of a hybrid ISO written directly to a USB drive reporting 512-byte sectors.
+   The GPT must describe the ISO data and an EFI partition matching the
+   El Torito boot catalog. An optional HFS image and trailing data range
+   are supported. Other layouts follow normal partition discovery.
    Copying the ISO as a file onto an existing volume does not work.
 
 

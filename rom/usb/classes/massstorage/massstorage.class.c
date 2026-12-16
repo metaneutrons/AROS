@@ -6,7 +6,6 @@
  */
 
 #include <aros/isoascii.h>
-#include <string.h>
 #include "debug.h"
 
 #include "massstorage.class.h"
@@ -3964,95 +3963,6 @@ BOOL nApplyFallback(struct NepClassMS *ncm, ULONG flag, CONST_STRPTR name,
 #undef  ps
 #define ps nh->nh_PsdBase
 
-/* A raw copy of the AROS hybrid live CD exposes a GPT on USB. Its
- * firmware partition is not the system volume. Require the xorriso
- * mapping of the first data partition to the ISO primary descriptor
- * before preferring the whole-device CD filesystem over partitions. */
-/* The GPT array can move to accommodate an Apple partition map.
- * Both the array and its first entry must fit before ISO sector 16.
- * The bounds leave only the low byte of each little-endian field. */
-static ULONG nLiveCDEntryOffset(const UBYTE *buf)
-{
-    const UBYTE *gpt = buf + 512;
-    static const UBYTE zero[7] = { 0 };
-    ULONG lba = gpt[72], count = gpt[80];
-
-    if(buf[450] != 0xee || buf[510] != 0x55 || buf[511] != 0xaa ||
-       memcmp(gpt, "EFI PART", 8) ||
-       lba < 2 || lba >= 64 || memcmp(gpt + 73, zero, 7) ||
-       !count || count > (64 - lba) * 4 || memcmp(gpt + 81, zero, 3) ||
-       gpt[84] != 128 || memcmp(gpt + 85, zero, 3))
-        return 0;
-
-    return lba * 512;
-}
-
-static BOOL nHasLiveCDLayout(const UBYTE *entry)
-{
-    /* xorriso marks the ISO data range as GPT Basic Data. Unused
-     * entries may still contain the original start LBA and name. */
-    static const UBYTE basicData[16] = {
-        0xa2, 0xa0, 0xd0, 0xeb, 0xe5, 0xb9, 0x33, 0x44,
-        0x87, 0xc0, 0x68, 0xb6, 0xb7, 0x26, 0x99, 0xc7
-    };
-    static const UBYTE descriptorLBA[8] = { 64 };
-    static const UBYTE gapName[10] = { 'G', 0, 'a', 0, 'p', 0, '0', 0 };
-
-    return !memcmp(entry, basicData, sizeof(basicData)) &&
-           !memcmp(entry + 32, descriptorLBA, sizeof(descriptorLBA)) &&
-           !memcmp(entry + 56, gapName, sizeof(gapName));
-}
-
-static BOOL nHasLiveCDDescriptors(const UBYTE *buf)
-{
-    static const char primary[] = "\001CD001\001\0AROS-";
-    static const char eltorito[] = "\0CD001\001EL TORITO SPECIFICATION";
-
-    return !memcmp(buf, primary, sizeof(primary) - 1) &&
-           !memcmp(buf + 40, "AROS Live CD ", 13) &&
-           !memcmp(buf + 2048, eltorito, sizeof(eltorito) - 1);
-}
-
-static BOOL nReadLiveCD(struct NepClassMS *ncm, UBYTE *buf, ULONG offset, ULONG length)
-{
-    struct NepMSBase *nh = ncm->ncm_ClsBase;
-    struct IOStdReq *io = &nh->nh_IOReq;
-
-    io->io_Command = CMD_READ;
-    io->io_Data = buf;
-    io->io_Offset = offset;
-    io->io_Actual = 0;
-    io->io_Length = length;
-    return !nIOCmdTunnel(ncm, io) && io->io_Actual == length;
-}
-
-static BOOL nIsLiveCD(struct NepClassMS *ncm)
-{
-    struct NepMSBase *nh = ncm->ncm_ClsBase;
-    UBYTE *buf;
-    ULONG offset = 0;
-    BOOL found;
-
-    if(ncm->ncm_DeviceType != PDT_DIRECT_ACCESS ||
-       ncm->ncm_BlockSize != 512 || ncm->ncm_Geometry.dg_TotalSectors < 72)
-        return FALSE;
-
-    buf = psdAllocVec(4096);
-    if(!buf)
-        return FALSE;
-
-    if(nReadLiveCD(ncm, buf, 0, 2 * 512))
-        offset = nLiveCDEntryOffset(buf);
-
-    found = offset && nReadLiveCD(ncm, buf, offset, 512) &&
-            nHasLiveCDLayout(buf) &&
-            nReadLiveCD(ncm, buf, 16 * 2048, 4096) &&
-            nHasLiveCDDescriptors(buf);
-    nh->nh_IOReq.io_Data = NULL;
-    psdFreeVec(buf);
-    return found;
-}
-
 /* /// "nRemovableTask()" */
 AROS_UFH0(void, GM_UNIQUENAME(nRemovableTask))
 {
@@ -4211,10 +4121,6 @@ AROS_UFH0(void, GM_UNIQUENAME(nRemovableTask))
                                     }
                                 }
                                 // find and mount partitions
-                                else if(ncm->ncm_CUC->cuc_AutoMountCD && nIsLiveCD(ncm))
-                                {
-                                    mounted = AutoMountCD(ncm);
-                                }
                                 else if(CheckPartitions(ncm))
                                 {
                                     mounted = TRUE;
