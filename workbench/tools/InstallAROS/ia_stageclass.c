@@ -713,6 +713,9 @@ IPTR InstallStage__MUIM_IC_NextStep(Class * CLASS, Object * self, Msg message)
                         /* A failed mount may be damaged or temporarily
                          * unreadable, not blank. Formatting is always opt-in. */
                         OPTOSET(optObjCheckFormatESP, MUIA_Selected, FALSE);
+#ifdef INSTALL_NATIVE_EFI
+                        OPTOSET(optObjCheckFormatESP, MUIA_Disabled, formatted);
+#endif
                     }
                     else
                     {
