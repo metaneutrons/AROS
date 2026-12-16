@@ -13,28 +13,16 @@
 
 #include "smbioslib.h"
 
-static BOOL SMBIOS_ChecksumOK(const UBYTE *p, ULONG len)
+static BOOL SMBIOS_ParseEntryPoint(struct SMBIOSTable *st, const UBYTE *eps,
+    UBYTE version, const UBYTE *limit)
 {
-    UBYTE sum = 0;
+    if (!SMBIOS_EntryPointValid(eps, version, limit))
+        return FALSE;
 
-    while (len--)
-        sum += *p++;
-
-    return sum == 0;
-}
-
-/*
- * Fill in 'st' from an entry point candidate at 'eps'. 'anchor' says
- * which anchor was matched. Returns FALSE if the entry point is invalid.
- */
-static BOOL SMBIOS_ParseEntryPoint(struct SMBIOSTable *st, const UBYTE *eps, UBYTE version)
-{
     if (version == 3)
     {
         const struct SMBIOSEntryPoint3 *ep3 = (const struct SMBIOSEntryPoint3 *)eps;
 
-        if (ep3->length < sizeof(*ep3) || !SMBIOS_ChecksumOK(eps, ep3->length))
-            return FALSE;
         if (ep3->table_address == 0 || ep3->table_length < sizeof(struct SMBIOSHeader))
             return FALSE;
 #if __WORDSIZE < 64
@@ -51,8 +39,6 @@ static BOOL SMBIOS_ParseEntryPoint(struct SMBIOSTable *st, const UBYTE *eps, UBY
     {
         const struct SMBIOSEntryPoint2 *ep2 = (const struct SMBIOSEntryPoint2 *)eps;
 
-        if (ep2->length < sizeof(*ep2) || !SMBIOS_ChecksumOK(eps, ep2->length))
-            return FALSE;
         if (ep2->table_address == 0 || ep2->table_length < sizeof(struct SMBIOSHeader))
             return FALSE;
 
@@ -75,7 +61,7 @@ static BOOL SMBIOS_ParseEntryPoint(struct SMBIOSTable *st, const UBYTE *eps, UBY
 
 BOOL SMBIOS_Locate(struct SMBIOSTable *st)
 {
-    struct Library *EFIBase = OpenResource("efi.resource");
+    APTR EFIBase = OpenResource((CONST_STRPTR)"efi.resource");
 
     /* On UEFI firmware the entry point is published as a configuration table */
     if (EFIBase)
@@ -85,11 +71,11 @@ BOOL SMBIOS_Locate(struct SMBIOSTable *st)
         const UBYTE *eps;
 
         eps = EFI_FindConfigTable(&smbios3_guid);
-        if (eps && SMBIOS_ParseEntryPoint(st, eps, 3))
+        if (eps && SMBIOS_ParseEntryPoint(st, eps, 3, NULL))
             return TRUE;
 
         eps = EFI_FindConfigTable(&smbios_guid);
-        if (eps && SMBIOS_ParseEntryPoint(st, eps, 2))
+        if (eps && SMBIOS_ParseEntryPoint(st, eps, 2, NULL))
             return TRUE;
     }
 
@@ -99,15 +85,16 @@ BOOL SMBIOS_Locate(struct SMBIOSTable *st)
      */
 #if defined(__i386__) || defined(__x86_64__)
     {
+        const UBYTE *const limit = (const UBYTE *)0x00100000;
         const UBYTE *ptr;
 
-        for (ptr = (const UBYTE *)0x000F0000; ptr < (const UBYTE *)0x00100000; ptr += 16)
+        for (ptr = (const UBYTE *)0x000F0000; ptr < limit; ptr += 16)
         {
             if (ptr[0] != '_' || ptr[1] != 'S' || ptr[2] != 'M')
                 continue;
-            if (ptr[3] == '3' && ptr[4] == '_' && SMBIOS_ParseEntryPoint(st, ptr, 3))
+            if (ptr[3] == '3' && ptr[4] == '_' && SMBIOS_ParseEntryPoint(st, ptr, 3, limit))
                 return TRUE;
-            if (ptr[3] == '_' && SMBIOS_ParseEntryPoint(st, ptr, 2))
+            if (ptr[3] == '_' && SMBIOS_ParseEntryPoint(st, ptr, 2, limit))
                 return TRUE;
         }
     }
