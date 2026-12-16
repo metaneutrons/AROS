@@ -13,6 +13,61 @@
 
 #include "smbioslib.h"
 
+static BOOL SMBIOS_ChecksumValid(const UBYTE *entry, UBYTE length)
+{
+    UBYTE checksum = 0;
+    UBYTE i;
+
+    for (i = 0; i < length; i++)
+        checksum += entry[i];
+
+    return checksum == 0;
+}
+
+static BOOL SMBIOS_AnchorMatches(const UBYTE *entry, const char *anchor)
+{
+    while (*anchor)
+    {
+        if (*entry++ != (UBYTE)*anchor++)
+            return FALSE;
+    }
+    return TRUE;
+}
+
+/* limit is the exclusive end of the scan range, or NULL for EFI. */
+static BOOL SMBIOS_EntryPointValid(const UBYTE *entry, UBYTE version,
+    const UBYTE *limit)
+{
+    UBYTE length;
+    UBYTE minimum;
+
+    if (!entry || (version != 2 && version != 3))
+        return FALSE;
+
+    minimum = version == 2 ? sizeof(struct SMBIOSEntryPoint2)
+                           : sizeof(struct SMBIOSEntryPoint3);
+    if (limit && ((IPTR)entry >= (IPTR)limit ||
+        (IPTR)limit - (IPTR)entry < minimum))
+        return FALSE;
+
+    length = entry[version == 2 ? 5 : 6];
+    if (length < minimum || (limit && (IPTR)limit - (IPTR)entry < length))
+        return FALSE;
+
+    if (version == 2)
+    {
+        /* The DMI entry has its own checksum inside the primary one. */
+        if (!SMBIOS_AnchorMatches(entry, "_SM_") ||
+            !SMBIOS_AnchorMatches(entry + 0x10, "_DMI_") ||
+            !SMBIOS_ChecksumValid(entry + 0x10, 0x0f))
+            return FALSE;
+    }
+    else if (!SMBIOS_AnchorMatches(entry, "_SM3_"))
+        return FALSE;
+
+    return SMBIOS_ChecksumValid(entry, length);
+}
+
 static BOOL SMBIOS_ParseEntryPoint(struct SMBIOSTable *st, const UBYTE *eps,
     UBYTE version, const UBYTE *limit)
 {
