@@ -2,7 +2,7 @@
 #define _STDC_LOCALE_H_
 
 /*
-    Copyright © 1995-2025, The AROS Development Team. All rights reserved.
+    Copyright © 1995-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     C99 header file locale.h
@@ -57,8 +57,6 @@ struct lconv
 #define LC_NUMERIC	    4
 /* Affects date/time formatting (strftime(), wcsftime()) */
 #define LC_TIME		    5
-
-typedef struct __locale *locale_t;
 
 __BEGIN_DECLS
 

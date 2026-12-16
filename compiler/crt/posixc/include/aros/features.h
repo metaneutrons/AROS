@@ -1,7 +1,7 @@
 #ifndef _POSIXC_FEATURES_H
 #define _POSIXC_FEATURES_H
 /*
-    Copyright © 2020-2025, The AROS Development Team. All rights reserved.
+    Copyright © 2020-2026, The AROS Development Team. All rights reserved.
     $Id$
 */
 
@@ -143,7 +143,9 @@
 # if (_XOPEN_SOURCE >= 500)
 #  define __USE_XOPEN_EXTENDED 1
 #  define __USE_UNIX98 1
-#  define _LARGEFILE_SOURCE 1
+#  ifndef _LARGEFILE_SOURCE
+#   define _LARGEFILE_SOURCE 1
+#  endif
 #  if (_XOPEN_SOURCE >= 600)
 #   define __USE_XOPEN2K 1
 #   define __USE_ISOC99 1

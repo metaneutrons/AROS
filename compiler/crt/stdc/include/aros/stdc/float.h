@@ -30,7 +30,7 @@
 #define	DBL_MAX             1.7976931348623157E+308
 #define	DBL_MAX_10_EXP      308
 
-#if (__ISO_C_VISIBLE >= 2011)
+#if defined(__ISO_C_VISIBLE) && __ISO_C_VISIBLE >= 2011
 # define FLT_TRUE_MIN       1.40129846E-45F
 # define FLT_DECIMAL_DIG    9
 # define FLT_HAS_SUBNORM    1
@@ -52,7 +52,7 @@
   #define LDBL_MAX_EXP         (+16384)
   #define LDBL_MAX             1.189731495357231765085759326628007016E+4932L
   #define LDBL_MAX_10_EXP      (+4932)
-  #if __ISO_C_VISIBLE >= 2011
+  #if defined(__ISO_C_VISIBLE) && __ISO_C_VISIBLE >= 2011
     #define LDBL_TRUE_MIN      6.475175119438025110924438958227646552E-4966L
     #define LDBL_DECIMAL_DIG   36
     #define LDBL_HAS_SUBNORM   1
@@ -68,7 +68,7 @@
   #define LDBL_MAX_EXP         (+16384)
   #define LDBL_MAX             1.18973149535723176508575932662800702E+4932L
   #define LDBL_MAX_10_EXP      (+4932)
-  #if __ISO_C_VISIBLE >= 2011
+  #if defined(__ISO_C_VISIBLE) && __ISO_C_VISIBLE >= 2011
     #define LDBL_TRUE_MIN      3.64519953188247460252840593361941982E-4951L
     #define LDBL_DECIMAL_DIG   21
     #define LDBL_HAS_SUBNORM   1
@@ -84,7 +84,7 @@
   #define LDBL_MAX_EXP         DBL_MAX_EXP
   #define LDBL_MAX             ((long double)DBL_MAX)
   #define LDBL_MAX_10_EXP      DBL_MAX_10_EXP
-  #if __ISO_C_VISIBLE >= 2011
+  #if defined(__ISO_C_VISIBLE) && __ISO_C_VISIBLE >= 2011
     #define LDBL_TRUE_MIN      ((long double)DBL_TRUE_MIN)
     #define LDBL_DECIMAL_DIG   DBL_DECIMAL_DIG
     #define LDBL_HAS_SUBNORM   DBL_HAS_SUBNORM
@@ -100,14 +100,14 @@
   #define LDBL_MAX_EXP         (+16384)
   #define LDBL_MAX             1.18973149535723176508575932662800702E+4932L
   #define LDBL_MAX_10_EXP      (+4932)
-  #if __ISO_C_VISIBLE >= 2011
+  #if defined(__ISO_C_VISIBLE) && __ISO_C_VISIBLE >= 2011
     #define LDBL_TRUE_MIN      3.64519953188247460252840593361941982E-4951L
     #define LDBL_DECIMAL_DIG   21
     #define LDBL_HAS_SUBNORM   1
   #endif
 #endif
 
-# if (__ISO_C_VISIBLE >= 1999)
+# if defined(__ISO_C_VISIBLE) && __ISO_C_VISIBLE >= 1999
 # if defined __riscv || defined __aarch64__ || defined __arm__
 #  define FLT_EVAL_METHOD    0
 #  define DECIMAL_DIG        17
