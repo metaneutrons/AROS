@@ -214,25 +214,18 @@ BYTE FNAME_SDCIO(ReadSector32)(struct sdcard_Unit *unit, ULONG block,
 
         if (SDCBUS_SendCmd(sdcReadTags, bus) != -1)
         {
-            if (SDCBUS_WaitCmd(SDHCI_PS_CMD_INHIBIT|SDHCI_PS_DATA_INHIBIT, 100000, bus) != -1)
-            {
-                if (chunk > 1 && !sdcard_StopRead(unit, bus))
-                    retVal = IOERR_ABORTED;
-
-                /* A card that never acknowledged the stop is still streaming
-                   as far as it knows, so this chunk did not arrive intact. */
-                if (retVal == 0)
-                    *act += chunk << sectorShift;
-            }
-            else
+            if (SDCBUS_WaitCmd(SDHCI_PS_CMD_INHIBIT|SDHCI_PS_DATA_INHIBIT, 100000, bus) == -1)
             {
                 bug("[SDCard%02ld] %s: Transfer error\n", unit->sdcu_UnitNum, __PRETTY_FUNCTION__);
-                /* The card accepted CMD18 and stays in the data state until
-                   it is stopped, whatever happened to the data. */
-                if (chunk > 1)
-                    sdcard_StopRead(unit, bus);
                 retVal = IOERR_ABORTED;
             }
+
+            /* A data error does not terminate a multiple-block read. */
+            if (chunk > 1 && !sdcard_StopRead(unit, bus))
+                retVal = IOERR_ABORTED;
+
+            if (retVal == 0)
+                *act += chunk << sectorShift;
         }
         else
         {
@@ -319,25 +312,18 @@ BYTE FNAME_SDCIO(ReadSector64)(struct sdcard_Unit *unit, UQUAD block,
 
         if (SDCBUS_SendCmd(sdcReadTags, bus) != -1)
         {
-            if (SDCBUS_WaitCmd(SDHCI_PS_CMD_INHIBIT|SDHCI_PS_DATA_INHIBIT, 100000, bus) != -1)
-            {
-                if (chunk > 1 && !sdcard_StopRead(unit, bus))
-                    retVal = IOERR_ABORTED;
-
-                /* A card that never acknowledged the stop is still streaming
-                   as far as it knows, so this chunk did not arrive intact. */
-                if (retVal == 0)
-                    *act += chunk << sectorShift;
-            }
-            else
+            if (SDCBUS_WaitCmd(SDHCI_PS_CMD_INHIBIT|SDHCI_PS_DATA_INHIBIT, 100000, bus) == -1)
             {
                 bug("[SDCard%02ld] %s: Transfer error\n", unit->sdcu_UnitNum, __PRETTY_FUNCTION__);
-                /* The card accepted CMD18 and stays in the data state until
-                   it is stopped, whatever happened to the data. */
-                if (chunk > 1)
-                    sdcard_StopRead(unit, bus);
                 retVal = IOERR_ABORTED;
             }
+
+            /* A data error does not terminate a multiple-block read. */
+            if (chunk > 1 && !sdcard_StopRead(unit, bus))
+                retVal = IOERR_ABORTED;
+
+            if (retVal == 0)
+                *act += chunk << sectorShift;
         }
         else
         {
