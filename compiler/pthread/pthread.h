@@ -215,6 +215,9 @@ typedef struct MinList __pthread_exec_minlist_t;
 // POSIX options
 //
 
+#ifdef __AROS__
+#include <aros/posixc/thread_options.h>
+#else
 #undef _POSIX_THREADS
 #define _POSIX_THREADS
 #undef _POSIX_READER_WRITER_LOCKS
@@ -225,6 +228,7 @@ typedef struct MinList __pthread_exec_minlist_t;
 #define _POSIX_THREAD_ATTR_STACKSIZE
 #undef _POSIX_THREAD_PRIORITY_SCHEDULING
 #define _POSIX_THREAD_PRIORITY_SCHEDULING
+#endif
 
 //
 // POSIX limits
