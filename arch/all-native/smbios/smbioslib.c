@@ -13,28 +13,71 @@
 
 #include "smbioslib.h"
 
-static BOOL SMBIOS_ChecksumOK(const UBYTE *p, ULONG len)
+static BOOL SMBIOS_ChecksumValid(const UBYTE *entry, UBYTE length)
 {
-    UBYTE sum = 0;
+    UBYTE checksum = 0;
+    UBYTE i;
 
-    while (len--)
-        sum += *p++;
+    for (i = 0; i < length; i++)
+        checksum += entry[i];
 
-    return sum == 0;
+    return checksum == 0;
 }
 
-/*
- * Fill in 'st' from an entry point candidate at 'eps'. 'anchor' says
- * which anchor was matched. Returns FALSE if the entry point is invalid.
- */
-static BOOL SMBIOS_ParseEntryPoint(struct SMBIOSTable *st, const UBYTE *eps, UBYTE version)
+static BOOL SMBIOS_AnchorMatches(const UBYTE *entry, const char *anchor)
 {
+    while (*anchor)
+    {
+        if (*entry++ != (UBYTE)*anchor++)
+            return FALSE;
+    }
+    return TRUE;
+}
+
+/* limit is the exclusive end of the scan range, or NULL for EFI. */
+static BOOL SMBIOS_EntryPointValid(const UBYTE *entry, UBYTE version,
+    const UBYTE *limit)
+{
+    UBYTE length;
+    UBYTE minimum;
+
+    if (!entry || (version != 2 && version != 3))
+        return FALSE;
+
+    minimum = version == 2 ? sizeof(struct SMBIOSEntryPoint2)
+                           : sizeof(struct SMBIOSEntryPoint3);
+    if (limit && ((IPTR)entry >= (IPTR)limit ||
+        (IPTR)limit - (IPTR)entry < minimum))
+        return FALSE;
+
+    length = entry[version == 2 ? 5 : 6];
+    if (length < minimum || (limit && (IPTR)limit - (IPTR)entry < length))
+        return FALSE;
+
+    if (version == 2)
+    {
+        /* The DMI entry has its own checksum inside the primary one. */
+        if (!SMBIOS_AnchorMatches(entry, "_SM_") ||
+            !SMBIOS_AnchorMatches(entry + 0x10, "_DMI_") ||
+            !SMBIOS_ChecksumValid(entry + 0x10, 0x0f))
+            return FALSE;
+    }
+    else if (!SMBIOS_AnchorMatches(entry, "_SM3_"))
+        return FALSE;
+
+    return SMBIOS_ChecksumValid(entry, length);
+}
+
+static BOOL SMBIOS_ParseEntryPoint(struct SMBIOSTable *st, const UBYTE *eps,
+    UBYTE version, const UBYTE *limit)
+{
+    if (!SMBIOS_EntryPointValid(eps, version, limit))
+        return FALSE;
+
     if (version == 3)
     {
         const struct SMBIOSEntryPoint3 *ep3 = (const struct SMBIOSEntryPoint3 *)eps;
 
-        if (ep3->length < sizeof(*ep3) || !SMBIOS_ChecksumOK(eps, ep3->length))
-            return FALSE;
         if (ep3->table_address == 0 || ep3->table_length < sizeof(struct SMBIOSHeader))
             return FALSE;
 #if __WORDSIZE < 64
@@ -51,8 +94,6 @@ static BOOL SMBIOS_ParseEntryPoint(struct SMBIOSTable *st, const UBYTE *eps, UBY
     {
         const struct SMBIOSEntryPoint2 *ep2 = (const struct SMBIOSEntryPoint2 *)eps;
 
-        if (ep2->length < sizeof(*ep2) || !SMBIOS_ChecksumOK(eps, ep2->length))
-            return FALSE;
         if (ep2->table_address == 0 || ep2->table_length < sizeof(struct SMBIOSHeader))
             return FALSE;
 
@@ -75,7 +116,7 @@ static BOOL SMBIOS_ParseEntryPoint(struct SMBIOSTable *st, const UBYTE *eps, UBY
 
 BOOL SMBIOS_Locate(struct SMBIOSTable *st)
 {
-    struct Library *EFIBase = OpenResource("efi.resource");
+    APTR EFIBase = OpenResource((CONST_STRPTR)"efi.resource");
 
     /* On UEFI firmware the entry point is published as a configuration table */
     if (EFIBase)
@@ -85,11 +126,11 @@ BOOL SMBIOS_Locate(struct SMBIOSTable *st)
         const UBYTE *eps;
 
         eps = EFI_FindConfigTable(&smbios3_guid);
-        if (eps && SMBIOS_ParseEntryPoint(st, eps, 3))
+        if (eps && SMBIOS_ParseEntryPoint(st, eps, 3, NULL))
             return TRUE;
 
         eps = EFI_FindConfigTable(&smbios_guid);
-        if (eps && SMBIOS_ParseEntryPoint(st, eps, 2))
+        if (eps && SMBIOS_ParseEntryPoint(st, eps, 2, NULL))
             return TRUE;
     }
 
@@ -99,15 +140,16 @@ BOOL SMBIOS_Locate(struct SMBIOSTable *st)
      */
 #if defined(__i386__) || defined(__x86_64__)
     {
+        const UBYTE *const limit = (const UBYTE *)0x00100000;
         const UBYTE *ptr;
 
-        for (ptr = (const UBYTE *)0x000F0000; ptr < (const UBYTE *)0x00100000; ptr += 16)
+        for (ptr = (const UBYTE *)0x000F0000; ptr < limit; ptr += 16)
         {
             if (ptr[0] != '_' || ptr[1] != 'S' || ptr[2] != 'M')
                 continue;
-            if (ptr[3] == '3' && ptr[4] == '_' && SMBIOS_ParseEntryPoint(st, ptr, 3))
+            if (ptr[3] == '3' && ptr[4] == '_' && SMBIOS_ParseEntryPoint(st, ptr, 3, limit))
                 return TRUE;
-            if (ptr[3] == '_' && SMBIOS_ParseEntryPoint(st, ptr, 2))
+            if (ptr[3] == '_' && SMBIOS_ParseEntryPoint(st, ptr, 2, limit))
                 return TRUE;
         }
     }
