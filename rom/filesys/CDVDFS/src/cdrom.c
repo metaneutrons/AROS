@@ -73,8 +73,9 @@
 #include <devices/trackdisk.h>
 #include <exec/tasks.h>
 
-#ifndef TD_READ64
 #include <devices/newstyle.h>
+
+#ifndef TD_READ64
 #define TD_READ64 NSCMD_TD_READ64
 #endif
 
@@ -233,6 +234,60 @@ out:
     cd->cache_io_busy = busy;
 }
 
+static BOOL Query_Device(struct IOStdReq *io, UWORD command, APTR data, ULONG size)
+{
+    LONG error;
+
+    io->io_Command = command;
+    io->io_Data = data;
+    io->io_Length = size;
+    io->io_Actual = 0;
+    error = DoIO((struct IORequest *)io);
+    io->io_Data = NULL;
+    io->io_Length = 0;
+    return !error && io->io_Actual == size;
+}
+
+static BOOL Fixed_Disk_Without_SCSI(struct IOStdReq *io, const UWORD *cmd)
+{
+    struct DriveGeometry geometry = { 0 };
+    BOOL has_query = FALSE;
+    BOOL has_geometry = FALSE;
+
+    for (; *cmd; cmd++)
+    {
+        if (*cmd == HD_SCSICMD)
+            return FALSE;
+        if (*cmd == NSCMD_DEVICEQUERY)
+            has_query = TRUE;
+        if (*cmd == TD_GETGEOMETRY)
+            has_geometry = TRUE;
+    }
+
+    return has_query && has_geometry &&
+        Query_Device(io, TD_GETGEOMETRY, &geometry, sizeof(geometry)) &&
+        geometry.dg_DeviceType == DG_DIRECT_ACCESS &&
+        !(geometry.dg_Flags & DGF_REMOVABLE);
+}
+
+/* Some optical drives accept HD_SCSICMD without advertising it.
+ * Only omit READ TOC on fixed disks with a usable NSD command list. */
+static BOOL Skip_TOC(struct IOStdReq *io)
+{
+    struct NSDeviceQueryResult query = { 0 };
+
+    io->io_Command = TD_GETDRIVETYPE;
+    if (DoIO((struct IORequest *)io) || io->io_Actual != DRIVE_NEWSTYLE)
+        return FALSE;
+
+    if (!Query_Device(io, NSCMD_DEVICEQUERY, &query, sizeof(query)) ||
+        query.DevQueryFormat || query.SizeAvailable != sizeof(query) ||
+        query.DeviceType != NSDEVTYPE_TRACKDISK || !query.SupportedCommands)
+        return FALSE;
+
+    return Fixed_Disk_Without_SCSI(io, query.SupportedCommands);
+}
+
 CDROM *Open_CDROM
         (
                 struct CDVDBase *global,
@@ -377,6 +432,7 @@ CDROM *Open_CDROM
             SendIO((struct IORequest *)cd->iochangeint);
         }
 
+        cd->skip_toc = Skip_TOC(cd->scsireq);
         cd->scsireq->io_Command = CMD_CLEAR;
         DoIO ((struct IORequest *) cd->scsireq);
 
@@ -714,6 +770,9 @@ t_toc_data *Read_TOC
     uint8_t cmd[10] = { };
     uint32_t toc_len = 0;
     uint8_t *buf = IO_Buffer(p_cd);
+
+    if (p_cd->skip_toc)
+        return NULL;
 
     /*
      * check toc len
