@@ -1,3 +1,7 @@
+/*
+    Copyright (C) 2026, The AROS Development Team. All rights reserved.
+*/
+
 /* Intentionally re-evaluated for each precision. Do not remove PI or E
  * if they belonged to the caller before any math header was included. */
 #if defined(__AROS_MATH_ALIASES)

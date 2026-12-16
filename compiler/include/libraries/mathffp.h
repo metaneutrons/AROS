@@ -2,7 +2,7 @@
 #define LIBRARIES_MATHFFP_H 1
 
 /*
-    Copyright © 1995-2001, The AROS Development Team. All rights reserved.
+    Copyright © 1995-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     Desc: Definitions for mathffp.library

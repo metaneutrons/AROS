@@ -2,7 +2,7 @@
 #define HIDD_USB_H
 
 /*
-    Copyright © 2020, The AROS Development Team. All rights reserved.
+    Copyright © 2020-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     Desc: USB driver HIDD definitions

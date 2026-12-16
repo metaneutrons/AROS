@@ -2,7 +2,7 @@
 #define _HARDWARE_SCSI_H
 
 /*
-    Copyright © 2019, The AROS Development Team. All rights reserved.
+    Copyright © 2019-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     Desc: SCSI hardware register definitions
