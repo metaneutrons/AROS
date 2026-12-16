@@ -1,0 +1,18 @@
+BFS for AROS
+
+The PC x86-64 Workbench build installs L:bfshandler and C:bfs. To build just
+these components and their dependencies, run make workbench-fs-bfs in the
+configured build directory.
+
+The sources come from https://github.com/metaneutrons/BFS under MPL-2.0.
+The archive contains the license in LICENSE. For offline builds, cache the
+pinned <commit>.tar.gz in the bfs subdirectory of PORTSSOURCEDIR. When
+updating BFS_COMMIT, check the source lists and BFS_VERSION against the
+AROS target in the BFS Makefile and version.txt.
+
+Use an explicit DOSDriver for a BFS volume. Set FileSystem = L:bfshandler,
+DosType = 0x42465300, StackSize = 65536 and GlobVec = -1. Set the device,
+unit and geometry to match the actual partition. Control = "LONGNAMES"
+enables long filenames. See the BFS README for the full mount list and
+administration commands. For a mounted BFS0: volume, run C:bfs info BFS0:
+to inspect it.
