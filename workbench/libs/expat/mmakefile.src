@@ -44,7 +44,7 @@ EXPATARCHSRCDIR := $(PORTSDIR)/expat/$(EXPATARCHBASE)
 #MM     includes-copy \
 #MM     workbench-libs-expat-includes-copy
 
-EXPATFILES := \
+EXPATFILES := legacy_api \
     $(EXPATARCHSRCDIR)/lib/xcs \
     $(EXPATARCHSRCDIR)/lib/xmlparse \
     $(EXPATARCHSRCDIR)/lib/xmltok \
