@@ -61,6 +61,7 @@ GALLIUM_AUXILIARY_GENERATED_SOURCES := \
 # gallivm's no-integer NIR pass includes lp_bld_nir.h, which needs the LLVM
 # headers, and only gallivm uses it: build it for llvmpipe's toolchain only.
 ifeq ($(AROS_TOOLCHAIN),llvm)
+USER_INCLUDES += -I$(AROS_INCLUDES)
 GALLIUM_AUXILIARY_GENERATED_SOURCES += \
             gallivm/lp_bld_nir_no_integer_algebraic.c
 endif
@@ -74,7 +75,7 @@ endif
 # The gallivm draw paths above need the target side LLVM installed first.
 #MM- mesa3d-linklib-galliumauxiliary-llvm : workbench-libs-llvm
 #MM mesa3d-linklib-galliumauxiliary-quick : mesa3d-linklib-galliumauxiliary-genobs
-#MM- mesa3d-linklib-galliumauxiliary-genobs : mesa3d-linklib-galliumauxiliary-generated
+#MM- mesa3d-linklib-galliumauxiliary-genobs : mesa3d-linklib-galliumauxiliary-generated mesa3d-linklib-galliumauxiliary-$(AROS_TOOLCHAIN)
 
 MESA3DGL_GALLIUM_AUXILIARY_SOURCES_C := \
             $(addprefix $(top_srcdir)/$(CUR_MESADIR)/,$(MESA3DGL_GALLIUM_AUXILIARY_C_SOURCES:.c=))
