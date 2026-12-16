@@ -37,15 +37,15 @@ struct nvif_ioctl_nop_v0 {
 };
 
 struct nvif_ioctl_sclass_oclass_v0 {
-	__s32 oclass;
-	__s16 minver;
-	__s16 maxver;
+        __s32 oclass;
+        __s16 minver;
+        __s16 maxver;
 };
 
 struct nvif_ioctl_sclass_v0 {
 	/* nvif_ioctl ... */
-	/* Preserve the alignment of the former flexible class array. */
-	_Alignas(struct nvif_ioctl_sclass_oclass_v0) __u8 version;
+        /* Preserve the alignment of the former flexible class array. */
+        _Alignas(struct nvif_ioctl_sclass_oclass_v0) __u8 version;
 	__u8  count;
 	__u8  pad02[6];
 };
