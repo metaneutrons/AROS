@@ -496,6 +496,10 @@ int pthread_attr_setscope(pthread_attr_t *attr, int contentionscope);
 int pthread_create(pthread_t *thread, const pthread_attr_t *attr, void *(*start)(void *), void *arg);
 int pthread_detach(pthread_t thread);
 int pthread_equal(pthread_t t1, pthread_t t2);
+/* AROS transfers control to the thread's exit handler via longjmp. */
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((__noreturn__))
+#endif
 void pthread_exit(void *value_ptr);
 int pthread_join(pthread_t thread, void **value_ptr);
 pthread_t pthread_self(void);
