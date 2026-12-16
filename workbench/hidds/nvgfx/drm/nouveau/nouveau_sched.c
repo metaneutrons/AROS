@@ -171,7 +171,7 @@ nouveau_job_add_deps(struct nouveau_job *job)
 	struct dma_fence *in_fence = NULL;
 	int ret, i;
 
-	for (i = 0; i < job->in_sync.count; i++) {
+	for (i = 0; (unsigned)i < job->in_sync.count; i++) {
 		struct drm_nouveau_sync *sync = &job->in_sync.data[i];
 
 		ret = sync_find_fence(job, sync, &in_fence);
@@ -195,7 +195,7 @@ nouveau_job_fence_attach_cleanup(struct nouveau_job *job)
 {
 	int i;
 
-	for (i = 0; i < job->out_sync.count; i++) {
+	for (i = 0; (unsigned)i < job->out_sync.count; i++) {
 		struct drm_syncobj *obj = job->out_sync.objs[i];
 		struct dma_fence_chain *chain = job->out_sync.chains[i];
 
@@ -212,7 +212,7 @@ nouveau_job_fence_attach_prepare(struct nouveau_job *job)
 {
 	int i, ret;
 
-	for (i = 0; i < job->out_sync.count; i++) {
+	for (i = 0; (unsigned)i < job->out_sync.count; i++) {
 		struct drm_nouveau_sync *sync = &job->out_sync.data[i];
 		struct drm_syncobj **pobj = &job->out_sync.objs[i];
 		struct dma_fence_chain **pchain = &job->out_sync.chains[i];
@@ -255,7 +255,7 @@ nouveau_job_fence_attach(struct nouveau_job *job)
 	struct dma_fence *fence = job->done_fence;
 	int i;
 
-	for (i = 0; i < job->out_sync.count; i++) {
+	for (i = 0; (unsigned)i < job->out_sync.count; i++) {
 		struct drm_nouveau_sync *sync = &job->out_sync.data[i];
 		struct drm_syncobj **pobj = &job->out_sync.objs[i];
 		struct dma_fence_chain **pchain = &job->out_sync.chains[i];

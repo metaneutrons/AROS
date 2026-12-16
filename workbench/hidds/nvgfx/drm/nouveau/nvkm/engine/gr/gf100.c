@@ -707,33 +707,33 @@ gf100_gr_init_pe_1[] = {
 
 static const struct gf100_gr_pack
 gf100_gr_pack_mmio[] = {
-	{ gf100_gr_init_main_0 },
-	{ gf100_gr_init_fe_0 },
-	{ gf100_gr_init_pri_0 },
-	{ gf100_gr_init_rstr2d_0 },
-	{ gf100_gr_init_pd_0 },
-	{ gf100_gr_init_ds_0 },
-	{ gf100_gr_init_scc_0 },
-	{ gf100_gr_init_prop_0 },
-	{ gf100_gr_init_gpc_unk_0 },
-	{ gf100_gr_init_setup_0 },
-	{ gf100_gr_init_crstr_0 },
-	{ gf100_gr_init_setup_1 },
-	{ gf100_gr_init_zcull_0 },
-	{ gf100_gr_init_gpm_0 },
-	{ gf100_gr_init_gpc_unk_1 },
-	{ gf100_gr_init_gcc_0 },
-	{ gf100_gr_init_tpccs_0 },
-	{ gf100_gr_init_tex_0 },
-	{ gf100_gr_init_pe_0 },
-	{ gf100_gr_init_l1c_0 },
-	{ gf100_gr_init_wwdx_0 },
-	{ gf100_gr_init_tpccs_1 },
-	{ gf100_gr_init_mpc_0 },
-	{ gf100_gr_init_sm_0 },
-	{ gf100_gr_init_be_0 },
-	{ gf100_gr_init_fe_1 },
-	{ gf100_gr_init_pe_1 },
+	{ gf100_gr_init_main_0, .type = 0 },
+	{ gf100_gr_init_fe_0, .type = 0 },
+	{ gf100_gr_init_pri_0, .type = 0 },
+	{ gf100_gr_init_rstr2d_0, .type = 0 },
+	{ gf100_gr_init_pd_0, .type = 0 },
+	{ gf100_gr_init_ds_0, .type = 0 },
+	{ gf100_gr_init_scc_0, .type = 0 },
+	{ gf100_gr_init_prop_0, .type = 0 },
+	{ gf100_gr_init_gpc_unk_0, .type = 0 },
+	{ gf100_gr_init_setup_0, .type = 0 },
+	{ gf100_gr_init_crstr_0, .type = 0 },
+	{ gf100_gr_init_setup_1, .type = 0 },
+	{ gf100_gr_init_zcull_0, .type = 0 },
+	{ gf100_gr_init_gpm_0, .type = 0 },
+	{ gf100_gr_init_gpc_unk_1, .type = 0 },
+	{ gf100_gr_init_gcc_0, .type = 0 },
+	{ gf100_gr_init_tpccs_0, .type = 0 },
+	{ gf100_gr_init_tex_0, .type = 0 },
+	{ gf100_gr_init_pe_0, .type = 0 },
+	{ gf100_gr_init_l1c_0, .type = 0 },
+	{ gf100_gr_init_wwdx_0, .type = 0 },
+	{ gf100_gr_init_tpccs_1, .type = 0 },
+	{ gf100_gr_init_mpc_0, .type = 0 },
+	{ gf100_gr_init_sm_0, .type = 0 },
+	{ gf100_gr_init_be_0, .type = 0 },
+	{ gf100_gr_init_fe_1, .type = 0 },
+	{ gf100_gr_init_pe_1, .type = 0 },
 	{}
 };
 
@@ -1254,27 +1254,27 @@ gf100_gr_trap_gpc_rop(struct gf100_gr *gr, int gpc)
 }
 
 const struct nvkm_enum gf100_mp_warp_error[] = {
-	{ 0x01, "STACK_ERROR" },
-	{ 0x02, "API_STACK_ERROR" },
-	{ 0x03, "RET_EMPTY_STACK_ERROR" },
-	{ 0x04, "PC_WRAP" },
-	{ 0x05, "MISALIGNED_PC" },
-	{ 0x06, "PC_OVERFLOW" },
-	{ 0x07, "MISALIGNED_IMMC_ADDR" },
-	{ 0x08, "MISALIGNED_REG" },
-	{ 0x09, "ILLEGAL_INSTR_ENCODING" },
-	{ 0x0a, "ILLEGAL_SPH_INSTR_COMBO" },
-	{ 0x0b, "ILLEGAL_INSTR_PARAM" },
-	{ 0x0c, "INVALID_CONST_ADDR" },
-	{ 0x0d, "OOR_REG" },
-	{ 0x0e, "OOR_ADDR" },
-	{ 0x0f, "MISALIGNED_ADDR" },
-	{ 0x10, "INVALID_ADDR_SPACE" },
-	{ 0x11, "ILLEGAL_INSTR_PARAM2" },
-	{ 0x12, "INVALID_CONST_ADDR_LDC" },
-	{ 0x13, "GEOMETRY_SM_ERROR" },
-	{ 0x14, "DIVERGENT" },
-	{ 0x15, "WARP_EXIT" },
+	{ 0x01, "STACK_ERROR", .data = NULL },
+	{ 0x02, "API_STACK_ERROR", .data = NULL },
+	{ 0x03, "RET_EMPTY_STACK_ERROR", .data = NULL },
+	{ 0x04, "PC_WRAP", .data = NULL },
+	{ 0x05, "MISALIGNED_PC", .data = NULL },
+	{ 0x06, "PC_OVERFLOW", .data = NULL },
+	{ 0x07, "MISALIGNED_IMMC_ADDR", .data = NULL },
+	{ 0x08, "MISALIGNED_REG", .data = NULL },
+	{ 0x09, "ILLEGAL_INSTR_ENCODING", .data = NULL },
+	{ 0x0a, "ILLEGAL_SPH_INSTR_COMBO", .data = NULL },
+	{ 0x0b, "ILLEGAL_INSTR_PARAM", .data = NULL },
+	{ 0x0c, "INVALID_CONST_ADDR", .data = NULL },
+	{ 0x0d, "OOR_REG", .data = NULL },
+	{ 0x0e, "OOR_ADDR", .data = NULL },
+	{ 0x0f, "MISALIGNED_ADDR", .data = NULL },
+	{ 0x10, "INVALID_ADDR_SPACE", .data = NULL },
+	{ 0x11, "ILLEGAL_INSTR_PARAM2", .data = NULL },
+	{ 0x12, "INVALID_CONST_ADDR_LDC", .data = NULL },
+	{ 0x13, "GEOMETRY_SM_ERROR", .data = NULL },
+	{ 0x14, "DIVERGENT", .data = NULL },
+	{ 0x15, "WARP_EXIT", .data = NULL },
 	{}
 };
 
@@ -1646,7 +1646,7 @@ gf100_gr_intr(struct nvkm_inth *inth)
 		if (!gf100_gr_mthd_sw(device, class, mthd, data)) {
 			nvkm_error(subdev, "ILLEGAL_MTHD ch %d [%010llx %s] "
 				   "subc %d class %04x mthd %04x data %08x\n",
-				   chid, inst << 12, name, subc,
+				   chid, (unsigned long long)(inst << 12), name, subc,
 				   class, mthd, data);
 		}
 		nvkm_wr32(device, 0x400100, 0x00000010);
@@ -1656,7 +1656,7 @@ gf100_gr_intr(struct nvkm_inth *inth)
 	if (stat & 0x00000020) {
 		nvkm_error(subdev, "ILLEGAL_CLASS ch %d [%010llx %s] "
 			   "subc %d class %04x mthd %04x data %08x\n",
-			   chid, inst << 12, name, subc, class, mthd, data);
+			   chid, (unsigned long long)(inst << 12), name, subc, class, mthd, data);
 		nvkm_wr32(device, 0x400100, 0x00000020);
 		stat &= ~0x00000020;
 	}
@@ -1666,7 +1666,7 @@ gf100_gr_intr(struct nvkm_inth *inth)
 			nvkm_enum_find(nv50_data_error_names, code);
 		nvkm_error(subdev, "DATA_ERROR %08x [%s] ch %d [%010llx %s] "
 				   "subc %d class %04x mthd %04x data %08x\n",
-			   code, en ? en->name : "", chid, inst << 12,
+			   code, en ? en->name : "", chid, (unsigned long long)(inst << 12),
 			   name, subc, class, mthd, data);
 		nvkm_wr32(device, 0x400100, 0x00100000);
 		stat &= ~0x00100000;
@@ -1674,7 +1674,7 @@ gf100_gr_intr(struct nvkm_inth *inth)
 
 	if (stat & 0x00200000) {
 		nvkm_error(subdev, "TRAP ch %d [%010llx %s]\n",
-			   chid, inst << 12, name);
+			   chid, (unsigned long long)(inst << 12), name);
 		gf100_gr_trap_intr(gr);
 		nvkm_wr32(device, 0x400100, 0x00200000);
 		stat &= ~0x00200000;
@@ -1933,7 +1933,7 @@ gf100_gr_oneinit_tiles(struct gf100_gr *gr)
 	case  2:
 	case  1: gr->screen_tile_row_offset = 0x01; break;
 	default: gr->screen_tile_row_offset = 0x03;
-		for (i = 0; i < ARRAY_SIZE(primes); i++) {
+		for (i = 0; (size_t)i < ARRAY_SIZE(primes); i++) {
 			if (gr->tpc_total % primes[i]) {
 				gr->screen_tile_row_offset = primes[i];
 				break;
@@ -2550,10 +2550,10 @@ gf100_gr = {
 	.grctx = &gf100_grctx,
 	.zbc = &gf100_gr_zbc,
 	.sclass = {
-		{ -1, -1, FERMI_TWOD_A },
-		{ -1, -1, FERMI_MEMORY_TO_MEMORY_FORMAT_A },
-		{ -1, -1, FERMI_A, &gf100_fermi },
-		{ -1, -1, FERMI_COMPUTE_A },
+		{ -1, -1, FERMI_TWOD_A, .func = NULL },
+		{ -1, -1, FERMI_MEMORY_TO_MEMORY_FORMAT_A, .func = NULL },
+		{ -1, -1, FERMI_A, &gf100_fermi, .ctor = NULL },
+		{ -1, -1, FERMI_COMPUTE_A, .func = NULL },
 		{}
 	}
 };
@@ -2612,8 +2612,8 @@ gf100_gr_load(struct gf100_gr *gr, int ver, const struct gf100_gr_fwif *fwif)
 
 static const struct gf100_gr_fwif
 gf100_gr_fwif[] = {
-	{ -1, gf100_gr_load, &gf100_gr },
-	{ -1, gf100_gr_nofw, &gf100_gr },
+	{ -1, gf100_gr_load, &gf100_gr, .fecs = NULL },
+	{ -1, gf100_gr_nofw, &gf100_gr, .fecs = NULL },
 	{}
 };
 

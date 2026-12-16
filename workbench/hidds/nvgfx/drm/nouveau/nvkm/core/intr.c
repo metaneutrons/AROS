@@ -192,7 +192,7 @@ nvkm_intr(int irq, void *arg)
 		goto done;
 
 	/* Execute handlers. */
-	for (prio = 0; prio < ARRAY_SIZE(device->intr.prio); prio++) {
+	for (prio = 0; (size_t)prio < ARRAY_SIZE(device->intr.prio); prio++) {
 		list_for_each_entry(inth, &device->intr.prio[prio], head) {
 			struct nvkm_intr *intr = inth->intr;
 
@@ -384,7 +384,7 @@ nvkm_intr_ctor(struct nvkm_device *device)
 	int i;
 
 	INIT_LIST_HEAD(&device->intr.intr);
-	for (i = 0; i < ARRAY_SIZE(device->intr.prio); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(device->intr.prio); i++)
 		INIT_LIST_HEAD(&device->intr.prio[i]);
 
 	spin_lock_init(&device->intr.lock);

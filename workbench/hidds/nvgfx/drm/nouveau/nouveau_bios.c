@@ -52,7 +52,7 @@ static bool nv_cksum(const uint8_t *data, unsigned int length)
 	int i;
 	uint8_t sum = 0;
 
-	for (i = 0; i < length; i++)
+	for (i = 0; (unsigned)i < length; i++)
 		sum += data[i];
 
 	if (sum)

@@ -29,7 +29,7 @@ static u8 get_quirks(const struct drm_edid *drm_edid)
 {
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(quirks); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(quirks); i++) {
 		if (drm_edid_match(drm_edid, &quirks[i].ident))
 			return quirks[i].quirks;
 	}

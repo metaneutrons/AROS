@@ -222,7 +222,7 @@ nouveau_bo_alloc(struct nouveau_cli *cli, u64 *size, int *align, u32 domain,
 	int i, pi = -1;
 
 	if (!*size) {
-		NV_WARN(drm, "skipped size %016llx\n", *size);
+		NV_WARN(drm, "skipped size %016llx\n", (unsigned long long)(*size));
 		return ERR_PTR(-EINVAL);
 	}
 
@@ -791,7 +791,7 @@ int
 nouveau_bo_validate(struct nouveau_bo *nvbo, bool interruptible,
 		    bool no_wait_gpu)
 {
-	struct ttm_operation_ctx ctx = { interruptible, no_wait_gpu };
+	struct ttm_operation_ctx ctx = { interruptible, no_wait_gpu, .gfp_retry_mayfail = 0 };
 	int ret;
 
 	ret = ttm_bo_validate(&nvbo->bo, &nvbo->placement, &ctx);
@@ -1418,7 +1418,7 @@ vm_fault_t nouveau_ttm_fault_reserve_notify(struct ttm_buffer_object *bo)
 		    bo->resource->start + PFN_UP(bo->resource->size) < mappable)
 			return 0;
 
-		for (i = 0; i < nvbo->placement.num_placement; ++i) {
+		for (i = 0; (unsigned)i < nvbo->placement.num_placement; ++i) {
 			nvbo->placements[i].fpfn = 0;
 			nvbo->placements[i].lpfn = mappable;
 		}

@@ -86,7 +86,7 @@ nv50_sw_chan_dtor(struct nvkm_sw_chan *base)
 	struct nv50_sw_chan *chan = nv50_sw_chan(base);
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(chan->vblank.notify); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(chan->vblank.notify); i++)
 		nvkm_event_ntfy_del(&chan->vblank.notify[i]);
 
 	return chan;
@@ -130,7 +130,7 @@ static const struct nvkm_sw_func
 nv50_sw = {
 	.chan_new = nv50_sw_chan_new,
 	.sclass = {
-		{ nvkm_nvsw_new, { -1, -1, NVIF_CLASS_SW_NV50 } },
+		{ nvkm_nvsw_new, { -1, -1, NVIF_CLASS_SW_NV50, .func = NULL } },
 		{}
 	}
 };

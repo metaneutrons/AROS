@@ -502,7 +502,7 @@ gf100_ram_ctor(const struct nvkm_ram_func *func, struct nvkm_fb *fb,
 	int ret, fbp, ltcs, ltcn = 0;
 
 	nvkm_debug(subdev, "%d FBP(s)\n", fbps);
-	for (fbp = 0; fbp < fbps; fbp++) {
+	for (fbp = 0; (unsigned)fbp < fbps; fbp++) {
 		u32 size = func->probe_fbp(func, device, fbp, &ltcs);
 		if (size) {
 			nvkm_debug(subdev, "FBP %d: %4d MiB, %d LTC(s)\n",
@@ -519,9 +519,9 @@ gf100_ram_ctor(const struct nvkm_ram_func *func, struct nvkm_fb *fb,
 	ubase = lcomm + func->upper;
 	usize = total - lower;
 
-	nvkm_debug(subdev, "Lower: %4lld MiB @ %010llx\n", lower >> 20, 0ULL);
-	nvkm_debug(subdev, "Upper: %4lld MiB @ %010llx\n", usize >> 20, ubase);
-	nvkm_debug(subdev, "Total: %4lld MiB\n", total >> 20);
+	nvkm_debug(subdev, "Lower: %4lld MiB @ %010llx\n", (long long)(lower >> 20), 0ULL);
+	nvkm_debug(subdev, "Upper: %4lld MiB @ %010llx\n", (long long)(usize >> 20), (unsigned long long)ubase);
+	nvkm_debug(subdev, "Total: %4lld MiB\n", (long long)(total >> 20));
 
 	ret = nvkm_ram_ctor(func, fb, type, total, ram);
 	if (ret)

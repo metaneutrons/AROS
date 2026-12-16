@@ -386,8 +386,8 @@ nv50_fifo = {
 	.runl = &nv50_runl,
 	.engn = &nv50_engn,
 	.engn_sw = &nv50_engn_sw,
-	.cgrp = {{                           }, &nv04_cgrp },
-	.chan = {{ 0, 0, NV50_CHANNEL_GPFIFO }, &nv50_chan },
+	.cgrp = {{                           }, &nv04_cgrp, .force = 0 },
+	.chan = {{ 0, 0, NV50_CHANNEL_GPFIFO, .func = NULL }, &nv50_chan },
 };
 
 int

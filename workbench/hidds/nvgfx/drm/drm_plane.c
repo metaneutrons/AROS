@@ -963,7 +963,7 @@ static int __setplane_check(struct drm_plane *plane,
 	/* Check whether this plane supports the fb pixel format. */
 	if (!drm_plane_has_format(plane, fb->format->format, fb->modifier)) {
 		DRM_DEBUG_KMS("Invalid pixel format %p4cc, modifier 0x%llx\n",
-			      &fb->format->format, fb->modifier);
+			      &fb->format->format, (unsigned long long)fb->modifier);
 		return -EINVAL;
 	}
 
@@ -1734,7 +1734,7 @@ drm_create_scaling_filter_prop(struct drm_device *dev,
 	if (!prop)
 		return ERR_PTR(-ENOMEM);
 
-	for (i = 0; i < ARRAY_SIZE(props); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(props); i++) {
 		int ret;
 
 		if (!(BIT(props[i].type) & supported_filters))

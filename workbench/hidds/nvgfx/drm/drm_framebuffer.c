@@ -197,14 +197,14 @@ static int framebuffer_check(struct drm_device *dev,
 
 		if (r->modifier[i] && !(r->flags & DRM_MODE_FB_MODIFIERS)) {
 			drm_dbg_kms(dev, "bad fb modifier %llu for plane %d\n",
-				    r->modifier[i], i);
+				    (unsigned long long)r->modifier[i], i);
 			return -EINVAL;
 		}
 
 		if (r->flags & DRM_MODE_FB_MODIFIERS &&
 		    r->modifier[i] != r->modifier[0]) {
 			drm_dbg_kms(dev, "bad fb modifier %llu for plane %d\n",
-				    r->modifier[i], i);
+				    (unsigned long long)r->modifier[i], i);
 			return -EINVAL;
 		}
 
@@ -643,7 +643,7 @@ int drm_mode_getfb2_ioctl(struct drm_device *dev,
 		/* If we reuse the same object for multiple planes, also
 		 * return the same handle.
 		 */
-		for (j = 0; j < i; j++) {
+		for (j = 0; (unsigned)j < i; j++) {
 			if (fb->obj[i] == fb->obj[j]) {
 				r->handles[i] = r->handles[j];
 				break;
@@ -1191,7 +1191,7 @@ void drm_framebuffer_print_info(struct drm_printer *p, unsigned int indent,
 	drm_printf_indent(p, indent, "refcount=%u\n",
 			  drm_framebuffer_read_refcount(fb));
 	drm_printf_indent(p, indent, "format=%p4cc\n", &fb->format->format);
-	drm_printf_indent(p, indent, "modifier=0x%llx\n", fb->modifier);
+	drm_printf_indent(p, indent, "modifier=0x%llx\n", (unsigned long long)fb->modifier);
 	drm_printf_indent(p, indent, "size=%ux%u\n", fb->width, fb->height);
 	drm_printf_indent(p, indent, "layers:\n");
 

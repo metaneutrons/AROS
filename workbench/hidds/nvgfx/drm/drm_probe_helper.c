@@ -834,7 +834,7 @@ static void output_poll_execute(struct work_struct *work)
 				    old, new);
 			drm_dbg_kms(dev, "[CONNECTOR:%d:%s] epoch counter %llu -> %llu\n",
 				    connector->base.id, connector->name,
-				    old_epoch_counter, connector->epoch_counter);
+				    (unsigned long long)old_epoch_counter, (unsigned long long)connector->epoch_counter);
 
 			changed = true;
 		}
@@ -991,7 +991,7 @@ static bool check_connector_changed(struct drm_connector *connector)
 		drm_dbg_kms(dev, "[CONNECTOR:%d:%s] Same epoch counter %llu\n",
 			    connector->base.id,
 			    connector->name,
-			    connector->epoch_counter);
+			    (unsigned long long)connector->epoch_counter);
 
 		return false;
 	}
@@ -1005,8 +1005,8 @@ static bool check_connector_changed(struct drm_connector *connector)
 	drm_dbg_kms(dev, "[CONNECTOR:%d:%s] Changed epoch counter %llu => %llu\n",
 		    connector->base.id,
 		    connector->name,
-		    old_epoch_counter,
-		    connector->epoch_counter);
+		    (unsigned long long)old_epoch_counter,
+		    (unsigned long long)connector->epoch_counter);
 
 	return true;
 }
