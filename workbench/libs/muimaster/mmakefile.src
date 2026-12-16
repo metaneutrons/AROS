@@ -135,8 +135,7 @@ FUNCS := \
     mui_requestidcmp \
     mui_seterror
 
-# FlexCat generates muimaster_strings.h in the build tree. Dependency
-# generation needs this include path as well as the module compiler.
+# Dependency scans also need the directory containing muimaster_strings.h.
 USER_CPPFLAGS := -DHAVE_COOLIMAGES -I$(TOP)/$(CURDIR)
 EXTCLASSES  :=
 
