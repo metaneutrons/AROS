@@ -42,7 +42,9 @@ static BOOL isoBootEntry(const UBYTE *entry, UQUAD start, UQUAD sectors)
 {
     ULONG count = entry[6] | (entry[7] << 8);
 
-    return entry[0] == 0x88 && entry[1] == 0 && count && count <= sectors &&
+    /* El Torito permits partial loads. Only prefer the ISO when the
+     * catalog describes the complete EFI partition unambiguously. */
+    return entry[0] == 0x88 && entry[1] == 0 && count && count == sectors &&
         (UQUAD)isoLE32(entry + 8) * 4 == start;
 }
 
@@ -118,13 +120,27 @@ static BOOL isoDescriptors(struct Library *PartitionBase, struct PartitionHandle
     return isoRead(PartitionBase, root, catalog, blocks) && isoCatalog(p, start, sectors);
 }
 
+/* Do not claim a disk with an incomplete partition map or spare space
+ * beyond the image. GPT limits are inclusive, in 512-byte sectors. */
+static BOOL isoMapEnd(struct Library *PartitionBase, struct PartitionHandle *root,
+    UQUAD last, UQUAD *limit)
+{
+    UQUAD usable = 0;
+
+    GetPartitionTableAttrsTags(root, PTT_LASTUSABLE, &usable, TAG_DONE);
+    if (usable < last || usable - last >= ISO_BLOCK_BYTES / 512)
+        return FALSE;
+    *limit = usable;
+    return TRUE;
+}
+
 static BOOL IsHybridISO(struct Library *PartitionBase, struct PartitionHandle *root)
 {
     static const uuid_t basic = MAKE_UUID(0xebd0a0a2, 0xb9e5, 0x4433, 0x87c0, 0x68b6b72699c7ULL);
     static const uuid_t esp = MAKE_UUID(0xc12a7328, 0xf81f, 0x11d2, 0xba4b, 0x00a0c93ec93bULL);
     static const uuid_t hfs = MAKE_UUID(0x48465300, 0, 0x11aa, 0xaa11, 0x00306543ecacULL);
     struct PartitionHandle *part;
-    UQUAD last = 63, start = 0, sectors = 0;
+    UQUAD last = 63, start = 0, sectors = 0, limit;
     BOOL haveHFS = FALSE, haveTail = FALSE;
 
     if (root->root || root->table->type != PHPTT_GPT || root->dg.dg_SectorSize != 512)
@@ -143,6 +159,10 @@ static BOOL IsHybridISO(struct Library *PartitionBase, struct PartitionHandle *r
         if (type.id_len != sizeof(uuid_t) || first != last + 1 || end < first ||
             end >= root->dg.dg_TotalSectors)
             return FALSE;
+        /* Basic Data can also be a real FAT volume. Never hide it. */
+        if (!memcmp(type.id, &basic, sizeof(basic)) && part->de.de_DosType)
+            return FALSE;
+
         /* ISO data, EFI image, optional HFS image and data tail.
          * Do not suppress a further partition, even of a known type. */
         if (last == 63)
@@ -167,7 +187,8 @@ static BOOL IsHybridISO(struct Library *PartitionBase, struct PartitionHandle *r
             return FALSE;
         last = end;
     }
-    return start && isoDescriptors(PartitionBase, root, start, sectors, last);
+    return start && isoMapEnd(PartitionBase, root, last, &limit) &&
+        isoDescriptors(PartitionBase, root, start, sectors, limit);
 }
 
 #endif
