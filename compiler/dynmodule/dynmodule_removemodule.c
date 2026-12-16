@@ -21,25 +21,28 @@ int dynmoduleRemoveModule(const char *ifport)
 
     D(bug("[DynLink] %s('%s')\n", __func__, ifport));
 
-    if (!(replyport = CreateMsgPort())) {
-        if ((dmmport = FindPort(ifport))) {
-            __dynmodulemsg_t    msg, *reply;
-
-            memset(&msg.Message, 0, sizeof(struct Message));
-            msg.Message.mn_ReplyPort    = replyport;
-            msg.IFMsgType               = DMIFMSG_Dispose;
-
-            PutMsg(dmmport, (struct Message *)&msg);
-            while ((reply = (__dynmodulemsg_t *)GetMsg(replyport)) == NULL) {
-                Delay(2);
-                if(FindPort(ifport) != dmmport)
-                    break;
-            }
-        }
-        DeleteMsgPort(replyport);
-    }
-    else
+    replyport = CreateMsgPort();
+    if (!replyport) {
         DYNMODULE_Exit(0);
+        return 0;
+    }
 
-    return (dmmport ? 1 : 0);
+    __dynmodulemsg_t msg = { 0 };
+    msg.Message.mn_ReplyPort = replyport;
+    msg.IFMsgType = DMIFMSG_Dispose;
+
+    /* Keep the public port alive between lookup and message delivery. */
+    Forbid();
+    dmmport = FindPort((CONST_STRPTR)ifport);
+    if (dmmport)
+        PutMsg(dmmport, (struct Message *)&msg);
+    Permit();
+
+    if (dmmport) {
+        /* The receiver must release the stack message before we return. */
+        WaitPort(replyport);
+        GetMsg(replyport);
+    }
+    DeleteMsgPort(replyport);
+    return dmmport != NULL;
 }
