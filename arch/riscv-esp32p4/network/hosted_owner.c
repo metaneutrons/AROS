@@ -285,6 +285,48 @@ static enum owner_lifetime check_lifetime(struct p4_hosted_owner *owner,
     return OWNER_LIFETIME_OK;
 }
 
+int p4_hosted_owner_confirm_session(struct p4_hosted_owner *owner,
+    const struct p4_hosted_fifo *fifo, const struct p4_hosted_owner_ops *ops,
+    uint32_t generation, uint32_t start, uint32_t timeout_us)
+{
+    unsigned attempt;
+
+    if (!owner || !fifo || !ops || !ops_valid(ops) || !generation ||
+        !timeout_us || timeout_us > P4_HOSTED_OWNER_MAX_EXCHANGE_US ||
+        owner->pending_active)
+        return 0;
+
+    for (attempt = 0; attempt < P4_HOSTED_OWNER_MAX_POLLS; ++attempt) {
+        uint32_t elapsed, wait;
+        int acquired, valid;
+
+        if (check_lifetime(owner, ops, generation, start, timeout_us) !=
+                OWNER_LIFETIME_OK || !fifo_matches(fifo, generation))
+            return 0;
+        elapsed = ops->now_us(ops->context) - start;
+        if (elapsed >= timeout_us)
+            return 0;
+        wait = timeout_us - elapsed;
+        if (wait > P4_HOSTED_OWNER_MAX_ACQUIRE_US)
+            wait = P4_HOSTED_OWNER_MAX_ACQUIRE_US;
+
+        acquired = ops->acquire(ops->context, wait);
+        if (acquired == 0) {
+            ops->wait(ops->context);
+            continue;
+        }
+        if (acquired != 1)
+            return 0;
+
+        valid = ops->tx->session_ok(ops->tx->context, generation) == 1 &&
+            fifo_matches(fifo, generation);
+        ops->release(ops->context);
+        return valid && check_lifetime(owner, ops, generation, start,
+            timeout_us) == OWNER_LIFETIME_OK;
+    }
+    return 0;
+}
+
 static void owner_retire(struct p4_hosted_owner *owner,
                          struct p4_hosted_fifo *fifo,
                          uint32_t generation)
