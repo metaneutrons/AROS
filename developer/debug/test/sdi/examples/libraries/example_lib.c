@@ -492,6 +492,9 @@ static const USED_VAR struct Resident ROMTag =
   #else
   (APTR)LibInitTab
   #endif
+#if defined(__AROS__) && !defined(STRUCT_RESIDENT_PLAIN)
+    , 0, NULL
+#endif
 };
 
 #if defined(__MORPHOS__)

@@ -344,7 +344,7 @@ AROS_UFH3(
                 if (XGET(data->wped_AdvancedViewSettings_WindowData->wpedabwd_Window_BackgroundGrpObj, MUIA_ShowMe) == TRUE)
                 {
                     ULONG current_RenderMode = GetTag32Data(MUIA_IconWindowExt_ImageBackFill_BGRenderMode, IconWindowExt_ImageBackFill_RenderMode_Tiled, _viewSettings_Node->wpedbo_Options);
-                    int i;
+                    IPTR i;
 
                     for (i = 0; i < data->wped_ViewSettings_Current->wpedbo_BFRenderModeCount; i++)
                     {
@@ -500,7 +500,7 @@ D(bug("[WPEditor] WandererPrefs_Hook_CloseAdvancedOptionsFunc: Updating tags for
 
 D(bug("[WPEditor] WandererPrefs_Hook_CloseAdvancedOptionsFunc: Render Mode '%s'\n", data->wped_ViewSettings_Current->wpedbo_BFRenderModeNames[current_rendermodepage]));
         current_rendermode = (ULONG)GetEntryElementID(current_rendermode_entry);
-        if (current_rendermode == -1)
+        if (current_rendermode == (ULONG)-1)
         {
 D(bug("[WPEditor] WandererPrefs_Hook_CloseAdvancedOptionsFunc: ERROR: Unknown Render mode string!?!?!\n"));
         }
@@ -986,7 +986,7 @@ D(bug("[WPEditor] WPEditor__NewViewSettingObjects('%s')\n", this_Name));
                 if (backfillsupport)
                     _viewSettings_Current->wpedbo_AdvancedOptionsObject = SimpleButton(_(MSG_ADVANCED));
 
-                _viewSettings_Current->wpedbo_Hook_CheckImage.h_Entry = ( HOOKFUNC )WandererPrefs_Hook_CheckImageFunc;
+                _viewSettings_Current->wpedbo_Hook_CheckImage.h_Entry = WandererPrefs_Hook_CheckImageFunc;
                 AddTail(&_wpeditor_intern_ViewSettings, &_viewSettings_Current->wpedbo_Node);
 D(bug("[WPEditor] WPEditor__NewViewSettingObjects: Successfully created\n"));
                 return _viewSettings_Current;
@@ -1016,7 +1016,6 @@ Object *WPEditor__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
 #if defined(DEBUG_CHANGESCREENTITLE)
             *_WP_Navigation_HGrp2 =NULL,
             *_WP_Navigation_InnerHGrp3 = NULL,
-            *_WP_Navigation_InnerHGrp4 = NULL,
             *_WP_Navigator_ScreenTitleObj = NULL,
 #endif
             *_WP_NavigationObj = NULL,
@@ -1160,12 +1159,6 @@ D(bug("[WPEditor] WPEditor__OM_NEW()\n"));
 
     _WP_Navigation_InnerHGrp3 = (Object *)HGroup, End;
 
-    _WP_Navigation_InnerHGrp4 = (Object *)HGroup,
-                    MUIA_Group_Columns, 2,
-                    MUIA_Group_SameSize, FALSE,
-                    Child, (IPTR)Label1(_(MSG_ICONDROPMODE)),
-                End;
-
     _WP_Navigator_ScreenTitleObj = (Object *)StringObject,
                     StringFrame,
                     MUIA_String_MaxLen, 256,
@@ -1285,8 +1278,6 @@ D(bug("[WPEditor] WPEditor__OM_NEW()\n"));
 #endif
 
     DoMethod(_WP_Navigation_VGrp1, OM_ADDMEMBER,_WP_Navigation_InnerHGrp1);
- /*   DoMethod(_WP_Navigation_VGrp1, OM_ADDMEMBER,_WP_Navigation_InnerHGrp4);
-    DoMethod(_WP_Navigation_VGrp1, OM_ADDMEMBER,_WP_Navigation_InnerHGrp2);*/
 
     DoMethod(_WP_NavigationObj, OM_ADDMEMBER,_WP_Navigation_VGrp1);
 #if defined(DEBUG_CHANGESCREENTITLE)
@@ -1641,7 +1632,7 @@ D(bug("[WPEditor] WPEditor__OM_NEW: Prefs Object (self) @ 0x%p\n", self));
 
         if ((advancedView_data = AllocMem(sizeof(struct WPEditor_AdvancedBackgroundWindow_DATA), MEMF_CLEAR|MEMF_ANY)) != NULL)
         {
-            advancedView_data->wpedabwd_Hook_DrawModeChage.h_Entry            = (HOOKFUNC) WandererPrefs_Hook_DrawModeChangeFunc;
+            advancedView_data->wpedabwd_Hook_DrawModeChage.h_Entry            = WandererPrefs_Hook_DrawModeChangeFunc;
 
             advancedView_data->wpedabwd_Window_WindowObj                      = _WP_AdvancedViewWindow;
             advancedView_data->wpedabwd_Window_BackgroundGrpObj               = _WP_AdvancedViewBackgroundGrpObj;
@@ -1715,7 +1706,7 @@ D(bug("[WPEditor] WPEditor__OM_NEW: 'Advanced' Window Object @ 0x%p\n", advanced
         data->wped_toolbarpreview                     = _WP_Toolbar_PreviewObj;
 
         data->wped_toolbarGroup                       = _WP_Toolbar_GroupObj;
-        data->wped_Hook_CloseAdvancedOptions.h_Entry  = ( HOOKFUNC )WandererPrefs_Hook_CloseAdvancedOptionsFunc;
+        data->wped_Hook_CloseAdvancedOptions.h_Entry  = WandererPrefs_Hook_CloseAdvancedOptionsFunc;
 
         //-- Setup notifications -------------------------------------------
 /* "TODO: The toolbar class will become an external module to wanderer with its own prefs" */
@@ -1891,7 +1882,7 @@ D(bug("[WPEditor] WPEditor__OM_NEW: GUI Objects inserted in Prefs GUI ..\n"));
 
                 if (_viewSettings_Node->wpedbo_AdvancedOptionsObject)
                 {
-                    _viewSettings_Node->wpedbo_Hook_OpenAdvancedOptions.h_Entry = ( HOOKFUNC )WandererPrefs_Hook_OpenAdvancedOptionsFunc;
+                    _viewSettings_Node->wpedbo_Hook_OpenAdvancedOptions.h_Entry = WandererPrefs_Hook_OpenAdvancedOptionsFunc;
                     
                     DoMethod
                         (
@@ -2087,7 +2078,7 @@ D(bug("[WPEditor] WPEditor_ProccessViewSettingsChunk: GUI Objects inserted in Pr
 
             if (_viewSettings_Node->wpedbo_AdvancedOptionsObject)
             {
-                _viewSettings_Node->wpedbo_Hook_OpenAdvancedOptions.h_Entry = ( HOOKFUNC )WandererPrefs_Hook_OpenAdvancedOptionsFunc;
+                _viewSettings_Node->wpedbo_Hook_OpenAdvancedOptions.h_Entry = WandererPrefs_Hook_OpenAdvancedOptionsFunc;
 
                 DoMethod
                     (
@@ -2200,7 +2191,7 @@ D(bug("[WPEditor] WPEditor__MUIM_PrefsEditor_ImportFH: Iff current handle 0x%p, 
 
 D(bug("[WPEditor] WPEditor__MUIM_PrefsEditor_ImportFH: Context 0x%p\n", context));
                     
-                if ((error = ReadChunkBytes(handle, chunk_buffer, WP_IFF_CHUNK_BUFFER_SIZE)))
+                if ((error = ReadChunkBytes(handle, chunk_buffer, sizeof(struct WandererPrefsIFFChunkHeader))) == (LONG)sizeof(struct WandererPrefsIFFChunkHeader))
                 {
 D(bug("[WPEditor] WPEditor__MUIM_PrefsEditor_ImportFH: ReadChunkBytes() Chunk matches Prefs Header size ..\n"));
                     struct WandererPrefsIFFChunkHeader *this_header = (struct WandererPrefsIFFChunkHeader *) chunk_buffer;
@@ -2209,9 +2200,10 @@ D(bug("[WPEditor] WPEditor__MUIM_PrefsEditor_ImportFH: ReadChunkBytes() Chunk ma
                     IPTR                               this_chunk_size = AROS_LE2LONG(this_header->wpIFFch_ChunkSize);
                         
                     
-                    if ((this_chunk_name = AllocVec(strlen(this_header->wpIFFch_ChunkType) +1, MEMF_ANY|MEMF_CLEAR)))
+                    if (memchr(this_header->wpIFFch_ChunkType, 0, sizeof(this_header->wpIFFch_ChunkType)) &&
+                        (this_chunk_name = AllocVec(sizeof(this_header->wpIFFch_ChunkType), MEMF_ANY)))
                     {
-                        strcpy(this_chunk_name, this_header->wpIFFch_ChunkType);
+                        CopyMem(this_header->wpIFFch_ChunkType, this_chunk_name, sizeof(this_header->wpIFFch_ChunkType));
 D(bug("[WPEditor] WPEditor__MUIM_PrefsEditor_ImportFH: Prefs Header for '%s' data size %d bytes\n", this_chunk_name, this_chunk_size));
 
                         if ((error = ParseIFF(handle, IFFPARSE_STEP)) == IFFERR_EOC)
@@ -2224,9 +2216,10 @@ D(bug("[WPEditor] WPEditor__MUIM_PrefsEditor_ImportFH: End of header chunk ..\n"
 
 D(bug("[WPEditor] WPEditor__MUIM_PrefsEditor_ImportFH: Context 0x%p\n", context));
 
-                                error = ReadChunkBytes(handle, chunk_buffer, this_chunk_size);
+                                error = this_chunk_size > sizeof(chunk_buffer) ? IFFERR_MANGLED :
+                                    ReadChunkBytes(handle, chunk_buffer, (LONG)this_chunk_size);
                                     
-                                if (error == this_chunk_size)
+                                if (error >= 0 && (IPTR)error == this_chunk_size)
                                 {
 D(bug("[WPEditor] WPEditor__MUIM_PrefsEditor_ImportFH: ReadChunkBytes() Chunk matches Prefs Data size .. (%d)\n", error));
                                     if ((strcmp(this_chunk_name, "wanderer:global")) == 0)
@@ -2258,7 +2251,7 @@ D(bug("[WPEditor] WPEditor__MUIM_PrefsEditor_ImportFH: Process data for wanderer
                                         WPEditor_ProccessViewSettingsChunk(CLASS, self, view_name, chunk_buffer, this_chunk_size);
                                         
                                     }
-                                }//END if (error == this_chunk_size)
+                                }//END if (error >= 0 && (IPTR)error == this_chunk_size)
 
                                 if ((error = ParseIFF(handle, IFFPARSE_STEP)) == IFFERR_EOC)
                                 {
@@ -2267,7 +2260,7 @@ D(bug("[WPEditor] WPEditor__MUIM_PrefsEditor_ImportFH: End of Data chunk ..\n"))
                             }//END if ((error = ParseIFF(handle, IFFPARSE_STEP)) == 0)
                         }//END if ((error = ParseIFF(handle, IFFPARSE_STEP)) == IFFERR_EOC)
                     }//END if (this_chunk_name)
-                }//END if ((error = ReadChunkBytes(handle, chunk_buffer, WP_IFF_CHUNK_BUFFER_SIZE)))
+                }
             }//END if ((error = ParseIFF(handle, iff_parse_mode)) == 0)
             else
             {

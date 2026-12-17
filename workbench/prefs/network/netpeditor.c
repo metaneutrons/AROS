@@ -48,7 +48,6 @@ static CONST_STRPTR NetworkTabs[] = { NULL, NULL, NULL, NULL, NULL, NULL, NULL, 
 static CONST_STRPTR EncCycle[] = { NULL, NULL, NULL, NULL };
 static CONST_STRPTR KeyCycle[] = { NULL, NULL, NULL };
 static CONST_STRPTR TunnelTypeCycle[] = { AROS_CONST_STRPTR("6in4"), NULL };
-static const TEXT max_ip_str[] = "255.255.255.255 ";
 
 /* -----------------------------------------------------------------------
  * Interface list icon: 16x16 BodychunkObject using embedded pixel art.
@@ -1078,22 +1077,22 @@ Object * NetPEditor__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
     NetworkTabs[5] = _(MSG_TAB_SERVERS);
     NetworkTabs[6] = _(MSG_TAB_SERVICES);
 
-    netpeditor_constructHook.h_Entry = (HOOKFUNC)constructFunc;
-    netpeditor_destructHook.h_Entry = (HOOKFUNC)destructFunc;
-    netpeditor_displayHook.h_Entry = (HOOKFUNC)displayFunc;
+    netpeditor_constructHook.h_Entry = constructFunc;
+    netpeditor_destructHook.h_Entry = destructFunc;
+    netpeditor_displayHook.h_Entry = displayFunc;
 
-    hosts_constructHook.h_Entry = (HOOKFUNC)hostsConstructFunc;
-    hosts_destructHook.h_Entry = (HOOKFUNC)hostsDestructFunc;
-    hosts_displayHook.h_Entry = (HOOKFUNC)hostsDisplayFunc;
+    hosts_constructHook.h_Entry = hostsConstructFunc;
+    hosts_destructHook.h_Entry = hostsDestructFunc;
+    hosts_displayHook.h_Entry = hostsDisplayFunc;
 
-    wireless_constructHook.h_Entry = (HOOKFUNC)netConstructFunc;
-    wireless_destructHook.h_Entry = (HOOKFUNC)netDestructFunc;
-    wireless_displayHook.h_Entry = (HOOKFUNC)netDisplayFunc;
+    wireless_constructHook.h_Entry = netConstructFunc;
+    wireless_destructHook.h_Entry = netDestructFunc;
+    wireless_displayHook.h_Entry = netDisplayFunc;
 
-    share_constructHook.h_Entry = (HOOKFUNC)shareConstructFunc;
-    share_destructHook.h_Entry = (HOOKFUNC)shareDestructFunc;
-    share_displayHook.h_Entry = (HOOKFUNC)shareDisplayFunc;
-    service_displayHook.h_Entry = (HOOKFUNC)serviceDisplayFunc;
+    share_constructHook.h_Entry = shareConstructFunc;
+    share_destructHook.h_Entry = shareDestructFunc;
+    share_displayHook.h_Entry = shareDisplayFunc;
+    service_displayHook.h_Entry = serviceDisplayFunc;
 
     self = (Object *)DoSuperNewTags
     (

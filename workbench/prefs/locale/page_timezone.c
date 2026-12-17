@@ -665,7 +665,7 @@ Object *Timezone__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     }
 
     /* Layout Hook */
-    data->h.h_Entry = (HOOKFUNC) LayoutHook;
+    data->h.h_Entry = LayoutHook;
     data->h.h_Data = data;
     SET(obj, MUIA_Group_LayoutHook, &data->h);
 
@@ -734,7 +734,7 @@ Object *Timezone__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     DoMethod(obj, OM_ADDMEMBER, data->gmt_switch);
     DoMethod(obj, OM_ADDMEMBER, data->gmt_label);
 
-    data->Timezone_list_hook.h_Entry = (HOOKFUNC) &Timezone_list_hook_func;
+    data->Timezone_list_hook.h_Entry = &Timezone_list_hook_func;
     data->Timezone_list_hook.h_Data  = data ;
     DoMethod(data->city_name,
             MUIM_Notify, MUIA_List_Active,

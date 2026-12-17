@@ -134,15 +134,15 @@ BOOL create_gui(struct Req *req)
     struct TagItem str_group_tags[50];
     struct TagItem chk_group_tags[50];
     TEXT filename[256];
-    LONG i, str_cnt, chk_cnt;
+    ULONG i, str_cnt, chk_cnt;
 
     request = AllocAslRequest(ASL_FileRequest, NULL);
     if (request == NULL)
         return FALSE;
 
-    execute_btn_hook.h_Entry = (HOOKFUNC)execute_btn_func;
-    pop_single_btn_hook.h_Entry = (HOOKFUNC)pop_single_btn_func;
-    pop_multi_btn_hook.h_Entry = (HOOKFUNC)pop_multi_btn_func;
+    execute_btn_hook.h_Entry = execute_btn_func;
+    pop_single_btn_hook.h_Entry = pop_single_btn_func;
+    pop_multi_btn_hook.h_Entry = pop_multi_btn_func;
 
     D
     (
@@ -406,7 +406,7 @@ BOOL set_defaults(struct Req *req)
 {
     struct RDArgs *rda;
     SIPTR *array;
-    LONG i;
+    ULONG i;
     BOOL success = FALSE;
 
     if (req->arguments == NULL || req->arguments[0] == '\0')

@@ -593,7 +593,7 @@ AROS_UFH3(APTR, TasksListDisplayFunction,
         0
     };
     char *type;
-    int col= 0;
+    ULONG col = 0;
 
     DLIST(bug("[SysMon:TaskList] %s()\n", __func__));
 
@@ -913,21 +913,21 @@ IPTR Tasklist__MUIM_HandleEvent(Class *CLASS, Object *self, struct MUIP_HandleEv
 
     D(bug("[SysMon:TaskList] %s()\n", __func__));
 
-    if ((message->imsg->MouseX > _mleft(self)) &&
+    if (message->imsg &&
+        (message->imsg->MouseX > _mleft(self)) &&
          (message->imsg->MouseY > _mtop(self)) &&
          (message->imsg->MouseX < _mright(self)) &&
          (message->imsg->MouseY < _mbottom(self)))
     {
-        if (message->imsg)
             if (message->imsg->Class == IDCMP_MOUSEBUTTONS)
             {
                 if (message->imsg->Code == SELECTUP)
                 {
                     D(bug("[SysMon:TaskList] %s: Click @ %d, %d\n", __func__, message->imsg->MouseX, message->imsg->MouseY));
                     DoMethod(self, MUIM_List_TestPos, message->imsg->MouseX, message->imsg->MouseY, &selectres);
-                    if ((selectres.entry == -1) && (selectres.column != -1) && (message->imsg->MouseY < (_mtop(self) + _font(self)->tf_YSize + 4)))
+                    if ((selectres.entry == -1) && (selectres.column >= 0) && (message->imsg->MouseY < (_mtop(self) + _font(self)->tf_YSize + 4)))
                     {
-                        if (data->tasklistSortColumn == selectres.column)
+                        if (data->tasklistSortColumn == (ULONG)selectres.column)
                             data->tasklistSortMode = ~data->tasklistSortMode;
                         else
                             data->tasklistSortMode = 0;

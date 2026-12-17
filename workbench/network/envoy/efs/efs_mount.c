@@ -191,7 +191,7 @@ BOOL Reconnect(struct Globals *glob)
 
 /*
  * Send the EFS packet in the general-purpose buffer (header already set).
- * TRUE: dispatched by the server, *res1/*res2 are its DOS results.
+ * TRUE: dispatched by the server, *res1 and *res2 are its DOS results.
  * FALSE: transport failure; *res2 holds the DOS error to report and
  * glob->Retry says whether the packet should be processed again after a
  * reconnect (handles may have changed).

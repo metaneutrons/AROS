@@ -22,7 +22,6 @@
 
 static unsigned int     slen = 0; /* The allocation length pointed to be line */
 static char             *line = NULL; /* The current read file */
-static unsigned int     lineno = 0; /* The line number, will be increased by one everytime a line is read */
 
 #define TYPE_STRINGDESC (1 << 0)
 #define TYPE_DEADDESC   (1 << 1)
@@ -76,7 +75,6 @@ char *readline(FILE *descf)
     }
     else
         line[0]='\0';
-    lineno++;
 
     return line;
 }
@@ -407,7 +405,7 @@ BOOL processSectTypes(struct config *cfg, FILE *descf, UBYTE *typesptr, UBYTE cn
         const unsigned int nums = sizeof(types)/sizeof(char *);
         unsigned int type;
         char *atend;
-        int i;
+        unsigned int i;
 
         s = line;
         atend = line + strlen(line);
@@ -570,7 +568,6 @@ BOOL processSectCapsRep(struct config *cfg, FILE *descf, UBYTE *flags, UBYTE cnt
         }
 
         char *atend;
-        int i;
 
         caps = 0;
         rowstart = keyno;
@@ -624,7 +621,7 @@ BOOL processSectCapsRep(struct config *cfg, FILE *descf, UBYTE *flags, UBYTE cnt
  */
 BOOL processDescriptor(struct config *cfg, FILE *descf)
 {
-    char *s, *s2;
+    char *s;
 
     while ((readline(descf))!=NULL)
     {
@@ -636,7 +633,7 @@ BOOL processDescriptor(struct config *cfg, FILE *descf)
             };
             const unsigned int nums = sizeof(parts)/sizeof(char *);
             unsigned int partnum;
-            int i, atend = 0;
+            unsigned int i;
 
             s = line+2;
             while (isspace(*s)) s++;

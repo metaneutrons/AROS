@@ -265,14 +265,9 @@ IPTR ExecuteCommand__MUIM_ExecuteCommand_ExecuteCommand
         {
             TEXT   buffer[1024];
             
-            if
-            (
-                sizeof(buffer) > snprintf
-                (
-                    AROS_CHAR_BUFFER(buffer), sizeof(buffer),
-                    "CON:////%s/CLOSE/AUTO/WAIT", _(MSG_CONSOLE_TITLE)
-                )
-            )
+            int length = snprintf(AROS_CHAR_BUFFER(buffer), sizeof(buffer),
+                "CON:////%s/CLOSE/AUTO/WAIT", _(MSG_CONSOLE_TITLE));
+            if (length >= 0 && (size_t)length < sizeof(buffer))
             {
                 /* The string was not truncated */
                 console = Open(buffer, MODE_OLDFILE);

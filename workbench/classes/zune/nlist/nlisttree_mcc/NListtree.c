@@ -4369,7 +4369,7 @@ static VOID SetAttributes( struct NListtree_Data *data, struct opSet *msg, BOOL 
             (data->ActiveNode == (APTR)MUIV_NListtree_Active_Off))
           )
         {
-          actnode = MUIV_NListtree_Active_Off;
+          actnode = NULL;
           actlist = &data->RootList;
         }
         else
@@ -4556,7 +4556,7 @@ static VOID SetAttributes( struct NListtree_Data *data, struct opSet *msg, BOOL 
         */
         if ( data->ConstructHook )
         {
-          if ( data->ConstructHook->h_Entry == (HOOKFUNC)_ConstructFunc )
+          if ( data->ConstructHook->h_Entry == _ConstructFunc )
           {
             FreeVecPooled( data->MemoryPool, data->ConstructHook );
             data->ConstructHook = NULL;
@@ -4592,7 +4592,7 @@ static VOID SetAttributes( struct NListtree_Data *data, struct opSet *msg, BOOL 
         */
         if ( data->DestructHook )
         {
-          if ( data->DestructHook->h_Entry == (HOOKFUNC)_DestructFunc )
+          if ( data->DestructHook->h_Entry == _DestructFunc )
           {
             FreeVecPooled( data->MemoryPool, data->DestructHook );
             data->DestructHook = NULL;
@@ -7824,7 +7824,7 @@ IPTR _NListtree_Clear(struct IClass *cl, Object *obj, UNUSED struct MUIP_NListtr
     data->RootList.ln_Table.tb_Size = 0;
     data->NumEntries = 0;
 
-    data->ActiveNode = MUIV_NListtree_Active_Off;
+    data->ActiveNode = NULL;
     data->ActiveList = &data->RootList;
 
   }

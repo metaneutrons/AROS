@@ -160,11 +160,11 @@ IPTR Popscreen__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
         data->list = list;
 
         data->strobj_hook.h_Entry = HookEntry;
-        data->strobj_hook.h_SubEntry = (HOOKFUNC) PopscreenStrObjFunc;
+        data->strobj_hook.h_SubEntry = PopscreenStrObjFunc;
         data->strobj_hook.h_Data = data;
 
         data->objstr_hook.h_Entry = HookEntry;
-        data->objstr_hook.h_SubEntry = (HOOKFUNC) PopscreenObjStrFunc;
+        data->objstr_hook.h_SubEntry = PopscreenObjStrFunc;
         data->objstr_hook.h_Data = data;
 
         SetAttrs(obj, MUIA_Popobject_StrObjHook, (IPTR) & data->strobj_hook,

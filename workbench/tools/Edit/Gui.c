@@ -182,8 +182,8 @@ struct Scroll ScrollBar = {
 {	/* PropInfo */
 	PROP_FLAGS,
 	MAXPOT, MAXPOT,
-	MAXBODY, MAXBODY }
-	/* Other values may be NULL */
+        MAXBODY, MAXBODY, 0, 0, 0, 0, 0, 0 },
+        { 0 }, NULL, NULL
 };
 
 /* Menu color information */

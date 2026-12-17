@@ -223,7 +223,7 @@ int amdgpu_fru_get_product_info(struct amdgpu_device *adev)
 	 * Read Manufacturer Name field whose length is [3].
 	 */
 	addr = 3;
-	if (addr + 1 >= len)
+        if (addr + 1 >= (u32)len)
 		goto Out;
 	memcpy(fru_info->manufacturer_name, pia + addr + 1,
 	       min_t(size_t, sizeof(fru_info->manufacturer_name),
@@ -233,7 +233,7 @@ int amdgpu_fru_get_product_info(struct amdgpu_device *adev)
 
 	/* Read Product Name field. */
 	addr += 1 + (pia[addr] & 0x3F);
-	if (addr + 1 >= len)
+        if (addr + 1 >= (u32)len)
 		goto Out;
 	memcpy(fru_info->product_name, pia + addr + 1,
 	       min_t(size_t, sizeof(fru_info->product_name), pia[addr] & 0x3F));
@@ -241,7 +241,7 @@ int amdgpu_fru_get_product_info(struct amdgpu_device *adev)
 
 	/* Go to the Product Part/Model Number field. */
 	addr += 1 + (pia[addr] & 0x3F);
-	if (addr + 1 >= len)
+        if (addr + 1 >= (u32)len)
 		goto Out;
 	memcpy(fru_info->product_number, pia + addr + 1,
 	       min_t(size_t, sizeof(fru_info->product_number),
@@ -253,7 +253,7 @@ int amdgpu_fru_get_product_info(struct amdgpu_device *adev)
 
 	/* Go to the Product Serial Number field. */
 	addr += 1 + (pia[addr] & 0x3F);
-	if (addr + 1 >= len)
+        if (addr + 1 >= (u32)len)
 		goto Out;
 	memcpy(fru_info->serial, pia + addr + 1,
 	       min_t(size_t, sizeof(fru_info->serial), pia[addr] & 0x3F));
@@ -264,7 +264,7 @@ int amdgpu_fru_get_product_info(struct amdgpu_device *adev)
 
 	/* FRU File Id field. This could be 'null'. */
 	addr += 1 + (pia[addr] & 0x3F);
-	if ((addr + 1 >= len) || !(pia[addr] & 0x3F))
+        if ((addr + 1 >= (u32)len) || !(pia[addr] & 0x3F))
 		goto Out;
 	memcpy(fru_info->fru_id, pia + addr + 1,
 	       min_t(size_t, sizeof(fru_info->fru_id), pia[addr] & 0x3F));

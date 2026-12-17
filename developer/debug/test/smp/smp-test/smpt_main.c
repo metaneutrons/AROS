@@ -40,7 +40,7 @@ int main()
 {
     struct SMPMaster workMaster;
     SIPTR args[4] = { 0, 0, 0, 0 };
-    int max_cpus = 0;
+    IPTR max_cpus = 0;
 
     APTR ProcessorBase;
     IPTR coreCount = 1, core;
@@ -82,7 +82,7 @@ int main()
         if (rda != NULL)
         {
             LONG *ptr = (LONG *)args[ARG_MAXCPU];
-            if (ptr)
+            if (ptr && *ptr > 0)
                 max_cpus = *ptr;
 
             ptr = (LONG *)args[ARG_MAXITER];

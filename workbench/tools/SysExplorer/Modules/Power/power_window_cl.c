@@ -434,8 +434,6 @@ AROS_UFH3(IPTR, GraphUpdateFunc,
 {
     AROS_USERFUNC_INIT
     
-    struct SysexpPowerBase *PowerBase = (struct SysexpPowerBase *)data->cl->cl_UserData;
-    IPTR val = 0;
 
     D(bug("[power:sysexp] %s()\n", __func__);)
 
