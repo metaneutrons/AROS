@@ -45,6 +45,7 @@
 #include "ia_bootloader.h"
 #include "ia_diskio.h"
 #include "ia_log.h"
+#include "ia_efi.h"
 
 extern char *source_Path;
 
@@ -318,7 +319,7 @@ extern Object *optObjCheckCopyESP;
 
 #ifdef INSTALL_BL_PC_EFI
 static BOOL EFI_IsSystemPartition(struct PartitionHandle *root,
-    const struct DosEnvec *de)
+    const struct DosEnvec *de, struct InstallESP *target)
 {
     static const uuid_t esp = MAKE_UUID(0xC12A7328, 0xF81F, 0x11D2,
         0xBA4B, 0x00A0C93EC93BULL);
@@ -337,7 +338,18 @@ static BOOL EFI_IsSystemPartition(struct PartitionHandle *root,
             PT_STARTBLOCK, (IPTR)&a, PT_ENDBLOCK, (IPTR)&b, TAG_DONE);
         if (root->table->type == PHPTT_GPT && type.id_len == sizeof(esp) &&
             !memcmp(type.id, &esp, sizeof(esp)) && first == a && end == b)
+        {
+            if (target)
+            {
+                ULONG index = ~0U;
+                GetPartitionAttrsTags(ph, PT_PARTITIONID, (IPTR)&target->id,
+                    PT_POSITION, (IPTR)&index, TAG_DONE);
+                target->number = index + 1;
+                target->start = a;
+                target->blocks = b - a + 1;
+            }
             return TRUE;
+        }
         if (root->table->type == PHPTT_MBR && type.id_len == 1 && type.id[0] == 0xef)
         {
             struct DosEnvec partde = { 0 };
@@ -355,7 +367,7 @@ static BOOL EFI_IsSystemPartition(struct PartitionHandle *root,
 #endif
 
 static BOOL EFI_FindESP(CONST_STRPTR devName, ULONG unit, STRPTR buf,
-    ULONG bufLen)
+    ULONG bufLen, struct InstallESP *target)
 {
     TEXT names[EFI_MAXDEVS][EFI_DEVNAMELEN];
     ULONG devNameLen = strlen(devName);
@@ -425,7 +437,7 @@ static BOOL EFI_FindESP(CONST_STRPTR devName, ULONG unit, STRPTR buf,
         UnLockDosList(LDF_DEVICES | LDF_READ);
         if (candidate
 #ifdef INSTALL_BL_PC_EFI
-            && EFI_IsSystemPartition(root, &geometry)
+            && EFI_IsSystemPartition(root, &geometry, target)
 #endif
             )
         {
@@ -441,7 +453,7 @@ static BOOL EFI_FindESP(CONST_STRPTR devName, ULONG unit, STRPTR buf,
     return found;
 }
 
-BOOL BOOTLOADER_ESPInfo(STRPTR buf, ULONG bufLen, BOOL *formatted)
+static BOOL EFI_ESPInfo(STRPTR buf, ULONG bufLen, BOOL *formatted, struct InstallESP *target)
 {
     IPTR devName = 0, unit = 0;
     TEXT espDev[66];
@@ -451,7 +463,7 @@ BOOL BOOTLOADER_ESPInfo(STRPTR buf, ULONG bufLen, BOOL *formatted)
     GET(optObjDestUnit, MUIA_InstallOption_Value, &unit);
 
     if ((devName == 0)
-        || !EFI_FindESP((CONST_STRPTR)devName, (ULONG)unit, buf, bufLen))
+        || !EFI_FindESP((CONST_STRPTR)devName, (ULONG)unit, buf, bufLen, target))
         return FALSE;
 
     sprintf(espDev, "%s:", buf);
@@ -464,6 +476,11 @@ BOOL BOOTLOADER_ESPInfo(STRPTR buf, ULONG bufLen, BOOL *formatted)
         *formatted = FALSE;
 
     return TRUE;
+}
+
+BOOL BOOTLOADER_ESPInfo(STRPTR buf, ULONG bufLen, BOOL *formatted)
+{
+    return EFI_ESPInfo(buf, bufLen, formatted, NULL);
 }
 
 static BOOL EFI_FormatESP(CONST_STRPTR name, CONST_STRPTR path)
@@ -732,7 +749,8 @@ static BOOL EFI_CreateVendorDir(STRPTR path, ULONG size, CONST_STRPTR esp)
     return TRUE;
 }
 
-static void EFI_CopyBootFiles(Class * CLASS, Object *self, CONST_STRPTR esp)
+static void EFI_CopyBootFiles(Class * CLASS, Object *self, CONST_STRPTR esp,
+    const struct InstallESP *target)
 {
     struct InstallStage_DATA *data = INST_DATA(CLASS, self);
     TEXT vendor[128] = { 0 };
@@ -764,11 +782,22 @@ static void EFI_CopyBootFiles(Class * CLASS, Object *self, CONST_STRPTR esp)
             return;
         }
         if (!efiPayload[i])
+        {
+            if (!EFI_RegisterBoot(target, loader))
+            {
+                IPTR args[] = { (IPTR)loader, (IPTR)esp };
+                LOG_Printf("WARNING: firmware registration failed. Select %s on %s manually.", loader, esp);
+                MUI_RequestA(data->installer, data->window, 0, _(MSG_WARNING),
+                    _(MSG_OK), "Could not add AROS to the firmware boot menu.\n"
+                    "Select %s on %s manually.", args);
+            }
             return;
+        }
     }
 }
 #else
-static void EFI_CopyBootFiles(Class * CLASS, Object *self, CONST_STRPTR espDev)
+static void EFI_CopyBootFiles(Class * CLASS, Object *self, CONST_STRPTR espDev,
+    const struct InstallESP *target)
 {
     struct InstallStage_DATA *data = INST_DATA(CLASS, self);
     CONST_STRPTR efi_dirs[] = {
@@ -824,7 +853,9 @@ static void EFI_DoInstall(Class * CLASS, Object * self)
     BOOL formatted = FALSE;
     IPTR option = FALSE;
 
-    if (!BOOTLOADER_ESPInfo(espName, sizeof(espName), &formatted))
+    struct InstallESP target = { 0 };
+
+    if (!EFI_ESPInfo(espName, sizeof(espName), &formatted, &target))
     {
         LOG_Printf("ERROR: no EFI system partition on the destination drive"
             " - the installed system will not boot");
@@ -872,7 +903,7 @@ static void EFI_DoInstall(Class * CLASS, Object * self)
     }
 
     SET(data->label, MUIA_Text_Contents, __(MSG_COPYBOOT));
-    EFI_CopyBootFiles(CLASS, self, espDev);
+    EFI_CopyBootFiles(CLASS, self, espDev, &target);
 }
 
 #endif /* INSTALL_BL_EFI */
