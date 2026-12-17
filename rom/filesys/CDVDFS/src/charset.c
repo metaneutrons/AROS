@@ -1,4 +1,5 @@
 #include <dos/dosextens.h>
+#include <aros/text.h>
 #include <dos/dostags.h>
 #include <proto/codesets.h>
 #include <proto/dos.h>
@@ -21,7 +22,7 @@ void InitCharset(struct CDVDBase *global)
 
 	if (CodesetsBase)
 	{
-	    global->uniCodeset = CodesetsFindA("UTF-16", NULL);
+	    global->uniCodeset = CodesetsFindA(AROS_CONST_STRPTR("UTF-16"), NULL);
 	    D(bug("[CDVDFS] Unicode codeset: 0x%08lx\n", (IPTR)global->uniCodeset));
 	}
     }

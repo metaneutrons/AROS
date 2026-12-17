@@ -3,6 +3,7 @@
 */
 
 #include <exec/memory.h>
+#include <aros/text.h>
 #include <dos/dos.h>
 #include <dos/dosextens.h>
 
@@ -304,34 +305,34 @@ LONG /* version */ PKG_ReadHeader( APTR pkg, ULONG *remaining )
 
     if ( PKG_Read( pkg, data, 4 ) != 4 )
     {
-        Printf("E:read header\n");
+        Printf(AROS_CONST_STRPTR("E:read header\n"));
         return -1;
     }
 
     version = data[3];
     if ( data[0] != 'P' || data[1] != 'K' || data[2] != 'G' )
     {
-        Printf("E:invalid header\n");
+        Printf(AROS_CONST_STRPTR("E:invalid header\n"));
         return -1;
     }
 
     if ( version != PKG_VERSION )
     {
-        Printf("E:unsupported version\n");
+        Printf(AROS_CONST_STRPTR("E:unsupported version\n"));
         return -1;
     }
 
     if ( PKG_Read( pkg, &packageSize, sizeof( packageSize ) )
          != sizeof( packageSize ) )
     {
-        Printf("E:read package size\n");
+        Printf(AROS_CONST_STRPTR("E:read package size\n"));
         return -1;
     }
 
     packageSize = AROS_BE2LONG(packageSize);
     if( packageSize < PKG_HEADER_SIZE )
     {
-        Printf("E:invalid package size\n");
+        Printf(AROS_CONST_STRPTR("E:invalid package size\n"));
         return -1;
     }
 
@@ -384,14 +385,14 @@ LONG /* error */ PKG_ExtractFile( APTR pkg, ULONG *remaining )
      * Capture that directory as a lock before resolving the package member.
      */
     destination = Lock( "", SHARED_LOCK );
-    if( destination == BNULL ) { Printf("E:destination\n"); result = -1; goto cleanup; }
+    if( destination == BNULL ) { Printf(AROS_CONST_STRPTR("E:destination\n")); result = -1; goto cleanup; }
 
     /* Read and write the data in pieces */
     buffer = AllocMem( PKG_BUFFER_SIZE, MEMF_ANY );
-    if( buffer == NULL ) { Printf("E:mem\n"); result = -1; goto cleanup; }
+    if( buffer == NULL ) { Printf(AROS_CONST_STRPTR("E:mem\n")); result = -1; goto cleanup; }
 
     output = PKG_OpenContained( destination, path );
-    if( output == BNULL ) { Printf("E:path\n"); result = -1; goto cleanup; }
+    if( output == BNULL ) { Printf(AROS_CONST_STRPTR("E:path\n")); result = -1; goto cleanup; }
 
     {
         ULONG total = 0;
@@ -411,10 +412,10 @@ LONG /* error */ PKG_ExtractFile( APTR pkg, ULONG *remaining )
             }
 
             rc = PKG_ReadBounded( pkg, buffer, length, remaining );
-            if( rc != length ) { Printf("E:read\n"); result = -1; goto cleanup; }
+            if( rc != length ) { Printf(AROS_CONST_STRPTR("E:read\n")); result = -1; goto cleanup; }
 
             rc = FILE_Write( output, buffer, length );
-            if( rc != length ) { Printf("E:write\n"); result = -1; goto cleanup; }
+            if( rc != length ) { Printf(AROS_CONST_STRPTR("E:write\n")); result = -1; goto cleanup; }
 
             total += length;
         }

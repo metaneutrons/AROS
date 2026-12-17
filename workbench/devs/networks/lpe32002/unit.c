@@ -25,6 +25,7 @@
  */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/resident.h>
 #include <exec/io.h>
 #include <exec/ports.h>
@@ -512,7 +513,7 @@ AROS_UFH3(void, lpe_Scheduler,
 
         if (unit->lpeu_TimerSlowReq)
         {
-            if (!OpenDevice("timer.device", UNIT_VBLANK,
+            if (!OpenDevice(AROS_CONST_STRPTR("timer.device"), UNIT_VBLANK,
                 (struct IORequest *)unit->lpeu_TimerSlowReq, 0))
             {
                 struct Message *msg = AllocVec(sizeof(struct Message), MEMF_PUBLIC | MEMF_CLEAR);

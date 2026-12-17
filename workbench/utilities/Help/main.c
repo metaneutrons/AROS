@@ -48,6 +48,7 @@
 ******************************************************************************/
 
 #include <dos/dos.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 
 #include <string.h>
@@ -73,7 +74,7 @@ static STRPTR section;
 static TEXT docpath[100];
 static TEXT viewpath[256];
 
-static CONST_STRPTR section_arr[] = {"Commands", "System", NULL};
+static CONST_STRPTR section_arr[] = {AROS_CONST_STRPTR("Commands"), AROS_CONST_STRPTR("System"), NULL};
 
 
 /****i* Help/clean_exit ***************************************************
@@ -134,7 +135,7 @@ static LONG clean_exit(CONST_STRPTR s, LONG result)
 static LONG show_file(STRPTR buffer, ULONG buflen, CONST_STRPTR path)
 {
     strlcpy(buffer, "SYS:Utilities/Multiview ", buflen);
-    strlcat(buffer, path, buflen);
+    strlcat(buffer, AROS_CSTR(path), buflen);
     D(bug("[Help/show_file] SystemTags path %s\n", buffer));
     // FIXME: running asynchron?
     LONG error = SystemTags
@@ -222,30 +223,30 @@ int main(int argc, char **argv)
         if (!rda)
         {
             PrintFault(IoErr(), argv[0]);
-            return clean_exit("ReadArgs() failed.\n", RETURN_ERROR);
+            return clean_exit(AROS_CONST_STRPTR("ReadArgs() failed.\n"), RETURN_ERROR);
         }
         
         if (args[ARG_NAME])
         {
             name = (STRPTR)args[ARG_NAME];
-            if (strpbrk(name, ":/()#?~"))
+            if (strpbrk(AROS_CSTR(name), ":/()#?~"))
             {
-                return clean_exit("Illegal characters in argument 'name'.\n", RETURN_ERROR);
+                return clean_exit(AROS_CONST_STRPTR("Illegal characters in argument 'name'.\n"), RETURN_ERROR);
             }
         }
 
         if (args[ARG_SECTION])
         {
             section = (STRPTR)args[ARG_SECTION];
-            if (strpbrk(section, ":/()#?~"))
+            if (strpbrk(AROS_CSTR(section), ":/()#?~"))
             {
-                return clean_exit("Illegal characters in argument 'section'.\n", RETURN_ERROR);
+                return clean_exit(AROS_CONST_STRPTR("Illegal characters in argument 'section'.\n"), RETURN_ERROR);
             }
         }
 
         if (section && !name)
         {
-            return clean_exit("NAME is required when SECTION is specified.\n", RETURN_ERROR);
+            return clean_exit(AROS_CONST_STRPTR("NAME is required when SECTION is specified.\n"), RETURN_ERROR);
         }
 
         D(bug("[Help] name %s section %s\n", name, section));
@@ -269,7 +270,7 @@ int main(int argc, char **argv)
             }
             if (found == FALSE)
             {
-                return clean_exit("Can't find help document.\n", RETURN_ERROR);
+                return clean_exit(AROS_CONST_STRPTR("Can't find help document.\n"), RETURN_ERROR);
             }
         }
         else
@@ -280,7 +281,7 @@ int main(int argc, char **argv)
             }
             else
             {
-                return clean_exit("Can't find help document.\n", RETURN_ERROR);
+                return clean_exit(AROS_CONST_STRPTR("Can't find help document.\n"), RETURN_ERROR);
             }
         }
     }

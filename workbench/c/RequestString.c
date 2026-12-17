@@ -58,6 +58,7 @@
 ******************************************************************************/
 
 #include <aros/debug.h>
+#include <aros/text.h>
 #include <libraries/mui.h>
 
 #include <proto/dos.h>
@@ -198,13 +199,13 @@ int main(void)
             returntext = cbuffer;
         }
 
-        Printf("\"%s\"\n", returntext);
+        Printf(AROS_CONST_STRPTR("\"%s\"\n"), returntext);
 
         /* Here follows the COMPARE parameter. If the input string is not equal
          * to the argument of COMPARE we return WARN.
          */
         if (args[ARG_COMPARE] != 0)
-            retval = (strcmp(returntext, (STRPTR)args[ARG_COMPARE])) ? RETURN_WARN : 0;
+            retval = (strcmp(AROS_CSTR(returntext), AROS_CSTR((STRPTR)args[ARG_COMPARE]))) ? RETURN_WARN : 0;
         else
             retval = 0;
 

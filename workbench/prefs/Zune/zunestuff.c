@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2002-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <proto/dos.h>
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <string.h>
 
@@ -45,8 +46,8 @@ long aslfilerequest(char *msg, char *dirpart, char *filepart, char *fullname,
     if ((fr = (struct FileRequester *)AllocAslRequest(ASL_FileRequest,
                                                       frtags))) {
       if (AslRequest(fr, NULL)) {
-        strncpy(dirpart, fr->fr_Drawer, 498);
-        strncpy(filepart, fr->fr_File, 498);
+        strncpy(dirpart, AROS_CSTR(fr->fr_Drawer), 498);
+        strncpy(filepart, AROS_CSTR(fr->fr_File), 498);
         strncpy(fullname, dirpart, 498);
         AddPart(fullname, filepart, 998);
         FreeAslRequest(fr);

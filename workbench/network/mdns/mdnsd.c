@@ -18,6 +18,7 @@
  */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/memory.h>
 #include <exec/ports.h>
 #include <dos/dos.h>
@@ -105,7 +106,7 @@ net_up(struct MDNSDaemon *md, ULONG addressMask, ULONG hostMask)
     struct Library *SocketBase;
 
     if (md->md_SocketBase == NULL) {
-        SocketBase = OpenLibrary("bsdsocket.library", 4);
+        SocketBase = OpenLibrary(AROS_CONST_STRPTR("bsdsocket.library"), 4);
         if (SocketBase == NULL) {
             return;
         }
@@ -362,12 +363,12 @@ main(void)
     dport = FindPort((STRPTR)DNSSD_IPC_PORT);
     Permit();
     if (dport != NULL) {
-        PutStr("mdnsd: already running\n");
+        PutStr(AROS_CONST_STRPTR("mdnsd: already running\n"));
         return RETURN_WARN;
     }
     if (OpenDevice((CONST_STRPTR)TIMERNAME, UNIT_MICROHZ,
             (struct IORequest *)&timerReq, 0) != 0) {
-        PutStr("mdnsd: no timer.device\n");
+        PutStr(AROS_CONST_STRPTR("mdnsd: no timer.device\n"));
         return RETURN_FAIL;
     }
     TimerBase = timerReq.tr_node.io_Device;
@@ -425,7 +426,7 @@ main(void)
         goneMask = 1UL << goneSignal;
     }
     if (!dnssdServerInit(md, goneMask)) {
-        PutStr("mdnsd: no memory for dnssd.library's sessions\n");
+        PutStr(AROS_CONST_STRPTR("mdnsd: no memory for dnssd.library's sessions\n"));
     }
     /* dnssd.library's port */
     dport->mp_Node.ln_Name = (STRPTR)DNSSD_IPC_PORT;

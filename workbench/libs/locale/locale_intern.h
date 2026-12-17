@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2021, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Internal definitions for the locale.library.
 */
@@ -156,7 +156,7 @@ struct IntCatalog
 #define ID_CSET MAKE_ID('C','S','E','T')
 #define ID_STRS MAKE_ID('S','T','R','S')
 
-static void localeDataStreamFromFormat(CONST_STRPTR format, APTR dataStream,  ULONG *dataSize,
+static inline void localeDataStreamFromFormat(CONST_STRPTR format, APTR dataStream,  ULONG *dataSize,
                              ULONG *indexStream, ULONG *indexSize, ...)
 {
     va_list empty;

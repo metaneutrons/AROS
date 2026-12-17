@@ -1,4 +1,5 @@
 #include <exec/types.h>
+#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/intuition.h>
@@ -28,7 +29,7 @@ void dreqArgs(UBYTE *fmt, APTR params)
         (CONST_STRPTR)fmt
     };
 
-    if((fmt2=AllocVec(strlen(fmt)+100,0))!=0) {
+    if((fmt2=AllocVec(strlen(AROS_CSTR(fmt))+100,0))!=0) {
       _DEBUG("\nREQUESTER\n\n");
       RawDoFmt("SmartFilesystem %s: (%s, unit %ld)\n\n%s",(RAWARG)&args,putChFunc,fmt2);
 
@@ -76,7 +77,7 @@ LONG reqArgs(UBYTE *fmt, UBYTE *gads, APTR params)
   args.unit=globals->startupmsg->fssm_Unit;
   args.fmt=fmt;
 
-  if((fmt2=AllocVec(strlen(fmt)+100,0))!=0) {
+  if((fmt2=AllocVec(strlen(AROS_CSTR(fmt))+100,0))!=0) {
 
     if(globals->volumenode!=0) {
       RawDoFmt("Volume '%s' (%s: %s, unit %ld)\n\n%s",(RAWARG)&args.dl,putChFunc,fmt2);
@@ -111,14 +112,14 @@ LONG req_unusualArgs(UBYTE *fmt, APTR params)
   args.device=AROS_BSTR_ADDR(globals->startupmsg->fssm_Device);
   args.unit=globals->startupmsg->fssm_Unit;
   args.fmt=fmt;
-  args.msg="This is a safety check requester, which should\n"\
+  args.msg=AROS_CONST_STRPTR("This is a safety check requester, which should\n"\
                  "never appear under normal conditions.  Please\n"\
                  "notify the author about the error above and if\n"\
                  "possible under what circumstances it appeared.\n\n"\
                  "BEWARE: SFS might crash if you click Continue.\n"\
-                 "        Please save your work first!";
+                 "        Please save your work first!");
 
-  if((fmt2=AllocVec(strlen(fmt)+400,0))!=0) {
+  if((fmt2=AllocVec(strlen(AROS_CSTR(fmt))+400,0))!=0) {
 
     RawDoFmt("SmartFilesystem %s: (%s, unit %ld)\n\n%s\n\n%s",(RAWARG)&args,putChFunc,fmt2);
     gadget = requestArgs(PROGRAMNAME " request", fmt2, "Continue", params);
@@ -145,7 +146,7 @@ static UBYTE *widenformat(CONST_STRPTR fmt)
   CONST_STRPTR s;
   UBYTE *copy, *d;
 
-  if(sizeof(IPTR)==sizeof(ULONG) || (copy=AllocVec(strlen(fmt)+1,0))==0) {
+  if(sizeof(IPTR)==sizeof(ULONG) || (copy=AllocVec(strlen(AROS_CSTR(fmt))+1,0))==0) {
     return(0);
   }
   for(s=fmt, d=copy; *s!=0; ) {

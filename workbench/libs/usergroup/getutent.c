@@ -79,6 +79,7 @@
 #undef DEBUG
 #endif
 #define DEBUG 0
+#include <aros/text.h>
 #include <aros/debug.h>
 
 #include <aros/libcall.h>
@@ -128,7 +129,7 @@ AROS_LH0(void, setutent,
 
     D(bug("[UserGroup] %s()\n", __func__));
 
-    if (!FindResident("security.library")) {
+    if (!FindResident(AROS_CONST_STRPTR("security.library"))) {
         // Single-User ...
         UserGroupBase->already_read = 0;
         if (UserGroupBase->utentbuf == NULL)
@@ -157,7 +158,7 @@ AROS_LH0(struct utmp *, getutent,
 
     D(bug("[UserGroup] %s()\n", __func__));
 
-    if (!FindResident("security.library")) {
+    if (!FindResident(AROS_CONST_STRPTR("security.library"))) {
         // Single-User ...
         if (!UserGroupBase->already_read) {
             if (UserGroupBase->utentbuf == NULL) {
@@ -221,7 +222,7 @@ AROS_LH0(void, endutent,
 
     D(bug("[UserGroup] %s()\n", __func__));
 
-    if (!FindResident("security.library")) {
+    if (!FindResident(AROS_CONST_STRPTR("security.library"))) {
         // Single-User ...
         UserGroupBase->already_read = 0;
     } else {
@@ -314,7 +315,7 @@ AROS_LH1(struct utmp *, getutsid,
 
     D(bug("[UserGroup] %s()\n", __func__));
 
-    if (!FindResident("security.library")) {
+    if (!FindResident(AROS_CONST_STRPTR("security.library"))) {
         // Single-User ...
         if (uid == CredentialBase->r_lastlog->ll_uid) {
             *ll = *CredentialBase->r_lastlog;
@@ -415,7 +416,7 @@ AROS_LH1(struct utmp *, getutsid,
     if (name == NULL || con == NULL) {
         error = EFAULT;
     } else {
-        if (!FindResident("security.library")) {
+        if (!FindResident(AROS_CONST_STRPTR("security.library"))) {
             struct utmp utmp[1];
             struct timeval now[1];
 

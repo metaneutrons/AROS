@@ -11,6 +11,7 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <dos/dos.h>
 #include <exec/rawfmt.h>
 #include <proto/exec.h>
@@ -50,7 +51,7 @@ static void check(const char *what, LONG got, LONG expected)
     if (got != expected)
     {
         g_failures++;
-        Printf("FAIL %s: expected %ld, got %ld\n", what, expected, got);
+        Printf(AROS_CONST_STRPTR("FAIL %s: expected %ld, got %ld\n"), what, expected, got);
     }
 }
 
@@ -102,7 +103,7 @@ static void test_tables(void)
     ULONG nbind = 0, nout = 0, i;
     UWORD all = 0;
 
-    Printf("tables:\n");
+    Printf(AROS_CONST_STRPTR("tables:\n"));
     check("button controls", count_controls(vHidd_Controller_Ctl_Button), XINPUT_BUTTON_COUNT);
     check("axis controls", count_controls(vHidd_Controller_Ctl_Axis), XINPUT_AXIS_COUNT);
     check("hat controls", count_controls(vHidd_Controller_Ctl_Hat), 0);
@@ -156,7 +157,7 @@ static void test_decode(void)
     UBYTE msg[20];
     ULONG i;
 
-    Printf("decode:\n");
+    Printf(AROS_CONST_STRPTR("decode:\n"));
     memset(&r, 0, sizeof(r));
     check("f310 A accepted", xbidctrl_Decode(f310_a, 20, &r), TRUE);
     check("f310 A button", r.buttons[0], 1UL << XINPUT_IDX_A);
@@ -238,7 +239,7 @@ static void test_commands(void)
     UBYTE out[XINPUT_LED_CMD_LEN];
     ULONG n;
 
-    Printf("commands:\n");
+    Printf(AROS_CONST_STRPTR("commands:\n"));
     memset(out, 0xAA, sizeof(out));
     n = xbidctrl_BuildRumble(out, 0xFFFF, 0x8000);
     check("rumble length", n, XINPUT_RUMBLE_CMD_LEN);
@@ -278,7 +279,7 @@ int main(void)
     test_decode();
     test_commands();
 
-    Printf("xinput_test: %lu check(s), %lu failure(s)\n", g_checks, g_failures);
+    Printf(AROS_CONST_STRPTR("xinput_test: %lu check(s), %lu failure(s)\n"), g_checks, g_failures);
     if (rda)
         FreeArgs(rda);
     return g_failures ? RETURN_ERROR : RETURN_OK;

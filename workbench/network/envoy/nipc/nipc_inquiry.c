@@ -8,6 +8,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/utility.h>
 #include <exec/execbase.h>
 #include <exec/memory.h>
@@ -102,7 +103,7 @@ static BOOL PbItem(struct PktBuilder *pb, ULONG tag, ULONG data)
 /* a string item: ti_Data = offset into the string area for now */
 static BOOL PbStringItem(struct PktBuilder *pb, ULONG tag, CONST_STRPTR s, const UBYTE *prefix, ULONG prefixlen)
 {
-    ULONG len = strlen(s) + 1;
+    ULONG len = strlen(AROS_CSTR(s)) + 1;
     if (pb->StrEnd + prefixlen + len > pb->StrSize)
         return FALSE;
     if (!PbItem(pb, tag, 0x80000000 | pb->StrEnd))
@@ -153,11 +154,11 @@ static CONST_STRPTR PktString(const UBYTE *pkt, ULONG len, ULONG off)
     static const char empty[] = "";
     ULONG i;
     if (off >= len)
-        return empty;
+        return AROS_CONST_STRPTR(empty);
     for (i = off; i < len; i++)
         if (!pkt[i])
             return (CONST_STRPTR)pkt + off;
-    return empty;
+    return AROS_CONST_STRPTR(empty);
 }
 
 static LONG PktItems(const UBYTE *pkt, ULONG len, struct PktItem *items, LONG max)
@@ -207,9 +208,9 @@ struct Inquiry *InquiryStart(struct NIPCBase *NIPCBase, struct TagItem *tags, UL
         if (tag->ti_Tag == MATCH_REALM) hasrealm = TRUE;
         if (tag->ti_Tag == QUERY_REALMS) hasrealmlist = TRUE;
         if (IsStringTag(tag->ti_Tag) && tag->ti_Data)
-            strbytes += strlen((STRPTR)tag->ti_Data) + 1;
+            strbytes += strlen(AROS_CSTR((STRPTR)tag->ti_Data)) + 1;
         if (tag->ti_Tag == MATCH_LIBVERSION && tag->ti_Data)
-            strbytes += 4 + strlen((STRPTR)tag->ti_Data + 4) + 1;
+            strbytes += 4 + strlen(AROS_CSTR((STRPTR)tag->ti_Data + 4)) + 1;
     }
     if ((hasrealm || hasrealmlist) && !RealmServerInEffect(NIPCBase))
         return NULL;
@@ -235,7 +236,7 @@ struct Inquiry *InquiryStart(struct NIPCBase *NIPCBase, struct TagItem *tags, UL
             PbItem(&pb, tag->ti_Tag, tag->ti_Data);
     }
     if (type == INQ_TYPE_TRANSIT && !hasrealm && !hasrealmlist)
-        PbStringItem(&pb, MATCH_REALM, NIPCBase->Config.RealmName, NULL, 0);
+        PbStringItem(&pb, MATCH_REALM, AROS_CONST_STRPTR(NIPCBase->Config.RealmName), NULL, 0);
 
     q->QueryID = NIPCBase->NextQueryID++;
     if (!NIPCBase->NextQueryID)
@@ -411,7 +412,7 @@ static void QueryServices(struct Library *services, struct PktBuilder *pb, ULONG
     for (n = LockServiceList(); n; n = NextService(n))
     {
         if (n->sn_Flags & SNF_ACTIVE)
-            PbStringItem(pb, tag, n->sn_Name, NULL, 0);
+            PbStringItem(pb, tag, AROS_CONST_STRPTR(n->sn_Name), NULL, 0);
     }
     UnlockServiceList();
 }
@@ -465,7 +466,7 @@ static BOOL MatchItem(struct NIPCBase *NIPCBase, struct PktItem *it, const UBYTE
     case MATCH_KICKVERSION:
         return (((ULONG)SysBase->LibNode.lib_Version << 16) | SysBase->SoftVer) >= it->Data;
     case MATCH_WBVERSION:
-        return LibVersion(NIPCBase, "version.library") >= it->Data;
+        return LibVersion(NIPCBase, AROS_CONST_STRPTR("version.library")) >= it->Data;
     case MATCH_NIPCVERSION:
         return (((ULONG)NIPC_VERSION << 16) | NIPC_REVISION) >= it->Data;
     case MATCH_LIBVERSION:
@@ -515,14 +516,14 @@ static void BuildReply(struct NIPCBase *NIPCBase, const UBYTE *pkt, ULONG len, s
             break;
         }
         case QUERY_HOSTNAME:
-            PbStringItem(&pb, it->Tag, self, NULL, 0);
+            PbStringItem(&pb, it->Tag, AROS_CONST_STRPTR(self), NULL, 0);
             break;
         case QUERY_OWNER:
-            PbStringItem(&pb, it->Tag, NIPCBase->Config.Owner, NULL, 0);
+            PbStringItem(&pb, it->Tag, AROS_CONST_STRPTR(NIPCBase->Config.Owner), NULL, 0);
             break;
         case QUERY_REALMS:
             ForeachNode(&NIPCBase->Realms, r)
-                PbStringItem(&pb, it->Tag, r->Name, NULL, 0);
+                PbStringItem(&pb, it->Tag, AROS_CONST_STRPTR(r->Name), NULL, 0);
             break;
         case QUERY_SERVICE:
         {
@@ -540,7 +541,7 @@ static void BuildReply(struct NIPCBase *NIPCBase, const UBYTE *pkt, ULONG len, s
             {
                 struct Entity *e = ENTITY(en);
                 if ((e->Flags & (ENTF_PUBLIC | ENTF_LINK | ENTF_DELETED)) == ENTF_PUBLIC)
-                    PbStringItem(&pb, it->Tag, e->Name, NULL, 0);
+                    PbStringItem(&pb, it->Tag, AROS_CONST_STRPTR(e->Name), NULL, 0);
             }
             ReleaseSemaphore(&NIPCBase->Sem);
             break;
@@ -566,7 +567,7 @@ static void BuildReply(struct NIPCBase *NIPCBase, const UBYTE *pkt, ULONG len, s
             PbItem(&pb, it->Tag, ((ULONG)SysBase->LibNode.lib_Version << 16) | SysBase->SoftVer);
             break;
         case QUERY_WBVERSION:
-            PbItem(&pb, it->Tag, LibVersion(NIPCBase, "version.library"));
+            PbItem(&pb, it->Tag, LibVersion(NIPCBase, AROS_CONST_STRPTR("version.library")));
             break;
         case QUERY_NIPCVERSION:
             PbItem(&pb, it->Tag, ((ULONG)NIPC_VERSION << 16) | NIPC_REVISION);

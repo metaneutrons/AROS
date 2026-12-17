@@ -27,9 +27,30 @@ diff -ruN libcodesets-6.22/developer/examples/b64e.c libcodesets-6.22.aros/devel
              printf("Res %d\n", (int)r);
  
 diff -ruN libcodesets-6.22/developer/examples/Convert.c libcodesets-6.22.aros/developer/examples/Convert.c
---- libcodesets-6.22/developer/examples/Convert.c	2024-02-26 07:56:38.000000000 +0000
-+++ libcodesets-6.22.aros/developer/examples/Convert.c	2025-06-19 22:13:19.047310037 +0000
-@@ -79,10 +79,10 @@
+--- libcodesets-6.22/developer/examples/Convert.c
++++ libcodesets-6.22.aros/developer/examples/Convert.c
+@@ -25,6 +25,7 @@
+ ***************************************************************************/
+
+ #include <exec/libraries.h>
++#include <aros/text.h>
+ #include <libraries/codesets.h>
+ #include <proto/codesets.h>
+ #include <proto/exec.h>
+@@ -64,10 +65,10 @@
+   if((CodesetsBase = OpenLibrary(CODESETSNAME,CODESETSVER)) &&
+      GETINTERFACE(ICodesets, CodesetsBase))
+   {
+-    srcCodeset = CodesetsFind(argv[1], CSA_FallbackToDefault, FALSE, TAG_DONE);
++    srcCodeset = CodesetsFind(AROS_CONST_STRPTR(argv[1]), CSA_FallbackToDefault, FALSE, TAG_DONE);
+     if (srcCodeset)
+     {
+-      destCodeset = CodesetsFind(argv[2], CSA_FallbackToDefault, FALSE, TAG_DONE);
++      destCodeset = CodesetsFind(AROS_CONST_STRPTR(argv[2]), CSA_FallbackToDefault, FALSE, TAG_DONE);
+       if (destCodeset)
+       {
+         buf = AllocMem(BUF_SIZE, MEMF_CLEAR);
+@@ -79,10 +80,10 @@
            {
              fread(buf, BUF_SIZE-1, 1, f);
              fclose(f);
@@ -266,3 +287,54 @@ diff -ruN libcodesets-6.22/src/version.h libcodesets-6.22.aros/src/version.h
  #else
    #warning "Unsupported CPU model - check CPU define"
    #define CPU "???"
+diff -ruN libcodesets-6.22/src/libinit.c libcodesets-6.22.aros/src/libinit.c
+--- libcodesets-6.22/src/libinit.c
++++ libcodesets-6.22.aros/src/libinit.c
+@@ -21,6 +21,7 @@
+ ***************************************************************************/
+
+ #include "lib.h"
++#include <aros/text.h>
+ #include "version.h"
+
+ #include <exec/resident.h>
+@@ -365,8 +366,8 @@
+   LIB_VERSION,
+   NT_LIBRARY,
+   0,
+-  (char *)UserLibName,
+-  (char *)UserLibID+6,          // +6 to skip '$VER: '
++  AROS_CONST_STRPTR(UserLibName),
++  AROS_CONST_STRPTR(UserLibID+6),          // +6 to skip '$VER: '
+   #if defined(__amigaos4__)
+   (APTR)libCreateTags           // This table is for initializing the Library.
+   #else
+diff -ruN libcodesets-6.22/src/base64.c libcodesets-6.22.aros/src/base64.c
+--- libcodesets-6.22/src/base64.c
++++ libcodesets-6.22.aros/src/base64.c
+@@ -21,6 +21,7 @@
+ ***************************************************************************/
+
+ #include "lib.h"
++#include <aros/text.h>
+ #include "SDI_stdarg.h"
+ #include "debug.h"
+
+@@ -358,7 +359,7 @@
+     if((tag = FindTagItem(CSA_B64SourceLen, attrs)) != NULL)
+       sourceLen = tag->ti_Data;
+     else
+-      sourceLen = strlen(source);
++      sourceLen = strlen(AROS_CSTR(source));
+   }
+
+   if((tag = FindTagItem(CSA_B64DestFile, attrs)) != NULL)
+@@ -570,7 +571,7 @@
+     if((tag = FindTagItem(CSA_B64SourceLen, attrs)) != NULL)
+       sourceLen = tag->ti_Data;
+     else
+-      sourceLen = strlen(source);
++      sourceLen = strlen(AROS_CSTR(source));
+   }
+
+   if((tag = FindTagItem(CSA_B64DestFile, attrs)) != NULL)

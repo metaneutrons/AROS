@@ -11,6 +11,7 @@
  */
 
 #include "debug.h"
+#include <aros/text.h>
 
 #include "bluetooth.library.h"
 
@@ -41,7 +42,7 @@ struct BtHardware * bFindHardware(LIBBASETYPEPTR BluetoothBase, STRPTR name, ULO
     while(*name) {
         bth = (struct BtHardware *) BluetoothBase->bt_Hardware.lh_Head;
         while(bth->bth_Node.ln_Succ) {
-            if((bth->bth_Unit == unit) && (!strcmp(bth->bth_DevName, name))) {
+            if((bth->bth_Unit == unit) && (!strcmp(AROS_CSTR(bth->bth_DevName), AROS_CSTR(name)))) {
                 Permit();
                 return(bth);
             }
@@ -128,7 +129,7 @@ AROS_LH2(struct BtHardware *, btAddHardware,
         bth->bth_Base = BluetoothBase;
         bth->bth_State = BHS_OFFLINE;
         if((bth->bth_Node.ln_Name = bth->bth_DevName = btCopyStr(name))) {
-            btSafeRawDoFmt(buf, 64, "bthw<%s/%ld>", name, unit);
+            btSafeRawDoFmt(buf, 64, AROS_CONST_STRPTR("bthw<%s/%ld>"), name, unit);
             bth->bth_ReadySignal = SIGB_SINGLE;
             bth->bth_ReadySigTask = FindTask(NULL);
             SetSignal(0, SIGF_SINGLE); // clear single bit
@@ -861,7 +862,7 @@ AROS_LH2(struct BtDevice *, btFindDeviceA,
             }
         }
         if((ti = FindTagItem(BDA_AddressString, tags))) {
-            if(stricmp((STRPTR) ti->ti_Data, (STRPTR) bd->bd_AddrString)) {
+            if(stricmp(AROS_CSTR((STRPTR) ti->ti_Data), AROS_CSTR((STRPTR) bd->bd_AddrString))) {
                 takeit = FALSE;
             }
         }
@@ -891,12 +892,12 @@ AROS_LH2(struct BtDevice *, btFindDeviceA,
             }
         }
         if((ti = FindTagItem(BDA_Name, tags))) {
-            if(!bd->bd_Name || strcmp((STRPTR) ti->ti_Data, bd->bd_Name)) {
+            if(!bd->bd_Name || strcmp(AROS_CSTR((STRPTR) ti->ti_Data), AROS_CSTR(bd->bd_Name))) {
                 takeit = FALSE;
             }
         }
         if((ti = FindTagItem(BDA_IDString, tags))) {
-            if(!bd->bd_IDString || strcmp((STRPTR) ti->ti_Data, bd->bd_IDString)) {
+            if(!bd->bd_IDString || strcmp(AROS_CSTR((STRPTR) ti->ti_Data), AROS_CSTR(bd->bd_IDString))) {
                 takeit = FALSE;
             }
         }
@@ -1037,12 +1038,12 @@ AROS_LH3(struct BtService *, btFindServiceA,
             }
         }
         if((ti = FindTagItem(BSVA_Name, tags))) {
-            if(!bsv->bsv_Name || strcmp((STRPTR) ti->ti_Data, bsv->bsv_Name)) {
+            if(!bsv->bsv_Name || strcmp(AROS_CSTR((STRPTR) ti->ti_Data), AROS_CSTR(bsv->bsv_Name))) {
                 takeit = FALSE;
             }
         }
         if((ti = FindTagItem(BSVA_IDString, tags))) {
-            if(!bsv->bsv_IDString || strcmp((STRPTR) ti->ti_Data, bsv->bsv_IDString)) {
+            if(!bsv->bsv_IDString || strcmp(AROS_CSTR((STRPTR) ti->ti_Data), AROS_CSTR(bsv->bsv_IDString))) {
                 takeit = FALSE;
             }
         }
@@ -1215,7 +1216,7 @@ void bApplyDevConfig(LIBBASETYPEPTR BluetoothBase, struct BtDevice *bd)
                 /* the name the device reported last time */
                 btFreeVec(bd->bd_OrigName);
                 bd->bd_OrigName = name;
-                if(!bd->bd_Name || !strcmp(bd->bd_Name, (char *) bd->bd_AddrString)) {
+                if(!bd->bd_Name || !strcmp(AROS_CSTR(bd->bd_Name), (char *) bd->bd_AddrString)) {
                     btFreeVec(bd->bd_Name);
                     bd->bd_Name = btCopyStr(name);
                     bd->bd_Node.ln_Name = bd->bd_Name;
@@ -1301,7 +1302,7 @@ ULONG bRestoreDevices(LIBBASETYPEPTR BluetoothBase, struct BtHardware *bth)
                     CopyMem(brd->brd_Address, bd->bd_Address.bd_Addr, 6);
                     bd->bd_AddrType = brd->brd_AddressType;
                     bAddrToStr(bd->bd_Address.bd_Addr, (STRPTR) bd->bd_AddrString);
-                    bd->bd_IDString = btCopyStrFmt("BT:%s", bd->bd_AddrString);
+                    bd->bd_IDString = btCopyStrFmt(AROS_CONST_STRPTR("BT:%s"), bd->bd_AddrString);
                     bd->bd_ClassOfDevice = brd->brd_ClassOfDevice;
                     bd->bd_Appearance = brd->brd_Appearance;
                     bd->bd_VendorIDSource = brd->brd_VendorIDSource;
@@ -1373,11 +1374,11 @@ void bRekeyDevice(LIBBASETYPEPTR BluetoothBase, struct BtDevice *bd, const UBYTE
     CopyMem(bd->bd_Address.bd_Addr, bd->bd_CurAddr, 6);
     bd->bd_CurAddrType = bd->bd_AddrType;
     bd->bd_CurAddrValid = TRUE;
-    addrname = bd->bd_Name && !strcmp(bd->bd_Name, (char *) bd->bd_AddrString);
+    addrname = bd->bd_Name && !strcmp(AROS_CSTR(bd->bd_Name), (char *) bd->bd_AddrString);
     CopyMem((APTR) addr, bd->bd_Address.bd_Addr, 6);
     bd->bd_AddrType = addrtype;
     bAddrToStr(bd->bd_Address.bd_Addr, (STRPTR) bd->bd_AddrString);
-    newid = btCopyStrFmt("BT:%s", bd->bd_AddrString);
+    newid = btCopyStrFmt(AROS_CONST_STRPTR("BT:%s"), bd->bd_AddrString);
     if(!newid) {
         return;
     }
@@ -1439,7 +1440,7 @@ void bStoreDevConfig(LIBBASETYPEPTR BluetoothBase, struct BtDevice *bd, BOOL per
         /* NAME: a custom name given by the user; DNAM: the name the device
            reported, so a device restored at boot is listed by name until it
            is heard from again */
-        if(bd->bd_Name && (!bd->bd_OrigName || strcmp(bd->bd_Name, bd->bd_OrigName))) {
+        if(bd->bd_Name && (!bd->bd_OrigName || strcmp(AROS_CSTR(bd->bd_Name), AROS_CSTR(bd->bd_OrigName)))) {
             bAddStringChunk(BluetoothBase, pic, IFFCHNK_NAME, bd->bd_Name);
         } else {
             bRemCfgChunk(BluetoothBase, pic, IFFCHNK_NAME);

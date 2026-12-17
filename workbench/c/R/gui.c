@@ -1,9 +1,10 @@
 /*
-    Copyright (C) 2012, The AROS Development Team. All rights reserved.
+    Copyright (C) 2012-2026, The AROS Development Team. All rights reserved.
 */
 
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <libraries/mui.h>
 #include <libraries/asl.h>
@@ -61,11 +62,11 @@ AROS_UFH3S(void, pop_single_btn_func,
         )
     )
     {
-        ULONG buflen = strlen(request->fr_Drawer) + strlen(request->fr_File) + 10;
+        ULONG buflen = strlen(AROS_CSTR(request->fr_Drawer)) + strlen(AROS_CSTR(request->fr_File)) + 10;
         TEXT *buffer = AllocPooled(poolmem, buflen);
         if (buffer)
         {
-            strcpy(buffer, request->fr_Drawer);
+            strcpy(buffer, AROS_CSTR(request->fr_Drawer));
             AddPart(buffer, request->fr_File, buflen);
             SET(*str_object, MUIA_String_Contents, buffer);
             FreePooled(poolmem, buffer, buflen);
@@ -101,7 +102,7 @@ AROS_UFH3S(void, pop_multi_btn_func,
         ULONG buflen = 10;
         for (i = 0; i < request->fr_NumArgs; i++)
         {
-            buflen += strlen(request->fr_Drawer) + strlen(request->fr_ArgList[i].wa_Name) + 5;
+            buflen += strlen(AROS_CSTR(request->fr_Drawer)) + strlen(request->fr_ArgList[i].wa_Name) + 5;
         }
 
         TEXT *buffer = AllocPooled(poolmem, buflen);
@@ -112,9 +113,9 @@ AROS_UFH3S(void, pop_multi_btn_func,
             for (i = 0; i < request->fr_NumArgs; i++)
             {
                 *ptr++ = '\"';
-                strcpy(ptr, request->fr_Drawer);
+                strcpy(ptr, AROS_CSTR(request->fr_Drawer));
                 AddPart(ptr, request->fr_ArgList[i].wa_Name, buffer + buflen - ptr - 2);
-                ptr = buffer + strlen(buffer);
+                ptr = buffer + strlen(AROS_CSTR(buffer));
                 strcpy(ptr, "\" ");
                 ptr += 2;
             }
@@ -299,7 +300,7 @@ BOOL create_gui(struct Req *req)
     chk_group_tags[chk_cnt].ti_Tag = TAG_DONE;
     chk_group = MUI_NewObjectA(MUIC_Group, chk_group_tags);
 
-    sprintf(filename, _(MSG_WIN_TITLE), req->filename);
+    sprintf(filename, AROS_CSTR(_(MSG_WIN_TITLE)), req->filename);
     application = (Object *)ApplicationObject,
         MUIA_Application_Title, __(MSG_APP_TITLE),
         MUIA_Application_Version, (IPTR) VERSION,
@@ -380,7 +381,7 @@ static STRPTR build_quoted_string(STRPTR *strings)
 
     for (i = 0; strings[i]; i++)
     {
-        size += strlen(strings[i]) + 3;
+        size += strlen(AROS_CSTR(strings[i])) + 3;
     }
     str = AllocPooled(poolmem, size);
     if (str == NULL)
@@ -391,7 +392,7 @@ static STRPTR build_quoted_string(STRPTR *strings)
     for (i = 0; strings[i]; i++)
     {
         strcat(str, "\"");
-        strcat(str, strings[i]);
+        strcat(str, AROS_CSTR(strings[i]));
         strcat(str, "\" ");
     }
     // string will be '\0' terminated because AllocPooled has MEMF_CLEAR
@@ -421,7 +422,7 @@ BOOL set_defaults(struct Req *req)
         if (rda)
         {
             rda->RDA_Source.CS_Buffer = req->arguments;
-            rda->RDA_Source.CS_Length = strlen(req->arguments);
+            rda->RDA_Source.CS_Length = strlen(AROS_CSTR(req->arguments));
             rda->RDA_Source.CS_CurChr = 0;
             if (ReadArgs(req->cmd_template, array, rda))
             {

@@ -5,6 +5,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <aros/debug.h>
+#include <aros/text.h>
 #include <exec/types.h>
 #include <utility/tagitem.h>
 #include <libraries/mui.h>
@@ -88,13 +89,13 @@ Object *ExecuteCommand__OM_NEW
     
     if (initial == NULL)
     {
-        if ((initial = GetENV("LastExecutedCommand")) != NULL)
+        if ((initial = GetENV(AROS_CONST_STRPTR("LastExecutedCommand"))) != NULL)
         {
             freeInitial = TRUE;
         }
         else
         {
-            initial = "";
+            initial = AROS_CONST_STRPTR("");
         }
         
         saveCommand = TRUE;
@@ -257,10 +258,10 @@ IPTR ExecuteCommand__MUIM_ExecuteCommand_ExecuteCommand
         
         GET(data->ecd_CommandString, MUIA_String_Contents, &command);
         
-        if (data->ecd_SaveCommand) SetENV("LastExecutedCommand", command);
+        if (data->ecd_SaveCommand) SetENV(AROS_CONST_STRPTR("LastExecutedCommand"), command);
         
         /* Make sure that the commandline isn't just whitespace or NULL */
-        if (command != NULL && command[strspn(command, " \t")] != '\0')
+        if (command != NULL && command[strspn(AROS_CSTR(command), " \t")] != '\0')
         {
             TEXT   buffer[1024];
             

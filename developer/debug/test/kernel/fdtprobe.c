@@ -11,6 +11,7 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <dos/dos.h>
 #include <aros/kernel.h>
 #include <utility/tagitem.h>
@@ -44,7 +45,7 @@ static void showreg(fdt_node_t n)
 static void showpinctrl(fdt_node_t n)
 {
     ULONG len = 0;
-    const ULONG *p = FDT_GetProp(n, "pinctrl-0", &len);
+    const ULONG *p = FDT_GetProp(n, AROS_CONST_STRPTR("pinctrl-0"), &len);
 
     if (!p)
     {
@@ -169,8 +170,8 @@ int main(void)
     printf("device tree at %p\n\n", dtb);
 
     {
-        CONST_STRPTR c = FDT_GetPropStr(FDT_Root(), "compatible");
-        CONST_STRPTR m = FDT_GetPropStr(FDT_Root(), "model");
+        CONST_STRPTR c = FDT_GetPropStr(FDT_Root(), AROS_CONST_STRPTR("compatible"));
+        CONST_STRPTR m = FDT_GetPropStr(FDT_Root(), AROS_CONST_STRPTR("model"));
 
         printf("root model      : %s\n", m ? (char *)m : "(none)");
         printf("root compatible : %s\n\n", c ? (char *)c : "(none)");
@@ -202,9 +203,9 @@ int main(void)
         {
             CONST_STRPTR nm = FDT_NodeName(n);
 
-            if ((nm && strstr((char *)nm, want)) || FDT_IsCompatible(n, want))
+            if ((nm && strstr((char *)nm, want)) || FDT_IsCompatible(n, AROS_CONST_STRPTR(want)))
             {
-                CONST_STRPTR c = FDT_GetPropStr(n, "compatible");
+                CONST_STRPTR c = FDT_GetPropStr(n, AROS_CONST_STRPTR("compatible"));
 
                 (void)c;
                 showreg(n);
@@ -218,7 +219,7 @@ int main(void)
     }
 
     printf("--- pin controller ---\n");
-    n = FDT_FindCompatible(FDT_NONE, "ultrarisc,dp1000-pinctrl");
+    n = FDT_FindCompatible(FDT_NONE, AROS_CONST_STRPTR("ultrarisc,dp1000-pinctrl"));
     if (n == FDT_NONE)
     {
         printf("NOT DESCRIBED - nothing can learn the pin mux from this tree\n");
@@ -231,8 +232,8 @@ int main(void)
     }
 
     printf("\n--- i2c controllers ---\n");
-    for (n = FDT_FindCompatible(FDT_NONE, "snps,designware-i2c"), count = 0;
-         n != FDT_NONE; n = FDT_FindCompatible(n, "snps,designware-i2c"))
+    for (n = FDT_FindCompatible(FDT_NONE, AROS_CONST_STRPTR("snps,designware-i2c")), count = 0;
+         n != FDT_NONE; n = FDT_FindCompatible(n, AROS_CONST_STRPTR("snps,designware-i2c")))
     {
         printf("unit %d  %s", count, (char *)FDT_NodeName(n));
         showreg(n);
@@ -245,7 +246,7 @@ int main(void)
 
             if (c != FDT_NONE)
             {
-                CONST_STRPTR cc = FDT_GetPropStr(c, "compatible");
+                CONST_STRPTR cc = FDT_GetPropStr(c, AROS_CONST_STRPTR("compatible"));
                 UQUAD a = 0;
 
                 if (cc)

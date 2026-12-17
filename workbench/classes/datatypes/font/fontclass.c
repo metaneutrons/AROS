@@ -5,6 +5,7 @@
 
 //#define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <graphics/displayinfo.h>
 #include <graphics/gfx.h>
@@ -462,7 +463,7 @@ STATIC PBOOL GetWH(struct RastPort *rp, struct Opts *opt,
         SetFont(rp, f);
         for (J = 0; J < SCnt; J++) {
             CurStr = Strs[J];
-            W = TextLength(rp, CurStr, strlen(CurStr));                         /* Calculate len of this line */
+            W = TextLength(rp, CurStr, strlen(AROS_CSTR(CurStr)));                         /* Calculate len of this line */
             if (W > *w)                                                         /* If larger... */
                 *w = W;                                                         /* Make it new width */
             *h += f->tf_YSize;                                                  /* Add to height */
@@ -491,9 +492,9 @@ STATIC PBOOL Render(struct RastPort *rp, struct Opts *opt,
                 SetFont(rp, F);                                                 /* Make it a current font */
                 for (J = 0; J < SCnt; J++) {
                     CurStr = Strs[J];
-                    X = opt->opt_Center ? (w - TextLength(rp, CurStr, strlen(CurStr)))/2 : 0;
+                    X = opt->opt_Center ? (w - TextLength(rp, CurStr, strlen(AROS_CSTR(CurStr))))/2 : 0;
                     Move(rp, X, Y + F->tf_Baseline);
-                    Text(rp, CurStr, strlen(CurStr));
+                    Text(rp, CurStr, strlen(AROS_CSTR(CurStr)));
                     D(bug("[font.datatype] %s: rendered @ %u,%u\n", __func__, X, Y + F->tf_Baseline));
                     D(bug("[font.datatype] %s: '%s'\n", __func__, CurStr));
                     Y += F->tf_YSize;
@@ -526,7 +527,7 @@ STATIC STRPTR *PrepStrings(struct Opts *opt,
         S2 = S1 + MAX_CHAR;
         Cnt = 0;
         if ((opt->opt_FontName) && FontName(f)) {                               /* FontName - first */
-                SNPrintf(S2, MAX_CHAR - 1, "%s %ld", FontName(f), f->tf_YSize);
+                SNPrintf(S2, MAX_CHAR - 1, AROS_CONST_STRPTR("%s %ld"), FontName(f), f->tf_YSize);
                 Strs[Cnt++] = S2;                                               /* Init strings array */
         }
         Temp = Cnt;

@@ -6,6 +6,7 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/netprefs.h>
 
@@ -30,17 +31,17 @@ extern void Net6_Display(struct ProtocolAddress *pa, STRPTR buf, ULONG buflen);
 static void IPv6Startup(struct NetPrefsBase *NetPrefsBase)
 {
     struct NetPrefsIPv6Base *IPv6Base =
-        (struct NetPrefsIPv6Base *)GetBase("IPv6.Module");
+        (struct NetPrefsIPv6Base *)GetBase(AROS_CONST_STRPTR("IPv6.Module"));
 
     D(bug("[net6.netprefs] %s: IPv6Base @ %p\n", __func__, IPv6Base));
 
     struct MUI_CustomClass *PAWinCl =
-        (struct MUI_CustomClass *)GetBase("PAWin.Class");
+        (struct MUI_CustomClass *)GetBase(AROS_CONST_STRPTR("PAWin.Class"));
 
     if (PAWinCl && Net6Win_InitClass(PAWinCl))
     {
         IPv6Base->npv6_WinClass = Net6WinClass;
-        RegisterProtoHandler("IPv6", PROTO_FAMILY_IPV6,
+        RegisterProtoHandler(AROS_CONST_STRPTR("IPv6"), PROTO_FAMILY_IPV6,
                              Net6WinClass, Net6_WriteTokens,
                              Net6_ReadTokens, Net6_Display);
     }

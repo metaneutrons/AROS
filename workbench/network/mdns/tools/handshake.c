@@ -53,6 +53,7 @@
 ******************************************************************************/
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <dos/dos.h>
 #include <dos/rdargs.h>
 #include <proto/exec.h>
@@ -81,19 +82,19 @@ HandshakeReport(CONST_STRPTR name, const struct DNSSDEvent *e)
     char target[256];
 
     SDEventName(e, &e->de_Target, target, (LONG)sizeof(target));
-    SDPrintf("\nReached \"%s\":\n", name);
-    SDPrintf("  Host:  %s\n", target);
+    SDPrintf(AROS_CONST_STRPTR("\nReached \"%s\":\n"), name);
+    SDPrintf(AROS_CONST_STRPTR("  Host:  %s\n"), target);
     for (i = 0; i < count; i++) {
         char text[64];
 
         SDAddressText(&addresses[i], text, (LONG)sizeof(text));
-        SDPrintf("  IP:    %s\n", text);
+        SDPrintf(AROS_CONST_STRPTR("  IP:    %s\n"), text);
     }
-    SDPrintf("  Port:  %ld\n", (LONG)e->de_Port);
+    SDPrintf(AROS_CONST_STRPTR("  Port:  %ld\n"), (LONG)e->de_Port);
     if (e->de_TXT.dr_Size > 1) {
-        SDPrintf("  Info:  ");
+        SDPrintf(AROS_CONST_STRPTR("  Info:  "));
         SDPrintTXT(SDEventPart(e, &e->de_TXT), (LONG)e->de_TXT.dr_Size);
-        SDPrintf("\n");
+        SDPrintf(AROS_CONST_STRPTR("\n"));
     }
 }
 
@@ -113,17 +114,17 @@ HandshakeRun(CONST_STRPTR name, CONST_STRPTR word, LONG timeSecs)
         timeSecs = 60;
     }
     if ((rc = SDSessionOpen(&session, 0)) != DNSSD_OK) {
-        SDAppPrintError("contact", rc);
+        SDAppPrintError(AROS_CONST_STRPTR("contact"), rc);
         return 20;
     }
     rc = DNSSD_Resolve(session.bs_Session, name, type, &op,
         DNSSD_Timeout, timeSecs, TAG_DONE);
     if (rc != DNSSD_OK) {
         SDSessionClose(&session);
-        SDAppPrintError("contact", rc);
+        SDAppPrintError(AROS_CONST_STRPTR("contact"), rc);
         return 20;
     }
-    SDPrintf("Contacting \"%s\" (%s)...\n", name, SDTypeFriendly(type));
+    SDPrintf(AROS_CONST_STRPTR("Contacting \"%s\" (%s)...\n"), name, SDTypeFriendly(type));
     while (result < 0 && (why = SDSessionWait(&session)) == SD_WAIT_EVENTS) {
         const struct DNSSDEvent *e;
 
@@ -136,13 +137,13 @@ HandshakeRun(CONST_STRPTR name, CONST_STRPTR word, LONG timeSecs)
             }
         }
         if (result < 0 && rc != DNSSD_ERR_EMPTY) {
-            SDAppPrintError("contact", rc);
+            SDAppPrintError(AROS_CONST_STRPTR("contact"), rc);
             result = 20;
         }
     }
     if (result == 5) {
-        SDPrintf("\nCould not reach \"%s\".  Is it switched on and "
-            "advertising?\n", name);
+        SDPrintf(AROS_CONST_STRPTR("\nCould not reach \"%s\".  Is it switched on and "
+            "advertising?\n"), name);
     }
     DNSSD_Cancel(op);
     SDSessionClose(&session);
@@ -170,7 +171,7 @@ main(void)
         timeSecs = *((LONG *)args[ARG_TIME]);
     }
     if (!SDAppOpen()) {
-        SDPrintf("Cannot open %s version %ld.\n", DNSSDNAME, (LONG)DNSSD_VERSION);
+        SDPrintf(AROS_CONST_STRPTR("Cannot open %s version %ld.\n"), DNSSDNAME, (LONG)DNSSD_VERSION);
         FreeArgs(rda);
         return 20;
     }

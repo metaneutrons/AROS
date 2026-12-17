@@ -7,6 +7,7 @@
 /****************************************************************************************/
 
 #include <exec/initializers.h>
+#include <aros/text.h>
 #include <dos/dosextens.h>
 #include <proto/dos.h>
 #include <proto/graphics.h>
@@ -109,7 +110,7 @@ STATIC struct FileEntry *ReadFileEntry(struct ExAllData *ead, struct DiskfontBas
         return NULL;
     }
     
-    strsize = (strlen(ead->ed_Name) + 1 + (AROS_PTRALIGN - 1)) & ~(AROS_PTRALIGN - 1);
+    strsize = (strlen(AROS_CSTR(ead->ed_Name)) + 1 + (AROS_PTRALIGN - 1)) & ~(AROS_PTRALIGN - 1);
     size = sizeof(struct FileEntry) + strsize + fdh->NumEntries * sizeof(struct TTextAttr);
     if (fdh->ContentsID == OFCH_ID) /* Reserve extra Attr for outline fonts */
          size += sizeof(struct TTextAttr);
@@ -127,7 +128,7 @@ STATIC struct FileEntry *ReadFileEntry(struct ExAllData *ead, struct DiskfontBas
     }
 
     filename = (STRPTR)(retval + 1);
-    strcpy(filename, ead->ed_Name);
+    strcpy(filename, AROS_CSTR(ead->ed_Name));
     retval->FileName = filename;
     retval->FileChanged = *(struct DateStamp *)&ead->ed_Days;
     
@@ -240,12 +241,12 @@ STATIC BOOL GetFileList(struct DirEntry *direntry, struct DiskfontBase *Diskfont
         {
             for (eadit = ead; eadit != NULL; eadit = eadit->ed_Next)
             {
-                ULONG namelen = strlen(eadit->ed_Name);
+                ULONG namelen = strlen(AROS_CSTR(eadit->ed_Name));
 
                 D(bug("GetFileList: Scanning file: %s\n", eadit->ed_Name));
 
                 /* Maybe this can be done in a hook function passed in eac */
-                if (namelen < 5 || strncmp(eadit->ed_Name+namelen-5, ".font", 5) != 0)
+                if (namelen < 5 || strncmp(AROS_CSTR(eadit->ed_Name+namelen-5), ".font", 5) != 0)
                 {
                     D(bug("GetFileList: wrong suffix: %s\n", eadit->ed_Name+namelen-5));
                     continue;
@@ -256,7 +257,7 @@ STATIC BOOL GetFileList(struct DirEntry *direntry, struct DiskfontBase *Diskfont
                      fe != NULL;
                      fe = (struct FileEntry *)GetSucc(fe))
                 {
-                    if (strcmp(eadit->ed_Name, fe->FileName) == 0)
+                    if (strcmp(AROS_CSTR(eadit->ed_Name), AROS_CSTR(fe->FileName)) == 0)
                         break;
                 }
             
@@ -399,7 +400,7 @@ STATIC BOOL StreamInFileList(struct DirEntry *direntry, BPTR fh, struct Diskfont
     struct TagItem *tagptr;
     
     for (ok = ReadString(&DiskfontBase->dsh, &fe2.FileName, (APTR)fh);
-         ok && strlen(fe2.FileName)>0;
+         ok && strlen(AROS_CSTR(fe2.FileName))>0;
          ok = ok && ReadString(&DiskfontBase->dsh, &fe2.FileName, (APTR)fh))
     {
         D(bug("StreamInFileList: reading data for \"%s\"\n", fe2.FileName));
@@ -417,7 +418,7 @@ STATIC BOOL StreamInFileList(struct DirEntry *direntry, BPTR fh, struct Diskfont
 
         if (ok)
         {
-            int namelen = (strlen(fe2.FileName) + 1 + (AROS_PTRALIGN - 1)) & ~(AROS_PTRALIGN - 1);
+            int namelen = (strlen(AROS_CSTR(fe2.FileName)) + 1 + (AROS_PTRALIGN - 1)) & ~(AROS_PTRALIGN - 1);
             attrs = AllocVec(fe2.Numentries * sizeof(struct TTextAttr), MEMF_ANY|MEMF_CLEAR);
 
             ok = ok && attrs != NULL;
@@ -455,7 +456,7 @@ STATIC BOOL StreamInFileList(struct DirEntry *direntry, BPTR fh, struct Diskfont
             {
                 fe->DirEntry = direntry;
                 fe->FileName = (STRPTR)(fe+1);
-                strcpy(fe->FileName, fe2.FileName);
+                strcpy(fe->FileName, AROS_CSTR(fe2.FileName));
                 fe->FileChanged = fe2.FileChanged;
                 fe->ContentsID = fe2.ContentsID;
                 fe->SupportedStyles = fe2.SupportedStyles;

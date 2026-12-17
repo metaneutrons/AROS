@@ -5,6 +5,7 @@
 /****************************************************************************************/
 
 #include <exec/memory.h>
+#include <aros/text.h>
 #include <dos/dos.h>
 #include <intuition/intuition.h>
 #include <intuition/imageclass.h>
@@ -179,9 +180,9 @@ VOID Cleanup(CONST_STRPTR msg)
     {
         if (IntuitionBase && !((struct Process *)FindTask(NULL))->pr_CLI)
         {
-            ShowMessage("More", msg, MSG(MSG_OK));
+            ShowMessage(AROS_CONST_STRPTR("More"), msg, MSG(MSG_OK));
         } else {
-            Printf("More: %s\n", msg);
+            Printf(AROS_CONST_STRPTR("More: %s\n"), msg);
         }
         rc = RETURN_WARN;
     } else {
@@ -248,9 +249,9 @@ static void DosError(void)
     Fault(IoErr(), 0, s, 255);
     if (in_main_loop)
     {
-        ShowMessage("More", s, MSG(MSG_OK));
+        ShowMessage(AROS_CONST_STRPTR("More"), AROS_CONST_STRPTR(s), MSG(MSG_OK));
     } else {
-        Cleanup(s);
+        Cleanup(AROS_CONST_STRPTR(s));
     }
 }
 
@@ -295,19 +296,19 @@ static void OpenLibs(void)
     if (!(IntuitionBase = (struct IntuitionBase *)OpenLibrary("intuition.library", 39)))
     {
         __sprintf(s, MSG(MSG_CANT_OPEN_LIB), "intuition.library", 39);
-        Cleanup(s);
+        Cleanup(AROS_CONST_STRPTR(s));
     }
 
     if (!(GfxBase = (struct GfxBase *)OpenLibrary("graphics.library", 39)))
     {
         __sprintf(s, MSG(MSG_CANT_OPEN_LIB), "graphics.library", 39);
-        Cleanup(s);
+        Cleanup(AROS_CONST_STRPTR(s));
     }
 
     if (!(GadToolsBase = OpenLibrary("gadtools.library", 39)))
     {
         __sprintf(s, MSG(MSG_CANT_OPEN_LIB), "gadtools.library", 39);
-        Cleanup(s);
+        Cleanup(AROS_CONST_STRPTR(s));
     }
 }
 
@@ -375,7 +376,7 @@ static BOOL OpenFile(void)
         Close(fh); fh = 0;
         if (in_main_loop)
         {
-            ShowMessage("More", MSG(MSG_NO_MEM), MSG(MSG_OK));
+            ShowMessage(AROS_CONST_STRPTR("More"), MSG(MSG_NO_MEM), MSG(MSG_OK));
             return FALSE;
         }
         Cleanup(MSG(MSG_NO_MEM));
@@ -409,7 +410,7 @@ static BOOL OpenFile(void)
         FreeVec(new_filebuffer);
         if (in_main_loop)
         {
-            ShowMessage("More", MSG(MSG_NO_MEM), MSG(MSG_OK));
+            ShowMessage(AROS_CONST_STRPTR("More"), MSG(MSG_NO_MEM), MSG(MSG_OK));
             return FALSE;
         }
         Cleanup(MSG(MSG_NO_MEM));
@@ -1415,35 +1416,35 @@ static BOOL HandleWin(void)
                 {
                     ScrollTo(GAD_VERTSCROLL, viewstarty + 1, TRUE);
                 }
-                else if (strchr(MSG(MSG_SHORTCUT_TOP), key))
+                else if (strchr(AROS_CSTR(MSG(MSG_SHORTCUT_TOP)), key))
                 {
                     ScrollTo(GAD_VERTSCROLL, 0, TRUE);
                 }
-                else if (strchr(MSG(MSG_SHORTCUT_BOTTOM), key))
+                else if (strchr(AROS_CSTR(MSG(MSG_SHORTCUT_BOTTOM)), key))
                 {
                     ScrollTo(GAD_VERTSCROLL, num_lines, TRUE);
                 }
-                else if (strchr(MSG(MSG_SHORTCUT_JUMP), key))
+                else if (strchr(AROS_CSTR(MSG(MSG_SHORTCUT_JUMP)), key))
                 {
                     Make_Goto_Requester();
                 }
-                else if (strchr(MSG(MSG_SHORTCUT_FIND), key))
+                else if (strchr(AROS_CSTR(MSG(MSG_SHORTCUT_FIND)), key))
                 {
                     Make_Find_Requester();
                 }
-                else if (strchr(MSG(MSG_SHORTCUT_NEXT), key))
+                else if (strchr(AROS_CSTR(MSG(MSG_SHORTCUT_NEXT)), key))
                 {
                     DoSearch(SEARCH_NEXT);
                 }
-                else if (strchr(MSG(MSG_SHORTCUT_PREV), key))
+                else if (strchr(AROS_CSTR(MSG(MSG_SHORTCUT_PREV)), key))
                 {
                     DoSearch(SEARCH_PREV);
                 }
-                else if (strchr(MSG(MSG_SHORTCUT_EDITOR), key))
+                else if (strchr(AROS_CSTR(MSG(MSG_SHORTCUT_EDITOR)), key))
                 {
                     if ( (GetVar("editor", editorvarbuffer, 299, GVF_GLOBAL_ONLY)) != -1L )
                     {
-                        __sprintf(s, "Run QUIET \"%s\" \"%s\"", editorvarbuffer, filenamebuffer );
+                        __sprintf(s, AROS_CONST_STRPTR("Run QUIET \"%s\" \"%s\""), editorvarbuffer, filenamebuffer );
                         if (SystemTags(s, TAG_END))
                             DisplayBeep(NULL);
                     }
@@ -1538,7 +1539,7 @@ static BOOL HandleWin(void)
                                     break;
 
                             case MSG_MEN_PROJECT_PRINT:
-                                __sprintf(s, "Run >NIL: Type \"%s\" TO \"%s\"", filenamebuffer, fillename_dest ? fillename_dest : "PRT:");
+                                __sprintf(s, AROS_CONST_STRPTR("Run >NIL: Type \"%s\" TO \"%s\""), filenamebuffer, fillename_dest ? fillename_dest : "PRT:");
                                 if (System(s, TAG_END))
                                     DisplayBeep(NULL);
                                 fillename_dest = NULL;

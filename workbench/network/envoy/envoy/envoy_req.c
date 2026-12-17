@@ -9,6 +9,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <proto/intuition.h>
@@ -57,13 +58,13 @@ AROS_UFH3S(IPTR, EntryDisplayHook,
     AROS_USERFUNC_INIT
     if (e)
     {
-        array[0] = e->Name;
+        array[0] = AROS_CONST_STRPTR(e->Name);
         array[1] = e->Tag ? e->Tag : (CONST_STRPTR)"";
     }
     else
     {
-        array[0] = "";
-        array[1] = "";
+        array[0] = AROS_CONST_STRPTR("");
+        array[1] = AROS_CONST_STRPTR("");
     }
     return 0;
     AROS_USERFUNC_EXIT
@@ -77,7 +78,7 @@ void ReqCopyOut(STRPTR dst, ULONG size, CONST_STRPTR src)
 
     if (!dst || !size)
         return;
-    n = strlen(src);
+    n = strlen(AROS_CSTR(src));
     if (n > size - 1)
         n = size - 1;
     CopyMem((APTR)src, dst, n);

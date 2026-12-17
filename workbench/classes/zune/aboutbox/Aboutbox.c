@@ -5,6 +5,7 @@
 
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/intuition.h>
 #include <proto/muimaster.h>
@@ -171,7 +172,7 @@ static char *BuildAppInfo(struct IClass *cl, Object *obj)
         if (data->build)
         {
             appendExpandStr(&data->appInfo, "\n");
-            appendExpandStr(&data->appInfo, data->build);
+            appendExpandStr(&data->appInfo, AROS_CSTR(data->build));
         }
         appendExpandStr(&data->appInfo, "\n");
     }
@@ -194,7 +195,7 @@ static char *BuildAppInfo(struct IClass *cl, Object *obj)
 static char *ParseCredits(struct IClass *cl, Object *obj)
 {
     struct Data *data = INST_DATA(cl, obj);
-    const char *credits = data->credits;
+    const char *credits = AROS_CSTR(data->credits);
     char c[2];
     enum { ps_Text, ps_Placeholder } state;
 
