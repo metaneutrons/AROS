@@ -2,7 +2,7 @@
 #define _STDC_SETJMP_H_
 
 /*
-    Copyright � 1995-2023, The AROS Development Team. All rights reserved.
+    Copyright � 1995-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     C99 header file setjmp.h
