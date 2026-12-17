@@ -3,7 +3,6 @@
 */
 
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include <utility/tagitem.h>
 #include <proto/icon.h>

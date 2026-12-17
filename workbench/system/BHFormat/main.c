@@ -738,14 +738,18 @@ static BOOL bTransferCylinder(
 	    switch(piosDisk->io_Command)
 	    {
 	    case NSCMD_TD_FORMAT64:
-		pszCommand = AROS_CSTR(_(MSG_COMMAND_FORMAT64)); break;
-	    case TD_FORMAT:
-		pszCommand = AROS_CSTR(_(MSG_COMMAND_FORMAT)); break;
-	    case NSCMD_TD_READ64:
-		pszCommand = AROS_CSTR(_(MSG_COMMAND_READ64)); break;
-	    case CMD_READ:
-		pszCommand = AROS_CSTR(_(MSG_COMMAND_READ)); break;
-	    }
+                pszCommand = AROS_CSTR(_(MSG_COMMAND_FORMAT64));
+                break;
+            case TD_FORMAT:
+                pszCommand = AROS_CSTR(_(MSG_COMMAND_FORMAT));
+                break;
+            case NSCMD_TD_READ64:
+                pszCommand = AROS_CSTR(_(MSG_COMMAND_READ64));
+                break;
+            case CMD_READ:
+                pszCommand = AROS_CSTR(_(MSG_COMMAND_READ));
+                break;
+            }
 	    ReportErrSz( ertFailure, -1,
 			 AROS_CSTR(_(MSG_ERROR_DEVICE_RETURN)),
 			 pszCommand, (ULONG)piosDisk->io_Error );

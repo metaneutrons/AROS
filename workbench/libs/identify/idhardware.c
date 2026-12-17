@@ -316,8 +316,10 @@ static CONST_STRPTR handle_notavail(BOOL null4na);
                     case CPUFAMILY_RISCV: result = AROS_CONST_STRPTR("RISCV"); break;
                     case CPUFAMILY_RISCV_RV32: result = AROS_CONST_STRPTR("RISCV_RV32"); break;
                     case CPUFAMILY_RISCV_RV64: result = AROS_CONST_STRPTR("RISCV_RV64"); break;
-                    default: result = AROS_CONST_STRPTR("unknown"); break;
-                }
+                    default:
+                        result = AROS_CONST_STRPTR("unknown");
+                        break;
+                    }
             }
             else
             {

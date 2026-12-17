@@ -529,7 +529,8 @@ int main(void)
             Printf(AROS_CONST_STRPTR("About to partition %s unit %d.\n"), device, unit);
             if (ARG(WIPE))
                 Printf(AROS_CONST_STRPTR("This will DESTROY ALL DATA on the drive!\n"));
-            Printf(AROS_CONST_STRPTR("Are you sure? (y/N)")); Flush(Output());
+            Printf(AROS_CONST_STRPTR("Are you sure? (y/N)"));
+            Flush(Output());
 
             Read(Input(), &choice, 1);
         }

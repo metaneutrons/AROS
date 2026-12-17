@@ -385,14 +385,29 @@ LONG /* error */ PKG_ExtractFile( APTR pkg, ULONG *remaining )
      * Capture that directory as a lock before resolving the package member.
      */
     destination = Lock( "", SHARED_LOCK );
-    if( destination == BNULL ) { Printf(AROS_CONST_STRPTR("E:destination\n")); result = -1; goto cleanup; }
+    if (destination == BNULL)
+    {
+        Printf(AROS_CONST_STRPTR("E:destination\n"));
+        result = -1;
+        goto cleanup;
+    }
 
     /* Read and write the data in pieces */
     buffer = AllocMem( PKG_BUFFER_SIZE, MEMF_ANY );
-    if( buffer == NULL ) { Printf(AROS_CONST_STRPTR("E:mem\n")); result = -1; goto cleanup; }
+    if (buffer == NULL)
+    {
+        Printf(AROS_CONST_STRPTR("E:mem\n"));
+        result = -1;
+        goto cleanup;
+    }
 
     output = PKG_OpenContained( destination, path );
-    if( output == BNULL ) { Printf(AROS_CONST_STRPTR("E:path\n")); result = -1; goto cleanup; }
+    if (output == BNULL)
+    {
+        Printf(AROS_CONST_STRPTR("E:path\n"));
+        result = -1;
+        goto cleanup;
+    }
 
     {
         ULONG total = 0;
@@ -412,10 +427,20 @@ LONG /* error */ PKG_ExtractFile( APTR pkg, ULONG *remaining )
             }
 
             rc = PKG_ReadBounded( pkg, buffer, length, remaining );
-            if( rc != length ) { Printf(AROS_CONST_STRPTR("E:read\n")); result = -1; goto cleanup; }
+            if (rc != length)
+            {
+                Printf(AROS_CONST_STRPTR("E:read\n"));
+                result = -1;
+                goto cleanup;
+            }
 
             rc = FILE_Write( output, buffer, length );
-            if( rc != length ) { Printf(AROS_CONST_STRPTR("E:write\n")); result = -1; goto cleanup; }
+            if (rc != length)
+            {
+                Printf(AROS_CONST_STRPTR("E:write\n"));
+                result = -1;
+                goto cleanup;
+            }
 
             total += length;
         }
