@@ -559,7 +559,7 @@ static void wbRedimension(Class *cl, Object *obj)
                      TAG_END);
 
     /* Clear the background to the right of the icons*/
-    if (setWidth < real.Width) {
+    if (real.Width > 0 && setWidth < (IPTR)real.Width) {
         SetAPen(win->RPort,0);
         RectFill(win->RPort, win->BorderLeft + setWidth, win->BorderTop,
                 win->Width - borderRight - 1,
@@ -569,7 +569,7 @@ static void wbRedimension(Class *cl, Object *obj)
     }
 
     /* Clear the background beneath the icons*/
-    if (setHeight < real.Height) {
+    if (real.Height > 0 && setHeight < (IPTR)real.Height) {
         SetAPen(win->RPort,0);
         RectFill(win->RPort, win->BorderLeft, win->BorderTop + setHeight,
                 setWidth - borderRight - 1,

@@ -363,17 +363,17 @@ Object *BibEditor__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
         data->del_program_btn = del_program_btn;
         data->dock_name_str = dock_name_str;
 
-        data->add_dock_hook.h_Entry = (HOOKFUNC)add_dock_func;
+        data->add_dock_hook.h_Entry = add_dock_func;
         data->add_dock_hook.h_Data = data;
-        data->del_dock_hook.h_Entry = (HOOKFUNC)del_dock_func;
+        data->del_dock_hook.h_Entry = del_dock_func;
         data->del_dock_hook.h_Data = data;
-        data->change_dock_hook.h_Entry = (HOOKFUNC)change_dock_func;
+        data->change_dock_hook.h_Entry = change_dock_func;
         data->change_dock_hook.h_Data = data;
-        data->add_program_hook.h_Entry = (HOOKFUNC)add_program_func;
+        data->add_program_hook.h_Entry = add_program_func;
         data->add_program_hook.h_Data = data;
-        data->del_program_hook.h_Entry = (HOOKFUNC)del_program_func;
+        data->del_program_hook.h_Entry = del_program_func;
         data->del_program_hook.h_Data = data;
-        data->change_program_hook.h_Entry = (HOOKFUNC)change_program_func;
+        data->change_program_hook.h_Entry = change_program_func;
         data->change_program_hook.h_Data = data;
 
         SET(data->del_dock_btn, MUIA_Disabled, TRUE);

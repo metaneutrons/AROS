@@ -72,12 +72,11 @@ static UBYTE textValue[] = "\"\"";
 
 struct Library *libbases[LIB_last];
 
-typedef LONG (*FP)();
 
 struct Patches
 {
-    LONG (*oldfunc)();
-    LONG (*newfunc)();
+    APTR oldfunc;
+    APTR newfunc;
     LONG libidx;
     struct Library *lib;
     LONG lvo;
@@ -1034,33 +1033,33 @@ void patches_init(void)
     libbases[LIB_Intuition] = (struct Library*)IntuitionBase;
     libbases[LIB_Graphics]  = (struct Library*)GfxBase;
 
-    patches[PATCH_CreateDir].newfunc      = (FP)AROS_SLIB_ENTRY(New_CreateDir, Dos, 20);
-    patches[PATCH_CurrentDir].newfunc     = (FP)AROS_SLIB_ENTRY(New_CurrentDir, Dos, 21);
-    patches[PATCH_DeleteFile].newfunc     = (FP)AROS_SLIB_ENTRY(New_DeleteFile, Dos, 12);
-    patches[PATCH_DeleteVar].newfunc      = (FP)AROS_SLIB_ENTRY(New_DeleteVar, Dos, 152);
-    patches[PATCH_Execute].newfunc        = (FP)AROS_SLIB_ENTRY(New_Execute, Dos, 37);
-    patches[PATCH_FindVar].newfunc        = (FP)AROS_SLIB_ENTRY(New_FindVar, Dos, 153);
-    patches[PATCH_GetVar].newfunc         = (FP)AROS_SLIB_ENTRY(New_GetVar, Dos, 151);
-    patches[PATCH_LoadSeg].newfunc        = (FP)AROS_SLIB_ENTRY(New_LoadSeg, Dos, 25);
-    patches[PATCH_Lock].newfunc           = (FP)AROS_SLIB_ENTRY(New_Lock, Dos, 14);
-    patches[PATCH_MakeLink].newfunc       = (FP)AROS_SLIB_ENTRY(New_MakeLink, Dos, 74);
-    patches[PATCH_NewLoadSeg].newfunc     = (FP)AROS_SLIB_ENTRY(New_NewLoadSeg, Dos, 128);
-    patches[PATCH_Open].newfunc           = (FP)AROS_SLIB_ENTRY(New_Open, Dos, 5);
-    patches[PATCH_Rename].newfunc         = (FP)AROS_SLIB_ENTRY(New_Rename, Dos, 13);
-    patches[PATCH_RunCommand].newfunc     = (FP)AROS_SLIB_ENTRY(New_RunCommand, Dos, 84);
-    patches[PATCH_SetVar].newfunc         = (FP)AROS_SLIB_ENTRY(New_SetVar, Dos, 150);
-    patches[PATCH_SystemTagList].newfunc  = (FP)AROS_SLIB_ENTRY(New_SystemTagList, Dos, 101);
-    patches[PATCH_FindPort].newfunc       = (FP)AROS_SLIB_ENTRY(New_FindPort, Exec, 65);
-    patches[PATCH_FindResident].newfunc   = (FP)AROS_SLIB_ENTRY(New_FindResident, Exec, 16);
-    patches[PATCH_FindSemaphore].newfunc  = (FP)AROS_SLIB_ENTRY(New_FindSemaphore, Exec, 99);
-    patches[PATCH_FindTask].newfunc       = (FP)AROS_SLIB_ENTRY(New_FindTask, Exec, 49);
-    patches[PATCH_OpenDevice].newfunc     = (FP)AROS_SLIB_ENTRY(New_OpenDevice, Exec, 74);
-    patches[PATCH_OpenLibrary].newfunc    = (FP)AROS_SLIB_ENTRY(New_OpenLibrary, Exec, 92);
-    patches[PATCH_OpenResource].newfunc   = (FP)AROS_SLIB_ENTRY(New_OpenResource, Exec, 83);
-    patches[PATCH_LockPubScreen].newfunc  = (FP)AROS_SLIB_ENTRY(New_LockPubScreen, Intuition, 85);
-    patches[PATCH_OpenFont].newfunc       = (FP)AROS_SLIB_ENTRY(New_OpenFont, Graphics, 12);
-    patches[PATCH_FindToolType].newfunc   = (FP)AROS_SLIB_ENTRY(New_FindToolType, Icon, 16);
-    patches[PATCH_MatchToolValue].newfunc = (FP)AROS_SLIB_ENTRY(New_MatchToolValue, Icon, 17);
+    patches[PATCH_CreateDir].newfunc      = AROS_SLIB_ENTRY(New_CreateDir, Dos, 20);
+    patches[PATCH_CurrentDir].newfunc     = AROS_SLIB_ENTRY(New_CurrentDir, Dos, 21);
+    patches[PATCH_DeleteFile].newfunc     = AROS_SLIB_ENTRY(New_DeleteFile, Dos, 12);
+    patches[PATCH_DeleteVar].newfunc      = AROS_SLIB_ENTRY(New_DeleteVar, Dos, 152);
+    patches[PATCH_Execute].newfunc        = AROS_SLIB_ENTRY(New_Execute, Dos, 37);
+    patches[PATCH_FindVar].newfunc        = AROS_SLIB_ENTRY(New_FindVar, Dos, 153);
+    patches[PATCH_GetVar].newfunc         = AROS_SLIB_ENTRY(New_GetVar, Dos, 151);
+    patches[PATCH_LoadSeg].newfunc        = AROS_SLIB_ENTRY(New_LoadSeg, Dos, 25);
+    patches[PATCH_Lock].newfunc           = AROS_SLIB_ENTRY(New_Lock, Dos, 14);
+    patches[PATCH_MakeLink].newfunc       = AROS_SLIB_ENTRY(New_MakeLink, Dos, 74);
+    patches[PATCH_NewLoadSeg].newfunc     = AROS_SLIB_ENTRY(New_NewLoadSeg, Dos, 128);
+    patches[PATCH_Open].newfunc           = AROS_SLIB_ENTRY(New_Open, Dos, 5);
+    patches[PATCH_Rename].newfunc         = AROS_SLIB_ENTRY(New_Rename, Dos, 13);
+    patches[PATCH_RunCommand].newfunc     = AROS_SLIB_ENTRY(New_RunCommand, Dos, 84);
+    patches[PATCH_SetVar].newfunc         = AROS_SLIB_ENTRY(New_SetVar, Dos, 150);
+    patches[PATCH_SystemTagList].newfunc  = AROS_SLIB_ENTRY(New_SystemTagList, Dos, 101);
+    patches[PATCH_FindPort].newfunc       = AROS_SLIB_ENTRY(New_FindPort, Exec, 65);
+    patches[PATCH_FindResident].newfunc   = AROS_SLIB_ENTRY(New_FindResident, Exec, 16);
+    patches[PATCH_FindSemaphore].newfunc  = AROS_SLIB_ENTRY(New_FindSemaphore, Exec, 99);
+    patches[PATCH_FindTask].newfunc       = AROS_SLIB_ENTRY(New_FindTask, Exec, 49);
+    patches[PATCH_OpenDevice].newfunc     = AROS_SLIB_ENTRY(New_OpenDevice, Exec, 74);
+    patches[PATCH_OpenLibrary].newfunc    = AROS_SLIB_ENTRY(New_OpenLibrary, Exec, 92);
+    patches[PATCH_OpenResource].newfunc   = AROS_SLIB_ENTRY(New_OpenResource, Exec, 83);
+    patches[PATCH_LockPubScreen].newfunc  = AROS_SLIB_ENTRY(New_LockPubScreen, Intuition, 85);
+    patches[PATCH_OpenFont].newfunc       = AROS_SLIB_ENTRY(New_OpenFont, Graphics, 12);
+    patches[PATCH_FindToolType].newfunc   = AROS_SLIB_ENTRY(New_FindToolType, Icon, 16);
+    patches[PATCH_MatchToolValue].newfunc = AROS_SLIB_ENTRY(New_MatchToolValue, Icon, 17);
 
     patches_set();
 

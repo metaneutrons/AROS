@@ -92,7 +92,7 @@ AROS_UFH3S(BOOL, storageenumFunc,
 
     if (objValid)
     {
-        int objnum;
+        ULONG objnum;
 
         /* This is either HW or HIDD subclass */
         OOP_GetAttr(obj, aHW_ClassName, (IPTR *)&name);

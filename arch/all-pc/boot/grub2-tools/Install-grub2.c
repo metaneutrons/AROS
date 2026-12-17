@@ -697,7 +697,7 @@ BOOL isvalidPartition(CONST_STRPTR device, ULONG unit, LONG * pnum,
                         while (pn->ln.ln_Succ)
                         {
                             GetPartitionAttrs(pn, tags);
-                            if (type == *pnum)
+                            if (type == (ULONG)*pnum)
                                 break;
                             pn = (struct PartitionHandle *) pn->ln.ln_Succ;
                         }

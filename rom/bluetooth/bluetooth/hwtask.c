@@ -1896,7 +1896,6 @@ static void bSyncCmdCB(struct bt_cmdq_completion *completion, void *user_data)
 LONG bHciDoSync(struct BtHWCore *hc, UWORD opcode, CONST_APTR params, UWORD plen,
                 UBYTE *status, UBYTE *resp, UWORD *resplen, UWORD respmax)
 {
-    struct BtBase *BluetoothBase = hc->hc_Base;
     struct BtHardware *bth = hc->hc_Hardware;
     struct IOBTHCIReq *req;
     struct BTHCIEventMsg *bem;
@@ -2517,9 +2516,8 @@ void bHandleChannel(LIBBASETYPEPTR BluetoothBase, struct BtHardware *bth, struct
 /* *** task *** */
 
 /* /// "bOpenHCIDevice()" */
-static LONG bOpenHCIDevice(struct BtHWCore *hc)
+static LONG bOpenHCIDevice(const struct BtHWCore *hc)
 {
-    struct BtBase *BluetoothBase = hc->hc_Base;
     struct BtHardware *bth = hc->hc_Hardware;
     STRPTR devname = bth->bth_DevName;
     LONG ioerr = -1;

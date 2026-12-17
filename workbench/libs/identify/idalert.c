@@ -408,7 +408,7 @@ const struct
     {
         found = FALSE;
         searchFor = id & 0x7f000000;
-        for (i = 0; subsystem[i].id != -1; i++)
+        for (i = 0; subsystem[i].id != (ULONG)-1; i++)
         {
             if (searchFor == subsystem[i].id)
             {
@@ -428,7 +428,7 @@ const struct
     {
         found = FALSE;
         searchFor = id & 0xf0000;
-        for (i = 0; general[i].id != -1; i++)
+        for (i = 0; general[i].id != (ULONG)-1; i++)
         {
             if (searchFor == general[i].id)
             {
@@ -454,7 +454,7 @@ const struct
         if (id & (1L << 15))
         {
             searchFor = id & 0x7fff;
-            for (i = 0; objects[i].id != -1; i++)
+            for (i = 0; objects[i].id != (ULONG)-1; i++)
             {
                 if (searchFor == objects[i].id)
                 {
@@ -469,7 +469,7 @@ const struct
         // form (the CPU traps, 0x8000000x) and some in both forms with
         // different texts (AN_GadgetType 0x84000001, AN_BadGadget 0x04000001),
         // so match the full code first, then the code without its dead-end bit
-        for (i = 0; alerts[i].id != -1; i++)
+        for (i = 0; alerts[i].id != (ULONG)-1; i++)
         {
             if (alerts[i].id == id)
             {
@@ -479,7 +479,7 @@ const struct
             }
         }
         searchFor = id & 0x7fffffff;
-        for (i = 0; !found && alerts[i].id != -1; i++)
+        for (i = 0; !found && alerts[i].id != (ULONG)-1; i++)
         {
             if ((alerts[i].id & 0x7fffffff) == searchFor)
             {

@@ -208,7 +208,7 @@ static UBYTE TabStop[256], tab=255;
 void init_tabstop(UBYTE ts)
 {
 	if(ts != tab) {
-		int i;
+                size_t i;
 		for(i=0, tab=ts; i<sizeof(TabStop); i++)
 		{
 			TabStop[i] = tab;

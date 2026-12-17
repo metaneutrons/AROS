@@ -245,8 +245,8 @@ StrEditHookEntry (
 /****************************************************************************************/
 
 struct Hook stredithook = {
-    { NULL },
-    ( HOOKFUNC ) StrEditHookEntry, NULL, ( APTR ) 0xff525421
+    { NULL, NULL },
+    StrEditHookEntry, NULL, ( APTR ) 0xff525421
 };
 
 /****************************************************************************************/

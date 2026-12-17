@@ -217,7 +217,7 @@ static int GM_UNIQUENAME(Init)(LIBBASETYPEPTR LIBBASE)
         D(bug("[e1000] %s: PCI Subsystem HIDD object @ %p\n", __func__, LIBBASE->e1kb_PCI));
 
         struct Hook FindHook = {
-            .h_Entry =    (IPTR (*)())GM_UNIQUENAME(PCI_Enumerator),
+            .h_Entry =    GM_UNIQUENAME(PCI_Enumerator),
             .h_Data  =     LIBBASE,
         };
 
@@ -288,7 +288,7 @@ static int GM_UNIQUENAME(Open)
     struct e1000Unit *unit = NULL, *unit_current;
     struct Opener *opener;
     BYTE error=0;
-    int i;
+    ULONG i;
 
     D(bug("[e1000] %s(%d)\n", __func__, unitnum));
 

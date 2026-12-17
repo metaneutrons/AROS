@@ -144,8 +144,8 @@ static struct pci_dev *drm_aros_pci_find_card()
     {
         struct Hook FindHook =
         {
-            h_Entry:    (IPTR (*)())Enumerator,
-            h_Data:     &_return,
+            .h_Entry = Enumerator,
+            .h_Data = &_return,
         };
 
         struct TagItem Requirements[] =
@@ -159,9 +159,9 @@ static struct pci_dev *drm_aros_pci_find_card()
     
         struct pHidd_PCI_EnumDevices enummsg =
         {
-            mID:        OOP_GetMethodID(IID_Hidd_PCI, moHidd_PCI_EnumDevices),
-            callback:   &FindHook,
-            requirements:   (struct TagItem*)&Requirements,
+            .mID = OOP_GetMethodID(IID_Hidd_PCI, moHidd_PCI_EnumDevices),
+            .callback = &FindHook,
+            .requirements = (struct TagItem*)&Requirements,
         }, *msg = &enummsg;
         D(bug("Calling search Hook\n"));
         OOP_DoMethod(pciBus, (OOP_Msg)msg);

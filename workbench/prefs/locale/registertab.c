@@ -248,7 +248,7 @@ STATIC VOID Gadgets2LocalePrefs(struct LocaleRegister_DATA *data)
         sync_clock = TRUE;
 
     /* Do the same if 'GMT clock' is active and we change the time zone */
-    if(gmtclock && (newtz != localeprefs.lp_GMTOffset))
+    if(gmtclock && ((LONG)newtz != localeprefs.lp_GMTOffset))
         sync_clock = TRUE;
 
     if(sync_clock) {

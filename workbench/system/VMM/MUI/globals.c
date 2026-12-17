@@ -9,7 +9,7 @@
 #endif
 
 
-void InitHook (struct Hook *hook, HOOKFUNC func)
+void InitHook (struct Hook *hook, VMMHookEntry func)
 
 {
 #if defined(__GNUC__) && !defined(__AROS__)

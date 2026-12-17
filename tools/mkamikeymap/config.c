@@ -29,8 +29,7 @@ const static char usage[] =
 struct config *initconfig(int argc, char **argv)
 {
     struct config *cfg;
-    char *s, **argvit = argv + 1;
-    int hassuffix = 0, c;
+    int c;
 
     cfg = malloc(sizeof(struct config));
     if (cfg == NULL)
@@ -80,7 +79,6 @@ struct config *initconfig(int argc, char **argv)
 
     if (!cfg->descriptor)
     {
-        char *ext;
         /* make the descriptor name based on the keymap name .. */
         cfg->descriptor = malloc (strlen (cfg->keymap) + 5 + 1);
         strcpy (cfg->descriptor, cfg->keymap);

@@ -154,7 +154,7 @@ int main(void)
 
     if (app)
     {
-        persisthook.h_Entry = (HOOKFUNC)persistfunc;
+        persisthook.h_Entry = persistfunc;
 
         DoMethod
         (
