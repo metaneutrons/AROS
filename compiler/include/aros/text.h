@@ -43,4 +43,34 @@ static inline const char * __aros_text_view(const unsigned char *text)
 #define AROS_CONST_STRPTR(text) ((CONST_STRPTR)__AROS_TEXT_VIEW(text))
 #endif
 
+/* Writable character storage at C and AROS API boundaries. Never pass
+ * string literals or cast away const. In C a literal has array-of-char
+ * type, so the caller must still establish writability and capacity.
+ * Conversion preserves the address, lifetime and byte representation.
+ */
+#ifdef __cplusplus
+extern "C++" {
+static inline char *__aros_char_buffer(char *p)
+{
+    return p;
+}
+static inline char *__aros_char_buffer(signed char *p)
+{
+    return reinterpret_cast<char *>(p);
+}
+static inline char *__aros_char_buffer(unsigned char *p)
+{
+    return reinterpret_cast<char *>(p);
+}
+}
+#define AROS_BYTE_BUFFER(p)   reinterpret_cast<signed char *>(__aros_char_buffer((p)))
+#define AROS_CHAR_BUFFER(p)   __aros_char_buffer((p))
+#define AROS_STRPTR_BUFFER(p) __aros_char_buffer((p))
+#else
+#define __AROS_CHAR_BUFFER(p) _Generic((p), char *: (p), signed char *: (p), unsigned char *: (p))
+#define AROS_BYTE_BUFFER(p)   ((signed char *)__AROS_CHAR_BUFFER(p))
+#define AROS_CHAR_BUFFER(p)   ((char *)__AROS_CHAR_BUFFER(p))
+#define AROS_STRPTR_BUFFER(p) ((STRPTR)__AROS_CHAR_BUFFER(p))
+#endif
+
 #endif /* AROS_TEXT_H */
