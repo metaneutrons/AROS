@@ -187,7 +187,6 @@ static BOOL next_event(struct sim *s, struct pHidd_Controller_Event *ev)
 
 /* --- small helpers ---------------------------------------------------------- */
 
-static int c_strlen(const char *s) { int n = 0; while (s && s[n]) n++; return n; }
 
 static BOOL c_streq(const char *a, const char *b)
 {
@@ -665,7 +664,11 @@ static BOOL expect_jpa(struct sim *s, char **argv, int argc)
     got = ReadJoyPort(JP_ANALOGUE_PORT_MAGIC | port);
     if (s->verbose)
         Printf(AROS_CONST_STRPTR("  ReadJoyPort(analogue %ld) = %08lx\n"), port, got);
-    if ((got & JP_TYPE_MASK) != JP_TYPE_ANALOGUE) { fail(s, "jpa type", JP_TYPE_ANALOGUE >> 28, got >> 28); return FALSE; }
+    if ((got & JP_TYPE_MASK) != (ULONG)JP_TYPE_ANALOGUE)
+    {
+        fail(s, "jpa type", JP_TYPE_ANALOGUE >> 28, got >> 28);
+        return FALSE;
+    }
     if ((LONG)(got & JP_XAXIS_MASK) != x) { fail(s, "jpa x", x, got & JP_XAXIS_MASK); return FALSE; }
     if ((LONG)((got & JP_YAXIS_MASK) >> 8) != y) { fail(s, "jpa y", y, (got & JP_YAXIS_MASK) >> 8); return FALSE; }
     pass(s, "jpa");

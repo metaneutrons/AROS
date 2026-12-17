@@ -52,7 +52,7 @@ static void interval(UQUAD delta, CONST_STRPTR name)
           AROS_CONST_STRPTR("context contains a ReadEClock timestamp"));
     expected = fixed(sampled - seed, rate);
     if (actual != expected)
-        bug("ELAPSEDTIME VALUE: %s, got %lu expected %lu\n", name, actual, expected);
+        bug("ELAPSEDTIME VALUE: %s, got %lu expected %lu\n", name, (unsigned long)actual, (unsigned long)expected);
     check(actual == expected, name);
     check(guarded.first == 0xa55a1234 && guarded.last == 0xa55a1234,
           AROS_CONST_STRPTR("caller context guards preserved"));
@@ -103,6 +103,6 @@ done:
     if (request) DeleteIORequest((APTR)request);
     if (port) DeleteMsgPort(port);
     if (LowLevelBase) CloseLibrary(LowLevelBase);
-    bug("ELAPSEDTIME TEST: %lu/%lu pass, %lu failures\n", checks - failures, checks, failures);
+    bug("ELAPSEDTIME TEST: %lu/%lu pass, %lu failures\n", (unsigned long)checks - failures, (unsigned long)checks, (unsigned long)failures);
     return failures ? 20 : 0;
 }

@@ -204,7 +204,7 @@ STATIC VOID ScanDirectory(char *pattern, struct List *list, LONG entrysize)
     if((error = MatchFirst(pattern, &ap)) == 0)
         curdir = CurrentDir(ap.ap_Current->an_Lock);
 
-    while((error == 0)) {
+    while(error == 0) {
         if(ap.ap_Info.fib_DirEntryType < 0) {
             entry = (struct ListviewEntry *)AllocPooled(mempool, entrysize);
             if(entry) {

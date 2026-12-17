@@ -158,7 +158,7 @@ struct DiskInfo_DATA
 
 void GetFSNameFromID(ULONG fsid, STRPTR *fsname_ptr)
 {
-    int i;
+    size_t i;
     for (i = 0; i < sizeof(dt) / sizeof(ULONG); ++i)
     {
         if (fsid == dt[i])

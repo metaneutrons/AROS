@@ -111,7 +111,7 @@ AROS_UFH3S(BOOL, enumFunc,
     {
         if (!SkipClass(AROS_CONST_STRPTR(OOP_OCLASS(obj)->ClassNode.ln_Name)))
         {
-            int objnum;
+            ULONG objnum;
 
             /* This is either HW or HIDD subclass */
             OOP_GetAttr(obj, aHW_ClassName, (IPTR *)&name);

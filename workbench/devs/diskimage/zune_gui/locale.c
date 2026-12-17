@@ -46,7 +46,7 @@ CONST_STRPTR GetString (struct LocaleInfo *li, LONG stringNum) {
         LocaleBase = li->li_LocaleBase;
 	l = (LONG *)CatCompBlock;
 
-	while (rbe32(l) != stringNum)
+        while (rbe32(l) != (ULONG)stringNum)
 	{
 		w = (UWORD *)((IPTR)l + 4);
 		l = (LONG *)((IPTR)l + (ULONG)rbe16(w) + 6);

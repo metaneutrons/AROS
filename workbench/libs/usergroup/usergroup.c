@@ -480,7 +480,7 @@ AROS_LH2 (int, ug_SetupContextTagList,
 
     UserGroupBase->_ProgramName = name;
 
-    if (tag = FindTagItem(UGT_OWNER, tagargs)) {
+    if ((tag = FindTagItem(UGT_OWNER, tagargs))) {
         short error;
 
         ObtainSemaphore(&UserGroupBase->ni_lock);
@@ -504,15 +504,15 @@ AROS_LH2 (int, ug_SetupContextTagList,
         }
     }
 
-    if (tag = FindTagItem(UGT_ERRNOLPTR, tagargs)) {
+    if ((tag = FindTagItem(UGT_ERRNOLPTR, tagargs))) {
         UserGroupBase->errnop = (void *)tag->ti_Data;
         UserGroupBase->errnosize = es_long;
     }
-    if (tag = FindTagItem(UGT_ERRNOWPTR, tagargs)) {
+    if ((tag = FindTagItem(UGT_ERRNOWPTR, tagargs))) {
         UserGroupBase->errnop = (void *)tag->ti_Data;
         UserGroupBase->errnosize = es_word;
     }
-    if (tag = FindTagItem(UGT_ERRNOBPTR, tagargs)) {
+    if ((tag = FindTagItem(UGT_ERRNOBPTR, tagargs))) {
         UserGroupBase->errnop = (void *)tag->ti_Data;
         UserGroupBase->errnosize = es_byte;
     }

@@ -251,12 +251,12 @@ static struct Hook natDisplayHook;
 static void
 InitHooks(void)
 {
-    filterConstructHook.h_Entry = (HOOKFUNC)FilterConstructFunc;
-    filterDestructHook.h_Entry  = (HOOKFUNC)FilterDestructFunc;
-    filterDisplayHook.h_Entry   = (HOOKFUNC)FilterDisplayFunc;
-    natConstructHook.h_Entry    = (HOOKFUNC)NATConstructFunc;
-    natDestructHook.h_Entry     = (HOOKFUNC)NATDestructFunc;
-    natDisplayHook.h_Entry      = (HOOKFUNC)NATDisplayFunc;
+    filterConstructHook.h_Entry = FilterConstructFunc;
+    filterDestructHook.h_Entry  = FilterDestructFunc;
+    filterDisplayHook.h_Entry   = FilterDisplayFunc;
+    natConstructHook.h_Entry    = NATConstructFunc;
+    natDestructHook.h_Entry     = NATDestructFunc;
+    natDisplayHook.h_Entry      = NATDisplayFunc;
 }
 
 /* ===== Helpers: gadgets <-> rule structs ================================ */
@@ -264,7 +264,7 @@ InitHooks(void)
 static void
 GadgetsToFilterRule(struct FWEditor_DATA *data, struct FilterRule *rule)
 {
-    IPTR val;
+    IPTR val = 0;
 
     memset(rule, 0, sizeof(*rule));
 
@@ -340,7 +340,7 @@ ClearFilterGadgets(struct FWEditor_DATA *data)
 static void
 GadgetsToNATRule(struct FWEditor_DATA *data, struct NATRule *rule)
 {
-    IPTR val;
+    IPTR val = 0;
 
     memset(rule, 0, sizeof(*rule));
 

@@ -2,6 +2,9 @@
 #define AROS_PP_VARIADIC_CAST2IPTR(x) x
 #endif
 
+struct CacheBuffer;
+void outputcachebuffer(const struct CacheBuffer *cb);
+
 LONG requestArgs(UBYTE *title, UBYTE *fmt, UBYTE *gads, APTR params);
 LONG reqArgs(UBYTE *fmt, UBYTE *gads, APTR params);
 LONG req_unusualArgs(UBYTE *fmt, APTR params);

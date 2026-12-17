@@ -76,7 +76,7 @@ static LONG CaptureScreenToFile(CONST_STRPTR screenname, CONST_STRPTR filename)
 
     if (ppm)
     {
-        ULONG y;
+        LONG y;
 
         rgb = AllocVec(3 * screen->Width, MEMF_ANY);
         if (!rgb)
@@ -97,7 +97,7 @@ static LONG CaptureScreenToFile(CONST_STRPTR screenname, CONST_STRPTR filename)
             (LONG)screen->Width, (LONG)screen->Height);
         for (y = 0; y < screen->Height; y++)
         {
-            ULONG x;
+            LONG x;
             UBYTE *argb = row;
 
             ReadPixelArray(row, 0, 0, 4 * screen->Width,
@@ -134,7 +134,7 @@ static LONG CaptureScreenToFile(CONST_STRPTR screenname, CONST_STRPTR filename)
         GetDTAttrs(image, PDTA_BitMapHeader, (IPTR)&bmhd, TAG_DONE);
         if (bmhd)
         {
-            ULONG y;
+            LONG y;
             struct pdtBlitPixelArray dtb;
 
             dtb.MethodID = PDTM_WRITEPIXELARRAY;
@@ -262,7 +262,7 @@ AROS_UFH3(void, select_function,
 
     ULONG active = XGET(object, MUIA_List_Active);
 
-    if (active != MUIV_List_Active_Off)
+    if (active != (ULONG)MUIV_List_Active_Off)
     {
         struct PubScreenNode *psn;
         struct Screen *screen;
@@ -348,7 +348,7 @@ AROS_UFH3(void, grab_function,
                 GetDTAttrs(DTImage, PDTA_BitMapHeader, (IPTR)&bmhd, TAG_DONE);
                 if (bmhd)
                 {
-                    ULONG y;
+                    LONG y;
                     struct pdtBlitPixelArray dtb;
                     dtb.MethodID = PDTM_WRITEPIXELARRAY;
                     dtb.pbpa_PixelData = dst;

@@ -48,7 +48,7 @@ static void timer_init(void)
 
 void ArdaTraceTime(ULONG *secs, ULONG *micro)
 {
-    struct timeval tv = { 0, 0 };
+    struct timeval tv = { 0 };
 
     timer_init();
     if (ardatrace_TimerBase)

@@ -443,7 +443,7 @@ LONG CCD_Read (struct DiskImagePlugin *Self, APTR image_ptr, struct IOStdReq *io
 		}
 		if (track->sector_size == 2048) {
 			read_size = to_read << 11;
-			if (Read(file, buffer, read_size) != read_size) {
+                        if (read_size > 0x7fffffffUL || Read(file, buffer, read_size) != (LONG)read_size) {
 				return IPlugin_DOS2IOErr(IoErr());
 			}
 			buffer += read_size;
@@ -454,7 +454,7 @@ LONG CCD_Read (struct DiskImagePlugin *Self, APTR image_ptr, struct IOStdReq *io
 				return ERROR_NO_FREE_STORE;
 			}
 			while (to_read--) {
-				if (Read(file, image->out_buf, read_size) != read_size) {
+                                if (read_size > 0x7fffffffUL || Read(file, image->out_buf, read_size) != (LONG)read_size) {
 					return IPlugin_DOS2IOErr(IoErr());
 				}
 				CopyMem(image->out_buf + track->sync_size, buffer, 2048);
@@ -514,7 +514,7 @@ LONG CCD_ReadCDDA (struct DiskImagePlugin *Self, APTR image_ptr, APTR buffer_ptr
 		read_pos = track->offset + ((UQUAD)to_skip * 2352ULL);
 		read_size = to_read * 2352;
 		if (!ChangeFilePosition(file, read_pos, OFFSET_BEGINNING) ||
-			Read(file, buffer, read_size) != read_size)
+                        read_size > 0x7fffffffUL || Read(file, buffer, read_size) != (LONG)read_size)
 		{
 			return bytes_read;
 		}

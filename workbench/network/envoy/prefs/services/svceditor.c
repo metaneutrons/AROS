@@ -121,7 +121,7 @@ Object *SvcEditor__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
     {
         SETUP_INST_DATA;
 
-        data->displayhook.h_Entry = (HOOKFUNC)AROS_ASMSYMNAME(DisplayFunc);
+        data->displayhook.h_Entry = AROS_ASMSYMNAME(DisplayFunc);
 
         child = VGroup,
             Child, (IPTR)VGroup,

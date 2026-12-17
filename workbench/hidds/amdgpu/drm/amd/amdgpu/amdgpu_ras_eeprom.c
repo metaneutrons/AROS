@@ -358,7 +358,7 @@ static int __write_table_ras_info(struct amdgpu_ras_eeprom_control *control)
 
 static u8 __calc_hdr_byte_sum(const struct amdgpu_ras_eeprom_control *control)
 {
-	int ii;
+        size_t ii;
 	u8  *pp, csum;
 	size_t sz;
 
@@ -374,7 +374,7 @@ static u8 __calc_hdr_byte_sum(const struct amdgpu_ras_eeprom_control *control)
 
 static u8 __calc_ras_info_byte_sum(const struct amdgpu_ras_eeprom_control *control)
 {
-	int ii;
+        size_t ii;
 	u8  *pp, csum;
 	size_t sz;
 
@@ -615,7 +615,7 @@ static int __amdgpu_ras_eeprom_write(struct amdgpu_ras_eeprom_control *control,
 	if (res < 0) {
 		dev_err(adev->dev, "Writing %d EEPROM table records error:%d",
 			num, res);
-	} else if (res < buf_size) {
+        } else if ((u32)res < buf_size) {
 		/* Short write, return error.
 		 */
 		dev_err(adev->dev, "Wrote %d records out of %d",
@@ -812,7 +812,7 @@ amdgpu_ras_eeprom_update_header(struct amdgpu_ras_eeprom_control *control)
 	if (res < 0) {
 		dev_err(adev->dev, "EEPROM failed reading records:%d\n", res);
 		goto Out;
-	} else if (res < buf_size) {
+        } else if ((u32)res < buf_size) {
 		dev_err(adev->dev, "EEPROM read %d out of %d bytes\n", res,
 			buf_size);
 		res = -EIO;
@@ -868,7 +868,8 @@ int amdgpu_ras_eeprom_append(struct amdgpu_ras_eeprom_control *control,
 			     const u32 num)
 {
 	struct amdgpu_device *adev = to_amdgpu_device(control);
-	int res, i;
+        int res;
+        u32 i;
 	uint64_t nps = AMDGPU_NPS1_PARTITION_MODE;
 
 	if (!__is_ras_eeprom_supported(adev))
@@ -936,7 +937,7 @@ static int __amdgpu_ras_eeprom_read(struct amdgpu_ras_eeprom_control *control,
 	if (res < 0) {
 		dev_err(adev->dev, "Reading %d EEPROM table records error:%d",
 			num, res);
-	} else if (res < buf_size) {
+        } else if ((u32)res < buf_size) {
 		/* Short read, return error.
 		 */
 		dev_err(adev->dev, "Read %d records out of %d",
@@ -966,7 +967,8 @@ int amdgpu_ras_eeprom_read(struct amdgpu_ras_eeprom_control *control,
 {
 	struct amdgpu_device *adev = to_amdgpu_device(control);
 	struct amdgpu_ras *con = amdgpu_ras_get_context(adev);
-	int i, res;
+        u32 i;
+        int res;
 	u8 *buf, *pp;
 	u32 g0, g1;
 
@@ -1141,13 +1143,16 @@ static ssize_t amdgpu_ras_debugfs_table_read(struct file *f, char __user *buf,
 	int res = -EFAULT;
 	size_t data_len;
 
+        if (*pos < 0)
+                return -EINVAL;
+
 	mutex_lock(&control->ras_tbl_mutex);
 
 	/* We want *pos - data_len > 0, which means there's
 	 * bytes to be printed from data.
 	 */
 	data_len = strlen(tbl_hdr_str);
-	if (*pos < data_len) {
+        if ((u64)*pos < data_len) {
 		data_len -= *pos;
 		data_len = min_t(size_t, data_len, size);
 		if (copy_to_user(buf, &tbl_hdr_str[*pos], data_len))
@@ -1158,7 +1163,7 @@ static ssize_t amdgpu_ras_debugfs_table_read(struct file *f, char __user *buf,
 	}
 
 	data_len = strlen(tbl_hdr_str) + tbl_hdr_fmt_size;
-	if (*pos < data_len && size > 0) {
+        if ((u64)*pos < data_len && size > 0) {
 		u8 data[tbl_hdr_fmt_size + 1];
 		loff_t lpos;
 
@@ -1180,7 +1185,7 @@ static ssize_t amdgpu_ras_debugfs_table_read(struct file *f, char __user *buf,
 	}
 
 	data_len = strlen(tbl_hdr_str) + tbl_hdr_fmt_size + strlen(rec_hdr_str);
-	if (*pos < data_len && size > 0) {
+        if ((u64)*pos < data_len && size > 0) {
 		loff_t lpos;
 
 		data_len -= *pos;
@@ -1194,11 +1199,12 @@ static ssize_t amdgpu_ras_debugfs_table_read(struct file *f, char __user *buf,
 	}
 
 	data_len = amdgpu_ras_debugfs_table_size(control);
-	if (*pos < data_len && size > 0) {
+        if ((u64)*pos < data_len && size > 0) {
 		u8 dare[RAS_TABLE_RECORD_SIZE];
 		u8 data[rec_hdr_fmt_size + 1];
 		struct eeprom_table_record record;
-		int s, r;
+                u64 s;
+                int r;
 
 		/* Find the starting record index
 		 */
