@@ -305,9 +305,12 @@ static void HandleMount(struct FSServer *srv, struct Transaction *t)
         return;
     }
     caps = EfsGet32(req);
-    EfsGetCStr(req, len, pos, AROS_STRPTR_BUFFER(export), sizeof(export));     pos += strlen(export) + 1;
-    EfsGetCStr(req, len, pos, AROS_STRPTR_BUFFER(devname), sizeof(devname));   pos += strlen(devname) + 1;
-    EfsGetCStr(req, len, pos, AROS_STRPTR_BUFFER(user), sizeof(user));         pos += strlen(user) + 1;
+    EfsGetCStr(req, len, pos, AROS_STRPTR_BUFFER(export), sizeof(export));
+    pos += strlen(export) + 1;
+    EfsGetCStr(req, len, pos, AROS_STRPTR_BUFFER(devname), sizeof(devname));
+    pos += strlen(devname) + 1;
+    EfsGetCStr(req, len, pos, AROS_STRPTR_BUFFER(user), sizeof(user));
+    pos += strlen(user) + 1;
     EfsGetCStr(req, len, pos, AROS_STRPTR_BUFFER(password), sizeof(password));
     FSLOG(srv, "mount request: export '%s', device '%s', user '%s', caps 0x%lx\n", export, devname, user, (unsigned long)caps);
 
