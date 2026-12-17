@@ -518,6 +518,12 @@ static BOOL EFI_FormatESP(CONST_STRPTR name, CONST_STRPTR path)
 }
 
 #ifdef INSTALL_NATIVE_EFI
+static CONST_STRPTR const efiPayload[] = {
+#include "efi_files.h"
+    "aros.cfg",
+    NULL
+};
+
 static BOOL EFI_CopyRequired(Object *self, CONST_STRPTR esp, CONST_STRPTR file)
 {
     TEXT src[256] = { 0 }, dst[256] = { 0 };
@@ -559,6 +565,152 @@ static BOOL EFI_IsEmpty(CONST_STRPTR esp)
     return empty;
 }
 
+static LONG EFI_CheckVendorPath(CONST_STRPTR esp)
+{
+    TEXT path[128] = { 0 };
+    BPTR lock;
+
+    if (!AddPart(path, esp, sizeof(path)) || !AddPart(path, "EFI/AROS", sizeof(path)))
+        return ERROR_LINE_TOO_LONG;
+
+    lock = Lock(path, SHARED_LOCK);
+    if (lock)
+    {
+        UnLock(lock);
+        return ERROR_OBJECT_EXISTS;
+    }
+    return IoErr() == ERROR_OBJECT_NOT_FOUND ? 0 : IoErr();
+}
+
+/* Info() reports FAT sectors. Budget up to 128 sectors per allocation
+ * cluster, including space for directories and long filename entries. */
+static LONG EFI_CheckPayloadSpace(CONST_STRPTR esp)
+{
+    struct InfoData info;
+    struct FileInfoBlock *fib;
+    UQUAD cluster, required, available;
+    BOOL empty;
+    unsigned int i;
+    LONG error = 0;
+
+    {
+        BPTR lock = Lock(esp, SHARED_LOCK);
+
+        if (!lock)
+            return IoErr();
+        if (!Info(lock, &info))
+            error = IoErr();
+        UnLock(lock);
+        if (error)
+            return error;
+    }
+    if (info.id_DiskState == ID_WRITE_PROTECTED)
+        return ERROR_DISK_WRITE_PROTECTED;
+    if (info.id_NumBlocksUsed < 0 || info.id_NumBlocks < info.id_NumBlocksUsed
+        || info.id_BytesPerBlock <= 0)
+        return ERROR_DISK_NOT_VALIDATED;
+
+    available = (UQUAD)(info.id_NumBlocks - info.id_NumBlocksUsed) * info.id_BytesPerBlock;
+    cluster = (UQUAD)info.id_BytesPerBlock * 128;
+    required = 5 * cluster;
+    empty = EFI_IsEmpty(esp);
+    fib = AllocDosObject(DOS_FIB, NULL);
+    if (!fib)
+        return ERROR_NO_FREE_STORE;
+
+    for (i = 0; ; i++)
+    {
+        TEXT path[256] = { 0 };
+        CONST_STRPTR file = efiPayload[i];
+        BPTR lock;
+
+        if (!file)
+            file = empty ? "EFI/BOOT/" EFI_STUB_FILE : "EFI/AROS/" EFI_STUB_FILE;
+        if (!AddPart(path, source_Path, sizeof(path)) || !AddPart(path, file, sizeof(path)))
+        {
+            error = ERROR_LINE_TOO_LONG;
+            break;
+        }
+        lock = Lock(path, SHARED_LOCK);
+        if (!lock)
+        {
+            error = IoErr();
+            break;
+        }
+        if (!Examine(lock, fib))
+            error = IoErr();
+        else if (fib->fib_DirEntryType >= 0 || fib->fib_Size < 0)
+            error = ERROR_OBJECT_WRONG_TYPE;
+        else
+            required += (((UQUAD)fib->fib_Size + cluster - 1) / cluster) * cluster;
+        UnLock(lock);
+        if (error || !efiPayload[i])
+            break;
+    }
+    FreeDosObject(DOS_FIB, fib);
+    if (!error && required > available)
+        error = ERROR_DISK_FULL;
+    return error;
+}
+
+BOOL BOOTLOADER_PrepareESP(struct InstallStage_DATA *data)
+{
+    TEXT name[64], esp[66] = { 0 };
+    BOOL formatted;
+    IPTR format = FALSE, copy = FALSE;
+    LONG error;
+    CONST_STRPTR context;
+
+    if (BootLoaderType != BOOTLOADER_EFI)
+        return TRUE;
+
+    OPTOGET(optObjCheckFormatESP, MUIA_Selected, &format);
+    OPTOGET(optObjCheckCopyESP, MUIA_Selected, &copy);
+    if (!format && !copy)
+        return TRUE;
+
+    if (!BOOTLOADER_ESPInfo(name, sizeof(name), &formatted) ||
+        SNPrintf(esp, sizeof(esp), "%s:", name) >= sizeof(esp))
+    {
+        MUI_RequestA(data->installer, data->window, 0, _(MSG_ERROR),
+            _(MSG_OK), _(MSG_EFINOESP), NULL);
+        LOG_Printf("ERROR: no EFI system partition on the destination drive");
+        return FALSE;
+    }
+
+    context = esp;
+    if (format && formatted)
+        error = ERROR_DISK_WRITE_PROTECTED;
+    else if (format && !EFI_FormatESP(name, esp))
+        error = IoErr();
+    else if (copy && !formatted && !format)
+        error = ERROR_NOT_A_DOS_DISK;
+    else if (copy)
+    {
+        error = EFI_CheckVendorPath(esp);
+        if (error == ERROR_OBJECT_EXISTS)
+            context = "EFI/AROS";
+        if (!error)
+            error = EFI_CheckPayloadSpace(esp);
+    }
+    else
+        error = 0;
+
+    if (error)
+    {
+        TEXT message[256];
+        IPTR args[] = { (IPTR)message };
+
+        if (!Fault(error, context, message, sizeof(message)))
+            return FALSE;
+        LOG_Printf("ERROR: EFI system partition %s: %s (%ld)", esp, message, error);
+        MUI_RequestA(data->installer, data->window, 0, _(MSG_ERROR),
+            _(MSG_OK), "%s", args);
+        return FALSE;
+    }
+    return TRUE;
+}
+
 static BOOL EFI_CreateVendorDir(STRPTR path, ULONG size, CONST_STRPTR esp)
 {
     BPTR lock;
@@ -583,11 +735,6 @@ static BOOL EFI_CreateVendorDir(STRPTR path, ULONG size, CONST_STRPTR esp)
 static void EFI_CopyBootFiles(Class * CLASS, Object *self, CONST_STRPTR esp)
 {
     struct InstallStage_DATA *data = INST_DATA(CLASS, self);
-    static CONST_STRPTR const payload[] = {
-#include "efi_files.h"
-        "aros.cfg",
-        NULL
-    };
     TEXT vendor[128] = { 0 };
     CONST_STRPTR dest = esp;
     CONST_STRPTR loader = "EFI/BOOT/" EFI_STUB_FILE;
@@ -608,15 +755,15 @@ static void EFI_CopyBootFiles(Class * CLASS, Object *self, CONST_STRPTR esp)
     /* Publish the executable last, after its complete payload. */
     for (i = 0; data->inst_success == MUIV_Inst_InProgress; i++)
     {
-        CONST_STRPTR file = payload[i] ? payload[i] : loader;
-        if (!EFI_CopyRequired(self, payload[i] ? dest : esp, file))
+        CONST_STRPTR file = efiPayload[i] ? efiPayload[i] : loader;
+        if (!EFI_CopyRequired(self, efiPayload[i] ? dest : esp, file))
         {
             LOG_Printf("ERROR: required EFI file '%s' was not installed", file);
             if (data->inst_success == MUIV_Inst_InProgress)
                 data->inst_success = MUIV_Inst_Failed;
             return;
         }
-        if (!payload[i])
+        if (!efiPayload[i])
             return;
     }
 }
@@ -689,15 +836,8 @@ static void EFI_DoInstall(Class * CLASS, Object * self)
     LOG_Printf("EFI: system partition is %s (%s)", espDev,
         formatted ? "formatted" : "unformatted");
 
+#ifndef INSTALL_NATIVE_EFI
     OPTOGET(optObjCheckFormatESP, MUIA_Selected, &option);
-#ifdef INSTALL_NATIVE_EFI
-    if (option && formatted)
-    {
-        LOG_Printf("ERROR: refusing to format a mounted ESP");
-        data->inst_success = MUIV_Inst_Failed;
-        return;
-    }
-#endif
     if (option)
     {
         LOG_Printf("EFI: formatting %s", espDev);
@@ -713,6 +853,8 @@ static void EFI_DoInstall(Class * CLASS, Object * self)
         }
         formatted = TRUE;
     }
+
+#endif
 
     OPTOGET(optObjCheckCopyESP, MUIA_Selected, &option);
     if (!option)
