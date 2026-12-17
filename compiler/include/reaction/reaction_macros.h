@@ -140,7 +140,7 @@
 /****************************************************************************
  * Gadget Object Creation Macros
  *
- * These use string-based class names so no proto/*.h includes are needed.
+ * These use string-based class names so no prototype headers are needed.
  * The individual class headers define the same macros; #ifndef guards
  * prevent conflicts regardless of include order.
  */
@@ -354,34 +354,86 @@
 #define WindowEnd           End
 #endif
 
+#ifndef BitMapEnd
 #define BitMapEnd           End
+#endif
+#ifndef ButtonEnd
 #define ButtonEnd           End
+#endif
+#ifndef CheckBoxEnd
 #define CheckBoxEnd         End
+#endif
+#ifndef ChooserEnd
 #define ChooserEnd          End
+#endif
+#ifndef ClickTabEnd
 #define ClickTabEnd         End
+#endif
+#ifndef ClickTabsEnd
 #define ClickTabsEnd        End
+#endif
+#ifndef FuelGaugeEnd
 #define FuelGaugeEnd        End
+#endif
+#ifndef IntegerEnd
 #define IntegerEnd          End
+#endif
+#ifndef PaletteEnd
 #define PaletteEnd          End
+#endif
+#ifndef LayoutEnd
 #define LayoutEnd           End
+#endif
+#ifndef ListBrowserEnd
 #define ListBrowserEnd      End
+#endif
+#ifndef PageEnd
 #define PageEnd             End
+#endif
+#ifndef RadioButtonEnd
 #define RadioButtonEnd      End
+#endif
+#ifndef ScrollerEnd
 #define ScrollerEnd         End
+#endif
+#ifndef SpeedBarEnd
 #define SpeedBarEnd         End
+#endif
+#ifndef SliderEnd
 #define SliderEnd           End
+#endif
+#ifndef StringEnd
 #define StringEnd           End
+#endif
+#ifndef SpaceEnd
 #define SpaceEnd            End
+#endif
+#ifndef TextFieldEnd
 #define TextFieldEnd        End
+#endif
 
+#ifndef BevelEnd
 #define BevelEnd            End
+#endif
+#ifndef DrawListEnd
 #define DrawListEnd         End
+#endif
+#ifndef GlyphEnd
 #define GlyphEnd            End
+#endif
+#ifndef LabelEnd
 #define LabelEnd            End
+#endif
 
+#ifndef ColorWheelEnd
 #define ColorWheelEnd       End
+#endif
+#ifndef GradientSliderEnd
 #define GradientSliderEnd   End
+#endif
+#ifndef LedEnd
 #define LedEnd              End
+#endif
 
 /****************************************************************************
  * Vector Glyph Image Aliases
