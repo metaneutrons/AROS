@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2001, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -148,12 +148,23 @@ VOID BrokerFunc(CxObj *, struct NewBroker *, struct Library *CxBase);
 } /* CxBroker */
 
 
+/* Each fixed-size broker field includes its terminating byte. */
+static void CopyBrokerText(char *dest, CONST_STRPTR source, size_t capacity)
+{
+    size_t len = strnlen((const char *)source, capacity - 1);
+
+    CopyMem(source, dest, len);
+    memset(dest + len, 0, capacity - len);
+}
+
 VOID BrokerFunc(CxObj *co, struct NewBroker *nbrok, struct Library *CxBase)
 {
-    strncpy(co->co_Ext.co_BExt->bext_Name,  nbrok->nb_Name,  CBD_NAMELEN - 1);
-    strncpy(co->co_Ext.co_BExt->bext_Title, nbrok->nb_Title, CBD_TITLELEN - 1);
-    strncpy(co->co_Ext.co_BExt->bext_Descr, nbrok->nb_Descr, CBD_DESCRLEN - 1);
-    
+    struct BrokerExt *broker = co->co_Ext.co_BExt;
+
+    CopyBrokerText(broker->bext_Name, nbrok->nb_Name, sizeof(broker->bext_Name));
+    CopyBrokerText(broker->bext_Title, nbrok->nb_Title, sizeof(broker->bext_Title));
+    CopyBrokerText(broker->bext_Descr, nbrok->nb_Descr, sizeof(broker->bext_Descr));
+
     co->co_Ext.co_BExt->bext_Task = FindTask(NULL);
     
     /* Brokers are created inactive */
