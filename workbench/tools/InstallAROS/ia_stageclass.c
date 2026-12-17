@@ -1598,6 +1598,16 @@ IPTR InstallStage__MUIM_IC_Install(Class * CLASS, Object * self, Msg message)
     else
         extras_path = data->install_SysTarget;
 
+#ifdef INSTALL_NATIVE_EFI
+    GET(data->instc_options_main->opt_bootloader, MUIA_Selected, &option);
+    if (option && data->inst_success == MUIV_Inst_InProgress
+        && !BOOTLOADER_PrepareESP(data))
+    {
+        data->inst_success = MUIV_Inst_Failed;
+        return 0;
+    }
+#endif
+
     /* STEP : FORMAT */
 
     GET(data->instc_options_main->opt_format, MUIA_Selected, &option);
