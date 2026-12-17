@@ -5,6 +5,7 @@
 */
 
 #include <string.h>
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <exec/memory.h>
 #include <intuition/intuition.h>
@@ -73,8 +74,8 @@ struct IntuiText *makeitext(struct GadToolsBase_intern *GadToolsBase,
                                            string never contains */
 
     underscore = (UBYTE)GetTagData(GT_Underscore, underscore, taglist);
-    underscorepos = strchr(ng->ng_GadgetText, underscore);
-    gadgettextlen = strlen(ng->ng_GadgetText);
+    underscorepos = strchr(AROS_CSTR(ng->ng_GadgetText), underscore);
+    gadgettextlen = strlen(AROS_CSTR(ng->ng_GadgetText));
     
     if (ng->ng_TextAttr)
     {
@@ -98,7 +99,7 @@ struct IntuiText *makeitext(struct GadToolsBase_intern *GadToolsBase,
     
     if (!fontname) return NULL;
     
-    fontnamelen = strlen(fontname);
+    fontnamelen = strlen(AROS_CSTR(fontname));
     
     alloclen = sizeof(struct GTIText) + fontnamelen + 1 + gadgettextlen + 1 + 2; /* 2 for safety */
                    
@@ -266,7 +267,7 @@ BOOL renderlabel(struct GadToolsBase_intern *GadToolsBase,
 
         if (text)
         {
-            len = strlen(text);
+            len = strlen(AROS_CSTR(text));
             TextExtent(rport, text, len, &te);
             width  = te.te_Width;
             height = te.te_Height;

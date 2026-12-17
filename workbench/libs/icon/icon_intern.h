@@ -6,6 +6,7 @@
     $Id$
 */
 
+#include <aros/text.h>
 #include <exec/memory.h>
 #include <exec/libraries.h>
 #include <aros/asmcall.h>
@@ -216,10 +217,10 @@ static inline APTR DemandOpenLibrary(struct Library **libp, CONST_STRPTR libname
 }
 #endif
 
-#define IFFParseBase	DemandOpenLibrary((struct Library **)&IconBase->ib_IFFParseBase, "iffparse.library", IFFParseBase_version)
-#define CyberGfxBase	DemandOpenLibrary((struct Library **)&IconBase->ib_CyberGfxBase, "cybergraphics.library", CyberGfxBase_version)
-#define DataTypesBase	DemandOpenLibrary((struct Library **)&IconBase->ib_DataTypesBase, "datatypes.library", DataTypesBase_version)
-#define WorkbenchBase	DemandOpenLibrary((struct Library **)&IconBase->ib_WorkbenchBase, "workbench.library", 0)
+#define IFFParseBase	DemandOpenLibrary((struct Library **)&IconBase->ib_IFFParseBase, AROS_CONST_STRPTR("iffparse.library"), IFFParseBase_version)
+#define CyberGfxBase	DemandOpenLibrary((struct Library **)&IconBase->ib_CyberGfxBase, AROS_CONST_STRPTR("cybergraphics.library"), CyberGfxBase_version)
+#define DataTypesBase	DemandOpenLibrary((struct Library **)&IconBase->ib_DataTypesBase, AROS_CONST_STRPTR("datatypes.library"), DataTypesBase_version)
+#define WorkbenchBase	DemandOpenLibrary((struct Library **)&IconBase->ib_WorkbenchBase, AROS_CONST_STRPTR("workbench.library"), 0)
 
 /****************************************************************************************/
 

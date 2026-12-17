@@ -6,6 +6,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/utility.h>
 #include <proto/intuition.h>
 #include <proto/muimaster.h>
@@ -78,9 +79,9 @@ AROS_UFH3S(IPTR, InqHook,
             s = (CONST_STRPTR)tag->ti_Data;
             if (!s)
                 continue;
-            if ((colon = strchr(s, ':')) && colon[1])
+            if ((colon = AROS_CONST_STRPTR(strchr(AROS_CSTR(s), ':'))) && colon[1])
                 s = colon + 1;                      /* "realm:host" -> "host" */
-            len = strlen(s);
+            len = strlen(AROS_CSTR(s));
             if (!(n = AllocVec(sizeof(struct Node) + len + 1, MEMF_PUBLIC)))
                 continue;
             n->ln_Name = (char *)(n + 1);
@@ -139,7 +140,7 @@ static void SetText(struct Req *req, struct HostReq *hr)
     }
     else
         strcpy(hr->Text, hr->Host);
-    ReqSetString(req, 0, hr->Text);
+    ReqSetString(req, 0, AROS_CONST_STRPTR(hr->Text));
 }
 
 static BOOL HostSetup(struct Req *req)
@@ -198,7 +199,7 @@ static BOOL HostSetup(struct Req *req)
     if ((colon = strchr(hr->Local, ':')))
     {
         *colon = '\0';
-        ReqCopyOut(hr->Realm, sizeof(hr->Realm), hr->Local);
+        ReqCopyOut(hr->Realm, sizeof(hr->Realm), AROS_CONST_STRPTR(hr->Local));
     }
     else
         hr->NoRealms = TRUE;                        /* no realm here: no Realms button either */
@@ -259,7 +260,7 @@ static void HostSignals(struct Req *req, ULONG sigs)
 static BOOL HostAccept(struct Req *req, struct HostReq *hr)
 {
     SetText(req, hr);
-    ReqCopyOut(hr->Buffer, hr->BuffSize, hr->Text);
+    ReqCopyOut(hr->Buffer, hr->BuffSize, AROS_CONST_STRPTR(hr->Text));
     req->Result = TRUE;
     return FALSE;
 }
@@ -308,11 +309,11 @@ static BOOL HostEvent(struct Req *req, ULONG id)
         if (typedcolon)
         {
             *colon = '\0';
-            ReqCopyOut(hr->Realm, sizeof(hr->Realm), text);
-            ReqCopyOut(hr->Host, sizeof(hr->Host), colon + 1);
+            ReqCopyOut(hr->Realm, sizeof(hr->Realm), AROS_CONST_STRPTR(text));
+            ReqCopyOut(hr->Host, sizeof(hr->Host), AROS_CONST_STRPTR(colon + 1));
         }
         else
-            ReqCopyOut(hr->Host, sizeof(hr->Host), text);
+            ReqCopyOut(hr->Host, sizeof(hr->Host), AROS_CONST_STRPTR(text));
         SetText(req, hr);
         if (typedcolon && hr->Realm[0] && !hr->Host[0])
         {

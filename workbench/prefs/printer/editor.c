@@ -5,6 +5,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <stdlib.h>
+#include <aros/text.h>
 #include <stdio.h>      /* for sprintf */
 
 #include <aros/debug.h>
@@ -43,20 +44,20 @@ STATIC CONST_STRPTR ui_PaperTypes[] = {NULL,NULL,NULL};
 
 
 STATIC CONST_STRPTR const ui_PaperSize[] = {
-    "US Letter",
-    "US Legal",
-    "80 Column",
-    "132 Column",
-    "Custom",
-    "A0",
-    "A1",
-    "A2",
-    "A3",
-    "A4",
-    "A5",
-    "A6",
-    "A7",
-    "A8",
+    AROS_CONST_STRPTR("US Letter"),
+    AROS_CONST_STRPTR("US Legal"),
+    AROS_CONST_STRPTR("80 Column"),
+    AROS_CONST_STRPTR("132 Column"),
+    AROS_CONST_STRPTR("Custom"),
+    AROS_CONST_STRPTR("A0"),
+    AROS_CONST_STRPTR("A1"),
+    AROS_CONST_STRPTR("A2"),
+    AROS_CONST_STRPTR("A3"),
+    AROS_CONST_STRPTR("A4"),
+    AROS_CONST_STRPTR("A5"),
+    AROS_CONST_STRPTR("A6"),
+    AROS_CONST_STRPTR("A7"),
+    AROS_CONST_STRPTR("A8"),
     NULL,
 };
 
@@ -65,22 +66,22 @@ STATIC CONST_STRPTR const ui_PaperSize[] = {
 #define UI_UNITS_PT   2       /* 1/72 of an inch */
 
 STATIC CONST_STRPTR const ui_Units[] = {
-    "in",
-    "mm",
-    "pt",
+    AROS_CONST_STRPTR("in"),
+    AROS_CONST_STRPTR("mm"),
+    AROS_CONST_STRPTR("pt"),
     NULL,
 };
 
 STATIC CONST_STRPTR const ui_Pitch[] = {
-    "10 cpi (Pica)",
-    "12 cpi (Elite)",
-    "17.1 cpi (Fine)",
+    AROS_CONST_STRPTR("10 cpi (Pica)"),
+    AROS_CONST_STRPTR("12 cpi (Elite)"),
+    AROS_CONST_STRPTR("17.1 cpi (Fine)"),
     NULL,
 };
 
 STATIC CONST_STRPTR const ui_Spacing[] = {
-    "6 lpi",
-    "8 lpi",
+    AROS_CONST_STRPTR("6 lpi"),
+    AROS_CONST_STRPTR("8 lpi"),
     NULL,
 };
 
@@ -223,8 +224,8 @@ Object *PrinterEditor__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
         data->PrinterDeviceUnit = 0;
         for (i = 0; i < UNIT_COUNT; i++)
         {
-            sprintf(buf, _(MSG_PRINTER_DEVICE_UNIT), i);
-            data->UnitLabels[i] = StrDup(buf);
+            sprintf(buf, AROS_CSTR(_(MSG_PRINTER_DEVICE_UNIT)), i);
+            data->UnitLabels[i] = StrDup(AROS_CONST_STRPTR(buf));
         }
 
     #if SHOWPIC
@@ -603,14 +604,14 @@ STATIC void UpdatePrintMax (struct PrinterEditor_DATA *data, int units, BOOL fro
    with base NULL, whether name ends in ".device" */
 STATIC BOOL IsDeviceName(CONST_STRPTR name, CONST_STRPTR base)
 {
-    ULONG len = strlen(name);
-    BOOL ext = len >= 7 && strcmp(&name[len - 7], ".device") == 0;
+    ULONG len = strlen(AROS_CSTR(name));
+    BOOL ext = len >= 7 && strcmp(AROS_CSTR(&name[len - 7]), ".device") == 0;
 
     if (base == NULL)
         return ext;
     if (ext)
         len -= 7;
-    return len == strlen(base) && strncmp(name, base, len) == 0;
+    return len == strlen(AROS_CSTR(base)) && strncmp(AROS_CSTR(name), AROS_CSTR(base), len) == 0;
 }
 
 /*
@@ -657,15 +658,15 @@ STATIC void Gadgets2PrinterPrefs (Class *CLASS, Object *self)
     custom = XGET(data->pu_DeviceNameCustom, MUIA_Selected) ? TRUE : FALSE;
     if (custom) {
         str = (CONST_STRPTR)XGET(data->pu_DeviceName, MUIA_String_Contents);
-        strcpy(unit->pu_DeviceName, str);
+        strcpy(unit->pu_DeviceName, AROS_CSTR(str));
         /* The name is passed to OpenDevice() as it is */
         if (!IsDeviceName(unit->pu_DeviceName, NULL) &&
-            strlen(unit->pu_DeviceName) + 7 < sizeof(unit->pu_DeviceName))
+            strlen(AROS_CSTR(unit->pu_DeviceName)) + 7 < sizeof(unit->pu_DeviceName))
             strcat(unit->pu_DeviceName, ".device");
     }
     unit->pu_UnitNum = (LONG)XGET(data->pu_UnitNum, MUIA_String_Integer);
 
-    strcpy(txt->pt_Driver, (CONST_STRPTR)XGET(data->pt_Driver, MUIA_Text_Contents));
+    strcpy(txt->pt_Driver, AROS_CSTR((CONST_STRPTR)XGET(data->pt_Driver, MUIA_Text_Contents)));
 
     txt->pt_PaperType = XGET(data->pt_PaperType, MUIA_Cycle_Active);
     txt->pt_PaperSize = XGET(data->pt_PaperSize, MUIA_Cycle_Active);
@@ -679,7 +680,7 @@ STATIC void Gadgets2PrinterPrefs (Class *CLASS, Object *self)
     txt->pt_RightMargin = XGET(data->pt_RightMargin, MUIA_String_Integer);
     txt->pt_Quality = XGET(data->pt_Quality, MUIA_Cycle_Active);
 
-    strcpy(devunit->pd_UnitName, (CONST_STRPTR)XGET(data->pd_UnitName, MUIA_String_Contents));
+    strcpy(devunit->pd_UnitName, AROS_CSTR((CONST_STRPTR)XGET(data->pd_UnitName, MUIA_String_Contents)));
 
     gfx->pg_Aspect = XGET(data->pg_Aspect, MUIA_Cycle_Active);
     gfx->pg_Shade = XGET(data->pg_Shade, MUIA_Cycle_Active);
@@ -695,14 +696,14 @@ STATIC void Gadgets2PrinterPrefs (Class *CLASS, Object *self)
         (XGET(data->pg_GraphicFlags_IntScaling, MUIA_Selected) ? PGFF_INTEGER_SCALING : 0);
 
     str = (CONST_STRPTR)XGET(data->pg_PrintMaxWidth, MUIA_String_Contents);
-    gfx->pg_PrintMaxWidth = todeci(units, atof(str));
+    gfx->pg_PrintMaxWidth = todeci(units, atof(AROS_CSTR(str)));
     str = (CONST_STRPTR)XGET(data->pg_PrintMaxHeight, MUIA_String_Contents);
-    gfx->pg_PrintMaxHeight = todeci(units, atof(str));
+    gfx->pg_PrintMaxHeight = todeci(units, atof(AROS_CSTR(str)));
 
     str = (CONST_STRPTR)XGET(data->pg_PrintXOffset, MUIA_String_Contents);
-    gfx->pg_PrintXOffset = todeci(units, atof(str));
+    gfx->pg_PrintXOffset = todeci(units, atof(AROS_CSTR(str)));
     str = (CONST_STRPTR)XGET(data->pg_PrintYOffset, MUIA_String_Contents);
-    gfx->pg_PrintYOffset = todeci(units, atof(str));
+    gfx->pg_PrintYOffset = todeci(units, atof(AROS_CSTR(str)));
 
     NNSET(data->pg_OffsetUnits, MUIA_Text_Contents, (IPTR)ui_Units[units]);
 
@@ -747,19 +748,19 @@ STATIC VOID PrinterPrefs2Gadgets(Class *CLASS, Object *self)
 
     NNSET(data->pu_UnitNum, MUIA_String_Integer, unit->pu_UnitNum);
 
-    if (IsDeviceName(unit->pu_DeviceName, "serial")) {
+    if (IsDeviceName(unit->pu_DeviceName, AROS_CONST_STRPTR("serial"))) {
         NNSET(data->pt_Port, MUIA_Cycle_Active, UI_DEVICE_SERIAL);
         SET(data->pu_DeviceNameCustom, MUIA_Selected, FALSE);
         NNSET(data->pu_DeviceName, MUIA_String_Contents, (IPTR)"");
-    } else if (IsDeviceName(unit->pu_DeviceName, "parallel")) {
+    } else if (IsDeviceName(unit->pu_DeviceName, AROS_CONST_STRPTR("parallel"))) {
         NNSET(data->pt_Port, MUIA_Cycle_Active, UI_DEVICE_PARALLEL);
         SET(data->pu_DeviceNameCustom, MUIA_Selected, FALSE);
         NNSET(data->pu_DeviceName, MUIA_String_Contents, (IPTR)"");
-    } else if (IsDeviceName(unit->pu_DeviceName, "printtofile")) {
+    } else if (IsDeviceName(unit->pu_DeviceName, AROS_CONST_STRPTR("printtofile"))) {
         NNSET(data->pt_Port, MUIA_Cycle_Active, UI_DEVICE_PRINTTOFILE);
         SET(data->pu_DeviceNameCustom, MUIA_Selected, FALSE);
         NNSET(data->pu_DeviceName, MUIA_String_Contents, (IPTR)"");
-    } else if (IsDeviceName(unit->pu_DeviceName, "usbparallel")) {
+    } else if (IsDeviceName(unit->pu_DeviceName, AROS_CONST_STRPTR("usbparallel"))) {
         NNSET(data->pt_Port, MUIA_Cycle_Active, UI_DEVICE_USBPARALLEL);
         SET(data->pu_DeviceNameCustom, MUIA_Selected, FALSE);
         NNSET(data->pu_DeviceName, MUIA_String_Contents, (IPTR)"");
@@ -864,7 +865,7 @@ IPTR PrinterEditor__MUIM_PrinterEditor_Sync(Class *CLASS, Object *self, Msg mess
 
         D(bug("PrinterEditor_Sync: Unit %d -> %d\n", devunit->pd_UnitNum, unit));
         sprintf(buf, "SYS/printer%d.prefs", (int)unit);
-        str = (unit ? buf : "SYS/printer.prefs");
+        str = AROS_CONST_STRPTR((unit ? buf : "SYS/printer.prefs"));
         NNSET(self, MUIA_PrefsEditor_Path, (IPTR) str);
         /*-- Reload preferences --*/
         sprintf(path, "ENV:%s", str);

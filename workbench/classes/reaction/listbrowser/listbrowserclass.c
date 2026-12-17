@@ -6,6 +6,7 @@
 #define DEBUG 0
 
 #include <string.h>
+#include <aros/text.h>
 #include <stdlib.h>
 
 #include <exec/types.h>
@@ -556,7 +557,7 @@ IPTR ListBrowser__GM_RENDER(Class *cl, Object *obj, struct gpRender *msg)
 
             if (data->lbd_ColumnInfo[col].ci_Title)
             {
-                ULONG tlen = strlen(data->lbd_ColumnInfo[col].ci_Title);
+                ULONG tlen = strlen(AROS_CSTR(data->lbd_ColumnInfo[col].ci_Title));
                 WORD tw;
 
                 /* clip title text into the cell */
@@ -677,7 +678,7 @@ IPTR ListBrowser__GM_RENDER(Class *cl, Object *obj, struct gpRender *msg)
                     if (lbn->lbn_ColumnData[col].lbce_Text)
                     {
                         STRPTR ct = lbn->lbn_ColumnData[col].lbce_Text;
-                        ULONG tlen = strlen(ct);
+                        ULONG tlen = strlen(AROS_CSTR(ct));
 
                         while (tlen && (WORD)TextLength(rp, ct, tlen) > col_w - inset - 2)
                             tlen--;

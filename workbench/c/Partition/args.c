@@ -1,15 +1,16 @@
 /*
-    Copyright (C) 2004-2023, The AROS Development Team. All rights reserved.
+    Copyright (C) 2004-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <dos/rdargs.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 
 #include "args.h"
 
 /*** Global Variables *******************************************************/
 STATIC CONST_STRPTR TEMPLATE =
-    "DEVICE,"
+    AROS_CONST_STRPTR("DEVICE,"
     "UNIT/N,"
     "SYSSIZE/K/N,"
     "SYSTYPE/K,"
@@ -24,7 +25,7 @@ STATIC CONST_STRPTR TEMPLATE =
     "WIPE/S,"
     "FORCE/S,"
     "QUIET/S,"
-    "SCHEME/K,";
+    "SCHEME/K,");
 STATIC CONST LONG def_unit = 0;
 
 STATIC CONST TEXT def_sys_name[] = "DH0";

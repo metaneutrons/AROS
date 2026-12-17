@@ -25,6 +25,7 @@
 ***************************************************************************/
 
 #include <string.h>
+#include <aros/text.h>
 #include <stdlib.h>
 
 #include <proto/dos.h>
@@ -79,7 +80,7 @@ LONG StringToClipboard(ULONG unit, STRPTR str)
   // lock out other tasks
   if(AttemptSemaphore(serverLock))
   {
-    if(str != NULL && strlen(str) > 0)
+    if(str != NULL && strlen(AROS_CSTR(str)) > 0)
     {
       struct ServerData sd;
 
@@ -126,7 +127,7 @@ static LONG WriteToClipboard(ULONG unit, STRPTR str)
 
       if(OpenIFF(iff, IFFF_WRITE) == 0)
       {
-        LONG size = strlen(str);
+        LONG size = strlen(AROS_CSTR(str));
 
         PushChunk(iff, ID_FTXT, ID_FORM, IFFSIZE_UNKNOWN);
         PushChunk(iff, 0, ID_CHRS, IFFSIZE_UNKNOWN);

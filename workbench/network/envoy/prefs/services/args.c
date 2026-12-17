@@ -7,13 +7,14 @@
 */
 
 #include <dos/rdargs.h>
+#include <aros/text.h>
 #include <workbench/startup.h>
 #include <proto/dos.h>
 #include <proto/icon.h>
 
 #include "args.h"
 
-static CONST_STRPTR TEMPLATE = "FROM,USE/S,SAVE/S,PUBSCREEN/K";
+static CONST_STRPTR TEMPLATE = AROS_CONST_STRPTR("FROM,USE/S,SAVE/S,PUBSCREEN/K");
 static SIPTR args[COUNT];
 static struct RDArgs *rdargs;
 static BPTR olddir = (BPTR)-1;

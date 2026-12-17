@@ -18,6 +18,7 @@
  */
 
 #include <aros/libcall.h>
+#include <aros/text.h>
 #include <aros/symbolsets.h>
 
 #include <exec/exec.h>
@@ -40,11 +41,11 @@ static const STRPTR libname = MOD_NAME_STRING;
 /* v2-format chips: (lmp_subver, hci_rev) -> firmware basename */
 static const struct RtlChip rtl_v2_chips[] =
 {
-    { 0x8822, 0x000c, "rtl8822cu" },
-    { 0x8852, 0x000a, "rtl8852au" },
-    { 0x8852, 0x000b, "rtl8852bu" },
-    { 0x8852, 0x000c, "rtl8852cu" },
-    { 0x8851, 0x000b, "rtl8851bu" },
+    { 0x8822, 0x000c, AROS_CONST_STRPTR("rtl8822cu") },
+    { 0x8852, 0x000a, AROS_CONST_STRPTR("rtl8852au") },
+    { 0x8852, 0x000b, AROS_CONST_STRPTR("rtl8852bu") },
+    { 0x8852, 0x000c, AROS_CONST_STRPTR("rtl8852cu") },
+    { 0x8851, 0x000b, AROS_CONST_STRPTR("rtl8851bu") },
     { 0, 0, NULL }
 };
 
@@ -89,19 +90,19 @@ static LONG rtlV2Load(struct BtFirmwareLoader *self, struct BtFirmwareContext *c
     }
 
     strcpy(path, RTL_FW_DIR);
-    strcat(path, chip->rc_Base);
+    strcat(path, AROS_CSTR(chip->rc_Base));
     strcat(path, "_fw.bin");
-    if(!(fw = rtlLoadFile(DOSBase, path, &fwlen))) {
-        ctx->fwc_Log(ctx, RETURN_FAIL, "firmware '%s' missing - radio will not scan.", path);
+    if(!(fw = rtlLoadFile(DOSBase, AROS_CONST_STRPTR(path), &fwlen))) {
+        ctx->fwc_Log(ctx, RETURN_FAIL, AROS_CONST_STRPTR("firmware '%s' missing - radio will not scan."), path);
         return(-1);
     }
     strcpy(path, RTL_FW_DIR);
-    strcat(path, chip->rc_Base);
+    strcat(path, AROS_CSTR(chip->rc_Base));
     strcat(path, "_config.bin");
-    cfg = rtlLoadFile(DOSBase, path, &cfglen);       /* optional */
+    cfg = rtlLoadFile(DOSBase, AROS_CONST_STRPTR(path), &cfglen);       /* optional */
 
     if((fwlen < 20) || memcmp(fw, "RTBTCore", 8)) {
-        ctx->fwc_Log(ctx, RETURN_FAIL, "'%s' is not an RTBTCore (v2) firmware.", chip->rc_Base);
+        ctx->fwc_Log(ctx, RETURN_FAIL, AROS_CONST_STRPTR("'%s' is not an RTBTCore (v2) firmware."), chip->rc_Base);
         goto done;
     }
     num_sections = rd32(&fw[16]);
@@ -144,7 +145,7 @@ static LONG rtlV2Load(struct BtFirmwareLoader *self, struct BtFirmwareContext *c
     }
 
     if(!patchlen) {
-        ctx->fwc_Log(ctx, RETURN_FAIL, "no matching v2 patch snippet for ROM ver %ld.", (ULONG) ever);
+        ctx->fwc_Log(ctx, RETURN_FAIL, AROS_CONST_STRPTR("no matching v2 patch snippet for ROM ver %ld."), (ULONG) ever);
         goto done;
     }
 
@@ -158,7 +159,7 @@ static LONG rtlV2Load(struct BtFirmwareLoader *self, struct BtFirmwareContext *c
     }
 
     ctx->fwc_Log(ctx, RETURN_OK,
-                 "Realtek %s (v2, provisional): ROM ver %ld, patch %ld B + %ld B config.",
+                 AROS_CONST_STRPTR("Realtek %s (v2, provisional): ROM ver %ld, patch %ld B + %ld B config."),
                  chip->rc_Base, (ULONG) ever, patchlen, cfglen);
     res = rtlDownload(ctx, payload, paylen);
 
@@ -182,7 +183,7 @@ static int GM_UNIQUENAME(libInit)(LIBBASETYPEPTR rfw)
     }
     rfw->rfw_BluetoothBase = BluetoothBase;
 
-    rfw->rfw_Loader.fwl_Name     = "Realtek (RTBTCore v2)";
+    rfw->rfw_Loader.fwl_Name     = AROS_CONST_STRPTR("Realtek (RTBTCore v2)");
     rfw->rfw_Loader.fwl_Match    = rtlV2Match;
     rfw->rfw_Loader.fwl_Load     = rtlV2Load;
     rfw->rfw_Loader.fwl_UserData = rfw;

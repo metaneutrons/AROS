@@ -5,6 +5,7 @@
 
 #define  UTILITY_C
 #include <intuition/intuitionbase.h>
+#include <aros/text.h>
 #include <workbench/startup.h>
 #include <utility/tagitem.h>
 #include <dos/dos.h>
@@ -82,7 +83,7 @@ void draw_info(Project p)
 	UpdateTitle(Wnd, p);
 }
 
-CONST_STRPTR InfoTmpl = "%s%s    (%ld, %ld)";
+CONST_STRPTR InfoTmpl = AROS_CONST_STRPTR("%s%s    (%ld, %ld)");
 
 /** Update window title **/
 void UpdateTitle(struct Window *W, Project p)
@@ -131,7 +132,7 @@ STRPTR GetIncludeFile(Project prj, LINE * ln)
 	if( i > 0 && *p == '#' )
 	{
 		for(p++, i--; i && TypeChar[*p] == SPACE; p++, i--);
-		if( i > 7 && 0 == strncmp(p, "include", 7) )
+		if( i > 7 && 0 == strncmp(AROS_CSTR(p), "include", 7) )
 		{
 			for(p+=7, i-=7; i && TypeChar[*p] == SPACE; p++, i--);
 			if(i > 2)
@@ -188,8 +189,8 @@ STRPTR CatPath(STRPTR dir, STRPTR file)
 {
 	STRPTR dst;
 	UWORD  len;
-	if( ( dst = (STRPTR) AllocVec(len = strlen(dir) + strlen(file) + 2, MEMF_PUBLIC) ) )
-		strcpy(dst, dir), AddPart(dst, file, len);
+	if( ( dst = (STRPTR) AllocVec(len = strlen(AROS_CSTR(dir)) + strlen(AROS_CSTR(file)) + 2, MEMF_PUBLIC) ) )
+		strcpy(dst, AROS_CSTR(dir)), AddPart(dst, file, len);
 	return dst;
 }
 
@@ -237,7 +238,7 @@ void ThrowError(struct Window *W, STRPTR Msg)
 		err_time = 0;
 		/* To be sure that message will disappear one day */
 		ModifyIDCMP(W,W->IDCMPFlags | IDCMP_INTUITICKS);
-	}	else puts(Msg);
+	}	else puts(AROS_CSTR(Msg));
 }
 
 /*** Show messages associated with IoErr() number ***/

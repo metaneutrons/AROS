@@ -38,6 +38,7 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/memory.h>
 #include <exec/ports.h>
 #include <dos/dos.h>
@@ -91,12 +92,12 @@ static void sim_out(CONST_STRPTR fmt, ...)
 
 static const struct OOP_ABDescr attrbases[] =
 {
-    { IID_Hidd,             &HiddAttrBase       },
-    { IID_HW,               &HWAttrBase         },
-    { IID_Hidd_Controller,  &HiddControllerAB   },
-    { IID_HW_Controller,    &HWControllerAB     },
-    { IID_Hidd_VirtualPad,  &HiddVirtualPadAB   },
-    { IID_Hidd_Input,       &HiddInputAB        },
+    { AROS_CONST_STRPTR(IID_Hidd),             &HiddAttrBase       },
+    { AROS_CONST_STRPTR(IID_HW),               &HWAttrBase         },
+    { AROS_CONST_STRPTR(IID_Hidd_Controller),  &HiddControllerAB   },
+    { AROS_CONST_STRPTR(IID_HW_Controller),    &HWControllerAB     },
+    { AROS_CONST_STRPTR(IID_Hidd_VirtualPad),  &HiddVirtualPadAB   },
+    { AROS_CONST_STRPTR(IID_Hidd_Input),       &HiddInputAB        },
     { NULL,                 NULL                }
 };
 
@@ -280,7 +281,7 @@ static void print_device(OOP_Object *dev)
     OOP_GetAttr(dev, aHidd_Controller_GUID, &guid);
     if (guid) guid_string((const UBYTE *)guid, g);
 
-    Printf("  id %3ld  %-28s %04lx:%04lx  port %2ld  %2ld btn %2ld axes %ld hats  caps %08lx  %s\n",
+    Printf(AROS_CONST_STRPTR("  id %3ld  %-28s %04lx:%04lx  port %2ld  %2ld btn %2ld axes %ld hats  caps %08lx  %s\n"),
            id, hwname ? (CONST_STRPTR)hwname : (name ? (CONST_STRPTR)name : (CONST_STRPTR)"?"),
            vendor, product, (LONG)(WORD)port, nb, na, nh, caps, g);
 }
@@ -290,7 +291,7 @@ static void list_devices(struct sim *s)
     UWORD ids[64];
     ULONG n = HW_Controller_GetDeviceIDs(s->hw, ids, 64), i;
 
-    Printf("%lu controller(s) registered\n", n);
+    Printf(AROS_CONST_STRPTR("%lu controller(s) registered\n"), n);
     for (i = 0; i < n && i < 64; i++)
     {
         OOP_Object *dev = HW_Controller_FindDevice(s->hw, ids[i]);
@@ -348,38 +349,38 @@ static BOOL open_consumer(struct sim *s)
 static void fail(struct sim *s, const char *what, LONG expected, LONG got)
 {
     s->failures++;
-    Printf("line %lu: FAIL %s: expected %ld, got %ld\n", s->line, what, expected, got);
+    Printf(AROS_CONST_STRPTR("line %lu: FAIL %s: expected %ld, got %ld\n"), s->line, what, expected, got);
 }
 
 static void pass(struct sim *s, const char *what)
 {
     s->checks++;
     if (s->verbose)
-        Printf("line %lu: ok %s\n", s->line, what);
+        Printf(AROS_CONST_STRPTR("line %lu: ok %s\n"), s->line, what);
 }
 
 static void dump_reading(struct sim *s, const struct pHidd_Controller_Reading *rd)
 {
     UWORD i;
 
-    Printf("reading: dev %lu seq %lu flags %04lx ts %lu buttons %08lx%08lx\n",
+    Printf(AROS_CONST_STRPTR("reading: dev %lu seq %lu flags %04lx ts %lu buttons %08lx%08lx\n"),
            (ULONG)rd->device_id, rd->sequence, (ULONG)rd->flags, (ULONG)rd->timestamp,
            rd->buttons[1], rd->buttons[0]);
-    Printf("  axes:");
-    for (i = 0; i < rd->axis_count; i++) Printf(" %ld", (LONG)rd->axes[i]);
-    Printf("\n  hats:");
-    for (i = 0; i < rd->hat_count; i++) Printf(" %lu", (ULONG)rd->hats[i]);
-    Printf("\n  gp buttons %08lx  gp axes", rd->gp_buttons);
-    for (i = 0; i < vHidd_Controller_GPA_AxisCount; i++) Printf(" %ld", (LONG)rd->gp_axes[i]);
-    Printf("  arch");
-    for (i = 0; i < vHidd_Controller_ARCH_AxisCount; i++) Printf(" %ld", (LONG)rd->arch_axes[i]);
-    Printf("\n");
+    Printf(AROS_CONST_STRPTR("  axes:"));
+    for (i = 0; i < rd->axis_count; i++) Printf(AROS_CONST_STRPTR(" %ld"), (LONG)rd->axes[i]);
+    Printf(AROS_CONST_STRPTR("\n  hats:"));
+    for (i = 0; i < rd->hat_count; i++) Printf(AROS_CONST_STRPTR(" %lu"), (ULONG)rd->hats[i]);
+    Printf(AROS_CONST_STRPTR("\n  gp buttons %08lx  gp axes"), rd->gp_buttons);
+    for (i = 0; i < vHidd_Controller_GPA_AxisCount; i++) Printf(AROS_CONST_STRPTR(" %ld"), (LONG)rd->gp_axes[i]);
+    Printf(AROS_CONST_STRPTR("  arch"));
+    for (i = 0; i < vHidd_Controller_ARCH_AxisCount; i++) Printf(AROS_CONST_STRPTR(" %ld"), (LONG)rd->arch_axes[i]);
+    Printf(AROS_CONST_STRPTR("\n"));
 }
 
 static void print_event(const struct pHidd_Controller_Event *ev)
 {
     const char *n = (ev->type < vHidd_Controller_EventTypeCount) ? event_names[ev->type] : "?";
-    Printf("  event %-11s dev %lu code %lu std 0x%03lx flags %lx value %ld seq %lu\n",
+    Printf(AROS_CONST_STRPTR("  event %-11s dev %lu code %lu std 0x%03lx flags %lx value %ld seq %lu\n"),
            n, (ULONG)ev->device_id, (ULONG)ev->code, (ULONG)ev->std, (ULONG)ev->flags, ev->value, ev->sequence);
 }
 
@@ -390,13 +391,13 @@ static BOOL expect_reading(struct sim *s, char **argv, int argc)
     BOOL ok;
     char what[64];
 
-    if (argc < 2) { Printf("line %lu: expect reading needs a field and a value\n", s->line); s->failures++; return FALSE; }
+    if (argc < 2) { Printf(AROS_CONST_STRPTR("line %lu: expect reading needs a field and a value\n"), s->line); s->failures++; return FALSE; }
 
     rd.size = sizeof(rd);
     HIDD_Controller_GetReading(s->dev, &rd);
 
     expected = c_atol(argv[argc - 1], &ok);
-    if (!ok) { Printf("line %lu: bad value '%s'\n", s->line, argv[argc - 1]); s->failures++; return FALSE; }
+    if (!ok) { Printf(AROS_CONST_STRPTR("line %lu: bad value '%s'\n"), s->line, argv[argc - 1]); s->failures++; return FALSE; }
 
     if (c_streq(argv[0], "button") && argc == 3)
     {
@@ -410,7 +411,7 @@ static BOOL expect_reading(struct sim *s, char **argv, int argc)
     else if (c_streq(argv[0], "gp") && argc == 3)
     {
         int b = name_index(gp_names, argv[1]);
-        if (b < 0) { Printf("line %lu: unknown gp button '%s'\n", s->line, argv[1]); s->failures++; return FALSE; }
+        if (b < 0) { Printf(AROS_CONST_STRPTR("line %lu: unknown gp button '%s'\n"), s->line, argv[1]); s->failures++; return FALSE; }
         got = (rd.gp_buttons >> b) & 1;
     }
     else if (c_streq(argv[0], "gpaxis") && argc == 3)
@@ -425,7 +426,7 @@ static BOOL expect_reading(struct sim *s, char **argv, int argc)
         got = (rd.flags & vHidd_Controller_RF_Connected) ? 1 : 0;
     else
     {
-        Printf("line %lu: unknown reading field '%s'\n", s->line, argv[0]);
+        Printf(AROS_CONST_STRPTR("line %lu: unknown reading field '%s'\n"), s->line, argv[0]);
         s->failures++;
         return FALSE;
     }
@@ -452,9 +453,9 @@ static BOOL expect_event(struct sim *s, char **argv, int argc)
     LONG code = -1, value = 0;
     BOOL want_value = FALSE;
 
-    if (argc < 1) { Printf("line %lu: expect event needs a type\n", s->line); s->failures++; return FALSE; }
+    if (argc < 1) { Printf(AROS_CONST_STRPTR("line %lu: expect event needs a type\n"), s->line); s->failures++; return FALSE; }
     type = name_index(event_names, argv[0]);
-    if (type < 0) { Printf("line %lu: unknown event type '%s'\n", s->line, argv[0]); s->failures++; return FALSE; }
+    if (type < 0) { Printf(AROS_CONST_STRPTR("line %lu: unknown event type '%s'\n"), s->line, argv[0]); s->failures++; return FALSE; }
     if (argc >= 2) code = c_atol(argv[1], NULL);
     if (argc >= 3) { value = c_atol(argv[2], NULL); want_value = TRUE; }
 
@@ -469,7 +470,7 @@ static BOOL expect_event(struct sim *s, char **argv, int argc)
         }
     }
     s->failures++;
-    Printf("line %lu: FAIL expect event %s%s%s: not found\n", s->line, argv[0], argc >= 2 ? " code " : "", argc >= 2 ? argv[1] : "");
+    Printf(AROS_CONST_STRPTR("line %lu: FAIL expect event %s%s%s: not found\n"), s->line, argv[0], argc >= 2 ? " code " : "", argc >= 2 ? argv[1] : "");
     return FALSE;
 }
 
@@ -497,9 +498,9 @@ static BOOL expect_output(struct sim *s, char **argv, int argc)
     LONG want[4];
     int nwant = 0;
 
-    if (argc < 2) { Printf("line %lu: expect output needs a type and a value\n", s->line); s->failures++; return FALSE; }
+    if (argc < 2) { Printf(AROS_CONST_STRPTR("line %lu: expect output needs a type and a value\n"), s->line); s->failures++; return FALSE; }
     type = name_index(output_names, argv[0]);
-    if (type <= 0) { Printf("line %lu: unknown output type '%s'\n", s->line, argv[0]); s->failures++; return FALSE; }
+    if (type <= 0) { Printf(AROS_CONST_STRPTR("line %lu: unknown output type '%s'\n"), s->line, argv[0]); s->failures++; return FALSE; }
     for (i = 1; i < (ULONG)argc && nwant < 4; i++)
         want[nwant++] = c_atol(argv[i], NULL);
 
@@ -509,14 +510,14 @@ static BOOL expect_output(struct sim *s, char **argv, int argc)
         LONG v[4] = { log[i].a, log[i].b, log[i].c, log[i].d };
         int k;
         if (s->verbose)
-            Printf("  output %s %ld %ld %ld %ld\n", output_names[log[i].type], v[0], v[1], v[2], v[3]);
+            Printf(AROS_CONST_STRPTR("  output %s %ld %ld %ld %ld\n"), output_names[log[i].type], v[0], v[1], v[2], v[3]);
         if (log[i].type != type) continue;
         for (k = 0; k < nwant; k++)
             if (v[k] != want[k]) break;
         if (k == nwant) { pass(s, argv[0]); return TRUE; }
     }
     s->failures++;
-    Printf("line %lu: FAIL expect output %s: not found (%lu logged)\n", s->line, argv[0], n);
+    Printf(AROS_CONST_STRPTR("line %lu: FAIL expect output %s: not found (%lu logged)\n"), s->line, argv[0], n);
     return FALSE;
 }
 
@@ -560,10 +561,10 @@ static BOOL expect_jp(struct sim *s, char **argv, int argc)
     LONG port;
     int i;
 
-    if (argc < 2) { Printf("line %lu: expect jp needs a port and tokens\n", s->line); s->failures++; return FALSE; }
-    if (!LowLevelBase) { Printf("line %lu: lowlevel.library not open\n", s->line); s->failures++; return FALSE; }
+    if (argc < 2) { Printf(AROS_CONST_STRPTR("line %lu: expect jp needs a port and tokens\n"), s->line); s->failures++; return FALSE; }
+    if (!LowLevelBase) { Printf(AROS_CONST_STRPTR("line %lu: lowlevel.library not open\n"), s->line); s->failures++; return FALSE; }
     port = jp_port(s, argv[0]);
-    if (port < 0) { Printf("line %lu: FAIL expect jp: device has no legacy port\n", s->line); s->failures++; return FALSE; }
+    if (port < 0) { Printf(AROS_CONST_STRPTR("line %lu: FAIL expect jp: device has no legacy port\n"), s->line); s->failures++; return FALSE; }
     for (i = 1; i < argc; i++)
     {
         int k;
@@ -574,11 +575,11 @@ static BOOL expect_jp(struct sim *s, char **argv, int argc)
     }
     got = ReadJoyPort(port);
     if (s->verbose)
-        Printf("  ReadJoyPort(%ld) = %08lx\n", port, got);
+        Printf(AROS_CONST_STRPTR("  ReadJoyPort(%ld) = %08lx\n"), port, got);
     if (got != want)
     {
         s->failures++;
-        Printf("line %lu: FAIL expect jp port %ld: expected %08lx, got %08lx\n", s->line, port, want, got);
+        Printf(AROS_CONST_STRPTR("line %lu: FAIL expect jp port %ld: expected %08lx, got %08lx\n"), s->line, port, want, got);
         return FALSE;
     }
     pass(s, "jp");
@@ -590,15 +591,15 @@ static BOOL expect_jpa(struct sim *s, char **argv, int argc)
     ULONG got;
     LONG port, x, y;
 
-    if (argc < 3) { Printf("line %lu: expect jpa needs a port, x and y\n", s->line); s->failures++; return FALSE; }
-    if (!LowLevelBase) { Printf("line %lu: lowlevel.library not open\n", s->line); s->failures++; return FALSE; }
+    if (argc < 3) { Printf(AROS_CONST_STRPTR("line %lu: expect jpa needs a port, x and y\n"), s->line); s->failures++; return FALSE; }
+    if (!LowLevelBase) { Printf(AROS_CONST_STRPTR("line %lu: lowlevel.library not open\n"), s->line); s->failures++; return FALSE; }
     port = jp_port(s, argv[0]);
-    if (port < 0) { Printf("line %lu: FAIL expect jpa: device has no legacy port\n", s->line); s->failures++; return FALSE; }
+    if (port < 0) { Printf(AROS_CONST_STRPTR("line %lu: FAIL expect jpa: device has no legacy port\n"), s->line); s->failures++; return FALSE; }
     x = c_atol(argv[1], NULL);
     y = c_atol(argv[2], NULL);
     got = ReadJoyPort(JP_ANALOGUE_PORT_MAGIC | port);
     if (s->verbose)
-        Printf("  ReadJoyPort(analogue %ld) = %08lx\n", port, got);
+        Printf(AROS_CONST_STRPTR("  ReadJoyPort(analogue %ld) = %08lx\n"), port, got);
     if ((got & JP_TYPE_MASK) != JP_TYPE_ANALOGUE) { fail(s, "jpa type", JP_TYPE_ANALOGUE >> 28, got >> 28); return FALSE; }
     if ((LONG)(got & JP_XAXIS_MASK) != x) { fail(s, "jpa x", x, got & JP_XAXIS_MASK); return FALSE; }
     if ((LONG)((got & JP_YAXIS_MASK) >> 8) != y) { fail(s, "jpa y", y, (got & JP_YAXIS_MASK) >> 8); return FALSE; }
@@ -612,10 +613,10 @@ static void do_sja(struct sim *s, char **argv, int argc)
     LONG port, value = argc >= 3 ? c_atol(argv[2], NULL) : 0;
     BOOL ok;
 
-    if (argc < 2) { Printf("line %lu: sja needs a port and an attribute\n", s->line); s->failures++; return; }
-    if (!LowLevelBase) { Printf("line %lu: lowlevel.library not open\n", s->line); s->failures++; return; }
+    if (argc < 2) { Printf(AROS_CONST_STRPTR("line %lu: sja needs a port and an attribute\n"), s->line); s->failures++; return; }
+    if (!LowLevelBase) { Printf(AROS_CONST_STRPTR("line %lu: lowlevel.library not open\n"), s->line); s->failures++; return; }
     port = jp_port(s, argv[0]);
-    if (port < 0) { Printf("line %lu: sja: device has no legacy port\n", s->line); s->failures++; return; }
+    if (port < 0) { Printf(AROS_CONST_STRPTR("line %lu: sja: device has no legacy port\n"), s->line); s->failures++; return; }
     if (c_streq(argv[1], "type") && argc >= 3)
     {
         static const char *types[] = { "auto", "gamectlr", "mouse", "joystk", NULL };
@@ -627,11 +628,11 @@ static void do_sja(struct sim *s, char **argv, int argc)
     else if (c_streq(argv[1], "slow"))   { tags[0].ti_Tag = SJA_RumbleSetSlowMotor; tags[0].ti_Data = value; }
     else if (c_streq(argv[1], "fast"))   { tags[0].ti_Tag = SJA_RumbleSetFastMotor; tags[0].ti_Data = value; }
     else if (c_streq(argv[1], "off"))    { tags[0].ti_Tag = SJA_RumbleOff; tags[0].ti_Data = TRUE; }
-    else { Printf("line %lu: unknown sja attribute '%s'\n", s->line, argv[1]); s->failures++; return; }
+    else { Printf(AROS_CONST_STRPTR("line %lu: unknown sja attribute '%s'\n"), s->line, argv[1]); s->failures++; return; }
     ok = SetJoyPortAttrsA(port, tags);
     if (s->verbose)
-        Printf("  SetJoyPortAttrs(%ld, %s) = %ld\n", port, argv[1], (LONG)ok);
-    if (!ok) { Printf("line %lu: FAIL sja %s: SetJoyPortAttrs returned FALSE\n", s->line, argv[1]); s->failures++; }
+        Printf(AROS_CONST_STRPTR("  SetJoyPortAttrs(%ld, %s) = %ld\n"), port, argv[1], (LONG)ok);
+    if (!ok) { Printf(AROS_CONST_STRPTR("line %lu: FAIL sja %s: SetJoyPortAttrs returned FALSE\n"), s->line, argv[1]); s->failures++; }
     else pass(s, "sja");
 }
 
@@ -689,7 +690,7 @@ static void run_line(struct sim *s, char *line)
         r.right_trigger = argc >= 5 ? c_atol(argv[4], NULL) : 0;
         r.duration_ms = 0;
         if (!HIDD_Controller_SetRumble(s->dev, &r) && s->verbose)
-            Printf("line %lu: SetRumble returned FALSE\n", s->line);
+            Printf(AROS_CONST_STRPTR("line %lu: SetRumble returned FALSE\n"), s->line);
     }
     else if (c_streq(argv[0], "led") && argc >= 4)
         HIDD_Controller_SetLED(s->dev, c_atol(argv[1], NULL), c_atol(argv[2], NULL), c_atol(argv[3], NULL));
@@ -706,7 +707,7 @@ static void run_line(struct sim *s, char *line)
         else if (c_streq(argv[1], "port"))    expect_port(s, argv + 2, argc - 2);
         else if (c_streq(argv[1], "jp"))      expect_jp(s, argv + 2, argc - 2);
         else if (c_streq(argv[1], "jpa"))     expect_jpa(s, argv + 2, argc - 2);
-        else { Printf("line %lu: unknown expectation '%s'\n", s->line, argv[1]); s->failures++; }
+        else { Printf(AROS_CONST_STRPTR("line %lu: unknown expectation '%s'\n"), s->line, argv[1]); s->failures++; }
     }
     else if (c_streq(argv[0], "dump") && argc >= 2)
     {
@@ -728,14 +729,14 @@ static void run_line(struct sim *s, char *line)
             struct VirtualPad_Output log[VPAD_LOG_MAX_QUERY];
             ULONG n = HIDD_VirtualPad_GetOutputLog(s->dev, log, VPAD_LOG_MAX_QUERY), i;
             for (i = 0; i < n; i++)
-                Printf("  output %s %ld %ld %ld %ld\n", output_names[log[i].type], log[i].a, log[i].b, log[i].c, log[i].d);
+                Printf(AROS_CONST_STRPTR("  output %s %ld %ld %ld %ld\n"), output_names[log[i].type], log[i].a, log[i].b, log[i].c, log[i].d);
         }
         else if (c_streq(argv[1], "info"))
             print_device(s->dev);
     }
     else
     {
-        Printf("line %lu: unknown command '%s'\n", s->line, argv[0]);
+        Printf(AROS_CONST_STRPTR("line %lu: unknown command '%s'\n"), s->line, argv[0]);
         s->failures++;
     }
 }
@@ -747,7 +748,7 @@ static BOOL run_script(struct sim *s, CONST_STRPTR path)
 
     if (!fh)
     {
-        Printf("cannot open script '%s'\n", path);
+        Printf(AROS_CONST_STRPTR("cannot open script '%s'\n"), path);
         return FALSE;
     }
     buf = AllocVec(1024, MEMF_ANY);
@@ -764,7 +765,7 @@ static BOOL run_script(struct sim *s, CONST_STRPTR path)
     }
     FreeVec(buf);
     Close(fh);
-    Printf("%lu check(s), %lu failure(s)\n", s->checks, s->failures);
+    Printf(AROS_CONST_STRPTR("%lu check(s), %lu failure(s)\n"), s->checks, s->failures);
     return s->failures == 0;
 }
 
@@ -794,7 +795,7 @@ int main(void)
     {
         const char **p;
         for (p = profile_names; *p; p++)
-            Printf("%s\n", *p);
+            Printf(AROS_CONST_STRPTR("%s\n"), *p);
         rc = RETURN_OK;
         goto done;
     }
@@ -807,19 +808,19 @@ int main(void)
         VirtualPadBase = OpenLibrary("virtualpad.hidd", 0);
     if (!OOPBase || !ControllerHiddBase || !VirtualPadBase)
     {
-        Printf("ControllerSim: cannot open %s\n", !OOPBase ? "oop.library" : !ControllerHiddBase ? "controller.hidd" : "virtualpad.hidd");
+        Printf(AROS_CONST_STRPTR("ControllerSim: cannot open %s\n"), !OOPBase ? "oop.library" : !ControllerHiddBase ? "controller.hidd" : "virtualpad.hidd");
         goto done;
     }
     if (!OOP_ObtainAttrBases(attrbases))
     {
-        Printf("ControllerSim: cannot obtain attribute bases\n");
+        Printf(AROS_CONST_STRPTR("ControllerSim: cannot obtain attribute bases\n"));
         goto done;
     }
 
     s.hw = OOP_NewObject(NULL, CLID_HW_Controller, NULL);
     if (!s.hw)
     {
-        Printf("ControllerSim: no controller subsystem\n");
+        Printf(AROS_CONST_STRPTR("ControllerSim: no controller subsystem\n"));
         goto release;
     }
 
@@ -833,12 +834,12 @@ int main(void)
     if (args[A_REMOVE])
     {
         OOP_Object *dev;
-        if (!args[A_ID]) { Printf("REMOVE needs ID\n"); goto release; }
+        if (!args[A_ID]) { Printf(AROS_CONST_STRPTR("REMOVE needs ID\n")); goto release; }
         dev = HW_Controller_FindDevice(s.hw, *(LONG *)args[A_ID]);
-        if (!dev) { Printf("no device with id %ld\n", *(LONG *)args[A_ID]); goto release; }
+        if (!dev) { Printf(AROS_CONST_STRPTR("no device with id %ld\n"), *(LONG *)args[A_ID]); goto release; }
         if (HW_RemoveDriver(s.hw, dev))
         {
-            Printf("device %ld removed\n", *(LONG *)args[A_ID]);
+            Printf(AROS_CONST_STRPTR("device %ld removed\n"), *(LONG *)args[A_ID]);
             rc = RETURN_OK;
         }
         goto release;
@@ -854,12 +855,12 @@ int main(void)
         };
         IPTR id = 0;
 
-        if (!cls) { Printf("virtualpad class not found\n"); goto release; }
+        if (!cls) { Printf(AROS_CONST_STRPTR("virtualpad class not found\n")); goto release; }
         s.dev = HW_AddDriver(s.hw, cls, tags);
-        if (!s.dev) { Printf("failed to create profile '%s'\n", (CONST_STRPTR)args[A_PROFILE]); goto release; }
+        if (!s.dev) { Printf(AROS_CONST_STRPTR("failed to create profile '%s'\n"), (CONST_STRPTR)args[A_PROFILE]); goto release; }
         OOP_GetAttr(s.dev, aHidd_Controller_DeviceID, &id);
         s.device_id = id;
-        Printf("created '%s' as device %lu\n", (CONST_STRPTR)args[A_PROFILE], id);
+        Printf(AROS_CONST_STRPTR("created '%s' as device %lu\n"), (CONST_STRPTR)args[A_PROFILE], id);
         print_device(s.dev);
         if (args[A_SLOT])
             HW_Controller_AssignSlot(s.hw, *(LONG *)args[A_SLOT], id);
@@ -868,7 +869,7 @@ int main(void)
     else if (args[A_ID])
     {
         s.dev = HW_Controller_FindDevice(s.hw, *(LONG *)args[A_ID]);
-        if (!s.dev) { Printf("no device with id %ld\n", *(LONG *)args[A_ID]); goto release; }
+        if (!s.dev) { Printf(AROS_CONST_STRPTR("no device with id %ld\n"), *(LONG *)args[A_ID]); goto release; }
         s.device_id = *(LONG *)args[A_ID];
         if (args[A_SLOT])
             HW_Controller_AssignSlot(s.hw, *(LONG *)args[A_SLOT], s.device_id);
@@ -880,7 +881,7 @@ int main(void)
         s.sigbit = AllocSignal(-1);
         if (s.sigbit < 0 || !open_consumer(&s))
         {
-            Printf("cannot create consumer\n");
+            Printf(AROS_CONST_STRPTR("cannot create consumer\n"));
             rc = RETURN_FAIL;
             goto release;
         }

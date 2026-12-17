@@ -9,6 +9,7 @@
 #endif
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <exec/resident.h>
 #include <dos/dos.h>
@@ -64,7 +65,7 @@ BOOL ugSecActive(struct Library *ugBase)
 {
     if (secBase == NULL && !UGB(ugBase)->ugSecChecked)
     {
-        if (FindResident(SECURITYNAME))
+        if (FindResident(AROS_CONST_STRPTR(SECURITYNAME)))
         {
             secBase = OpenLibrary(SECURITYNAME, 0);
             D(if (secBase) bug("[UserGroup] security.library @ %p\n", secBase);)

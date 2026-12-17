@@ -19,6 +19,7 @@
 ***************************************************************************/
 
 #include "lib.h"
+#include <aros/text.h>
 #include "debug.h"
 
 /***********************************************************************/
@@ -34,7 +35,7 @@ static BOOL localSendRexxMsg(struct MsgPort *reply, STRPTR rxport, STRPTR rxcmd)
   {
     rxmsg->rm_Action = RXCOMM|RXFF_STRING|RXFF_NOIO;
 
-     if((rxmsg->rm_Args[0] = (IPTR)CreateArgstring(rxcmd,strlen(rxcmd))) != 0)
+     if((rxmsg->rm_Args[0] = (IPTR)CreateArgstring(rxcmd,strlen(AROS_CSTR(rxcmd)))) != 0)
      {
        struct MsgPort *port;
 

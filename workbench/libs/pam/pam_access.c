@@ -32,6 +32,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <proto/security.h>
@@ -84,8 +85,8 @@ static BOOL ListMatches(struct PamBase *PamBase, STRPTR list, CONST_STRPTR value
                 continue;
             if ((ui = secAllocUserInfo()) && (gi = secAllocGroupInfo()))
             {
-                strncpy(ui->UserID, user, secUSERIDSIZE - 1);
-                strncpy(gi->GroupID, item + 1, secGROUPIDSIZE - 1);
+                strncpy(ui->UserID, AROS_CSTR(user), secUSERIDSIZE - 1);
+                strncpy(gi->GroupID, AROS_CSTR(item + 1), secGROUPIDSIZE - 1);
                 if (secGetUserInfo(ui, secKeyType_UserID) && secGetGroupInfo(gi, secKeyType_GroupID))
                 {
                     UWORD i;
@@ -156,7 +157,7 @@ static BOOL TimeMatches(struct PamBase *PamBase, STRPTR spec)
         LONG a, b;
         if (StrToLong(range, &a) < 0)
             return FALSE;
-        p = strchr(range, '-');
+        p = strchr(AROS_CSTR(range), '-');
         if (!p || StrToLong(p + 1, &b) < 0)
             return FALSE;
         from = (a / 100) * 60 + a % 100;
@@ -184,7 +185,7 @@ static LONG AccessAcctMgmt(struct PamBase *PamBase, struct PamHandle *h, ULONG f
     if (!PamTrusted(PamBase, lock, TRUE))
     {
         UnLock(lock);
-        PamLogA(PamBase, h, LOGF_Flag_Type_Error, ACCESS_FILE " refused: not owned by root or writable by others", NULL);
+        PamLogA(PamBase, h, LOGF_Flag_Type_Error, AROS_CONST_STRPTR(ACCESS_FILE " refused: not owned by root or writable by others"), NULL);
         return PAM_PERM_DENIED;
     }
     if (!(file = OpenFromLock(lock)))
@@ -200,13 +201,13 @@ static LONG AccessAcctMgmt(struct PamBase *PamBase, struct PamHandle *h, ULONG f
         while (res == PAM_IGNORE && FGets(file, line, MAXLINE - 1))
         {
             lineno++;
-            if ((p = strchr(line, ';')))
+            if ((p = strchr(AROS_CSTR(line), ';')))
                 *p = '\0';
             /* split at ':' */
             for (n = 0, p = line; n < 5; n++)
             {
                 field[n] = p;
-                if (!(p = strchr(p, ':')))
+                if (!(p = strchr(AROS_CSTR(p), ':')))
                 {
                     n++;
                     break;
@@ -219,13 +220,13 @@ static LONG AccessAcctMgmt(struct PamBase *PamBase, struct PamHandle *h, ULONG f
                 continue;
             if (n < 4 || (*p != '+' && *p != '-'))
             {
-                PamLogA(PamBase, h, LOGF_Flag_Type_Error, ACCESS_FILE ": bad line %ld", (IPTR []){ lineno });
+                PamLogA(PamBase, h, LOGF_Flag_Type_Error, AROS_CONST_STRPTR(ACCESS_FILE ": bad line %ld"), (IPTR []){ lineno });
                 res = PAM_PERM_DENIED;          /* a broken policy denies */
                 break;
             }
             /* strip the line end from the last field */
             {
-                STRPTR e = field[n - 1] + strlen(field[n - 1]);
+                STRPTR e = field[n - 1] + strlen(AROS_CSTR(field[n - 1]));
                 while (e > field[n - 1] && (e[-1] == '\n' || e[-1] == '\r'))
                     *--e = '\0';
             }
@@ -249,11 +250,11 @@ static LONG AccessAcctMgmt(struct PamBase *PamBase, struct PamHandle *h, ULONG f
 
     if (res == PAM_PERM_DENIED)
     {
-        struct pam_message m = { PAM_ERROR_MSG, "Access denied." };
+        struct pam_message m = { PAM_ERROR_MSG, AROS_CONST_STRPTR("Access denied.") };
         const struct pam_message *mp = &m;
         struct pam_response *r = NULL;
 
-        PamLogA(PamBase, h, LOGF_Flag_Type_Warn, "access denied for %s", (IPTR []){ (IPTR)user });
+        PamLogA(PamBase, h, LOGF_Flag_Type_Warn, AROS_CONST_STRPTR("access denied for %s"), (IPTR []){ (IPTR)user });
         if (!(flags & PAM_SILENT) && PamDoConverse(PamBase, h, 1, &mp, &r) == PAM_SUCCESS)
             PamFreeResponses(PamBase, 1, r);
     }
@@ -263,5 +264,5 @@ static LONG AccessAcctMgmt(struct PamBase *PamBase, struct PamHandle *h, ULONG f
 
 const struct PamBuiltin PamBuiltinAccess =
 {
-    "access", { NULL, NULL, AccessAcctMgmt, NULL, NULL, NULL }
+    AROS_CONST_STRPTR("access"), { NULL, NULL, AccessAcctMgmt, NULL, NULL, NULL }
 };

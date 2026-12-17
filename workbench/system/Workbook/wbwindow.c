@@ -6,6 +6,7 @@
 
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <string.h>
 #include <limits.h>
@@ -85,7 +86,7 @@ static WORD wbBorderBottom(const struct wbWindow *my)
 #define Broken NM_ITEMDISABLED |
 
 static const struct NewMenu WBWindow_menu[] =  {
-    WBMENU_TITLE(WBMENU_WB),
+    WBMENU_TITLE(AROS_CONST_STRPTR(WBMENU_WB)),
         WBMENU_ITEM(WBMENU_WB_BACKDROP),
         WBMENU_ITEM(WBMENU_WB_EXECUTE),
         WBMENU_ITEM(WBMENU_WB_SHELL),
@@ -93,22 +94,22 @@ static const struct NewMenu WBWindow_menu[] =  {
         WBMENU_BAR,
         WBMENU_ITEM(WBMENU_WB_QUIT),
         WBMENU_ITEM(WBMENU_WB_SHUTDOWN),
-    WBMENU_TITLE(WBMENU_WN),
+    WBMENU_TITLE(AROS_CONST_STRPTR(WBMENU_WN)),
         WBMENU_ITEM(WBMENU_WN_NEW_DRAWER),
         WBMENU_ITEM(WBMENU_WN_OPEN_PARENT),
         WBMENU_ITEM(WBMENU_WN_UPDATE),
         WBMENU_ITEM(WBMENU_WN_SELECT_ALL),
         WBMENU_ITEM(WBMENU_WN_SELECT_NONE),
-        WBMENU_SUBTITLE(WBMENU_WN__SNAP),
+        WBMENU_SUBTITLE(AROS_CONST_STRPTR(WBMENU_WN__SNAP)),
             WBMENU_SUBITEM(WBMENU_WN__SNAP_WINDOW),
             WBMENU_SUBITEM(WBMENU_WN__SNAP_ALL),
-        WBMENU_SUBTITLE(WBMENU_WN__SHOW),
+        WBMENU_SUBTITLE(AROS_CONST_STRPTR(WBMENU_WN__SHOW)),
             WBMENU_SUBITEM(WBMENU_WN__SHOW_ICONS),
             WBMENU_SUBITEM(WBMENU_WN__SHOW_ALL),
-        WBMENU_SUBTITLE(WBMENU_WN__VIEW),
+        WBMENU_SUBTITLE(AROS_CONST_STRPTR(WBMENU_WN__VIEW)),
             WBMENU_SUBITEM(WBMENU_WN__VIEW_ICON),
             WBMENU_SUBITEM(WBMENU_WN__VIEW_DETAILS),
-    WBMENU_TITLE(WBMENU_IC),
+    WBMENU_TITLE(AROS_CONST_STRPTR(WBMENU_IC)),
         WBMENU_ITEM(WBMENU_IC_OPEN),
         WBMENU_ITEM(WBMENU_IC_COPY),
         WBMENU_ITEM(WBMENU_IC_RENAME),
@@ -179,20 +180,20 @@ AROS_UFH3(ULONG, wbFilterIcons_Hook,
     AROS_USERFUNC_INIT
     int i;
 
-    if (stricmp(ead->ed_Name, "disk.info") == 0)
+    if (stricmp(AROS_CSTR(ead->ed_Name), "disk.info") == 0)
         return FALSE;
 
-    i = strlen(ead->ed_Name);
+    i = strlen(AROS_CSTR(ead->ed_Name));
     /* i > 5 (not >= 5) so a bare ".info" - the directory's own icon marker,
      * e.g. the volume's disk-icon entry - is rejected rather than stripped to
      * an empty name. A stripped-to-empty entry otherwise renders as a nameless
      * ghost icon (it resolves to the drawer/volume disk.info image). */
-    if (i > 5 && stricmp(&ead->ed_Name[i-5], ".info") == 0) {
+    if (i > 5 && stricmp(AROS_CSTR(&ead->ed_Name[i-5]), ".info") == 0) {
         ead->ed_Name[i-5] = 0;
         return TRUE;
     }
 
-    if (stricmp(ead->ed_Name, ".backdrop") == 0)
+    if (stricmp(AROS_CSTR(ead->ed_Name), ".backdrop") == 0)
         return FALSE;
 
     return FALSE;
@@ -209,21 +210,21 @@ AROS_UFH3(ULONG, wbFilterAll_Hook,
 
     int i;
 
-    if (stricmp(ead->ed_Name, "disk.info") == 0)
+    if (stricmp(AROS_CSTR(ead->ed_Name), "disk.info") == 0)
         return FALSE;
 
     /* Reject a bare ".info" (the directory's own icon marker); see
      * wbFilterIcons_Hook - it would otherwise become a nameless ghost icon. */
-    if (stricmp(ead->ed_Name, ".info") == 0)
+    if (stricmp(AROS_CSTR(ead->ed_Name), ".info") == 0)
         return FALSE;
 
-    i = strlen(ead->ed_Name);
-    if (i > 5 && stricmp(&ead->ed_Name[i-5], ".info") == 0) {
+    i = strlen(AROS_CSTR(ead->ed_Name));
+    if (i > 5 && stricmp(AROS_CSTR(&ead->ed_Name[i-5]), ".info") == 0) {
         ead->ed_Name[i-5] = 0;
         return TRUE;
     }
 
-    if (stricmp(ead->ed_Name, ".backdrop") == 0)
+    if (stricmp(AROS_CSTR(ead->ed_Name), ".backdrop") == 0)
         return FALSE;
 
     return TRUE;
@@ -414,7 +415,7 @@ static void wbAddFiles(Class *cl, Object *obj)
         FreeVec(path);
         return;
     }
-    file_part = strlen(path);
+    file_part = strlen(AROS_CSTR(path));
 
     fib = AllocDosObject(DOS_FIB, NULL);
     if (fib != NULL) {
@@ -674,11 +675,11 @@ static IPTR WBWindowNew(Class *cl, Object *obj, struct opSet *ops)
         if (my->Lock == BNULL)
             goto error;
 
-        my->Path = AllocVec(strlen(path)+1, MEMF_ANY);
+        my->Path = AllocVec(strlen(AROS_CSTR(path))+1, MEMF_ANY);
         if (my->Path == NULL)
             goto error;
         
-        strcpy(my->Path, path);
+        strcpy(my->Path, AROS_CSTR(path));
     }
 
     /* Create icon set */

@@ -3,6 +3,7 @@
 */
 
 #include <aros/libcall.h>
+#include <aros/text.h>
 #include <aros/debug.h>
 
 #include <proto/oop.h>
@@ -86,7 +87,7 @@ AROS_UFH3(void, Enumerator,
 
     /* Claim the card before touching it - the attributes set below enable
        bus mastering, which must not happen on hardware another driver owns */
-    if (HIDD_PCIDevice_Obtain(pciDevice, DRM_AROS_PCI_OWNER) != NULL)
+    if (HIDD_PCIDevice_Obtain(pciDevice, AROS_CONST_STRPTR(DRM_AROS_PCI_OWNER)) != NULL)
     {
         D(bug("[" DRM_AROS_PCI_OWNER "] display controller already owned\n"));
         kfree(pdev);

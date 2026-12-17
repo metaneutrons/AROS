@@ -5,6 +5,7 @@
 //#define DEBUG 1
 
 #include <aros/debug.h>
+#include <aros/text.h>
 #include <datatypes/datatypes.h>
 #include <datatypes/pictureclass.h>
 #include <intuition/classes.h>
@@ -92,7 +93,7 @@ static LONG CaptureScreenToFile(CONST_STRPTR screenname, CONST_STRPTR filename)
             goto out;
         }
 
-        FPrintf(fh, "P6\n%ld %ld\n255\n",
+        FPrintf(fh, AROS_CONST_STRPTR("P6\n%ld %ld\n255\n"),
             (LONG)screen->Width, (LONG)screen->Height);
         for (y = 0; y < screen->Height; y++)
         {
@@ -270,7 +271,7 @@ AROS_UFH3(void, select_function,
         DoMethod(object, MUIM_List_GetEntry, active, (IPTR)&psn);
         screen=psn->psn_Screen;
 
-        snprintf(buff, sizeof(buff)-1, _(MSG_SCREEN_PARM),
+        snprintf(buff, sizeof(buff)-1, AROS_CSTR(_(MSG_SCREEN_PARM)),
             screen->Width, screen->Height, GetBitMapAttr(screen->RastPort.BitMap,BMA_DEPTH));
         set(Size, MUIA_Text_Contents, buff);
         set(Title, MUIA_Text_Contents, screen->Title);
@@ -413,13 +414,13 @@ AROS_UFH3(void, save_function,
     filename = (UBYTE*)XGET(FilenameString, MUIA_String_Contents);
 
     // Does file or icon already exist?
-    infofilename = AllocVec(strlen(filename) + 6, MEMF_ANY);
+    infofilename = AllocVec(strlen(AROS_CSTR(filename)) + 6, MEMF_ANY);
     if ( infofilename == NULL )
     {
         MUI_Request(app, MainWindow, 0, _(MSG_ERROR_TITLE), _(MSG_GAD_OK), _(MSG_NORAM), NULL);
         return;
     }
-    strcpy(infofilename, filename);
+    strcpy(infofilename, AROS_CSTR(filename));
     strcat(infofilename, ".info");
 
     oldfile = Open(filename, MODE_OLDFILE);
@@ -597,9 +598,9 @@ int main(int argc, char **argv)
     int result = RETURN_OK;
     if (argc > 1)
     {
-        CONST_STRPTR screenname = argc > 2 ? argv[2] : NULL;
+        CONST_STRPTR screenname = AROS_CONST_STRPTR(argc > 2 ? argv[2] : NULL);
 
-        return CaptureScreenToFile(screenname, argv[1]);
+        return CaptureScreenToFile(screenname, AROS_CONST_STRPTR(argv[1]));
     }
 
     if (argc)

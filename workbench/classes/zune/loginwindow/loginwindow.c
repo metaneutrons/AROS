@@ -398,6 +398,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <utility/tagitem.h>
+#include <aros/text.h>
 #include <libraries/mui.h>
 #include <libraries/security.h>
 #include <dos/dos.h>
@@ -478,7 +479,7 @@ static CONST_STRPTR LoginWindow_ImageBase(void)
 
     UnLockDosList(LDF_ASSIGNS | LDF_READ);
 
-    return assigned ? IMAGES_ASSIGN : IMAGES_SYSPATH;
+    return AROS_CONST_STRPTR(assigned ? IMAGES_ASSIGN : IMAGES_SYSPATH);
 }
 
 /* Builds a MUI external-image spec ("3:<path>") for one of the images */
@@ -491,8 +492,8 @@ static CONST_STRPTR LoginWindow_ImageBase(void)
 static void LoginWindow_ImageSpec(char *spec, CONST_STRPTR base, CONST_STRPTR image)
 {
     strcpy(spec, "3:");
-    strcat(spec, base);
-    strcat(spec, image);
+    strcat(spec, AROS_CSTR(base));
+    strcat(spec, AROS_CSTR(image));
 }
 
 
@@ -560,7 +561,7 @@ Object *LoginWindow__OM_NEW
 
     tag = FindTagItem(WindowContents, message->ops_AttrList);
 
-    localLoginStr = StrDup("Local Logon\0");
+    localLoginStr = StrDup(AROS_CONST_STRPTR("Local Logon\0"));
     title = StrDup(_(MSG_LOGINREQ_GUI));
 
     D(bug("LOGINWINDOW checking tags..\n"));
@@ -587,7 +588,7 @@ Object *LoginWindow__OM_NEW
         case MUIA_LoginWindow_UserName:
             //if (user) FreeVec(user);
             user = StrDup((STRPTR) tag->ti_Data);
-            if (user == NULL) user = StrDup("<USERNAME>");
+            if (user == NULL) user = StrDup(AROS_CONST_STRPTR("<USERNAME>"));
             break;
 
         case MUIA_LoginWindow_LoginLogo:
@@ -720,18 +721,18 @@ Object *LoginWindow__OM_NEW
         if (GetVar("Kickstart", &tmpversion[0], 8, GVF_GLOBAL_ONLY) == -1)
         {
             ArosInquire( AI_ArosVersion, (IPTR)&i, TAG_DONE);
-            __sprintf(&tmpversion[0],"%d\0",i);
+            __sprintf(&tmpversion[0],AROS_CONST_STRPTR("%d\0"),i);
         }
-        version = StrDup( &tmpversion[0] );
+        version = StrDup( AROS_CONST_STRPTR(&tmpversion[0]) );
 
-        if (GetVar("HostName", &tmphostname[0], 32, GVF_GLOBAL_ONLY) == -1) hostname = StrDup( "?" );
+        if (GetVar("HostName", &tmphostname[0], 32, GVF_GLOBAL_ONLY) == -1) hostname = StrDup( AROS_CONST_STRPTR("?") );
         else
         {
             for (i = 0; tmphostname[i] && (tmphostname[i] != '.'); i++);
             {
                 if (tmphostname[i] == '.') tmphostname[i] = '\0';
             }
-            hostname = StrDup( &tmphostname[0] );
+            hostname = StrDup( AROS_CONST_STRPTR(&tmphostname[0]) );
 
         }
 
@@ -741,15 +742,15 @@ Object *LoginWindow__OM_NEW
         if (version) FreeVec(version);
 
         contents = TextObject,
-            MUIA_Text_Contents, (IPTR)StrDup(strbuff),
+            MUIA_Text_Contents, (IPTR)StrDup(AROS_CONST_STRPTR(strbuff)),
         End;
     }
 
     D(bug("LOGINWINDOW checking Logo..\n"));
 
     /* Setup image ---------------------------------------------------------*/
-    LoginWindow_ImageSpec(logoSpec, imageBase, LOGOTYPE_IMAGE);
-    LoginWindow_ImageSpec(userSpec, imageBase, USERTYPE_IMAGE);
+    LoginWindow_ImageSpec(logoSpec, imageBase, AROS_CONST_STRPTR(LOGOTYPE_IMAGE));
+    LoginWindow_ImageSpec(userSpec, imageBase, AROS_CONST_STRPTR(USERTYPE_IMAGE));
 
     if (!img_logo)
     {

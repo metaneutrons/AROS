@@ -4,6 +4,7 @@
 
 //#define DEBUG 1
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <exec/types.h>
 #include <workbench/startup.h>
@@ -72,11 +73,11 @@ void Cleanup(CONST_STRPTR message)
             && ((struct Process *) FindTask(NULL))->pr_CLI == BNULL
         )
         {
-            ShowMessage("Clock", message, MSG(MSG_OK));
+            ShowMessage(AROS_CONST_STRPTR("Clock"), message, MSG(MSG_OK));
         }
         else
         {
-            Printf("Clock: %s\n", message);
+            Printf(AROS_CONST_STRPTR("Clock: %s\n"), message);
         }
     }
     
