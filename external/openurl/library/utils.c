@@ -749,7 +749,8 @@ BOOL sendToMailer(STRPTR URL, struct List *portlist, ULONG flags, STRPTR pubScre
     ph[0].ph_Char = 'a'; ph[0].ph_String = address ? address : (STRPTR)"";
     ph[1].ph_Char = 's'; ph[1].ph_String = subject ? subject : (STRPTR)"";//URL;
     ph[2].ph_Char = 'b'; ph[2].ph_String = body ? body : (STRPTR)"";
-    ph[3].ph_Char = 'f'; ph[3].ph_String = AROS_STRPTR_BUFFER(fileName);
+    ph[3].ph_Char = 'f';
+    ph[3].ph_String = AROS_STRPTR_BUFFER(fileName);
     ph[4].ph_Char = 'u'; ph[4].ph_String = URL;
     ph[5].ph_Char = 'p'; ph[5].ph_String = pubScreenName ? pubScreenName : (STRPTR)"Workbench";
 
