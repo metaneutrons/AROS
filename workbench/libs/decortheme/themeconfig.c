@@ -99,7 +99,10 @@ static void GetColors(STRPTR v, LONG *v1, LONG *v2)
 
 static BOOL GetBool(STRPTR v, STRPTR id)
 {
-    if (strstr(AROS_CSTR(v), AROS_CSTR(id))) return TRUE; else return FALSE;
+    if (strstr(AROS_CSTR(v), AROS_CSTR(id)))
+        return TRUE;
+    else
+        return FALSE;
 }
 
 /* Reads the menu settings found in 'name', a file beneath the theme.

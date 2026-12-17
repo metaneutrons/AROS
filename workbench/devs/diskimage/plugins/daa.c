@@ -290,8 +290,10 @@ APTR DAA_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file, CONST_ST
         switch (multi) {
             case 1: fmt = AROS_CONST_STRPTR("%03ld.daa"); break;
             case 2: fmt = AROS_CONST_STRPTR("%02ld.daa"); break;
-            default: fmt = AROS_CONST_STRPTR(".d%02ld"); break;
-        }
+            default:
+                fmt = AROS_CONST_STRPTR(".d%02ld");
+                break;
+            }
     }
 
     daa_size = rle32(&daa.data_offset) - size_offset;

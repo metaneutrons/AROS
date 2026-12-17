@@ -73,8 +73,9 @@ BPTR __OpenDefaultIcon_WB(CONST_STRPTR name, LONG mode, struct IconBase *IconBas
     UBYTE                      i;
     
     /* Make sure it's a plain filename; paths are not allowed */
-    if (strpbrk(AROS_CSTR(name), "/:") != NULL) return BNULL;
-    
+    if (strpbrk(AROS_CSTR(name), "/:") != NULL)
+        return BNULL;
+
     if (mode == MODE_OLDFILE) paths = readPaths;
     else                      paths = writePaths;
     

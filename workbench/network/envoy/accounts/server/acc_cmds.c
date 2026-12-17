@@ -309,7 +309,8 @@ ULONG AccHandle(struct AccStore *s, UBYTE cmd, UBYTE *req, ULONG len, CONST_STRP
         if (!(auth = Authority(s, req, rhost))) return ACCERROR_NOAUTHORITY;
         if (!(target = MatchUser(s, req + 136))) return ENVOYERR_UNKNOWNUSER;
         GetName(name, req + 64);
-        if ((other = StoreUserByName(s, AROS_CONST_STRPTR(name))) && other != target) return ACCERROR_USEREXISTS;
+        if ((other = StoreUserByName(s, AROS_CONST_STRPTR(name))) && other != target)
+            return ACCERROR_USEREXISTS;
         if (IsAdmin(auth))
             err = StoreModifyUser(s, target, AROS_CONST_STRPTR(name), Get16(req + 98), Get32(req + 100));
         else if (auth == target && (auth->Flags & UFLAGF_AdminName))
@@ -340,7 +341,8 @@ ULONG AccHandle(struct AccStore *s, UBYTE cmd, UBYTE *req, ULONG len, CONST_STRP
         if (!(auth = Authority(s, req, rhost))) return ACCERROR_NOAUTHORITY;
         if (!(g = MatchGroup(s, req + 104))) return ENVOYERR_UNKNOWNGROUP;
         GetName(name, req + 64);
-        if ((other = StoreGroupByName(s, AROS_CONST_STRPTR(name))) && other != g) return ACCERROR_GROUPEXISTS;
+        if ((other = StoreGroupByName(s, AROS_CONST_STRPTR(name))) && other != g)
+            return ACCERROR_GROUPEXISTS;
         if (!ManagesGroup(auth, g)) return ACCERROR_NOPRIVS;
         if ((err = StoreModifyGroup(s, g, AROS_CONST_STRPTR(name), Get16(req + 96), Get16(req + 98), Get32(req + 100))))
             return err;

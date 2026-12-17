@@ -138,12 +138,18 @@ static void print_details(OOP_Object *dev)
     Printf(AROS_CONST_STRPTR("     manufacturer '%s' serial '%s' path '%s'\n"),
            manufacturer ? (CONST_STRPTR)manufacturer : (CONST_STRPTR)"", serial ? (CONST_STRPTR)serial : (CONST_STRPTR)"",
            path ? (CONST_STRPTR)path : (CONST_STRPTR)"");
-    OOP_GetAttr(dev, aHidd_Controller_Bus, &v);        Printf(AROS_CONST_STRPTR("     bus %s"), name_of(bus_names, 8, v));
-    OOP_GetAttr(dev, aHidd_Controller_Family, &v);     Printf(AROS_CONST_STRPTR(", family %s"), name_of(family_names, 6, v));
-    OOP_GetAttr(dev, aHidd_Controller_Type, &v);       Printf(AROS_CONST_STRPTR(", type %s"), name_of(type_names, 11, v));
-    OOP_GetAttr(dev, aHidd_Controller_Version, &v);    Printf(AROS_CONST_STRPTR(", version %04lx"), v);
-    OOP_GetAttr(dev, aHidd_Controller_PlayerIndex, &v);Printf(AROS_CONST_STRPTR(", player %ld"), (LONG)(WORD)v);
-    OOP_GetAttr(dev, aHidd_Controller_Connected, &v);  Printf(AROS_CONST_STRPTR(", %s\n"), v ? "connected" : "disconnected");
+    OOP_GetAttr(dev, aHidd_Controller_Bus, &v);
+    Printf(AROS_CONST_STRPTR("     bus %s"), name_of(bus_names, 8, v));
+    OOP_GetAttr(dev, aHidd_Controller_Family, &v);
+    Printf(AROS_CONST_STRPTR(", family %s"), name_of(family_names, 6, v));
+    OOP_GetAttr(dev, aHidd_Controller_Type, &v);
+    Printf(AROS_CONST_STRPTR(", type %s"), name_of(type_names, 11, v));
+    OOP_GetAttr(dev, aHidd_Controller_Version, &v);
+    Printf(AROS_CONST_STRPTR(", version %04lx"), v);
+    OOP_GetAttr(dev, aHidd_Controller_PlayerIndex, &v);
+    Printf(AROS_CONST_STRPTR(", player %ld"), (LONG)(WORD)v);
+    OOP_GetAttr(dev, aHidd_Controller_Connected, &v);
+    Printf(AROS_CONST_STRPTR(", %s\n"), v ? "connected" : "disconnected");
     OOP_GetAttr(dev, aHidd_Controller_Capabilities, &caps);
     Printf(AROS_CONST_STRPTR("     capabilities %08lx:%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s\n"), caps,
            (caps & vHidd_Controller_Cap_Buttons) ? " buttons" : "",
