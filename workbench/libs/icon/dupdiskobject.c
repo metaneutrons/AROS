@@ -20,7 +20,7 @@ STATIC STRPTR StrDupIcon(struct DiskObject *dobj, STRPTR str, APTR IconBase)
     if (!str) return NULL;
     newstr = AllocMemIcon(dobj, strlen(AROS_CSTR(str))+1, MEMF_PUBLIC, IconBase);
     if (newstr) strcpy(newstr,AROS_CSTR(str));
-    return newstr;
+    return AROS_STRPTR_BUFFER(newstr);
 }
 
 STATIC APTR MemDupIcon(struct DiskObject *dobj, CONST_APTR src, ULONG size, APTR IconBase)

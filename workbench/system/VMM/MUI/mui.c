@@ -295,7 +295,7 @@ switch (id)
                                ASLFR_DoSaveMode, FALSE,
                                TAG_DONE, 0L))
          {
-         AddNamed (AddProgReq->fr_File);
+         AddNamed (AROS_CHAR_BUFFER(AddProgReq->fr_File));
          }
 
        MUI_FreeAslRequest (AddProgReq);
@@ -326,7 +326,7 @@ switch (id)
            {
            /* Obtain a fully qualified path */
            DirLock = Lock (directory, ACCESS_READ);
-           if (!NameFromLock (DirLock, directory, 300))
+           if (!NameFromLock (DirLock, AROS_STRPTR_BUFFER(directory), 300))
              strcpy (directory, AROS_CSTR(AddDirReq->fr_Drawer));
            UnLock (DirLock);
            }

@@ -170,7 +170,7 @@ BYTE setup_winsearch(Project p, UBYTE replace)
 		UWORD I;
 		rep = search = sgads = NULL;
 		sg = (void *) CreateContext(&sgads);
-		swin->UserData = NewSWin.Title;
+		swin->UserData = AROS_BYTE_BUFFER(NewSWin.Title);
 
 #ifdef	__GNUC__
 		/* Init strgad hook (v37+ only) */

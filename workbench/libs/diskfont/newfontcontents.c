@@ -115,7 +115,7 @@ struct contentsBuffer
     oldDir = CurrentDir(fontsLock);
 
     strcpy((char *)&name, AROS_CSTR(fontName));
-    suffix = strrchr(name, '.');
+    suffix = AROS_STRPTR_BUFFER(strrchr(name, '.'));
 
     if ((suffix == NULL) ||
         (strcmp(AROS_CSTR(suffix), ".font") != 0))
@@ -124,7 +124,7 @@ struct contentsBuffer
         return NULL;
     }
 
-    strcpy(suffix, ".otag");
+    strcpy(AROS_CHAR_BUFFER(suffix), ".otag");
 
     /* otLock will be an indicator of whether there exists a .otag file */
     otLock = Lock(name, SHARED_LOCK);

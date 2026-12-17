@@ -851,7 +851,7 @@ static BOOL run_script(struct sim *s, CONST_STRPTR path)
         return FALSE;
     }
     s->line = 0;
-    while (FGets(fh, buf, 1024))
+    while (FGets(fh, AROS_STRPTR_BUFFER(buf), 1024))
     {
         s->line++;
         run_line(s, buf);
@@ -867,7 +867,7 @@ static BOOL run_script(struct sim *s, CONST_STRPTR path)
 int main(void)
 {
     struct sim s = { 0 };
-    IPTR args[11] = { 0 };
+    SIPTR args[11] = { 0 };
     struct RDArgs *rda;
     struct Library *ControllerHiddBase = NULL, *VirtualPadBase = NULL;
     int rc = RETURN_FAIL;

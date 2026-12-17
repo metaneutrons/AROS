@@ -1045,7 +1045,7 @@ struct RTL816XUnit *CreateUnit(struct RTL816XBase *RTL816XDeviceBase, OOP_Object
                     unit->rtl816xu_irqhandler.is_Data = unit;
 
                     unit->rtl816xu_tx_int.is_Node.ln_Type = NT_INTERRUPT;
-                    unit->rtl816xu_tx_int.is_Node.ln_Name = unit->rtl816xu_name;
+                    unit->rtl816xu_tx_int.is_Node.ln_Name = AROS_CHAR_BUFFER(unit->rtl816xu_name);
                     unit->rtl816xu_tx_int.is_Code = (VOID_FUNC)RTL816X_TX_IntF;
                     unit->rtl816xu_tx_int.is_Data = unit;
 

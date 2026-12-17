@@ -5,6 +5,9 @@
 #include <string.h>
 #include <aros/text.h>
 
+static UBYTE textSpace[] = " ";
+
+
 #include "Shell.h"
 
 /* subsitute one script argument and leaves the input after .ket */
@@ -63,10 +66,11 @@ LONG convertArg(ShellState *ss, Buffer *in, Buffer *out, BOOL *quoted)
         if (val)
         {
             if (t & SWITCH)
-                arg = val ? a->name : NULL;
+                arg = a->name;
             else if (t & TOGGLE)
             {
-                arg = val ? "1" : "0";
+                static UBYTE toggleOn[] = "1";
+                arg = toggleOn;
                 len = 1;
             }
             else if (t & MULTIPLE)
@@ -77,7 +81,7 @@ LONG convertArg(ShellState *ss, Buffer *in, Buffer *out, BOOL *quoted)
                 {
                     if (j > 0)
                     {
-                        if ((error = bufferAppend(" ", 1, out, ss)))
+                        if ((error = bufferAppend(textSpace, 1, out, ss)))
                             return error;
                     }
 

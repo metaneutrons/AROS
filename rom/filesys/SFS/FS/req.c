@@ -1,6 +1,11 @@
 #include <exec/types.h>
 #include <aros/text.h>
 
+static UBYTE textContinueNoMoreRequesters[] = "Continue|No more requesters";
+static UBYTE textContinue[] = "Continue";
+static UBYTE textOk[] = "Ok";
+
+
 #include <proto/exec.h>
 #include <proto/intuition.h>
 
@@ -33,7 +38,7 @@ void dreqArgs(UBYTE *fmt, APTR params)
       _DEBUG("\nREQUESTER\n\n");
       RawDoFmt("SmartFilesystem %s: (%s, unit %ld)\n\n%s",(RAWARG)&args,putChFunc,fmt2);
 
-      if (requestArgs(PROGRAMNAME, fmt2, "Continue|No more requesters", params) == 0)
+      if (requestArgs(((UBYTE[]){PROGRAMNAME}), fmt2, textContinueNoMoreRequesters, params) == 0)
         globals->debugreqs=FALSE;
 
       FreeVec(fmt2);
@@ -86,7 +91,7 @@ LONG reqArgs(UBYTE *fmt, UBYTE *gads, APTR params)
       RawDoFmt("Device %s: (%s, unit %ld)\n\n%s",(RAWARG)&args.dn,putChFunc,fmt2);
     }
 
-    gadget = requestArgs(PROGRAMNAME " request", fmt2, gads, params);
+    gadget = requestArgs(((UBYTE[]){PROGRAMNAME " request"}), fmt2, gads, params);
     FreeVec(fmt2);
   }
 
@@ -122,7 +127,7 @@ LONG req_unusualArgs(UBYTE *fmt, APTR params)
   if((fmt2=AllocVec(strlen(AROS_CSTR(fmt))+400,0))!=0) {
 
     RawDoFmt("SmartFilesystem %s: (%s, unit %ld)\n\n%s\n\n%s",(RAWARG)&args,putChFunc,fmt2);
-    gadget = requestArgs(PROGRAMNAME " request", fmt2, "Continue", params);
+    gadget = requestArgs(((UBYTE[]){PROGRAMNAME " request"}), fmt2, textContinue, params);
     FreeVec(fmt2);
   }
 
@@ -132,7 +137,7 @@ LONG req_unusualArgs(UBYTE *fmt, APTR params)
 
 
 void request2(UBYTE *text) {
-  request(PROGRAMNAME, text, "Ok", 0);
+  request(((UBYTE[]){PROGRAMNAME}), text, textOk, 0);
 }
 
 

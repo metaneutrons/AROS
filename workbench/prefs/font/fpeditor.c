@@ -43,7 +43,7 @@ static VOID FontPrefs2FontString
 {
     snprintf
     (
-        buffer, buffersize, "%.*s/%d",
+        AROS_CHAR_BUFFER(buffer), buffersize, "%.*s/%d",
         (int)strlen(AROS_CSTR(fp->fp_TextAttr.ta_Name)) - 5 /* strlen(".font") */,
         fp->fp_TextAttr.ta_Name, fp->fp_TextAttr.ta_YSize
     );
@@ -54,7 +54,7 @@ static BOOL FontString2FontPrefs(struct FontPrefs *fp, CONST_STRPTR buffer)
     STRPTR separator    = PathPart((STRPTR) buffer);
     ULONG  nameLength   = separator - buffer;
     ULONG  suffixLength = 5; /* strlen(".font") */
-    ULONG  size;
+    LONG   size;
 
     if (nameLength + suffixLength >= FONTNAMESIZE)
     {
@@ -64,10 +64,10 @@ static BOOL FontString2FontPrefs(struct FontPrefs *fp, CONST_STRPTR buffer)
 
     snprintf
     (
-        fp->fp_Name, nameLength + suffixLength + 1, "%.*s.font",
+        AROS_CHAR_BUFFER(fp->fp_Name), nameLength + suffixLength + 1, "%.*s.font",
         (int) nameLength, buffer
     );
-    fp->fp_TextAttr.ta_Name = fp->fp_Name;
+    fp->fp_TextAttr.ta_Name = AROS_STRPTR_BUFFER(fp->fp_Name);
 
     StrToLong(FilePart((STRPTR) buffer), &size);
     fp->fp_TextAttr.ta_YSize = size;

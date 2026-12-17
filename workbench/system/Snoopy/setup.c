@@ -303,7 +303,6 @@ BOOL setup_open(void)
     BOOL breakPoint = setup.breakPoint;
     BOOL retval = TRUE;
     char buffer[PATTERNLEN + 10];
-    char option[60];
     LONG value;
 
     setup.breakPoint = FALSE;
@@ -317,9 +316,10 @@ BOOL setup_open(void)
     if (fh)
     {
         D(bug("Snoopy: File open\n"));
-        while (FGets(fh, buffer, sizeof(buffer)))
+        while (FGets(fh, AROS_STRPTR_BUFFER(buffer), sizeof(buffer)))
         {
             ULONG len;
+            char option[60];
 
             if (!setup_line_length(AROS_CONST_STRPTR(buffer), sizeof(buffer), &len))
             {
@@ -359,7 +359,7 @@ BOOL setup_open(void)
                     candidate.pattern[i] = buffer[start + i];
                 candidate.pattern[patternlen] = '\0';
             }
-            else if (setup_parse_parameter(buffer, option, sizeof(option), &value))
+            else if (setup_parse_parameter(AROS_STRPTR_BUFFER(buffer), AROS_STRPTR_BUFFER(option), sizeof(option), &value))
             {
                 int argindex = -1;
                 ULONG i;

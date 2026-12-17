@@ -464,7 +464,7 @@ static ULONG xml_TypeOf(CONST_STRPTR tag)
 
     if (len >= sizeof(name))
         return ALPOT_None;
-    strcpy(name, AROS_CSTR(tag));
+    strcpy(AROS_CHAR_BUFFER(name), AROS_CSTR(tag));
     if (len && name[len - 1] == '/')
         name[len - 1] = '\0';
 
@@ -545,7 +545,7 @@ static ULONG xml_DeserializeDepth(PrefsObject *obj, struct ALPOGetProcInfo *pi, 
     len = strlen(AROS_CSTR(pi->key_otag));
     if (xml_TypeOf(pi->key_otag) != o->po_Type || len >= sizeof(tag))
         return ALPOEF_WRONG_OTAG;
-    strcpy(tag, AROS_CSTR(pi->key_otag));
+    strcpy(AROS_CHAR_BUFFER(tag), AROS_CSTR(pi->key_otag));
     empty = (tag[len - 1] == '/');
     if (empty)
         tag[len - 1] = '\0';
@@ -779,8 +779,8 @@ ULONG xml_ReadFile(PrefsObject *dict, CONST_STRPTR path)
 
         if (strlen(AROS_CSTR(path)) + 5 > sizeof(tmp))
             return ALPOEF_FILEERROR;
-        strcpy(tmp, AROS_CSTR(path));
-        strcat(tmp, ".new");
+        strcpy(AROS_CHAR_BUFFER(tmp), AROS_CSTR(path));
+        strcat(AROS_CHAR_BUFFER(tmp), ".new");
         if (!(fio.fio_File = Open(tmp, MODE_OLDFILE)))
             return ALPOEF_FILEERROR;
     }
@@ -803,7 +803,7 @@ static void xml_MakeDrawers(CONST_STRPTR path)
 
     if (strlen(AROS_CSTR(path)) >= sizeof(buf))
         return;
-    strcpy(buf, AROS_CSTR(path));
+    strcpy(AROS_CHAR_BUFFER(buf), AROS_CSTR(path));
     for (p = buf; *p; p++)
     {
         if (*p == '/')
@@ -827,8 +827,8 @@ ULONG xml_WriteFile(PrefsObject *dict, CONST_STRPTR path)
 
     if (strlen(AROS_CSTR(path)) + 5 > sizeof(tmp))
         return ALPOEF_ILLEGAL_PARAMETER;
-    strcpy(tmp, AROS_CSTR(path));
-    strcat(tmp, ".new");
+    strcpy(AROS_CHAR_BUFFER(tmp), AROS_CSTR(path));
+    strcat(AROS_CHAR_BUFFER(tmp), ".new");
 
     xml_MakeDrawers(path);
     if (!(fio.fio_File = Open(tmp, MODE_NEWFILE)))
@@ -855,8 +855,8 @@ static BOOL prefs_Path(STRPTR buf, CONST_STRPTR dir, CONST_STRPTR name)
 {
     if (strlen(AROS_CSTR(dir)) + strlen(AROS_CSTR(name)) >= APP_PATHMAX)
         return FALSE;
-    strcpy(buf, AROS_CSTR(dir));
-    strcat(buf, AROS_CSTR(name));
+    strcpy(AROS_CHAR_BUFFER(buf), AROS_CSTR(dir));
+    strcat(AROS_CHAR_BUFFER(buf), AROS_CSTR(name));
     return TRUE;
 }
 

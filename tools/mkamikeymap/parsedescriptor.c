@@ -217,7 +217,7 @@ void GetEncodedBytes(char *s, UBYTE *strbuffer, ULONG *count)
                 ULONG clen;
                 char cbyte;
 
-                GetEncodedChar(&ptr[1], &cbyte, &clen);
+                GetEncodedChar(&ptr[1], AROS_STRPTR_BUFFER(&cbyte), &clen);
                 D(CONSOUT("decoded %u bytes into char '%c' (%02x)\n", clen, cbyte, (UBYTE)cbyte);)
                 *out = cbyte;
                 *count = *count + 1;

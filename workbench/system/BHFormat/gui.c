@@ -164,7 +164,7 @@ AROS_UFH3S(LONG, dispfunc,
     strcat(s, AROS_CSTR(entry->capacityInfo));
     strcat(s, ")");
     
-    *array++ = entry->deviceName;
+    *array++ = AROS_CHAR_BUFFER(entry->deviceName);
     *array = s;
     
     return 0;
@@ -242,8 +242,8 @@ void VolumesToList(Object* listObject)
     while((device = NextDosEntry(device, flags - LDF_VOLUMES)) != NULL)
     {
 	TEXT name[128];
-	strcpy(name, AROS_CSTR(AROS_BSTR_ADDR(device->dol_Name)));
-	strcat(name, ":");
+	strcpy(AROS_CHAR_BUFFER(name), AROS_CSTR(AROS_BSTR_ADDR(device->dol_Name)));
+	strcat(AROS_CHAR_BUFFER(name), ":");
 		
 	/* exclude RAM, NIL, RAW, CON, ... */
 	if (!ObjectTypeOk(device)) continue;
@@ -270,7 +270,7 @@ void VolumesToList(Object* listObject)
 	if (addDevice)
 	{
 	    struct SFormatEntry entry;
-	    strcpy(entry.deviceName, AROS_CSTR(AROS_BSTR_ADDR(device->dol_Name)));
+	    strcpy(AROS_CHAR_BUFFER(entry.deviceName), AROS_CSTR(AROS_BSTR_ADDR(device->dol_Name)));
 	    volume = adl;            
     	    
     	    do
@@ -278,11 +278,11 @@ void VolumesToList(Object* listObject)
 		if ((volume = NextDosEntry(volume, LDF_VOLUMES)) == 0) break;
 	    } while (strcmp(AROS_CSTR(AROS_BSTR_ADDR(volume->dol_Name)), AROS_CSTR(AROS_BSTR_ADDR(device->dol_Name))) != 0);
 	
-	    if (volume) strcpy(entry.volumeName, AROS_CSTR(AROS_BSTR_ADDR(volume->dol_Name)));
-	    else strcpy(entry.volumeName, "");
+	    if (volume) strcpy(AROS_CHAR_BUFFER(entry.volumeName), AROS_CSTR(AROS_BSTR_ADDR(volume->dol_Name)));
+	    else strcpy(AROS_CHAR_BUFFER(entry.volumeName), "");
 	
 	    ComputeCapacity(volume, pInfoData);
-	    strcpy(entry.capacityInfo, szCapacityInfo);
+	    strcpy(AROS_CHAR_BUFFER(entry.capacityInfo), szCapacityInfo);
 	
 	    DoMethod(listObject, MUIM_List_InsertSingle, &entry,
 		MUIV_List_Insert_Top);				
@@ -507,7 +507,7 @@ int rcGuiMain(void)
 	{
 	    D(Printf("Object specified by name: %s\n", _WBenchMsg->sm_ArgList[1].wa_Name);)
 	    /* it's a device */
-	    if( !bSetSzDosDeviceFromSz(_WBenchMsg->sm_ArgList[1].wa_Name) ) {
+	    if( !bSetSzDosDeviceFromSz(AROS_CHAR_BUFFER(_WBenchMsg->sm_ArgList[1].wa_Name)) ) {
 		D(Printf("Bad device name wrom Workbench: %s\n", _WBenchMsg->sm_ArgList[1].wa_Name));
 		/* Workbench is playing silly buggers */
 		goto cleanup;

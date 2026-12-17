@@ -96,18 +96,18 @@ checkIcon(STRPTR name, LONG *pri, ULONG *time, BOOL *notwait)
     {
     const STRPTR *toolarray = (const STRPTR *)dobj->do_ToolTypes;
     STRPTR s;
-    if ((s = FindToolType(toolarray, "STARTPRI")))
+    if ((s = FindToolType(toolarray, ((UBYTE[]){"STARTPRI"}))))
     {
         *pri = atol(AROS_CSTR(s));
         if (*pri < -128) *pri = -128;
         if (*pri > 127) *pri = 127;
     }
-    if ((s = FindToolType(toolarray, "WAIT")))
+    if ((s = FindToolType(toolarray, ((UBYTE[]){"WAIT"}))))
     {
         *time = atol(AROS_CSTR(s));
         if (*time > 60) *time = 60;
     }
-    if ((s = FindToolType(toolarray, "DONOTWAIT")))
+    if ((s = FindToolType(toolarray, ((UBYTE[]){"DONOTWAIT"}))))
     {
         *notwait = TRUE;
     }
@@ -128,8 +128,8 @@ searchInfo(struct List *infoList)
     error = MatchFirst(STARTUPDIR "?#?.info", ap);
     while (!error)
     {
-        strcpy(fileNameBuffer, AROS_CSTR(ap->ap_Info.fib_FileName));
-        BYTE * pointPos = strrchr(AROS_CSTR(fileNameBuffer), '.');
+        strcpy(AROS_CHAR_BUFFER(fileNameBuffer), AROS_CSTR(ap->ap_Info.fib_FileName));
+        char * pointPos = strrchr(AROS_CSTR(fileNameBuffer), '.');
         *pointPos = '\0';
 
         LONG pri;
@@ -194,7 +194,7 @@ executePrograms(struct List *infolist)
     D(bug("ExecuteStartup Name %s Pri %d Time %d Notwait %d\n",
             infonode->node.ln_Name, infonode->node.ln_Pri,
             infonode->waittime, infonode->donotwait));
-    if (OpenWorkbenchObject(infonode->node.ln_Name, TAG_END))
+    if (OpenWorkbenchObject(AROS_STRPTR_BUFFER(infonode->node.ln_Name), TAG_END))
     {
         Delay(infonode->waittime * 50);
     }

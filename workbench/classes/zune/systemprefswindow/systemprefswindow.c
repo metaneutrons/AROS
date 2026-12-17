@@ -289,6 +289,9 @@
 
 #include <clib/alib_protos.h>
 #include <aros/text.h>
+
+static UBYTE textActionUse[] = "ACTION=USE";
+
 #include <proto/muimaster.h>
 #include <proto/intuition.h>
 #include <proto/utility.h>
@@ -796,7 +799,7 @@ IPTR SystemPrefsWindow__MUIM_PrefsWindow_Import
             STRPTR prefname = AllocVec(buflen, MEMF_ANY);
             if (prefname)
             {
-                strcpy(prefname, AROS_CSTR(data->spwd_FileRequester->rf_Dir));
+                strcpy(AROS_CHAR_BUFFER(prefname), AROS_CSTR(data->spwd_FileRequester->rf_Dir));
                 if (AddPart(prefname, data->spwd_FileRequester->rf_File, buflen))
                 {
                     result = DoMethod
@@ -857,7 +860,7 @@ IPTR SystemPrefsWindow__MUIM_PrefsWindow_Export
             prefname = AllocVec(buflen, MEMF_ANY);
             if (prefname)
             {
-                strcpy(prefname, AROS_CSTR(data->spwd_FileRequester->rf_Dir));
+                strcpy(AROS_CHAR_BUFFER(prefname), AROS_CSTR(data->spwd_FileRequester->rf_Dir));
                 if (AddPart(prefname, data->spwd_FileRequester->rf_File, buflen))
                 {
                     result = DoMethod
@@ -879,7 +882,7 @@ IPTR SystemPrefsWindow__MUIM_PrefsWindow_Export
         {
             STRPTR oldDefTool = dobj->do_DefaultTool;
             STRPTR *oldToolType = dobj->do_ToolTypes;
-            STRPTR newToolType[] = {"ACTION=USE", NULL};
+            STRPTR newToolType[] = {textActionUse, NULL};
             dobj->do_DefaultTool = (STRPTR)XGET(data->spwd_Editor, MUIA_PrefsEditor_IconTool);
             dobj->do_ToolTypes = newToolType;
             PutDiskObject(prefname, dobj);

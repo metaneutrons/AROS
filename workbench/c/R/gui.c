@@ -66,7 +66,7 @@ AROS_UFH3S(void, pop_single_btn_func,
         TEXT *buffer = AllocPooled(poolmem, buflen);
         if (buffer)
         {
-            strcpy(buffer, AROS_CSTR(request->fr_Drawer));
+            strcpy(AROS_CHAR_BUFFER(buffer), AROS_CSTR(request->fr_Drawer));
             AddPart(buffer, request->fr_File, buflen);
             SET(*str_object, MUIA_String_Contents, buffer);
             FreePooled(poolmem, buffer, buflen);
@@ -102,7 +102,7 @@ AROS_UFH3S(void, pop_multi_btn_func,
         ULONG buflen = 10;
         for (i = 0; i < request->fr_NumArgs; i++)
         {
-            buflen += strlen(AROS_CSTR(request->fr_Drawer)) + strlen(request->fr_ArgList[i].wa_Name) + 5;
+            buflen += strlen(AROS_CSTR(request->fr_Drawer)) + strlen(AROS_CHAR_BUFFER(request->fr_ArgList[i].wa_Name)) + 5;
         }
 
         TEXT *buffer = AllocPooled(poolmem, buflen);
@@ -113,10 +113,10 @@ AROS_UFH3S(void, pop_multi_btn_func,
             for (i = 0; i < request->fr_NumArgs; i++)
             {
                 *ptr++ = '\"';
-                strcpy(ptr, AROS_CSTR(request->fr_Drawer));
-                AddPart(ptr, request->fr_ArgList[i].wa_Name, buffer + buflen - ptr - 2);
+                strcpy(AROS_CHAR_BUFFER(ptr), AROS_CSTR(request->fr_Drawer));
+                AddPart(ptr, AROS_STRPTR_BUFFER(request->fr_ArgList[i].wa_Name), buffer + buflen - ptr - 2);
                 ptr = buffer + strlen(AROS_CSTR(buffer));
-                strcpy(ptr, "\" ");
+                strcpy(AROS_CHAR_BUFFER(ptr), "\" ");
                 ptr += 2;
             }
             SET(*str_object, MUIA_String_Contents, buffer);
@@ -300,7 +300,7 @@ BOOL create_gui(struct Req *req)
     chk_group_tags[chk_cnt].ti_Tag = TAG_DONE;
     chk_group = MUI_NewObjectA(MUIC_Group, chk_group_tags);
 
-    sprintf(filename, AROS_CSTR(_(MSG_WIN_TITLE)), req->filename);
+    sprintf(AROS_CHAR_BUFFER(filename), AROS_CSTR(_(MSG_WIN_TITLE)), req->filename);
     application = (Object *)ApplicationObject,
         MUIA_Application_Title, __(MSG_APP_TITLE),
         MUIA_Application_Version, (IPTR) VERSION,
@@ -391,9 +391,9 @@ static STRPTR build_quoted_string(STRPTR *strings)
 
     for (i = 0; strings[i]; i++)
     {
-        strcat(str, "\"");
-        strcat(str, AROS_CSTR(strings[i]));
-        strcat(str, "\" ");
+        strcat(AROS_CHAR_BUFFER(str), "\"");
+        strcat(AROS_CHAR_BUFFER(str), AROS_CSTR(strings[i]));
+        strcat(AROS_CHAR_BUFFER(str), "\" ");
     }
     // string will be '\0' terminated because AllocPooled has MEMF_CLEAR
     return str;
@@ -405,7 +405,7 @@ static STRPTR build_quoted_string(STRPTR *strings)
 BOOL set_defaults(struct Req *req)
 {
     struct RDArgs *rda;
-    IPTR *array;
+    SIPTR *array;
     LONG i;
     BOOL success = FALSE;
 

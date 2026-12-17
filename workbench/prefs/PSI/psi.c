@@ -350,24 +350,23 @@ LONG HandleArgs(Object *mainwin)
     struct MUI_PubScreenDesc *desc;
     struct RDArgs *rda,*rdas;
     LONG msg = 0;
-    struct CLIArgs
-    {
-        char *Name;
-        IPTR Open;
-        IPTR Close;
-    } argarray = { 0,0,0 };
+    enum { ARG_NAME, ARG_OPEN, ARG_CLOSE, ARG_COUNT };
 
     if ((rdas = AllocDosObject(DOS_RDARGS, NULL)))
     {
-        rdas->RDA_ExtHelp = (char *)CLIHelp;
+        SIPTR argarray[ARG_COUNT] = { 0 };
+        UBYTE help[sizeof(CLIHelp)];
 
-        if ((rda = ReadArgs((char *)CLITemplate, (IPTR *)&argarray,rdas)))
+        CopyMem(CLIHelp, help, sizeof(help));
+        rdas->RDA_ExtHelp = help;
+
+        if ((rda = ReadArgs((char *)CLITemplate, argarray,rdas)))
         {
-            if (argarray.Name)
+            if ((char *)argarray[ARG_NAME])
             {
-                DoMethod(mainwin, MUIM_ScreenList_Find, argarray.Name, &desc);
+                DoMethod(mainwin, MUIM_ScreenList_Find, (char *)argarray[ARG_NAME], &desc);
 
-                if (argarray.Open)
+                if (argarray[ARG_OPEN])
                 {
                     if (!desc)
                         msg = MSG_CLI_SCREENNOTFOUND;
@@ -376,7 +375,7 @@ LONG HandleArgs(Object *mainwin)
                     else
                         msg = MSG_CLI_SCREENOPENFAILED;
                 }
-                else if (argarray.Close)
+                else if (argarray[ARG_CLOSE])
                 {
                     if (!desc)
                         msg = MSG_CLI_SCREENNOTFOUND;
@@ -388,7 +387,7 @@ LONG HandleArgs(Object *mainwin)
             }
             else
             {
-                if (argarray.Open || argarray.Close)
+                if (argarray[ARG_OPEN] || argarray[ARG_CLOSE])
                     msg = MSG_CLI_SYNTAXERROR;
             }
             FreeArgs(rda);

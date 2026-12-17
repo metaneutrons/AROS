@@ -200,7 +200,7 @@ static void SetupAutoClose(struct Req *req)
     char var[32];
     LONG secs = 0;
 
-    if (GetVar("Envoy/RequesterAutoClose", var, sizeof(var), GVF_GLOBAL_ONLY) <= 0)
+    if (GetVar("Envoy/RequesterAutoClose", AROS_STRPTR_BUFFER(var), sizeof(var), GVF_GLOBAL_ONLY) <= 0)
         return;
     if (StrToLong(var, &secs) <= 0 || secs <= 0)
         return;

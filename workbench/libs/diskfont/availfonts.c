@@ -182,7 +182,7 @@ STATIC VOID BufferInfoAdd(struct BufferInfo *bi, UWORD type, struct TTextAttr *t
     if (bi->space >= 0)
     {
         bi->endptr -= strlen(AROS_CSTR(tattr->tta_Name))+1;
-        strcpy(bi->endptr, AROS_CSTR(tattr->tta_Name));
+        strcpy(AROS_CHAR_BUFFER(bi->endptr), AROS_CSTR(tattr->tta_Name));
         
         if (tagged)
         {

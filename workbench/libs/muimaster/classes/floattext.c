@@ -809,9 +809,9 @@ IPTR Floattext__MUIM_Floattext_Append(struct IClass *cl, Object *obj,
             newtext[0] = '\0';
             if (data->text)
             {
-                strcpy(newtext, AROS_CSTR(data->text));
+                strcpy(AROS_CHAR_BUFFER(newtext), AROS_CSTR(data->text));
             }
-            strcat(newtext, AROS_CSTR(msg->Text));
+            strcat(AROS_CHAR_BUFFER(newtext), AROS_CSTR(msg->Text));
             FreeVec(data->text);
             data->text = newtext;
             SetText(obj, data);

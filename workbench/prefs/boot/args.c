@@ -10,7 +10,7 @@
 
 /*** Global Variables *******************************************************/
 STATIC CONST_STRPTR TEMPLATE = AROS_CONST_STRPTR("FROM,SAVE/S,PUBSCREEN/K");
-STATIC IPTR args[COUNT];
+STATIC SIPTR args[COUNT];
 STATIC struct RDArgs *rdargs;
 
 /*** Functions **************************************************************/

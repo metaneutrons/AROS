@@ -201,7 +201,7 @@ static void ThemePreview__RenderPreview(struct ThemePreview_DATA *data)
 
     D(bug("[ThemePreview] %s: loading '%s'\n", __func__, data->tp_Theme));
 
-    data->tp_DecorTheme = DTLoadThemeSize(data->tp_Theme, data->tp_Size);
+    data->tp_DecorTheme = DTLoadThemeSize(AROS_STRPTR_BUFFER(data->tp_Theme), data->tp_Size);
     if (!data->tp_DecorTheme)
     {
         ThemePreview__DisposeBuffer(data);

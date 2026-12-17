@@ -679,7 +679,7 @@ static IPTR WBWindowNew(Class *cl, Object *obj, struct opSet *ops)
         if (my->Path == NULL)
             goto error;
         
-        strcpy(my->Path, AROS_CSTR(path));
+        strcpy(AROS_CHAR_BUFFER(my->Path), AROS_CSTR(path));
     }
 
     /* Create icon set */
@@ -765,7 +765,7 @@ static IPTR WBWindowNew(Class *cl, Object *obj, struct opSet *ops)
                 TAG_END)), 0);
 
     /* Add the verical scrollbar */
-    AddGadget(my->Window, (struct Gadget *)(my->ScrollV = NewObject(NULL, "propgclass",
+    AddGadget(my->Window, (struct Gadget *)(my->ScrollV = NewObject(NULL, ((UBYTE[]){"propgclass"}),
                 GA_RightBorder, TRUE,
 
                 ICA_TARGET, (IPTR)obj,
@@ -779,7 +779,7 @@ static IPTR WBWindowNew(Class *cl, Object *obj, struct opSet *ops)
                 TAG_END)), 0);
     
     /* Add the horizontal scrollbar */
-    AddGadget(my->Window, (struct Gadget *)(my->ScrollH = NewObject(NULL, "propgclass",
+    AddGadget(my->Window, (struct Gadget *)(my->ScrollH = NewObject(NULL, ((UBYTE[]){"propgclass"}),
                 GA_BottomBorder, TRUE,
 
                 ICA_TARGET, (IPTR)obj,

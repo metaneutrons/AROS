@@ -315,7 +315,7 @@ static void PopulateHwWin(struct BtActionData *data, APTR bth)
     if(desc && desc[0]) AddHwProp(data, AROS_CONST_STRPTR("Description"), desc);
     snprintf(buf, sizeof(buf), "%ld.%ld (driver API %ld)", (long)ver, (long)rev, (long)drv);
     AddHwProp(data, AROS_CONST_STRPTR("Version"), AROS_CONST_STRPTR(buf));
-    AddHwProp(data, AROS_CONST_STRPTR("State"), btNumToStr(BNTS_HWSTATE, state, "?"));
+    AddHwProp(data, AROS_CONST_STRPTR("State"), btNumToStr(BNTS_HWSTATE, state, ((UBYTE[]){"?"})));
     AddHwProp(data, AROS_CONST_STRPTR("Address"), addr ? addr : (STRPTR)"?");
     if(lname && lname[0]) AddHwProp(data, AROS_CONST_STRPTR("Local name"), lname);
     snprintf(buf, sizeof(buf), "0x%06lx", (unsigned long)cod);
@@ -323,8 +323,8 @@ static void PopulateHwWin(struct BtActionData *data, APTR bth)
     snprintf(buf, sizeof(buf), "%s%s%s", isc ? "BR/EDR" : "", (isc && isl) ? " + " : "", isl ? "Low Energy" : "");
     AddHwProp(data, AROS_CONST_STRPTR("Transports"), AROS_CONST_STRPTR(buf[0] ? buf : (char *)"none"));
     snprintf(buf, sizeof(buf), "HCI %s (revision %ld), LMP %s (subversion %ld)",
-             btNumToStr(BNTS_LMPVERSION, hciv, "?"), (long)hcir,
-             btNumToStr(BNTS_LMPVERSION, lmpv, "?"), (long)lmps);
+             btNumToStr(BNTS_LMPVERSION, hciv, ((UBYTE[]){"?"})), (long)hcir,
+             btNumToStr(BNTS_LMPVERSION, lmpv, ((UBYTE[]){"?"})), (long)lmps);
     AddHwProp(data, AROS_CONST_STRPTR("Bluetooth version"), AROS_CONST_STRPTR(buf));
     snprintf(buf, sizeof(buf), "%s (0x%04lx)", chip ? chip : (STRPTR)"unknown", (unsigned long)manid);
     AddHwProp(data, AROS_CONST_STRPTR("Chip vendor"), AROS_CONST_STRPTR(buf));
@@ -360,7 +360,7 @@ static void PopulateHwWin(struct BtActionData *data, APTR bth)
     AddHwProp(data, AROS_CONST_STRPTR("Devices"), AROS_CONST_STRPTR(buf));
     if(errs || lasterr) {
         snprintf(buf, sizeof(buf), "%ld transport error(s), last HCI status %s (0x%02lx)",
-                 (long)errs, btNumToStr(BNTS_HCISTATUS, lasterr, "none"), (unsigned long)lasterr);
+                 (long)errs, btNumToStr(BNTS_HCISTATUS, lasterr, ((UBYTE[]){"none"})), (unsigned long)lasterr);
         AddHwProp(data, AROS_CONST_STRPTR("Errors"), AROS_CONST_STRPTR(buf));
     }
     btUnlockBase();
@@ -889,9 +889,9 @@ static APTR CfgFormFor(struct CfgEntry *e)
                 if(btMatchStringChunk(pic, IFFCHNK_DEVID, e->devid)) return pic;
             return NULL;
         case IFFFORM_BTCLASSCFG:
-            return btGetClsCfg(e->owner);
+            return btGetClsCfg(AROS_STRPTR_BUFFER(e->owner));
         case IFFFORM_BTDEVCFGDATA:
-            return btGetDevCfg(e->owner, e->devid, NULL);
+            return btGetDevCfg(AROS_STRPTR_BUFFER(e->owner), AROS_STRPTR_BUFFER(e->devid), NULL);
     }
     return NULL;
 }
@@ -1739,7 +1739,7 @@ AROS_UFH3(IPTR, ActionDispatcher,
         return 0;
     case MUIM_BtA_Use:
         /* ENV: only: in use until the next reboot */
-        if (btSaveCfgToDisk("ENV:Sys/bluetooth.prefs", FALSE))
+        if (btSaveCfgToDisk(((UBYTE[]){"ENV:Sys/bluetooth.prefs"}), FALSE))
             SetStatus(data, AROS_CONST_STRPTR("Configuration in use (ENV: only, not saved permanently)."));
         else
             SetStatus(data, AROS_CONST_STRPTR("Writing ENV:Sys/bluetooth.prefs failed."));

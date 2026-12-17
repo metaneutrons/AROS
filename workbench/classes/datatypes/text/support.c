@@ -121,7 +121,7 @@ STRPTR StrCopy( const STRPTR str )
     if( !*str) return NULL;
 
     dst = (STRPTR)AllocVec(strlen(AROS_CSTR(str)) + 1, 0);
-    if(dst) strcpy(dst, AROS_CSTR(str));
+    if(dst) strcpy(AROS_CHAR_BUFFER(dst), AROS_CSTR(str));
 
     return dst;
 }

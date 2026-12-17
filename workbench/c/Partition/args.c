@@ -31,7 +31,7 @@ STATIC CONST LONG def_unit = 0;
 STATIC CONST TEXT def_sys_name[] = "DH0";
 STATIC CONST TEXT def_work_name[] = "DH1";
 
-STATIC IPTR args[COUNT] =
+STATIC SIPTR args[COUNT] =
 {
     (IPTR) "ata.device",
     (IPTR) &def_unit,

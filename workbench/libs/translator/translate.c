@@ -143,7 +143,7 @@ ADD2INITLIB(GM_UNIQUENAME(Init), 0)
     return SCTranslateWith(TranslatorBase->tb_Resource.translator != NULL
             ? TranslatorBase->tb_Resource.translator : &SCDefaultTranslator,
         AROS_CSTR(inputString), (size_t)inputLength,
-        outputBuffer, (size_t)outputLength);
+        AROS_CHAR_BUFFER(outputBuffer), (size_t)outputLength);
 
     AROS_LIBFUNC_EXIT
 }

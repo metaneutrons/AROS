@@ -396,11 +396,11 @@ const struct
     {
         if (id & (1L << 31)) // Bit 31 set? If yes: deadend
         {
-            strlcpy(deadstr, AROS_CSTR(_(MSG_ALERT_DEADEND)), strlength);
+            strlcpy(AROS_CHAR_BUFFER(deadstr), AROS_CSTR(_(MSG_ALERT_DEADEND)), strlength);
         }
         else
         {
-            strlcpy(deadstr, AROS_CSTR(_(MSG_ALERT_RECOVERY)), strlength);
+            strlcpy(AROS_CHAR_BUFFER(deadstr), AROS_CSTR(_(MSG_ALERT_RECOVERY)), strlength);
         }
     }
 
@@ -412,7 +412,7 @@ const struct
         {
             if (searchFor == subsystem[i].id)
             {
-                strlcpy(subsysstr, AROS_CSTR(subsystem[i].entry), strlength);
+                strlcpy(AROS_CHAR_BUFFER(subsysstr), AROS_CSTR(subsystem[i].entry), strlength);
                 found = TRUE;
                 break;
             }
@@ -420,7 +420,7 @@ const struct
         
         if (!found)
         {
-            strlcpy(subsysstr, AROS_CSTR(_(MSG_ALERT_UNKNOWN)), strlength);
+            strlcpy(AROS_CHAR_BUFFER(subsysstr), AROS_CSTR(_(MSG_ALERT_UNKNOWN)), strlength);
         }
     }
 
@@ -432,7 +432,7 @@ const struct
         {
             if (searchFor == general[i].id)
             {
-                strlcpy(generalstr, AROS_CSTR(_(general[i].entry)), strlength);
+                strlcpy(AROS_CHAR_BUFFER(generalstr), AROS_CSTR(_(general[i].entry)), strlength);
                 found = TRUE;
                 break;
             }
@@ -440,7 +440,7 @@ const struct
 
         if (!found)
         {
-            strlcpy(generalstr, AROS_CSTR(_(MSG_ALERT_UNKNOWN)), strlength);
+            strlcpy(AROS_CHAR_BUFFER(generalstr), AROS_CSTR(_(MSG_ALERT_UNKNOWN)), strlength);
         }
     }
 
@@ -458,7 +458,7 @@ const struct
             {
                 if (searchFor == objects[i].id)
                 {
-                    strlcpy(specstr, AROS_CSTR(objects[i].entry), strlength);
+                    strlcpy(AROS_CHAR_BUFFER(specstr), AROS_CSTR(objects[i].entry), strlength);
                     found = TRUE;
                     break;
                 }
@@ -473,7 +473,7 @@ const struct
         {
             if (alerts[i].id == id)
             {
-                strlcat(specstr, AROS_CSTR(_(alerts[i].entry)), strlength);
+                strlcat(AROS_CHAR_BUFFER(specstr), AROS_CSTR(_(alerts[i].entry)), strlength);
                 found = TRUE;
                 break;
             }
@@ -483,14 +483,14 @@ const struct
         {
             if ((alerts[i].id & 0x7fffffff) == searchFor)
             {
-                strlcat(specstr, AROS_CSTR(_(alerts[i].entry)), strlength);
+                strlcat(AROS_CHAR_BUFFER(specstr), AROS_CSTR(_(alerts[i].entry)), strlength);
                 found = TRUE;
             }
         }
         
         if (!found)
         {
-            strlcpy(specstr, AROS_CSTR(_(MSG_ALERT_UNKNOWN)), strlength);
+            strlcpy(AROS_CHAR_BUFFER(specstr), AROS_CSTR(_(MSG_ALERT_UNKNOWN)), strlength);
         }
     }
 

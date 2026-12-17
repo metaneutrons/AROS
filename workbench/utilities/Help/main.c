@@ -134,8 +134,8 @@ static LONG clean_exit(CONST_STRPTR s, LONG result)
 
 static LONG show_file(STRPTR buffer, ULONG buflen, CONST_STRPTR path)
 {
-    strlcpy(buffer, "SYS:Utilities/Multiview ", buflen);
-    strlcat(buffer, AROS_CSTR(path), buflen);
+    strlcpy(AROS_CHAR_BUFFER(buffer), "SYS:Utilities/Multiview ", buflen);
+    strlcat(AROS_CHAR_BUFFER(buffer), AROS_CSTR(path), buflen);
     D(bug("[Help/show_file] SystemTags path %s\n", buffer));
     // FIXME: running asynchron?
     LONG error = SystemTags
@@ -190,7 +190,7 @@ static STRPTR find_file
     struct FileInfoBlock *fib = AllocDosObjectTagList(DOS_FIB, NULL);
     if (fib)
     {
-        snprintf(buffer, buflen, "HELP:English/%s/%s.guide", section, name);
+        snprintf(AROS_CHAR_BUFFER(buffer), buflen, "HELP:English/%s/%s.guide", section, name);
         D(bug("[Help/find_file] search for %s\n", buffer));
         BPTR lock = Lock(buffer, ACCESS_READ);
         if (lock)
@@ -253,7 +253,7 @@ int main(int argc, char **argv)
 
         if (name == NULL && section == NULL)
         {
-            strcpy(docpath, "HELP:English/Index.guide");
+            strcpy(AROS_CHAR_BUFFER(docpath), "HELP:English/Index.guide");
             result = show_file(viewpath, sizeof(viewpath), docpath);
         }
         else if (section == NULL || *section == '\0')
@@ -287,7 +287,7 @@ int main(int argc, char **argv)
     }
     else // started from Wanderer
     {
-        strcpy(docpath, "HELP:English/Index.guide");
+        strcpy(AROS_CHAR_BUFFER(docpath), "HELP:English/Index.guide");
         result = show_file(viewpath, sizeof(viewpath), docpath);
     }
 

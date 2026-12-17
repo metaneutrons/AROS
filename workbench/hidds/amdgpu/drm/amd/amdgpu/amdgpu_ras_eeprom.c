@@ -1075,9 +1075,9 @@ amdgpu_ras_debugfs_eeprom_size_read(struct file *f, char __user *buf,
 		return size;
 
 	if (!ras || !control) {
-		res = snprintf(data, sizeof(data), "Not supported\n");
+		res = snprintf(AROS_CHAR_BUFFER(data), sizeof(data), "Not supported\n");
 	} else {
-		res = snprintf(data, sizeof(data), "%d bytes or %d records\n",
+		res = snprintf(AROS_CHAR_BUFFER(data), sizeof(data), "%d bytes or %d records\n",
 			       RAS_TBL_SIZE_BYTES, control->ras_max_record_count);
 	}
 
@@ -1162,7 +1162,7 @@ static ssize_t amdgpu_ras_debugfs_table_read(struct file *f, char __user *buf,
 		u8 data[tbl_hdr_fmt_size + 1];
 		loff_t lpos;
 
-		snprintf(data, sizeof(data), tbl_hdr_fmt,
+		snprintf(AROS_CHAR_BUFFER(data), sizeof(data), tbl_hdr_fmt,
 			 control->tbl_hdr.header,
 			 control->tbl_hdr.version,
 			 control->tbl_hdr.first_rec_offset,
@@ -1217,7 +1217,7 @@ static ssize_t amdgpu_ras_debugfs_table_read(struct file *f, char __user *buf,
 			if (res)
 				goto Out;
 			__decode_table_record_from_buf(control, &record, dare);
-			snprintf(data, sizeof(data), rec_hdr_fmt,
+			snprintf(AROS_CHAR_BUFFER(data), sizeof(data), rec_hdr_fmt,
 				 s,
 				 RAS_INDEX_TO_OFFSET(control, ai),
 				 record_err_type_str[record.err_type],
@@ -1259,7 +1259,7 @@ amdgpu_ras_debugfs_eeprom_table_read(struct file *f, char __user *buf,
 		return size;
 
 	if (!ras || !control) {
-		res = snprintf(data, sizeof(data), "Not supported\n");
+		res = snprintf(AROS_CHAR_BUFFER(data), sizeof(data), "Not supported\n");
 		if (*pos >= res)
 			return 0;
 

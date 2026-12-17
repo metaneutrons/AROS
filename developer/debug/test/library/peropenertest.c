@@ -111,7 +111,7 @@ int main (int argc, char ** argv)
     if (seglist != (BPTR)NULL)
     {
         SetProgramName("peropenertest_child");
-        RunCommand(seglist, 10*1024, "\n", 1);
+        RunCommand(seglist, 10*1024, ((UBYTE[]){"\n"}), 1);
         UnLoadSeg(seglist);
     }
     else

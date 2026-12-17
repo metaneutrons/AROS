@@ -74,9 +74,9 @@ LIBPROTO(URL_OpenA, ULONG, REG(a6, UNUSED __BASE_OR_IFACE), REG(a0, STRPTR url),
     /* prepend "http://" if URL has no method */
     if(isFlagSet(OpenURLBase->prefs->up_Flags, UPF_PREPENDHTTP))
     {
-      STRPTR colon;
+      CONST_STRPTR colon;
 
-      colon = strchr(AROS_CSTR((STRPTR)url),':');
+      colon = AROS_CONST_STRPTR(strchr(AROS_CSTR(url), ':'));
       if(colon == NULL)
         httpPrepend = TRUE;
       else
@@ -104,7 +104,7 @@ LIBPROTO(URL_OpenA, ULONG, REG(a6, UNUSED __BASE_OR_IFACE), REG(a0, STRPTR url),
         fullURL = buf;
 
       if(fullURL != NULL)
-        snprintf(fullURL, len, "http://%s", url);
+        snprintf(AROS_CHAR_BUFFER(fullURL), len, "http://%s", url);
     }
     else
       fullURL = url;
@@ -368,13 +368,13 @@ LIBPROTO(URL_LaunchPrefsAppA, ULONG, REG(a6, UNUSED __BASE_OR_IFACE), REG(a0, UN
         // Ok let's try to be backward compatible
         if(GetVar("OpenURL_Prefs_Path", name, sizeof(name), GVF_GLOBAL_ONLY) <= 0)
         {
-          strlcpy(name, "SYS:Prefs/OpenURL", sizeof(name));
+          strlcpy(AROS_CHAR_BUFFER(name), "SYS:Prefs/OpenURL", sizeof(name));
         }
       }
       else
       {
         name[0]='\"';
-        strcpy(name+1+len,"/OpenURL\"");
+        strcpy(AROS_CHAR_BUFFER(name+1+len),"/OpenURL\"");
         name[len+11]='\0';
       }
 

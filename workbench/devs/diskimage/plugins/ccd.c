@@ -362,7 +362,7 @@ static LONG ccd_parse_ini_line (STRPTR line, STRPTR *section, STRPTR *attr, STRP
 		*section = line+1;
 		line[len-1] = 0;
 	} else {
-		*value = strchr(AROS_CSTR(*attr = line), '=');
+		*value = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(*attr = line), '='));
 		if (*value) *(*value)++ = 0;
 	}
 	return NO_ERROR;
