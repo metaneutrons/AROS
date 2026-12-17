@@ -1,12 +1,12 @@
 #
 # Copyright (C) 2026, The AROS Development Team. All rights reserved.
 #
-# BFS 0.4.0 (MPL-2.0), https://github.com/metaneutrons/BFS
+# BFS 0.4.1 (MPL-2.0), https://github.com/metaneutrons/BFS
 #
 
 include $(SRCDIR)/config/aros.cfg
 
-BFS_COMMIT := 0e22aac778fecf4147b6c3cff69b58eddd597c8a
+BFS_COMMIT := dea9dc1ec813469f1ce4759466e19328ebfe646b
 BFS_OBJ := $(GENDIR)/$(CURDIR)/$(BFS_COMMIT)
 BFS_DIR := $(PORTSDIR)/bfs/BFS-$(BFS_COMMIT)
 
@@ -21,7 +21,7 @@ BFS_DIR := $(PORTSDIR)/bfs/BFS-$(BFS_COMMIT)
 #MM workbench-fs-bfs-handler : includes linklibs workbench-fs-bfs-fetch
 #MM workbench-fs-bfs-command : includes linklibs workbench-fs-bfs-fetch
 
-USER_CPPFLAGS := -DBFS_AROS=1 -DBFS_VERSION=\"0.4.0\" \
+USER_CPPFLAGS := -DBFS_AROS=1 -DBFS_VERSION=\"0.4.1\" \
     -I$(BFS_DIR)/include -iquote $(BFS_DIR)/src/amiga
 USER_CFLAGS := -std=gnu99
 
