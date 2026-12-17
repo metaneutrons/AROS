@@ -13,21 +13,21 @@
 #ifdef __mc68000__
 // A0-A7/D0-D7 /
 #   define _JMPLEN 15
-#elif __i386__
+#elif defined(__i386__) && __i386__
 #   define _JMPLEN 7
-#elif __x86_64__
+#elif defined(__x86_64__) && __x86_64__
 #   define _JMPLEN 15
-#elif __powerpc__
+#elif defined(__powerpc__) && __powerpc__
 #   define _JMPLEN 58
-#elif __arm__
+#elif defined(__arm__) && __arm__
 #   define _JMPLEN 63
-#elif __aarch64__
+#elif defined(__aarch64__) && __aarch64__
     /* AAPCS64 callee-saved: x19-x30, sp, NEON v8-v15, plus headroom */
 #   define _JMPLEN 31
 #elif defined(__riscv) && (__riscv_xlen == 64)
     /* LP64 callee-saved: ra, sp, s0-s11, fs0-fs11 in 8-byte slots */
 #   define _JMPLEN 25
-#elif __riscv
+#elif defined(__riscv) && __riscv
     /* ILP32 callee-saved: ra, sp, s0-s11 (13 slots + pad),
        then fs0-fs11 as 12 8-byte pairs at an 8-aligned offset */
 #   define _JMPLEN 37
