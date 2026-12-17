@@ -509,7 +509,9 @@ enum {
 #endif
 #define EndHGroup           End
 #define EndVGroup           End
+#ifndef EndGroup
 #define EndGroup            End
+#endif
 
 /****************************************************************************
  * BGUI-inspired alignment and spacing shorthands
