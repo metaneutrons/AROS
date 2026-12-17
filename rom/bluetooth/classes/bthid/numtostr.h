@@ -31,14 +31,7 @@ STRPTR bNumToStr(struct BTHidBinding *nhb, UWORD type, ULONG id, STRPTR defstr);
 struct HidUsageIDMap
 {
     UWORD  hum_ID;
-    STRPTR hum_String;
-};
-
-struct HidUsagePageMap
-{
-    WORD                  hupm_ID;
-    STRPTR                hupm_String;
-    const struct HidUsageIDMap *hupm_UsageIDMap;
+    char  *hum_String;
 };
 
 extern const struct HidUsageIDMap hidusage07[];
