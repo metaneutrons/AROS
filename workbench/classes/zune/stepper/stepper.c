@@ -6,6 +6,9 @@
 
 #include <devices/rawkeycodes.h>
 #include <aros/text.h>
+
+static UBYTE textLd[] = "%ld";
+
 #include <dos/dos.h>
 #include <intuition/intuition.h>
 
@@ -319,7 +322,7 @@ Object *Stepper__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     data->st_Max = 100;
     data->st_Default = 0;
     data->st_Value = 0;
-    data->st_Format = "%ld";
+    data->st_Format = textLd;
     data->st_PressedSide = STEPPER_SIDE_NONE;
     data->st_Flags = 0;
 

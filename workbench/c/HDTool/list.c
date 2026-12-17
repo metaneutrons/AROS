@@ -243,7 +243,7 @@ struct DeviceIO dio;
 		if (iscorrectType(dio.iotd))
 		{
 			printf("\tUnit=%lu: ", (unsigned long)unit);
-			if (identify(dio.iotd, id))
+			if (identify(dio.iotd, AROS_STRPTR_BUFFER(id)))
 				printf("id\n");
 			else
 				printf("unknown\n");

@@ -146,7 +146,7 @@ static void HandleRequest(struct Transaction *t)
                 };
 
                 host[0] = '\0';
-                GetHostName(t->trans_SourceEntity, host, sizeof(host));
+                GetHostName(t->trans_SourceEntity, AROS_STRPTR_BUFFER(host), sizeof(host));
                 err = CallStartService(svc, tags);
                 CloseLibrary(svc);
             }

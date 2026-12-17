@@ -8,6 +8,9 @@
 #include <aros/debug.h>
 #include <aros/text.h>
 
+static UBYTE textEmpty[] = "";
+
+
 #include <exec/types.h>
 #include <utility/tagitem.h>
 #include <libraries/mui.h>
@@ -203,7 +206,7 @@ Object *DiskInfo__OM_NEW
     STRPTR                      filesystem     = NULL;
     STRPTR                      volicon        = NULL;
 #if (1)
-    STRPTR                      handlertype    = "";
+    STRPTR                      handlertype    = textEmpty;
 #endif
     STRPTR                      unknown    = _(MSG_UNKNOWN);
 
@@ -253,8 +256,8 @@ Object *DiskInfo__OM_NEW
         SetIoErr(ERROR_DEVICE_NOT_MOUNTED);
         return NULL;
     }
-    strcpy(volicon, AROS_CSTR(volname));
-    strcat(volicon, "disk");
+    strcpy(AROS_CHAR_BUFFER(volicon), AROS_CSTR(volname));
+    strcat(AROS_CHAR_BUFFER(volicon), "disk");
     volname[strlen(AROS_CSTR(volname))-1] = '\0';
     D(bug("[DiskInfo] %s: Volume '%s'\n", __func__, volname));
 
@@ -314,14 +317,14 @@ Object *DiskInfo__OM_NEW
                         dosdevname = (UBYTE*)AROS_BSTR_ADDR(dl->dol_Name);
                         if (dl->dol_misc.dol_handler.dol_Handler)
                         {
-                            char *fscur = filesystem;
+                            char *fscur = AROS_CHAR_BUFFER(filesystem);
                             filesystem = AllocVec(strlen(fscur) + AROS_BSTR_strlen(dl->dol_misc.dol_handler.dol_Handler) + 4, MEMF_ANY);
-                            sprintf(filesystem,"%s (%s)", fscur, AROS_BSTR_ADDR(dl->dol_misc.dol_handler.dol_Handler));
+                            sprintf(AROS_CHAR_BUFFER(filesystem),"%s (%s)", fscur, AROS_BSTR_ADDR(dl->dol_misc.dol_handler.dol_Handler));
                         }
                         if (fsstartup != NULL)
                         {
                            deviceinfo = AllocVec(AROS_BSTR_strlen(fsstartup->fssm_Device) + (fsstartup->fssm_Unit/10 + 1) + 7, MEMF_CLEAR);
-                           sprintf(deviceinfo,"%s %s %d", (UBYTE*)AROS_BSTR_ADDR(fsstartup->fssm_Device), _(MSG_UNIT), (int)fsstartup->fssm_Unit);
+                           sprintf(AROS_CHAR_BUFFER(deviceinfo),"%s %s %d", (UBYTE*)AROS_BSTR_ADDR(fsstartup->fssm_Device), _(MSG_UNIT), (int)fsstartup->fssm_Unit);
                         }
                         break;
                     }
@@ -528,7 +531,7 @@ Object *DiskInfo__OM_NEW
     data->dki_VolumeFree    = volfreeobj;
 
     data->dki_DOSDev        = AllocVec(strlen(AROS_CSTR(dosdevname)) +2, MEMF_CLEAR);
-    sprintf(data->dki_DOSDev, "%s:", dosdevname);
+    sprintf(AROS_CHAR_BUFFER(data->dki_DOSDev), "%s:", dosdevname);
 
     data->dki_DOSDevInfo = deviceinfo;
     data->dki_FileSys = filesystem;

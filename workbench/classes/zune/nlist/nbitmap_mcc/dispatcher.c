@@ -83,7 +83,7 @@ static VOID setstr(STRPTR *dest, STRPTR str)
 
     len = strlen(AROS_CSTR(str)) + 1;
     if((*dest = AllocVecShared(len, MEMF_ANY)) != NULL)
-      strlcpy(*dest, AROS_CSTR(str), len);
+      strlcpy(AROS_CHAR_BUFFER(*dest), AROS_CSTR(str), len);
   }
 
   LEAVE();

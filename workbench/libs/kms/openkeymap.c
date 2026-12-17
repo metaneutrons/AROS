@@ -98,7 +98,7 @@
 	if (!name)
 	    return NULL;
 
-        strcpy(name, PREFIX_STR);
+        strcpy(AROS_CHAR_BUFFER(name), PREFIX_STR);
 	AddPart(name, km_name, buflen);
     }
 

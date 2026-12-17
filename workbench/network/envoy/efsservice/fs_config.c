@@ -71,7 +71,7 @@ static void ExportOpen(struct FSServer *srv, struct Export *e)
         return;
     }
     e->IsFS = IsFileSystem(e->Path);
-    if (!NameFromLock(e->RootLock, e->RootPath, sizeof(e->RootPath)))
+    if (!NameFromLock(e->RootLock, AROS_STRPTR_BUFFER(e->RootPath), sizeof(e->RootPath)))
         strcpy(e->RootPath, e->Path);
     ExportVolume(srv, e);
     FSLOG(srv, "export '%s' = %s (%s), flags 0x%lx, %lu access entries, volume '%s' id 0x%lx\n",
@@ -85,8 +85,8 @@ static void AddExport(struct FSServer *srv, struct MinList *list, const UBYTE *c
 
     if (len < 132 || !(e = AllocVec(sizeof(struct Export), MEMF_CLEAR | MEMF_PUBLIC)))
         return;
-    EfsGetCStr(chunk, len, 0, e->Path, sizeof(e->Path));
-    EfsGetCStr(chunk, len, 64, e->Name, sizeof(e->Name));
+    EfsGetCStr(chunk, len, 0, AROS_STRPTR_BUFFER(e->Path), sizeof(e->Path));
+    EfsGetCStr(chunk, len, 64, AROS_STRPTR_BUFFER(e->Name), sizeof(e->Name));
     e->Flags = EfsGet32(chunk + 128);
     e->NumAccess = (len - 132) / 4;
     if (e->NumAccess)

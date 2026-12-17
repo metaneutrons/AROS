@@ -103,7 +103,7 @@ static BOOL ListMatches(struct PamBase *PamBase, STRPTR list, CONST_STRPTR value
                 return TRUE;
             continue;
         }
-        if (ParsePatternNoCase(item, pat, sizeof(pat)) >= 0 && MatchPatternNoCase(pat, (STRPTR)value))
+        if (ParsePatternNoCase(item, AROS_STRPTR_BUFFER(pat), sizeof(pat)) >= 0 && MatchPatternNoCase(pat, (STRPTR)value))
             return TRUE;
     }
     return FALSE;
@@ -157,7 +157,7 @@ static BOOL TimeMatches(struct PamBase *PamBase, STRPTR spec)
         LONG a, b;
         if (StrToLong(range, &a) < 0)
             return FALSE;
-        p = strchr(AROS_CSTR(range), '-');
+        p = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(range), '-'));
         if (!p || StrToLong(p + 1, &b) < 0)
             return FALSE;
         from = (a / 100) * 60 + a % 100;
@@ -201,13 +201,13 @@ static LONG AccessAcctMgmt(struct PamBase *PamBase, struct PamHandle *h, ULONG f
         while (res == PAM_IGNORE && FGets(file, line, MAXLINE - 1))
         {
             lineno++;
-            if ((p = strchr(AROS_CSTR(line), ';')))
+            if ((p = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(line), ';'))))
                 *p = '\0';
             /* split at ':' */
             for (n = 0, p = line; n < 5; n++)
             {
                 field[n] = p;
-                if (!(p = strchr(AROS_CSTR(p), ':')))
+                if (!(p = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(p), ':'))))
                 {
                     n++;
                     break;

@@ -27,7 +27,7 @@ AROS_LH0(struct GlyphEngine *, OpenEngine,
 
     if ((ge = AllocGE()) != NULL) {
         ge->gle_Library = (struct Library *)LIBBASE;
-        ge->gle_Name = (UBYTE *)EngineName;
+        ge->gle_Name = AROS_CHAR_BUFFER((UBYTE *)EngineName);
     }
 
     D(bug(" returning 0x%p\n", ge));

@@ -72,7 +72,7 @@ int UTF16ToSystem(struct CDVDBase *global, char *from, char *to, unsigned char l
 	 * CodesetsConvertA(), so we have to do this copy-deallocate
 	 * operation.
 	 */
-	str = CodesetsConvertStrA(tags);
+	str = AROS_CHAR_BUFFER(CodesetsConvertStrA(tags));
 	if (str)
 	{
 	    if (l <= (ULONG)to_len)

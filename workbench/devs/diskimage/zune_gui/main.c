@@ -26,6 +26,10 @@
 
 #include "diskimagegui.h"
 #include <aros/text.h>
+
+static UBYTE textEmpty[] = "";
+static UBYTE textValue[] = "#?";
+
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <proto/intuition.h>
@@ -99,10 +103,10 @@ int main (void) {
 
 	FileReq = MUI_AllocAslRequestTags(ASL_FileRequest,
 		ASLFR_SleepWindow,		TRUE,
-		ASLFR_InitialDrawer,	TTString(Icon, AROS_CONST_STRPTR("FILEDIR"), ""),
+		ASLFR_InitialDrawer,	TTString(Icon, AROS_CONST_STRPTR("FILEDIR"), textEmpty),
 		ASLFR_DoSaveMode,		FALSE,
 		ASLFR_DoPatterns,		TRUE,
-		ASLFR_InitialPattern,	TTString(Icon, AROS_CONST_STRPTR("PATTERN"), "#?"),
+		ASLFR_InitialPattern,	TTString(Icon, AROS_CONST_STRPTR("PATTERN"), textValue),
 		TAG_END);
 	if (!FileReq) {
 		goto error;
@@ -307,7 +311,7 @@ HOOKPROTO(ListviewPluginFunc, IPTR, struct DiskImagePlugin *plugin, APTR unused)
 		e->is_builtin = (plugin->Flags & PLUGIN_FLAG_BUILTIN) ? TRUE : FALSE;
 		e->has_write = plugin->plugin_Write ? TRUE : FALSE;
 		e->priority = NULL;
-		e->name = plugin->Node.ln_Name;
+		e->name = AROS_STRPTR_BUFFER(plugin->Node.ln_Name);
 		DoMethod(Gui.gad[GID_PLUGINLIST], MUIM_List_InsertSingle, e, MUIV_List_Insert_Bottom);
 	}
 	return 0;

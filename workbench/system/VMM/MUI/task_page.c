@@ -391,12 +391,12 @@ if ((task->tc_Node.ln_Type == NT_PROCESS) && (CLI != NULL) &&
     (CLI->cli_CommandName != NULL))
   {
   unsigned int len;
-  name = AROS_BSTR_ADDR(CLI->cli_CommandName);
+  name = AROS_CHAR_BUFFER(AROS_BSTR_ADDR(CLI->cli_CommandName));
   if (name && ((len = AROS_BSTR_strlen(CLI->cli_CommandName)) != 0))
     {
     strncpy (my_buffer, name, len);
     my_buffer [len] = 0;
-    name = FilePart (my_buffer);
+    name = AROS_CHAR_BUFFER(FilePart (my_buffer));
     }
   else
     name = task->tc_Node.ln_Name;

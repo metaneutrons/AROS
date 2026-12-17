@@ -70,7 +70,7 @@ static int ApplyFile(CONST_STRPTR filename, struct List *entries)
         Printf(AROS_CONST_STRPTR("ServicesConfig: cannot open %s\n"), filename);
         return RETURN_ERROR;
     }
-    while (FGets(fh, line, sizeof(line)))
+    while (FGets(fh, AROS_STRPTR_BUFFER(line), sizeof(line)))
     {
         char *cursor = line, *word;
 

@@ -22,7 +22,7 @@ static void ntf_Copy(STRPTR dst, CONST_STRPTR src, ULONG size)
 {
     if (!src)
         src = AROS_CONST_STRPTR("");
-    strncpy(dst, AROS_CSTR(src), size - 1);
+    strncpy(AROS_CHAR_BUFFER(dst), AROS_CSTR(src), size - 1);
     dst[size - 1] = '\0';
 }
 

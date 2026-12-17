@@ -153,7 +153,7 @@ static BOOL AddEntry(struct PamBase *PamBase, struct PamHandle *h, LONG group, L
         for (i = 0; i < argc; i++)
         {
             e->Argv[i] = p;
-            strcpy(p, AROS_CSTR(argv[i]));
+            strcpy(AROS_CHAR_BUFFER(p), AROS_CSTR(argv[i]));
             p += strlen(AROS_CSTR(argv[i])) + 1;
         }
         e->Argc = argc;

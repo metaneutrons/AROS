@@ -47,12 +47,12 @@ SAVEDS ASM LONG NetInfoStartup(void)
         dev->nid_WorkerID = GetETaskID(FindTask(NULL));
         D(bug("[NetInfo:Server] %s: device @ 0x%p\n", __func__, dev));
 
-        len = GetVar("SYS/userdb", buf, sizeof(buf), GVF_GLOBAL_ONLY);
+        len = GetVar("SYS/userdb", AROS_STRPTR_BUFFER(buf), sizeof(buf), GVF_GLOBAL_ONLY);
         if (len > 0) {
             dev->nid_dbuser = AROS_CSTR(StrDup(AROS_CONST_STRPTR(buf)));
         } else
             dev->nid_dbuser = dbuser_default;
-        len = GetVar("SYS/groupdb", buf, sizeof(buf), GVF_GLOBAL_ONLY);
+        len = GetVar("SYS/groupdb", AROS_STRPTR_BUFFER(buf), sizeof(buf), GVF_GLOBAL_ONLY);
         if (len > 0) {
             dev->nid_dbgroup = AROS_CSTR(StrDup(AROS_CONST_STRPTR(buf)));
         } else

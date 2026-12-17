@@ -74,7 +74,7 @@ struct IntuiText *makeitext(struct GadToolsBase_intern *GadToolsBase,
                                            string never contains */
 
     underscore = (UBYTE)GetTagData(GT_Underscore, underscore, taglist);
-    underscorepos = strchr(AROS_CSTR(ng->ng_GadgetText), underscore);
+    underscorepos = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(ng->ng_GadgetText), underscore));
     gadgettextlen = strlen(AROS_CSTR(ng->ng_GadgetText));
     
     if (ng->ng_TextAttr)
@@ -91,7 +91,7 @@ struct IntuiText *makeitext(struct GadToolsBase_intern *GadToolsBase,
     } else {
         font = dri->dri_Font;
         
-        fontname  = dri->dri_Font->tf_Message.mn_Node.ln_Name;
+        fontname  = AROS_STRPTR_BUFFER(dri->dri_Font->tf_Message.mn_Node.ln_Name);
         fontysize = dri->dri_Font->tf_YSize;
         fontstyle = dri->dri_Font->tf_Style;
         fontflags = dri->dri_Font->tf_Flags;
@@ -378,7 +378,7 @@ Object *gt_newframe(struct GadToolsBase_intern *GadToolsBase,
     tags[4].ti_Data = TRUE;
     tags[5].ti_Tag  = TAG_DONE;
 
-    return NewObjectA(NULL, FRAMEICLASS, tags);
+    return NewObjectA(NULL, ((UBYTE[]){FRAMEICLASS}), tags);
 }
 
 /**********************************************************************************************/

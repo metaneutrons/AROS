@@ -55,8 +55,8 @@
        return (FALSE);
 
     /* Construct the icon's name */
-    strcpy (infofilename, AROS_CSTR(name));
-    strcat (infofilename, ".info");
+    strcpy (AROS_CHAR_BUFFER(infofilename), AROS_CSTR(name));
+    strcat (AROS_CHAR_BUFFER(infofilename), ".info");
 
     lock = Lock(infofilename, SHARED_LOCK);
     if (lock) {

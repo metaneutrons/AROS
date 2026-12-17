@@ -72,7 +72,7 @@ void InitConfig(Object *obj, struct InstData *data)
     // with MUI4's realtime prefs the configuration might change upon
     // canceling MUI prefs and hence we would operate on invalid data.
     strlcpy(data->InactiveBackgroundBuffer, AROS_CSTR((STRPTR)setting), sizeof(data->InactiveBackgroundBuffer));
-    data->InactiveBackground = data->InactiveBackgroundBuffer;
+    data->InactiveBackground = AROS_STRPTR_BUFFER(data->InactiveBackgroundBuffer);
   }
   else
     data->InactiveBackground = (STRPTR)CFG_BetterString_InactiveBack_Def;
@@ -83,7 +83,7 @@ void InitConfig(Object *obj, struct InstData *data)
     // with MUI4's realtime prefs the configuration might change upon
     // canceling MUI prefs and hence we would operate on invalid data.
     strlcpy(data->ActiveBackgroundBuffer, AROS_CSTR((STRPTR)setting), sizeof(data->ActiveBackgroundBuffer));
-    data->ActiveBackground = data->ActiveBackgroundBuffer;
+    data->ActiveBackground = AROS_STRPTR_BUFFER(data->ActiveBackgroundBuffer);
   }
   else
     data->ActiveBackground = (STRPTR)CFG_BetterString_ActiveBack_Def;

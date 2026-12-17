@@ -1110,6 +1110,15 @@ char **mxlabels;
     disable_skip(FALSE);
 }
 
+static SIPTR GetSignedAttribute(IPTR attribute, Object *object)
+{
+    IPTR value = 0;
+
+    GetAttr(attribute, object, &value);
+    return (SIPTR)value;
+}
+
+
 
 /*
  * Ask user for a boolean
@@ -1212,7 +1221,7 @@ int i, m;
                 }
                 WaitCTRL(sigs);
             }
-            GetAttr(MUIA_Radio_Active, levelmx, &retval);
+            retval = GetSignedAttribute(MUIA_Radio_Active, levelmx);
 
             DelContents(wc);
             show_back(NULL);
@@ -1313,7 +1322,7 @@ char minmax[MAXARGSIZE];
                         running = FALSE;
                         break;
                     case Push_Proceed:
-                        GetAttr(MUIA_String_Integer, st, &retval);
+                        retval = GetSignedAttribute(MUIA_String_Integer, st);
                         if ( retval <= max && retval >= min)
                         {
                             running = FALSE;
@@ -1334,7 +1343,7 @@ char minmax[MAXARGSIZE];
                 }
                 WaitCTRL(sigs);
             }
-            GetAttr(MUIA_String_Integer, st, &retval);
+            retval = GetSignedAttribute(MUIA_String_Integer, st);
 
             DelContents(wc);
             show_back(NULL);
@@ -1551,7 +1560,7 @@ int i, max = 0;
                 }
                 WaitCTRL(sigs);
             }
-            GetAttr(MUIA_Radio_Active, levelmx, &retval);
+            retval = GetSignedAttribute(MUIA_Radio_Active, levelmx);
 
             DelContents(wc);
             show_back(NULL);
@@ -2104,7 +2113,6 @@ char **mxlabels = NULL;
 int i, max = 0;
 Object *marks[33];
 Object *labels[33];
-long int val;
 BOOL j;
 
     NeedPROMPT(pl);
@@ -2209,8 +2217,7 @@ BOOL j;
             retval = 0;
             for ( i = 0 ; i < max ; i++ )
             {
-                GetAttr(MUIA_Selected, marks[i], &val);
-                if (val)
+                if (GetSignedAttribute(MUIA_Selected, marks[i]))
                 {
                     retval |= 1<<i;
                 }

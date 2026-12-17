@@ -127,7 +127,7 @@ LONG readLine(ShellState *ss, struct CommandLineInterface *cli, Buffer *out, WOR
 
     if (checkPipe(pchar, mchar, buf, j))
     {
-        if ((error = bufferInsert(PIPE_NAME, sizeof(PIPE_NAME) - 1, out, ss)))
+        if ((error = bufferInsert(((UBYTE[]){PIPE_NAME}), sizeof(PIPE_NAME) - 1, out, ss)))
             return error;
     }
 

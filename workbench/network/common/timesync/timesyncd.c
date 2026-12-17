@@ -621,7 +621,7 @@ enum { A_SERVER, A_CONFIG, A_ONCE, A_VERBOSE, A_NOSET, A_NOBATT,
 
 /* Load the config file (ENV:, falling back to ENVARC:) and lay the
  * command-line overrides on top. */
-static void load_config(struct TSConfig *c, const char *cfgpath, IPTR *args)
+static void load_config(struct TSConfig *c, const char *cfgpath, SIPTR *args)
 {
     cfg_defaults(c);
     if (cfgpath)
@@ -655,7 +655,7 @@ int main(void)
 {
     struct TSConfig cfg;
     struct RDArgs *rda = NULL;
-    IPTR args[A_COUNT] = { 0 };
+    SIPTR args[A_COUNT] = { 0 };
     const char *cfgpath = NULL;
     struct MsgPort *port = NULL;
     struct NotifyRequest nr;

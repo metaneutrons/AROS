@@ -61,7 +61,7 @@ static void GetHost(STRPTR buf, ULONG size)
     buf[0] = '\0';
     if (s)
     {
-        strncpy(buf, AROS_CSTR((CONST_STRPTR)s), size - 1);
+        strncpy(AROS_CHAR_BUFFER(buf), AROS_CSTR((CONST_STRPTR)s), size - 1);
         buf[size - 1] = '\0';
     }
 }
@@ -72,7 +72,7 @@ static void SelectHost(void)
 
     if (!EnvoyBase)
         return;
-    GetHost(host, sizeof(host));
+    GetHost(AROS_STRPTR_BUFFER(host), sizeof(host));
     if (HostRequest(HREQ_Buffer, (IPTR)host, HREQ_BuffSize, sizeof(host),
                     HREQ_Window, (IPTR)IWindow(), HREQ_OptimWindow, (IPTR)IWindow(), TAG_DONE))
         set(hoststr, MUIA_String_Contents, (IPTR)host);
@@ -86,7 +86,7 @@ static void ListVolumes(void)
     ULONG rc;
     LONG count = 0;
 
-    GetHost(host, sizeof(host));
+    GetHost(AROS_STRPTR_BUFFER(host), sizeof(host));
     if (!host[0])
     {
         Status(_(MSG_STATUS_NOHOST));
@@ -121,7 +121,7 @@ static void ListVolumes(void)
     set(app, MUIA_Application_Sleep, FALSE);
     if (rc)
     {
-        Status(AROS_CONST_STRPTR("%s: %s"), host, Imp_ErrorText(rc, err, sizeof(err)));
+        Status(AROS_CONST_STRPTR("%s: %s"), host, Imp_ErrorText(rc, AROS_STRPTR_BUFFER(err), sizeof(err)));
         return;
     }
     for (n = list.lh_Head; n->ln_Succ; n = n->ln_Succ, count++)
@@ -148,10 +148,10 @@ static void Connect(void)
         return;
     }
     get(mode, MUIA_Cycle_Active, &location);
-    Imp_DeviceName(dev, sizeof(dev), AROS_CONST_STRPTR(listedhost), export);
+    Imp_DeviceName(AROS_STRPTR_BUFFER(dev), sizeof(dev), AROS_CONST_STRPTR(listedhost), export);
     Status(_(MSG_STATUS_MOUNTING), export);
     set(app, MUIA_Application_Sleep, TRUE);
-    err = Imp_Mount(AROS_CONST_STRPTR(listedhost), export, &login, (LONG)location, path, sizeof(path), vol, sizeof(vol));
+    err = Imp_Mount(AROS_CONST_STRPTR(listedhost), export, &login, (LONG)location, AROS_STRPTR_BUFFER(path), sizeof(path), AROS_STRPTR_BUFFER(vol), sizeof(vol));
     set(app, MUIA_Application_Sleep, FALSE);
     if (err == ERROR_OBJECT_EXISTS)
         Status(_(MSG_STATUS_ALREADY), dev);
@@ -166,7 +166,7 @@ static void Connect(void)
             reason[sizeof(reason) - 1] = '\0';
         }
         else
-            Fault(err, NULL, reason, sizeof(reason));
+            Fault(err, NULL, AROS_STRPTR_BUFFER(reason), sizeof(reason));
         Status(_(MSG_STATUS_MOUNTFAIL), dev, reason);
     }
     else

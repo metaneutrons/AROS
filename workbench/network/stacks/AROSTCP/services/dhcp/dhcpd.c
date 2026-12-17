@@ -60,7 +60,9 @@ struct Library *NetServicesBase;
 static char dhclient_path[256];
 
 static const TEXT dhcpv4_name[] = "AROSTCP DHCP client";
+#if INET6
 static const TEXT dhcpv6_name[] = "AROSTCP DHCPv6 client";
+#endif
 static const TEXT dhclient_cmd[] = "dhclient";
 
 /*
@@ -265,7 +267,7 @@ int main(void)
     /* Which DHCP client to run is THIS service's concern, not the stack's: use
      * our own optional override (ENV:AROSTCP/dhcp/client), else the install
      * default. */
-    if(GetVar("AROSTCP/dhcp/client", dhclient_path, sizeof(dhclient_path),
+    if(GetVar("AROSTCP/dhcp/client", AROS_STRPTR_BUFFER(dhclient_path), sizeof(dhclient_path),
               GVF_GLOBAL_ONLY) <= 0)
         strcpy(dhclient_path, DHCLIENT_FALLBACK);
 

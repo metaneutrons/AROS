@@ -2607,7 +2607,7 @@ struct MUI_NListtree_TreeNode *DuplicateNode( struct NListtree_Data *data, struc
 
       if((new->ln_Name = (STRPTR)AllocVecPooled(data->TreePool, len)) != NULL)
       {
-        strlcpy(new->ln_Name, AROS_CSTR(nodetodup->tn_Name), len);
+        strlcpy(AROS_CHAR_BUFFER(new->ln_Name), AROS_CSTR(nodetodup->tn_Name), len);
         SET_FLAG(new->ln_IFlags, TNIF_ALLOCATED);
       }
     }
@@ -2804,7 +2804,7 @@ static void InsertTreeImages( struct NListtree_Data *data, struct MUI_NListtree_
       if ( otn->tn_Space > 0 )
       {
         snprintf(tmp, sizeof(tmp), "\033O[%p;%x;%d,%d]", (APTR)data->Image[IMAGE_Tree].ListImage, (unsigned int)MUIA_TI_Spec, (int)SPEC_Space, (int)otn->tn_Space);
-        strlcat(data->buf, tmp, DATA_BUF_SIZE);
+        strlcat(AROS_CHAR_BUFFER(data->buf), tmp, DATA_BUF_SIZE);
 
         otn->tn_ImagePos += otn->tn_Space;
         otn->tn_Space = 0;
@@ -2820,7 +2820,7 @@ static void InsertTreeImages( struct NListtree_Data *data, struct MUI_NListtree_
         if(isFlagSet(data->Flags, NLTF_NO_ROOT_TREE) && gp->tn_Parent == NULL)
         {
           snprintf(tmp, sizeof(tmp), "\033O[%p;%x;%d,%d]", (APTR)data->Image[IMAGE_Tree].ListImage, (unsigned int)MUIA_TI_Spec, (int)SPEC_Space, (int)x2);
-          strlcat(data->buf, tmp, DATA_BUF_SIZE);
+          strlcat(AROS_CHAR_BUFFER(data->buf), tmp, DATA_BUF_SIZE);
 
           otn->tn_ImagePos += x2;
         }
@@ -2832,7 +2832,7 @@ static void InsertTreeImages( struct NListtree_Data *data, struct MUI_NListtree_
             x2 += 2;
 
           snprintf(tmp, sizeof(tmp), "\033O[%p;%x;%d,%d]", (APTR)data->Image[IMAGE_Tree].ListImage, (unsigned int)MUIA_TI_Spec, (int)x1, (int)x2);
-          strlcat(data->buf, tmp, DATA_BUF_SIZE);
+          strlcat(AROS_CHAR_BUFFER(data->buf), tmp, DATA_BUF_SIZE);
 
           otn->tn_ImagePos += x2;
         }
@@ -2861,7 +2861,7 @@ static void InsertImage( struct NListtree_Data *data, struct MUI_NListtree_TreeN
     }
 
     snprintf(tmp, sizeof(tmp), "\033O[%p]", (APTR)data->Image[x1].ListImage);
-    strlcat(data->buf, tmp, DATA_BUF_SIZE);
+    strlcat(AROS_CHAR_BUFFER(data->buf), tmp, DATA_BUF_SIZE);
 
     x1 = SPEC_Hor;
 
@@ -2869,13 +2869,13 @@ static void InsertImage( struct NListtree_Data *data, struct MUI_NListtree_TreeN
     if(data->IndentWidth > 0)
     {
       snprintf(tmp, sizeof(tmp), "\033O[%p;%x;%d,%d]", (APTR)data->Image[IMAGE_Tree].ListImage, (unsigned int)MUIA_TI_Spec, (int)x1, (int)data->IndentWidth);
-      strlcat(data->buf, tmp, DATA_BUF_SIZE);
+      strlcat(AROS_CHAR_BUFFER(data->buf), tmp, DATA_BUF_SIZE);
     }
 
     if(data->UseFolderImage == TRUE)
     {
       snprintf(tmp, sizeof(tmp), "\033O[%p]\033O[%p;%x;%d,%d]", (APTR)data->Image[IMAGE_Folder].ListImage, (APTR)data->Image[IMAGE_Tree].ListImage, (unsigned int)MUIA_TI_Spec, (int)SPEC_Space, (int)3);
-      strlcat(data->buf, tmp, DATA_BUF_SIZE);
+      strlcat(AROS_CHAR_BUFFER(data->buf), tmp, DATA_BUF_SIZE);
     }
   }
 }
@@ -2977,7 +2977,7 @@ HOOKPROTONHNO(_ConstructFunc, APTR, struct MUIP_NListtree_ConstructMessage *msg)
 
     if((retdata = AllocVecPooled(msg->MemPool, len)))
     {
-      strlcpy( (STRPTR)retdata, AROS_CSTR((STRPTR)msg->UserData), len );
+      strlcpy( (char *)retdata, AROS_CSTR((STRPTR)msg->UserData), len );
 
       D(DBF_LISTTREE, "Internal CostructHook ==> Data: '%s'", (STRPTR)msg->UserData);
 
@@ -4854,7 +4854,7 @@ static VOID SetAttributes( struct NListtree_Data *data, struct opSet *msg, BOOL 
 
         if((data->Format = AllocVecPooled( data->MemoryPool, len)))
         {
-          strlcpy( data->Format, AROS_CSTR((STRPTR)tag->ti_Data), len );
+          strlcpy( AROS_CHAR_BUFFER(data->Format), AROS_CSTR((STRPTR)tag->ti_Data), len );
 
           if ( !initial )
             nnset( data->Obj, MUIA_NList_Format, data->Format );
@@ -6463,9 +6463,9 @@ IPTR _NList_Display(struct IClass *cl, Object *obj, struct MUIP_NList_Display *m
       DrawImages(tn, tn, data, 0);
 
     if(msg->preparses[data->TreeColumn] != NULL)
-      strlcat(data->buf, AROS_CSTR(msg->preparses[data->TreeColumn]), DATA_BUF_SIZE);
+      strlcat(AROS_CHAR_BUFFER(data->buf), AROS_CSTR(msg->preparses[data->TreeColumn]), DATA_BUF_SIZE);
 
-    strlcat(data->buf, AROS_CSTR(msg->strings[data->TreeColumn]), DATA_BUF_SIZE);
+    strlcat(AROS_CHAR_BUFFER(data->buf), AROS_CSTR(msg->strings[data->TreeColumn]), DATA_BUF_SIZE);
 
     D(DBF_DRAW, "%s - %s", isFlagSet(data->Flags, NLTF_QUIET) ? "QUIET" : "RUN", data->buf);
 
@@ -7067,7 +7067,7 @@ IPTR _NListtree_Insert(struct IClass *cl, Object *obj, struct MUIP_NListtree_Ins
   struct MUI_NListtree_TreeNode *tn = NULL;
   struct MUI_NListtree_ListNode *ln;
   APTR user;
-  static const char *np = "*** NULL POINTER ***";
+  static UBYTE np[] = "*** NULL POINTER ***";
 
   D(DBF_LISTTREE, "MUIM_NListtree_Insert: name=%s flags=0x%p listnode:0x%p prevnode:0x%p  %ld",msg->Name,msg->Flags,msg->ListNode,msg->PrevNode,data->NumEntries);
 
@@ -7103,7 +7103,7 @@ IPTR _NListtree_Insert(struct IClass *cl, Object *obj, struct MUIP_NListtree_Ins
     struct MUI_NListtree_ListNode *li;
 
     if ( !msg->Name )
-      msg->Name = (char *)np;
+      msg->Name = np;
 
     /*
     **  Should we duplicate the supplied node name?
@@ -7112,7 +7112,7 @@ IPTR _NListtree_Insert(struct IClass *cl, Object *obj, struct MUIP_NListtree_Ins
     {
       int len = strlen( AROS_CSTR(msg->Name) ) + 1;
       tn->tn_Name = (STRPTR)AllocVecPooled( data->TreePool, len );
-      strlcpy( tn->tn_Name, AROS_CSTR(msg->Name), len );
+      strlcpy( AROS_CHAR_BUFFER(tn->tn_Name), AROS_CSTR(msg->Name), len );
       SET_FLAG(tn->tn_IFlags, TNIF_ALLOCATED);
     }
     else
@@ -7392,7 +7392,7 @@ INLINE STRPTR mystrtok( STRPTR string, STRPTR buf, ULONG bufsize, STRPTR delimit
     {
       if ( *str == *del )
       {
-        strncpy( buf, AROS_CSTR(string), MIN( (LONG)bufsize - 1, ( str - string ) ) );
+        strncpy( AROS_CHAR_BUFFER(buf), AROS_CSTR(string), MIN( (LONG)bufsize - 1, ( str - string ) ) );
         buf[MIN( (LONG)bufsize - 1, ( str - string ) )] = 0;
 
         return( &str[1] );
@@ -7404,7 +7404,7 @@ INLINE STRPTR mystrtok( STRPTR string, STRPTR buf, ULONG bufsize, STRPTR delimit
     str++;
   }
 
-  strncpy( buf, AROS_CSTR(string), MIN( (LONG)bufsize - 1, ( str - string ) ) );
+  strncpy( AROS_CHAR_BUFFER(buf), AROS_CSTR(string), MIN( (LONG)bufsize - 1, ( str - string ) ) );
   buf[MIN( (LONG)bufsize - 1, ( str - string ) )] = 0;
 
   return( str );
@@ -7418,10 +7418,10 @@ IPTR _NListtree_InsertStruct(struct IClass *cl, Object *obj, struct MUIP_NListtr
   struct NListtree_Data *data = INST_DATA(cl, obj);
   STRPTR p, token;
   ULONG len;
-  static const char *np = "*** NULL POINTER ***";
+  static UBYTE np[] = "*** NULL POINTER ***";
 
   if ( !msg->Name )
-    msg->Name = (char *)np;
+    msg->Name = np;
 
   if((token = AllocVecPooled(data->MemoryPool, len = (strlen(AROS_CSTR(msg->Name)) + 1))))
   {
@@ -8693,7 +8693,7 @@ IPTR _NListtree_Rename(struct IClass *cl, Object *obj, struct MUIP_NListtree_Ren
       FreeVecPooled( data->TreePool, tn->tn_Name );
 
       tn->tn_Name = (STRPTR)AllocVecPooled( data->TreePool, len );
-      strlcpy( tn->tn_Name, AROS_CSTR(msg->NewName), len );
+      strlcpy( AROS_CHAR_BUFFER(tn->tn_Name), AROS_CSTR(msg->NewName), len );
       SET_FLAG(tn->tn_IFlags, TNIF_ALLOCATED);
     }
     else
