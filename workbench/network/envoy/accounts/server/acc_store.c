@@ -14,6 +14,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/security.h>
 #include <proto/pam.h>
@@ -109,7 +110,7 @@ static void InsertUser(struct AccStore *s, struct AccUser *u)
     struct AccUser *n;
     ForeachNode(&s->Users, n)
     {
-        if (AccStricmp(u->Name, n->Name) < 0)
+        if (AccStricmp(AROS_CONST_STRPTR(u->Name), AROS_CONST_STRPTR(n->Name)) < 0)
         {
             Insert((struct List *)&s->Users, (struct Node *)u, ((struct Node *)n)->ln_Pred);
             return;
@@ -123,7 +124,7 @@ static void InsertGroup(struct AccStore *s, struct AccGroup *g)
     struct AccGroup *n;
     ForeachNode(&s->Groups, n)
     {
-        if (AccStricmp(g->Name, n->Name) < 0)
+        if (AccStricmp(AROS_CONST_STRPTR(g->Name), AROS_CONST_STRPTR(n->Name)) < 0)
         {
             Insert((struct List *)&s->Groups, (struct Node *)g, ((struct Node *)n)->ln_Pred);
             return;
@@ -179,7 +180,7 @@ static BOOL AddMemberSorted(struct AccStore *s, struct AccGroup *g, UWORD uid)
     for (pos = 0; pos < g->NumMembers; pos++)
     {
         struct AccUser *m = StoreUserById(s, g->Members[pos]);
-        if (m && AccStricmp(u->Name, m->Name) < 0)
+        if (m && AccStricmp(AROS_CONST_STRPTR(u->Name), AROS_CONST_STRPTR(m->Name)) < 0)
             break;
     }
     for (i = g->NumMembers; i > pos; i--)
@@ -263,19 +264,19 @@ static void ReadConfigLevels(struct AccStore *s)
 
     s->PasswdUidLevel = ACC_NOBODY_UID;
     s->PasswdGidLevel = ACC_NOBODY_UID;
-    if (!s->ConfigPath[0] || !(data = ReadWholeFile(s->ConfigPath, &len)))
+    if (!s->ConfigPath[0] || !(data = ReadWholeFile(AROS_CONST_STRPTR(s->ConfigPath), &len)))
         return;
     {
         STRPTR p = (STRPTR)data;
         while (p && *p)
         {
-            STRPTR nl = strchr(p, '\n');
+            STRPTR nl = strchr(AROS_CSTR(p), '\n');
             if (nl)
                 *nl = '\0';
-            if (!strncmp(p, "PASSWDUIDLEVEL=", 15))
-                s->PasswdUidLevel = (UWORD)strtoul(p + 15, NULL, 10);
-            else if (!strncmp(p, "PASSWDGIDLEVEL=", 15))
-                s->PasswdGidLevel = (UWORD)strtoul(p + 15, NULL, 10);
+            if (!strncmp(AROS_CSTR(p), "PASSWDUIDLEVEL=", 15))
+                s->PasswdUidLevel = (UWORD)strtoul(AROS_CSTR(p + 15), NULL, 10);
+            else if (!strncmp(AROS_CSTR(p), "PASSWDGIDLEVEL=", 15))
+                s->PasswdGidLevel = (UWORD)strtoul(AROS_CSTR(p + 15), NULL, 10);
             p = nl ? nl + 1 : NULL;
         }
     }
@@ -292,12 +293,12 @@ static void LoadFiles(struct AccStore *s)
     ReadConfigLevels(s);
 
     /* UserID|Password|uid|gid|UserName|HomeDir|Shell */
-    if ((data = ReadWholeFile(s->PasswdPath, &len)))
+    if ((data = ReadWholeFile(AROS_CONST_STRPTR(s->PasswdPath), &len)))
     {
         p = (STRPTR)data;
         while (p && *p)
         {
-            STRPTR nl = strchr(p, '\n'), part[7];
+            STRPTR nl = strchr(AROS_CSTR(p), '\n'), part[7];
             if (nl)
                 *nl = '\0';
             if (*p && SplitFields(p, part, 7) == 7)
@@ -307,8 +308,8 @@ static void LoadFiles(struct AccStore *s)
                 {
                     AccCopyName(u->Name, part[0], sizeof(u->Name));
                     AccCopyName(u->Hash, part[1], sizeof(u->Hash));
-                    u->Uid = (UWORD)strtoul(part[2], NULL, 10);
-                    u->Gid = (UWORD)strtoul(part[3], NULL, 10);
+                    u->Uid = (UWORD)strtoul(AROS_CSTR(part[2]), NULL, 10);
+                    u->Gid = (UWORD)strtoul(AROS_CSTR(part[3]), NULL, 10);
                     AccCopyName(u->Gecos, part[4], sizeof(u->Gecos));
                     AccCopyName(u->Home, part[5], sizeof(u->Home));
                     AccCopyName(u->Shell, part[6], sizeof(u->Shell));
@@ -320,36 +321,37 @@ static void LoadFiles(struct AccStore *s)
         }
         FreeVec(data);
     }
-    FileDate(s->PasswdPath, &s->PasswdDate);
+    FileDate(AROS_CONST_STRPTR(s->PasswdPath), &s->PasswdDate);
 
     /* GroupID|gid|MgrUid|GroupName, then uid:gid[,gid...] relations */
-    if ((data = ReadWholeFile(s->GroupPath, &len)))
+    if ((data = ReadWholeFile(AROS_CONST_STRPTR(s->GroupPath), &len)))
     {
         p = (STRPTR)data;
         while (p && *p)
         {
-            STRPTR nl = strchr(p, '\n'), part[4];
+            STRPTR nl = strchr(AROS_CSTR(p), '\n');
             if (nl)
                 *nl = '\0';
-            if (strchr(p, '|'))
+            if (strchr(AROS_CSTR(p), '|'))
             {
+                STRPTR part[4];
                 if (SplitFields(p, part, 4) == 4)
                 {
                     struct AccGroup *g = AllocVec(sizeof(struct AccGroup), MEMF_CLEAR | MEMF_PUBLIC);
                     if (g)
                     {
                         AccCopyName(g->Name, part[0], sizeof(g->Name));
-                        g->Gid = (UWORD)strtoul(part[1], NULL, 10);
-                        g->Admin = (UWORD)strtoul(part[2], NULL, 10);
+                        g->Gid = (UWORD)strtoul(AROS_CSTR(part[1]), NULL, 10);
+                        g->Admin = (UWORD)strtoul(AROS_CSTR(part[2]), NULL, 10);
                         AccCopyName(g->Desc, part[3], sizeof(g->Desc));
                         InsertGroup(s, g);
                     }
                 }
             }
-            else if (strchr(p, ':'))
+            else if (strchr(AROS_CSTR(p), ':'))
             {
                 char *end;
-                UWORD uid = (UWORD)strtoul(p, &end, 10);
+                UWORD uid = (UWORD)strtoul(AROS_CSTR(p), &end, 10);
                 while (*end == ':' || *end == ',')
                 {
                     struct AccGroup *g = StoreGroupById(s, (UWORD)strtoul(end + 1, &end, 10));
@@ -361,14 +363,14 @@ static void LoadFiles(struct AccStore *s)
         }
         FreeVec(data);
     }
-    FileDate(s->GroupPath, &s->GroupDate);
+    FileDate(AROS_CONST_STRPTR(s->GroupPath), &s->GroupDate);
     s->Loaded = TRUE;
 }
 
 static BOOL WriteText(CONST_STRPTR path, CONST_STRPTR text)
 {
     BPTR fh;
-    LONG len = strlen(text);
+    LONG len = strlen(AROS_CSTR(text));
     BOOL ok;
 
     if (!(fh = Open(path, MODE_NEWFILE)))
@@ -395,7 +397,7 @@ static void SaveFiles(struct AccStore *s)
         pos = 0;
         ForeachNode(&s->Users, u)
             pos += snprintf(text + pos, size - pos, "%s|%s|%u|%u|%s|%s|%s\n", u->Name, u->Locked ? "*" : u->Hash, u->Uid, u->Gid, u->Gecos, u->Home, u->Shell);
-        if (WriteText(s->PasswdPath, text))
+        if (WriteText(AROS_CONST_STRPTR(s->PasswdPath), text))
         {
             Log(s, "password file written");
             s->UsersDirty = FALSE;
@@ -426,7 +428,7 @@ static void SaveFiles(struct AccStore *s)
             if (!first)
                 pos += snprintf(text + pos, size - pos, "\n");
         }
-        if (WriteText(s->GroupPath, text))
+        if (WriteText(AROS_CONST_STRPTR(s->GroupPath), text))
         {
             Log(s, "group file written");
             s->GroupsDirty = FALSE;
@@ -435,8 +437,8 @@ static void SaveFiles(struct AccStore *s)
             Log(s, "cannot write the group file");
     }
     FreeVec(text);
-    FileDate(s->PasswdPath, &s->PasswdDate);
-    FileDate(s->GroupPath, &s->GroupDate);
+    FileDate(AROS_CONST_STRPTR(s->PasswdPath), &s->PasswdDate);
+    FileDate(AROS_CONST_STRPTR(s->GroupPath), &s->GroupDate);
     /* the security server reloads on the file notification; give it a moment
      * before the next request may ask to verify a changed password */
     Delay(10);
@@ -564,9 +566,9 @@ void StoreRefresh(struct AccStore *s)
         struct DateStamp dp, dg;
         BOOL changed = !s->Loaded;
 
-        if (FileDate(s->PasswdPath, &dp) && CompareDates(&dp, &s->PasswdDate) != 0)
+        if (FileDate(AROS_CONST_STRPTR(s->PasswdPath), &dp) && CompareDates(&dp, &s->PasswdDate) != 0)
             changed = TRUE;
-        if (FileDate(s->GroupPath, &dg) && CompareDates(&dg, &s->GroupDate) != 0)
+        if (FileDate(AROS_CONST_STRPTR(s->GroupPath), &dg) && CompareDates(&dg, &s->GroupDate) != 0)
             changed = TRUE;
         if (changed && !s->UsersDirty && !s->GroupsDirty)
         {
@@ -590,7 +592,7 @@ struct AccUser *StoreUserByName(struct AccStore *s, CONST_STRPTR name)
     if (!name || !name[0])
         return NULL;
     ForeachNode(&s->Users, u)
-        if (!AccStricmp(u->Name, name))
+        if (!AccStricmp(AROS_CONST_STRPTR(u->Name), name))
             return u;
     return NULL;
 }
@@ -610,7 +612,7 @@ struct AccGroup *StoreGroupByName(struct AccStore *s, CONST_STRPTR name)
     if (!name || !name[0])
         return NULL;
     ForeachNode(&s->Groups, g)
-        if (!AccStricmp(g->Name, name))
+        if (!AccStricmp(AROS_CONST_STRPTR(g->Name), name))
             return g;
     return NULL;
 }
@@ -666,7 +668,7 @@ ULONG StoreVerify(struct AccStore *s, struct AccUser *u, CONST_STRPTR token, BOO
     if (!(u->Flags & UFLAGF_NeedsPassword))
         return 0;
     if (!token)
-        token = "";
+        token = AROS_CONST_STRPTR("");
 
     if (s->PamLib)
     {
@@ -690,8 +692,8 @@ ULONG StoreVerify(struct AccStore *s, struct AccUser *u, CONST_STRPTR token, BOO
     {
         char buffer[16];
         if (hashed)
-            return strcmp(token, u->Hash) ? ENVOYERR_UNKNOWNUSER : 0;
-        Hash(buffer, token, u->Name);
+            return strcmp(AROS_CSTR(token), u->Hash) ? ENVOYERR_UNKNOWNUSER : 0;
+        Hash(buffer, token, AROS_CONST_STRPTR(u->Name));
         return strcmp(buffer, u->Hash) ? ENVOYERR_UNKNOWNUSER : 0;
     }
 }
@@ -732,7 +734,7 @@ ULONG StoreAddUser(struct AccStore *s, CONST_STRPTR name, UWORD gid, ULONG flags
     u->Uid = uid;
     u->Gid = gid;
     if ((flags & UFLAGF_NeedsPassword) && password && password[0])
-        Hash(u->Hash, password, u->Name);
+        Hash(u->Hash, password, AROS_CONST_STRPTR(u->Name));
     AccCopyName(u->Gecos, name, sizeof(u->Gecos));
     snprintf(u->Home, sizeof(u->Home), "SYS:Security/Profiles/%s", u->Name);
     strcpy(u->Shell, "Shell");
@@ -767,7 +769,7 @@ ULONG StoreModifyUser(struct AccStore *s, struct AccUser *u, CONST_STRPTR name, 
 {
     if (!s->Writable)
         return ACCERROR_NOPRIVS;
-    if (name && name[0] && strcmp(name, u->Name))
+    if (name && name[0] && strcmp(AROS_CSTR(name), u->Name))
     {
         AccCopyName(u->Name, name, sizeof(u->Name));
         Remove((struct Node *)u);
@@ -790,7 +792,7 @@ ULONG StoreSetPassword(struct AccStore *s, struct AccUser *u, CONST_STRPTR passw
     if (!s->Writable)
         return ACCERROR_NOPRIVS;
     if (password && password[0])
-        Hash(u->Hash, password, u->Name);
+        Hash(u->Hash, password, AROS_CONST_STRPTR(u->Name));
     else
         u->Hash[0] = '\0';
     u->Locked = FALSE;                  /* setting a password unlocks the account */
@@ -836,7 +838,7 @@ ULONG StoreModifyGroup(struct AccStore *s, struct AccGroup *g, CONST_STRPTR name
 {
     if (!s->Writable)
         return ACCERROR_NOPRIVS;
-    if (name && name[0] && strcmp(name, g->Name))
+    if (name && name[0] && strcmp(AROS_CSTR(name), g->Name))
     {
         AccCopyName(g->Name, name, sizeof(g->Name));
         Remove((struct Node *)g);

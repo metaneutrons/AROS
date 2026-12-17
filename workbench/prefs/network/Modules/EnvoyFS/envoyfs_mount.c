@@ -17,6 +17,7 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
 
@@ -34,7 +35,7 @@ BOOL EFS_ReadMount(const struct NetPrefsMountInfo *mi, struct MountedShare *ms)
     int f = 0;
 
     if (mi->nmi_Filesystem == NULL
-        || strcasecmp(FilePart((STRPTR)mi->nmi_Filesystem), EFS_HANDLER) != 0)
+        || strcasecmp(AROS_CSTR(FilePart((STRPTR)mi->nmi_Filesystem)), EFS_HANDLER) != 0)
         return FALSE;
     if (mi->nmi_Unit == NULL)
         return FALSE;

@@ -3,6 +3,7 @@
  */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 #include <exec/exec.h>
 #include <exec/errors.h>
 #include <proto/exec.h>
@@ -20,11 +21,11 @@
 static const struct VBTFakeDevice fakedevs[] = {
     /* addr,                                 atype, IsLE, Dual, CoD,      Appear, UUID,   name,                RSSI */
     /* the keyboard is one dual-mode device: reachable over BR/EDR (HIDP) and LE (HOGP) */
-    { { 0x01, 0x00, 0x0f, 0xdc, 0x1b, 0x00 }, 0, FALSE, TRUE,  0x002540, 0x03c1, 0x1124, "Virtual Keyboard", -48 },
-    { { 0x02, 0x00, 0x0f, 0xdc, 0x1b, 0x00 }, 0, FALSE, FALSE, 0x002580, 0,      0x1124, "Virtual Mouse", -55 },
-    { { 0x03, 0x00, 0x0f, 0xdc, 0x1b, 0x00 }, 0, FALSE, FALSE, 0x5a020c, 0,      0x1101, "Virtual Phone", -70 },
-    { { 0x01, 0x01, 0x0f, 0xdc, 0x1b, 0x00 }, 0, TRUE,  FALSE, 0,        0x03c2, 0x1812, "VirtLE Mouse", -60 },
-    { { 0x02, 0x01, 0x0f, 0xdc, 0x1b, 0x00 }, 0, TRUE,  FALSE, 0,        0x0341, 0x180d, "VirtLE Heart Rate", -66 },
+    { { 0x01, 0x00, 0x0f, 0xdc, 0x1b, 0x00 }, 0, FALSE, TRUE,  0x002540, 0x03c1, 0x1124, AROS_CONST_STRPTR("Virtual Keyboard"), -48 },
+    { { 0x02, 0x00, 0x0f, 0xdc, 0x1b, 0x00 }, 0, FALSE, FALSE, 0x002580, 0,      0x1124, AROS_CONST_STRPTR("Virtual Mouse"), -55 },
+    { { 0x03, 0x00, 0x0f, 0xdc, 0x1b, 0x00 }, 0, FALSE, FALSE, 0x5a020c, 0,      0x1101, AROS_CONST_STRPTR("Virtual Phone"), -70 },
+    { { 0x01, 0x01, 0x0f, 0xdc, 0x1b, 0x00 }, 0, TRUE,  FALSE, 0,        0x03c2, 0x1812, AROS_CONST_STRPTR("VirtLE Mouse"), -60 },
+    { { 0x02, 0x01, 0x0f, 0xdc, 0x1b, 0x00 }, 0, TRUE,  FALSE, 0,        0x0341, 0x180d, AROS_CONST_STRPTR("VirtLE Heart Rate"), -66 },
 };
 #define NUMFAKEDEVS (sizeof(fakedevs)/sizeof(fakedevs[0]))
 
@@ -121,7 +122,7 @@ static void vbt_EmitInquiryResult(struct VBTHCIUnit *unit, UWORD idx)
 {
     const struct VBTFakeDevice *fd = &fakedevs[idx];
     UBYTE buf[255];
-    ULONG namelen = strlen(fd->fd_Name);
+    ULONG namelen = strlen(AROS_CSTR(fd->fd_Name));
 
     memset(buf, 0, sizeof(buf));
     buf[0] = 1;                       /* num responses */
@@ -150,7 +151,7 @@ static void vbt_EmitAdvReport(struct VBTHCIUnit *unit, UWORD idx)
     const struct VBTFakeDevice *fd = &fakedevs[idx];
     UBYTE buf[64];
     UBYTE *ad;
-    ULONG namelen = strlen(fd->fd_Name);
+    ULONG namelen = strlen(AROS_CSTR(fd->fd_Name));
     ULONG adlen;
 
     buf[0] = 0x02;                    /* subevent: advertising report */
@@ -180,7 +181,7 @@ static void vbt_EmitRemoteName(struct VBTHCIUnit *unit, UWORD idx, const UBYTE *
     if(idx < NUMFAKEDEVS) {
         buf[0] = 0;
         CopyMem((APTR) fakedevs[idx].fd_Addr, &buf[1], 6);
-        strncpy((char *) &buf[7], fakedevs[idx].fd_Name, 247);
+        strncpy((char *) &buf[7], AROS_CSTR(fakedevs[idx].fd_Name), 247);
     } else {
         buf[0] = 0x04; /* page timeout */
         CopyMem((APTR) addr, &buf[1], 6);

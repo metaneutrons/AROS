@@ -20,6 +20,7 @@
 #define __OOP_NOMETHODBASES__
 
 #include "debug.h"
+#include <aros/text.h>
 #include "bthid.h"
 #include "bthidcontroller.h"
 
@@ -143,9 +144,9 @@ BOOL bCtrlInit(struct BTHidBase *nh)
     {
         struct OOP_ABDescr attrbases[] =
         {
-            { IID_Hidd,            (OOP_AttrBase *)&nh->nh_CtrlAB[0] },
-            { IID_Hidd_Controller, (OOP_AttrBase *)&nh->nh_CtrlAB[1] },
-            { IID_HW,              (OOP_AttrBase *)&nh->nh_CtrlAB[2] },
+            { AROS_CONST_STRPTR(IID_Hidd),            (OOP_AttrBase *)&nh->nh_CtrlAB[0] },
+            { AROS_CONST_STRPTR(IID_Hidd_Controller), (OOP_AttrBase *)&nh->nh_CtrlAB[1] },
+            { AROS_CONST_STRPTR(IID_HW),              (OOP_AttrBase *)&nh->nh_CtrlAB[2] },
             { NULL,                NULL                                }
         };
 
@@ -173,8 +174,8 @@ BOOL bCtrlInit(struct BTHidBase *nh)
                 };
                 struct OOP_InterfaceDescr ifdescr[] =
                 {
-                    { root_descr, IID_Root,            2 },
-                    { ctrl_descr, IID_Hidd_Controller, 1 },
+                    { root_descr, AROS_CONST_STRPTR(IID_Root),            2 },
+                    { ctrl_descr, AROS_CONST_STRPTR(IID_Hidd_Controller), 1 },
                     { NULL, NULL, 0 }
                 };
                 struct TagItem tags[] =
@@ -215,9 +216,9 @@ void bCtrlExit(struct BTHidBase *nh)
     {
         struct OOP_ABDescr attrbases[] =
         {
-            { IID_Hidd,            (OOP_AttrBase *)&nh->nh_CtrlAB[0] },
-            { IID_Hidd_Controller, (OOP_AttrBase *)&nh->nh_CtrlAB[1] },
-            { IID_HW,              (OOP_AttrBase *)&nh->nh_CtrlAB[2] },
+            { AROS_CONST_STRPTR(IID_Hidd),            (OOP_AttrBase *)&nh->nh_CtrlAB[0] },
+            { AROS_CONST_STRPTR(IID_Hidd_Controller), (OOP_AttrBase *)&nh->nh_CtrlAB[1] },
+            { AROS_CONST_STRPTR(IID_HW),              (OOP_AttrBase *)&nh->nh_CtrlAB[2] },
             { NULL,                NULL                                }
         };
 

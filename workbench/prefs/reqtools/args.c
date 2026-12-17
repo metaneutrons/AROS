@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2013-2019, The AROS Development Team. All rights reserved.
+    Copyright (C) 2013-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <dos/rdargs.h>
+#include <aros/text.h>
 #include <workbench/startup.h>
 
 #include <proto/dos.h>
@@ -12,7 +13,7 @@
 #include "misc.h"
 
 /*** Global Variables *******************************************************/
-STATIC CONST_STRPTR   TEMPLATE = "FROM,USE/S,SAVE/S,PUBSCREEN/K";
+STATIC CONST_STRPTR   TEMPLATE = AROS_CONST_STRPTR("FROM,USE/S,SAVE/S,PUBSCREEN/K");
 STATIC IPTR           args[COUNT];
 STATIC struct RDArgs *rdargs;
 STATIC BPTR           olddir = (BPTR)-1;
@@ -61,7 +62,7 @@ BOOL ReadArguments(int argc, char **argv)
                 }
                 else
                 {
-                    ShowMessage("Couldn't read DiskObject\n");
+                    ShowMessage(AROS_CONST_STRPTR("Couldn't read DiskObject\n"));
                 }
             }
         }

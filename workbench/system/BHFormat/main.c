@@ -19,6 +19,7 @@
  */
 
 #include <devices/trackdisk.h>
+#include <aros/text.h>
 #include <devices/newstyle.h>
 #include <dos/dos.h>
 #include <dos/dosextens.h>
@@ -90,9 +91,9 @@ int main(void)
 void ReportErrSz( ErrorType ert, LONG err, const char * pszMessage, ... )
 {
     static const char * apszErrorTypes[3];
-    apszErrorTypes[0] = _(MSG_ERRORS_WARNING);
-    apszErrorTypes[1] = _(MSG_ERRORS_ERROR);
-    apszErrorTypes[2] = _(MSG_ERRORS_FAILURE);
+    apszErrorTypes[0] = AROS_CSTR(_(MSG_ERRORS_WARNING));
+    apszErrorTypes[1] = AROS_CSTR(_(MSG_ERRORS_ERROR));
+    apszErrorTypes[2] = AROS_CSTR(_(MSG_ERRORS_FAILURE));
     
     char szSysMessage[FAULT_MAX];
     char szFormat[256];
@@ -106,7 +107,7 @@ void ReportErrSz( ErrorType ert, LONG err, const char * pszMessage, ... )
 		      (_WBenchMsg && !pszMessage) ? 0 : "",
 		      szSysMessage, FAULT_MAX );
 
-    strcpy( szFormat, _(MSG_FORMAT) );
+    strcpy( szFormat, AROS_CSTR(_(MSG_FORMAT)) );
     strcat( szFormat, apszErrorTypes[ert] );
 
     if(!_WBenchMsg)
@@ -134,8 +135,8 @@ void ReportErrSz( ErrorType ert, LONG err, const char * pszMessage, ... )
 
 	es.es_StructSize = sizeof(struct EasyStruct);
 	es.es_Flags = 0;
-	es.es_Title = szFormat;
-	es.es_TextFormat = "%s";
+	es.es_Title = AROS_CONST_STRPTR(szFormat);
+	es.es_TextFormat = AROS_CONST_STRPTR("%s");
 	es.es_GadgetFormat = (ert == ertFailure) ? _(MSG_CANCEL) : _(MSG_OK);
 	RawDoVFmtSz( szOutput, pszBodyFormat, args );
 	WordWrapSz(szOutput);
@@ -256,7 +257,7 @@ BOOL bSetFstFromSz( const char * pszFileSysType )
 	return TRUE;
     }
 
-    ReportErrSz( ertError, -1, _(MSG_ERROR_INVALID_DOSTYPE) );
+    ReportErrSz( ertError, -1, AROS_CSTR(_(MSG_ERROR_INVALID_DOSTYPE)) );
     return FALSE;
 }
 
@@ -322,7 +323,7 @@ BOOL bGetDosDevice(struct DosList *pdlDevice, ULONG flags)
     }
 
     /* Get the device name with the original correct case */
-    RawDoFmtSz( szDosDevice, "%b", pdlDevice->dol_Name );
+    RawDoFmtSz( szDosDevice, AROS_CONST_STRPTR("%b"), pdlDevice->dol_Name );
 
     /* Unlike most BCPL strings, this one is guaranteed to be null-
        terminated. */
@@ -415,7 +416,7 @@ BOOL bGetDosDevice(struct DosList *pdlDevice, ULONG flags)
 	ReportErrSz(
 	    ertWarning,
 	    -1,
-	    _(MSG_ERROR_TOO_LARGE_4) );
+	    AROS_CSTR(_(MSG_ERROR_TOO_LARGE_4)) );
 	BufMemType |= MEMF_PUBLIC;
     }
 #endif
@@ -465,7 +466,7 @@ BOOL bGetExecDevice( BOOL bWillVerify )
 	if( derr != 0 )
 	{
 	    ReportErrSz(
-		ertFailure, -1, _(MSG_ERROR_DEVICE), (ULONG)derr );
+		ertFailure, -1, AROS_CSTR(_(MSG_ERROR_DEVICE)), (ULONG)derr );
 	    return FALSE;
 	}
 	bExecDevOpen = TRUE;
@@ -543,7 +544,7 @@ BOOL bGetExecDevice( BOOL bWillVerify )
 	    ReportErrSz(
 		ertFailure,
 		-1,
-		_(MSG_ERROR_DEVICE_QUERY),
+		AROS_CSTR(_(MSG_ERROR_DEVICE_QUERY)),
 		(ULONG)derr );
 	    return FALSE;
 	}
@@ -553,7 +554,7 @@ BOOL bGetExecDevice( BOOL bWillVerify )
 	    ReportErrSz(
 		ertError,
 		-1,
-		_(MSG_ERROR_64BIT) );
+		AROS_CSTR(_(MSG_ERROR_64BIT)) );
 	    return FALSE;
 	}
     }
@@ -677,7 +678,7 @@ BOOL bFormatCylinder( ULONG icyl )
     }
 
     ReportErrSz( ertFailure, -1,
-		 _(MSG_ERROR_DEVICE_RETURN),
+		 AROS_CSTR(_(MSG_ERROR_DEVICE_RETURN)),
 		 (piosDisk->io_Command == CMD_UPDATE) ?
 		 _(MSG_ERROR_FLUSH) : _(MSG_ERROR_INVALIDATE),
 		 (ULONG)derr );
@@ -693,7 +694,7 @@ BOOL bVerifyCylinder( ULONG icyl )
 
     if( memcmp( paulWriteBuffer, paulReadBuffer, cbyCylinder ) != 0 )
     {
-	ReportErrSz( ertFailure, -1, _(MSG_ERROR_VERIFY) );
+	ReportErrSz( ertFailure, -1, AROS_CSTR(_(MSG_ERROR_VERIFY)) );
 	return FALSE;
     }
 
@@ -737,16 +738,16 @@ static BOOL bTransferCylinder(
 	    switch(piosDisk->io_Command)
 	    {
 	    case NSCMD_TD_FORMAT64:
-		pszCommand = _(MSG_COMMAND_FORMAT64); break;
+		pszCommand = AROS_CSTR(_(MSG_COMMAND_FORMAT64)); break;
 	    case TD_FORMAT:
-		pszCommand = _(MSG_COMMAND_FORMAT); break;
+		pszCommand = AROS_CSTR(_(MSG_COMMAND_FORMAT)); break;
 	    case NSCMD_TD_READ64:
-		pszCommand = _(MSG_COMMAND_READ64); break;
+		pszCommand = AROS_CSTR(_(MSG_COMMAND_READ64)); break;
 	    case CMD_READ:
-		pszCommand = _(MSG_COMMAND_READ); break;
+		pszCommand = AROS_CSTR(_(MSG_COMMAND_READ)); break;
 	    }
 	    ReportErrSz( ertFailure, -1,
-			 _(MSG_ERROR_DEVICE_RETURN),
+			 AROS_CSTR(_(MSG_ERROR_DEVICE_RETURN)),
 			 pszCommand, (ULONG)piosDisk->io_Error );
 	    return FALSE;
 	}
@@ -852,7 +853,7 @@ BOOL bMakeFiles( BOOL bDiskIcon )
 	    if(!bSuccess)
 		ReportErrSz( ertFailure,
 			     -1,
-			     _(MSG_ERROR_TRASHCAN),
+			     AROS_CSTR(_(MSG_ERROR_TRASHCAN)),
 			     (IPTR)(szVolume + 1) );
 	    else if( bDiskIcon )
 	    {
@@ -866,7 +867,7 @@ BOOL bMakeFiles( BOOL bDiskIcon )
 		   fails look for a file-system-specific one; if that
 		   fails then get the standard default disk icon. */
 		*pchDosDeviceColon = 0;
-		RawDoFmtSz( szDefDiskIcon, "ENV:sys/def_%sdisk", szDosDevice );
+		RawDoFmtSz( szDefDiskIcon, AROS_CONST_STRPTR("ENV:sys/def_%sdisk"), szDosDevice );
 		if( (pdo = GetDiskObject(szDefDiskIcon)) == 0 )
 		{
 		    int i;
@@ -890,7 +891,7 @@ BOOL bMakeFiles( BOOL bDiskIcon )
 		if(!bSuccess)
 		    ReportErrSz( ertFailure,
 				 -1,
-				 _(MSG_ERROR_ICON),
+				 AROS_CSTR(_(MSG_ERROR_ICON)),
 				 (IPTR)(szVolume + 1) );
 	    }
 

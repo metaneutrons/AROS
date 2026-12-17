@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2015-2020, The AROS Development Team.
+    Copyright (C) 2015-2026, The AROS Development Team.
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #define __STORAGE_NOLIBBASE__
 
@@ -41,12 +42,12 @@ extern OOP_MethodID HiddStorageBusBase;
 extern OOP_MethodID HiddStorageUnitBase;
 #endif
 
-CONST_STRPTR storagebuswindowclass_name = "StorageBusWindow.Class";
-CONST_STRPTR storageunitwindowclass_name = "StorageUnitWindow.Class";
+CONST_STRPTR storagebuswindowclass_name = AROS_CONST_STRPTR("StorageBusWindow.Class");
+CONST_STRPTR storageunitwindowclass_name = AROS_CONST_STRPTR("StorageUnitWindow.Class");
 
-CONST_STRPTR storageenumfunc_name = "StorageEnum.Func";
-CONST_STRPTR devicepageclass_name = "DevicePage.Class";
-CONST_STRPTR genericwindowclass_name = "GenericWindow.Class";
+CONST_STRPTR storageenumfunc_name = AROS_CONST_STRPTR("StorageEnum.Func");
+CONST_STRPTR devicepageclass_name = AROS_CONST_STRPTR("DevicePage.Class");
+CONST_STRPTR genericwindowclass_name = AROS_CONST_STRPTR("GenericWindow.Class");
 
 AROS_UFH3S(BOOL, storageenumFunc,
     AROS_UFHA(struct Hook *, h,  A0),
@@ -462,7 +463,7 @@ AROS_LH5(BOOL, RegisterStorageClassHandler,
 
     if ((newClass = FindClassHandler(classid, &StorageBase->sesb_HandlerList)))
     {
-        if (newClass->enumFunc != GetBase("HWEnum.Func"))
+        if (newClass->enumFunc != GetBase(AROS_CONST_STRPTR("HWEnum.Func")))
             return FALSE;
 
         D(bug("[storage.sysexp] %s: Updating '%s'..\n", __func__, classid));
@@ -623,7 +624,7 @@ void StorageStartup(struct SysexpBase *SysexpBase)
 
     D(bug("[storage.sysexp] %s(%p)\n", __func__, SysexpBase));
 
-    StorageBase = GetBase("Storage.Module");
+    StorageBase = GetBase(AROS_CONST_STRPTR("Storage.Module"));
 
     D(bug("[storage.sysexp] %s: StorageBase @ %p\n", __func__, StorageBase));
 
@@ -638,7 +639,7 @@ void StorageStartup(struct SysexpBase *SysexpBase)
     RegisterBase(storagebuswindowclass_name, StorageBusWindow_CLASS);
     RegisterBase(storageunitwindowclass_name, StorageUnitWindow_CLASS);
 
-    RegisterClassHandler(CLID_Hidd_Storage, 90, NULL, storageHWEnum, NULL);
+    RegisterClassHandler(AROS_CONST_STRPTR(CLID_Hidd_Storage), 90, NULL, storageHWEnum, NULL);
     RegisterStorageControllerHandler(CLID_Hidd_StorageController, 90, StorageBase->sesb_GenericWindowCLASS, NULL, NULL);
     RegisterStorageBusHandler(CLID_Hidd_StorageBus, 0, StorageBusWindow_CLASS, NULL, NULL);
 }

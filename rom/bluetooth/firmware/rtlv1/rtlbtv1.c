@@ -14,6 +14,7 @@
  */
 
 #include <aros/libcall.h>
+#include <aros/text.h>
 #include <aros/symbolsets.h>
 
 #include <exec/exec.h>
@@ -33,13 +34,13 @@ static const STRPTR libname = MOD_NAME_STRING;
 /* legacy-format chips: (lmp_subver, hci_rev) -> firmware basename */
 static const struct RtlChip rtl_v1_chips[] =
 {
-    { 0x8761, 0x000a, "rtl8761a"  },
-    { 0x8761, 0x000b, "rtl8761bu" },
-    { 0x8723, 0x000b, "rtl8723b"  },
-    { 0x8723, 0x000d, "rtl8723d"  },
-    { 0x8821, 0x000a, "rtl8821a"  },
-    { 0x8821, 0x000c, "rtl8821c"  },
-    { 0x8822, 0x000b, "rtl8822b"  },
+    { 0x8761, 0x000a, AROS_CONST_STRPTR("rtl8761a")  },
+    { 0x8761, 0x000b, AROS_CONST_STRPTR("rtl8761bu") },
+    { 0x8723, 0x000b, AROS_CONST_STRPTR("rtl8723b")  },
+    { 0x8723, 0x000d, AROS_CONST_STRPTR("rtl8723d")  },
+    { 0x8821, 0x000a, AROS_CONST_STRPTR("rtl8821a")  },
+    { 0x8821, 0x000c, AROS_CONST_STRPTR("rtl8821c")  },
+    { 0x8822, 0x000b, AROS_CONST_STRPTR("rtl8822b")  },
     { 0, 0, NULL }
 };
 
@@ -81,24 +82,24 @@ static LONG rtlV1Load(struct BtFirmwareLoader *self, struct BtFirmwareContext *c
     }
 
     strcpy(path, RTL_FW_DIR);
-    strcat(path, chip->rc_Base);
+    strcat(path, AROS_CSTR(chip->rc_Base));
     strcat(path, "_fw.bin");
-    if(!(fw = rtlLoadFile(DOSBase, path, &fwlen))) {
-        ctx->fwc_Log(ctx, RETURN_FAIL, "firmware '%s' missing - radio will not scan.", path);
+    if(!(fw = rtlLoadFile(DOSBase, AROS_CONST_STRPTR(path), &fwlen))) {
+        ctx->fwc_Log(ctx, RETURN_FAIL, AROS_CONST_STRPTR("firmware '%s' missing - radio will not scan."), path);
         return(-1);
     }
     strcpy(path, RTL_FW_DIR);
-    strcat(path, chip->rc_Base);
+    strcat(path, AROS_CSTR(chip->rc_Base));
     strcat(path, "_config.bin");
-    cfg = rtlLoadFile(DOSBase, path, &cfglen);       /* optional */
+    cfg = rtlLoadFile(DOSBase, AROS_CONST_STRPTR(path), &cfglen);       /* optional */
 
     if((fwlen < 14) || memcmp(fw, "Realtech", 8)) {
-        ctx->fwc_Log(ctx, RETURN_FAIL, "'%s' is not a legacy (Realtech) firmware.", chip->rc_Base);
+        ctx->fwc_Log(ctx, RETURN_FAIL, AROS_CONST_STRPTR("'%s' is not a legacy (Realtech) firmware."), chip->rc_Base);
         goto done;
     }
     numpatches = fw[12] | (fw[13] << 8);
     if((numpatches == 0) || (14 + numpatches * 8 > fwlen)) {
-        ctx->fwc_Log(ctx, RETURN_FAIL, "firmware patch table invalid (%ld patches).", numpatches);
+        ctx->fwc_Log(ctx, RETURN_FAIL, AROS_CONST_STRPTR("firmware patch table invalid (%ld patches)."), numpatches);
         goto done;
     }
     for(i = 0; i < numpatches; i++) {
@@ -114,7 +115,7 @@ static LONG rtlV1Load(struct BtFirmwareLoader *self, struct BtFirmwareContext *c
     patchoff = fw[14 + numpatches*4 + sel*4] | (fw[15 + numpatches*4 + sel*4] << 8)
              | (fw[16 + numpatches*4 + sel*4] << 16) | (fw[17 + numpatches*4 + sel*4] << 24);
     if((patchlen < 4) || (patchoff + patchlen > fwlen)) {
-        ctx->fwc_Log(ctx, RETURN_FAIL, "selected firmware patch is out of range.");
+        ctx->fwc_Log(ctx, RETURN_FAIL, AROS_CONST_STRPTR("selected firmware patch is out of range."));
         goto done;
     }
 
@@ -129,7 +130,7 @@ static LONG rtlV1Load(struct BtFirmwareLoader *self, struct BtFirmwareContext *c
     }
 
     ctx->fwc_Log(ctx, RETURN_OK,
-                 "Realtek %s: ROM ver %ld, %ld patch(es), using #%ld (%ld B) + %ld B config.",
+                 AROS_CONST_STRPTR("Realtek %s: ROM ver %ld, %ld patch(es), using #%ld (%ld B) + %ld B config."),
                  chip->rc_Base, (ULONG) ever, numpatches, sel, patchlen, cfglen);
     res = rtlDownload(ctx, payload, paylen);
 
@@ -153,7 +154,7 @@ static int GM_UNIQUENAME(libInit)(LIBBASETYPEPTR rfw)
     }
     rfw->rfw_BluetoothBase = BluetoothBase;
 
-    rfw->rfw_Loader.fwl_Name     = "Realtek (legacy)";
+    rfw->rfw_Loader.fwl_Name     = AROS_CONST_STRPTR("Realtek (legacy)");
     rfw->rfw_Loader.fwl_Match    = rtlV1Match;
     rfw->rfw_Loader.fwl_Load     = rtlV1Load;
     rfw->rfw_Loader.fwl_UserData = rfw;

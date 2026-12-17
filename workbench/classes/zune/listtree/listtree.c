@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2012-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 2012-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <proto/intuition.h>
+#include <aros/text.h>
 #include <proto/utility.h>
 #include <proto/graphics.h>
 #include <clib/alib_protos.h>
@@ -135,7 +136,7 @@ static IPTR DisplayHook_Proxy(struct Hook *hook, Object *obj, struct MUIP_NListt
          * buffer in case of O[] has to be dinamically allocated and writable (so that user can put
          * address there)
          */
-        if ((s = strstr(column, "O[")) != NULL)
+        if ((s = strstr(AROS_CSTR(column), "O[")) != NULL)
         {
             char tmp[16], *e;
             int len_o, len_h;

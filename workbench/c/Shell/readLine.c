@@ -3,6 +3,7 @@
  */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <dos/stdio.h>
 
@@ -20,7 +21,7 @@ static BOOL checkPipe(STRPTR pchar, STRPTR mchar, STRPTR in, LONG inlen)
     LONG c, n;
     BOOL quoted = FALSE;
     BOOL escaped = FALSE;
-    int mcharn = strlen(mchar), pcharn = strlen(pchar);
+    int mcharn = strlen(AROS_CSTR(mchar)), pcharn = strlen(AROS_CSTR(pchar));
 
     for (n = 0; n < inlen; n++)
     {

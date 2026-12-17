@@ -5,6 +5,7 @@
  
  //#define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <exec/types.h>
 #include <dos/dos.h>
@@ -107,7 +108,7 @@ STATIC struct FontContentsHeader *ReadOutlines(BPTR lock, STRPTR name)
 
     /* Chage extension */
     memset(&NewName, 0, MAX_NAME_LEN);                                          /* Set to NULLs */
-    strncpy(NewName, name, MAX_NAME_LEN - 1);                                   /* Copy name to buffer */
+    strncpy(NewName, AROS_CSTR(name), MAX_NAME_LEN - 1);                                   /* Copy name to buffer */
     if (!(Suffix = strstr(NewName, FTSUFFIX))) {
         SetIoErr(ERROR_OBJECT_WRONG_TYPE);
         return NULL;
@@ -195,7 +196,7 @@ STATIC struct FontContentsHeader *ReadOutlines(BPTR lock, STRPTR name)
                         ysize = Sizes[I+1];
 #endif
                         TFC = &TFontContents(FCH)[I];
-                        SNPrintf(TFC->tfc_FileName, MAXFONTPATH, "%s/%ld", name, ysize);
+                        SNPrintf(TFC->tfc_FileName, MAXFONTPATH, AROS_CONST_STRPTR("%s/%ld"), name, ysize);
                         D(bug("[font.datatype] %s: '%s'\n", __func__, TFC->tfc_FileName));
                         TFC->tfc_TagCount = 1;                                      /* TAG_DONE */
                         TFC->tfc_YSize = ysize;

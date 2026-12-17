@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2010, The AROS Development Team. All rights reserved.
+    Copyright (C) 2010-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 
 #include <proto/dos.h>
 #include <proto/intuition.h>
@@ -24,7 +25,7 @@ VOID ShowMessage(CONST_STRPTR msg)
             es.es_Flags        = 0;
             es.es_Title        = (CONST_STRPTR) "Screenmode";
             es.es_TextFormat   = (CONST_STRPTR) msg;
-            es.es_GadgetFormat = "OK"; //_(MSG_OK);
+            es.es_GadgetFormat = AROS_CONST_STRPTR("OK"); //_(MSG_OK);
 
             EasyRequestArgs(NULL, &es, NULL, NULL); /* win=NULL -> wb screen */
         }

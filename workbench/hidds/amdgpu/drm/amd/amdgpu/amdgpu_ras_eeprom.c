@@ -22,6 +22,7 @@
  */
 
 #include "amdgpu_ras_eeprom.h"
+#include <aros/text.h>
 #include "amdgpu.h"
 #include "amdgpu_ras.h"
 #include <linux/bits.h>
@@ -198,7 +199,7 @@ static bool __get_eeprom_i2c_addr(struct amdgpu_device *adev,
 		/* VEGA20 and ARCTURUS */
 		if (adev->asic_type == CHIP_VEGA20)
 			control->i2c_address = EEPROM_I2C_MADDR_0;
-		else if (strnstr(atom_ctx->vbios_pn,
+		else if (strnstr(AROS_CSTR(atom_ctx->vbios_pn),
 				 "D342",
 				 sizeof(atom_ctx->vbios_pn)))
 			control->i2c_address = EEPROM_I2C_MADDR_0;
@@ -209,14 +210,14 @@ static bool __get_eeprom_i2c_addr(struct amdgpu_device *adev,
 		control->i2c_address = EEPROM_I2C_MADDR_0;
 		return true;
 	case IP_VERSION(13, 0, 2):
-		if (strnstr(atom_ctx->vbios_pn, "D673",
+		if (strnstr(AROS_CSTR(atom_ctx->vbios_pn), "D673",
 			    sizeof(atom_ctx->vbios_pn)))
 			control->i2c_address = EEPROM_I2C_MADDR_4;
 		else
 			control->i2c_address = EEPROM_I2C_MADDR_0;
 		return true;
 	case IP_VERSION(13, 0, 0):
-		if (strnstr(atom_ctx->vbios_pn, "D707",
+		if (strnstr(AROS_CSTR(atom_ctx->vbios_pn), "D707",
 			    sizeof(atom_ctx->vbios_pn)))
 			control->i2c_address = EEPROM_I2C_MADDR_0;
 		else

@@ -21,6 +21,7 @@
 ***************************************************************************/
 
 #include <string.h>
+#include <aros/text.h>
 #include <stdio.h>
 
 #include <dos/dosextens.h>
@@ -97,7 +98,7 @@ BOOL Overwrite(STRPTR text, UWORD x, UWORD length, struct InstData *data)
 
   ENTER();
 
-  result = OverwriteA(text, x, length, strlen(text), data);
+  result = OverwriteA(text, x, length, strlen(AROS_CSTR(text)), data);
 
   RETURN(result);
   return result;
@@ -270,7 +271,7 @@ BOOL FileNameComplete(Object *obj, BOOL backwards, struct InstData *data)
           {
             #ifdef __AROS__
               #ifdef AROS_ABI_V1
-              strlcpy(tmpBuffer, AROS_BSTR_ADDR(dl->dol_Name), AROS_BSTR_strlen(dl->dol_Name));
+              strlcpy(tmpBuffer, AROS_CSTR(AROS_BSTR_ADDR(dl->dol_Name)), AROS_BSTR_strlen(dl->dol_Name));
               #else
               strlcpy(tmpBuffer, dl->dol_Ext.dol_AROS.dol_DevName, sizeof tmpBuffer);
               #endif
@@ -291,7 +292,7 @@ BOOL FileNameComplete(Object *obj, BOOL backwards, struct InstData *data)
 
           if(volumeName != NULL)
           {
-            if(OverwriteA(volumeName, pos, cut, strlen(volumeName)+1, data))
+            if(OverwriteA(volumeName, pos, cut, strlen(AROS_CSTR(volumeName))+1, data))
               data->Contents[data->BufferPos-1] = ':';
             edited = TRUE;
           }

@@ -4,7 +4,7 @@
     Desc: Disk.image - shows the default icon for disks
 */
 
-#define ICONIMAGE_NAMES "disk"
+#define ICONIMAGE_NAMES AROS_CONST_STRPTR("disk")
 #define ICONIMAGE_TYPE  WBDISK
 
 #include "../iconimageclass.c"

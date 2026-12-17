@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2010, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -7,6 +7,7 @@
 /*********************************************************************************************/
 
 #include <stdio.h>
+#include <aros/text.h>
 #include <string.h>
 #include <stdlib.h>
 
@@ -252,7 +253,7 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
     {
         if (!Prefs_Load(from))
         {
-            ShowMessage("Can't read from input file");
+            ShowMessage(AROS_CONST_STRPTR("Can't read from input file"));
             return FALSE;
         }
     }
@@ -264,8 +265,8 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
             {
                 ShowMessage
                 (
-                    "Can't read from file " PREFS_PATH_ENVARC
-                    ".\nUsing default values."
+                    AROS_CONST_STRPTR("Can't read from file " PREFS_PATH_ENVARC
+                    ".\nUsing default values.")
                 );
                 Prefs_Default();
             }
@@ -282,7 +283,7 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
         }
         else
         {
-            ShowMessage("Cant' open " PREFS_PATH_ENV " for writing.");
+            ShowMessage(AROS_CONST_STRPTR("Cant' open " PREFS_PATH_ENV " for writing."));
         }
     }
     if (save)
@@ -295,7 +296,7 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
         }
         else
         {
-            ShowMessage("Cant' open " PREFS_PATH_ENVARC " for writing.");
+            ShowMessage(AROS_CONST_STRPTR("Cant' open " PREFS_PATH_ENVARC " for writing."));
         }
     }
     return TRUE;

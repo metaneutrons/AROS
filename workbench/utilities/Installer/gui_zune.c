@@ -5,6 +5,7 @@
 /* gui_zune.c -- here are all functions for the ZUNE gui */
 
 #include "Installer.h"
+#include <aros/text.h>
 #include "cleanup.h"
 #include "execute.h"
 #include "locale.h"
@@ -1138,18 +1139,18 @@ int i, m;
         else if (GetPL(pl, _CHOICES).intval == 1)
         {
             mxlabels[0] = strdup(GetPL(pl, _CHOICES).arg[0]);
-            mxlabels[1] = strdup(_(MSG_NO));
+            mxlabels[1] = strdup(AROS_CSTR(_(MSG_NO)));
         }
         else
         {
-            mxlabels[0] = strdup(_(MSG_YES));
-            mxlabels[1] = strdup(_(MSG_NO));
+            mxlabels[0] = strdup(AROS_CSTR(_(MSG_YES)));
+            mxlabels[1] = strdup(AROS_CSTR(_(MSG_NO)));
         }
     }
     else
     {
-        mxlabels[0] = strdup(_(MSG_YES));
-        mxlabels[1] = strdup(_(MSG_NO));
+        mxlabels[0] = strdup(AROS_CSTR(_(MSG_YES)));
+        mxlabels[1] = strdup(AROS_CSTR(_(MSG_NO)));
     }
     mxlabels[2] = NULL;
 

@@ -3,6 +3,7 @@
  */
 
 #include	<exec/types.h>
+#include <aros/text.h>
 #include	<libraries/dos.h>
 #include	<libraries/dosextens.h>
 #include	<intuition/intuition.h>
@@ -122,7 +123,7 @@ ULONG	signals;
 				char	*result=NULL;
 				long	errlevel=0;
 
-					nextchar=stptok(ARG0(rmsg),
+					nextchar=stptok(AROS_CSTR(ARG0(rmsg)),
 								cBuf,24," ,");
 					if (nextchar && *nextchar) nextchar++;
 

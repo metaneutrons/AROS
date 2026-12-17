@@ -11,6 +11,7 @@
 */
 
 #include <exec/io.h>
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
 
@@ -52,9 +53,9 @@ int main(void)
             while ((name = *names++) != NULL)
             {
                 BOOL res;
-                int len = strlen(name);
+                int len = strlen(AROS_CSTR(name));
                 
-                if ((len > 7) && (!strcmp(&name[len-7], ".device")))
+                if ((len > 7) && (!strcmp(AROS_CSTR(&name[len-7]), ".device")))
                     res = dev_process(name);
                 else
                     res = process(name);

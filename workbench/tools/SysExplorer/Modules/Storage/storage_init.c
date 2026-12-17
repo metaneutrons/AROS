@@ -3,6 +3,7 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/sysexp.h>
 #include <proto/oop.h>
@@ -29,10 +30,10 @@ OOP_MethodID HiddStorageUnitBase;
 
 const struct OOP_ABDescr storage_abd[] =
 {
-    {IID_Hidd                   , &HiddAttrBase         },
-    {IID_HW                     , &HWAttrBase           },
-    {IID_Hidd_Bus               , &HiddBusAB            },
-    {IID_Hidd_StorageUnit       , &HiddStorageUnitAB    },
+    {AROS_CONST_STRPTR(IID_Hidd)                   , &HiddAttrBase         },
+    {AROS_CONST_STRPTR(IID_HW)                     , &HWAttrBase           },
+    {AROS_CONST_STRPTR(IID_Hidd_Bus)               , &HiddBusAB            },
+    {AROS_CONST_STRPTR(IID_Hidd_StorageUnit)       , &HiddStorageUnitAB    },
     {NULL                       , NULL                  }
 };
 

@@ -25,6 +25,7 @@
  */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/io.h>
 #include <exec/memory.h>
 #include <exec/execbase.h>
@@ -93,7 +94,7 @@ struct Gadget * REGARGS my_CreateButtonGadget (
     struct Image    *image;
     const char      *label;
 
-    label = ng->ng_GadgetText;
+    label = AROS_CSTR(ng->ng_GadgetText);
     ng->ng_GadgetText = NULL;
 
     if ((gad = myCreateGadget (GENERIC_KIND, gad, ng, TAG_END))) {
@@ -117,7 +118,7 @@ struct Gadget * REGARGS my_CreateButtonGadget (
         gad->GadgetRender = gad->SelectRender = image;
     }
 
-    ng->ng_GadgetText = label;
+    ng->ng_GadgetText = AROS_CONST_STRPTR(label);
 
     return (gad);
 }

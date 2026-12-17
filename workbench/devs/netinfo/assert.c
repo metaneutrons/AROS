@@ -1,4 +1,5 @@
 #include <proto/intuition.h>
+#include <aros/text.h>
 #include <clib/alib_protos.h>
 
 #if defined(LC_LIBDEFS_FILE)
@@ -21,8 +22,8 @@ void  __assert(CONST char *expr, CONST char *file, unsigned int line)
     libraryES.es_Flags = 0;
     libraryES.es_Title = (STRPTR)MOD_NAME_STRING;
     libraryES.es_TextFormat = 
-      "Assertion \"%s\" failed at line %lu in file %s.";
-    libraryES.es_GadgetFormat = "Continue";
+      AROS_CONST_STRPTR("Assertion \"%s\" failed at line %lu in file %s.");
+    libraryES.es_GadgetFormat = AROS_CONST_STRPTR("Continue");
 
     EasyRequestArgs(NULL, &libraryES, NULL, (RAWARG)&arArgs);
 }

@@ -6,6 +6,7 @@
 #define DEBUG 0
 
 #include <proto/alib.h>
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <proto/graphics.h>
 #include <proto/utility.h>
@@ -60,9 +61,9 @@ struct ScreenModeAttributes_DATA
     ULONG DisplayID;
 };
 
-CONST_STRPTR str_empty = "";
-CONST_STRPTR spec_displand = "3:Images:display-landscape";
-CONST_STRPTR spec_dispport = "3:Images:display-portrait";
+CONST_STRPTR str_empty = AROS_CONST_STRPTR("");
+CONST_STRPTR spec_displand = AROS_CONST_STRPTR("3:Images:display-landscape");
+CONST_STRPTR spec_dispport = AROS_CONST_STRPTR("3:Images:display-portrait");
 
 /*
  * Every cell of the table below is plain text, so all of them use the
@@ -238,12 +239,12 @@ IPTR ScreenModeAttributes__OM_SET(Class *CLASS, Object *self, struct opSet *mess
                     {
                         if (dim.Nominal.MaxX - dim.Nominal.MinX + 1 > dim.Nominal.MaxY - dim.Nominal.MinY + 1)
                         {
-                            dispOSpec = spec_displand;
+                            dispOSpec = AROS_CSTR(spec_displand);
                             set(data->objAspM, MUIA_Text_Contents, "Landscape");
                         }
                         else
                         {
-                            dispOSpec = spec_dispport;
+                            dispOSpec = AROS_CSTR(spec_dispport);
                             set(data->objAspM, MUIA_Text_Contents, "Portrait");
                         }
 

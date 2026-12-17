@@ -19,6 +19,7 @@
 ***************************************************************************/
 
 #include "lib.h"
+#include <aros/text.h>
 
 #include <dos/dostags.h>
 #include <exec/execbase.h>
@@ -75,7 +76,7 @@ LIBPROTO(URL_OpenA, ULONG, REG(a6, UNUSED __BASE_OR_IFACE), REG(a0, STRPTR url),
     {
       STRPTR colon;
 
-      colon = strchr((STRPTR)url,':');
+      colon = strchr(AROS_CSTR((STRPTR)url),':');
       if(colon == NULL)
         httpPrepend = TRUE;
       else
@@ -95,10 +96,10 @@ LIBPROTO(URL_OpenA, ULONG, REG(a6, UNUSED __BASE_OR_IFACE), REG(a0, STRPTR url),
 
     if(httpPrepend == TRUE)
     {
-      ULONG len = strlen(url) + 8;
+      ULONG len = strlen(AROS_CSTR(url)) + 8;
 
       if(len > sizeof(buf))
-        fullURL = allocArbitrateVecPooled(strlen(url)+8);
+        fullURL = allocArbitrateVecPooled(strlen(AROS_CSTR(url))+8);
       else
         fullURL = buf;
 
@@ -457,7 +458,7 @@ LIBPROTO(dispatch, LONG, REG(a6, UNUSED __BASE_OR_IFACE), REG(a0, struct RexxMsg
 
     ENTER();
 
-    if(stricmp(fun, "OPENURL") == 0)
+    if(stricmp(AROS_CSTR(fun), "OPENURL") == 0)
     {
         if(na >= 1)
         {
@@ -473,13 +474,13 @@ LIBPROTO(dispatch, LONG, REG(a6, UNUSED __BASE_OR_IFACE), REG(a0, struct RexxMsg
                 if(arg == NULL || *arg == '\0')
                     continue;
 
-                if(stricmp(arg, "SHOW") == 0 || stricmp(arg, "NOSHOW") == 0)
+                if(stricmp(AROS_CSTR(arg), "SHOW") == 0 || stricmp(AROS_CSTR(arg), "NOSHOW") == 0)
                     tag = URL_Show;
-                else if(stricmp(arg, "TOFRONT") == 0 || stricmp(arg, "NOTOFRONT") == 0)
+                else if(stricmp(AROS_CSTR(arg), "TOFRONT") == 0 || stricmp(AROS_CSTR(arg), "NOTOFRONT") == 0)
                     tag  = URL_BringToFront;
-                else if(stricmp(arg, "NEWWIN") == 0 || stricmp(arg, "NONEWWIN") == 0)
+                else if(stricmp(AROS_CSTR(arg), "NEWWIN") == 0 || stricmp(AROS_CSTR(arg), "NONEWWIN") == 0)
                     tag = URL_NewWindow;
-                else if(stricmp(arg, "LAUNCH") == 0 || stricmp(arg,"NOLAUNCH") == 0)
+                else if(stricmp(AROS_CSTR(arg), "LAUNCH") == 0 || stricmp(AROS_CSTR(arg),"NOLAUNCH") == 0)
                     tag  = URL_Launch;
                 else
                 {
@@ -488,7 +489,7 @@ LIBPROTO(dispatch, LONG, REG(a6, UNUSED __BASE_OR_IFACE), REG(a0, struct RexxMsg
                 }
 
                 tags[j].ti_Tag  = tag;
-                tags[j++].ti_Data = strnicmp(arg, "NO" , 2);
+                tags[j++].ti_Data = strnicmp(AROS_CSTR(arg), "NO" , 2);
             }
 
             tags[j].ti_Tag = TAG_END;
@@ -498,7 +499,7 @@ LIBPROTO(dispatch, LONG, REG(a6, UNUSED __BASE_OR_IFACE), REG(a0, struct RexxMsg
     }
     else
     {
-        if (stricmp(fun, "OPENURLPREFS") == 0)
+        if (stricmp(AROS_CSTR(fun), "OPENURLPREFS") == 0)
         {
             if(na == 0)
               res = URL_LaunchPrefsAppA(NULL);

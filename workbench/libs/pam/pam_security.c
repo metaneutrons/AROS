@@ -24,6 +24,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <proto/security.h>
@@ -66,9 +67,9 @@ static CONST_STRPTR StatusText(const struct secKeyStatus *ks)
 {
     switch (ks->Type)
     {
-    case secKS_INSERT:  return "Insert your security key";
-    case secKS_TOUCH:   return "Touch your security key";
-    case secKS_WAIT:    return "Waiting for the security key...";
+    case secKS_INSERT:  return AROS_CONST_STRPTR("Insert your security key");
+    case secKS_TOUCH:   return AROS_CONST_STRPTR("Touch your security key");
+    case secKS_WAIT:    return AROS_CONST_STRPTR("Waiting for the security key...");
     case secKS_DONE:    return NULL;
     }
     return ks->Text;
@@ -221,14 +222,14 @@ static LONG SecAuthenticate(struct PamBase *PamBase, struct PamHandle *h, ULONG 
 
         /* a security key's code is typed into the password prompt */
         if (secQueryUserA(q) && !haspw && !haskeys)
-            PamSetString(PamBase, &h->AuthTok, "", TRUE);
+            PamSetString(PamBase, &h->AuthTok, AROS_CONST_STRPTR(""), TRUE);
         CloseLibrary(secBase);
     }
     if ((res = PamGetAuthTok(h, PAM_AUTHTOK, &tok, NULL)) != PAM_SUCCESS)
         return res;
     if ((flags & PAM_DISALLOW_NULL_AUTHTOK) && !tok[0])
         return PAM_AUTH_ERR;
-    if (h->AuthTokFormat == PAMTOK_ENVOY && !PamArgPresent(argc, argv, "hashed"))
+    if (h->AuthTokFormat == PAMTOK_ENVOY && !PamArgPresent(argc, argv, AROS_CONST_STRPTR("hashed")))
         return PAM_AUTHINFO_UNAVAIL;
 
     if (!(secBase = OpenSec()))
@@ -349,7 +350,7 @@ static LONG DateDays(CONST_STRPTR d)
     static const UWORD cum[12] = { 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334 };
     LONG y, m, day, days;
 
-    if (strlen(d) < 10 || d[4] != '-' || d[7] != '-')
+    if (strlen(AROS_CSTR(d)) < 10 || d[4] != '-' || d[7] != '-')
         return -1;
     y = (d[0] - '0') * 1000 + (d[1] - '0') * 100 + (d[2] - '0') * 10 + (d[3] - '0');
     m = (d[5] - '0') * 10 + (d[6] - '0');
@@ -371,7 +372,7 @@ static BOOL Expired(struct PamBase *PamBase, CONST_STRPTR user)
     struct DateStamp ds;
     BPTR fh;
     BOOL expired = FALSE;
-    ULONG ulen = strlen(user);
+    ULONG ulen = strlen(AROS_CSTR(user));
 
     if (!(fh = Open("SYS:Security/Expiry", MODE_OLDFILE)))
         return FALSE;
@@ -423,12 +424,12 @@ static LONG SecAcctMgmt(struct PamBase *PamBase, struct PamHandle *h, ULONG flag
         return PAM_USER_UNKNOWN;
     if (locked)
     {
-        PamLogA(PamBase, h, LOGF_Flag_Type_Warn, "account %s is locked", (IPTR []){ (IPTR)user });
+        PamLogA(PamBase, h, LOGF_Flag_Type_Warn, AROS_CONST_STRPTR("account %s is locked"), (IPTR []){ (IPTR)user });
         return PAM_PERM_DENIED;
     }
     if (Expired(PamBase, user))
     {
-        PamLogA(PamBase, h, LOGF_Flag_Type_Warn, "account %s has expired", (IPTR []){ (IPTR)user });
+        PamLogA(PamBase, h, LOGF_Flag_Type_Warn, AROS_CONST_STRPTR("account %s has expired"), (IPTR []){ (IPTR)user });
         return PAM_ACCT_EXPIRED;
     }
     return PAM_SUCCESS;
@@ -452,7 +453,7 @@ static LONG SecChAuthTok(struct PamBase *PamBase, struct PamHandle *h, ULONG fla
     if ((info = secAllocUserInfo()))
     {
         info->uid = (UWORD)(secGetTaskOwner(NULL) >> 16);
-        if (secGetUserInfo(info, secKeyType_uid) && !strcmp(info->UserID, user))
+        if (secGetUserInfo(info, secKeyType_uid) && !strcmp(info->UserID, AROS_CSTR(user)))
             res = PAM_SUCCESS;
         secFreeUserInfo(info);
     }
@@ -491,5 +492,5 @@ static LONG SecSession(struct PamBase *PamBase, struct PamHandle *h, ULONG flags
 
 const struct PamBuiltin PamBuiltinSecurity =
 {
-    "security", { SecAuthenticate, SecSetCred, SecAcctMgmt, SecSession, SecSession, SecChAuthTok }
+    AROS_CONST_STRPTR("security"), { SecAuthenticate, SecSetCred, SecAcctMgmt, SecSession, SecSession, SecChAuthTok }
 };

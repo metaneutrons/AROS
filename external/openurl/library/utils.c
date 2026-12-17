@@ -19,6 +19,7 @@
 ***************************************************************************/
 
 #include "lib.h"
+#include <aros/text.h>
 
 #include <proto/dos.h>
 #include <proto/exec.h>
@@ -64,7 +65,7 @@ static STRPTR expandPlaceHolders(STRPTR template, struct placeHolder *ph, int nu
         for (i = 0; i<num; i++)
         {
             if ((*p=='%') && (*(p+1)== ph[i].ph_Char))
-                length += strlen(ph[i].ph_String);
+                length += strlen(AROS_CSTR(ph[i].ph_String));
         }
 
         length++;
@@ -80,8 +81,8 @@ static STRPTR expandPlaceHolders(STRPTR template, struct placeHolder *ph, int nu
 
             if (i<num)
             {
-                strcpy(p,ph[i].ph_String);
-                p += strlen(ph[i].ph_String);
+                strcpy(p,AROS_CSTR(ph[i].ph_String));
+                p += strlen(AROS_CSTR(ph[i].ph_String));
                 template++;
                 continue;
             }
@@ -107,7 +108,7 @@ static BOOL writeToFile(STRPTR fileName, STRPTR str)
 
     if((fh = Open(fileName, MODE_NEWFILE)))
     {
-        LONG len = strlen(str);
+        LONG len = strlen(AROS_CSTR(str));
 
         if(Write(fh, str, len)==len)
             res = TRUE;
@@ -135,11 +136,11 @@ static STRPTR findRexxPort(struct List *list,STRPTR name)
         ULONG len;
         struct Node *n;
 
-        len = strlen(name);
+        len = strlen(AROS_CSTR(name));
 
         for(n = list->lh_Head; n->ln_Succ; n = n->ln_Succ)
         {
-            if(n->ln_Name != NULL && strncmp(n->ln_Name, name, len) == 0 &&
+            if(n->ln_Name != NULL && strncmp(n->ln_Name, AROS_CSTR(name), len) == 0 &&
                 (n->ln_Name[len] == '\0' || (n->ln_Name[len] == '.' && isdigits(&n->ln_Name[len+1]))))
             {
                 portName = n->ln_Name;
@@ -307,7 +308,7 @@ static LONG readNeededStack(STRPTR cmdtemplate)
 
     /* Command path will either be a first string without space or complete
        string*/
-    p = strstr(cmdtemplate, " ");
+    p = strstr(AROS_CSTR(cmdtemplate), " ");
     if (p != NULL)
     {
         c = *p;
@@ -690,19 +691,19 @@ BOOL sendToMailer(STRPTR URL, struct List *portlist, ULONG flags, STRPTR pubScre
         {
             tag = &address;
             offset = 7;
-            end = strchr(start+offset,'?');
+            end = strchr(AROS_CSTR(start+offset),'?');
         }
         else if ((!Strnicmp(start,"?subject=",9)) || (!Strnicmp(start,"&subject=",9)))
         {
             tag = &subject;
             offset = 9;
-            end = strchr(start+offset,'&');
+            end = strchr(AROS_CSTR(start+offset),'&');
         }
         else if ((!Strnicmp(start,"?body=",6)) || (!Strnicmp(start,"&body=",6)))
         {
             tag = &body;
             offset = 6;
-            end = strchr(start+offset,'&');
+            end = strchr(AROS_CSTR(start+offset),'&');
         }
 
         /* if we found some data && we even found it the first time ! */
@@ -711,23 +712,23 @@ BOOL sendToMailer(STRPTR URL, struct List *portlist, ULONG flags, STRPTR pubScre
             data=start+offset;
 
             if (end) len=end-data;
-            else len=strlen(data);
+            else len=strlen(AROS_CSTR(data));
 
             if(!(*tag = allocArbitrateVecPooled(len+1)))
               goto done;
 
-            strncpy(*tag,data,len);
+            strncpy(*tag,AROS_CSTR(data),len);
             *((*tag)+len)='\0';
 
             /* decode %XX sequences in urls */
             data=*tag;
             while (data)
             {
-                if ((data=strchr(data,'%')) && (trans[(int)data[1]]!=-1) && (trans[(int)data[2]]!=-1))
+                if ((data=strchr(AROS_CSTR(data),'%')) && (trans[(int)data[1]]!=-1) && (trans[(int)data[2]]!=-1))
                 {
                     *data=(trans[(int)data[1]]<<4)|trans[(int)data[2]];
                     data++;
-                    memmove(data,data+2,strlen(data+2)+1);
+                    memmove(data,data+2,strlen(AROS_CSTR(data+2))+1);
                 }
             }
         }

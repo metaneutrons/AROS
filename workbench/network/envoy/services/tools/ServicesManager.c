@@ -20,6 +20,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/nipc.h>
 #include <proto/services.h>
@@ -60,9 +61,9 @@ static void LoadConfiguration(void)
     LONG count;
 
     NEWLIST(&entries);
-    count = ReadServicesPrefs(SERVICES_PREFS_ENV, &entries);
+    count = ReadServicesPrefs(AROS_CONST_STRPTR(SERVICES_PREFS_ENV), &entries);
     if (count < 0)
-        count = ReadServicesPrefs(SERVICES_PREFS_ENVARC, &entries);
+        count = ReadServicesPrefs(AROS_CONST_STRPTR(SERVICES_PREFS_ENVARC), &entries);
 
     /* replace the list: old nodes go when the lock is released */
     for (n = LockServiceList(); n; n = NextService(n))

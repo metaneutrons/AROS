@@ -1,4 +1,5 @@
 #include "defs.h"
+#include <aros/text.h>
 
 static char rcsid [] = "$Id: aloha.c,v 3.6 95/12/16 19:02:09 Martin_Apel Rel $";
 
@@ -7,8 +8,8 @@ static char rcsid [] = "$Id: aloha.c,v 3.6 95/12/16 19:02:09 Martin_Apel Rel $";
 struct NewBroker nb = 
   {
   NB_VERSION,
-  PROGNAME,
-  PROGNAME,
+  AROS_CONST_STRPTR(PROGNAME),
+  AROS_CONST_STRPTR(PROGNAME),
   NULL,             /* stuffed in later */  
   NBU_UNIQUE,
   COF_SHOW_HIDE,
@@ -291,7 +292,7 @@ else
 
 if ((StartMsg = AllocMem (sizeof (struct VMMsg), MEMF_PUBLIC)) == NULL)
   {
-  printf (_(msgOutOfMem));
+  printf (AROS_CSTR(_(msgOutOfMem)));
   return (FALSE);
   }
 
