@@ -57,15 +57,12 @@ BYTE get_full_path( STRPTR filename, STRPTR *dest )
 
 	/* Can't get lock, surely because file does not exist */
 	if( lock == BNULL ) {
-            file = (STRPTR)FilePart(filename);
-            len += strlen(AROS_CSTR(file));
-            if (file != filename)
-            {
-                char svg = *file;
-                *file = 0;
-                lock = (BPTR)Lock(filename, SHARED_LOCK);
-                *file = svg;
-            }
+		file = (STRPTR) FilePart(filename);
+        len += strlen(AROS_CSTR(file));
+		if(file != filename) {
+			char svg = *file; *file = 0;
+			lock = (BPTR) Lock(filename, SHARED_LOCK); *file = svg;
+		}
 	}
 
 	/* Be sure the locked object is of the desired type */
