@@ -212,7 +212,7 @@ int
 main(void)
 {
     struct RDArgs *rda;
-    IPTR args[ARG_COUNT];
+    SIPTR args[ARG_COUNT];
     LONG timeSecs = 0;
     int result;
     int i;

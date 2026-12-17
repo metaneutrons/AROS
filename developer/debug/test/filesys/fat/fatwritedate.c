@@ -504,7 +504,7 @@ int main(void)
 {
     struct Process *me = (struct Process *)FindTask(NULL);
     APTR window = me->pr_WindowPtr;
-    IPTR args[2] = { 0, 0 };
+    SIPTR args[2] = { 0, 0 };
     struct RDArgs *rda = ReadArgs("HANDLER/K,FIRST/K", args, NULL);
     int rc;
 

@@ -1200,7 +1200,7 @@ IPTR AppearanceEditor__MUIM_PrefsEditor_ImportFH (
     if (GetVar(COMPOSITE_ENVPATH, importBuffer, 1024, GVF_GLOBAL_ONLY) != -1)
     {
         struct RDArgs *rdargs;
-        IPTR CompArgs[NOOFARGS] = { 0 };
+        SIPTR CompArgs[NOOFARGS] = { 0 };
 
         if ((rdargs = AllocDosObjectTags(DOS_RDARGS, TAG_END)) != NULL)
         {

@@ -756,7 +756,7 @@ int main(void)
     int  retval = RETURN_OK;
     struct RDArgs *rda = NULL;
 //    APTR *proc=0;
-    IPTR args[] = { 0,0 };
+    SIPTR args[] = { 0,0 };
     enum { ARG_APPNAME = 0,ARG_APPADDR=1 };
 
     Locale_Initialize();

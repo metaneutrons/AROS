@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2012, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 /****************************************************************************************/
@@ -149,7 +149,7 @@ static WORD             arrowticker;
 
 static BOOL             in_main_loop;
 
-static IPTR             Args[NUM_ARGS];
+static SIPTR             Args[NUM_ARGS];
 
 static BPTR             oldlock = (BPTR)-1;
 static BPTR             parentlock = (BPTR)-1;

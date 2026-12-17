@@ -584,7 +584,7 @@ int main(int argc, char **argv)
     char **parsed_argv = NULL;
     char *argument_storage = NULL;
     struct RDArgs *rdargs = NULL;
-    IPTR readargs[ARG_COUNT] = { 0 };
+    SIPTR readargs[ARG_COUNT] = { 0 };
     int parsed_argc = 0;
     char error[128];
     LONG result;

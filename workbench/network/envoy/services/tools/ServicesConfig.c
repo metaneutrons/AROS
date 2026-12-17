@@ -122,7 +122,7 @@ static int ApplyFile(CONST_STRPTR filename, struct List *entries)
 
 int main(void)
 {
-    IPTR args[3] = { 0 };
+    SIPTR args[3] = { 0 };
     struct RDArgs *rda;
     struct List entries;
     int rc = RETURN_OK;

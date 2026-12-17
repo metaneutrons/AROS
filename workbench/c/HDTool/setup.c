@@ -7,7 +7,7 @@ char *setuptemplate = "DEVICE/K/A,UNIT/K/N/A,PARTITION/K,SCRIPT/K";
 
 LONG setup(char *name, STRPTR args) {
 BOOL retval = RETURN_FAIL;
-IPTR myargs[]={0,0,0,0};
+SIPTR myargs[]={0,0,0,0};
 struct RDArgs *rdargs;
 struct RDArgs rda = {{args, strlen(args), 0}, 0, 0, 0, NULL, 0};
 
