@@ -35,6 +35,12 @@ struct DosRelativeBase
 /* Maximum level of soft links nesting, as in dos.library */
 #define DOSREL_MAX_SOFT_LINK_NESTING 16
 
+/* DOS names are byte strings. Only the C library view uses plain char. */
+static inline const char *dosrel_CString(CONST_STRPTR text)
+{
+    return (const char *)text;
+}
+
 /*
  * A name that carries a volume, device or assign specifier (or the
  * lone ':' root reference) does not depend on a base lock: it is
@@ -42,7 +48,13 @@ struct DosRelativeBase
  */
 static inline BOOL dosrel_IsAbsolute(CONST_STRPTR name)
 {
-    return strchr(name, ':') != NULL;
+    return strchr(dosrel_CString(name), ':') != NULL;
+}
+
+/* Open and IsFileSystem also accept the current console as "*". */
+static inline BOOL dosrel_IsConsole(CONST_STRPTR name)
+{
+    return name[0] == '*' && name[1] == 0;
 }
 
 /*
