@@ -23,6 +23,7 @@
  */
 
 #include <exec/alerts.h>
+#include <aros/text.h>
 
 #include <proto/utility.h>
 #include <clib/alib_protos.h>
@@ -39,31 +40,31 @@ const struct
     CONST_STRPTR entry;
 } subsystem[] =
 {
-    {0x00000000, "CPU"               },
-    {0x01000000, "exec.library"      },
-    {0x02000000, "graphics.library"  },
-    {0x03000000, "layers.library"    },
-    {0x04000000, "intuition.library" },
-    {0x05000000, "math#?.library"    },
-    {0x07000000, "dos.library"       },
-    {0x08000000, "ramlib"            },
-    {0x09000000, "icon.library"      },
-    {0x0A000000, "expansion.library" },
-    {0x0B000000, "diskfont.library"  },
-    {0x10000000, "audio.device"      },
-    {0x11000000, "console.device"    },
-    {0x12000000, "gameport.device"   },
-    {0x13000000, "keyboard.device"   },
-    {0x14000000, "trackdisk.device"  },
-    {0x15000000, "timer.device"      },
-    {0x20000000, "cia?.resource"     },
-    {0x21000000, "disk.resource"     },
-    {0x22000000, "misc.resource"     },
-    {0x30000000, "bootstrap"         },
-    {0x31000000, "Workbench"         },
-    {0x32000000, "DiskCopy"          },
-    {0x33000000, "gadtools.library"  },
-    {0x34000000, "utility.library"   },
+    {0x00000000, AROS_CONST_STRPTR("CPU")               },
+    {0x01000000, AROS_CONST_STRPTR("exec.library")      },
+    {0x02000000, AROS_CONST_STRPTR("graphics.library")  },
+    {0x03000000, AROS_CONST_STRPTR("layers.library")    },
+    {0x04000000, AROS_CONST_STRPTR("intuition.library") },
+    {0x05000000, AROS_CONST_STRPTR("math#?.library")    },
+    {0x07000000, AROS_CONST_STRPTR("dos.library")       },
+    {0x08000000, AROS_CONST_STRPTR("ramlib")            },
+    {0x09000000, AROS_CONST_STRPTR("icon.library")      },
+    {0x0A000000, AROS_CONST_STRPTR("expansion.library") },
+    {0x0B000000, AROS_CONST_STRPTR("diskfont.library")  },
+    {0x10000000, AROS_CONST_STRPTR("audio.device")      },
+    {0x11000000, AROS_CONST_STRPTR("console.device")    },
+    {0x12000000, AROS_CONST_STRPTR("gameport.device")   },
+    {0x13000000, AROS_CONST_STRPTR("keyboard.device")   },
+    {0x14000000, AROS_CONST_STRPTR("trackdisk.device")  },
+    {0x15000000, AROS_CONST_STRPTR("timer.device")      },
+    {0x20000000, AROS_CONST_STRPTR("cia?.resource")     },
+    {0x21000000, AROS_CONST_STRPTR("disk.resource")     },
+    {0x22000000, AROS_CONST_STRPTR("misc.resource")     },
+    {0x30000000, AROS_CONST_STRPTR("bootstrap")         },
+    {0x31000000, AROS_CONST_STRPTR("Workbench")         },
+    {0x32000000, AROS_CONST_STRPTR("DiskCopy")          },
+    {0x33000000, AROS_CONST_STRPTR("gadtools.library")  },
+    {0x34000000, AROS_CONST_STRPTR("utility.library")   },
     {-1,         NULL                }
 };
 
@@ -242,35 +243,35 @@ const struct
     CONST_STRPTR entry;
 } objects[] =
 {
-    {0x00008000,     ""                      }, // $00008000
-    {AO_ExecLib,     "exec.library"          }, // $00008001
-    {AO_GraphicsLib, "graphics.library"      }, // $00008002
-    {AO_LayersLib,   "layers.library"        }, // $00008003
-    {AO_Intuition,   "intuition.library"     }, // $00008004
-    {AO_MathLib,     "math#?.library"        }, // $00008005
-    {AO_DOSLib,      "dos.library"           }, // $00008007
-    {AO_RAMLib,      "ramlib"                }, // $00008008
-    {AO_IconLib,     "icon.library"          }, // $00008009
-    {AO_ExpansionLib,"expansion.library"     }, // $0000800A
-    {AO_DiskfontLib, "diskfont.library"      }, // $0000800B
-    {AO_UtilityLib,  "utility.library"       }, // $0000800C
-    {AO_KeyMapLib,   "keymap.library"        }, // $0000800D
-    {AO_AudioDev,    "audio.device"          }, // $00008010
-    {AO_ConsoleDev,  "console.device"        }, // $00008011
-    {AO_GamePortDev, "gameport.device"       }, // $00008012
-    {AO_KeyboardDev, "keyboard.device"       }, // $00008013
-    {AO_TrackDiskDev,"trackdisk.device"      }, // $00008014
-    {AO_TimerDev,    "timer.device"          }, // $00008015
-    {AO_CIARsrc,     "cia?.resource"         }, // $00008020
-    {AO_DiskRsrc,    "disk.resource"         }, // $00008021
-    {AO_MiscRsrc,    "misc.resource"         }, // $00008022
-    {AO_BootStrap,   "bootstrap"             }, // $00008030
-    {AO_Workbench,   "Workbench"             }, // $00008031
-    {AO_DiskCopy,    "DiskCopy"              }, // $00008032
-    {AO_GadTools,    "gadtools"              }, // $00008033
-    {AO_ArosLib,     "aros.library"          }, // $00008040
-    {AO_OOPLib,      "oop.library"           }, // $00008041
-    {AO_HiddLib,     "hidd.library"          }, // $00008042
+    {0x00008000,     AROS_CONST_STRPTR("")                      }, // $00008000
+    {AO_ExecLib,     AROS_CONST_STRPTR("exec.library")          }, // $00008001
+    {AO_GraphicsLib, AROS_CONST_STRPTR("graphics.library")      }, // $00008002
+    {AO_LayersLib,   AROS_CONST_STRPTR("layers.library")        }, // $00008003
+    {AO_Intuition,   AROS_CONST_STRPTR("intuition.library")     }, // $00008004
+    {AO_MathLib,     AROS_CONST_STRPTR("math#?.library")        }, // $00008005
+    {AO_DOSLib,      AROS_CONST_STRPTR("dos.library")           }, // $00008007
+    {AO_RAMLib,      AROS_CONST_STRPTR("ramlib")                }, // $00008008
+    {AO_IconLib,     AROS_CONST_STRPTR("icon.library")          }, // $00008009
+    {AO_ExpansionLib,AROS_CONST_STRPTR("expansion.library")     }, // $0000800A
+    {AO_DiskfontLib, AROS_CONST_STRPTR("diskfont.library")      }, // $0000800B
+    {AO_UtilityLib,  AROS_CONST_STRPTR("utility.library")       }, // $0000800C
+    {AO_KeyMapLib,   AROS_CONST_STRPTR("keymap.library")        }, // $0000800D
+    {AO_AudioDev,    AROS_CONST_STRPTR("audio.device")          }, // $00008010
+    {AO_ConsoleDev,  AROS_CONST_STRPTR("console.device")        }, // $00008011
+    {AO_GamePortDev, AROS_CONST_STRPTR("gameport.device")       }, // $00008012
+    {AO_KeyboardDev, AROS_CONST_STRPTR("keyboard.device")       }, // $00008013
+    {AO_TrackDiskDev,AROS_CONST_STRPTR("trackdisk.device")      }, // $00008014
+    {AO_TimerDev,    AROS_CONST_STRPTR("timer.device")          }, // $00008015
+    {AO_CIARsrc,     AROS_CONST_STRPTR("cia?.resource")         }, // $00008020
+    {AO_DiskRsrc,    AROS_CONST_STRPTR("disk.resource")         }, // $00008021
+    {AO_MiscRsrc,    AROS_CONST_STRPTR("misc.resource")         }, // $00008022
+    {AO_BootStrap,   AROS_CONST_STRPTR("bootstrap")             }, // $00008030
+    {AO_Workbench,   AROS_CONST_STRPTR("Workbench")             }, // $00008031
+    {AO_DiskCopy,    AROS_CONST_STRPTR("DiskCopy")              }, // $00008032
+    {AO_GadTools,    AROS_CONST_STRPTR("gadtools")              }, // $00008033
+    {AO_ArosLib,     AROS_CONST_STRPTR("aros.library")          }, // $00008040
+    {AO_OOPLib,      AROS_CONST_STRPTR("oop.library")           }, // $00008041
+    {AO_HiddLib,     AROS_CONST_STRPTR("hidd.library")          }, // $00008042
     {-1,             NULL                    }
 };
 
@@ -395,11 +396,11 @@ const struct
     {
         if (id & (1L << 31)) // Bit 31 set? If yes: deadend
         {
-            strlcpy(deadstr, _(MSG_ALERT_DEADEND), strlength);
+            strlcpy(AROS_CHAR_BUFFER(deadstr), AROS_CSTR(_(MSG_ALERT_DEADEND)), strlength);
         }
         else
         {
-            strlcpy(deadstr, _(MSG_ALERT_RECOVERY), strlength);
+            strlcpy(AROS_CHAR_BUFFER(deadstr), AROS_CSTR(_(MSG_ALERT_RECOVERY)), strlength);
         }
     }
 
@@ -411,7 +412,7 @@ const struct
         {
             if (searchFor == subsystem[i].id)
             {
-                strlcpy(subsysstr, subsystem[i].entry, strlength);
+                strlcpy(AROS_CHAR_BUFFER(subsysstr), AROS_CSTR(subsystem[i].entry), strlength);
                 found = TRUE;
                 break;
             }
@@ -419,7 +420,7 @@ const struct
         
         if (!found)
         {
-            strlcpy(subsysstr, _(MSG_ALERT_UNKNOWN), strlength);
+            strlcpy(AROS_CHAR_BUFFER(subsysstr), AROS_CSTR(_(MSG_ALERT_UNKNOWN)), strlength);
         }
     }
 
@@ -431,7 +432,7 @@ const struct
         {
             if (searchFor == general[i].id)
             {
-                strlcpy(generalstr, _(general[i].entry), strlength);
+                strlcpy(AROS_CHAR_BUFFER(generalstr), AROS_CSTR(_(general[i].entry)), strlength);
                 found = TRUE;
                 break;
             }
@@ -439,7 +440,7 @@ const struct
 
         if (!found)
         {
-            strlcpy(generalstr, _(MSG_ALERT_UNKNOWN), strlength);
+            strlcpy(AROS_CHAR_BUFFER(generalstr), AROS_CSTR(_(MSG_ALERT_UNKNOWN)), strlength);
         }
     }
 
@@ -457,7 +458,7 @@ const struct
             {
                 if (searchFor == objects[i].id)
                 {
-                    strlcpy(specstr, objects[i].entry, strlength);
+                    strlcpy(AROS_CHAR_BUFFER(specstr), AROS_CSTR(objects[i].entry), strlength);
                     found = TRUE;
                     break;
                 }
@@ -472,7 +473,7 @@ const struct
         {
             if (alerts[i].id == id)
             {
-                strlcat(specstr, _(alerts[i].entry), strlength);
+                strlcat(AROS_CHAR_BUFFER(specstr), AROS_CSTR(_(alerts[i].entry)), strlength);
                 found = TRUE;
                 break;
             }
@@ -482,14 +483,14 @@ const struct
         {
             if ((alerts[i].id & 0x7fffffff) == searchFor)
             {
-                strlcat(specstr, _(alerts[i].entry), strlength);
+                strlcat(AROS_CHAR_BUFFER(specstr), AROS_CSTR(_(alerts[i].entry)), strlength);
                 found = TRUE;
             }
         }
         
         if (!found)
         {
-            strlcpy(specstr, _(MSG_ALERT_UNKNOWN), strlength);
+            strlcpy(AROS_CHAR_BUFFER(specstr), AROS_CSTR(_(MSG_ALERT_UNKNOWN)), strlength);
         }
     }
 

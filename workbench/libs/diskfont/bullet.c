@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Functions for reading .font files
 */
@@ -7,6 +7,7 @@
 /****************************************************************************************/
 
 #include <dos/dos.h>
+#include <aros/text.h>
 #include <diskfont/diskfont.h>
 #include <diskfont/diskfonttag.h>
 #include <diskfont/oterrors.h>
@@ -38,14 +39,14 @@ STRPTR OTAG_MakeFileName(CONST_STRPTR filename, struct DiskfontBase *DiskfontBas
     STRPTR  retval;
     LONG    l;
 
-    l = strlen(filename) + 1;
+    l = strlen(AROS_CSTR(filename)) + 1;
     if (l < 7) return NULL;
 
     retval = AllocVec(l, MEMF_ANY);
     if (retval)
     {
         memcpy(retval, filename, l - 5);
-        strcpy(retval + l - 5, "otag");
+        strcpy(AROS_CHAR_BUFFER(retval + l - 5), "otag");
     }
 
     return retval;
@@ -543,7 +544,7 @@ struct AADiskFontHeader *OTAG_AllocFontStruct(STRPTR name, UWORD numchars, LONG 
                         dfh->dfh_DF.ln_Name = dfh->dfh_Name;
                         dfh->dfh_Segment    = MAKE_REAL_SEGMENT(dfh);
 
-                        i = strlen(FilePart(name)) + 1;
+                        i = strlen(AROS_CSTR(FilePart(name))) + 1;
                         if (i >= sizeof(dfh->dfh_Name)) i = sizeof(dfh->dfh_Name) - 1;
                         CopyMem(FilePart(name), dfh->dfh_Name, i);
 
@@ -612,8 +613,8 @@ static LONG OTAG_AllocAAData(struct ColorTextFont *ctf,
 
 static VOID OTAG_CalcMetrics(struct GlyphMap **gm, struct TextFont *tf)
 {
-    WORD *charspace = (UWORD *)tf->tf_CharSpace;
-    WORD *charkern = (UWORD *)tf->tf_CharKern;
+    WORD *charspace = (WORD *)tf->tf_CharSpace;
+    WORD *charkern = (WORD *)tf->tf_CharKern;
     UWORD lochar = tf->tf_LoChar;
     UWORD hichar = tf->tf_HiChar;
     UWORD i;
@@ -911,11 +912,11 @@ struct TextFont *OTAG_ReadOutlineFont(struct TTextAttr *attr, struct TTextAttr *
     enginename = (STRPTR)GetTagData(OT_Engine, (IPTR) NULL, otag->tags);
     if (!enginename) return NULL;
 
-    enginenamebuf = AllocVec(strlen(enginename) + sizeof(".library") + 1, MEMF_ANY);
+    enginenamebuf = AllocVec(strlen(AROS_CSTR(enginename)) + sizeof(".library") + 1, MEMF_ANY);
     if (!enginenamebuf) return NULL;
 
-    strcpy(enginenamebuf, enginename);
-    strcat(enginenamebuf, ".library");
+    strcpy(AROS_CHAR_BUFFER(enginenamebuf), AROS_CSTR(enginename));
+    strcat(AROS_CHAR_BUFFER(enginenamebuf), ".library");
 
     BulletBase = OpenLibrary(enginenamebuf, 0);
     FreeVec(enginenamebuf);

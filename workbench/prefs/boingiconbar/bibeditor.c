@@ -1,9 +1,10 @@
 /*
-    Copyright (C) 2003-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 2003-2026, The AROS Development Team. All rights reserved.
 */
 
 // #define DEBUG 1
 #include <zune/customclasses.h>
+#include <aros/text.h>
 #include <zune/prefseditor.h>
 
 #include <proto/alib.h>
@@ -63,7 +64,7 @@ AROS_UFH3S(void, add_dock_func,
             data->dock_lst,
             MUIM_List_InsertSingle, newentry, MUIV_List_Insert_Bottom
         );
-        strcpy(bibprefs.docks[dock_count].name, newentry);
+        strcpy(bibprefs.docks[dock_count].name, AROS_CSTR(newentry));
         for (i = 0; i < BIB_MAX_PROGRAMS; i++)
         {
             bibprefs.docks[dock_count].programs[i][0] = '\0';
@@ -212,7 +213,7 @@ AROS_UFH3S(void, add_program_func,
             if ((name = AllocExpandPath(freq->fr_Drawer, freq->fr_File)) != NULL)
             {
                 DoMethod(data->program_lst, MUIM_List_InsertSingle, name, MUIV_List_Insert_Bottom);
-                strcpy(bibprefs.docks[current_dock].programs[program_count], name);
+                strcpy(bibprefs.docks[current_dock].programs[program_count], AROS_CSTR(name));
                 SET(obj, MUIA_PrefsEditor_Changed, TRUE);
             }
             FreeVec((APTR)name);
@@ -462,12 +463,12 @@ STATIC CONST_STRPTR AllocExpandPath(CONST_STRPTR path, CONST_STRPTR file)
 
     if ((result = AllocVec(BIB_MAX_PATH, MEMF_ANY | MEMF_CLEAR)) != NULL)
     {
-        strlcpy(result, path, BIB_MAX_PATH);
+        strlcpy(AROS_CHAR_BUFFER(result), AROS_CSTR(path), BIB_MAX_PATH);
         if (file && (*file != '\0'))
         {
             AddPart(result, file, BIB_MAX_PATH);
         }
-        if (strchr(result, ':') == NULL) // relative path
+        if (strchr(AROS_CSTR(result), ':') == NULL) // relative path
         {
             if ((lock = Lock(result, ACCESS_READ)) != BNULL)
             {

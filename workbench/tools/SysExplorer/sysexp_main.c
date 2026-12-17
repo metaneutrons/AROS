@@ -3,6 +3,7 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #define MUIMASTER_YES_INLINE_STDARG
 
@@ -62,8 +63,8 @@ OOP_MethodID HWBase;
 
 const struct OOP_ABDescr abd[] =
 {
-    {IID_Hidd        ,  &HiddAttrBase },
-    {IID_HW          ,  &HWAttrBase   },
+    {AROS_CONST_STRPTR(IID_Hidd)        ,  &HiddAttrBase },
+    {AROS_CONST_STRPTR(IID_HW)          ,  &HWAttrBase   },
     {NULL            ,  NULL          }
 };
 
@@ -108,7 +109,7 @@ AROS_UFH3S(BOOL, enumFunc,
 
     if (objValid)
     {
-        if (!SkipClass(OOP_OCLASS(obj)->ClassNode.ln_Name))
+        if (!SkipClass(AROS_CONST_STRPTR(OOP_OCLASS(obj)->ClassNode.ln_Name)))
         {
             int objnum;
 
@@ -448,10 +449,10 @@ int main(void)
                 {
                     while(ExNext(SysexpDirLock, SysexpFileFIB))
                     {
-                        int namelen = strlen(SysexpFileFIB->fib_FileName);
+                        int namelen = strlen(AROS_CSTR(SysexpFileFIB->fib_FileName));
                         char *SysExpModuleFilename;
 
-                        if ((namelen > 4) && (strcmp(&SysexpFileFIB->fib_FileName[namelen - 4], ".dbg")))
+                        if ((namelen > 4) && (strcmp(AROS_CSTR(&SysexpFileFIB->fib_FileName[namelen - 4]), ".dbg")))
                         {
                             SysExpModuleFilename = AllocVec((strlen(SysexpModuleDir) + 1 + namelen + 1), MEMF_CLEAR);
 

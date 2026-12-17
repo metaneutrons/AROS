@@ -25,6 +25,11 @@
 */
 
 #include "diskimagegui.h"
+#include <aros/text.h>
+
+static UBYTE textEmpty[] = "";
+static UBYTE textValue[] = "#?";
+
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <proto/intuition.h>
@@ -71,8 +76,9 @@ int main (void) {
 	ULONG sigs = 0;
 
 #ifdef __AROS__
+    static const UBYTE catalog[] = "System/System/" PROGNAME ".catalog";
     InitLocaleInfoVersion((struct Library *)SysBase, &LocaleInfo,
-        "System/System/"PROGNAME".catalog", CATALOG_VERSION);
+        catalog, CATALOG_VERSION);
 #else
     InitLocaleInfo((struct Library *)SysBase, &LocaleInfo,
         "System/System/"PROGNAME".catalog");
@@ -97,10 +103,10 @@ int main (void) {
 
 	FileReq = MUI_AllocAslRequestTags(ASL_FileRequest,
 		ASLFR_SleepWindow,		TRUE,
-		ASLFR_InitialDrawer,	TTString(Icon, "FILEDIR", ""),
+		ASLFR_InitialDrawer,	TTString(Icon, AROS_CONST_STRPTR("FILEDIR"), textEmpty),
 		ASLFR_DoSaveMode,		FALSE,
 		ASLFR_DoPatterns,		TRUE,
-		ASLFR_InitialPattern,	TTString(Icon, "PATTERN", "#?"),
+		ASLFR_InitialPattern,	TTString(Icon, AROS_CONST_STRPTR("PATTERN"), textValue),
 		TAG_END);
 	if (!FileReq) {
 		goto error;
@@ -149,7 +155,7 @@ int main (void) {
 	ScanUnits();
 	ScanPlugins();
 
-	if (TTBoolean(Icon, "CX_POPUP")) {
+	if (TTBoolean(Icon, AROS_CONST_STRPTR("CX_POPUP"))) {
 		set(Gui.wnd[WID_MAIN], MUIA_Window_Open, TRUE);
 		if (!XGET(Gui.wnd[WID_MAIN], MUIA_Window_Open)) {
 			goto error;
@@ -272,8 +278,8 @@ void ScanUnits (void) {
 					e->unit_num = fssm->fssm_Unit;
 					e->device_type = DG_DIRECT_ACCESS;
 					e->writeprotect = FALSE;
-					e->unit = ASPrintfPooled(Gui.pool, "%ld", e->unit_num);
-					e->drive = ASPrintfPooled(Gui.pool, "%s", devicename);
+					e->unit = ASPrintfPooled(Gui.pool, AROS_CONST_STRPTR("%ld"), e->unit_num);
+					e->drive = ASPrintfPooled(Gui.pool, AROS_CONST_STRPTR("%s"), devicename);
 					e->diskimage = NULL;
 					if (selected_unit == e->unit_num) {
 						selected_entry = e;
@@ -305,7 +311,7 @@ HOOKPROTO(ListviewPluginFunc, IPTR, struct DiskImagePlugin *plugin, APTR unused)
 		e->is_builtin = (plugin->Flags & PLUGIN_FLAG_BUILTIN) ? TRUE : FALSE;
 		e->has_write = plugin->plugin_Write ? TRUE : FALSE;
 		e->priority = NULL;
-		e->name = plugin->Node.ln_Name;
+		e->name = AROS_STRPTR_BUFFER(plugin->Node.ln_Name);
 		DoMethod(Gui.gad[GID_PLUGINLIST], MUIM_List_InsertSingle, e, MUIV_List_Insert_Bottom);
 	}
 	return 0;
@@ -327,7 +333,7 @@ void ScanPlugins (void) {
 void ChangeTempDir (void) {
 	STRPTR tmpdir;
 	struct FileRequester *freq;
-	tmpdir = GetEnvVar(TEMPDIR_VAR);
+	tmpdir = GetEnvVar(AROS_CONST_STRPTR(TEMPDIR_VAR));
 	freq = MUI_AllocAslRequestTags(ASL_FileRequest,
 		ASLFR_InitialDrawer,	tmpdir ? tmpdir : (STRPTR)"T:",
 		ASLFR_DoSaveMode,		FALSE,
@@ -336,7 +342,7 @@ void ChangeTempDir (void) {
 	if (freq) {
 		SetWindowBusy(~0, TRUE);
 		if (MUI_AslRequest(freq, NULL)) {
-			SetEnvVar(TEMPDIR_VAR, freq->fr_Drawer, FALSE);
+			SetEnvVar(AROS_CONST_STRPTR(TEMPDIR_VAR), freq->fr_Drawer, FALSE);
 		}
 		SetWindowBusy(~0, FALSE);
 		MUI_FreeAslRequest(freq);
@@ -346,8 +352,8 @@ void ChangeTempDir (void) {
 
 void SaveSettings (void) {
 	STRPTR tmpdir;
-	tmpdir = GetEnvVar(TEMPDIR_VAR);
-	SetEnvVar(TEMPDIR_VAR, tmpdir, TRUE);
+	tmpdir = GetEnvVar(AROS_CONST_STRPTR(TEMPDIR_VAR));
+	SetEnvVar(AROS_CONST_STRPTR(TEMPDIR_VAR), tmpdir, TRUE);
 	FreeVec(tmpdir);
 }
 

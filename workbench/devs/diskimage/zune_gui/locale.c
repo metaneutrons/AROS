@@ -25,13 +25,14 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include "support.h"
 #include "endian.h"
 #define CATCOMP_BLOCK
 #include "locale.h"
 
-CONST_STRPTR eek = "program error";
+CONST_STRPTR eek = AROS_CONST_STRPTR("program error");
 CONST_STRPTR GetString (struct LocaleInfo *li, LONG stringNum) {
     struct Library *LocaleBase;
     LONG         *l;

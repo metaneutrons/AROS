@@ -1,8 +1,13 @@
 /*
-    Copyright (C) 2016-2018, The AROS Development Team. All rights reserved.
+    Copyright (C) 2016-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <proto/dos.h>
+#include <aros/text.h>
+
+static UBYTE textSys[] = "SYS:";
+static UBYTE textEmpty[] = "";
+
 #include <proto/muimaster.h>
 #include <proto/intuition.h>
 #include <proto/asl.h>
@@ -82,7 +87,7 @@ static BOOL checkfile(Object *app, struct AnchorPath *anchorpath, STRPTR pattern
             D(bug("[Find::checkfile] content search\n"));
 
             BPTR fh;
-            LONG searchlen = strlen(content);
+            LONG searchlen = strlen(AROS_CSTR(content));
             LONG textlen = anchorpath->ap_Info.fib_Size;
             TEXT *text, *oldtext;
             LONG i;
@@ -162,7 +167,7 @@ AROS_UFH3(APTR, list_constr_func,
     ULONG buflen;
     if (newentry)
     {
-        buflen = strlen(li->fullname) + 1;
+        buflen = strlen(AROS_CSTR(li->fullname)) + 1;
         newentry->fullname = AllocPooled(pool, buflen);
         if (newentry->fullname)
         {
@@ -219,7 +224,7 @@ AROS_UFH3S(LONG, list_display_func,
         protbuf[7] = '\0';
 
         // Size
-        snprintf(sizebuf, sizeof sizebuf, "%lu", (long unsigned int)li->fib.fib_Size);
+        snprintf(AROS_CHAR_BUFFER(sizebuf), sizeof sizebuf, "%lu", (long unsigned int)li->fib.fib_Size);
 
         // Date
         datebuf[0] = '\0';
@@ -232,21 +237,21 @@ AROS_UFH3S(LONG, list_display_func,
         dt.dat_StrTime = timebuf;
         DateToStr(&dt);
 
-        *array++ = li->fullname;
-        *array++ = sizebuf;
-        *array++ = protbuf;
-        *array++ = datebuf;
-        *array++ = timebuf;
-        *array++ = li->fib.fib_Comment;
+        *array++ = AROS_CHAR_BUFFER(li->fullname);
+        *array++ = AROS_CHAR_BUFFER(sizebuf);
+        *array++ = AROS_CHAR_BUFFER(protbuf);
+        *array++ = AROS_CHAR_BUFFER(datebuf);
+        *array++ = AROS_CHAR_BUFFER(timebuf);
+        *array++ = AROS_CHAR_BUFFER(li->fib.fib_Comment);
     }
     else
     {
-        *array++ = (STRPTR)_(MSG_LST_FULLPATH);
-        *array++ = (STRPTR)_(MSG_LST_SIZE);
-        *array++ = (STRPTR)_(MSG_LST_ATTRIBUTES);
-        *array++ = (STRPTR)_(MSG_LST_DATE);
-        *array++ = (STRPTR)_(MSG_LST_TIME);
-        *array++ = (STRPTR)_(MSG_LST_COMMENT);
+        *array++ = (char *)_(MSG_LST_FULLPATH);
+        *array++ = (char *)_(MSG_LST_SIZE);
+        *array++ = (char *)_(MSG_LST_ATTRIBUTES);
+        *array++ = (char *)_(MSG_LST_DATE);
+        *array++ = (char *)_(MSG_LST_TIME);
+        *array++ = (char *)_(MSG_LST_COMMENT);
     }
 
     return 0;
@@ -263,7 +268,7 @@ AROS_UFH3(LONG, list_compare_func,
 {
     AROS_USERFUNC_INIT
 
-    return stricmp(li2->fullname, li1->fullname);
+    return stricmp(AROS_CSTR(li2->fullname), AROS_CSTR(li1->fullname));
 
     AROS_USERFUNC_EXIT
 }
@@ -345,7 +350,7 @@ AROS_UFH3S(void, view_func,
     {
         D(bug("[Find::view_func] viewing %s\n", entry->fullname));
         con = Open("CON:////Find Output/CLOSE/AUTO/WAIT", MODE_OLDFILE);
-        snprintf(command, sizeof command, "SYS:Utilities/Multiview \"%s\"", entry->fullname);
+        snprintf(AROS_CHAR_BUFFER(command), sizeof command, "SYS:Utilities/Multiview \"%s\"", entry->fullname);
         if (SystemTags(command,
             SYS_Asynch, TRUE,
             SYS_Input,  con,
@@ -469,9 +474,9 @@ Object *FindGroup__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
         }
     }
 
-    if (path == NULL) path = "SYS:";
-    if (pattern == NULL) pattern = "";
-    if (contents == NULL) contents = "";
+    if (path == NULL) path = textSys;
+    if (pattern == NULL) pattern = textEmpty;
+    if (contents == NULL) contents = textEmpty;
 
     list_constr_hook.h_Entry = (HOOKFUNC)list_constr_func;
     list_destr_hook.h_Entry = (HOOKFUNC)list_destr_func;
@@ -677,7 +682,7 @@ IPTR FindGroup__MUIM_Process_Process(Class *CLASS, Object *self, struct MUIP_Pro
     STRPTR srcpattern = (STRPTR)XGET(data->str_pattern, MUIA_String_Contents);
     STRPTR content = (STRPTR)XGET(data->str_contents, MUIA_String_Contents);
 
-    destlen = strlen(srcpattern) * 2 + 2;
+    destlen = strlen(AROS_CSTR(srcpattern)) * 2 + 2;
     destpattern = AllocVec(destlen, MEMF_ANY);
     if (destpattern)
     {

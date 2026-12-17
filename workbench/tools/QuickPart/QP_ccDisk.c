@@ -1,10 +1,11 @@
 /*
-    Copyright © 2012-2025, The AROS Development Team. All rights reserved.
+    Copyright © 2012-2026, The AROS Development Team. All rights reserved.
     $Id$
 */
 
 #define INTUITION_NO_INLINE_STDARG
 #include   <aros/debug.h>
+#include <aros/text.h>
 
 #include   <proto/expansion.h>
 #include   <proto/exec.h>
@@ -305,7 +306,7 @@ static IPTR QPDisk__MUIM_QPart_Disk_ScanForParts
                             Partitioning_style = "GPT";
                             break;
                         default:
-                            Partitioning_style = _(WORD_Unknown);
+                            Partitioning_style = AROS_CSTR(_(WORD_Unknown));
                             break;
                         }
 

@@ -20,6 +20,7 @@
 */
 
 #include "rtl8139.h"
+#include <aros/text.h>
 
 #include <exec/types.h>
 #include <exec/resident.h>
@@ -132,7 +133,7 @@ D(bug("[rtl8139] PCI_Enumerator: Found %s NIC [%s], PCI_ID %04x:%04x Rev:%d\n", 
 		struct RTL8139Unit *unit = NULL;
 
 		if (HIDD_PCIDevice_Obtain(pciDevice,
-				LIBBASE->rtl8139b_Device.dd_Library.lib_Node.ln_Name) != NULL)
+				AROS_CONST_STRPTR(LIBBASE->rtl8139b_Device.dd_Library.lib_Node.ln_Name)) != NULL)
 		{
 D(bug("[rtl8139] PCI_Enumerator: Device is already owned!\n"));
 			return;

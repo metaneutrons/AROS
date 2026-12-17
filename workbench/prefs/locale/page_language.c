@@ -3,6 +3,7 @@
  */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/alib.h>
 #include <proto/codesets.h>
@@ -341,7 +342,7 @@ static Object *handle_New_error(Object *obj, struct IClass *cl, char *error)
 {
     struct Language_DATA *data;
 
-    ShowMessage(error);
+    ShowMessage(AROS_CONST_STRPTR(error));
     D(bug("[LocalePrefs-LanguageClass] %s\n"));
 
     if(!obj)

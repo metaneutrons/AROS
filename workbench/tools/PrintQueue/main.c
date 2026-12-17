@@ -8,6 +8,13 @@
 */
 
 #include <aros/asmcall.h>
+#include <aros/text.h>
+
+static UBYTE text033bjob[] = "\033bJob";
+static UBYTE text033bunit[] = "\033bUnit";
+static UBYTE text033bsize[] = "\033bSize";
+static UBYTE text033bstate[] = "\033bState";
+
 #include <clib/alib_protos.h>
 #include <dos/dos.h>
 #include <dos/var.h>
@@ -41,8 +48,8 @@ struct Job
 
 static Object *app, *win, *list, *status, *cancel, *cancel_all;
 static Object *hold, *release, *stop, *restart, *queue_unit, *pause_queue, *resume_queue;
-static CONST_STRPTR unit_names[] = { "Unit 0", "Unit 1", "Unit 2", "Unit 3", "Unit 4",
-    "Unit 5", "Unit 6", "Unit 7", "Unit 8", "Unit 9", NULL };
+static CONST_STRPTR unit_names[] = { AROS_CONST_STRPTR("Unit 0"), AROS_CONST_STRPTR("Unit 1"), AROS_CONST_STRPTR("Unit 2"), AROS_CONST_STRPTR("Unit 3"), AROS_CONST_STRPTR("Unit 4"),
+    AROS_CONST_STRPTR("Unit 5"), AROS_CONST_STRPTR("Unit 6"), AROS_CONST_STRPTR("Unit 7"), AROS_CONST_STRPTR("Unit 8"), AROS_CONST_STRPTR("Unit 9"), NULL };
 static TEXT spool_dir[256];
 
 AROS_UFH3(APTR, construct_func, AROS_UFHA(struct Hook *, hook, A0),
@@ -71,10 +78,10 @@ AROS_UFH3(void, display_func, AROS_UFHA(struct Hook *, hook, A0),
     AROS_USERFUNC_INIT
     if (job == NULL)
     {
-        columns[0] = "\033bJob";
-        columns[1] = "\033bUnit";
-        columns[2] = "\033bSize";
-        columns[3] = "\033bState";
+        columns[0] = text033bjob;
+        columns[1] = text033bunit;
+        columns[2] = text033bsize;
+        columns[3] = text033bstate;
     }
     else
     {
@@ -95,7 +102,7 @@ static void read_spool_dir(void)
     BOOL spool = FindDosEntry(dl, "SPOOL", LDF_ALL) != NULL;
 
     UnLockDosList(LDF_ALL | LDF_READ);
-    strcpy(spool_dir, spool ? "SPOOL:" : "T:PrintSpool");
+    strcpy(AROS_CHAR_BUFFER(spool_dir), spool ? "SPOOL:" : "T:PrintSpool");
 }
 
 /* The spooler's state line, and the job it names ("" when idle). */
@@ -104,9 +111,9 @@ static void spooler_state(STRPTR line, LONG size, STRPTR active, LONG asize)
     STRPTR colon;
 
     if (GetVar("PrintSpool/Status", line, size, GVF_GLOBAL_ONLY) <= 0)
-        strcpy(line, "idle");
+        strcpy(AROS_CHAR_BUFFER(line), "idle");
     active[0] = '\0';
-    colon = strchr(line, ':');
+    colon = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(line), ':'));
     if (colon != NULL && colon - line < asize)
     {
         CopyMem(line, active, colon - line);
@@ -120,34 +127,34 @@ static void job_title(struct Job *job)
     TEXT path[300], line[160], app[64] = "", doc[128] = "";
     BPTR file;
 
-    strcpy(path, spool_dir);
+    strcpy(AROS_CHAR_BUFFER(path), AROS_CSTR(spool_dir));
     AddPart(path, job->name, sizeof(path));
-    strcat(path, ".info");
+    strcat(AROS_CHAR_BUFFER(path), ".info");
     if ((file = Open(path, MODE_OLDFILE)) != BNULL)
     {
         while (FGets(file, line, sizeof(line)) != NULL)
         {
-            line[strcspn(line, "\n")] = '\0';
-            if (strncmp(line, "Application=", 12) == 0)
-                snprintf(app, sizeof(app), "%s", line + 12);
-            else if (strncmp(line, "Document=", 9) == 0)
-                snprintf(doc, sizeof(doc), "%s", line + 9);
+            line[strcspn(AROS_CSTR(line), "\n")] = '\0';
+            if (strncmp(AROS_CSTR(line), "Application=", 12) == 0)
+                snprintf(AROS_CHAR_BUFFER(app), sizeof(app), "%s", line + 12);
+            else if (strncmp(AROS_CSTR(line), "Document=", 9) == 0)
+                snprintf(AROS_CHAR_BUFFER(doc), sizeof(doc), "%s", line + 9);
         }
         Close(file);
     }
     if (app[0] != '\0' && doc[0] != '\0')
-        snprintf(job->title, sizeof(job->title), "%s: %s", app, doc);
+        snprintf(AROS_CHAR_BUFFER(job->title), sizeof(job->title), "%s: %s", app, doc);
     else if (app[0] != '\0' || doc[0] != '\0')
-        snprintf(job->title, sizeof(job->title), "%s", app[0] != '\0' ? app : doc);
+        snprintf(AROS_CHAR_BUFFER(job->title), sizeof(job->title), "%s", app[0] != '\0' ? app : doc);
     else
-        snprintf(job->title, sizeof(job->title), "%s", job->name);
+        snprintf(AROS_CHAR_BUFFER(job->title), sizeof(job->title), "%s", job->name);
 }
 
 static void job_flag_path(struct Job *job, CONST_STRPTR suffix, STRPTR path, LONG size)
 {
-    strcpy(path, spool_dir);
+    strcpy(AROS_CHAR_BUFFER(path), AROS_CSTR(spool_dir));
     AddPart(path, job->name, size);
-    strcat(path, suffix);
+    strcat(AROS_CHAR_BUFFER(path), AROS_CSTR(suffix));
 }
 
 static BOOL job_flag(struct Job *job, CONST_STRPTR suffix)
@@ -169,15 +176,15 @@ static void held_state(struct Job *job)
     BPTR file;
     LONG len;
 
-    strcpy(job->state, "held");
-    job_flag_path(job, ".hold", path, sizeof(path));
+    strcpy(AROS_CHAR_BUFFER(job->state), "held");
+    job_flag_path(job, AROS_CONST_STRPTR(".hold"), path, sizeof(path));
     if ((file = Open(path, MODE_OLDFILE)) == BNULL)
         return;
-    if (FGets(file, why, sizeof(why)) != NULL && (len = strlen(why)) > 0)
+    if (FGets(file, why, sizeof(why)) != NULL && (len = strlen(AROS_CSTR(why))) > 0)
     {
         if (why[len - 1] == '\n')
             why[len - 1] = '\0';
-        snprintf(job->state, sizeof(job->state), "held: %s", why);
+        snprintf(AROS_CHAR_BUFFER(job->state), sizeof(job->state), "held: %s", why);
     }
     Close(file);
 }
@@ -200,7 +207,7 @@ static BOOL queue_paused(CONST_STRPTR unit)
     TEXT paused[40];
 
     return GetVar("PrintSpool/Paused", paused, sizeof(paused), GVF_GLOBAL_ONLY) > 0
-        && unit[0] != '\0' && strchr(paused, unit[0]) != NULL;
+        && unit[0] != '\0' && strchr(AROS_CSTR(paused), unit[0]) != NULL;
 }
 
 /* Pauses or resumes a unit's queue: CMD_STOP or CMD_START on printspool.device,
@@ -234,7 +241,7 @@ static void refresh(void)
     spooler_state(line, sizeof(line), active, sizeof(active));
     DoMethod(list, MUIM_List_GetEntry, MUIV_List_GetEntry_Active, &sel);
     if (sel != NULL)
-        strcpy(selected, sel->name);
+        strcpy(AROS_CHAR_BUFFER(selected), AROS_CSTR(sel->name));
 
     set(list, MUIA_List_Quiet, TRUE);
     DoMethod(list, MUIM_List_Clear);
@@ -244,13 +251,13 @@ static void refresh(void)
         while (ExNext(lock, fib))
         {
             struct Job job;
-            LONG len = strlen(fib->fib_FileName);
+            LONG len = strlen(AROS_CSTR(fib->fib_FileName));
             STRPTR u;
 
             memset(&job, 0, sizeof(job));
-            if (len > 4 && strcmp(fib->fib_FileName + len - 4, ".job") == 0)
+            if (len > 4 && strcmp(AROS_CSTR(fib->fib_FileName + len - 4), ".job") == 0)
                 job.writing = FALSE;
-            else if (len > 4 && strcmp(fib->fib_FileName + len - 4, ".tmp") == 0)
+            else if (len > 4 && strcmp(AROS_CSTR(fib->fib_FileName + len - 4), ".tmp") == 0)
                 job.writing = TRUE;
             else
                 continue;
@@ -259,19 +266,19 @@ static void refresh(void)
             CopyMem(fib->fib_FileName, job.name, len - 4);
             job.name[len - 4] = '\0';
             job_title(&job);
-            u = strstr(job.name, "-u");
-            snprintf(job.unit, sizeof(job.unit), "%s", u != NULL ? (const char *)u + 2 : "?");
-            snprintf(job.size, sizeof(job.size), "%ld KB", (long)((fib->fib_Size + 1023) / 1024));
+            u = AROS_STRPTR_BUFFER(strstr(AROS_CSTR(job.name), "-u"));
+            snprintf(AROS_CHAR_BUFFER(job.unit), sizeof(job.unit), "%s", u != NULL ? (const char *)u + 2 : "?");
+            snprintf(AROS_CHAR_BUFFER(job.size), sizeof(job.size), "%ld KB", (long)((fib->fib_Size + 1023) / 1024));
             if (job.writing)
-                strcpy(job.state, "being spooled");
-            else if (strcmp(job.name, active) == 0)
-                snprintf(job.state, sizeof(job.state), "%s", line + strlen(active) + 2);
-            else if (job_flag(&job, ".hold"))
+                strcpy(AROS_CHAR_BUFFER(job.state), "being spooled");
+            else if (strcmp(AROS_CSTR(job.name), AROS_CSTR(active)) == 0)
+                snprintf(AROS_CHAR_BUFFER(job.state), sizeof(job.state), "%s", line + strlen(AROS_CSTR(active)) + 2);
+            else if (job_flag(&job, AROS_CONST_STRPTR(".hold")))
                 held_state(&job);
             else if (queue_paused(job.unit))
-                strcpy(job.state, "queue paused");
+                strcpy(AROS_CHAR_BUFFER(job.state), "queue paused");
             else
-                strcpy(job.state, "queued");
+                strcpy(AROS_CHAR_BUFFER(job.state), "queued");
             /* Sorted by name, which is the order the spooler prints in. */
             n = 0;
             get(list, MUIA_List_Entries, &n);
@@ -280,7 +287,7 @@ static void refresh(void)
                 struct Job *other = NULL;
 
                 DoMethod(list, MUIM_List_GetEntry, i, &other);
-                if (other != NULL && strcmp(job.name, other->name) < 0)
+                if (other != NULL && strcmp(AROS_CSTR(job.name), AROS_CSTR(other->name)) < 0)
                     break;
             }
             DoMethod(list, MUIM_List_InsertSingle, &job, i);
@@ -298,12 +305,12 @@ static void refresh(void)
         struct Job *other = NULL;
 
         DoMethod(list, MUIM_List_GetEntry, i, &other);
-        if (other != NULL && strcmp(other->name, selected) == 0)
+        if (other != NULL && strcmp(AROS_CSTR(other->name), AROS_CSTR(selected)) == 0)
             set(list, MUIA_List_Active, i);
     }
     set(list, MUIA_List_Quiet, FALSE);
 
-    snprintf(line + strlen(line), sizeof(line) - strlen(line), "  -  %ld job%s in %s",
+    snprintf(AROS_CHAR_BUFFER(line + strlen(AROS_CSTR(line))), sizeof(line) - strlen(AROS_CSTR(line)), "  -  %ld job%s in %s",
         (long)count, count == 1 ? "" : "s", spool_dir);
     set(status, MUIA_Text_Contents, line);
 }
@@ -328,7 +335,7 @@ BOOPSI_DISPATCHER_END
 /* A job is dropped by the spooler when <job>.cancel exists. */
 static void cancel_job(struct Job *job)
 {
-    set_job_flag(job, ".cancel", TRUE);
+    set_job_flag(job, AROS_CONST_STRPTR(".cancel"), TRUE);
 }
 
 /* Whether the spooler is sending this job now. */
@@ -337,7 +344,7 @@ static BOOL job_active(struct Job *job)
     TEXT line[200], active[64];
 
     spooler_state(line, sizeof(line), active, sizeof(active));
-    return strcmp(job->name, active) == 0;
+    return strcmp(AROS_CSTR(job->name), AROS_CSTR(active)) == 0;
 }
 
 int main(void)
@@ -466,17 +473,17 @@ int main(void)
             if (job == NULL || job->writing)
                 break;
             if (id == 3)
-                set_job_flag(job, ".hold", TRUE);
+                set_job_flag(job, AROS_CONST_STRPTR(".hold"), TRUE);
             else if (id == 4)
-                set_job_flag(job, ".hold", FALSE);
+                set_job_flag(job, AROS_CONST_STRPTR(".hold"), FALSE);
             else if (id == 5)
                 /* one not being sent is simply held */
-                set_job_flag(job, job_active(job) ? ".stop" : ".hold", TRUE);
+                set_job_flag(job, AROS_CONST_STRPTR(job_active(job) ? ".stop" : ".hold"), TRUE);
             else if (job_active(job))
-                set_job_flag(job, ".restart", TRUE);
+                set_job_flag(job, AROS_CONST_STRPTR(".restart"), TRUE);
             else
                 /* sent from the start once it is released */
-                set_job_flag(job, ".hold", FALSE);
+                set_job_flag(job, AROS_CONST_STRPTR(".hold"), FALSE);
             refresh();
             break;
         }

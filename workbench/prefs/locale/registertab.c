@@ -3,6 +3,7 @@
  */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/alib.h>
 #include <proto/battclock.h>
@@ -54,7 +55,7 @@ static Object *handle_New_error(Object *obj, struct IClass *cl, char *error)
 {
     struct LocaleRegister_DATA *data;
 
-    ShowMessage(error);
+    ShowMessage(AROS_CONST_STRPTR(error));
     D(bug("[Register class] %s\n", error));
 
     if(!obj)
@@ -142,8 +143,8 @@ Object *LocaleRegister__OM_NEW(Class *CLASS, Object *self, struct opSet *message
      * Maybe, it would be easier to change the catalog,
      * but for me it's easier this way ;)
      */
-    data->tab_label = AllocVec(strlen(_(MSG_GAD_TAB_LANGUAGE)) +
-                               strlen(_(MSG_GAD_TAB_REGION)) +
+    data->tab_label = AllocVec(strlen(AROS_CSTR(_(MSG_GAD_TAB_LANGUAGE))) +
+                               strlen(AROS_CSTR(_(MSG_GAD_TAB_REGION))) +
                                strlen(" / ") + 1,
                                MEMF_ANY);
 
@@ -154,7 +155,7 @@ Object *LocaleRegister__OM_NEW(Class *CLASS, Object *self, struct opSet *message
             _(MSG_GAD_TAB_LANGUAGE));
 
     data->LocaleRegisterLabels[0] = data->tab_label;
-    data->LocaleRegisterLabels[1] = _(MSG_GAD_TAB_TIMEZONE);
+    data->LocaleRegisterLabels[1] = AROS_CSTR(_(MSG_GAD_TAB_TIMEZONE));
     data->LocaleRegisterLabels[2] = NULL;
 
     data->child = RegisterGroup(data->LocaleRegisterLabels),
@@ -214,7 +215,7 @@ STATIC VOID Gadgets2LocalePrefs(struct LocaleRegister_DATA *data)
 
     if(GetAttr(MUIA_Region_Regionname, data->region, (IPTR *)&tmp)) {
         strncpy(localeprefs.lp_CountryName, tmp, sizeof(localeprefs.lp_CountryName) - 1);
-        Prefs_LoadRegion(localeprefs.lp_CountryName, &localeprefs.lp_CountryData);
+        Prefs_LoadRegion(AROS_STRPTR_BUFFER(localeprefs.lp_CountryName), &localeprefs.lp_CountryData);
     }
 
     if(GET(data->language, MUIA_Language_Preferred, &preferred)) {

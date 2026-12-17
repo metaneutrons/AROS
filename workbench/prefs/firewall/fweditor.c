@@ -9,6 +9,13 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <exec/types.h>
+#include <aros/text.h>
+
+static UBYTE textThemeimagesAddsmallMbr[] = "THEMEIMAGES:AddSmall.mbr";
+static UBYTE textThemeimagesDeletesmallMbr[] = "THEMEIMAGES:DeleteSmall.mbr";
+static UBYTE textThemeimagesUpsmallMbr[] = "THEMEIMAGES:UpSmall.mbr";
+static UBYTE textThemeimagesDownsmallMbr[] = "THEMEIMAGES:DownSmall.mbr";
+
 #include <exec/memory.h>
 #include <libraries/mui.h>
 #include <utility/hooks.h>
@@ -107,9 +114,9 @@ AROS_UFH3S(LONG, FilterDisplayFunc,
 
     if (entry)
     {
-        strlcpy(col0, actionLabels[entry->action], sizeof(col0));
-        strlcpy(col1, dirLabels[entry->direction], sizeof(col1));
-        strlcpy(col2, protoLabels[entry->protocol], sizeof(col2));
+        strlcpy(col0, AROS_CSTR(actionLabels[entry->action]), sizeof(col0));
+        strlcpy(col1, AROS_CSTR(dirLabels[entry->direction]), sizeof(col1));
+        strlcpy(col2, AROS_CSTR(protoLabels[entry->protocol]), sizeof(col2));
 
         if (entry->src_addr[0])
         {
@@ -197,7 +204,7 @@ AROS_UFH3S(LONG, NATDisplayFunc,
 
     if (entry)
     {
-        strlcpy(col0, natTypeLabels[entry->type], sizeof(col0));
+        strlcpy(col0, AROS_CSTR(natTypeLabels[entry->type]), sizeof(col0));
         strlcpy(col1, entry->interface, sizeof(col1));
 
         if (entry->src_port[0])
@@ -210,7 +217,7 @@ AROS_UFH3S(LONG, NATDisplayFunc,
         else
             strlcpy(col3, entry->nat_addr[0] ? entry->nat_addr : (char *)_(MSG_ANY), sizeof(col3));
 
-        strlcpy(col4, protoLabels[entry->protocol], sizeof(col4));
+        strlcpy(col4, AROS_CSTR(protoLabels[entry->protocol]), sizeof(col4));
 
         array[0] = col0;
         array[1] = col1;
@@ -282,19 +289,19 @@ GadgetsToFilterRule(struct FWEditor_DATA *data, struct FilterRule *rule)
     {
         STRPTR s = NULL;
         GET(data->fIfStr, MUIA_String_Contents, &s);
-        if (s) strlcpy(rule->interface, s, FW_MAX_IFNAME);
+        if (s) strlcpy(rule->interface, AROS_CSTR(s), FW_MAX_IFNAME);
 
         GET(data->fSrcStr, MUIA_String_Contents, &s);
-        if (s) strlcpy(rule->src_addr, s, FW_MAX_ADDR_LEN);
+        if (s) strlcpy(rule->src_addr, AROS_CSTR(s), FW_MAX_ADDR_LEN);
 
         GET(data->fSrcPortStr, MUIA_String_Contents, &s);
-        if (s) strlcpy(rule->src_port, s, FW_MAX_PORT_LEN);
+        if (s) strlcpy(rule->src_port, AROS_CSTR(s), FW_MAX_PORT_LEN);
 
         GET(data->fDstStr, MUIA_String_Contents, &s);
-        if (s) strlcpy(rule->dst_addr, s, FW_MAX_ADDR_LEN);
+        if (s) strlcpy(rule->dst_addr, AROS_CSTR(s), FW_MAX_ADDR_LEN);
 
         GET(data->fDstPortStr, MUIA_String_Contents, &s);
-        if (s) strlcpy(rule->dst_port, s, FW_MAX_PORT_LEN);
+        if (s) strlcpy(rule->dst_port, AROS_CSTR(s), FW_MAX_PORT_LEN);
     }
 }
 
@@ -346,19 +353,19 @@ GadgetsToNATRule(struct FWEditor_DATA *data, struct NATRule *rule)
     {
         STRPTR s = NULL;
         GET(data->nIfStr, MUIA_String_Contents, &s);
-        if (s) strlcpy(rule->interface, s, FW_MAX_IFNAME);
+        if (s) strlcpy(rule->interface, AROS_CSTR(s), FW_MAX_IFNAME);
 
         GET(data->nSrcStr, MUIA_String_Contents, &s);
-        if (s) strlcpy(rule->src_addr, s, FW_MAX_ADDR_LEN);
+        if (s) strlcpy(rule->src_addr, AROS_CSTR(s), FW_MAX_ADDR_LEN);
 
         GET(data->nSrcPortStr, MUIA_String_Contents, &s);
-        if (s) strlcpy(rule->src_port, s, FW_MAX_PORT_LEN);
+        if (s) strlcpy(rule->src_port, AROS_CSTR(s), FW_MAX_PORT_LEN);
 
         GET(data->nNatStr, MUIA_String_Contents, &s);
-        if (s) strlcpy(rule->nat_addr, s, FW_MAX_ADDR_LEN);
+        if (s) strlcpy(rule->nat_addr, AROS_CSTR(s), FW_MAX_ADDR_LEN);
 
         GET(data->nNatPortStr, MUIA_String_Contents, &s);
-        if (s) strlcpy(rule->nat_port, s, FW_MAX_PORT_LEN);
+        if (s) strlcpy(rule->nat_port, AROS_CSTR(s), FW_MAX_PORT_LEN);
     }
 }
 
@@ -439,10 +446,10 @@ Object *FWEditor__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
 {
     static const STRPTR themeImages[] =
     {
-        "THEMEIMAGES:AddSmall.mbr",
-        "THEMEIMAGES:DeleteSmall.mbr",
-        "THEMEIMAGES:UpSmall.mbr",
-        "THEMEIMAGES:DownSmall.mbr",
+        textThemeimagesAddsmallMbr,
+        textThemeimagesDeletesmallMbr,
+        textThemeimagesUpsmallMbr,
+        textThemeimagesDownsmallMbr,
         NULL
     };
     struct FWEditor_DATA *data;
@@ -853,7 +860,7 @@ IPTR FWEditor__MUIM_PrefsEditor_ImportFH(
     numFilterRules = 0;
     if (fh != BNULL)
     {
-        while (FGets(fh, line, sizeof(line) - 1) &&
+        while (FGets(fh, AROS_STRPTR_BUFFER(line), sizeof(line) - 1) &&
                numFilterRules < FW_MAX_FILTER_RULES)
         {
             struct FilterRule rule;
@@ -862,9 +869,9 @@ IPTR FWEditor__MUIM_PrefsEditor_ImportFH(
         }
     }
 
-    ReadNATConf(PREFS_PATH_ENV);
+    ReadNATConf(((UBYTE[]){PREFS_PATH_ENV}));
     if (numNatRules == 0)
-        ReadNATConf(PREFS_PATH_ENVARC);
+        ReadNATConf(((UBYTE[]){PREFS_PATH_ENVARC}));
 
     PopulateListsFromRules(data);
     return TRUE;

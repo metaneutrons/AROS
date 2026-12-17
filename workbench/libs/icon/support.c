@@ -5,6 +5,7 @@
 */
 
 #include <string.h>
+#include <aros/text.h>
 #include <stdio.h>
 
 #include "icon_intern.h"
@@ -17,7 +18,7 @@ extern const IPTR IconDesc[];
 BPTR __OpenIcon_WB(CONST_STRPTR name, LONG mode, struct IconBase *IconBase)
 {
     BPTR  file       = BNULL;
-    ULONG nameLength = strlen(name);
+    ULONG nameLength = strlen(AROS_CSTR(name));
        
     if (name[nameLength - 1] == ':')
     {
@@ -40,8 +41,8 @@ BPTR __OpenIcon_WB(CONST_STRPTR name, LONG mode, struct IconBase *IconBase)
         
         if(path != NULL)
         {
-            strlcpy(path, name, length);
-            strlcat(path, ".info", length);
+            strlcpy(AROS_CHAR_BUFFER(path), AROS_CSTR(name), length);
+            strlcat(AROS_CHAR_BUFFER(path), ".info", length);
             
             file = Open(path, mode);
             
@@ -72,18 +73,19 @@ BPTR __OpenDefaultIcon_WB(CONST_STRPTR name, LONG mode, struct IconBase *IconBas
     UBYTE                      i;
     
     /* Make sure it's a plain filename; paths are not allowed */
-    if (strpbrk(name, "/:") != NULL) return BNULL;
-    
+    if (strpbrk(AROS_CSTR(name), "/:") != NULL)
+        return BNULL;
+
     if (mode == MODE_OLDFILE) paths = readPaths;
     else                      paths = writePaths;
     
     /* Attempt to open the icon from each path in turn */
-    for (i = 0, path = paths[0]; path != NULL; i++, path = paths[i])
+    for (i = 0, path = AROS_CONST_STRPTR(paths[0]); path != NULL; i++, path = AROS_CONST_STRPTR(paths[i]))
     {
         TEXT  buffer[256]; /* Filename buffer; should be more than large enough */
         ULONG copied;      /* Number of bytes copied */
         
-        copied = snprintf(buffer, sizeof(buffer), "%s/def_%s.info", path, name);
+        copied = snprintf(AROS_CHAR_BUFFER(buffer), sizeof(buffer), "%s/def_%s.info", path, name);
         
         if (copied < sizeof(buffer)) /* check for truncation */
         {
@@ -375,7 +377,7 @@ BOOL __WriteIcon_WB(BPTR file, struct DiskObject *icon, struct TagItem *tags, st
     if (itmp->do_ToolTypes && GetTagData(ICONPUTA_DropNewIconToolTypes, FALSE, tags)) {
         int i;
         for (i = 0; itmp->do_ToolTypes[i] != NULL; i++) {
-            if (strcmp(itmp->do_ToolTypes[i],"*** DON'T EDIT THE FOLLOWING LINES!! ***") == 0) {
+            if (strcmp(AROS_CSTR(itmp->do_ToolTypes[i]),"*** DON'T EDIT THE FOLLOWING LINES!! ***") == 0) {
                 itmp->do_ToolTypes[i] = NULL;
                 break;
             }
@@ -426,15 +428,15 @@ BPTR __LockObject_WB(CONST_STRPTR name, LONG mode, struct IconBase *IconBase)
 
     lock = Lock(name, mode);
     
-    if (lock == BNULL && (strlen(name) >= 5) && strcasecmp(name + strlen(name) - 5, ":Disk") == 0)
+    if (lock == BNULL && (strlen(AROS_CSTR(name)) >= 5) && strcasecmp(AROS_CSTR(name + strlen(AROS_CSTR(name)) - 5), ":Disk") == 0)
     {
         // FIXME: perhaps allocate buffer from heap?
         TEXT  buffer[256];               /* Path buffer */
-        ULONG length = strlen(name) - 3; /* Amount to copy + NULL */
+        ULONG length = strlen(AROS_CSTR(name)) - 3; /* Amount to copy + NULL */
         
         if (sizeof(buffer) >= length)
         {
-            strlcpy(buffer, name, length);
+            strlcpy(AROS_CHAR_BUFFER(buffer), AROS_CSTR(name), length);
             lock = Lock(buffer, mode);
         }
     }
@@ -463,7 +465,7 @@ CONST_STRPTR GetDefaultIconName(LONG type)
     
     if (type >= 1 && type <= 8)
     {
-        return defaultNames[type - 1];
+        return AROS_CONST_STRPTR(defaultNames[type - 1]);
     }
     else
     {

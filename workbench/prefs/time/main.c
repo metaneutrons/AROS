@@ -43,7 +43,7 @@ static struct Hook              buttonlayouthook;
 #endif
 static struct RDArgs            *myargs;
 static Object                   *activetimestrobj = NULL;
-static IPTR                     args[NUM_ARGS];
+static SIPTR                     args[NUM_ARGS];
 
 static CONST_STRPTR monthlabels[] =
 {

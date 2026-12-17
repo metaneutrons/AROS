@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 1995-2019, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <stdio.h>
+#include <aros/text.h>
 #include "icon_intern.h"
 
 /*****************************************************************************
@@ -52,20 +53,20 @@
 
     oldnameptr = oldname;
 
-    if (!strncmp (oldname, "copy_", 5))
+    if (!strncmp (AROS_CSTR(oldname), "copy_", 5))
     {
         /* Just a  usual filename */
-        strcpy (tempstr, "copy_of_");
-        strcpy (tempstr + 8, oldname);
+        strcpy (AROS_CHAR_BUFFER(tempstr), "copy_of_");
+        strcpy (AROS_CHAR_BUFFER(tempstr + 8), AROS_CSTR(oldname));
     }
     else
     {
         /* Possible double or multiple-copy */
-        if (!strncmp (oldname,"copy_of_", 8)) /* Is this a first copy ?*/
+        if (!strncmp (AROS_CSTR(oldname),"copy_of_", 8)) /* Is this a first copy ?*/
         {
             /* A double copy */
-            strcpy (tempstr, "copy_2_of_");
-            strcat (tempstr, oldname + 8);
+            strcpy (AROS_CHAR_BUFFER(tempstr), "copy_2_of_");
+            strcat (AROS_CHAR_BUFFER(tempstr), AROS_CSTR(oldname + 8));
         }
         else
         {
@@ -85,12 +86,12 @@
 
             /* Valid ?  (multiple copy or rubbish ?) */
 
-            if (((!strncmp(oldnameptr,"_of_",4)) && founddigit))
+            if (((!strncmp(AROS_CSTR(oldnameptr),"_of_",4)) && founddigit))
             {
                 /* convert back from num to text, but first increase copycount */
                 copy_number ++;
 
-                snprintf (tempstr,
+                snprintf (AROS_CHAR_BUFFER(tempstr),
                     sizeof (tempstr),
                     "copy_%ld%s",
                     (long)copy_number,
@@ -100,8 +101,8 @@
             else
             {
                 /* Rubbish, add copy_of_ and move into tempstr */
-                strcpy (tempstr, "copy_of_");
-                strcpy (tempstr + 8, oldname);
+                strcpy (AROS_CHAR_BUFFER(tempstr), "copy_of_");
+                strcpy (AROS_CHAR_BUFFER(tempstr + 8), AROS_CSTR(oldname));
             }
         }
     }

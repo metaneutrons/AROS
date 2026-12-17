@@ -5,6 +5,7 @@
 ***********************************************************************/
 
 #include <string.h>
+#include <aros/text.h>
 
 #include <graphics/clip.h>
 
@@ -119,8 +120,8 @@ STRPTR StrCopy( const STRPTR str )
     if( !str ) return NULL;
     if( !*str) return NULL;
 
-    dst = (STRPTR)AllocVec(strlen(str) + 1, 0);
-    if(dst) strcpy(dst, str);
+    dst = (STRPTR)AllocVec(strlen(AROS_CSTR(str)) + 1, 0);
+    if(dst) strcpy(AROS_CHAR_BUFFER(dst), AROS_CSTR(str));
 
     return dst;
 }

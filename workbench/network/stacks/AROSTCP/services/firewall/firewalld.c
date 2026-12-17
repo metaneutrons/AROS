@@ -29,6 +29,7 @@
  */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/libraries.h>
 #include <utility/tagitem.h>
 #include <libraries/netservice.h>
@@ -72,15 +73,15 @@ static void run(CONST_STRPTR cmd)
  * removed.  Mirrors S:Start-Firewall, plus the actual enable. */
 static void apply_rules(void)
 {
-    if (file_exists(FWD_IPF_RULES))
-        run("C:ipf -Fa -f " FWD_IPF_RULES " -E");
+    if (file_exists(AROS_CONST_STRPTR(FWD_IPF_RULES)))
+        run(AROS_CONST_STRPTR("C:ipf -Fa -f " FWD_IPF_RULES " -E"));
     else
-        run("C:ipf -DFa");
+        run(AROS_CONST_STRPTR("C:ipf -DFa"));
 
-    if (file_exists(FWD_IPNAT_RULES))
-        run("C:ipnat -CF -f " FWD_IPNAT_RULES);
+    if (file_exists(AROS_CONST_STRPTR(FWD_IPNAT_RULES)))
+        run(AROS_CONST_STRPTR("C:ipnat -CF -f " FWD_IPNAT_RULES));
     else
-        run("C:ipnat -CF");
+        run(AROS_CONST_STRPTR("C:ipnat -CF"));
 }
 
 int main(void)

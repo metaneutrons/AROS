@@ -20,6 +20,7 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/resident.h>
 #include <exec/io.h>
 #include <exec/ports.h>
@@ -987,7 +988,7 @@ struct RTL816XUnit *CreateUnit(struct RTL816XBase *RTL816XDeviceBase, OOP_Object
         if (!mmioerror)
         {
             if (HIDD_PCIDevice_Obtain(pciDevice,
-                    RTL816XDeviceBase->rtl816xb_Device.dd_Library.lib_Node.ln_Name))
+                    AROS_CONST_STRPTR(RTL816XDeviceBase->rtl816xb_Device.dd_Library.lib_Node.ln_Name)))
             {
                 RTLD(bug("[%s] CreateUnit: device is already owned\n", unit->rtl816xu_name))
                 mmioerror = TRUE;
@@ -1044,7 +1045,7 @@ struct RTL816XUnit *CreateUnit(struct RTL816XBase *RTL816XDeviceBase, OOP_Object
                     unit->rtl816xu_irqhandler.is_Data = unit;
 
                     unit->rtl816xu_tx_int.is_Node.ln_Type = NT_INTERRUPT;
-                    unit->rtl816xu_tx_int.is_Node.ln_Name = unit->rtl816xu_name;
+                    unit->rtl816xu_tx_int.is_Node.ln_Name = AROS_CHAR_BUFFER(unit->rtl816xu_name);
                     unit->rtl816xu_tx_int.is_Code = (VOID_FUNC)RTL816X_TX_IntF;
                     unit->rtl816xu_tx_int.is_Data = unit;
 

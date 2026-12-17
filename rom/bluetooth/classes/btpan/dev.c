@@ -2,6 +2,7 @@
 */
 
 #include "debug.h"
+#include <aros/text.h>
 
 #include "btpan.h"
 
@@ -858,7 +859,7 @@ WORD cmdGetSpecialStats(struct BTPanUnit *ncp, struct IOSana2Req *ioreq)
 
         record->Type   = S2SS_ETHERNET_BADMULTICAST;
         record->Count  = ncp->ncp_BadMulticasts;
-        record->String = "bad multicasts";
+        record->String = AROS_CONST_STRPTR("bad multicasts");
         record++;
 
         if(maxcount--)
@@ -867,7 +868,7 @@ WORD cmdGetSpecialStats(struct BTPanUnit *ncp, struct IOSana2Req *ioreq)
 
             record->Type   = S2SS_ETHERNET_RETRIES;
             record->Count  = ncp->ncp_Retries;
-            record->String = "retries";
+            record->String = AROS_CONST_STRPTR("retries");
             //record++;
         }
     }
