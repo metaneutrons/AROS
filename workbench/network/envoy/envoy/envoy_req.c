@@ -269,9 +269,9 @@ static BOOL BuildObjects(struct Req *req)
     static struct Hook strcmphook, entrycmphook, entrydisphook;
     int i;
 
-    strcmphook.h_Entry = (HOOKFUNC)AROS_ASMSYMNAME(StrCompareHook);
+    strcmphook.h_Entry = AROS_ASMSYMNAME(StrCompareHook);
     strcmphook.h_Data = EnvoyBase;
-    entrycmphook.h_Entry = (HOOKFUNC)AROS_ASMSYMNAME(EntryCompareHook);
+    entrycmphook.h_Entry = AROS_ASMSYMNAME(EntryCompareHook);
     entrycmphook.h_Data = EnvoyBase;
     entrydisphook.h_Entry = (HOOKFUNC)AROS_ASMSYMNAME(EntryDisplayHook);
 

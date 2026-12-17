@@ -312,7 +312,7 @@ APTR DAA_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file, CONST_ST
     }
 
     if (!ChangeFilePosition(file, size_offset - offset, OFFSET_CURRENT) ||
-        FRead(file, daa_data, 1, daa_size) != daa_size)
+        daa_size > 0x7fffffffUL || FRead(file, daa_data, 1, daa_size) != (LONG)daa_size)
     {
         error = IoErr();
         goto error;
@@ -479,7 +479,7 @@ LONG DAA_Read (struct DiskImagePlugin *Self, APTR image_ptr, struct IOStdReq *io
                     return TDERR_SeekError;
                 }
                 read_size = min(bytes_left, fn->size - read_offs);
-                if (Read(fn->file, in_buf, read_size) != read_size) {
+                if (read_size > 0x7fffffffUL || Read(fn->file, in_buf, read_size) != (LONG)read_size) {
                     return IPlugin_DOS2IOErr(IoErr());
                 }
                 bytes_left -= read_size;

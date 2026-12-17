@@ -360,7 +360,7 @@ BOOL ReadIconPNG(struct DiskObject *dobj, BPTR file, struct IconBase *IconBase)
     if (!data)
         return FALSE;
 
-    if (Read(file, data, filesize) != filesize)
+    if (filesize > 0x7fffffffUL || Read(file, data, filesize) != (LONG)filesize)
     {
         D(bug("[%s] Can't read from file\n", __func__));
         return FALSE;
@@ -782,7 +782,8 @@ STATIC BOOL WriteIconData(struct IconChunkWriter *w, CONST_APTR data, ULONG len)
 {
     struct IconBase *IconBase = w->IconBase;
 
-    if (Write(w->file, data, len) != len) return FALSE;
+    if (len > 0x7fffffffUL || Write(w->file, data, len) != (LONG)len)
+        return FALSE;
     w->crc = UpdateCRC(w->crc, (UBYTE *)data, len, IconBase);
     w->chunksize += len;
     return TRUE;
@@ -846,7 +847,7 @@ STATIC BOOL WriteIconChunk(BPTR file, struct DiskObject *dobj, struct IconBase *
     }
     
     /* Write Icon X Position */
-    if (dobj->do_CurrentX != NO_ICON_POSITION)
+    if (dobj->do_CurrentX != (LONG)NO_ICON_POSITION)
     {
         if (!WriteIconAttr(&w, ATTR_ICONX, dobj->do_CurrentX))
         {
@@ -855,7 +856,7 @@ STATIC BOOL WriteIconChunk(BPTR file, struct DiskObject *dobj, struct IconBase *
     }
 
     /* Write Icon Y Position */
-    if (dobj->do_CurrentY != NO_ICON_POSITION)
+    if (dobj->do_CurrentY != (LONG)NO_ICON_POSITION)
     {
         if (!WriteIconAttr(&w, ATTR_ICONY, dobj->do_CurrentY))
         {
@@ -973,7 +974,7 @@ BOOL WriteIconPNG(BPTR file, struct DiskObject *dobj, struct IconBase *IconBase)
         
         if (chunktype != MAKE_ID('i', 'c', 'O', 'n'))
         {
-            if (Write(file, mempos, chunksize) != chunksize)
+            if (chunksize > 0x7fffffffUL || Write(file, mempos, chunksize) != (LONG)chunksize)
             {
                 return FALSE;
             }
@@ -989,7 +990,8 @@ BOOL WriteIconPNG(BPTR file, struct DiskObject *dobj, struct IconBase *IconBase)
 
         /* 2nd PNG Image attached */
 
-        if (Write(file, nativeicon->ni_Extra.Data + nativeicon->ni_Extra.PNG[1].Offset, size) != size) return FALSE;
+        if (size > 0x7fffffffUL || Write(file, nativeicon->ni_Extra.Data + nativeicon->ni_Extra.PNG[1].Offset, size) != (LONG)size)
+            return FALSE;
     }
         
     return TRUE;

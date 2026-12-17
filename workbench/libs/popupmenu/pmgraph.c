@@ -130,7 +130,8 @@ ULONG PM_RenderCheckMark(struct PM_Window *a, struct PopupMenu *pm, BOOL Selecte
 
 int PM_NewDrawItem(struct PM_Window *a, struct PopupMenu *pm, BOOL Selected, BOOL Disabled)
 {
-	ULONG style, xoff;
+        ULONG style;
+    LONG xoff;
 	STRPTR pmtitle=pm->Title;
 
 	if(pm->Flags&NPM_HIDDEN) return 0;

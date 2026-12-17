@@ -201,7 +201,7 @@ VOID __FetchIconImage_WB(struct DiskObject *icon, int id, struct IconBase *IconB
                 image->ImageData = ni->ni_Image[0].ImageData;
                 CopyMem(ni->ni_Image[0].Palette, newpal, sizeof(struct ColorRegister)*image->Pens);
                 for (i = 0; i < image->Pens; i++) {
-                    if (i == image->TransparentColor)
+                    if ((QUAD)i == image->TransparentColor)
                         continue;
                     ChangeToSelectedIconColor(&newpal[i]);
                 }
@@ -536,14 +536,12 @@ struct NativeIcon *GetNativeIcon(struct DiskObject *dobj, struct IconBase *IconB
 {
     struct NativeIcon *icon, *reticon = NULL;
     LONG               hash;
-    LONG i = 0;
     
     hash = CalcIconHash(dobj);
     
     ObtainSemaphoreShared(&IconBase->iconlistlock);
     ForeachNode(&IconBase->iconlists[hash], icon)
     {
-        i++;
         if (dobj == &icon->ni_DiskObject)
         {
             reticon = icon;

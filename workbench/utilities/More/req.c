@@ -58,7 +58,7 @@ static struct RastPort  temprp;
 static struct Window    *gotowin, *findwin;
 static struct Gadget    *gotogad, *findgad, *gad, *gotogadlist, *findgadlist;
 static struct NewGadget ng;
-static WORD             fontwidth, fontheight;
+static WORD             fontheight;
 
 static char             searchtext[256];
 
@@ -66,7 +66,6 @@ static char             searchtext[256];
 
 static BOOL Init(void)
 {
-    fontwidth = dri->dri_Font->tf_XSize;
     fontheight = dri->dri_Font->tf_YSize;
 
     InitRastPort(&temprp);

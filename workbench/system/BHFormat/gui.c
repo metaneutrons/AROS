@@ -297,8 +297,8 @@ struct SFormatEntry* SelectDevice(void)
     Object *app, *wnd, *list, *ok, *cancel;
     
     list_consfunc_hook.h_Entry = (HOOKFUNC)consfunc;
-    list_desfunc_hook.h_Entry = (HOOKFUNC)desfunc;
-    list_dispfunc_hook.h_Entry = (HOOKFUNC)dispfunc;
+    list_desfunc_hook.h_Entry = desfunc;
+    list_dispfunc_hook.h_Entry = dispfunc;
 
     app = (Object *)ApplicationObject,
            MUIA_Application_Title, __(MSG_APPLICATION_TITLE),
@@ -584,7 +584,7 @@ int rcGuiMain(void)
     {
 	Object *btn_format, *btn_qformat, *btn_cancel, *btn_stop;
 
-	btn_format_hook.h_Entry = (HOOKFUNC)btn_format_function;
+        btn_format_hook.h_Entry = btn_format_function;
 
 	RawDoFmtSz( szDeviceInfo, _(MSG_DEVICE), szDosDevice );
 	RawDoFmtSz( szVolumeInfo, _(MSG_VOLUME), szVolumeName );

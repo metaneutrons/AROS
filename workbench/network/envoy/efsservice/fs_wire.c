@@ -102,8 +102,8 @@ void EfsPutFIB(UBYTE *dst, const struct FileInfoBlock *fib)
     PutBSTRField(dst + 8, 108, fib->fib_FileName);
     EfsPut32(dst + 116, (ULONG)fib->fib_Protection);
     EfsPut32(dst + 120, (ULONG)fib->fib_EntryType);
-    EfsPut32(dst + 124, fib->fib_Size > 0xFFFFFFFFULL ? 0xFFFFFFFFUL : (ULONG)fib->fib_Size);
-    EfsPut32(dst + 128, fib->fib_NumBlocks > 0xFFFFFFFFULL ? 0xFFFFFFFFUL : (ULONG)fib->fib_NumBlocks);
+    EfsPut32(dst + 124, fib->fib_Size < 0 ? 0xFFFFFFFFUL : (ULONG)fib->fib_Size);
+    EfsPut32(dst + 128, fib->fib_NumBlocks < 0 ? 0xFFFFFFFFUL : (ULONG)fib->fib_NumBlocks);
     EfsPut32(dst + 132, fib->fib_Date.ds_Days);
     EfsPut32(dst + 136, fib->fib_Date.ds_Minute);
     EfsPut32(dst + 140, fib->fib_Date.ds_Tick);
@@ -118,8 +118,8 @@ void EfsPutInfoData(UBYTE *dst, const struct InfoData *id)
     EfsPut32(dst + 0, id->id_NumSoftErrors);
     EfsPut32(dst + 4, id->id_UnitNumber);
     EfsPut32(dst + 8, id->id_DiskState);
-    EfsPut32(dst + 12, id->id_NumBlocks > 0xFFFFFFFFULL ? 0xFFFFFFFFUL : (ULONG)id->id_NumBlocks);
-    EfsPut32(dst + 16, id->id_NumBlocksUsed > 0xFFFFFFFFULL ? 0xFFFFFFFFUL : (ULONG)id->id_NumBlocksUsed);
+    EfsPut32(dst + 12, id->id_NumBlocks < 0 ? 0xFFFFFFFFUL : (ULONG)id->id_NumBlocks);
+    EfsPut32(dst + 16, id->id_NumBlocksUsed < 0 ? 0xFFFFFFFFUL : (ULONG)id->id_NumBlocksUsed);
     EfsPut32(dst + 20, id->id_BytesPerBlock);
     EfsPut32(dst + 24, id->id_DiskType);
     EfsPut32(dst + 28, 0);                          /* a server-side BPTR means nothing remotely */
@@ -161,7 +161,7 @@ ULONG EfsPutExAll(UBYTE *dst, ULONG size, const struct ExAllData *ed, LONG type,
         if (type >= ED_TYPE)
             EfsPut32(rec + 8, (ULONG)ed->ed_Type);
         if (type >= ED_SIZE)
-            EfsPut32(rec + 12, ed->ed_Size > 0xFFFFFFFFULL ? 0xFFFFFFFFUL : (ULONG)ed->ed_Size);
+            EfsPut32(rec + 12, ed->ed_Size < 0 ? 0xFFFFFFFFUL : (ULONG)ed->ed_Size);
         if (type >= ED_PROTECTION)
             EfsPut32(rec + 16, ed->ed_Prot);
         if (type >= ED_DATE)

@@ -243,11 +243,11 @@ return (KeyButton (_(label), *tmp));
 Object *CreateTaskPage (void)
 
 {
-InitHook (&ConstructHook, (HOOKFUNC) ConstructElem);
-InitHook (&DestructHook, (HOOKFUNC) DestructElem);
-InitHook (&DisplayHook, (HOOKFUNC) DisplayElem);
-InitHook (&CompareHook, (HOOKFUNC) CompareElems);
-InitHook (&SelectHook, (HOOKFUNC) SelectElem);
+InitHook (&ConstructHook, ConstructElem);
+InitHook (&DestructHook, DestructElem);
+InitHook (&DisplayHook, DisplayElem);
+InitHook (&CompareHook, CompareElems);
+InitHook (&SelectHook, SelectElem);
 
 DataEntries [0] = CodeEntries [0] = (char *)_(msgDontUseVM);
 DataEntries [1] = CodeEntries [1] = (char *)_(msgUseVM);
@@ -503,7 +503,7 @@ DoMethod (win, MUIM_Notify, MUIA_Window_CloseRequest, TRUE,
           win, 
           3, MUIM_Set, MUIA_Window_Open, FALSE);
 
-InitHook (&EntrySelectedHook, (HOOKFUNC) EntrySelected);
+InitHook (&EntrySelectedHook, EntrySelected);
 
 DoMethod (LV_TaskSelect, MUIM_Notify, MUIA_Listview_DoubleClick, TRUE,
           win,

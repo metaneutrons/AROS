@@ -773,7 +773,7 @@ IPTR Floattext__MUIM_Draw(struct IClass *cl, Object *obj,
     if (!data->typesetting)
         DoSuperMethodA(cl, obj, (Msg) msg);
 
-    if ((msg->flags & MADF_DRAWOBJECT) != 0 && data->oldwidth != _width(obj))
+    if ((msg->flags & MADF_DRAWOBJECT) != 0 && (QUAD)data->oldwidth != _width(obj))
     {
         data->oldwidth = _width(obj);
         SetText(obj, data);

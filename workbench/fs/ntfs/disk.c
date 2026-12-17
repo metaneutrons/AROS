@@ -247,7 +247,7 @@ void DoDiskInsert(void)
             D(bug("[NTFS] %s: Disk successfully initialised\n", __func__));
 
             return;
-        } else if (err == IOERR_BADADDRESS) {
+        } else if (err == (ULONG)IOERR_BADADDRESS) {
             ErrorMessage(AROS_CONST_STRPTR("Your device does not support 64-bit\n"
                          "access to the disk while it is needed!\n"
                          "In order to prevent data damage access to\n"

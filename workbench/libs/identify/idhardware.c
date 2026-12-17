@@ -293,7 +293,7 @@ static CONST_STRPTR handle_notavail(BOOL null4na);
                 struct TagItem tags [] = 
                 {
                     { GCIT_Family, (IPTR)&cpu },
-                    { TAG_DONE }
+                    { TAG_DONE, 0 }
                 };
                 GetCPUInfo(tags);
                 switch(cpu)
@@ -538,7 +538,7 @@ static CONST_STRPTR handle_version(TEXT *buffer, Tag tag)
     if (*buffer == '\0')
     {
         ULONG num = IdHardwareNum(tag, NULL);
-        if (num != 0 && num != -1)
+        if (num != 0 && num != (ULONG)-1)
         {
             ULONG version = num & 0xffff;
             ULONG revision = num >> 16;

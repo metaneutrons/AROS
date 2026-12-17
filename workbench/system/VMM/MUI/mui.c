@@ -200,9 +200,9 @@ MUI_DisposeObject (Application);
 BOOL ValidSettings (void)
 
 {
-ULONG PageDev;
-char *PartName,
-     *FileName;
+IPTR PageDev = 0;
+char *PartName = NULL,
+     *FileName = NULL;
 
 get (CY_Device, MUIA_Cycle_Active, &PageDev);
 get (ST_PartName, MUIA_String_Contents, &PartName);
@@ -227,8 +227,8 @@ int HandleMUIId (ULONG id)
 
 {
 struct TaskEntry *te;
-LONG pos, val;
-char *name;
+IPTR pos = 0, val = 0;
+char *name = NULL;
 
 if (id >= FIRST_MENU_ID && id <= LAST_MENU_ID)
   {
@@ -410,6 +410,8 @@ switch (id)
        DoMethod (LV_TaskList, MUIM_List_GetEntry, 
                  MUIV_List_GetEntry_Active, &te);
        get (ST_CurrentTask, MUIA_String_Contents, &name);
+       if (!name)
+           break;
        FreeMem (te->te_TaskName, (ULONG)te->te_teif.NameLen);
        te->te_teif.NameLen = strlen (name) + 1;
        if ((te->te_TaskName = AllocMem ((ULONG)te->te_teif.NameLen, MEMF_PUBLIC)) == NULL)

@@ -354,9 +354,9 @@ int main(void)
     ULONG sigs = 0;
     BOOL running = TRUE;
 
-    construct_hook.h_Entry = (HOOKFUNC)construct_func;
-    destruct_hook.h_Entry = (HOOKFUNC)destruct_func;
-    display_hook.h_Entry = (HOOKFUNC)display_func;
+    construct_hook.h_Entry = construct_func;
+    destruct_hook.h_Entry = destruct_func;
+    display_hook.h_Entry = display_func;
 
     app = ApplicationObject,
         MUIA_Application_Title, (IPTR)"PrintQueue",

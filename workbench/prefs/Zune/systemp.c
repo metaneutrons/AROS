@@ -163,11 +163,11 @@ IPTR PopPublicScreen__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
         data->list = list;
         
         data->strobj_hook.h_Entry = HookEntry;
-        data->strobj_hook.h_SubEntry = (HOOKFUNC)PopPublicScreenStrObjFunc;
+        data->strobj_hook.h_SubEntry = PopPublicScreenStrObjFunc;
         data->strobj_hook.h_Data = data;
         
         data->objstr_hook.h_Entry = HookEntry;
-        data->objstr_hook.h_SubEntry = (HOOKFUNC)PopPublicScreenObjStrFunc;
+        data->objstr_hook.h_SubEntry = PopPublicScreenObjStrFunc;
         data->objstr_hook.h_Data = data;
         
         SetAttrs(obj, MUIA_Popobject_StrObjHook, (IPTR)&data->strobj_hook,
@@ -212,7 +212,7 @@ static IPTR ExecuteScreenInspectorFunc(struct Hook *hook, Object *caller, void *
         { SYS_Input,    0               },
         { SYS_Output,   0               },
         { NP_StackSize, AROS_STACKSIZE  },
-        { TAG_DONE                      }
+        { TAG_DONE, 0 }
     };
     
     if (SystemTagList("sys:prefs/psi", tags) == -1)

@@ -578,7 +578,6 @@ static int NiGroupAdmin(struct Library *ugBase, struct TagItem *tags)
 /* The crypt() hash of a password, "" for none; FALSE if it cannot be made */
 static BOOL Hash(struct Library *ugBase, const char *pwd, char *out)
 {
-    struct Library *UserGroupBase = ugBase;
     char salt[16];
     char *h;
 
@@ -598,7 +597,7 @@ static int NiAdmin(struct Library *ugBase, struct TagItem *tags)
     const char *nn = (const char *)GetTagData(UGA_NewName, 0, tags);
     const char *pw = (const char *)GetTagData(UGA_Password, 0, tags);
     struct TagItem *t = FindTagItem(UGA_UID, tags), *g = FindTagItem(UGA_GID, tags), *lock = FindTagItem(UGA_Lock, tags);
-    struct PwCopy *e, *other;
+    struct PwCopy *e;
     BOOL groups = FALSE;
     int err;
 
@@ -608,7 +607,6 @@ static int NiAdmin(struct Library *ugBase, struct TagItem *tags)
         return EINVAL;
     if (!(e = AllocVec(2 * sizeof(struct PwCopy), MEMF_CLEAR)))
         return ENOMEM;
-    other = e + 1;
 
     switch (op)
     {

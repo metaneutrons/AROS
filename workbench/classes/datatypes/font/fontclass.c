@@ -326,7 +326,7 @@ STATIC PBOOL GetFont(Class *cl, Object *o, struct TagItem *attrs)
                                     struct TagItem bmTags[] = {
                                         {LBMI_BYTESPERROW, (IPTR)&bpr },
                                         {LBMI_BASEADDRESS, (IPTR)&mem },
-                                        {TAG_DONE}
+                                        {TAG_DONE, 0 }
                                     };
                                     SetDTAttrs(o, NULL, NULL,
                                             DTA_ObjName,            Title,
@@ -517,7 +517,7 @@ STATIC STRPTR *PrepStrings(struct Opts *opt,
     /* Calculate number of strings */
     Cnt = 2;
     if ((Ss = opt->opt_Strings))                                                /* Strings given */
-        while (CurStr = *Ss++)                                                  /* For each string */
+        while ((CurStr = *Ss++))                                                  /* For each string */
             if (*CurStr)                                                        /* Non-empty string */
                 Cnt++;                                                          /* Increase count */
 
@@ -532,10 +532,10 @@ STATIC STRPTR *PrepStrings(struct Opts *opt,
         }
         Temp = Cnt;
         if ((Ss = opt->opt_Strings))                                            /* User's strings given */
-            while (CurStr = *Ss++)                                              /* While array not filled */
+            while ((CurStr = *Ss++))                                              /* While array not filled */
                 if (*CurStr)                                                    /* Non-empty string */
                     Strs[Cnt++] = CurStr;                                       /* Fill in array */
-        if ((Cnt == 0) || !Ss && (Cnt == Temp)) {                               /* Use charset */
+        if ((Cnt == 0) || (!Ss && (Cnt == Temp))) {                               /* Use charset */
             for (I = f->tf_LoChar; I <= f->tf_HiChar; I++)
                 S1[I - f->tf_LoChar] = (I) ? (char)I : ' ';                     /* Make ASCII array */
             Strs[Cnt++] = S1;

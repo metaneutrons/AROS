@@ -264,7 +264,7 @@ static void AddHwFeatures(struct BtActionData *data, CONST_STRPTR name, const UB
         if(!(feat[tab->byte] & (1 << tab->bit))) continue;
         len = strlen(AROS_CSTR(tab->name));
         if(pos && (pos + len + 2 >= sizeof(buf) - 1)) {
-            AddHwProp(data, first ? name : "", AROS_CONST_STRPTR(buf));
+            AddHwProp(data, first ? name : AROS_CONST_STRPTR(""), AROS_CONST_STRPTR(buf));
             first = FALSE;
             pos = 0;
             buf[0] = 0;
@@ -273,7 +273,7 @@ static void AddHwFeatures(struct BtActionData *data, CONST_STRPTR name, const UB
         any = TRUE;
     }
     if(pos || !any) {
-        AddHwProp(data, first ? name : "", AROS_CONST_STRPTR(any ? buf : (char *)"none"));
+        AddHwProp(data, first ? name : AROS_CONST_STRPTR(""), AROS_CONST_STRPTR(any ? buf : (char *)"none"));
     }
 }
 
@@ -626,8 +626,8 @@ static void RefreshDevices(struct BtActionData *data)
             e->icon = DeviceIconFor(cod, appear, isc);
             e->statusicon = isdead ? ICON_LED_RED : (isconn ? ICON_LED_GREEN : ICON_LED_GRAY);
             e->rssi = rssi;
-            strncpy(e->addr, addr ? addr : "?", sizeof(e->addr)-1);
-            strncpy(e->name, name ? name : "?", sizeof(e->name)-1);
+            strlcpy(e->addr, addr ? AROS_CSTR(addr) : "?", sizeof(e->addr));
+            strlcpy(e->name, name ? AROS_CSTR(name) : "?", sizeof(e->name));
             strcpy(e->type, (isc && isl) ? "dual" : (isl ? "LE" : "BR/EDR"));
             /* a device that is connected only because it is being paired says so */
             if(pstate == BDPS_WAITUSER)
@@ -669,11 +669,11 @@ static void RefreshHardware(struct BtActionData *data)
                    BHA_IsDiscovering, &disc, BHA_NumDevices, &num, TAG_END);
         e->bth = bth;
         e->icon = disc ? ICON_LED_ORANGE : ICON_LED_GREEN;
-        snprintf(e->name, sizeof(e->name), "%s/%ld", name ? FilePart(name) : "?", (long)unit);
-        strncpy(e->addr, addr ? addr : "?", sizeof(e->addr)-1);
+        snprintf(e->name, sizeof(e->name), "%s/%ld", name ? AROS_CSTR(FilePart(name)) : "?", (long)unit);
+        strlcpy(e->addr, addr ? AROS_CSTR(addr) : "?", sizeof(e->addr));
         UBYTE unknownState[] = "?";
         strncpy(e->state, AROS_CSTR(btNumToStr(BNTS_HWSTATE, state, unknownState)), sizeof(e->state)-1);
-        strncpy(e->prod, prod ? prod : "?", sizeof(e->prod)-1);
+        strlcpy(e->prod, prod ? AROS_CSTR(prod) : "?", sizeof(e->prod));
         snprintf(e->info, sizeof(e->info), "%s%s%s, %ld dev%s", isc ? "BR/EDR" : "", (isc&&isl) ? "+" : "",
                  isl ? "LE" : "", (long)num, disc ? ", scanning" : "");
         AddTail((struct List *)&data->hwentries, (struct Node *)e);
@@ -701,9 +701,9 @@ static void RefreshClasses(struct BtActionData *data)
         btGetAttrs(BGA_BTCLASS, bc, BCA_ClassName, &name, BCA_FullPath, &path, BCA_UseCount, &use, TAG_END);
         e->bc = bc;
         e->icon = ICON_CLASSES;
-        strncpy(e->name, name ? name : "?", sizeof(e->name)-1);
+        strlcpy(e->name, name ? AROS_CSTR(name) : "?", sizeof(e->name));
         snprintf(e->use, sizeof(e->use), "%ld", (long)use);
-        strncpy(e->path, path ? path : "?", sizeof(e->path)-1);
+        strlcpy(e->path, path ? AROS_CSTR(path) : "?", sizeof(e->path));
         AddTail((struct List *)&data->clsentries, (struct Node *)e);
         DoMethod(data->clslist, MUIM_List_InsertSingle, e, MUIV_List_Insert_Bottom);
     }
@@ -729,8 +729,8 @@ static void RefreshErrors(struct BtActionData *data)
         if(!e) break;
         btGetAttrs(BGA_ERRORMSG, bem, BEMA_Level, &level, BEMA_Origin, &origin, BEMA_Msg, &msg, TAG_END);
         snprintf(e->level, sizeof(e->level), "%ld", (long)level);
-        strncpy(e->origin, origin ? origin : "?", sizeof(e->origin)-1);
-        strncpy(e->msg, msg ? msg : "", sizeof(e->msg)-1);
+        strlcpy(e->origin, origin ? AROS_CSTR(origin) : "?", sizeof(e->origin));
+        strlcpy(e->msg, msg ? AROS_CSTR(msg) : "", sizeof(e->msg));
         AddTail((struct List *)&data->errentries, (struct Node *)e);
         DoMethod(data->errlist, MUIM_List_InsertSingle, e, MUIV_List_Insert_Bottom);
     }
@@ -773,8 +773,8 @@ static void AddCfgEntry(struct BtActionData *data, ULONG formid, ULONG parentid,
     e->size = size;
     strncpy(e->type, AROS_CSTR(type), sizeof(e->type)-1);
     strncpy(e->desc, AROS_CSTR(desc), sizeof(e->desc)-1);
-    strncpy(e->owner, owner ? owner : "Bluetooth", sizeof(e->owner)-1);
-    strncpy(e->devid, devid ? devid : "", sizeof(e->devid)-1);
+    strlcpy(e->owner, owner ? AROS_CSTR(owner) : "Bluetooth", sizeof(e->owner));
+    strlcpy(e->devid, devid ? AROS_CSTR(devid) : "", sizeof(e->devid));
     AddTail((struct List *)&data->cfgentries, (struct Node *)e);
     DoMethod(data->cfglist, MUIM_List_InsertSingle, e, MUIV_List_Insert_Bottom);
 }
@@ -802,7 +802,7 @@ static void WalkCfgForm(struct BtActionData *data, const UBYTE *form, ULONG pare
             strncpy(mydevid, s ? (const char *)s : "?", sizeof(mydevid)-1);
             mydevid[sizeof(mydevid)-1] = 0;
             devid = AROS_CONST_STRPTR(mydevid);
-            snprintf(desc, sizeof(desc), "%s (%s)%s%s%s%s%s", name ? name : mydevid, mydevid,
+            snprintf(desc, sizeof(desc), "%s (%s)%s%s%s%s%s", name ? AROS_CSTR(name) : mydevid, mydevid,
                      dreg ? " - registered" : "",
                      keys ? ", bonded:" : "",
                      (keys && (keys[0] & BDKF_LINKKEY)) ? " link key" : "",
@@ -812,22 +812,22 @@ static void WalkCfgForm(struct BtActionData *data, const UBYTE *form, ULONG pare
             break;
         }
         case IFFFORM_BTCLASSCFG:
-            snprintf(desc, sizeof(desc), "Default prefs for %s", owner ? owner : "?");
+            snprintf(desc, sizeof(desc), "Default prefs for %s", owner ? AROS_CSTR(owner) : "?");
             AddCfgEntry(data, formid, parentid, size, AROS_CONST_STRPTR("Class"), AROS_CONST_STRPTR(desc), owner, NULL);
             break;
         case IFFFORM_BTDEVCFGDATA:
-            snprintf(desc, sizeof(desc), "%s prefs for this device", owner ? owner : "?");
+            snprintf(desc, sizeof(desc), "%s prefs for this device", owner ? AROS_CSTR(owner) : "?");
             AddCfgEntry(data, formid, parentid, size, AROS_CONST_STRPTR("  Device prefs"), AROS_CONST_STRPTR(desc), owner, devid);
             break;
         case IFFFORM_BTSVCCFGDATA:
             s = FindChunkData(form, IFFCHNK_SVCID);
-            snprintf(desc, sizeof(desc), "%s prefs for service %s", owner ? owner : "?", s ? (const char *)s : "?");
+            snprintf(desc, sizeof(desc), "%s prefs for service %s", owner ? AROS_CSTR(owner) : "?", s ? (const char *)s : "?");
             AddCfgEntry(data, formid, parentid, size, AROS_CONST_STRPTR("  Service prefs"), AROS_CONST_STRPTR(desc), owner, devid);
             break;
         case IFFFORM_BTCLASSDATA:
         case IFFFORM_BTDEVCLSDATA:
         case IFFFORM_BTSVCCLSDATA:
-            snprintf(desc, sizeof(desc), "%s private data", owner ? owner : "?");
+            snprintf(desc, sizeof(desc), "%s private data", owner ? AROS_CSTR(owner) : "?");
             AddCfgEntry(data, formid, parentid, size, AROS_CONST_STRPTR("  Private data"), AROS_CONST_STRPTR(desc), owner, devid);
             break;
         default:
@@ -1179,7 +1179,7 @@ static void DoSaveLog(struct BtActionData *data)
                     IPTR level = 0;
                     STRPTR origin = NULL, msg = NULL;
                     btGetAttrs(BGA_ERRORMSG, bem, BEMA_Level, &level, BEMA_Origin, &origin, BEMA_Msg, &msg, TAG_END);
-                    snprintf(line, sizeof(line), "%ld %s: %s\n", (long) level, origin ? origin : "?", msg ? msg : "");
+                    snprintf(line, sizeof(line), "%ld %s: %s\n", (long) level, origin ? AROS_CSTR(origin) : "?", msg ? AROS_CSTR(msg) : "");
                     FPuts(fh, (STRPTR) line);
                 }
                 btUnlockBase();
@@ -1244,14 +1244,14 @@ static void HandleEvents(struct BtActionData *data)
                 data->pairtype = (ULONG)(IPTR)p2;
                 switch(data->pairtype) {
                     case BPRT_NUMERICCOMPARE:
-                        snprintf(buf, sizeof(buf), "Pair with '%s'?\nConfirm the code matches: %06lu", name ? name : "device", (unsigned long)passkey);
+                        snprintf(buf, sizeof(buf), "Pair with '%s'?\nConfirm the code matches: %06lu", name ? AROS_CSTR(name) : "device", (unsigned long)passkey);
                         break;
                     case BPRT_PASSKEYDISPLAY:
-                        snprintf(buf, sizeof(buf), "Enter this passkey on '%s':\n%06lu", name ? name : "device", (unsigned long)passkey);
+                        snprintf(buf, sizeof(buf), "Enter this passkey on '%s':\n%06lu", name ? AROS_CSTR(name) : "device", (unsigned long)passkey);
                         break;
                     case BPRT_CONSENT:
                     default:
-                        snprintf(buf, sizeof(buf), "Accept pairing with '%s'?", name ? name : "device");
+                        snprintf(buf, sizeof(buf), "Accept pairing with '%s'?", name ? AROS_CSTR(name) : "device");
                         break;
                 }
                 btUnlockBase();

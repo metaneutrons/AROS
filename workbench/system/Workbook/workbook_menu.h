@@ -17,12 +17,12 @@
 #define WBMENU_SUBITEM_(id, name, cmd, flags, mutex) { NM_SUB, name, cmd, flags, 0, (APTR)id }
 
 #define WBMENU_ID(x)                     WBMENU_ID_(x)
-#define WBMENU_TITLE(name)               { NM_TITLE, name }
+#define WBMENU_TITLE(name)               { NM_TITLE, name, NULL, 0, 0, NULL }
 #define WBMENU_ITEM(x)                   WBMENU_ITEM_(x)
-#define WBMENU_BAR                       { NM_ITEM, NM_BARLABEL }
-#define WBMENU_SUBTITLE(name)            { NM_ITEM, name }
+#define WBMENU_BAR                       { NM_ITEM, NM_BARLABEL, NULL, 0, 0, NULL }
+#define WBMENU_SUBTITLE(name)            { NM_ITEM, name, NULL, 0, 0, NULL }
 #define WBMENU_SUBITEM(x)                WBMENU_SUBITEM_(x)
-#define WBMENU_SUBBAR                    { NM_SUB, NM_BARLABEL }
+#define WBMENU_SUBBAR                    { NM_SUB, NM_BARLABEL, NULL, 0, 0, NULL }
 
 #define WBMENU_ITEM_ID(item) ((IPTR)GTMENUITEM_USERDATA(item))
 
