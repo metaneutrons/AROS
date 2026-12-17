@@ -279,11 +279,11 @@ nvkm_falcon_init(struct nvkm_engine *engine)
 
 		if (falcon->version < 3) {
 			nvkm_wr32(device, base + 0xff8, 0x00100000);
-			for (i = 0; i < falcon->code.size / 4; i++)
+			for (i = 0; (unsigned)i < falcon->code.size / 4; i++)
 				nvkm_wr32(device, base + 0xff4, falcon->code.data[i]);
 		} else {
 			nvkm_wr32(device, base + 0x180, 0x01000000);
-			for (i = 0; i < falcon->code.size / 4; i++) {
+			for (i = 0; (unsigned)i < falcon->code.size / 4; i++) {
 				if ((i & 0x3f) == 0)
 					nvkm_wr32(device, base + 0x188, i >> 6);
 				nvkm_wr32(device, base + 0x184, falcon->code.data[i]);

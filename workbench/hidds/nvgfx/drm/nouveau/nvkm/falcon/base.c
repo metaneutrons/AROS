@@ -72,7 +72,7 @@ nvkm_falcon_dma_wr(struct nvkm_falcon *falcon, const u8 *img, u64 dma_addr, u32 
 	}
 
 	FLCN_DBG(falcon, "%s %08x <- %08x bytes at %08x (%010llx %08x)",
-		 type, mem_base, len, dma_base, dma_addr - dma_base, dma_start);
+		 type, mem_base, len, dma_base, (unsigned long long)(dma_addr - dma_base), dma_start);
 	if (WARN_ON(!len || (len & (dmalen - 1))))
 		return -EINVAL;
 

@@ -65,7 +65,7 @@ gk110_pmu_pgob(struct nvkm_pmu *pmu, bool enable)
 	nvkm_mask(device, 0x10a78c, 0x00000001, 0x00000000);
 
 	nvkm_mask(device, 0x0206b4, 0x00000000, 0x00000000);
-	for (i = 0; i < ARRAY_SIZE(magic); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(magic); i++) {
 		nvkm_wr32(device, magic[i].addr, magic[i].data);
 		nvkm_msec(device, 2000,
 			if (!(nvkm_rd32(device, magic[i].addr) & 0x80000000))
@@ -101,7 +101,7 @@ gk110_pmu = {
 
 static const struct nvkm_pmu_fwif
 gk110_pmu_fwif[] = {
-	{ -1, gf100_pmu_nofw, &gk110_pmu },
+	{ -1, gf100_pmu_nofw, &gk110_pmu, .acr = NULL },
 	{}
 };
 

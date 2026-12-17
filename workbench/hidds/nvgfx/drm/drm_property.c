@@ -781,7 +781,7 @@ int drm_property_replace_blob_from_id(struct drm_device *dev,
 		new_blob = drm_property_lookup_blob(dev, blob_id);
 		if (new_blob == NULL) {
 			drm_dbg_atomic(dev,
-				       "cannot find blob ID %llu\n", blob_id);
+				       "cannot find blob ID %llu\n", (unsigned long long)blob_id);
 			return -EINVAL;
 		}
 
@@ -954,7 +954,7 @@ bool drm_property_change_valid_get(struct drm_property *property,
 	} else if (drm_property_type_is(property, DRM_MODE_PROP_BITMASK)) {
 		uint64_t valid_mask = 0;
 
-		for (i = 0; i < property->num_values; i++)
+		for (i = 0; (unsigned)i < property->num_values; i++)
 			valid_mask |= (1ULL << property->values[i]);
 		return !(value & ~valid_mask);
 	} else if (drm_property_type_is(property, DRM_MODE_PROP_BLOB)) {
@@ -980,7 +980,7 @@ bool drm_property_change_valid_get(struct drm_property *property,
 		return *ref != NULL;
 	}
 
-	for (i = 0; i < property->num_values; i++)
+	for (i = 0; (unsigned)i < property->num_values; i++)
 		if (property->values[i] == value)
 			return true;
 	return false;

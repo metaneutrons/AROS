@@ -69,7 +69,11 @@ long ReadChunkData(struct IFFHandle *TheHandle,
   return(-1);
  }
 
- BytesToRead=(BufferSize>TheHandle->BytesLeftInChunk)?TheHandle->BytesLeftInChunk:BufferSize;
+ if (TheHandle->BytesLeftInChunk < 0)
+  return -1;
+ BytesToRead = (size_t)TheHandle->BytesLeftInChunk;
+ if (BytesToRead > BufferSize)
+  BytesToRead = BufferSize;
 
  Ret=fread(Buffer, 1, BytesToRead, TheHandle->TheFile);
 

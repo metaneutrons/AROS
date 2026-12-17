@@ -41,7 +41,7 @@ gf100_ce0 = {
 	.init = gf100_ce_init,
 	.intr = gt215_ce_intr,
 	.sclass = {
-		{ -1, -1, FERMI_DMA },
+		{ -1, -1, FERMI_DMA, .func = NULL },
 		{}
 	}
 };
@@ -55,7 +55,7 @@ gf100_ce1 = {
 	.init = gf100_ce_init,
 	.intr = gt215_ce_intr,
 	.sclass = {
-		{ -1, -1, FERMI_DECOMPRESS },
+		{ -1, -1, FERMI_DECOMPRESS, .func = NULL },
 		{}
 	}
 };

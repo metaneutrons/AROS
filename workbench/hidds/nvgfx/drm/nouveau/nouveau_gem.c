@@ -819,7 +819,7 @@ nouveau_gem_ioctl_pushbuf(struct drm_device *dev, void *data,
 	}
 
 	/* Ensure all push buffers are on validate list */
-	for (i = 0; i < req->nr_push; i++) {
+	for (i = 0; (unsigned)i < req->nr_push; i++) {
 		if (push[i].bo_index >= req->nr_buffers) {
 			NV_PRINTK(err, cli, "push %d buffer not in list\n", i);
 			ret = -EINVAL;
@@ -864,7 +864,7 @@ revalidate:
 			goto out;
 		}
 
-		for (i = 0; i < req->nr_push; i++) {
+		for (i = 0; (unsigned)i < req->nr_push; i++) {
 			struct nouveau_vma *vma = (void *)(unsigned long)
 				bo[push[i].bo_index].user_priv;
 			u64 addr = vma->addr + push[i].offset;
@@ -883,7 +883,7 @@ revalidate:
 			goto out;
 		}
 
-		for (i = 0; i < req->nr_push; i++) {
+		for (i = 0; (unsigned)i < req->nr_push; i++) {
 			struct nouveau_bo *nvbo = (void *)(unsigned long)
 				bo[push[i].bo_index].user_priv;
 
@@ -897,7 +897,7 @@ revalidate:
 			goto out;
 		}
 
-		for (i = 0; i < req->nr_push; i++) {
+		for (i = 0; (unsigned)i < req->nr_push; i++) {
 			struct nouveau_bo *nvbo = (void *)(unsigned long)
 				bo[push[i].bo_index].user_priv;
 			uint32_t cmd;
@@ -949,7 +949,7 @@ out:
 		struct drm_nouveau_gem_pushbuf_bo __user *upbbo =
 			u64_to_user_ptr(req->buffers);
 
-		for (i = 0; i < req->nr_buffers; i++) {
+		for (i = 0; (unsigned)i < req->nr_buffers; i++) {
 			if (bo[i].presumed.valid)
 				continue;
 

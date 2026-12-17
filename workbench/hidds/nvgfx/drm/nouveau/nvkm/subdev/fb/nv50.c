@@ -36,98 +36,98 @@ nv50_fb_ram_new(struct nvkm_fb *base, struct nvkm_ram **pram)
 }
 
 static const struct nvkm_enum vm_dispatch_subclients[] = {
-	{ 0x00000000, "GRCTX" },
-	{ 0x00000001, "NOTIFY" },
-	{ 0x00000002, "QUERY" },
-	{ 0x00000003, "COND" },
-	{ 0x00000004, "M2M_IN" },
-	{ 0x00000005, "M2M_OUT" },
-	{ 0x00000006, "M2M_NOTIFY" },
+	{ 0x00000000, "GRCTX", .data = NULL },
+	{ 0x00000001, "NOTIFY", .data = NULL },
+	{ 0x00000002, "QUERY", .data = NULL },
+	{ 0x00000003, "COND", .data = NULL },
+	{ 0x00000004, "M2M_IN", .data = NULL },
+	{ 0x00000005, "M2M_OUT", .data = NULL },
+	{ 0x00000006, "M2M_NOTIFY", .data = NULL },
 	{}
 };
 
 static const struct nvkm_enum vm_ccache_subclients[] = {
-	{ 0x00000000, "CB" },
-	{ 0x00000001, "TIC" },
-	{ 0x00000002, "TSC" },
+	{ 0x00000000, "CB", .data = NULL },
+	{ 0x00000001, "TIC", .data = NULL },
+	{ 0x00000002, "TSC", .data = NULL },
 	{}
 };
 
 static const struct nvkm_enum vm_prop_subclients[] = {
-	{ 0x00000000, "RT0" },
-	{ 0x00000001, "RT1" },
-	{ 0x00000002, "RT2" },
-	{ 0x00000003, "RT3" },
-	{ 0x00000004, "RT4" },
-	{ 0x00000005, "RT5" },
-	{ 0x00000006, "RT6" },
-	{ 0x00000007, "RT7" },
-	{ 0x00000008, "ZETA" },
-	{ 0x00000009, "LOCAL" },
-	{ 0x0000000a, "GLOBAL" },
-	{ 0x0000000b, "STACK" },
-	{ 0x0000000c, "DST2D" },
+	{ 0x00000000, "RT0", .data = NULL },
+	{ 0x00000001, "RT1", .data = NULL },
+	{ 0x00000002, "RT2", .data = NULL },
+	{ 0x00000003, "RT3", .data = NULL },
+	{ 0x00000004, "RT4", .data = NULL },
+	{ 0x00000005, "RT5", .data = NULL },
+	{ 0x00000006, "RT6", .data = NULL },
+	{ 0x00000007, "RT7", .data = NULL },
+	{ 0x00000008, "ZETA", .data = NULL },
+	{ 0x00000009, "LOCAL", .data = NULL },
+	{ 0x0000000a, "GLOBAL", .data = NULL },
+	{ 0x0000000b, "STACK", .data = NULL },
+	{ 0x0000000c, "DST2D", .data = NULL },
 	{}
 };
 
 static const struct nvkm_enum vm_pfifo_subclients[] = {
-	{ 0x00000000, "PUSHBUF" },
-	{ 0x00000001, "SEMAPHORE" },
+	{ 0x00000000, "PUSHBUF", .data = NULL },
+	{ 0x00000001, "SEMAPHORE", .data = NULL },
 	{}
 };
 
 static const struct nvkm_enum vm_bar_subclients[] = {
-	{ 0x00000000, "FB" },
-	{ 0x00000001, "IN" },
+	{ 0x00000000, "FB", .data = NULL },
+	{ 0x00000001, "IN", .data = NULL },
 	{}
 };
 
 static const struct nvkm_enum vm_client[] = {
-	{ 0x00000000, "STRMOUT" },
-	{ 0x00000003, "DISPATCH", vm_dispatch_subclients },
-	{ 0x00000004, "PFIFO_WRITE" },
-	{ 0x00000005, "CCACHE", vm_ccache_subclients },
-	{ 0x00000006, "PMSPPP" },
-	{ 0x00000007, "CLIPID" },
-	{ 0x00000008, "PFIFO_READ" },
-	{ 0x00000009, "VFETCH" },
-	{ 0x0000000a, "TEXTURE" },
-	{ 0x0000000b, "PROP", vm_prop_subclients },
-	{ 0x0000000c, "PVP" },
-	{ 0x0000000d, "PBSP" },
-	{ 0x0000000e, "PCRYPT" },
-	{ 0x0000000f, "PCOUNTER" },
-	{ 0x00000011, "PDAEMON" },
+	{ 0x00000000, "STRMOUT", .data = NULL },
+	{ 0x00000003, "DISPATCH", vm_dispatch_subclients, .data2 = 0 },
+	{ 0x00000004, "PFIFO_WRITE", .data = NULL },
+	{ 0x00000005, "CCACHE", vm_ccache_subclients, .data2 = 0 },
+	{ 0x00000006, "PMSPPP", .data = NULL },
+	{ 0x00000007, "CLIPID", .data = NULL },
+	{ 0x00000008, "PFIFO_READ", .data = NULL },
+	{ 0x00000009, "VFETCH", .data = NULL },
+	{ 0x0000000a, "TEXTURE", .data = NULL },
+	{ 0x0000000b, "PROP", vm_prop_subclients, .data2 = 0 },
+	{ 0x0000000c, "PVP", .data = NULL },
+	{ 0x0000000d, "PBSP", .data = NULL },
+	{ 0x0000000e, "PCRYPT", .data = NULL },
+	{ 0x0000000f, "PCOUNTER", .data = NULL },
+	{ 0x00000011, "PDAEMON", .data = NULL },
 	{}
 };
 
 static const struct nvkm_enum vm_engine[] = {
-	{ 0x00000000, "PGRAPH" },
-	{ 0x00000001, "PVP" },
-	{ 0x00000004, "PEEPHOLE" },
-	{ 0x00000005, "PFIFO", vm_pfifo_subclients },
-	{ 0x00000006, "BAR", vm_bar_subclients },
-	{ 0x00000008, "PMSPPP" },
-	{ 0x00000008, "PMPEG" },
-	{ 0x00000009, "PBSP" },
-	{ 0x0000000a, "PCRYPT" },
-	{ 0x0000000b, "PCOUNTER" },
-	{ 0x0000000c, "SEMAPHORE_BG" },
-	{ 0x0000000d, "PCE0" },
-	{ 0x0000000e, "PMU" },
+	{ 0x00000000, "PGRAPH", .data = NULL },
+	{ 0x00000001, "PVP", .data = NULL },
+	{ 0x00000004, "PEEPHOLE", .data = NULL },
+	{ 0x00000005, "PFIFO", vm_pfifo_subclients, .data2 = 0 },
+	{ 0x00000006, "BAR", vm_bar_subclients, .data2 = 0 },
+	{ 0x00000008, "PMSPPP", .data = NULL },
+	{ 0x00000008, "PMPEG", .data = NULL },
+	{ 0x00000009, "PBSP", .data = NULL },
+	{ 0x0000000a, "PCRYPT", .data = NULL },
+	{ 0x0000000b, "PCOUNTER", .data = NULL },
+	{ 0x0000000c, "SEMAPHORE_BG", .data = NULL },
+	{ 0x0000000d, "PCE0", .data = NULL },
+	{ 0x0000000e, "PMU", .data = NULL },
 	{}
 };
 
 static const struct nvkm_enum vm_fault[] = {
-	{ 0x00000000, "PT_NOT_PRESENT" },
-	{ 0x00000001, "PT_TOO_SHORT" },
-	{ 0x00000002, "PAGE_NOT_PRESENT" },
-	{ 0x00000003, "PAGE_SYSTEM_ONLY" },
-	{ 0x00000004, "PAGE_READ_ONLY" },
-	{ 0x00000006, "NULL_DMAOBJ" },
-	{ 0x00000007, "WRONG_MEMTYPE" },
-	{ 0x0000000b, "VRAM_LIMIT" },
-	{ 0x0000000f, "DMAOBJ_LIMIT" },
+	{ 0x00000000, "PT_NOT_PRESENT", .data = NULL },
+	{ 0x00000001, "PT_TOO_SHORT", .data = NULL },
+	{ 0x00000002, "PAGE_NOT_PRESENT", .data = NULL },
+	{ 0x00000003, "PAGE_SYSTEM_ONLY", .data = NULL },
+	{ 0x00000004, "PAGE_READ_ONLY", .data = NULL },
+	{ 0x00000006, "NULL_DMAOBJ", .data = NULL },
+	{ 0x00000007, "WRONG_MEMTYPE", .data = NULL },
+	{ 0x0000000b, "VRAM_LIMIT", .data = NULL },
+	{ 0x0000000f, "DMAOBJ_LIMIT", .data = NULL },
 	{}
 };
 

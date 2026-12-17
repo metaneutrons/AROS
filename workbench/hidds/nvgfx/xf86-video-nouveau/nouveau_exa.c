@@ -577,18 +577,18 @@ BOOL HiddNVGfxNVAccelUploadM2MF(
     if (width * height * cpp < 16*1024) /* heuristic */
     {
         if (pNv->Architecture < NV_TESLA) {
-            if (NV04EXAUploadIFC(pScrn, srcpixels, srcpitch, pdpix,
+            if (NV04EXAUploadIFC(pScrn, (const char *)srcpixels, srcpitch, pdpix,
                             x, y, width, height, cpp)) {
                 return TRUE;
             }
         } else
         if (pNv->Architecture < NV_FERMI) {
-            if (NV50EXAUploadSIFC(srcpixels, srcpitch, pdpix,
+            if (NV50EXAUploadSIFC((const char *)srcpixels, srcpitch, pdpix,
                             x, y, width, height, cpp)) {
                 return TRUE;
             }
         } else {
-            if (NVC0EXAUploadSIFC(srcpixels, srcpitch, pdpix,
+            if (NVC0EXAUploadSIFC((const char *)srcpixels, srcpitch, pdpix,
                             x, y, width, height, cpp)) {
                 return TRUE;
             }

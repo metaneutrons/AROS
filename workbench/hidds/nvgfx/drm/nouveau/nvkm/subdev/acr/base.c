@@ -107,7 +107,7 @@ nvkm_acr_load(struct nvkm_acr *acr)
 	if (start != acr->wpr_start || limit != acr->wpr_end) {
 		nvkm_error(subdev, "WPR not configured as expected: "
 				   "%016llx-%016llx vs %016llx-%016llx\n",
-			   acr->wpr_start, acr->wpr_end, start, limit);
+			   (unsigned long long)acr->wpr_start, (unsigned long long)acr->wpr_end, (unsigned long long)start, (unsigned long long)limit);
 		return -EIO;
 	}
 
@@ -294,7 +294,7 @@ nvkm_acr_oneinit(struct nvkm_subdev *subdev)
 		return ret;
 
 	nvkm_debug(subdev, "WPR region is from 0x%llx-0x%llx (shadow 0x%llx)\n",
-		   acr->wpr_start, acr->wpr_end, acr->shadow_start);
+		   (unsigned long long)acr->wpr_start, (unsigned long long)acr->wpr_end, (unsigned long long)acr->shadow_start);
 
 	/* Write WPR to ucode blob. */
 	nvkm_kmap(acr->wpr);

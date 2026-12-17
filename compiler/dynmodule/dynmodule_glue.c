@@ -40,7 +40,7 @@ void __dynglue_FreeResource(APTR handle)
 /*
  * internal glue functions ...
  */
-struct MsgPort *__dynglue_InitIFPort(char *name)
+struct MsgPort *__dynglue_InitIFPort(STRPTR name)
 {
     struct MsgPort *ifMPort = NULL;
 
@@ -59,16 +59,17 @@ __dynmodulemsg_t *__dynglue_GetIFMSg(struct MsgPort *dmmport, BOOL inuse)
     return ifMsg;
 }
 
-__dynmodulemsg_t *__dynglue_DisposeIFPort(struct MsgPort *dmmport)
+void __dynglue_DisposeIFPort(struct MsgPort *dmmport)
 {
     __dynmodulemsg_t *ifMsg;
+    /* Stop new public lookups before draining outstanding requests. */
+    RemPort(dmmport);
     while((ifMsg = (__dynmodulemsg_t *)GetMsg(dmmport))) {
         ifMsg->IFOpenRequest.Error = DMIFERR_Closing;
         ReplyMsg((struct Message *)ifMsg);
     }
-    if (dmmport->mp_Node.ln_Name)
-        FreeVec(dmmport->mp_Node.ln_Name);
-    DeletePort(dmmport);
+    FreeVec(dmmport->mp_Node.ln_Name);
+    DeleteMsgPort(dmmport);
 }
 
 /*
@@ -84,12 +85,12 @@ enum
 
 int main(int argc, char **argv)
 {
-    IPTR           args[NOOFARGS + 1] = { (IPTR)NULL, (IPTR)0 };
+    SIPTR          args[NOOFARGS + 1] = { 0 };
     struct RDArgs *rda;
 
     struct MsgPort *dmmport;
     __dynmodulemsg_t *ifMsg;
-    char *pname;
+    STRPTR pname = NULL;
 
     int opencnt = 0;
     BOOL inuse = TRUE;
@@ -103,29 +104,29 @@ int main(int argc, char **argv)
         bug("[%s] %s('%s')\n", dbgname, __func__, argv[0]);
     )
 
-    if ((rda = ReadArgs(ARG_TEMPLATE, args, NULL)) != NULL) {
-        char *argpname = (char *)args[ARG_PORT];
-        if (*argpname == '"') {
-            char prttmp[255];
-            int prtlen = strlen(argpname) - 2;
-            strncpy(prttmp, &argpname[1], prtlen);
-            prttmp[prtlen] = 0;
-            pname = StrDup((CONST_STRPTR)prttmp);
+    if ((rda = ReadArgs((CONST_STRPTR)ARG_TEMPLATE, args, NULL)) != NULL) {
+        pname = StrDup((CONST_STRPTR)args[ARG_PORT]);
+        if (pname) {
+            size_t len = strlen((const char *)pname);
+            if (len >= 2 && pname[0] == '"' && pname[len - 1] == '"') {
+                memmove(pname, pname + 1, len - 2);
+                pname[len - 2] = 0;
+            }
         }
-        else
-            pname = StrDup((CONST_STRPTR)args[ARG_PORT]);
         FreeArgs(rda);
     }
     if (!pname) {
         if ((&DYNMODULE_Name == NULL) || (DYNMODULE_Name == NULL))
             pname = StrDup((CONST_STRPTR)argv[0]);
         else
-            pname = StrDup(DYNMODULE_Name);
+            pname = StrDup((CONST_STRPTR)DYNMODULE_Name);
     }
 
-    dmmport = __dynglue_InitIFPort(pname);
-    if (!dmmport)
+    if (!pname || !(dmmport = __dynglue_InitIFPort(pname))) {
+        FreeVec(pname);
         DYNMODULE_Exit(0);
+        return 0;
+    }
 
     D(
         bug("[%s] %s: port '%s' @ 0x%p\n", dbgname, __func__,
@@ -135,6 +136,7 @@ int main(int argc, char **argv)
     if(!DYNMODULE_Setup(dmmport)) {
         __dynglue_DisposeIFPort(dmmport);
         DYNMODULE_Exit(0);
+        return 0;
     }
 
     D(bug("[%s] %s: initialised\n", dbgname, __func__));

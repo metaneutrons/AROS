@@ -84,7 +84,7 @@ MODULE_FIRMWARE("nvidia/gp10b/pmu/sig.bin");
 static const struct nvkm_pmu_fwif
 gp10b_pmu_fwif[] = {
 	{  0, gm20b_pmu_load, &gm20b_pmu, &gp10b_pmu_acr },
-	{ -1, gm200_pmu_nofw, &gm20b_pmu },
+	{ -1, gm200_pmu_nofw, &gm20b_pmu, .acr = NULL },
 	{}
 };
 

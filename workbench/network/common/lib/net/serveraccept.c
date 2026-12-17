@@ -88,7 +88,7 @@ serveraccept(char *pname, struct sockaddr_in *ha)
   sin.sin_family = AF_INET;
 
   /* A port must be in the range 1 - 65535 */
-  if (StrToLong(pname, &port) > 0 && port < 65536 )
+  if (StrToLong((CONST_STRPTR)pname, &port) > 0 && port < 65536 )
     sin.sin_port = port;
   else if (sp = getservbyname(pname, "tcp"))
     sin.sin_port = sp->s_port;
@@ -99,29 +99,29 @@ serveraccept(char *pname, struct sockaddr_in *ha)
   sin.sin_addr.s_addr = INADDR_ANY;
 
   if ((s = socket(AF_INET, SOCK_STREAM, 0)) < 0) {
-    PrintNetFault(Errno(), "socket");
+    PrintNetFault(Errno(), (CONST_STRPTR)"socket");
     return -1;
   }
 
   /* Reuse this port */
   if (setsockopt(s, SOL_SOCKET, SO_REUSEADDR, (char *)&on, sizeof(on)) < 0) {
-    PrintNetFault(Errno(), "setsockopt");
+    PrintNetFault(Errno(), (CONST_STRPTR)"setsockopt");
     sa = -1; goto Return;
   }
 
   /* Bind it to socket */
   if (bind(s, (struct sockaddr *)&sin, sizeof(sin)) < 0 ) {
-    PrintNetFault(Errno(), "bind");
+    PrintNetFault(Errno(), (CONST_STRPTR)"bind");
     sa = -1; goto Return;
   }
 
   if (listen(s, 1) < 0) {
-    PrintNetFault(Errno(), "listen");
+    PrintNetFault(Errno(), (CONST_STRPTR)"listen");
     sa = -1; goto Return;
   }
 
   if ((sa = accept(s, (struct sockaddr *)ha, &ha_len)) < 0){
-    PrintNetFault(Errno(), "accept");
+    PrintNetFault(Errno(), (CONST_STRPTR)"accept");
   }
 
  Return:

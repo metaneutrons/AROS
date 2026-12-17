@@ -130,8 +130,8 @@ nv17_fifo = {
 	.runl = &nv04_runl,
 	.engn = &nv04_engn,
 	.engn_sw = &nv04_engn,
-	.cgrp = {{                        }, &nv04_cgrp },
-	.chan = {{ 0, 0, NV17_CHANNEL_DMA }, &nv17_chan },
+	.cgrp = {{                        }, &nv04_cgrp, .force = 0 },
+	.chan = {{ 0, 0, NV17_CHANNEL_DMA, .func = NULL }, &nv17_chan },
 };
 
 int

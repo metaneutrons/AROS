@@ -19,6 +19,7 @@
 
 #include <aros/stdc/stdcnotimpl.h>
 #include <aros/system.h>
+#include <aros/stdc/float.h>
 #include <inttypes.h>
 #include <limits.h>
 
@@ -139,7 +140,7 @@ extern const union __nan_un {
 
 #define	signbit(x) __fp_type_select(x, __signbitf, __signbit, __signbitl)
 
-#if FLT_EVAL_METHOD <= 0
+#if !defined(FLT_EVAL_METHOD) || FLT_EVAL_METHOD <= 0
 typedef	double double_t;
 typedef	float float_t;
 #elif FLT_EVAL_METHOD == 1
@@ -211,19 +212,19 @@ int	__signbitf(float) __pure2;
 int	__signbitl(long double) __pure2;
 
 __header_inline int
-__inline_isnan(__const double __x)
+__inline_isnan(const double __x)
 {
     return (__x != __x);
 }
 
 __header_inline int
-__inline_isnanf(__const float __x)
+__inline_isnanf(const float __x)
 {
     return (__x != __x);
 }
 
 __header_inline int
-__inline_isnanl(__const long double __x)
+__inline_isnanl(const long double __x)
 {
     return (__x != __x);
 }
@@ -315,7 +316,8 @@ int	finite(double) __pure2;
  * expose the newer definition, assuming that the language spec takes
  * precedence over the operating system interface spec.
  */
-#if __XSI_VISIBLE > 0 && __XSI_VISIBLE < 600 && __ISO_C_VISIBLE < 1999
+#if defined(__XSI_VISIBLE) && __XSI_VISIBLE > 0 && __XSI_VISIBLE < 600 && \
+    (!defined(__ISO_C_VISIBLE) || __ISO_C_VISIBLE < 1999)
 #undef isinf
 #undef isnan
 int	(isinf)(double) __pure2;

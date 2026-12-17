@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2004-2017, The AROS Development Team. All rights reserved.
+    Copyright (C) 2004-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <exec/types.h>
@@ -572,9 +572,9 @@ static int I2C_ExpungeClass(LIBBASETYPEPTR LIBBASE)
 {
     D(bug("[I2C] Base Class destruction\n"));
 
-    OOP_ReleaseAttrBase(IID_Hidd_I2CDevice);
-    OOP_ReleaseAttrBase(IID_Hidd_I2C);
-    OOP_ReleaseAttrBase(IID_Hidd);
+    OOP_ReleaseAttrBase((CONST_STRPTR)IID_Hidd_I2CDevice);
+    OOP_ReleaseAttrBase((CONST_STRPTR)IID_Hidd_I2C);
+    OOP_ReleaseAttrBase((CONST_STRPTR)IID_Hidd);
 
     return TRUE;
 }
@@ -583,9 +583,9 @@ static int I2C_InitClass(LIBBASETYPEPTR LIBBASE)
 {
     D(bug("[I2C] base class initialization\n"));
 
-    LIBBASE->sd.hiddI2CAB = OOP_ObtainAttrBase(IID_Hidd_I2C);
-    LIBBASE->sd.hiddI2CDeviceAB = OOP_ObtainAttrBase(IID_Hidd_I2CDevice);
-    LIBBASE->sd.hiddAB = OOP_ObtainAttrBase(IID_Hidd);
+    LIBBASE->sd.hiddI2CAB = OOP_ObtainAttrBase((CONST_STRPTR)IID_Hidd_I2C);
+    LIBBASE->sd.hiddI2CDeviceAB = OOP_ObtainAttrBase((CONST_STRPTR)IID_Hidd_I2CDevice);
+    LIBBASE->sd.hiddAB = OOP_ObtainAttrBase((CONST_STRPTR)IID_Hidd);
 
     if (LIBBASE->sd.hiddI2CAB && LIBBASE->sd.hiddI2CDeviceAB && LIBBASE->sd.hiddAB)
     {

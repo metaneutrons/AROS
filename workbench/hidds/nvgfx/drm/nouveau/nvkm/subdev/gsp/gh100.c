@@ -180,7 +180,7 @@ gh100_gsp_aros_dumpfiles(struct nvkm_gsp *gsp)
 			{ 0x110000, 0x2000 }, { 0x00e000, 0x2000 },
 		};
 		u32 off = 0;
-		for (i = 0; i < ARRAY_SIZE(win); i++) {
+		for (i = 0; (size_t)i < ARRAY_SIZE(win); i++) {
 			u32 j;
 			buf[off++] = 0x77696e00 | i;
 			buf[off++] = win[i].base;

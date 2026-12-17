@@ -443,7 +443,7 @@ r535_fifo_ectx_size(struct nvkm_fifo *fifo)
 	if (WARN_ON(IS_ERR(ctrl)))
 		return PTR_ERR(ctrl);
 
-	for (int i = 0; i < ctrl->numConstructedFalcons; i++) {
+	for (unsigned i = 0; i < ctrl->numConstructedFalcons; i++) {
 		nvkm_runl_foreach(runl, fifo) {
 			nvkm_runl_foreach_engn(engn, runl) {
 				if (engn->rm.desc == ctrl->constructedFalconsTable[i].engDesc) {
@@ -483,7 +483,7 @@ r535_fifo_runl_ctor(struct nvkm_fifo *fifo)
 	if (WARN_ON(IS_ERR(ctrl)))
 		return PTR_ERR(ctrl);
 
-	for (int i = 0; i < ctrl->numEntries; i++) {
+	for (unsigned i = 0; i < ctrl->numEntries; i++) {
 		const u32 addr = ctrl->entries[i].engineData[ENGINE_INFO_TYPE_RUNLIST_PRI_BASE];
 		const u32 id = ctrl->entries[i].engineData[ENGINE_INFO_TYPE_RUNLIST];
 
@@ -495,7 +495,7 @@ r535_fifo_runl_ctor(struct nvkm_fifo *fifo)
 		}
 	}
 
-	for (int i = 0; i < ctrl->numEntries; i++) {
+	for (unsigned i = 0; i < ctrl->numEntries; i++) {
 		const u32 addr = ctrl->entries[i].engineData[ENGINE_INFO_TYPE_RUNLIST_PRI_BASE];
 		const u32 rmid = ctrl->entries[i].engineData[ENGINE_INFO_TYPE_RM_ENGINE_TYPE];
 		const u32 id = ctrl->entries[i].engineData[ENGINE_INFO_TYPE_RUNLIST];

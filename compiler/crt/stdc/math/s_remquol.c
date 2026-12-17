@@ -140,7 +140,7 @@ __ieee754_remquol(long double x, long double y, int *quo)
 	    *quo = (sxy ? -q : q);
 	    return Zero[sx];
 	}
-	while(hx<(1ULL<<HFRAC_BITS)) {	/* normalize x */
+	while((uint64_t)hx<(1ULL<<HFRAC_BITS)) {	/* normalize x */
 	    hx = hx+hx+(lx>>MANL_SHIFT); lx = lx+lx;
 	    iy -= 1;
 	}

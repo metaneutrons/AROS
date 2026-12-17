@@ -25,12 +25,12 @@
 
 static const struct nvkm_mc_map
 g98_mc_reset[] = {
-	{ 0x04008000, NVKM_ENGINE_MSVLD },
-	{ 0x02004000, NVKM_ENGINE_SEC },
-	{ 0x01020000, NVKM_ENGINE_MSPDEC },
-	{ 0x00400002, NVKM_ENGINE_MSPPP },
-	{ 0x00201000, NVKM_ENGINE_GR },
-	{ 0x00000100, NVKM_ENGINE_FIFO },
+	{ 0x04008000, NVKM_ENGINE_MSVLD, .inst = 0 },
+	{ 0x02004000, NVKM_ENGINE_SEC, .inst = 0 },
+	{ 0x01020000, NVKM_ENGINE_MSPDEC, .inst = 0 },
+	{ 0x00400002, NVKM_ENGINE_MSPPP, .inst = 0 },
+	{ 0x00201000, NVKM_ENGINE_GR, .inst = 0 },
+	{ 0x00000100, NVKM_ENGINE_FIFO, .inst = 0 },
 	{}
 };
 
@@ -41,7 +41,7 @@ g98_mc_intrs[] = {
 	{ NVKM_ENGINE_MSVLD , 0, 0, 0x00008000, true },
 	{ NVKM_ENGINE_SEC   , 0, 0, 0x00004000, true },
 	{ NVKM_ENGINE_GR    , 0, 0, 0x00001000, true },
-	{ NVKM_ENGINE_FIFO  , 0, 0, 0x00000100 },
+	{ NVKM_ENGINE_FIFO  , 0, 0, 0x00000100, .legacy = 0 },
 	{ NVKM_ENGINE_MSPPP , 0, 0, 0x00000001, true },
 	{ NVKM_SUBDEV_FB    , 0, 0, 0x0002d101, true },
 	{ NVKM_SUBDEV_BUS   , 0, 0, 0x10000000, true },

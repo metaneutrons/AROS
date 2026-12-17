@@ -230,7 +230,7 @@ gv100_fault = {
 	 * 	It's a bit tricky, as both NVKM and SVM will need access to
 	 * 	the non-replayable fault buffer.
 	 */
-	.user = { { 0, 0, VOLTA_FAULT_BUFFER_A }, 1 },
+	.user = { { 0, 0, VOLTA_FAULT_BUFFER_A, .func = NULL }, 1 },
 };
 
 int

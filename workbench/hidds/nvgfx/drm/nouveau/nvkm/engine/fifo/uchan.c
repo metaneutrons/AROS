@@ -383,7 +383,7 @@ nvkm_uchan_new(struct nvkm_fifo *fifo, struct nvkm_cgrp *cgrp, const struct nvkm
 	nvkm_object_ctor(&nvkm_uchan, oclass, &uchan->object);
 	*pobject = &uchan->object;
 
-	ret = nvkm_chan_new_(fifo->func->chan.func, runl, args->v0.runq, cgrp, args->v0.name,
+	ret = nvkm_chan_new_(fifo->func->chan.func, runl, args->v0.runq, cgrp, (const char *)args->v0.name,
 			     args->v0.priv != 0, args->v0.devm, vmm, ctxdma, args->v0.offset,
 			     args->v0.length, userd, args->v0.ouserd, &uchan->chan);
 	if (ret)
