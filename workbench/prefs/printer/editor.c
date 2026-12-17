@@ -903,7 +903,7 @@ IPTR PrinterEditor__MUIM_PrinterEditor_Refresh(Class *CLASS, Object *self, Msg m
      */
     units = XGET(data->pg_MaxUnits, MUIA_Cycle_Active);
 
-    if (XGET(data->pt_DriverList, MUIA_List_Active) != MUIV_List_Active_Off) {
+    if (XGET(data->pt_DriverList, MUIA_List_Active) != (IPTR)MUIV_List_Active_Off) {
         str = (CONST_STRPTR)XGET(data->pt_DriverList, MUIA_Dirlist_Path);
         NNSET(data->pt_Driver, MUIA_Text_Contents, FilePart(str));
     }

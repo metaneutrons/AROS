@@ -274,7 +274,7 @@ static LONG findcommand(TEXT *);
 
 static LONG findcommand(TEXT *t)
 {
-    int i;
+    size_t i;
 
     for (i = 0; i < sizeof commands / sizeof (STRPTR); i++)
     {

@@ -194,7 +194,7 @@ static int GM_UNIQUENAME(Init)(LIBBASETYPEPTR LIBBASE)
         D(bug("[lpe32002] %s: PCI HIDD @ %p\n", __func__, LIBBASE->lpeb_PCI));
 
         struct Hook FindHook = {
-            .h_Entry = (IPTR (*)())GM_UNIQUENAME(PCI_Enumerator),
+            .h_Entry = GM_UNIQUENAME(PCI_Enumerator),
             .h_Data  = LIBBASE,
         };
 

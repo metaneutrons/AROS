@@ -135,7 +135,7 @@ void Renderer(struct ExecBase *ExecBase, struct MsgPort *ParentMailbox)
         }
 
         messages = AllocMem(sizeof(struct MyMessage) * numberOfCores * 10, MEMF_PUBLIC | MEMF_CLEAR);
-        for (int i=0; i < numberOfCores * 10; i++)
+        for (ULONG i=0; i < numberOfCores * 10; i++)
             FreeMyMessage(&msgPool, &messages[i]);
 
         D(bug("[SMP-Smallpt-Renderer] creating %d workers\n", numberOfCores));

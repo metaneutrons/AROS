@@ -13,7 +13,7 @@ void cliPrompt(ShellState *ss)
 {
     struct CommandLineInterface *cli = Cli();
     BSTR prompt = cli->cli_Prompt;
-    LONG length = AROS_BSTR_strlen(prompt);
+    ULONG length = AROS_BSTR_strlen(prompt);
     BPTR output = Output();
     ULONG i;
 

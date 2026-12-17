@@ -312,10 +312,10 @@ IPTR ScreenList_New(struct IClass *cl, Object *obj, struct opSet *msg)
     ScreenList_ConstructHook.h_SubEntry = ScreenList_ConstructFunc;
     static struct Hook ScreenList_DestructHook;
     ScreenList_DestructHook.h_Entry = HookEntry;
-    ScreenList_DestructHook.h_SubEntry = (HOOKFUNC)ScreenList_DestructFunc;
+    ScreenList_DestructHook.h_SubEntry = ScreenList_DestructFunc;
     static struct Hook ScreenList_CompareHook;
     ScreenList_CompareHook.h_Entry = HookEntry;
-    ScreenList_CompareHook.h_SubEntry = (HOOKFUNC)ScreenList_CompareFunc;
+    ScreenList_CompareHook.h_SubEntry = ScreenList_CompareFunc;
 
     obj=(Object *)DoSuperNewTags(cl, obj, NULL,
         MUIA_List_ConstructHook, &ScreenList_ConstructHook,
@@ -331,7 +331,7 @@ IPTR ScreenList_New(struct IClass *cl, Object *obj, struct opSet *msg)
         struct ScreenList_Data *data = INST_DATA(cl, obj);
 
         data->DisplayHook.h_Entry = HookEntry;
-        data->DisplayHook.h_SubEntry = (HOOKFUNC)ScreenList_DisplayFunc;
+        data->DisplayHook.h_SubEntry = ScreenList_DisplayFunc;
         data->DisplayHook.h_Data  = (APTR)data;
 
         set(obj, MUIA_List_DisplayHook, &data->DisplayHook);

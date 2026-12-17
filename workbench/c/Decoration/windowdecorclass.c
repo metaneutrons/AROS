@@ -331,12 +331,10 @@ static void getleftgadgetsdimensions(struct windecor_data *data, struct Window *
 {
     struct Gadget *g;
 
-    LONG w = 0;
     LONG x0 = 1000000;
     LONG x1 = 0;
     for (g = win->FirstGadget; g; g = g->NextGadget)
     {
-        w++;
         if (((g->Flags & GFLG_RELRIGHT) == 0) && (g->Activation & GACT_TOPBORDER))
         {
             if ((g->GadgetType & GTYP_WDRAGGING) == 0)
@@ -472,7 +470,6 @@ static VOID DrawPartialTitleBar(struct WindowData *wd, struct windecor_data *dat
     BOOL                hastitlebar;
     UWORD               textstart = 0;
     ULONG               color, s_col, e_col, arc;
-    LONG                dy;
     LONG                pen = -1;
     ULONG               changetype = CHANGE_NO_CHANGE;
     struct BitMap       *cachedtitlebarbitmap = NULL;
@@ -527,13 +524,11 @@ static VOID DrawPartialTitleBar(struct WindowData *wd, struct windecor_data *dat
         s_col = data->dc->ActivatedGradientColor_s;
         e_col = data->dc->ActivatedGradientColor_e;
         arc = data->dc->ActivatedGradientColor_a;
-        dy = 0;
         pen = wd->ActivePen;
     } else {
         s_col = data->dc->DeactivatedGradientColor_s;
         e_col = data->dc->DeactivatedGradientColor_e;
         arc = data->dc->DeactivatedGradientColor_a;
-        dy = data->dc->BarHeight;
         if (!data->dc->UseGradients)
         {
             if (wd->img_border_deactivated->ok) di = wd->img_border_deactivated;
@@ -1954,6 +1949,11 @@ static IPTR windecor_windowshape(Class *cl, Object *obj, struct wdpWindowShape *
         rect.MaxX = x2;
         rect.MaxY = y2;
         success &= OrRectRegion(newshape, &rect);
+        if (!success)
+        {
+            DisposeRegion(newshape);
+            return 0;
+        }
     }
     return (IPTR) newshape;
 }

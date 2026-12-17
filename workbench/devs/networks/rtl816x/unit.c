@@ -50,6 +50,7 @@
 
 #include "rtl816x.h"
 #include "unit.h"
+#include "../interruptcode.h"
 #include LC_LIBDEFS_FILE
 
 /*
@@ -880,8 +881,8 @@ struct RTL816XUnit *CreateUnit(struct RTL816XBase *RTL816XDeviceBase, OOP_Object
 
         for (i = 0; cards[i].vendorID != 0; i++)
         {
-            if ((cards[i].vendorID == VendorId) &&
-                (cards[i].productID == ProductId))
+            if (((IPTR)cards[i].vendorID == VendorId) &&
+                ((IPTR)cards[i].productID == ProductId))
             {
                 unit->rtl816xu_config = cards[i].config;
                 break;
@@ -1041,12 +1042,12 @@ struct RTL816XUnit *CreateUnit(struct RTL816XBase *RTL816XDeviceBase, OOP_Object
                     unit->rtl816xu_irqhandler.is_Node.ln_Type = NT_INTERRUPT;
                     unit->rtl816xu_irqhandler.is_Node.ln_Pri = 100;
                     unit->rtl816xu_irqhandler.is_Node.ln_Name = RTL816XDeviceBase->rtl816xb_Device.dd_Library.lib_Node.ln_Name;
-                    unit->rtl816xu_irqhandler.is_Code = (VOID_FUNC)RTL816X_IntHandlerF;
+                    unit->rtl816xu_irqhandler.is_Code = InterruptCode(RTL816X_IntHandlerF);
                     unit->rtl816xu_irqhandler.is_Data = unit;
 
                     unit->rtl816xu_tx_int.is_Node.ln_Type = NT_INTERRUPT;
                     unit->rtl816xu_tx_int.is_Node.ln_Name = AROS_CHAR_BUFFER(unit->rtl816xu_name);
-                    unit->rtl816xu_tx_int.is_Code = (VOID_FUNC)RTL816X_TX_IntF;
+                    unit->rtl816xu_tx_int.is_Code = InterruptCode(RTL816X_TX_IntF);
                     unit->rtl816xu_tx_int.is_Data = unit;
 
                     for (i = 0; i < REQUEST_QUEUE_COUNT; i++)

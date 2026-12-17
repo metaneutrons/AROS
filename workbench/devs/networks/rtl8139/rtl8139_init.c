@@ -186,7 +186,7 @@ D(bug("[rtl8139] Init()\n"));
 
             struct Hook FindHook =
             {
-                .h_Entry =    (IPTR (*)())PCI_Enumerator,
+                .h_Entry =    PCI_Enumerator,
                 .h_Data  =     LIBBASE,
             };
 

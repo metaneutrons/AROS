@@ -154,11 +154,11 @@ struct DiskObject *GetFSDeviceIcon(char *FS, const char *Dev, const char *DevCla
             strcat(fsDev, FS);
             strncat(fsDev, Dev, devlen - 1);
             strcat(fsDev, AROS_CSTR(str_disk));
-            if (icon = GetDefaultIconFromName(AROS_CONST_STRPTR(fsDev), tags))
+            if ((icon = GetDefaultIconFromName(AROS_CONST_STRPTR(fsDev), tags)))
                 return icon;
         }
         sprintf(fsDev, "%s%s", FS, DevClass);
-        if (icon = GetDefaultIconFromName(AROS_CONST_STRPTR(fsDev), tags))
+        if ((icon = GetDefaultIconFromName(AROS_CONST_STRPTR(fsDev), tags)))
             return icon;
     }
     if (Dev)
@@ -167,11 +167,11 @@ struct DiskObject *GetFSDeviceIcon(char *FS, const char *Dev, const char *DevCla
         fsDev[0] = '\0';
         strncat(fsDev, Dev, devlen - 1);
         strcat(fsDev, AROS_CSTR(str_disk));
-        if (icon = GetDefaultIconFromName(AROS_CONST_STRPTR(fsDev), tags))
+        if ((icon = GetDefaultIconFromName(AROS_CONST_STRPTR(fsDev), tags)))
             return icon;
     }
 
-    if (icon = GetDefaultIconFromName(AROS_CONST_STRPTR(DevClass), tags))
+    if ((icon = GetDefaultIconFromName(AROS_CONST_STRPTR(DevClass), tags)))
         return icon;
     return NULL;
 }

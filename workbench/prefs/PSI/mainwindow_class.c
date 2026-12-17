@@ -111,7 +111,7 @@ CONST_STRPTR getfilename(Object *win, CONST_STRPTR title, BOOL save)
     static struct Hook IntuiMsgHook;
 
     IntuiMsgHook.h_Entry = HookEntry;
-    IntuiMsgHook.h_SubEntry = (HOOKFUNC)IntuiMsgFunc;
+    IntuiMsgHook.h_SubEntry = IntuiMsgFunc;
 
     get(win, MUIA_Window_Window, &w);
     if (left == -1)

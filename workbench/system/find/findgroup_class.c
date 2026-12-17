@@ -478,10 +478,10 @@ Object *FindGroup__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
     if (pattern == NULL) pattern = textEmpty;
     if (contents == NULL) contents = textEmpty;
 
-    list_constr_hook.h_Entry = (HOOKFUNC)list_constr_func;
-    list_destr_hook.h_Entry = (HOOKFUNC)list_destr_func;
-    list_display_hook.h_Entry = (HOOKFUNC)list_display_func;
-    list_compare_hook.h_Entry = (HOOKFUNC)list_compare_func;
+    list_constr_hook.h_Entry = list_constr_func;
+    list_destr_hook.h_Entry = list_destr_func;
+    list_display_hook.h_Entry = list_display_func;
+    list_compare_hook.h_Entry = list_compare_func;
 
 
     self = (Object *) DoSuperNewTags
@@ -579,16 +579,16 @@ Object *FindGroup__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
         data->lst_result        = lst_result;
         data->txt_status        = txt_status;
 
-        data->openwbobj_hook.h_Entry = (HOOKFUNC)openwbobj_func;
+        data->openwbobj_hook.h_Entry = openwbobj_func;
         data->openwbobj_hook.h_Data = data;
 
-        data->view_hook.h_Entry = (HOOKFUNC)view_func;
+        data->view_hook.h_Entry = view_func;
         data->view_hook.h_Data = data;
 
-        data->parent_hook.h_Entry = (HOOKFUNC)parent_func;
+        data->parent_hook.h_Entry = parent_func;
         data->parent_hook.h_Data = data;
 
-        data->activeentry_hook.h_Entry = (HOOKFUNC)activeentry_func;
+        data->activeentry_hook.h_Entry = activeentry_func;
         data->activeentry_hook.h_Data = data;
 
         SET(data->btn_stop, MUIA_Disabled, TRUE);
@@ -698,7 +698,7 @@ IPTR FindGroup__MUIM_Process_Process(Class *CLASS, Object *self, struct MUIP_Pro
     // we must use PushMethod because we are in a sub process
     methodid1 = DoMethod(_app(self), MUIM_Application_PushMethod,  data->lst_result, 1, MUIM_NList_Clear);
 
-    if (anchorpath = AllocMem(sizeof(struct AnchorPath) + PATHNAMESIZE, MEMF_CLEAR))
+    if ((anchorpath = AllocMem(sizeof(struct AnchorPath) + PATHNAMESIZE, MEMF_CLEAR)))
     {
         anchorpath->ap_Strlen = PATHNAMESIZE;
         anchorpath->ap_Flags = APF_DODIR;

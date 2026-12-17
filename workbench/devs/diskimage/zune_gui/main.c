@@ -163,7 +163,7 @@ int main (void) {
 		DoMethod(Gui.gad[GID_DRIVELIST], MUIM_List_Redraw, MUIV_List_Redraw_All);
 	}
 	
-	while ((LONG)DoMethod(Gui.app, MUIM_Application_NewInput, (IPTR)&sigs) !=
+        while ((ULONG)DoMethod(Gui.app, MUIM_Application_NewInput, (IPTR)&sigs) !=
 		MUIV_Application_ReturnID_Quit)
 	{
 		if (sigs) {
@@ -234,7 +234,7 @@ void ScanUnits (void) {
 		if (CheckBPTR(dl->dol_Name) && (fssm = CheckBPTR(dl->dol_misc.dol_handler.dol_Startup))
 			&& CheckBPTR(fssm->fssm_Device))
 		{
-			const int ln = strlen("diskimage.device");
+                        const size_t ln = strlen("diskimage.device");
 			if (AROS_BSTR_strlen(fssm->fssm_Device) == ln &&
 				!memcmp(AROS_BSTR_ADDR(fssm->fssm_Device), "diskimage.device", ln))
 			{
@@ -268,7 +268,7 @@ void ScanUnits (void) {
 		if (CheckBPTR(dl->dol_Name) && (fssm = CheckBPTR(dl->dol_misc.dol_handler.dol_Startup))
 			&& CheckBPTR(fssm->fssm_Device))
 		{
-			const int ln = strlen("diskimage.device");
+                        const size_t ln = strlen("diskimage.device");
 			if (AROS_BSTR_strlen(fssm->fssm_Device) == ln &&
 				!memcmp(AROS_BSTR_ADDR(fssm->fssm_Device), "diskimage.device", ln))
 			{

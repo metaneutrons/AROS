@@ -115,7 +115,7 @@ static LONG dotKey(ShellState *ss, STRPTR s, Buffer *in)
     TEXT t[256];
 
     /* modify the template to read numbers as strings! */
-    for (i = 0, j = 0; s[j] != '\0' && s[j] != '\n' && i < sizeof(t); ++j)
+    for (i = 0, j = 0; s[j] != '\0' && s[j] != '\n' && i < (LONG)sizeof(t); ++j)
     {
         if (s[j] == '/' && s[j + 1] == 'N')
             ++j;
@@ -123,7 +123,7 @@ static LONG dotKey(ShellState *ss, STRPTR s, Buffer *in)
             t[i++] = s[j];
     }
 
-    if (i >= sizeof(t))
+    if (i >= (LONG)sizeof(t))
         return ERROR_LINE_TOO_LONG;
 
     t[i] = '\0';

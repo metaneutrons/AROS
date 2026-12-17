@@ -360,7 +360,7 @@ IPTR ScreenModeAttributes__OM_SET(Class *CLASS, Object *self, struct opSet *mess
                     set(data->objFeatures, MUIA_Floattext_Text, (IPTR)featstr);
                     DoMethod(data->objFeaturesGrp, MUIM_Group_ExitChange);
                 }
-                SetAttrs(self, MUIA_Disabled, tag->ti_Data == INVALID_ID, TAG_DONE);
+                SetAttrs(self, MUIA_Disabled, tag->ti_Data == (IPTR)INVALID_ID, TAG_DONE);
 
                 break;
             }

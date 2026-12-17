@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2020-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 2020-2026, The AROS Development Team. All rights reserved.
 
     Main for mkkeymap. A tool to generate AmigaOS hunk format Keymap's.
 */
@@ -14,8 +14,6 @@
 
 int main(int argc, char **argv)
 {
-    char *s;
-    struct KeyMapNode *keyMap;
     struct config *cfg = initconfig(argc, argv);
 
     if (cfg->verbose)
@@ -39,10 +37,11 @@ int main(int argc, char **argv)
                 *ext = '\0';
             }
         }
-        if (writeKeyMap(cfg))
+        if (!writeKeyMap(cfg))
         {
-            D(CONSOUT("%s successfully generated\n", cfg->keymap);)
+            return 20;
         }
+        D(CONSOUT("%s successfully generated\n", cfg->keymap);)
     }
 
     return 0;

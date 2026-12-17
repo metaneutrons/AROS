@@ -252,7 +252,7 @@ struct MenuItem * makemenuitem(struct NewMenu * newmenu,
                     {IA_Top     , 3                     },
                     {IA_Width   , 20                    },
                     {IA_Height  , 2                     },
-                    {TAG_DONE                           }
+                    {TAG_DONE, 0 }
                 };
 
                 menuitem->Flags &= ~ITEMENABLED;
@@ -648,7 +648,7 @@ static ULONG EqualizeItems(struct MenuItem *firstitem, struct MenuItem *lastitem
                 {
                     {IA_Width       , maxwidth - ITEXT_EXTRA_LEFT - ITEXT_EXTRA_RIGHT   },
                     {SYSIA_DrawInfo , (IPTR)vi->vi_dri                                  },
-                    {TAG_DONE                                                           }
+                    {TAG_DONE, 0 }
                 };
 
                 SetAttrsA(im, image_tags);
@@ -788,7 +788,7 @@ BOOL layoutmenuitems(struct MenuItem * firstitem,
         ** In case this menu becomes too high it will have more columns.
         */
 
-        if (curY > vi->vi_screen->Height)
+        if ((QUAD)curY > vi->vi_screen->Height)
         {
             ULONG width;
 
