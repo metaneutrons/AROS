@@ -256,7 +256,11 @@ int main(void)
     InitSemaphore(&client_lock);
 
     NetServicesBase = OpenLibrary(NETSERVICESNAME, 0);
-    if(!NetServicesBase) { logln(AROS_CONST_STRPTR("dhcpd: no netservices.library")); return 20; }
+    if (!NetServicesBase)
+    {
+        logln(AROS_CONST_STRPTR("dhcpd: no netservices.library"));
+        return 20;
+    }
 
     /* Which DHCP client to run is THIS service's concern, not the stack's: use
      * our own optional override (ENV:AROSTCP/dhcp/client), else the install
@@ -266,7 +270,11 @@ int main(void)
         strcpy(dhclient_path, DHCLIENT_FALLBACK);
 
     sock = socket(AF_INET, SOCK_DGRAM, 0);
-    if(sock < 0) { logln(AROS_CONST_STRPTR("dhcpd: no socket")); goto out; }
+    if (sock < 0)
+    {
+        logln(AROS_CONST_STRPTR("dhcpd: no socket"));
+        goto out;
+    }
 
     sStop  = AllocSignal(-1);
     sBegin = AllocSignal(-1);
@@ -286,16 +294,32 @@ int main(void)
         };
         handle = RegisterNetService(t);
     }
-    if(!handle) { logln(AROS_CONST_STRPTR("dhcpd: RegisterNetService failed")); goto out2; }
+    if (!handle)
+    {
+        logln(AROS_CONST_STRPTR("dhcpd: RegisterNetService failed"));
+        goto out2;
+    }
 
     logln(AROS_CONST_STRPTR("dhcpd: started, registered"));
     dhcp_start(sock);       /* initial launch for the boot config */
 
     while(running) {
         got = Wait(mStop | mBegin | mEnd | SIGBREAKF_CTRL_C);
-        if(got & mBegin) { logln(AROS_CONST_STRPTR("dhcpd: reconfigure-begin (stopping clients)")); dhcp_stop(); }
-        if(got & mEnd)   { logln(AROS_CONST_STRPTR("dhcpd: reconfigure-end (relaunching)"));        dhcp_start(sock); }
-        if(got & (mStop | SIGBREAKF_CTRL_C)) { logln(AROS_CONST_STRPTR("dhcpd: stop")); running = 0; }
+        if (got & mBegin)
+        {
+            logln(AROS_CONST_STRPTR("dhcpd: reconfigure-begin (stopping clients)"));
+            dhcp_stop();
+        }
+        if (got & mEnd)
+        {
+            logln(AROS_CONST_STRPTR("dhcpd: reconfigure-end (relaunching)"));
+            dhcp_start(sock);
+        }
+        if (got & (mStop | SIGBREAKF_CTRL_C))
+        {
+            logln(AROS_CONST_STRPTR("dhcpd: stop"));
+            running = 0;
+        }
     }
 
     dhcp_stop();

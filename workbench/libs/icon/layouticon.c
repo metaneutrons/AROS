@@ -3,7 +3,6 @@
 */
 
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include <exec/types.h>
 #include <workbench/icon.h>

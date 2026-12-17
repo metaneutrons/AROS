@@ -370,7 +370,11 @@ static void PopulateHwWin(struct BtActionData *data, APTR bth)
 static void DoHwInfo(struct BtActionData *data)
 {
     APTR bth = SelectedHardware(data);
-    if(!bth) { SetStatus(data, AROS_CONST_STRPTR("Select a radio first.")); return; }
+    if (!bth)
+    {
+        SetStatus(data, AROS_CONST_STRPTR("Select a radio first."));
+        return;
+    }
     if(!data->hwwin) return;
     PopulateHwWin(data, bth);
     set(data->hwwin, MUIA_Window_Open, TRUE);
@@ -471,7 +475,11 @@ static void DoClsConfigure(struct BtActionData *data)
 {
     APTR bc = SelectedClass(data);
     struct Library *BtClsBase = NULL;
-    if(!bc) { SetStatus(data, AROS_CONST_STRPTR("Select a class first.")); return; }
+    if (!bc)
+    {
+        SetStatus(data, AROS_CONST_STRPTR("Select a class first."));
+        return;
+    }
     btGetAttrs(BGA_BTCLASS, bc, BCA_ClassBase, &BtClsBase, TAG_END);
     if(BtClsBase && btcDoMethod(BCM_OpenCfgWindow)) {
         SetStatus(data, AROS_CONST_STRPTR("Class settings window opened."));
@@ -483,7 +491,11 @@ static void DoClsConfigure(struct BtActionData *data)
 static void DoDevSettings(struct BtActionData *data)
 {
     APTR bd = SelectedDevice(data);
-    if(!bd) { SetStatus(data, AROS_CONST_STRPTR("Select a device first.")); return; }
+    if (!bd)
+    {
+        SetStatus(data, AROS_CONST_STRPTR("Select a device first."));
+        return;
+    }
     if(OpenDeviceSettings(bd)) {
         SetStatus(data, AROS_CONST_STRPTR("Device settings window opened."));
     } else {
@@ -946,7 +958,11 @@ static void DoCfgExport(struct BtActionData *data)
     char path[256];
     BPTR fh;
 
-    if(!e || !(pic = CfgFormFor(e))) { SetStatus(data, AROS_CONST_STRPTR("Select an entry to export.")); return; }
+    if (!e || !(pic = CfgFormFor(e)))
+    {
+        SetStatus(data, AROS_CONST_STRPTR("Select an entry to export."));
+        return;
+    }
     if(!(aslreq = (struct FileRequester *) MUI_AllocAslRequest(ASL_FileRequest, asltags))) return;
     if(MUI_AslRequest(aslreq, TAG_END)) {
         strncpy(path, AROS_CSTR(aslreq->fr_Drawer), sizeof(path) - 1);
@@ -993,7 +1009,11 @@ static void DoCfgImport(struct BtActionData *data)
                         switch(RdBE(head + 8)) {
                             case IFFFORM_BTCFG:
                                 /* a whole prefs file: replaces the running config */
-                                if(btReadCfg(NULL, buf)) { btParseCfg(); SetStatus(data, AROS_CONST_STRPTR("Configuration imported.")); }
+                                if (btReadCfg(NULL, buf))
+                                {
+                                    btParseCfg();
+                                    SetStatus(data, AROS_CONST_STRPTR("Configuration imported."));
+                                }
                                 else SetStatus(data, AROS_CONST_STRPTR("The file could not be read as a Bluetooth configuration."));
                                 break;
                             case IFFFORM_BTDEVICECFG:
@@ -1107,7 +1127,14 @@ static void ApplyOptions(struct BtActionData *data)
 static void DoForget(struct BtActionData *data)
 {
     APTR bd = SelectedDevice(data);
-    if(bd) { btUnregisterDevice(bd); btUnpairDevice(bd); btFreeDevice(bd); RefreshDevices(data); SetStatus(data, AROS_CONST_STRPTR("Device forgotten.")); }
+    if (bd)
+    {
+        btUnregisterDevice(bd);
+        btUnpairDevice(bd);
+        btFreeDevice(bd);
+        RefreshDevices(data);
+        SetStatus(data, AROS_CONST_STRPTR("Device forgotten."));
+    }
 }
 static void DoFlush(struct BtActionData *data)
 {
@@ -1621,94 +1648,227 @@ AROS_UFH3(IPTR, ActionDispatcher,
 
     switch(msg->MethodID)
     {
-        case MUIM_BtA_Register:    { APTR b = SelectedDevice(data); if(b && btRegisterDevice(b)) SetStatus(data,AROS_CONST_STRPTR("Device registered.")); } return 0;
-        case MUIM_BtA_Unregister:  { APTR b = SelectedDevice(data); if(b && btUnregisterDevice(b)) SetStatus(data,AROS_CONST_STRPTR("Device unregistered.")); } return 0;
-        case MUIM_BtA_Pair:        { APTR b = SelectedDevice(data); if(b && btPairDevice(b, TAG_END)) SetStatus(data,AROS_CONST_STRPTR("Pairing started...")); else SetStatus(data,AROS_CONST_STRPTR("Pairing failed to start.")); } return 0;
-        case MUIM_BtA_Connect:     { APTR b = SelectedDevice(data); SetStatus(data,AROS_CONST_STRPTR("Connecting...")); if(b) { if(btConnectDevice(b)) SetStatus(data,AROS_CONST_STRPTR("Connected.")); else SetStatus(data,AROS_CONST_STRPTR("Connection failed.")); } } return 0;
-        case MUIM_BtA_Disconnect:  { APTR b = SelectedDevice(data); if(b) btDisconnectDevice(b); SetStatus(data,AROS_CONST_STRPTR("Disconnected.")); } return 0;
-        case MUIM_BtA_Forget:      DoForget(data); return 0;
-        case MUIM_BtA_ClsScan:     btClassScan(); SetStatus(data,AROS_CONST_STRPTR("Class scan requested.")); return 0;
-        case MUIM_BtA_HwAdd:       DoHwAdd(data); return 0;
-        case MUIM_BtA_HwInfo:      DoHwInfo(data); return 0;
-        case MUIM_BtA_HwRemove:    DoHwRemove(data); return 0;
-        case MUIM_BtA_AddDevice:
-            if(data->scanwin) { DoMethod(data->scanwin, MUIM_ScanWin_Refresh); set(data->scanwin, MUIA_Window_Open, TRUE); SetStatus(data,AROS_CONST_STRPTR("Scanning for devices...")); }
-            return 0;
-        case MUIM_BtA_DevInfo:
-            { APTR b = SelectedDevice(data); if(b && data->devwin) DoMethod(data->devwin, MUIM_DevWin_Show, b); }
-            return 0;
-        case MUIM_BtA_FlushLog:    DoFlush(data); return 0;
-        case MUIM_BtA_SaveLog:     DoSaveLog(data); return 0;
-        case MUIM_BtA_Save:
-            /* ENVARC: and ENV:, like Trident's Save */
-            if(btSaveCfgToDisk(NULL, FALSE)) SetStatus(data,AROS_CONST_STRPTR("Configuration saved to ENVARC:Sys/bluetooth.prefs.")); else SetStatus(data,AROS_CONST_STRPTR("Saving failed."));
-            RefreshConfig(data);
-            return 0;
-        case MUIM_BtA_Use:
-            /* ENV: only: in use until the next reboot */
-            if(btSaveCfgToDisk("ENV:Sys/bluetooth.prefs", FALSE)) SetStatus(data,AROS_CONST_STRPTR("Configuration in use (ENV: only, not saved permanently).")); else SetStatus(data,AROS_CONST_STRPTR("Writing ENV:Sys/bluetooth.prefs failed."));
-            RefreshConfig(data);
-            return 0;
-        case MUIM_BtA_OptChanged:  ApplyOptions(data); return 0;
-        case MUIM_BtA_DevActive:   UpdateDevButtons(data); return 0;
-        case MUIM_BtA_ClsActive:   UpdateClsButtons(data); return 0;
-        case MUIM_BtA_DevSettings: DoDevSettings(data); return 0;
-        case MUIM_BtA_ClsConfigure: DoClsConfigure(data); return 0;
-        case MUIM_BtA_CfgActive:   DoCfgActive(data); return 0;
-        case MUIM_BtA_CfgExport:   DoCfgExport(data); return 0;
-        case MUIM_BtA_CfgImport:   DoCfgImport(data); return 0;
-        case MUIM_BtA_CfgRemove:   DoCfgRemove(data); return 0;
-        case MUIM_BtA_AllOnline:   RefreshHardware(data); return 0;
-        case MUIM_BtA_AllOffline:  RefreshHardware(data); return 0;
-        case MUIM_BtA_Restart:     RefreshHardware(data); RefreshDevices(data); RefreshClasses(data); RefreshErrors(data); SetStatus(data,AROS_CONST_STRPTR("Refreshed.")); return 0;
-        case MUIM_BtA_HandleEvents: HandleEvents(data); return 0;
-        case MUIM_BtA_PairReply:   DoPairReply(data, ((struct MUIP_BtA_Reply *)msg)->yes); return 0;
+    case MUIM_BtA_Register:
+    {
+        APTR b = SelectedDevice(data);
+        if (b && btRegisterDevice(b))
+            SetStatus(data, AROS_CONST_STRPTR("Device registered."));
+    }
+        return 0;
+    case MUIM_BtA_Unregister:
+    {
+        APTR b = SelectedDevice(data);
+        if (b && btUnregisterDevice(b))
+            SetStatus(data, AROS_CONST_STRPTR("Device unregistered."));
+    }
+        return 0;
+    case MUIM_BtA_Pair:
+    {
+        APTR b = SelectedDevice(data);
+        if (b && btPairDevice(b, TAG_END))
+            SetStatus(data, AROS_CONST_STRPTR("Pairing started..."));
+        else
+            SetStatus(data, AROS_CONST_STRPTR("Pairing failed to start."));
+    }
+        return 0;
+    case MUIM_BtA_Connect:
+    {
+        APTR b = SelectedDevice(data);
+        SetStatus(data, AROS_CONST_STRPTR("Connecting..."));
+        if (b)
+        {
+            if (btConnectDevice(b))
+                SetStatus(data, AROS_CONST_STRPTR("Connected."));
+            else
+                SetStatus(data, AROS_CONST_STRPTR("Connection failed."));
+        }
+    }
+        return 0;
+    case MUIM_BtA_Disconnect:
+    {
+        APTR b = SelectedDevice(data);
+        if (b)
+            btDisconnectDevice(b);
+        SetStatus(data, AROS_CONST_STRPTR("Disconnected."));
+    }
+        return 0;
+    case MUIM_BtA_Forget:
+        DoForget(data);
+        return 0;
+    case MUIM_BtA_ClsScan:
+        btClassScan();
+        SetStatus(data, AROS_CONST_STRPTR("Class scan requested."));
+        return 0;
+    case MUIM_BtA_HwAdd:
+        DoHwAdd(data);
+        return 0;
+    case MUIM_BtA_HwInfo:
+        DoHwInfo(data);
+        return 0;
+    case MUIM_BtA_HwRemove:
+        DoHwRemove(data);
+        return 0;
+    case MUIM_BtA_AddDevice:
+        if (data->scanwin)
+        {
+            DoMethod(data->scanwin, MUIM_ScanWin_Refresh);
+            set(data->scanwin, MUIA_Window_Open, TRUE);
+            SetStatus(data, AROS_CONST_STRPTR("Scanning for devices..."));
+        }
+        return 0;
+    case MUIM_BtA_DevInfo:
+    {
+        APTR b = SelectedDevice(data);
+        if (b && data->devwin)
+            DoMethod(data->devwin, MUIM_DevWin_Show, b);
+    }
+        return 0;
+    case MUIM_BtA_FlushLog:
+        DoFlush(data);
+        return 0;
+    case MUIM_BtA_SaveLog:
+        DoSaveLog(data);
+        return 0;
+    case MUIM_BtA_Save:
+        /* ENVARC: and ENV:, like Trident's Save */
+        if (btSaveCfgToDisk(NULL, FALSE))
+            SetStatus(data, AROS_CONST_STRPTR("Configuration saved to ENVARC:Sys/bluetooth.prefs."));
+        else
+            SetStatus(data, AROS_CONST_STRPTR("Saving failed."));
+        RefreshConfig(data);
+        return 0;
+    case MUIM_BtA_Use:
+        /* ENV: only: in use until the next reboot */
+        if (btSaveCfgToDisk("ENV:Sys/bluetooth.prefs", FALSE))
+            SetStatus(data, AROS_CONST_STRPTR("Configuration in use (ENV: only, not saved permanently)."));
+        else
+            SetStatus(data, AROS_CONST_STRPTR("Writing ENV:Sys/bluetooth.prefs failed."));
+        RefreshConfig(data);
+        return 0;
+    case MUIM_BtA_OptChanged:
+        ApplyOptions(data);
+        return 0;
+    case MUIM_BtA_DevActive:
+        UpdateDevButtons(data);
+        return 0;
+    case MUIM_BtA_ClsActive:
+        UpdateClsButtons(data);
+        return 0;
+    case MUIM_BtA_DevSettings:
+        DoDevSettings(data);
+        return 0;
+    case MUIM_BtA_ClsConfigure:
+        DoClsConfigure(data);
+        return 0;
+    case MUIM_BtA_CfgActive:
+        DoCfgActive(data);
+        return 0;
+    case MUIM_BtA_CfgExport:
+        DoCfgExport(data);
+        return 0;
+    case MUIM_BtA_CfgImport:
+        DoCfgImport(data);
+        return 0;
+    case MUIM_BtA_CfgRemove:
+        DoCfgRemove(data);
+        return 0;
+    case MUIM_BtA_AllOnline:
+        RefreshHardware(data);
+        return 0;
+    case MUIM_BtA_AllOffline:
+        RefreshHardware(data);
+        return 0;
+    case MUIM_BtA_Restart:
+        RefreshHardware(data);
+        RefreshDevices(data);
+        RefreshClasses(data);
+        RefreshErrors(data);
+        SetStatus(data, AROS_CONST_STRPTR("Refreshed."));
+        return 0;
+    case MUIM_BtA_HandleEvents:
+        HandleEvents(data);
+        return 0;
+    case MUIM_BtA_PairReply:
+        DoPairReply(data, ((struct MUIP_BtA_Reply *)msg)->yes);
+        return 0;
 
-        case MUIM_Setup:
-            if(!DoSuperMethodA(cl, obj, msg)) return FALSE;
-            if(data->scanwin) DoMethod(_app(obj), OM_ADDMEMBER, data->scanwin);
-            if(data->devwin)  DoMethod(_app(obj), OM_ADDMEMBER, data->devwin);
-            if(data->hwwin)   DoMethod(_app(obj), OM_ADDMEMBER, data->hwwin);
-            if((data->eventport = CreateMsgPort())) {
-                data->eventhandler = btAddEventHandler(data->eventport, ~0);
-                data->ihnode.ihn_Object = obj;
-                data->ihnode.ihn_Method = MUIM_BtA_HandleEvents;
-                data->ihnode.ihn_Signals = 1UL << data->eventport->mp_SigBit;
-                data->ihnode.ihn_Flags = 0;
-                DoMethod(_app(obj), MUIM_Application_AddInputHandler, (IPTR)&data->ihnode);
-                data->ihadded = TRUE;
-            }
-            RefreshHardware(data);
-            RefreshDevices(data);
-            RefreshClasses(data);
-            RefreshErrors(data);
-            LoadOptions(data);
-            RefreshConfig(data);
-            return TRUE;
+    case MUIM_Setup:
+        if (!DoSuperMethodA(cl, obj, msg))
+            return FALSE;
+        if (data->scanwin)
+            DoMethod(_app(obj), OM_ADDMEMBER, data->scanwin);
+        if (data->devwin)
+            DoMethod(_app(obj), OM_ADDMEMBER, data->devwin);
+        if (data->hwwin)
+            DoMethod(_app(obj), OM_ADDMEMBER, data->hwwin);
+        if ((data->eventport = CreateMsgPort()))
+        {
+            data->eventhandler = btAddEventHandler(data->eventport, ~0);
+            data->ihnode.ihn_Object = obj;
+            data->ihnode.ihn_Method = MUIM_BtA_HandleEvents;
+            data->ihnode.ihn_Signals = 1UL << data->eventport->mp_SigBit;
+            data->ihnode.ihn_Flags = 0;
+            DoMethod(_app(obj), MUIM_Application_AddInputHandler, (IPTR)&data->ihnode);
+            data->ihadded = TRUE;
+        }
+        RefreshHardware(data);
+        RefreshDevices(data);
+        RefreshClasses(data);
+        RefreshErrors(data);
+        LoadOptions(data);
+        RefreshConfig(data);
+        return TRUE;
 
-        case MUIM_Cleanup:
-            if(data->ihadded) {
-                DoMethod(_app(obj), MUIM_Application_RemInputHandler, (IPTR)&data->ihnode);
-                data->ihadded = FALSE;
-            }
-            if(data->eventhandler) { btRemEventHandler(data->eventhandler); data->eventhandler = NULL; }
-            if(data->eventport) { DeleteMsgPort(data->eventport); data->eventport = NULL; }
-            if(data->scanwin) DoMethod(_app(obj), OM_REMMEMBER, data->scanwin);
-            if(data->devwin)  DoMethod(_app(obj), OM_REMMEMBER, data->devwin);
-            if(data->hwwin)   { set(data->hwwin, MUIA_Window_Open, FALSE); DoMethod(_app(obj), OM_REMMEMBER, data->hwwin); }
-            break;
+    case MUIM_Cleanup:
+        if (data->ihadded)
+        {
+            DoMethod(_app(obj), MUIM_Application_RemInputHandler, (IPTR)&data->ihnode);
+            data->ihadded = FALSE;
+        }
+        if (data->eventhandler)
+        {
+            btRemEventHandler(data->eventhandler);
+            data->eventhandler = NULL;
+        }
+        if (data->eventport)
+        {
+            DeleteMsgPort(data->eventport);
+            data->eventport = NULL;
+        }
+        if (data->scanwin)
+            DoMethod(_app(obj), OM_REMMEMBER, data->scanwin);
+        if (data->devwin)
+            DoMethod(_app(obj), OM_REMMEMBER, data->devwin);
+        if (data->hwwin)
+        {
+            set(data->hwwin, MUIA_Window_Open, FALSE);
+            DoMethod(_app(obj), OM_REMMEMBER, data->hwwin);
+        }
+        break;
 
-        case OM_DISPOSE:
-            if(data->scanwin) { MUI_DisposeObject(data->scanwin); data->scanwin = NULL; }
-            if(data->devwin)  { MUI_DisposeObject(data->devwin);  data->devwin = NULL; }
-            if(data->hwwin)   { MUI_DisposeObject(data->hwwin);   data->hwwin = NULL; }
-            FREELIST(data->hwentries);
-            FREELIST(data->deventries);
-            FREELIST(data->clsentries);
-            FREELIST(data->errentries);
-            FREELIST(data->cfgentries);
-            FREELIST(data->hwpropentries);
-            break;
+    case OM_DISPOSE:
+        if (data->scanwin)
+        {
+            MUI_DisposeObject(data->scanwin);
+            data->scanwin = NULL;
+        }
+        if (data->devwin)
+        {
+            MUI_DisposeObject(data->devwin);
+            data->devwin = NULL;
+        }
+        if (data->hwwin)
+        {
+            MUI_DisposeObject(data->hwwin);
+            data->hwwin = NULL;
+        }
+        FREELIST(data->hwentries);
+        FREELIST(data->deventries);
+        FREELIST(data->clsentries);
+        FREELIST(data->errentries);
+        FREELIST(data->cfgentries);
+        FREELIST(data->hwpropentries);
+        break;
     }
     return DoSuperMethodA(cl, obj, msg);
     AROS_USERFUNC_EXIT
