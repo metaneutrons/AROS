@@ -337,22 +337,22 @@ IPTR ScreenModeAttributes__OM_SET(Class *CLASS, Object *self, struct opSet *mess
                     int offset = 0;
 
                     if (dflags & DIPF_IS_LACE)
-                        offset += sprintf(&buffer[offset], "%s", _(MSG_INTERLACED));
+                        offset += sprintf(AROS_CHAR_BUFFER(&buffer[offset]), "%s", _(MSG_INTERLACED));
                     if (dflags & DIPF_IS_ECS)
-                        offset += sprintf(&buffer[offset], "%s", _(MSG_WANTS_ECS));
+                        offset += sprintf(AROS_CHAR_BUFFER(&buffer[offset]), "%s", _(MSG_WANTS_ECS));
                     if (dflags & DIPF_IS_DUALPF)
-                        offset += sprintf(&buffer[offset], "%s", _(MSG_DUALP));
+                        offset += sprintf(AROS_CHAR_BUFFER(&buffer[offset]), "%s", _(MSG_DUALP));
                     if (dflags & DIPF_IS_GENLOCK)
-                        offset += sprintf(&buffer[offset], "%s", _(MSG_GENLOCK));
+                        offset += sprintf(AROS_CHAR_BUFFER(&buffer[offset]), "%s", _(MSG_GENLOCK));
                     if (dflags & DIPF_IS_DRAGGABLE)
-                        offset += sprintf(&buffer[offset], "%s", _(MSG_DRAGGABLE));
+                        offset += sprintf(AROS_CHAR_BUFFER(&buffer[offset]), "%s", _(MSG_DRAGGABLE));
                     if (dflags & DIPF_IS_PANELLED)
-                        offset += sprintf(&buffer[offset], "%s", _(MSG_PANELLED));
+                        offset += sprintf(AROS_CHAR_BUFFER(&buffer[offset]), "%s", _(MSG_PANELLED));
                     if (dflags & DIPF_IS_BEAMSYNC)
-                        offset += sprintf(&buffer[offset], "%s", _(MSG_BEAM_SYNC));
+                        offset += sprintf(AROS_CHAR_BUFFER(&buffer[offset]), "%s", _(MSG_BEAM_SYNC));
 
                     if (offset > 0)
-                        featstr = buffer;
+                        featstr = AROS_CHAR_BUFFER(buffer);
                 }
 
                 if (DoMethod(data->objFeaturesGrp, MUIM_Group_InitChange))

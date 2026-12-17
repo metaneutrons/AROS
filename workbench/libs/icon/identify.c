@@ -386,7 +386,7 @@ struct DiskObject *__FindDefaultIcon_WB
             BPTR lock = Lock(device, SHARED_LOCK);
             LONG type = FindDiskType(iim->iim_FIB->fib_FileName, lock);
             UnLock(lock);
-            icon = __GetDeviceIcon_WB(device, type, iim->iim_Tags, IconBase);
+            icon = __GetDeviceIcon_WB(AROS_CHAR_BUFFER(device), type, iim->iim_Tags, IconBase);
         }
         
         /* Fall back to generic disk icon */
@@ -536,7 +536,7 @@ struct DiskObject *__FindDeviceIcon_WB
         }
         UnLockDosList(LDF_DEVICES|LDF_READ);
     }
-    return __GetDeviceIcon_WB(iim->iim_FIB->fib_FileName, devIData.id_DiskType, iim->iim_Tags, IconBase);
+    return __GetDeviceIcon_WB(AROS_CHAR_BUFFER(iim->iim_FIB->fib_FileName), devIData.id_DiskType, iim->iim_Tags, IconBase);
 }
 
 /*** Support functions ******************************************************/

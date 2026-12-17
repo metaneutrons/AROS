@@ -50,7 +50,7 @@ diff -ruN libcodesets-6.22/developer/examples/Convert.c libcodesets-6.22.aros/de
        if (destCodeset)
        {
          buf = AllocMem(BUF_SIZE, MEMF_CLEAR);
-@@ -79,10 +80,10 @@
+@@ -79,11 +80,11 @@
            {
              fread(buf, BUF_SIZE-1, 1, f);
              fclose(f);
@@ -58,13 +58,15 @@ diff -ruN libcodesets-6.22/developer/examples/Convert.c libcodesets-6.22.aros/de
 -                                         CSA_DestCodeset, (Tag)destCodeset,
 -                                         CSA_Source, (Tag)buf,
 -                                         CSA_DestLenPtr, (Tag)&destlen,
-+            destbuf = CodesetsConvertStr(CSA_SourceCodeset, (IPTR)srcCodeset,
+-                                         TAG_DONE);
++            destbuf = AROS_CHAR_BUFFER(CodesetsConvertStr(CSA_SourceCodeset, (IPTR)srcCodeset,
 +                                         CSA_DestCodeset, (IPTR)destCodeset,
 +                                         CSA_Source, (IPTR)buf,
 +                                         CSA_DestLenPtr, (IPTR)&destlen,
-                                          TAG_DONE);
++                                         TAG_DONE));
              if (destbuf)
              {
+               fprintf(stderr, "Result length: %u\n", (unsigned int)destlen);
 diff -ruN libcodesets-6.22/developer/examples/demo1.c libcodesets-6.22.aros/developer/examples/demo1.c
 --- libcodesets-6.22/developer/examples/demo1.c	2024-02-26 07:56:38.000000000 +0000
 +++ libcodesets-6.22.aros/developer/examples/demo1.c	2025-06-19 22:18:59.929442305 +0000

@@ -420,8 +420,8 @@ AROS_UFH3(void, save_function,
         MUI_Request(app, MainWindow, 0, _(MSG_ERROR_TITLE), _(MSG_GAD_OK), _(MSG_NORAM), NULL);
         return;
     }
-    strcpy(infofilename, AROS_CSTR(filename));
-    strcat(infofilename, ".info");
+    strcpy(AROS_CHAR_BUFFER(infofilename), AROS_CSTR(filename));
+    strcat(AROS_CHAR_BUFFER(infofilename), ".info");
 
     oldfile = Open(filename, MODE_OLDFILE);
     oldinfofile = Open(infofilename, MODE_OLDFILE);
@@ -605,13 +605,13 @@ int main(int argc, char **argv)
 
     if (argc)
     {
-        cxname=argv[0];
+        cxname=AROS_STRPTR_BUFFER(argv[0]);
     }
     else
     {
         wbstartup = (struct WBStartup *)argv;
         wb_arg    = wbstartup->sm_ArgList;
-        cxname    = wb_arg->wa_Name;
+        cxname    = AROS_STRPTR_BUFFER(wb_arg->wa_Name);
     }
     disko = GetDiskObject(cxname);
 

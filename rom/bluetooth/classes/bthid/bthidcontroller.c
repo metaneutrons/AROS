@@ -349,7 +349,7 @@ void bCtrlAttach(struct BTHidBinding *nhb)
     if (!bCtrlInit(nh))
     {
         btAddErrorMsg(RETURN_WARN, (STRPTR)"bthid.class",
-                      "controller.hidd not available, game controller '%s' runs without it.", nhb->nhb_DevIDString);
+                      ((UBYTE[]){"controller.hidd not available, game controller '%s' runs without it."}), nhb->nhb_DevIDString);
         return;
     }
 
@@ -452,7 +452,7 @@ void bCtrlAttach(struct BTHidBinding *nhb)
 
     nhb->nhb_Ctrl = ctrl;
     btAddErrorMsg(RETURN_OK, (STRPTR)"bthid.class",
-                  "Registered game controller (%ld buttons, %ld axes, %ld hats).",
+                  ((UBYTE[]){"Registered game controller (%ld buttons, %ld axes, %ld hats)."}),
                   (LONG)ctrl->hc_Table->bhct_Buttons, (LONG)ctrl->hc_Table->bhct_Axes, (LONG)ctrl->hc_Table->bhct_Hats);
 }
 

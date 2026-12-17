@@ -247,7 +247,7 @@ VOID FreeIconNI(struct NativeIcon *icon, struct IconBase *IconBase);
  * Set &width == ~0 and &height == ~0 to get the size.
  * Otherwise, sets the image size of width & height
  */
-ULONG *ReadMemPNG(struct DiskObject *icon, APTR stream, LONG *width, LONG *height, const CONST_STRPTR *chunknames, APTR *chunkpointer, struct IconBase *IconBase);
+ULONG *ReadMemPNG(struct DiskObject *icon, APTR stream, ULONG *outWidth, ULONG *outHeight, const CONST_STRPTR *chunknames, APTR *chunkpointer, struct IconBase *IconBase);
 
 BOOL ReadIconPNG(struct DiskObject *dobj, BPTR file, struct IconBase *IconBase);
 BOOL WriteIconPNG(BPTR file, struct DiskObject *dobj, struct IconBase *IconBase);

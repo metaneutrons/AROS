@@ -82,11 +82,11 @@ static BOOL NetworkDbWritable(void)
 {
     char path[256];
 
-    if (GetVar("SYS/userdb", path, sizeof(path), GVF_GLOBAL_ONLY) <= 0)
+    if (GetVar("SYS/userdb", AROS_STRPTR_BUFFER(path), sizeof(path), GVF_GLOBAL_ONLY) <= 0)
         strcpy(path, "SYS:System/Network/AROSTCP/db/passwd");
     if (!FileDirWritable(AROS_CONST_STRPTR(path)))
         return FALSE;
-    if (GetVar("SYS/groupdb", path, sizeof(path), GVF_GLOBAL_ONLY) <= 0)
+    if (GetVar("SYS/groupdb", AROS_STRPTR_BUFFER(path), sizeof(path), GVF_GLOBAL_ONLY) <= 0)
         strcpy(path, "SYS:System/Network/AROSTCP/db/group");
     return FileDirWritable(AROS_CONST_STRPTR(path));
 }
@@ -139,7 +139,7 @@ BOOL Acc_Init(struct AccountsState *st)
     st->ReadOnly = !(st->Multi ? SecurityDbWritable() : NetworkDbWritable());
 
     if ((pw = getpwuid(geteuid())))
-        Copy(st->Me, AROS_CONST_STRPTR(pw->pw_name), sizeof(st->Me));
+        Copy(AROS_STRPTR_BUFFER(st->Me), AROS_CONST_STRPTR(pw->pw_name), sizeof(st->Me));
 
     Acc_LoadGroups(st);
     return Acc_Load(st);
@@ -180,7 +180,7 @@ static STRPTR *CopyMembers(char **from)
     s = (STRPTR)(to + n + 1);
     for (n = 0, m = from; m && *m; m++)
     {
-        strcpy(s, *m);
+        strcpy(AROS_CHAR_BUFFER(s), *m);
         to[n++] = s;
         s += strlen(AROS_CSTR(s)) + 1;
     }
@@ -228,14 +228,14 @@ void Acc_LoadGroups(struct AccountsState *st)
             n--;
             continue;
         }
-        Copy(g->Name, AROS_CONST_STRPTR(gr->gr_name), ACC_NAMESIZE);
+        Copy(AROS_STRPTR_BUFFER(g->Name), AROS_CONST_STRPTR(gr->gr_name), ACC_NAMESIZE);
         g->gid = gr->gr_gid;
         g->Members = CopyMembers(gr->gr_mem);
         if (gi)
         {
-            Copy(gi->GroupID, AROS_CONST_STRPTR(g->Name), secGROUPIDSIZE);
+            Copy(AROS_STRPTR_BUFFER(gi->GroupID), AROS_CONST_STRPTR(g->Name), secGROUPIDSIZE);
             if (secGetGroupInfo(gi, secKeyType_GroupID))
-                Copy(g->Description, AROS_CONST_STRPTR(gi->GroupName), ACC_TEXTSIZE);
+                Copy(AROS_STRPTR_BUFFER(g->Description), AROS_CONST_STRPTR(gi->GroupName), ACC_TEXTSIZE);
         }
     }
     endgrent();
@@ -288,10 +288,10 @@ BOOL Acc_Load(struct AccountsState *st)
             continue;
         a = &st->Accounts[n++];
 
-        Copy(a->Name, AROS_CONST_STRPTR(pw->pw_name), sizeof(a->Name));
-        Copy(a->RealName, AROS_CONST_STRPTR(pw->pw_gecos), sizeof(a->RealName));
-        Copy(a->Home, AROS_CONST_STRPTR(pw->pw_dir), sizeof(a->Home));
-        Copy(a->Shell, AROS_CONST_STRPTR(pw->pw_shell), sizeof(a->Shell));
+        Copy(AROS_STRPTR_BUFFER(a->Name), AROS_CONST_STRPTR(pw->pw_name), sizeof(a->Name));
+        Copy(AROS_STRPTR_BUFFER(a->RealName), AROS_CONST_STRPTR(pw->pw_gecos), sizeof(a->RealName));
+        Copy(AROS_STRPTR_BUFFER(a->Home), AROS_CONST_STRPTR(pw->pw_dir), sizeof(a->Home));
+        Copy(AROS_STRPTR_BUFFER(a->Shell), AROS_CONST_STRPTR(pw->pw_shell), sizeof(a->Shell));
         a->uid = pw->pw_uid;
         a->gid = pw->pw_gid;
         if (!st->Multi)
@@ -552,7 +552,7 @@ BOOL Acc_ChangeMyPassword(struct AccountsState *st, CONST_STRPTR oldpwd, CONST_S
             return FALSE;
         if (pw->pw_passwd && pw->pw_passwd[0])
         {
-            if (!(c = crypt(AROS_CSTR(oldpwd), pw->pw_passwd)) || strcmp(AROS_CSTR(c), pw->pw_passwd))
+            if (!(c = AROS_STRPTR_BUFFER(crypt(AROS_CSTR(oldpwd), pw->pw_passwd))) || strcmp(AROS_CSTR(c), pw->pw_passwd))
                 return FALSE;
         }
         else if (oldpwd[0])

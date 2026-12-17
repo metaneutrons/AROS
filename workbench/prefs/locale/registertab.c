@@ -215,7 +215,7 @@ STATIC VOID Gadgets2LocalePrefs(struct LocaleRegister_DATA *data)
 
     if(GetAttr(MUIA_Region_Regionname, data->region, (IPTR *)&tmp)) {
         strncpy(localeprefs.lp_CountryName, tmp, sizeof(localeprefs.lp_CountryName) - 1);
-        Prefs_LoadRegion(localeprefs.lp_CountryName, &localeprefs.lp_CountryData);
+        Prefs_LoadRegion(AROS_STRPTR_BUFFER(localeprefs.lp_CountryName), &localeprefs.lp_CountryData);
     }
 
     if(GET(data->language, MUIA_Language_Preferred, &preferred)) {

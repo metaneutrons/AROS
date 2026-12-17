@@ -86,7 +86,7 @@
     {
         struct TTextAttr tattr;
         
-        tattr.tta_Name = tf->tf_Message.mn_Node.ln_Name;
+        tattr.tta_Name = AROS_STRPTR_BUFFER(tf->tf_Message.mn_Node.ln_Name);
         tattr.tta_YSize = tf->tf_YSize;
         tattr.tta_Style = tf->tf_Style;
         tattr.tta_Flags = tf->tf_Flags;

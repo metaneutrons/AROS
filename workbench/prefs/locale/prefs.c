@@ -289,7 +289,7 @@ BOOL Prefs_LoadRegion(STRPTR name, struct CountryPrefs *region)
     BOOL                        retval = FALSE;
 
     strcpy(fullname, "LOCALE:Countries");
-    AddPart(fullname, name, 100);
+    AddPart(AROS_STRPTR_BUFFER(fullname), name, 100);
     strcat(fullname, ".country");
 
     D(bug("[LocalePrefs] LoadRegion: Trying to open \"%s\"\n", fullname));
@@ -538,7 +538,7 @@ static BOOL Prefs_ReadCharsetPrefs(CONST_STRPTR language, ULONG *mibenum, char *
     BOOL found = FALSE;
 
     if(CharsetBase) {
-        found = LanguageCharset(language, mibenum, name, CHARSETPREFS_NAMELEN) != LCS_NONE;
+        found = LanguageCharset(language, mibenum, AROS_STRPTR_BUFFER(name), CHARSETPREFS_NAMELEN) != LCS_NONE;
         CloseLibrary(CharsetBase);
     }
     return found;
@@ -629,8 +629,8 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
             return FALSE;
         }
     } else {
-        if(!Prefs_Load(PREFS_PATH_ENV)) {
-            if(!Prefs_Load(PREFS_PATH_ENVARC)) {
+        if(!Prefs_Load(((UBYTE[]){PREFS_PATH_ENV}))) {
+            if(!Prefs_Load(((UBYTE[]){PREFS_PATH_ENVARC}))) {
                 ShowMessage
                 (
                     AROS_CONST_STRPTR("Can't read from file " PREFS_PATH_ENVARC
@@ -642,7 +642,7 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
     }
 
     if(use || save) {
-        Prefs_LoadRegion(localeprefs.lp_CountryName, &localeprefs.lp_CountryData);
+        Prefs_LoadRegion(AROS_STRPTR_BUFFER(localeprefs.lp_CountryName), &localeprefs.lp_CountryData);
         fh = Open(PREFS_PATH_ENV, MODE_NEWFILE);
         if(fh) {
             Prefs_ExportFH(fh);
@@ -698,7 +698,7 @@ BOOL Prefs_Initialize(VOID)
     }
 
     character_set[0] = 0;
-    GetVar("CHARSET", character_set, sizeof(character_set), 0);
+    GetVar("CHARSET", AROS_STRPTR_BUFFER(character_set), sizeof(character_set), 0);
     D(bug("[LocalePrefs] System character set: %s\n", character_set));
 
     return TRUE;

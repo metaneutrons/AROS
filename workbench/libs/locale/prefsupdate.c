@@ -93,7 +93,7 @@ static const char *langlist[] =
 
         /* Let's be mean to save some hassle */
         language = locale->loc_LanguageName;
-        if ((dotptr = strchr(AROS_CSTR(language), '.')))
+        if ((dotptr = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(language), '.'))))
             *dotptr = 0;
 
         /* Update ENV:Language */

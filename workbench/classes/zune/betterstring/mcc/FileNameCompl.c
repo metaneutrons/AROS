@@ -209,7 +209,7 @@ VOID InsertFileName(UWORD namestart, struct InstData *data)
 
   snprintf(tmpname, sizeof(tmpname), "%s%s", ead1->ed_Name, ead1->ed_Type == 2 ? "/" : " ");
 
-  Overwrite(tmpname, namestart, data->BufferPos-namestart, data);
+  Overwrite(AROS_STRPTR_BUFFER(tmpname), namestart, data->BufferPos-namestart, data);
 
   LEAVE();
 }
@@ -263,7 +263,7 @@ BOOL FileNameComplete(Object *obj, BOOL backwards, struct InstData *data)
         char tmpBuffer[256];
         UWORD cut;
 
-        pos = VolumeStart(data->Contents, data->BufferPos);
+        pos = VolumeStart(AROS_STRPTR_BUFFER(data->Contents), data->BufferPos);
         if((cut = data->BufferPos-pos) != 0)
         {
           dl = LockDosList(LDF_READ|LDF_DEVICES|LDF_VOLUMES|LDF_ASSIGNS);
@@ -285,7 +285,7 @@ BOOL FileNameComplete(Object *obj, BOOL backwards, struct InstData *data)
 
             if(Strnicmp(tmpBuffer, data->Contents+pos, cut) == 0)
             {
-              volumeName = tmpBuffer;
+              volumeName = AROS_STRPTR_BUFFER(tmpBuffer);
               break;
             }
           }

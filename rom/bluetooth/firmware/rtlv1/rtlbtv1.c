@@ -29,7 +29,6 @@
 
 #include LC_LIBDEFS_FILE
 
-static const STRPTR libname = MOD_NAME_STRING;
 
 /* legacy-format chips: (lmp_subver, hci_rev) -> firmware basename */
 static const struct RtlChip rtl_v1_chips[] =

@@ -473,7 +473,7 @@ void po_FormatLong(STRPTR buf, LONG v)
     while (u /= 10);
     if (v < 0)
         *--p = '-';
-    strcpy(buf, AROS_CSTR(p));
+    strcpy(AROS_CHAR_BUFFER(buf), AROS_CSTR(p));
 }
 
 #define PO_DBL_MAX      1.7976931348623157e308
@@ -639,7 +639,7 @@ void po_FormatDouble(STRPTR buf, double d)
 
     if (d != d)
     {
-        strcpy(buf, "0");
+        strcpy(AROS_CHAR_BUFFER(buf), "0");
         return;
     }
     if (d < 0)
@@ -651,7 +651,7 @@ void po_FormatDouble(STRPTR buf, double d)
         d = PO_DBL_MAX;
     if (d == 0)
     {
-        strcpy(buf, "0");
+        strcpy(AROS_CHAR_BUFFER(buf), "0");
         return;
     }
     m = d;
@@ -832,7 +832,7 @@ static ULONG po_GetAsString(struct PObj *o, struct ALPOString *as)
         break;
     case ALPOT_Number:
         if (o->u.num.type == ALPONUMT_Bool)
-            strcpy(buf, o->u.num.l ? "TRUE" : "FALSE");
+            strcpy(AROS_CHAR_BUFFER(buf), o->u.num.l ? "TRUE" : "FALSE");
         else if (o->u.num.type == ALPONUMT_Double)
             po_FormatDouble(buf, o->u.num.d);
         else

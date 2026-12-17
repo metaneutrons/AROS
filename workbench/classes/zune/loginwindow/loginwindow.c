@@ -596,7 +596,7 @@ Object *LoginWindow__OM_NEW
             break;
 
         case MUIA_LoginWindow_Method:
-            authmethodList[authm_count] = StrDup((STRPTR) tag->ti_Data);
+            authmethodList[authm_count] = AROS_CHAR_BUFFER(StrDup((STRPTR) tag->ti_Data));
             authm_count++;
             break;
 
@@ -699,7 +699,7 @@ Object *LoginWindow__OM_NEW
     {
         if (localLogins)
         {
-            authmethodList[authm_count] = localLoginStr;
+            authmethodList[authm_count] = AROS_CHAR_BUFFER(localLoginStr);
             authm_count++;
             local_login = TRUE;
         }
@@ -718,14 +718,14 @@ Object *LoginWindow__OM_NEW
         STRPTR                  version         = NULL,
                                 hostname        = NULL;
 
-        if (GetVar("Kickstart", &tmpversion[0], 8, GVF_GLOBAL_ONLY) == -1)
+        if (GetVar("Kickstart", AROS_STRPTR_BUFFER(&tmpversion[0]), 8, GVF_GLOBAL_ONLY) == -1)
         {
             ArosInquire( AI_ArosVersion, (IPTR)&i, TAG_DONE);
-            __sprintf(&tmpversion[0],AROS_CONST_STRPTR("%d\0"),i);
+            __sprintf(AROS_STRPTR_BUFFER(&tmpversion[0]),AROS_CONST_STRPTR("%d\0"),i);
         }
         version = StrDup( AROS_CONST_STRPTR(&tmpversion[0]) );
 
-        if (GetVar("HostName", &tmphostname[0], 32, GVF_GLOBAL_ONLY) == -1) hostname = StrDup( AROS_CONST_STRPTR("?") );
+        if (GetVar("HostName", AROS_STRPTR_BUFFER(&tmphostname[0]), 32, GVF_GLOBAL_ONLY) == -1) hostname = StrDup( AROS_CONST_STRPTR("?") );
         else
         {
             for (i = 0; tmphostname[i] && (tmphostname[i] != '.'); i++);
@@ -736,7 +736,7 @@ Object *LoginWindow__OM_NEW
 
         }
 
-        __sprintf(&strbuff[0],_(MSG_LOGINPROMPT_GUI),version,hostname);
+        __sprintf(AROS_STRPTR_BUFFER(&strbuff[0]),_(MSG_LOGINPROMPT_GUI),version,hostname);
 
         if (hostname) FreeVec(hostname);
         if (version) FreeVec(version);

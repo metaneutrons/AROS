@@ -224,7 +224,7 @@ static VOID CacheTitleBar(struct CachedTitleBar *cached, struct Window *window, 
         cached->title = AllocVec(len + 1, MEMF_ANY | MEMF_CLEAR);
     }
     cached->titlelen    = len;
-    strncpy(cached->title, AROS_CSTR(window->Title), len);
+    strncpy(AROS_CHAR_BUFFER(cached->title), AROS_CSTR(window->Title), len);
 }
 
 static ULONG HasTitleBarShapeChanged(struct CachedTitleBarShape *cached, struct Window *window)

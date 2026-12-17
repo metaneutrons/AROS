@@ -49,7 +49,7 @@ long aslfilerequest(char *msg, char *dirpart, char *filepart, char *fullname,
         strncpy(dirpart, AROS_CSTR(fr->fr_Drawer), 498);
         strncpy(filepart, AROS_CSTR(fr->fr_File), 498);
         strncpy(fullname, dirpart, 498);
-        AddPart(fullname, filepart, 998);
+        AddPart(AROS_STRPTR_BUFFER(fullname), filepart, 998);
         FreeAslRequest(fr);
         CloseLibrary(AslBase);
 

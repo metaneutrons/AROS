@@ -145,7 +145,7 @@ CONST_STRPTR getfilename(Object *win, CONST_STRPTR title, BOOL save)
             {
                 res = buf;
                 stccpy(buf, AROS_CSTR(req->fr_Drawer), sizeof(buf));
-                AddPart(buf, req->fr_File, sizeof(buf));
+                AddPart(AROS_STRPTR_BUFFER(buf), req->fr_File, sizeof(buf));
             }
             left   = req->fr_LeftEdge;
             top    = req->fr_TopEdge;

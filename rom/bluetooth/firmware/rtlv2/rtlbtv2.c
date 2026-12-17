@@ -33,7 +33,6 @@
 
 #include LC_LIBDEFS_FILE
 
-static const STRPTR libname = MOD_NAME_STRING;
 
 /* RTBTCore section opcodes */
 #define RTL_V2_OPCODE_PATCH_SNIPPETS  0x01

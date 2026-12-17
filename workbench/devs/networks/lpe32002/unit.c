@@ -741,7 +741,7 @@ struct LPe32002Unit *CreateUnit(struct LPe32002Base *LPeBase, OOP_Object *pciDev
             unit->lpeu_touthandler.is_Data = unit;
 
             unit->lpeu_tx_int.is_Node.ln_Type = NT_INTERRUPT;
-            unit->lpeu_tx_int.is_Node.ln_Name = unit->lpeu_name;
+            unit->lpeu_tx_int.is_Node.ln_Name = AROS_CHAR_BUFFER(unit->lpeu_name);
             unit->lpeu_tx_int.is_Code = (VOID_FUNC)lpe_TX_Int;
             unit->lpeu_tx_int.is_Data = unit;
 

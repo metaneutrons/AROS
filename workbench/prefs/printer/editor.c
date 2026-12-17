@@ -639,34 +639,34 @@ STATIC void Gadgets2PrinterPrefs (Class *CLASS, Object *self)
     switch (XGET(data->pt_Port, MUIA_Cycle_Active)) {
         case UI_DEVICE_SERIAL:
             txt->pt_Port = PP_SERIAL;
-            strcpy(unit->pu_DeviceName, "serial.device");
+            strcpy(AROS_CHAR_BUFFER(unit->pu_DeviceName), "serial.device");
             break;
         case UI_DEVICE_PARALLEL:
             txt->pt_Port = PP_PARALLEL;
-            strcpy(unit->pu_DeviceName, "parallel.device");
+            strcpy(AROS_CHAR_BUFFER(unit->pu_DeviceName), "parallel.device");
             break;
         case UI_DEVICE_USBPARALLEL:
             txt->pt_Port = PP_PARALLEL;
-            strcpy(unit->pu_DeviceName, "usbparallel.device");
+            strcpy(AROS_CHAR_BUFFER(unit->pu_DeviceName), "usbparallel.device");
             break;
         case UI_DEVICE_PRINTTOFILE:
             txt->pt_Port = PP_PARALLEL;
-            strcpy(unit->pu_DeviceName, "printtofile.device");
+            strcpy(AROS_CHAR_BUFFER(unit->pu_DeviceName), "printtofile.device");
             break;
     }
 
     custom = XGET(data->pu_DeviceNameCustom, MUIA_Selected) ? TRUE : FALSE;
     if (custom) {
         str = (CONST_STRPTR)XGET(data->pu_DeviceName, MUIA_String_Contents);
-        strcpy(unit->pu_DeviceName, AROS_CSTR(str));
+        strcpy(AROS_CHAR_BUFFER(unit->pu_DeviceName), AROS_CSTR(str));
         /* The name is passed to OpenDevice() as it is */
         if (!IsDeviceName(unit->pu_DeviceName, NULL) &&
             strlen(AROS_CSTR(unit->pu_DeviceName)) + 7 < sizeof(unit->pu_DeviceName))
-            strcat(unit->pu_DeviceName, ".device");
+            strcat(AROS_CHAR_BUFFER(unit->pu_DeviceName), ".device");
     }
     unit->pu_UnitNum = (LONG)XGET(data->pu_UnitNum, MUIA_String_Integer);
 
-    strcpy(txt->pt_Driver, AROS_CSTR((CONST_STRPTR)XGET(data->pt_Driver, MUIA_Text_Contents)));
+    strcpy(AROS_CHAR_BUFFER(txt->pt_Driver), AROS_CSTR((CONST_STRPTR)XGET(data->pt_Driver, MUIA_Text_Contents)));
 
     txt->pt_PaperType = XGET(data->pt_PaperType, MUIA_Cycle_Active);
     txt->pt_PaperSize = XGET(data->pt_PaperSize, MUIA_Cycle_Active);
@@ -680,7 +680,7 @@ STATIC void Gadgets2PrinterPrefs (Class *CLASS, Object *self)
     txt->pt_RightMargin = XGET(data->pt_RightMargin, MUIA_String_Integer);
     txt->pt_Quality = XGET(data->pt_Quality, MUIA_Cycle_Active);
 
-    strcpy(devunit->pd_UnitName, AROS_CSTR((CONST_STRPTR)XGET(data->pd_UnitName, MUIA_String_Contents)));
+    strcpy(AROS_CHAR_BUFFER(devunit->pd_UnitName), AROS_CSTR((CONST_STRPTR)XGET(data->pd_UnitName, MUIA_String_Contents)));
 
     gfx->pg_Aspect = XGET(data->pg_Aspect, MUIA_Cycle_Active);
     gfx->pg_Shade = XGET(data->pg_Shade, MUIA_Cycle_Active);

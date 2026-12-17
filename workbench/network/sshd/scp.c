@@ -166,7 +166,7 @@ static const char *dos_error(void)
 {
     static char text[80];
 
-    Fault(IoErr(), NULL, text, sizeof(text));
+    Fault(IoErr(), NULL, AROS_STRPTR_BUFFER(text), sizeof(text));
     return text;
 }
 
@@ -319,7 +319,7 @@ static int sink(const char *target, int depth)
         }
 
         if (snprintf(path, SCP_LINE, "%s", target) >= SCP_LINE ||
-            (target_dir && !AddPart(path, AROS_CONST_STRPTR(name), SCP_LINE)))
+            (target_dir && !AddPart(AROS_STRPTR_BUFFER(path), AROS_CONST_STRPTR(name), SCP_LINE)))
         {
             report(1, "path too long", name);
             return 0;
@@ -485,7 +485,7 @@ static int send_dir(const char *path, const char *as, BPTR lock,
 
             path_len = snprintf(child, SCP_LINE, "%s", path);
             if (path_len >= 0 && path_len < SCP_LINE &&
-                AddPart(child, entry->fib_FileName, SCP_LINE))
+                AddPart(AROS_STRPTR_BUFFER(child), entry->fib_FileName, SCP_LINE))
                 ok = source(child, AROS_CSTR(entry->fib_FileName), depth + 1);
             else
                 report(0, "path too long", AROS_CSTR(entry->fib_FileName));

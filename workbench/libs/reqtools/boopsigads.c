@@ -395,7 +395,7 @@ ULONG REGARGS CheckGadgetKey (int code, int qual, char *key,
     ev.ie_Code = code;
     /* Ignore alt qualifier */
     ev.ie_Qualifier = qual & ~(IEQUALIFIER_LALT|IEQUALIFIER_RALT);
-    RawKeyConvert (&ev, key, 1, NULL);
+    RawKeyConvert (&ev, AROS_STRPTR_BUFFER(key), 1, NULL);
     *key = ToUpper (*key);
 
     if (!(qual & IEQUALIFIER_REPEAT)) {

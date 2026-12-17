@@ -14,7 +14,7 @@
 
 /*** Global Variables *******************************************************/
 STATIC CONST_STRPTR   TEMPLATE = AROS_CONST_STRPTR("FROM,USE/S,SAVE/S,PUBSCREEN/K");
-STATIC IPTR           args[COUNT];
+STATIC SIPTR           args[COUNT];
 STATIC struct RDArgs *rdargs;
 STATIC BPTR           olddir = (BPTR)-1;
 
@@ -39,7 +39,7 @@ BOOL ReadArguments(int argc, char **argv)
                 struct DiskObject *dobj;
 
                 olddir = CurrentDir(wbarg->wa_Lock);
-                dobj = GetDiskObject(wbarg->wa_Name);
+                dobj = GetDiskObject(AROS_STRPTR_BUFFER(wbarg->wa_Name));
                 if (dobj)
                 {
                     STRPTR *toolarray;
@@ -47,14 +47,14 @@ BOOL ReadArguments(int argc, char **argv)
 
                     args[FROM] = (IPTR)wbarg->wa_Name;
                     toolarray = dobj->do_ToolTypes;
-                    tooltype = FindToolType(toolarray, "ACTION");
+                    tooltype = FindToolType(toolarray, ((UBYTE[]){"ACTION"}));
                     if (tooltype)
                     {
-                        if (MatchToolValue(tooltype, "USE"))
+                        if (MatchToolValue(tooltype, ((UBYTE[]){"USE"})))
                         {
                             args[USE] = TRUE;
                         }
-                        else if (MatchToolValue(tooltype, "SAVE"))
+                        else if (MatchToolValue(tooltype, ((UBYTE[]){"SAVE"})))
                         {
                             args[SAVE] = TRUE;
                         }

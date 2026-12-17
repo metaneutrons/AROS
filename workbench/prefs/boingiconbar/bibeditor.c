@@ -463,7 +463,7 @@ STATIC CONST_STRPTR AllocExpandPath(CONST_STRPTR path, CONST_STRPTR file)
 
     if ((result = AllocVec(BIB_MAX_PATH, MEMF_ANY | MEMF_CLEAR)) != NULL)
     {
-        strlcpy(result, AROS_CSTR(path), BIB_MAX_PATH);
+        strlcpy(AROS_CHAR_BUFFER(result), AROS_CSTR(path), BIB_MAX_PATH);
         if (file && (*file != '\0'))
         {
             AddPart(result, file, BIB_MAX_PATH);

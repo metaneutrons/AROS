@@ -159,7 +159,7 @@ static BOOL HostSetup(struct Req *req)
 
     if (!(hr->NIPCBase = NIPCBase = OpenLibrary("nipc.library", 50)))
         return FALSE;
-    if (!GetHostName(NULL, hr->Local, sizeof(hr->Local)))
+    if (!GetHostName(NULL, AROS_STRPTR_BUFFER(hr->Local), sizeof(hr->Local)))
         return FALSE;
 
     while ((tag = NextTagItem(&tstate)))
@@ -171,7 +171,7 @@ static BOOL HostSetup(struct Req *req)
         case HREQ_BuffSize:     hr->BuffSize = tag->ti_Data; break;
         case HREQ_DefaultRealm:
             if (tag->ti_Data)
-                ReqCopyOut(hr->Local, sizeof(hr->Local), (CONST_STRPTR)tag->ti_Data);
+                ReqCopyOut(AROS_STRPTR_BUFFER(hr->Local), sizeof(hr->Local), (CONST_STRPTR)tag->ti_Data);
             break;
         case HREQ_NoRealms:     hr->NoRealms = tag->ti_Data != 0; break;
         }
@@ -199,7 +199,7 @@ static BOOL HostSetup(struct Req *req)
     if ((colon = strchr(hr->Local, ':')))
     {
         *colon = '\0';
-        ReqCopyOut(hr->Realm, sizeof(hr->Realm), AROS_CONST_STRPTR(hr->Local));
+        ReqCopyOut(AROS_STRPTR_BUFFER(hr->Realm), sizeof(hr->Realm), AROS_CONST_STRPTR(hr->Local));
     }
     else
         hr->NoRealms = TRUE;                        /* no realm here: no Realms button either */
@@ -279,14 +279,14 @@ static BOOL HostEvent(struct Req *req, ULONG id)
             return TRUE;
         if (hr->RealmMode)
         {
-            ReqCopyOut(hr->Realm, sizeof(hr->Realm), entry);
+            ReqCopyOut(AROS_STRPTR_BUFFER(hr->Realm), sizeof(hr->Realm), entry);
             hr->Host[0] = '\0';
             hr->RealmMode = FALSE;
             SetText(req, hr);
             StartInquiry(req, hr, FALSE);
             return TRUE;
         }
-        ReqCopyOut(hr->Host, sizeof(hr->Host), entry);
+        ReqCopyOut(AROS_STRPTR_BUFFER(hr->Host), sizeof(hr->Host), entry);
         SetText(req, hr);
         if (id == RQID_LISTDOUBLE)
             return HostAccept(req, hr);
@@ -304,16 +304,16 @@ static BOOL HostEvent(struct Req *req, ULONG id)
         char text[128], *colon;
         BOOL typedcolon;
 
-        ReqGetString(req, 0, text, sizeof(text));
+        ReqGetString(req, 0, AROS_STRPTR_BUFFER(text), sizeof(text));
         typedcolon = (colon = strchr(text, ':')) != NULL;
         if (typedcolon)
         {
             *colon = '\0';
-            ReqCopyOut(hr->Realm, sizeof(hr->Realm), AROS_CONST_STRPTR(text));
-            ReqCopyOut(hr->Host, sizeof(hr->Host), AROS_CONST_STRPTR(colon + 1));
+            ReqCopyOut(AROS_STRPTR_BUFFER(hr->Realm), sizeof(hr->Realm), AROS_CONST_STRPTR(text));
+            ReqCopyOut(AROS_STRPTR_BUFFER(hr->Host), sizeof(hr->Host), AROS_CONST_STRPTR(colon + 1));
         }
         else
-            ReqCopyOut(hr->Host, sizeof(hr->Host), AROS_CONST_STRPTR(text));
+            ReqCopyOut(AROS_STRPTR_BUFFER(hr->Host), sizeof(hr->Host), AROS_CONST_STRPTR(text));
         SetText(req, hr);
         if (typedcolon && hr->Realm[0] && !hr->Host[0])
         {

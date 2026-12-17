@@ -106,7 +106,7 @@ static BOOL ThemeFileExists(STRPTR path, CONST_STRPTR name)
     buffer = AllocVec(len, MEMF_ANY | MEMF_CLEAR);
     if (!buffer)
         return FALSE;
-    strcpy(buffer, AROS_CSTR(path));
+    strcpy(AROS_CHAR_BUFFER(buffer), AROS_CSTR(path));
     AddPart(buffer, name, len);
 
     lock = Lock(buffer, ACCESS_READ);
@@ -172,7 +172,7 @@ static struct DecorImage *LoadStateFiles(STRPTR path, CONST_STRPTR dir, CONST_ST
     if (states > THEMEIMAGE_MAXSTATES)
         return NULL;
 
-    snprintf(file, sizeof(file), "%s/%s.%s0", dir, name, ext);
+    snprintf(AROS_CHAR_BUFFER(file), sizeof(file), "%s/%s.%s0", dir, name, ext);
     st[0] = LoadThemeFile(path, file, 1, 1);
     if (!st[0])
         return NULL;
@@ -181,7 +181,7 @@ static struct DecorImage *LoadStateFiles(STRPTR path, CONST_STRPTR dir, CONST_ST
 
     for (k = 1; k < states; k++)
     {
-        snprintf(file, sizeof(file), "%s/%s.%s%lu", dir, name, ext, (unsigned long)k);
+        snprintf(AROS_CHAR_BUFFER(file), sizeof(file), "%s/%s.%s%lu", dir, name, ext, (unsigned long)k);
         st[k] = LoadThemeFile(path, file, 1, 1);
         /* every state has to cover the same area */
         if (st[k] && ((st[k]->w != st[0]->w) || (st[k]->h != st[0]->h)))
@@ -211,7 +211,7 @@ static struct DecorImage *LoadSingleFile(STRPTR path, CONST_STRPTR dir, CONST_ST
     if (states > THEMEIMAGE_MAXSTATES)
         return NULL;
 
-    snprintf(file, sizeof(file), "%s/%s.%s", dir, name, ext);
+    snprintf(AROS_CHAR_BUFFER(file), sizeof(file), "%s/%s.%s", dir, name, ext);
     st[0] = LoadThemeFile(path, file, 1, 1);
     if (!st[0] || (states == 1))
         return st[0];
@@ -239,13 +239,13 @@ static struct DecorImage *LoadThemeImage(STRPTR path, struct ThemeImageSizes *ti
 
     for (i = 0; (i < tis->count) && !di; i++)
     {
-        snprintf(dir, sizeof(dir), THEMEIMAGE_DIR "/%lupt", (unsigned long)tis->size[i]);
+        snprintf(AROS_CHAR_BUFFER(dir), sizeof(dir), THEMEIMAGE_DIR "/%lupt", (unsigned long)tis->size[i]);
 
         if ((di = LoadStateFiles(path, dir, name, AROS_CONST_STRPTR("mf"), cols, rows)) != NULL)
             break;
         if ((di = LoadStateFiles(path, dir, name, AROS_CONST_STRPTR("mb"), cols, rows)) != NULL)
             break;
-        snprintf(file, sizeof(file), "%s/%s.mim", dir, name);
+        snprintf(AROS_CHAR_BUFFER(file), sizeof(file), "%s/%s.mim", dir, name);
         if ((di = LoadThemeFile(path, file, cols, rows)) != NULL)
             break;
         if ((di = LoadSingleFile(path, dir, name, AROS_CONST_STRPTR("mbr"), cols, rows)) != NULL)
@@ -269,11 +269,11 @@ static struct DecorImage *LoadThemeImageState(STRPTR path, struct ThemeImageSize
 
     for (i = 0; (i < tis->count) && !di; i++)
     {
-        snprintf(file, sizeof(file), THEMEIMAGE_DIR "/%lupt/%s.mf%lu",
+        snprintf(AROS_CHAR_BUFFER(file), sizeof(file), THEMEIMAGE_DIR "/%lupt/%s.mf%lu",
             (unsigned long)tis->size[i], name, (unsigned long)state);
         if ((di = LoadThemeFile(path, file, 1, 1)) != NULL)
             break;
-        snprintf(file, sizeof(file), THEMEIMAGE_DIR "/%lupt/%s.mb%lu",
+        snprintf(AROS_CHAR_BUFFER(file), sizeof(file), THEMEIMAGE_DIR "/%lupt/%s.mb%lu",
             (unsigned long)tis->size[i], name, (unsigned long)state);
         di = LoadThemeFile(path, file, 1, 1);
     }

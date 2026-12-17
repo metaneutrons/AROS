@@ -46,7 +46,7 @@ STRPTR OTAG_MakeFileName(CONST_STRPTR filename, struct DiskfontBase *DiskfontBas
     if (retval)
     {
         memcpy(retval, filename, l - 5);
-        strcpy(retval + l - 5, "otag");
+        strcpy(AROS_CHAR_BUFFER(retval + l - 5), "otag");
     }
 
     return retval;
@@ -613,8 +613,8 @@ static LONG OTAG_AllocAAData(struct ColorTextFont *ctf,
 
 static VOID OTAG_CalcMetrics(struct GlyphMap **gm, struct TextFont *tf)
 {
-    WORD *charspace = (UWORD *)tf->tf_CharSpace;
-    WORD *charkern = (UWORD *)tf->tf_CharKern;
+    WORD *charspace = (WORD *)tf->tf_CharSpace;
+    WORD *charkern = (WORD *)tf->tf_CharKern;
     UWORD lochar = tf->tf_LoChar;
     UWORD hichar = tf->tf_HiChar;
     UWORD i;
@@ -915,8 +915,8 @@ struct TextFont *OTAG_ReadOutlineFont(struct TTextAttr *attr, struct TTextAttr *
     enginenamebuf = AllocVec(strlen(AROS_CSTR(enginename)) + sizeof(".library") + 1, MEMF_ANY);
     if (!enginenamebuf) return NULL;
 
-    strcpy(enginenamebuf, AROS_CSTR(enginename));
-    strcat(enginenamebuf, ".library");
+    strcpy(AROS_CHAR_BUFFER(enginenamebuf), AROS_CSTR(enginename));
+    strcat(AROS_CHAR_BUFFER(enginenamebuf), ".library");
 
     BulletBase = OpenLibrary(enginenamebuf, 0);
     FreeVec(enginenamebuf);
