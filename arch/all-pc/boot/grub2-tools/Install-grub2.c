@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 /******************************************************************************
 
@@ -128,7 +128,7 @@ STRPTR template =
     (STRPTR) ("DEVICE/A," "UNIT/N/K/A," "PARTITIONNUMBER=PN/K/N," "GRUB/K/A,"
               "FORCELBA/S");
 
-IPTR myargs[7] = { 0, 0, 0, 0, 0, 0 };
+SIPTR myargs[7] = { 0, 0, 0, 0, 0, 0 };
 
 struct FileSysStartupMsg *getDiskFSSM(CONST_STRPTR path)
 {

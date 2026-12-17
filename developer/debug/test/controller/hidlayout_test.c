@@ -195,7 +195,7 @@ static void test_truncated(void)
 
 int main(void)
 {
-    IPTR args[1] = { 0 };
+    SIPTR args[1] = { 0 };
     struct RDArgs *rda = ReadArgs("SERIAL/S", args, NULL);
 
     g_serial = args[0] ? TRUE : FALSE;

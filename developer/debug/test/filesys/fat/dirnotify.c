@@ -539,7 +539,7 @@ int main(void)
 {
     struct Process *me = (struct Process *)FindTask(NULL);
     APTR window = me->pr_WindowPtr;
-    IPTR args[1] = { 0 };
+    SIPTR args[1] = { 0 };
     struct RDArgs *rda = ReadArgs("HANDLER/K", args, NULL);
     CONST_STRPTR handler;
     BPTR lock;

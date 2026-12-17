@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2012, The AROS Development Team. All rights reserved.
+    Copyright (C) 2012-2026, The AROS Development Team. All rights reserved.
 */
 
 #define DEBUG 0
@@ -58,7 +58,7 @@ static BOOL handle_args(struct Req *req, int argc, char **argv)
 {
     if (argc)
     {
-        IPTR args[ARG_COUNT] = {(IPTR)"R", 0, 0, 0};
+        SIPTR args[ARG_COUNT] = {(SIPTR)"R", 0, 0, 0};
         
         req->rda = ReadArgs(ARG_TEMPLATE, args, NULL);
         if (!req->rda)

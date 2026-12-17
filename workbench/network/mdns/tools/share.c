@@ -166,7 +166,7 @@ int
 main(void)
 {
     struct RDArgs *rda;
-    IPTR args[ARG_COUNT];
+    SIPTR args[ARG_COUNT];
     LONG portNum;
     int result;
     int i;

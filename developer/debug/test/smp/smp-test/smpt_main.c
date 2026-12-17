@@ -38,7 +38,7 @@ APTR KernelBase;
 int main()
 {
     struct SMPMaster workMaster;
-    IPTR args[4] = { 0, 0, 0, 0 };
+    SIPTR args[4] = { 0, 0, 0, 0 };
     int max_cpus = 0;
 
     APTR ProcessorBase;

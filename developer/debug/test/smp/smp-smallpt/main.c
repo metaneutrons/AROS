@@ -93,7 +93,7 @@ struct Window * createMainWindow(int req_width, int req_height)
 int main()
 {
     APTR ProcessorBase;
-    IPTR args[6] = { 0, 0, 0, 0, 0, 0 };
+    SIPTR args[6] = { 0, 0, 0, 0, 0, 0 };
     struct RDArgs *rda;
     int max_cpus = 0;
     int max_iter = 0;

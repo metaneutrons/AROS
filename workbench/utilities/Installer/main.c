@@ -28,7 +28,7 @@ int error = 0, grace_exit = 0;
 InstallerPrefs preferences;
 ScriptArg script;
 
-IPTR args[TOTAL_ARGS] = { 0 };
+SIPTR args[TOTAL_ARGS] = { 0 };
 UBYTE **tooltypes;
 
 /*
