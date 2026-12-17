@@ -1944,7 +1944,7 @@ static int wifi_owner_query_link_snapshot(struct wifi_probe_context *context,
 #if defined(P4_WIFI_ASSOC_DIAGNOSTICS) && P4_WIFI_ASSOC_DIAGNOSTICS
     ULONG events_before;
 #endif
-    ULONG started, wait;
+    ULONG started;
     unsigned index;
     struct P4WifiBase *base = wifi_resource_base;
     context->link_query_revision = revision;
@@ -1982,23 +1982,10 @@ static int wifi_owner_query_link_snapshot(struct wifi_probe_context *context,
         p4host_zero(&control->ap_info, sizeof(control->ap_info));
         return 1;
     }
-    /* Exchange checks transport deadlines; include decode/callback time. */
-    if (!wifi_owner_remaining(context, started, timeout_us)) {
-        p4host_zero(&control->ap_info, sizeof(control->ap_info));
-        p4_hosted_owner_cancel(owner, fifo, generation);
-        return 0;
-    }
-    wait = wifi_owner_remaining(context, started, timeout_us);
-    if (wait > P4_HOSTED_OWNER_MAX_ACQUIRE_US) wait = P4_HOSTED_OWNER_MAX_ACQUIRE_US;
-    if (!wait || !wifi_owner_acquire(context, wait)) {
-        p4host_zero(&control->ap_info, sizeof(control->ap_info));
-        p4_hosted_owner_cancel(owner, fifo, generation);
-        return 0;
-    }
-    index = wifi_tx_session(context, generation) && !owner->poisoned &&
-        !fifo->poisoned && wifi_owner_remaining(context, started, timeout_us);
-    wifi_owner_release(context);
-    if (!index) {
+    /* The SD slot can own the bus longer than a single acquisition slice
+     * after the AP reply. Recheck the session without repeating the RPC. */
+    if (!p4_hosted_owner_confirm_session(owner, fifo, &control->ops,
+            generation, started, timeout_us)) {
         p4host_zero(&control->ap_info, sizeof(control->ap_info));
         p4_hosted_owner_cancel(owner, fifo, generation);
         return 0;
@@ -2085,6 +2072,19 @@ static int wifi_owner_query_link_snapshot(struct wifi_probe_context *context,
     if (context->link_snapshot.status == 0x300f) {
         base->associated = FALSE;
         p4host_zero(&base->observed_ap, sizeof(base->observed_ap));
+        /* A UID-zero hint can only explain a separately confirmed loss.
+         * Do not carry a reason across sessions or access points. */
+        const struct p4_hosted_link_observation *loss = &context->link_observation;
+        if (loss->kind == P4_HOSTED_LINK_DOWN && !loss->status &&
+            loss->generation == generation && loss->revision == revision &&
+            context->accepted_generation == generation &&
+            revision > context->accepted_revision && loss->reason <= 0xffffu) {
+            for (index = 0; index < sizeof(loss->bssid); ++index)
+                if (loss->bssid[index] != context->accepted_ap.bssid[index])
+                    break;
+            if (index == sizeof(loss->bssid))
+                base->observed_ap.disconnect_reason = (UWORD)loss->reason;
+        }
         base->link_state = P4_WIFI_LINK_DOWN;
     } else if (context->link_snapshot.status == 0 &&
                context->link_snapshot.ap.ssid_size > 0 &&
@@ -2834,13 +2834,13 @@ connect:
                     owned.authmode : (ULONG)control->ap_info.ap.authmode;
                 CopyMem(&base->confirmed_ap, &base->observed_ap,
                         sizeof(base->observed_ap));
-                if (owned.fullmac_profile) {
-                    CopyMem(&base->confirmed_ap, &context->accepted_ap,
-                            sizeof(context->accepted_ap));
-                    context->accepted_generation = generation;
-                    context->accepted_revision = revision;
-                    context->accepted_profile = owned.fullmac_profile;
-                }
+                /* Both association paths need the identity to match a later
+                 * disconnect. Only a typed profile pins security on refresh. */
+                CopyMem(&base->confirmed_ap, &context->accepted_ap,
+                        sizeof(context->accepted_ap));
+                context->accepted_generation = generation;
+                context->accepted_revision = revision;
+                context->accepted_profile = owned.fullmac_profile;
                 base->link_state = P4_WIFI_LINK_UP;
             }
             /* A radio snapshot is not the device's current selection commit.
@@ -4910,8 +4910,11 @@ static void wifi_identify(void)
 #if P4_WIFI_SDIO_HIGH_SPEED_TEST
                 data_clock_ok = wifi_select_speed(&context, &target);
 #endif
+                /* Gate the WLAN card clock between transfers. A continuous
+                 * 40 MHz clock stalls the C6 uplink on the JC1060.
+                 * Leave the identification clock and SD slot unchanged. */
                 data_clock_ok = data_clock_ok && host->set_clock(host,
-                    P4_BOARD_WIFI_SLOT, target, FALSE, &actual) &&
+                    P4_BOARD_WIFI_SLOT, target, TRUE, &actual) &&
                     host->slot_clock[0] == peer_clock && wifi_budget(&context);
             }
 #endif

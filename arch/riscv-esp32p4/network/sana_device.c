@@ -14,9 +14,14 @@
 
 #include "device_bridge.h"
 #include "sana_device.h"
+
 #include "scan_projection.h"
 #include "association_options.h"
 #include "auth_policy.h"
+
+_Static_assert(offsetof(struct p4_wifi_link_info, channel) == 48 &&
+               sizeof(struct p4_wifi_link_info) == 56,
+               "Keep the RV32 ABI12 link layout");
 
 #include LC_LIBDEFS_FILE
 
@@ -444,6 +449,8 @@ static void p4wlan_event_locked(struct p4wlan_unit *unit, ULONG event,
                 item->completion_error = 0;
                 item->completion_wire = item->event_mask & event;
                 item->completion_sets_length = FALSE;
+                if (item->completion_wire & S2EVENT_DISCONNECT)
+                    item->request->ios2_PacketType = unit->disconnect_reason;
                 consumed |= item->completion_wire;
                 ADDTAIL((struct List *)done,
                         (struct Node *)&item->done_node);
@@ -514,6 +521,8 @@ static BOOL p4wlan_onevent_immediate_locked(struct p4wlan_unit *unit,
     }
 
     request->ios2_WireError = p4wlan_event_ready_locked(unit, event_mask);
+    if (request->ios2_WireError & S2EVENT_DISCONNECT)
+        request->ios2_PacketType = unit->disconnect_reason;
     return request->ios2_WireError != 0;
 }
 
@@ -1212,8 +1221,10 @@ static BOOL p4wlan_maintain_link(struct p4wlan_unit *unit,
             notify = notify && unit->teardown_notify;
             unit->teardown_pending = FALSE;
             unit->teardown_notify = FALSE;
-            if (notify)
+            if (notify) {
+                unit->disconnect_reason = 0;
                 p4wlan_event_locked(unit, S2EVENT_DISCONNECT, &done);
+            }
         }
         ReleaseSemaphore(&unit->lock);
         p4wlan_finish_done(unit, &done);
@@ -1246,6 +1257,8 @@ static BOOL p4wlan_maintain_link(struct p4wlan_unit *unit,
             bug("[WiFiRetire] k=%lu s=%lu d=%lu\n", 3UL,
                 (ULONG)radio->link_state, difference);
 #endif
+            unit->disconnect_reason = radio->link_state == P4_WIFI_LINK_DOWN ?
+                radio->observed_ap.disconnect_reason : 0;
             p4wlan_link_lost_locked(unit, &done);
             if (radio->link_state == P4_WIFI_LINK_DOWN)
                 unit->teardown_pending = FALSE; /* absence already proved */
@@ -1729,7 +1742,8 @@ static void p4wlan_begin_sana(struct p4wlan_unit *unit,
              * before it, and reports the station connected only after them;
              * it takes the PMK, or the SAE password, with S2_SETOPTIONS.
              * Released only with association itself (fullmac_policy.h). */
-            *caps = S2WCAPF_4WAY_HANDSHAKE_STA_PSK | S2WCAPF_SAE_OFFLOAD_STA;
+            *caps = S2WCAPF_4WAY_HANDSHAKE_STA_PSK | S2WCAPF_SAE_OFFLOAD_STA |
+                    S2WCAPF_DISCONNECT_REASON;
 #endif
         }
         break;

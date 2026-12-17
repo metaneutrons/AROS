@@ -90,6 +90,7 @@ struct wpa_driver_sana2_data {
 	struct IOSana2Req *eapol_request;
 	struct IOSana2Req *mlme_requests[MLME_REQ_COUNT];
 	ULONG event_mask;
+	int disconnect_reason;
 	u8 addr[ETH_ALEN];
 	u8 bssid[ETH_ALEN];
 	char ssid[MAX_SSID_LEN + 1];
@@ -223,6 +224,36 @@ static int wpa_driver_sana2_scan(void *priv,
 }
 
 
+/* S2INFO_Channel alone cannot distinguish overlapping bands. Keep
+ * channels 1 through 14 on 2.4 GHz. Zero means no channel hint. */
+static int sana2_channel_to_freq(UPINT channel)
+{
+	if (channel == 0 || channel > 196)
+		return 0;
+	if (channel < 14)
+		return 2407 + 5 * channel;
+	if (channel == 14)
+		return 2484;
+	if (channel >= 182)
+		return 4000 + 5 * channel;
+	return 5000 + 5 * channel;
+}
+
+
+static int sana2_freq_to_channel(int freq)
+{
+	if (freq == 2484)
+		return 14;
+	if (freq >= 2412 && freq <= 2472 && (freq - 2407) % 5 == 0)
+		return (freq - 2407) / 5;
+	if (freq >= 4910 && freq <= 4980 && freq % 5 == 0)
+		return (freq - 4000) / 5;
+	if (freq >= 5075 && freq <= 5905 && freq % 5 == 0)
+		return (freq - 5000) / 5;
+	return 0;
+}
+
+
 static struct wpa_scan_results * wpa_driver_sana2_get_scan_results(void *priv)
 {
 	struct wpa_driver_sana2_data *drv = priv;
@@ -232,7 +263,6 @@ static struct wpa_scan_results * wpa_driver_sana2_get_scan_results(void *priv)
 	size_t i, count;
 	struct TagItem **tag_lists, *tag;
 	TEXT *str;
-	UPINT num;
 	u8 *ie;
 	u16 ie_len, ssid_len, *data;
 
@@ -284,11 +314,8 @@ static struct wpa_scan_results * wpa_driver_sana2_get_scan_results(void *priv)
 				os_memcpy(res->bssid, (void *)tag->ti_Data,
 					ETH_ALEN);
 
-			num = GetTagData(S2INFO_Channel, 0, tag_lists[i]);
-			if (num == 14)
-				res->freq = 2484;
-			else if (num != 0)
-				res->freq = 2407 + num * 5;
+			res->freq = sana2_channel_to_freq(
+				GetTagData(S2INFO_Channel, 0, tag_lists[i]));
 
 			res->beacon_int = GetTagData(S2INFO_BeaconInterval,
 				0, tag_lists[i]);
@@ -407,6 +434,7 @@ static int wpa_driver_sana2_associate(
 {
 	struct wpa_driver_sana2_data *drv = priv;
 	int err = 0, i, alg;
+	int channel = sana2_freq_to_channel(params->freq);
 	struct IOSana2Req *request = drv->request;
 	struct TagItem *tag_list2 = NULL;
 	char *ssid = os_zalloc(MAX_SSID_LEN + 1);
@@ -416,8 +444,7 @@ static int wpa_driver_sana2_associate(
 			(UPINT)params->bssid},
 		{S2INFO_PortType, (params->mode == IEEE80211_MODE_IBSS) ?
 			S2PORT_ADHOC : S2PORT_MANAGED},
-		{S2INFO_Channel, params->freq == 2484 ?
-			14 : (params->freq - 2407) / 5},
+		{channel ? S2INFO_Channel : TAG_IGNORE, channel},
 		{S2INFO_WPAInfo, (params->wpa_ie_len > 0) ?
 			(UPINT)params->wpa_ie : (UPINT)NULL},
 		{S2INFO_AuthTypes, params->auth_alg},
@@ -530,15 +557,19 @@ static int wpa_driver_sana2_get_capa(void *priv, struct wpa_driver_capa *capa)
 	 * S2_SETKEY. That is the case for bwfm: the newer FullMAC firmware
 	 * (CYW43456) has no internal supplicant - sup_wpa comes back
 	 * BCME_UNSUPPORTED - which is also how brcmfmac and OpenBSD's bwfm do it. */
+	drv->disconnect_reason = 0;
 	request->ios2_Req.io_Command = S2_GETWIRELESSCAPS;
 	request->ios2_StatData = &wireless_caps;
 	if (DoIO((APTR)request) == 0)
 	{
+		drv->disconnect_reason =
+			(wireless_caps & S2WCAPF_DISCONNECT_REASON) != 0;
 		if ((wireless_caps & S2WCAPF_4WAY_HANDSHAKE_STA_PSK) != 0)
-			capa->flags |= WPA_DRIVER_FLAGS_4WAY_HANDSHAKE;
+			capa->flags |= WPA_DRIVER_FLAGS_PSK_OFFLOAD_STA;
 		if ((wireless_caps & S2WCAPF_SAE_OFFLOAD_STA) != 0)
 			capa->flags |= WPA_DRIVER_FLAGS_SAE_OFFLOAD_STA;
 	}
+	request->ios2_StatData = NULL;
 
 	return 0;
 }
@@ -794,7 +825,7 @@ static void wpa_driver_sana2_event_handler(int sig, void *sig_ctx)
 {
 	struct wpa_driver_sana2_data *drv = sig_ctx;
 	int i;
-	ULONG events;
+	ULONG events, reason;
 	struct IOSana2Req *request;
 	union wpa_event_data event_data;
 	struct TagItem *tag_list;
@@ -841,7 +872,9 @@ static void wpa_driver_sana2_event_handler(int sig, void *sig_ctx)
 			break;
 
 		case S2_ONEVENT:
+			/* GETNETWORKINFO below can reuse the same request. */
 			events = request->ios2_WireError;
+			reason = request->ios2_PacketType;
 			if (request->ios2_Req.io_Error != 0)
 				events = 0;
 			if (events & S2EVENT_CONNECT)
@@ -881,8 +914,13 @@ static void wpa_driver_sana2_event_handler(int sig, void *sig_ctx)
 			}
 
 			if (events & S2EVENT_DISCONNECT) {
+				union wpa_event_data loss;
+
+				os_memset(&loss, 0, sizeof(loss));
+				if (drv->disconnect_reason && reason <= 0xffff)
+					loss.disassoc_info.reason_code = (u16)reason;
 				wpa_supplicant_event(drv->ctx, EVENT_DISASSOC,
-					NULL);
+					loss.disassoc_info.reason_code ? &loss : NULL);
 
 				/* Stop periodic sending of null-data frames */
 				eloop_cancel_timeout(
@@ -909,6 +947,7 @@ static void wpa_driver_sana2_event_handler(int sig, void *sig_ctx)
 
 			/* Send request back to receive next event */
 			request->ios2_Req.io_Command = S2_ONEVENT;
+			request->ios2_PacketType = 0;
 			request->ios2_WireError = drv->event_mask;
 			SendIO((APTR)request);
 			break;
@@ -1140,6 +1179,7 @@ static void * wpa_driver_sana2_init(void *ctx, const char *ifname)
 				| S2EVENT_OFFLINE;
 		else
 			drv->event_mask = S2EVENT_OFFLINE;
+		request->ios2_PacketType = 0;
 		request->ios2_WireError = drv->event_mask;
 
 		drv->event_request = AllocVec(sizeof(struct IOSana2Req),
