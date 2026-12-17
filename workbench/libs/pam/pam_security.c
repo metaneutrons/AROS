@@ -377,9 +377,9 @@ static BOOL Expired(struct PamBase *PamBase, CONST_STRPTR user)
     if (!(fh = Open("SYS:Security/Expiry", MODE_OLDFILE)))
         return FALSE;
     DateStamp(&ds);
-    while (FGets(fh, line, sizeof(line) - 1))
+    while (FGets(fh, AROS_STRPTR_BUFFER(line), sizeof(line) - 1))
     {
-        STRPTR p = line;
+        STRPTR p = AROS_STRPTR_BUFFER(line);
 
         while (*p == ' ' || *p == '\t')
             p++;

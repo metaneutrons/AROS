@@ -189,7 +189,7 @@ static BOOL get_template(struct Req *req)
 
     for (i = 0; i < 20 && output_fh == BNULL; i++)
     {
-        sprintf(out_file_name, "t:%08u.request.outfile", (unsigned int)i);
+        sprintf(AROS_CHAR_BUFFER(out_file_name), "t:%08u.request.outfile", (unsigned int)i);
         output_fh = Open(out_file_name, MODE_NEWFILE);
     }
     if (output_fh == BNULL)
@@ -199,7 +199,7 @@ static BOOL get_template(struct Req *req)
 
     for (i = 0; i < 20 && input_fh == BNULL; i++)
     {
-        sprintf(in_file_name, "t:%08u.request.infile", (unsigned int)i);
+        sprintf(AROS_CHAR_BUFFER(in_file_name), "t:%08u.request.infile", (unsigned int)i);
         input_fh = Open(in_file_name, MODE_NEWFILE);
     }
     if (input_fh == BNULL)
@@ -215,8 +215,8 @@ static BOOL get_template(struct Req *req)
 
     // append "= ?" to the command to make ReadArgs fail so
     // that the command prints the template and stops
-    strlcpy(cmd, AROS_CSTR(req->filename), cmd_len);
-    strlcat(cmd, " = ?", cmd_len);
+    strlcpy(AROS_CHAR_BUFFER(cmd), AROS_CSTR(req->filename), cmd_len);
+    strlcat(AROS_CHAR_BUFFER(cmd), " = ?", cmd_len);
 
     // shut up DOS error message
     struct Process *me = (struct Process*)FindTask(NULL);
@@ -404,7 +404,7 @@ static void execute_command(struct Req *req)
         return;
     }
 
-    strcpy(cmd, AROS_CSTR(req->filename));
+    strcpy(AROS_CHAR_BUFFER(cmd), AROS_CSTR(req->filename));
 
     for (i = 0; i < req->arg_cnt; i++)
     {
@@ -412,8 +412,8 @@ static void execute_command(struct Req *req)
         {
             if (get_gui_bool(&req->cargs[i]))
             {
-                strcat(cmd, " ");
-                strcat(cmd, AROS_CSTR(req->cargs[i].argname));
+                strcat(AROS_CHAR_BUFFER(cmd), " ");
+                strcat(AROS_CHAR_BUFFER(cmd), AROS_CSTR(req->cargs[i].argname));
             }
         }
         else if (req->cargs[i].n_flag)
@@ -421,10 +421,10 @@ static void execute_command(struct Req *req)
             str = get_gui_string(&req->cargs[i]);
             if (str[0] != '\0')
             {
-                strcat(cmd, " ");
-                strcat(cmd, AROS_CSTR(req->cargs[i].argname));
-                strcat(cmd, " ");
-                strcat(cmd, AROS_CSTR(str));
+                strcat(AROS_CHAR_BUFFER(cmd), " ");
+                strcat(AROS_CHAR_BUFFER(cmd), AROS_CSTR(req->cargs[i].argname));
+                strcat(AROS_CHAR_BUFFER(cmd), " ");
+                strcat(AROS_CHAR_BUFFER(cmd), AROS_CSTR(str));
             }
         }
         else
@@ -440,17 +440,17 @@ static void execute_command(struct Req *req)
                 {
                     quote = TRUE;
                 }
-                strcat(cmd, " ");
-                strcat(cmd, AROS_CSTR(req->cargs[i].argname));
-                strcat(cmd, " ");
+                strcat(AROS_CHAR_BUFFER(cmd), " ");
+                strcat(AROS_CHAR_BUFFER(cmd), AROS_CSTR(req->cargs[i].argname));
+                strcat(AROS_CHAR_BUFFER(cmd), " ");
                 if (quote)
                 {
-                    strcat(cmd, "\"");
+                    strcat(AROS_CHAR_BUFFER(cmd), "\"");
                 }
-                strcat(cmd, AROS_CSTR(str));
+                strcat(AROS_CHAR_BUFFER(cmd), AROS_CSTR(str));
                 if (quote)
                 {
-                    strcat(cmd, "\"");
+                    strcat(AROS_CHAR_BUFFER(cmd), "\"");
                 }
             }
         }

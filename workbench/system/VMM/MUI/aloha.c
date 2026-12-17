@@ -1,7 +1,7 @@
 #include "defs.h"
 #include <aros/text.h>
 
-static char rcsid [] = "$Id: aloha.c,v 3.6 95/12/16 19:02:09 Martin_Apel Rel $";
+static const char rcsid [] __attribute__((used)) = "$Id: aloha.c,v 3.6 95/12/16 19:02:09 Martin_Apel Rel $";
 
 /**********************************************************************/
 
@@ -34,13 +34,13 @@ LONG CxSignal;
 
 /* Get the full path for loading this program */
 myself = (struct Process*) FindTask (NULL);
-if (!NameFromLock (myself->pr_HomeDir, PrefsDir, 200L))
+if (!NameFromLock (myself->pr_HomeDir, AROS_STRPTR_BUFFER(PrefsDir), 200L))
   return (FALSE);
 
-if (GetProgramName (PrefsName, 80L))         /* only for CLI */
-  success = AddPart (PrefsDir, FilePart (PrefsName), 200L);
+if (GetProgramName (AROS_STRPTR_BUFFER(PrefsName), 80L))         /* only for CLI */
+  success = AddPart (AROS_STRPTR_BUFFER(PrefsDir), FilePart (PrefsName), 200L);
 else
-  success = AddPart (PrefsDir, myself->pr_Task.tc_Node.ln_Name, 200L);
+  success = AddPart (AROS_STRPTR_BUFFER(PrefsDir), myself->pr_Task.tc_Node.ln_Name, 200L);
 
 if (!success)
   return (FALSE);
@@ -104,7 +104,7 @@ if ((CxParams->Broker = CxBroker (&nb, NULL)) == NULL)
   }
 
 
-CxParams->GUIFilter = HotKey (CXPopKey, &(ExtCxPort->CxPort), APPEAR_ID);
+CxParams->GUIFilter = HotKey (AROS_STRPTR_BUFFER(CXPopKey), &(ExtCxPort->CxPort), APPEAR_ID);
 if (CxParams->GUIFilter == NULL)
   {
   printf ("Couldn't create commodity hotkey\n");
@@ -113,7 +113,7 @@ if (CxParams->GUIFilter == NULL)
 
 AttachCxObj (CxParams->Broker, CxParams->GUIFilter);
 
-CxParams->EnableFilter = HotKey (EnableVMHotkey, &(ExtCxPort->CxPort), ENABLE_ID);
+CxParams->EnableFilter = HotKey (AROS_STRPTR_BUFFER(EnableVMHotkey), &(ExtCxPort->CxPort), ENABLE_ID);
 if (CxParams->EnableFilter != NULL)
   AttachCxObj (CxParams->Broker, CxParams->EnableFilter);
 #ifdef DEBUG
@@ -121,7 +121,7 @@ else if (EnableVMHotkey [0] != 0)
   printf ("Couldn't install Enable hotkey\n");
 #endif
 
-CxParams->DisableFilter = HotKey (DisableVMHotkey, &(ExtCxPort->CxPort), DISABLE_ID);
+CxParams->DisableFilter = HotKey (AROS_STRPTR_BUFFER(DisableVMHotkey), &(ExtCxPort->CxPort), DISABLE_ID);
 if (CxParams->DisableFilter != NULL)
   AttachCxObj (CxParams->Broker, CxParams->DisableFilter);
 #ifdef DEBUG
@@ -248,7 +248,7 @@ LONG CxSignal;
 
 if (CxParams->EnableFilter == NULL)
   {
-  CxParams->EnableFilter = HotKey (EnableVMHotkey, 
+  CxParams->EnableFilter = HotKey (AROS_STRPTR_BUFFER(EnableVMHotkey),
                                    &(ExtCxPort->CxPort), ENABLE_ID);
   if (CxParams->EnableFilter == NULL && EnableVMHotkey [0] != 0)
     {
@@ -259,7 +259,7 @@ if (CxParams->EnableFilter == NULL)
   }
 else
   {
-  SetFilter (CxParams->EnableFilter, EnableVMHotkey);
+  SetFilter (CxParams->EnableFilter, AROS_STRPTR_BUFFER(EnableVMHotkey));
   if ((CxObjError (CxParams->EnableFilter) != 0) && 
       EnableVMHotkey [0] != 0)
     {
@@ -270,7 +270,7 @@ else
 
 if (CxParams->DisableFilter == NULL)
   {
-  CxParams->DisableFilter = HotKey (DisableVMHotkey, 
+  CxParams->DisableFilter = HotKey (AROS_STRPTR_BUFFER(DisableVMHotkey),
                                    &(ExtCxPort->CxPort), DISABLE_ID);
   if (CxParams->DisableFilter == NULL && DisableVMHotkey [0] != 0)
     {
@@ -281,7 +281,7 @@ if (CxParams->DisableFilter == NULL)
   }
 else
   {
-  SetFilter (CxParams->DisableFilter, DisableVMHotkey);
+  SetFilter (CxParams->DisableFilter, AROS_STRPTR_BUFFER(DisableVMHotkey));
   if ((CxObjError (CxParams->DisableFilter) != 0) &&
       DisableVMHotkey [0] != 0)
     {

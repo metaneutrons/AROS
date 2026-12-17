@@ -429,7 +429,7 @@ main(void)
         PutStr(AROS_CONST_STRPTR("mdnsd: no memory for dnssd.library's sessions\n"));
     }
     /* dnssd.library's port */
-    dport->mp_Node.ln_Name = (STRPTR)DNSSD_IPC_PORT;
+    dport->mp_Node.ln_Name = (char *)DNSSD_IPC_PORT;
     AddPort(dport);
 
     while (running) {

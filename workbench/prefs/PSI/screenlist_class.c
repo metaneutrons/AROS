@@ -127,14 +127,14 @@ LONG ScreenList_DisplayFunc(struct Hook *hook, char **array, struct MUI_PubScree
         */
         {
             if (!GetDisplayInfoData(0, (UBYTE *)&ni, sizeof(ni), DTAG_NAME, desc->DisplayID))
-                strcpy(ni.Name, AROS_CSTR(GetStr(MSG_LIST_UNKNOWNMODE)));
+                strcpy(AROS_CHAR_BUFFER(ni.Name), AROS_CSTR(GetStr(MSG_LIST_UNKNOWNMODE)));
 
             sprintf(buf2, "\33O[%p]", (void *)data->inormal[TestPubScreen(desc->Name) ? 1 : 0]);
         }
 
         *array++ = buf2;
         *array++ = buf1;
-        *array   = ni.Name;
+        *array   = AROS_CHAR_BUFFER(ni.Name);
     }
 
     return 0;

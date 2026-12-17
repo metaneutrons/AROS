@@ -4,6 +4,12 @@
 
 #include <aros/debug.h>
 #include <aros/text.h>
+
+static UBYTE textTheArosDevelopmentTeam[] = "The AROS Development Team";
+static UBYTE textVirtualBluetoothRadio[] = "Virtual Bluetooth radio";
+static UBYTE textSimulatedDualModeHciControllerForTes[] = "Simulated dual-mode HCI controller for testing";
+static UBYTE text2026TheArosDevelopmentTeam[] = "©2026 The AROS Development Team";
+
 #include <exec/exec.h>
 #include <exec/errors.h>
 #include <proto/exec.h>
@@ -432,19 +438,19 @@ LONG vbthci_QueueRequest(struct VBTHCIUnit *unit, struct IOBTHCIReq *ioreq)
         while(tag && (tag->ti_Tag != TAG_END)) {
             switch(tag->ti_Tag) {
             case BTA_Author:
-                *((STRPTR *) tag->ti_Data) = "The AROS Development Team";
+                *((STRPTR *) tag->ti_Data) = textTheArosDevelopmentTeam;
                 count++;
                 break;
             case BTA_ProductName:
-                *((STRPTR *) tag->ti_Data) = "Virtual Bluetooth radio";
+                *((STRPTR *) tag->ti_Data) = textVirtualBluetoothRadio;
                 count++;
                 break;
             case BTA_Description:
-                *((STRPTR *) tag->ti_Data) = "Simulated dual-mode HCI controller for testing";
+                *((STRPTR *) tag->ti_Data) = textSimulatedDualModeHciControllerForTes;
                 count++;
                 break;
             case BTA_Copyright:
-                *((STRPTR *) tag->ti_Data) = "©2026 The AROS Development Team";
+                *((STRPTR *) tag->ti_Data) = text2026TheArosDevelopmentTeam;
                 count++;
                 break;
             case BTA_Version:

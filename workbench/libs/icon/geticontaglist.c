@@ -292,7 +292,7 @@
                     if ((iim.iim_FIB = AllocDosObject(DOS_FIB, TAG_DONE)) != NULL)
                     {
                         iim.iim_FIB->fib_DirEntryType = ST_ROOT;
-                        strncpy(iim.iim_FIB->fib_FileName, AROS_CSTR(name), (namelen < MAXFILENAMELENGTH) ? namelen : MAXFILENAMELENGTH);
+                        strncpy(AROS_CHAR_BUFFER(iim.iim_FIB->fib_FileName), AROS_CSTR(name), (namelen < MAXFILENAMELENGTH) ? namelen : MAXFILENAMELENGTH);
                         icon = FindDeviceIcon(&iim);
                         FreeDosObject(DOS_FIB, iim.iim_FIB);
                     }

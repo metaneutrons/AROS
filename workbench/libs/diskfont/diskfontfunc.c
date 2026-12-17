@@ -8,6 +8,9 @@
 
 #include <exec/initializers.h>
 #include <aros/text.h>
+
+static UBYTE textEmpty[] = "";
+
 #include <dos/dosextens.h>
 #include <proto/dos.h>
 #include <proto/graphics.h>
@@ -22,6 +25,17 @@
 #include <aros/debug.h>
 
 /****************************************************************************************/
+
+/* File dates store the exact 32-bit representation of each signed field. */
+static BOOL ReadDateField(struct Hook *hook, LONG *field, APTR stream)
+{
+    ULONG bits;
+
+    if (!ReadLong(hook, &bits, stream))
+        return FALSE;
+    memcpy(field, &bits, sizeof(*field));
+    return TRUE;
+}
 
 struct DirEntry;
 
@@ -128,7 +142,7 @@ STATIC struct FileEntry *ReadFileEntry(struct ExAllData *ead, struct DiskfontBas
     }
 
     filename = (STRPTR)(retval + 1);
-    strcpy(filename, AROS_CSTR(ead->ed_Name));
+    strcpy(AROS_CHAR_BUFFER(filename), AROS_CSTR(ead->ed_Name));
     retval->FileName = filename;
     retval->FileChanged = *(struct DateStamp *)&ead->ed_Days;
     
@@ -378,7 +392,7 @@ STATIC BOOL StreamOutFileList(struct MinList *filelist, BPTR fh, struct Diskfont
             ok = ok && WriteTagsNum(fh, fe->Attrs[i].tta_Tags, DiskfontBase);
         }
     }
-    ok = ok && WriteString(&DiskfontBase->dsh, "", (APTR)fh);
+    ok = ok && WriteString(&DiskfontBase->dsh, textEmpty, (APTR)fh);
     
     return ok;
 }
@@ -405,9 +419,9 @@ STATIC BOOL StreamInFileList(struct DirEntry *direntry, BPTR fh, struct Diskfont
     {
         D(bug("StreamInFileList: reading data for \"%s\"\n", fe2.FileName));
         
-        ok = ok && ReadLong(&DiskfontBase->dsh, &fe2.FileChanged.ds_Days, (APTR)fh);
-        ok = ok && ReadLong(&DiskfontBase->dsh, &fe2.FileChanged.ds_Minute, (APTR)fh);
-        ok = ok && ReadLong(&DiskfontBase->dsh, &fe2.FileChanged.ds_Tick, (APTR)fh);
+        ok = ok && ReadDateField(&DiskfontBase->dsh, &fe2.FileChanged.ds_Days, (APTR)fh);
+        ok = ok && ReadDateField(&DiskfontBase->dsh, &fe2.FileChanged.ds_Minute, (APTR)fh);
+        ok = ok && ReadDateField(&DiskfontBase->dsh, &fe2.FileChanged.ds_Tick, (APTR)fh);
         D(bug("StreamInFileList: read days: %d minute: %d tick: %d\n",
               fe2.FileChanged.ds_Days, fe2.FileChanged.ds_Minute,
               fe2.FileChanged.ds_Tick));
@@ -456,7 +470,7 @@ STATIC BOOL StreamInFileList(struct DirEntry *direntry, BPTR fh, struct Diskfont
             {
                 fe->DirEntry = direntry;
                 fe->FileName = (STRPTR)(fe+1);
-                strcpy(fe->FileName, AROS_CSTR(fe2.FileName));
+                strcpy(AROS_CHAR_BUFFER(fe->FileName), AROS_CSTR(fe2.FileName));
                 fe->FileChanged = fe2.FileChanged;
                 fe->ContentsID = fe2.ContentsID;
                 fe->SupportedStyles = fe2.SupportedStyles;
@@ -580,9 +594,9 @@ STATIC struct DirEntry *ReadDirEntry(BPTR dirlock, struct DirEntry *direntry, st
         {
             BOOL ok;
             
-            ok = ReadLong(&DiskfontBase->dsh, &direntry->DirChanged.ds_Days, (APTR)fh);
-            ok = ok && ReadLong(&DiskfontBase->dsh, &direntry->DirChanged.ds_Minute, (APTR)fh);
-            ok = ok && ReadLong(&DiskfontBase->dsh, &direntry->DirChanged.ds_Tick, (APTR)fh);
+            ok = ReadDateField(&DiskfontBase->dsh, &direntry->DirChanged.ds_Days, (APTR)fh);
+            ok = ok && ReadDateField(&DiskfontBase->dsh, &direntry->DirChanged.ds_Minute, (APTR)fh);
+            ok = ok && ReadDateField(&DiskfontBase->dsh, &direntry->DirChanged.ds_Tick, (APTR)fh);
 
             if (ok)
                 ok = StreamInFileList(direntry, fh, DiskfontBase);

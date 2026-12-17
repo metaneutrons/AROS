@@ -542,11 +542,11 @@ static CONST_STRPTR handle_version(TEXT *buffer, Tag tag)
         {
             ULONG version = num & 0xffff;
             ULONG revision = num >> 16;
-            snprintf(buffer, STRBUFSIZE, AROS_CSTR(_(MSG_HW_VERSION)), version, revision);
+            snprintf(AROS_CHAR_BUFFER(buffer), STRBUFSIZE, AROS_CSTR(_(MSG_HW_VERSION)), version, revision);
         }
         else
         {
-            strlcpy(buffer, AROS_CSTR(_(MSG_HW_NOVERSION)), STRBUFSIZE);
+            strlcpy(AROS_CHAR_BUFFER(buffer), AROS_CSTR(_(MSG_HW_NOVERSION)), STRBUFSIZE);
         }
     }
     return result;
@@ -584,7 +584,7 @@ static CONST_STRPTR handle_size(TEXT *buffer, Tag tag)
         fraction = num % 10;
         num /= 10;
 
-        snprintf(buffer, STRBUFSIZE, AROS_CSTR(format),
+        snprintf(AROS_CHAR_BUFFER(buffer), STRBUFSIZE, AROS_CSTR(format),
             (long unsigned int)num, '0' + fraction);
     }
     return result;
@@ -597,7 +597,7 @@ static CONST_STRPTR handle_freq(TEXT *buffer, Tag tag)
     {
         ULONG num = IdHardwareNum(tag, NULL);
         {
-            snprintf(buffer, STRBUFSIZE, "%u Hz", (unsigned int)num);
+            snprintf(AROS_CHAR_BUFFER(buffer), STRBUFSIZE, "%u Hz", (unsigned int)num);
         }
     }
     return result;
@@ -610,7 +610,7 @@ static CONST_STRPTR handle_mhz(TEXT *buffer, Tag tag)
     {
         ULONG num = IdHardwareNum(tag, NULL);
         {
-            snprintf(buffer, STRBUFSIZE, "%u MHz", (unsigned int)num);
+            snprintf(AROS_CHAR_BUFFER(buffer), STRBUFSIZE, "%u MHz", (unsigned int)num);
         }
     }
     return result;
@@ -623,7 +623,7 @@ static CONST_STRPTR handle_number(TEXT *buffer, Tag tag)
     {
         ULONG num = IdHardwareNum(tag, NULL);
         {
-            snprintf(buffer, STRBUFSIZE, "%u", (unsigned int)num);
+            snprintf(AROS_CHAR_BUFFER(buffer), STRBUFSIZE, "%u", (unsigned int)num);
         }
     }
     return result;
@@ -636,7 +636,7 @@ static CONST_STRPTR handle_address(TEXT *buffer, Tag tag)
     {
         ULONG num = IdHardwareNum(tag, NULL);
         {
-            snprintf(buffer, STRBUFSIZE, "0x%08x", (unsigned int)num);
+            snprintf(AROS_CHAR_BUFFER(buffer), STRBUFSIZE, "0x%08x", (unsigned int)num);
         }
     }
     return result;
@@ -649,7 +649,7 @@ static CONST_STRPTR handle_hex(TEXT *buffer, Tag tag)
     {
         ULONG num = IdHardwareNum(tag, NULL);
         {
-            snprintf(buffer, STRBUFSIZE, "%08x", (unsigned int)num);
+            snprintf(AROS_CHAR_BUFFER(buffer), STRBUFSIZE, "%08x", (unsigned int)num);
         }
     }
     return result;

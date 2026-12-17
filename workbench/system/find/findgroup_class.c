@@ -4,6 +4,10 @@
 
 #include <proto/dos.h>
 #include <aros/text.h>
+
+static UBYTE textSys[] = "SYS:";
+static UBYTE textEmpty[] = "";
+
 #include <proto/muimaster.h>
 #include <proto/intuition.h>
 #include <proto/asl.h>
@@ -220,7 +224,7 @@ AROS_UFH3S(LONG, list_display_func,
         protbuf[7] = '\0';
 
         // Size
-        snprintf(sizebuf, sizeof sizebuf, "%lu", (long unsigned int)li->fib.fib_Size);
+        snprintf(AROS_CHAR_BUFFER(sizebuf), sizeof sizebuf, "%lu", (long unsigned int)li->fib.fib_Size);
 
         // Date
         datebuf[0] = '\0';
@@ -233,21 +237,21 @@ AROS_UFH3S(LONG, list_display_func,
         dt.dat_StrTime = timebuf;
         DateToStr(&dt);
 
-        *array++ = li->fullname;
-        *array++ = sizebuf;
-        *array++ = protbuf;
-        *array++ = datebuf;
-        *array++ = timebuf;
-        *array++ = li->fib.fib_Comment;
+        *array++ = AROS_CHAR_BUFFER(li->fullname);
+        *array++ = AROS_CHAR_BUFFER(sizebuf);
+        *array++ = AROS_CHAR_BUFFER(protbuf);
+        *array++ = AROS_CHAR_BUFFER(datebuf);
+        *array++ = AROS_CHAR_BUFFER(timebuf);
+        *array++ = AROS_CHAR_BUFFER(li->fib.fib_Comment);
     }
     else
     {
-        *array++ = (STRPTR)_(MSG_LST_FULLPATH);
-        *array++ = (STRPTR)_(MSG_LST_SIZE);
-        *array++ = (STRPTR)_(MSG_LST_ATTRIBUTES);
-        *array++ = (STRPTR)_(MSG_LST_DATE);
-        *array++ = (STRPTR)_(MSG_LST_TIME);
-        *array++ = (STRPTR)_(MSG_LST_COMMENT);
+        *array++ = (char *)_(MSG_LST_FULLPATH);
+        *array++ = (char *)_(MSG_LST_SIZE);
+        *array++ = (char *)_(MSG_LST_ATTRIBUTES);
+        *array++ = (char *)_(MSG_LST_DATE);
+        *array++ = (char *)_(MSG_LST_TIME);
+        *array++ = (char *)_(MSG_LST_COMMENT);
     }
 
     return 0;
@@ -346,7 +350,7 @@ AROS_UFH3S(void, view_func,
     {
         D(bug("[Find::view_func] viewing %s\n", entry->fullname));
         con = Open("CON:////Find Output/CLOSE/AUTO/WAIT", MODE_OLDFILE);
-        snprintf(command, sizeof command, "SYS:Utilities/Multiview \"%s\"", entry->fullname);
+        snprintf(AROS_CHAR_BUFFER(command), sizeof command, "SYS:Utilities/Multiview \"%s\"", entry->fullname);
         if (SystemTags(command,
             SYS_Asynch, TRUE,
             SYS_Input,  con,
@@ -470,9 +474,9 @@ Object *FindGroup__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
         }
     }
 
-    if (path == NULL) path = "SYS:";
-    if (pattern == NULL) pattern = "";
-    if (contents == NULL) contents = "";
+    if (path == NULL) path = textSys;
+    if (pattern == NULL) pattern = textEmpty;
+    if (contents == NULL) contents = textEmpty;
 
     list_constr_hook.h_Entry = (HOOKFUNC)list_constr_func;
     list_destr_hook.h_Entry = (HOOKFUNC)list_destr_func;

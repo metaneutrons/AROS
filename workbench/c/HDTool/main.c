@@ -13,7 +13,7 @@ char *cmdtemplate = "LIST/S,SETUPS/S,INSTALL/S";
 
 LONG doCommand(char *name, STRPTR command, STRPTR args) {
 LONG retval = RETURN_FAIL;
-IPTR myargs[]={0,0,0,0};
+SIPTR myargs[]={0,0,0,0};
 struct RDArgs *rdargs;
 struct RDArgs rda = {{command, strlen(AROS_CSTR(command)), 0}, 0, 0, 0, NULL, 0};
 
@@ -36,7 +36,7 @@ struct RDArgs rda = {{command, strlen(AROS_CSTR(command)), 0}, 0, 0, 0, NULL, 0}
 
 int main(int argc, char **argv) {
 int retval = RETURN_FAIL;
-IPTR myargs[]={0,0};
+SIPTR myargs[]={0,0};
 struct RDArgs *rdargs;
 
 	rdargs = ReadArgs(template, myargs, NULL);

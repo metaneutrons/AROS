@@ -242,9 +242,9 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
     }
     else
     {
-        if (!Prefs_Load(PREFS_PATH_ENV))
+        if (!Prefs_Load(((UBYTE[]){PREFS_PATH_ENV})))
         {
-            if (!Prefs_Load(PREFS_PATH_ENVARC))
+            if (!Prefs_Load(((UBYTE[]){PREFS_PATH_ENVARC})))
             {
                 ShowMessage
                 (

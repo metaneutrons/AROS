@@ -71,7 +71,7 @@ static const TEXT control_template[] =
 /* Claim and parse one mountfile: TRUE if it is a CIFS mount. */
 BOOL CIFS_ReadMount(const struct NetPrefsMountInfo *mi, struct MountedShare *ms)
 {
-    IPTR control_args[NUM_CONTROLARGS] = {0};
+    SIPTR control_args[NUM_CONTROLARGS] = {0};
     struct RDArgs *rd, *res;
     STRPTR buf;
     ULONG len;
@@ -98,7 +98,7 @@ BOOL CIFS_ReadMount(const struct NetPrefsMountInfo *mi, struct MountedShare *ms)
         rd->RDA_Source.CS_Length = len;
         rd->RDA_Flags = RDAF_NOPROMPT;
 
-        res = ReadArgs(control_template, (IPTR *)control_args, rd);
+        res = ReadArgs(control_template, control_args, rd);
         if (res != NULL)
         {
             CONST_STRPTR p = (CONST_STRPTR)control_args[ARG_SERVICE];
@@ -109,7 +109,7 @@ BOOL CIFS_ReadMount(const struct NetPrefsMountInfo *mi, struct MountedShare *ms)
                 STRPTR svc = FilePart((STRPTR)p);
                 ULONG n = (ULONG)(svc - p);
 
-                strlcpy(ms->ms_volume, AROS_CSTR(svc), sizeof(ms->ms_volume));
+                strlcpy(AROS_CHAR_BUFFER(ms->ms_volume), AROS_CSTR(svc), sizeof(ms->ms_volume));
                 n = (n >= 3) ? n - 3 : 0;    /* strip "//" and the '/' */
                 if (n >= sizeof(ms->ms_host))
                     n = sizeof(ms->ms_host) - 1;
@@ -117,13 +117,13 @@ BOOL CIFS_ReadMount(const struct NetPrefsMountInfo *mi, struct MountedShare *ms)
                 ms->ms_host[n] = '\0';
 
                 p = (CONST_STRPTR)control_args[ARG_USERNAME];
-                strlcpy(ms->ms_user, AROS_CSTR(p != NULL ? p : (CONST_STRPTR)""),
+                strlcpy(AROS_CHAR_BUFFER(ms->ms_user), AROS_CSTR(p != NULL ? p : (CONST_STRPTR)""),
                         sizeof(ms->ms_user));
                 p = (CONST_STRPTR)control_args[ARG_WORKGROUP];
-                strlcpy(ms->ms_extra, AROS_CSTR(p != NULL ? p : (CONST_STRPTR)""),
+                strlcpy(AROS_CHAR_BUFFER(ms->ms_extra), AROS_CSTR(p != NULL ? p : (CONST_STRPTR)""),
                         sizeof(ms->ms_extra));
                 p = (CONST_STRPTR)control_args[ARG_PASSWORD];
-                strlcpy(ms->ms_secret, AROS_CSTR(p != NULL ? p : (CONST_STRPTR)""),
+                strlcpy(AROS_CHAR_BUFFER(ms->ms_secret), AROS_CSTR(p != NULL ? p : (CONST_STRPTR)""),
                         sizeof(ms->ms_secret));
 
                 success = TRUE;
@@ -158,11 +158,11 @@ void CIFS_InitShare(struct MountedShare *ms, CONST_STRPTR domain)
     if (domain == NULL || domain[0] == '\0')
         domain = AROS_CONST_STRPTR("workgroup");
 
-    strlcpy(ms->ms_device, CIFS_DEFAULTDEV, sizeof(ms->ms_device));
+    strlcpy(AROS_CHAR_BUFFER(ms->ms_device), CIFS_DEFAULTDEV, sizeof(ms->ms_device));
     ms->ms_host[0] = '\0';
-    strlcpy(ms->ms_volume, "share", sizeof(ms->ms_volume));
-    strlcpy(ms->ms_user, "guest", sizeof(ms->ms_user));
+    strlcpy(AROS_CHAR_BUFFER(ms->ms_volume), "share", sizeof(ms->ms_volume));
+    strlcpy(AROS_CHAR_BUFFER(ms->ms_user), "guest", sizeof(ms->ms_user));
     ms->ms_secret[0] = '\0';
-    strlcpy(ms->ms_extra, AROS_CSTR(domain), sizeof(ms->ms_extra));
+    strlcpy(AROS_CHAR_BUFFER(ms->ms_extra), AROS_CSTR(domain), sizeof(ms->ms_extra));
     ms->ms_active = TRUE;
 }

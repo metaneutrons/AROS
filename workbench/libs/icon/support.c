@@ -41,8 +41,8 @@ BPTR __OpenIcon_WB(CONST_STRPTR name, LONG mode, struct IconBase *IconBase)
         
         if(path != NULL)
         {
-            strlcpy(path, AROS_CSTR(name), length);
-            strlcat(path, ".info", length);
+            strlcpy(AROS_CHAR_BUFFER(path), AROS_CSTR(name), length);
+            strlcat(AROS_CHAR_BUFFER(path), ".info", length);
             
             file = Open(path, mode);
             
@@ -85,7 +85,7 @@ BPTR __OpenDefaultIcon_WB(CONST_STRPTR name, LONG mode, struct IconBase *IconBas
         TEXT  buffer[256]; /* Filename buffer; should be more than large enough */
         ULONG copied;      /* Number of bytes copied */
         
-        copied = snprintf(buffer, sizeof(buffer), "%s/def_%s.info", path, name);
+        copied = snprintf(AROS_CHAR_BUFFER(buffer), sizeof(buffer), "%s/def_%s.info", path, name);
         
         if (copied < sizeof(buffer)) /* check for truncation */
         {
@@ -436,7 +436,7 @@ BPTR __LockObject_WB(CONST_STRPTR name, LONG mode, struct IconBase *IconBase)
         
         if (sizeof(buffer) >= length)
         {
-            strlcpy(buffer, AROS_CSTR(name), length);
+            strlcpy(AROS_CHAR_BUFFER(buffer), AROS_CSTR(name), length);
             lock = Lock(buffer, mode);
         }
     }

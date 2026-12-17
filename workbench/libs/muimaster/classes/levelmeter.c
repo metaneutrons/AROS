@@ -308,7 +308,7 @@ static ULONG Levelmeter_ApplyTags(struct Levelmeter_DATA *data,
         /* A label field higher than the default follows the font */
         if ((label[0] != '\0') != (data->label[0] != '\0'))
             changes |= LEVELMETER_CHANGE_RELAYOUT;
-        strncpy(data->label, AROS_CSTR(label), sizeof(data->label) - 1);
+        strncpy(AROS_CHAR_BUFFER(data->label), AROS_CSTR(label), sizeof(data->label) - 1);
         data->label[sizeof(data->label) - 1] = '\0';
         changes |= LEVELMETER_CHANGE_FULL;
     }

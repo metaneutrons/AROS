@@ -126,7 +126,7 @@ LONG __saveds ASM PM_SetItemAttrsA(
                 if(tag->ti_Data) {
                     p->Title=PM_Mem_Alloc(strlen(AROS_CSTR((STRPTR)tag->ti_Data))+1);
                     if(p->Title) {
-                        strcpy(p->Title, AROS_CSTR((STRPTR)tag->ti_Data));
+                        strcpy(AROS_CHAR_BUFFER(p->Title), AROS_CSTR((STRPTR)tag->ti_Data));
                         count++;
                     } else {
                         p->Title=0L;

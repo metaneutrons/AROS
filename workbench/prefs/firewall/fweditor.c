@@ -10,6 +10,12 @@
 
 #include <exec/types.h>
 #include <aros/text.h>
+
+static UBYTE textThemeimagesAddsmallMbr[] = "THEMEIMAGES:AddSmall.mbr";
+static UBYTE textThemeimagesDeletesmallMbr[] = "THEMEIMAGES:DeleteSmall.mbr";
+static UBYTE textThemeimagesUpsmallMbr[] = "THEMEIMAGES:UpSmall.mbr";
+static UBYTE textThemeimagesDownsmallMbr[] = "THEMEIMAGES:DownSmall.mbr";
+
 #include <exec/memory.h>
 #include <libraries/mui.h>
 #include <utility/hooks.h>
@@ -440,10 +446,10 @@ Object *FWEditor__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
 {
     static const STRPTR themeImages[] =
     {
-        "THEMEIMAGES:AddSmall.mbr",
-        "THEMEIMAGES:DeleteSmall.mbr",
-        "THEMEIMAGES:UpSmall.mbr",
-        "THEMEIMAGES:DownSmall.mbr",
+        textThemeimagesAddsmallMbr,
+        textThemeimagesDeletesmallMbr,
+        textThemeimagesUpsmallMbr,
+        textThemeimagesDownsmallMbr,
         NULL
     };
     struct FWEditor_DATA *data;
@@ -854,7 +860,7 @@ IPTR FWEditor__MUIM_PrefsEditor_ImportFH(
     numFilterRules = 0;
     if (fh != BNULL)
     {
-        while (FGets(fh, line, sizeof(line) - 1) &&
+        while (FGets(fh, AROS_STRPTR_BUFFER(line), sizeof(line) - 1) &&
                numFilterRules < FW_MAX_FILTER_RULES)
         {
             struct FilterRule rule;
@@ -863,9 +869,9 @@ IPTR FWEditor__MUIM_PrefsEditor_ImportFH(
         }
     }
 
-    ReadNATConf(PREFS_PATH_ENV);
+    ReadNATConf(((UBYTE[]){PREFS_PATH_ENV}));
     if (numNatRules == 0)
-        ReadNATConf(PREFS_PATH_ENVARC);
+        ReadNATConf(((UBYTE[]){PREFS_PATH_ENVARC}));
 
     PopulateListsFromRules(data);
     return TRUE;

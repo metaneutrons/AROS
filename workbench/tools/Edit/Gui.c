@@ -300,7 +300,7 @@ struct Scroll *add_prop(struct Window *win)
 	if (win->Flags & WFLG_BACKDROP)
 	{
 		/* Yes this is actually a (struct Gadget *)... */
-		if ((pg = (struct Scroll *)NewObject(NULL, "propgclass",
+		if ((pg = (struct Scroll *)NewObject(NULL, ((UBYTE[]){"propgclass"}),
 						GA_Top,         0,
 						GA_Left,        win->Width - 10,
 						GA_Width,       10,
@@ -336,7 +336,7 @@ struct Scroll *add_prop(struct Window *win)
 		di = (void *) GetScreenDrawInfo(win->WScreen);
 
 		/* We need to get size-gadget height, to adjust properly arrows */
-		if((dummy = (struct Image *) NewObject(NULL, "sysiclass",
+		if((dummy = (struct Image *) NewObject(NULL, ((UBYTE[]){"sysiclass"}),
 								SYSIA_Which, SIZEIMAGE,
 								SYSIA_DrawInfo, (IPTR)di,
 								TAG_END) ))
@@ -348,7 +348,7 @@ struct Scroll *add_prop(struct Window *win)
 			DisposeObject(dummy);
 
 			/* Get the boopsi image of the up and down arrow */
-			if((pg->upimage = (struct Image *) NewObject(NULL, "sysiclass",
+			if((pg->upimage = (struct Image *) NewObject(NULL, ((UBYTE[]){"sysiclass"}),
 								SYSIA_Which, UPIMAGE,
 								SYSIA_DrawInfo, (IPTR)di,
 								TAG_END) ))
@@ -356,7 +356,7 @@ struct Scroll *add_prop(struct Window *win)
 				pg->up.GadgetRender = pg->up.SelectRender = (APTR)pg->upimage;
 				height = pg->upimage->Height;
 
-				if((pg->downimage = (struct Image *) NewObject(NULL, "sysiclass",
+				if((pg->downimage = (struct Image *) NewObject(NULL, ((UBYTE[]){"sysiclass"}),
 								SYSIA_Which, DOWNIMAGE,
 								SYSIA_DrawInfo, (IPTR)di,
 								TAG_END) ))
@@ -490,7 +490,7 @@ void load_pens( void )
 		WORD *offset = (WORD *)&prefs.pen, *dst;
 
 		/* Get a copy of the correct pens for the screen */
-		for(dst=(UWORD *)&pen; (char *)dst < (char *)&pen+sizeof(pen); offset++)
+		for(dst=(WORD *)&pen; (char *)dst < (char *)&pen+sizeof(pen); offset++)
 			*dst++ = (*offset < 0 ? -(*offset) - 1 : di->dri_Pens[ *offset ]);
 
 		fginfo = (prefs.use_pub ? 0 : di->dri_Pens[FILLTEXTPEN]);
@@ -502,7 +502,7 @@ void load_pens( void )
 			fginfo = MenuTags[0].ti_Data, bginfo = di->dri_Pens[BARBLOCKPEN];
 
 		/* Get screen depth-arrange image width */
-		if((dummy = (struct Image *) NewObject(NULL, "sysiclass",
+		if((dummy = (struct Image *) NewObject(NULL, ((UBYTE[]){"sysiclass"}),
 							SYSIA_Which, SDEPTHIMAGE,
 							SYSIA_DrawInfo, (IPTR)di,
 							TAG_END) ) )

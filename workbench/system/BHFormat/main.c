@@ -105,7 +105,7 @@ void ReportErrSz( ErrorType ert, LONG err, const char * pszMessage, ... )
     if( err != -1 )
 	(void) Fault( err ? err : IoErr(),
 		      (_WBenchMsg && !pszMessage) ? 0 : "",
-		      szSysMessage, FAULT_MAX );
+		      AROS_STRPTR_BUFFER(szSysMessage), FAULT_MAX );
 
     strcpy( szFormat, AROS_CSTR(_(MSG_FORMAT)) );
     strcat( szFormat, apszErrorTypes[ert] );
@@ -327,7 +327,7 @@ BOOL bGetDosDevice(struct DosList *pdlDevice, ULONG flags)
 
     /* Unlike most BCPL strings, this one is guaranteed to be null-
        terminated. */
-    pszExecDevice = AROS_BSTR_ADDR(pfssm->fssm_Device);
+    pszExecDevice = AROS_CHAR_BUFFER(AROS_BSTR_ADDR(pfssm->fssm_Device));
     ExecUnit = pfssm->fssm_Unit;
     ExecDeviceFlags = pfssm->fssm_Flags;
     MaxTransfer = pdenDevice->de_MaxTransfer;

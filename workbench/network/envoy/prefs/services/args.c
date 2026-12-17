@@ -43,14 +43,14 @@ BOOL ReadArguments(int argc, char **argv)
             if (wbarg->wa_Lock && *wbarg->wa_Name)
             {
                 olddir = CurrentDir(wbarg->wa_Lock);
-                if ((dobj = GetDiskObject(wbarg->wa_Name)))
+                if ((dobj = GetDiskObject(AROS_STRPTR_BUFFER(wbarg->wa_Name))))
                 {
                     args[FROM] = (SIPTR)wbarg->wa_Name;
-                    if ((tooltype = FindToolType(dobj->do_ToolTypes, "ACTION")))
+                    if ((tooltype = FindToolType(dobj->do_ToolTypes, ((UBYTE[]){"ACTION"}))))
                     {
-                        if (MatchToolValue(tooltype, "USE"))
+                        if (MatchToolValue(tooltype, ((UBYTE[]){"USE"})))
                             args[USE] = TRUE;
-                        else if (MatchToolValue(tooltype, "SAVE"))
+                        else if (MatchToolValue(tooltype, ((UBYTE[]){"SAVE"})))
                             args[SAVE] = TRUE;
                     }
                     FreeDiskObject(dobj);

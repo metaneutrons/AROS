@@ -490,7 +490,7 @@ static LONG SpeakSegment(struct SpeakBase *base, struct SpeakHandle *handle,
         if (phonemes == NULL)
             return ERROR_NO_FREE_STORE;
         if (Translate((CONST_STRPTR)data + begin, input_length,
-                      phonemes, output_length) != 0)
+                      AROS_STRPTR_BUFFER(phonemes), output_length) != 0)
             result = ERROR_UNKNOWN;
         else
             result = NarratorWrite(base, (const UBYTE *)phonemes,

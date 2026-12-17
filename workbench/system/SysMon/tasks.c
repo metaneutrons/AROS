@@ -5,6 +5,13 @@
 #include <aros/config.h>
 #include <aros/text.h>
 
+static UBYTE textDash[] = "---";
+static UBYTE textDashTime[] = "---.--.--";
+static UBYTE textCpu[] = "CPU";
+static UBYTE textCpuAlt[] = "CPU %";
+static UBYTE textCpuTime[] = "CPU Time";
+
+
 #define DEBUG 0
 #include <aros/debug.h>
 
@@ -239,7 +246,7 @@ AROS_UFH3(struct TaskInfo *, TasksListConstructFunction,
         switch (curTask->tc_State)
         {
         case TS_REMOVED:
-            ti->ti_Node.ln_Name = StrDup(data->msg_task_tombstoned);
+            ti->ti_Node.ln_Name = AROS_CHAR_BUFFER(StrDup(data->msg_task_tombstoned));
             break;
         case TS_RUN:
         case TS_READY:
@@ -248,11 +255,11 @@ AROS_UFH3(struct TaskInfo *, TasksListConstructFunction,
             ti->ti_Flags |= TIF_VALID;
             if (curTask->tc_Node.ln_Name)
             {
-                ti->ti_Node.ln_Name = StrDup(AROS_CONST_STRPTR(curTask->tc_Node.ln_Name));
+                ti->ti_Node.ln_Name = AROS_CHAR_BUFFER(StrDup(AROS_CONST_STRPTR(curTask->tc_Node.ln_Name)));
                 break;
             }
         default:
-            ti->ti_Node.ln_Name = StrDup(data->msg_task_unknown);
+            ti->ti_Node.ln_Name = AROS_CHAR_BUFFER(StrDup(data->msg_task_unknown));
             break;
         }
 
@@ -592,7 +599,7 @@ AROS_UFH3(APTR, TasksListDisplayFunction,
 
     if (ti)
     {
-        type = (ti->ti_Node.ln_Type == NT_TASK) ? data->msg_task : data->msg_process;
+        type = AROS_CHAR_BUFFER((ti->ti_Node.ln_Type == NT_TASK) ? data->msg_task : data->msg_process);
 
         if (!(ti->ti_Flags & TIF_VALID))
         {
@@ -604,8 +611,8 @@ AROS_UFH3(APTR, TasksListDisplayFunction,
             RawDoFmt(badstr_tmpl, (RAWARG)&fmtdata, RAWFMTFUNC_STRING, data->tld_BufType);
             strings[col++] = data->tld_BufName;
 #if defined(__AROSPLATFORM_SMP__)
-            strings[col++] = "---";
-            strings[col++] = "---.--.--";
+            strings[col++] = textDash;
+            strings[col++] = textDashTime;
 #endif
             strings[col++] = data->tld_BufPrio;
             strings[col++] = data->tld_BufType;
@@ -614,7 +621,7 @@ AROS_UFH3(APTR, TasksListDisplayFunction,
         {
             fmtdata[0] = (IPTR)ti->ti_Node.ln_Pri;
             RawDoFmt("%id ", (RAWARG)&fmtdata, RAWFMTFUNC_STRING, data->tld_BufPrio);
-            strings[col++] = ti->ti_Node.ln_Name;
+            strings[col++] = AROS_STRPTR_BUFFER(ti->ti_Node.ln_Name);
 #if defined(__AROSPLATFORM_SMP__)
             fmtdata[0] = (IPTR)ti->ti_CPU;
             RawDoFmt("%03iu ", (RAWARG)&fmtdata, RAWFMTFUNC_STRING, data->tld_BufCPU);
@@ -632,7 +639,7 @@ AROS_UFH3(APTR, TasksListDisplayFunction,
             RawDoFmt("%3id:%02id:%02id.%02id", (RAWARG)&fmtdata, RAWFMTFUNC_STRING, data->tld_BufTime);
             strings[col++] = data->tld_BufTime;
             strings[col++] = data->tld_BufPrio;
-            strings[col++] = type;
+            strings[col++] = AROS_STRPTR_BUFFER(type);
         }
     }
     else
@@ -662,7 +669,7 @@ AROS_UFH3(APTR, TasksListDisplayFunction,
             strings[col++] = data->tld_BufSortCol;
         }
         else
-            strings[col++] = "CPU";
+            strings[col++] = textCpu;
 #endif
 
         if (data->tasklistSortColumn == col)
@@ -672,7 +679,7 @@ AROS_UFH3(APTR, TasksListDisplayFunction,
             strings[col++] = data->tld_BufSortCol;
         }
         else
-            strings[col++] = "CPU %";
+            strings[col++] = textCpuAlt;
 
         if (data->tasklistSortColumn == col)
         {
@@ -681,7 +688,7 @@ AROS_UFH3(APTR, TasksListDisplayFunction,
             strings[col++] = data->tld_BufSortCol;
         }
         else
-            strings[col++] = "CPU Time";
+            strings[col++] = textCpuTime;
 
         if (data->tasklistSortColumn == col)
         {

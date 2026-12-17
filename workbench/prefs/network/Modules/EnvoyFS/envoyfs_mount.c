@@ -108,7 +108,7 @@ BOOL EFS_WriteMount(FILE *f, const struct MountedShare *ms)
 /* Defaults for a freshly added Envoy share. */
 void EFS_InitShare(struct MountedShare *ms, CONST_STRPTR domain)
 {
-    strlcpy(ms->ms_device, EFS_DEFAULTDEV, sizeof(ms->ms_device));
+    strlcpy(AROS_CHAR_BUFFER(ms->ms_device), EFS_DEFAULTDEV, sizeof(ms->ms_device));
     ms->ms_host[0]   = '\0';
     ms->ms_volume[0] = '\0';
     ms->ms_user[0]   = '\0';

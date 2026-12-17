@@ -206,7 +206,7 @@ static int ReadConfig(CONST_STRPTR filename, struct List *entries)
         Printf(AROS_CONST_STRPTR("EfsConfig: cannot open %s\n"), filename);
         return RETURN_ERROR;
     }
-    while (FGets(fh, line, sizeof(line)))
+    while (FGets(fh, AROS_STRPTR_BUFFER(line), sizeof(line)))
     {
         char *p = Word(line, word, sizeof(word));
         lineno++;

@@ -26,7 +26,7 @@ static void app_CopyStr(STRPTR dst, CONST_STRPTR src, ULONG size)
 {
     if (!src)
         src = AROS_CONST_STRPTR("");
-    strncpy(dst, AROS_CSTR(src), size - 1);
+    strncpy(AROS_CHAR_BUFFER(dst), AROS_CSTR(src), size - 1);
     dst[size - 1] = '\0';
 }
 
@@ -53,7 +53,7 @@ static STRPTR app_ProgramPath(struct TagItem *tags)
              && wbs->sm_NumArgs > 0)
     {
         if (NameFromLock(wbs->sm_ArgList[0].wa_Lock, path, 1024)
-            && AddPart(path, wbs->sm_ArgList[0].wa_Name, 1024))
+            && AddPart(path, AROS_STRPTR_BUFFER(wbs->sm_ArgList[0].wa_Name), 1024))
             return path;
     }
     else
@@ -103,12 +103,12 @@ static void app_BuildIdent(STRPTR dst, struct AppEntry *ae, ULONG n)
         while (v /= 10);
         *--p = '_';
     }
-    strcpy(dst, AROS_CSTR(ae->ae_Name));
-    strcat(dst, AROS_CSTR(p));
+    strcpy(AROS_CHAR_BUFFER(dst), AROS_CSTR(ae->ae_Name));
+    strcat(AROS_CHAR_BUFFER(dst), AROS_CSTR(p));
     if (ae->ae_URL[0])
     {
-        strcat(dst, ".");
-        strncat(dst, AROS_CSTR(ae->ae_URL), APP_IDENTMAX - strlen(AROS_CSTR(dst)) - 1);
+        strcat(AROS_CHAR_BUFFER(dst), ".");
+        strncat(AROS_CHAR_BUFFER(dst), AROS_CSTR(ae->ae_URL), APP_IDENTMAX - strlen(AROS_CSTR(dst)) - 1);
     }
 }
 
@@ -147,12 +147,12 @@ static STRPTR app_PrefsName(struct AppEntry *ae, struct TagItem *tags)
         return NULL;
     if (dir && *dir)
     {
-        strncpy(name, AROS_CSTR(dir), APP_PATHMAX - 1);
+        strncpy(AROS_CHAR_BUFFER(name), AROS_CSTR(dir), APP_PATHMAX - 1);
         if (name[strlen(AROS_CSTR(name)) - 1] != '/' && name[strlen(AROS_CSTR(name)) - 1] != ':')
-            strncat(name, "/", APP_PATHMAX - strlen(AROS_CSTR(name)) - 1);
+            strncat(AROS_CHAR_BUFFER(name), "/", APP_PATHMAX - strlen(AROS_CSTR(name)) - 1);
     }
-    strncat(name, AROS_CSTR(base), APP_PATHMAX - strlen(AROS_CSTR(name)) - 1);
-    strncat(name, ".xml", APP_PATHMAX - strlen(AROS_CSTR(name)) - 1);
+    strncat(AROS_CHAR_BUFFER(name), AROS_CSTR(base), APP_PATHMAX - strlen(AROS_CSTR(name)) - 1);
+    strncat(AROS_CHAR_BUFFER(name), ".xml", APP_PATHMAX - strlen(AROS_CSTR(name)) - 1);
     return name;
 }
 

@@ -269,7 +269,7 @@ IPTR ExecuteCommand__MUIM_ExecuteCommand_ExecuteCommand
             (
                 sizeof(buffer) > snprintf
                 (
-                    buffer, sizeof(buffer),
+                    AROS_CHAR_BUFFER(buffer), sizeof(buffer),
                     "CON:////%s/CLOSE/AUTO/WAIT", _(MSG_CONSOLE_TITLE)
                 )
             )

@@ -495,7 +495,7 @@ static void BuildReply(struct NIPCBase *NIPCBase, const UBYTE *pkt, ULONG len, s
 
     if (!PbInit(&pb, n + entities + realms + 4, len + entities * NIPC_NAMESIZE + realms * 64 + 512))
         return;
-    LocalHostName(NIPCBase, self, sizeof(self));
+    LocalHostName(NIPCBase, AROS_STRPTR_BUFFER(self), sizeof(self));
 
     for (i = 0; i < n; i++)
     {

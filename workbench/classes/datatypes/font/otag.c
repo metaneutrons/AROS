@@ -109,11 +109,11 @@ STATIC struct FontContentsHeader *ReadOutlines(BPTR lock, STRPTR name)
     /* Chage extension */
     memset(&NewName, 0, MAX_NAME_LEN);                                          /* Set to NULLs */
     strncpy(NewName, AROS_CSTR(name), MAX_NAME_LEN - 1);                                   /* Copy name to buffer */
-    if (!(Suffix = strstr(NewName, FTSUFFIX))) {
+    if (!(Suffix = AROS_STRPTR_BUFFER(strstr(NewName, FTSUFFIX)))) {
         SetIoErr(ERROR_OBJECT_WRONG_TYPE);
         return NULL;
     }
-    strncpy(Suffix, OTSUFFIX, SUFFIX_LEN);                                        /* Replace ".font" with ".otag" */
+    strncpy(AROS_CHAR_BUFFER(Suffix), OTSUFFIX, SUFFIX_LEN);                                        /* Replace ".font" with ".otag" */
 
     /* Open .otag file and get its size */
 
@@ -196,7 +196,7 @@ STATIC struct FontContentsHeader *ReadOutlines(BPTR lock, STRPTR name)
                         ysize = Sizes[I+1];
 #endif
                         TFC = &TFontContents(FCH)[I];
-                        SNPrintf(TFC->tfc_FileName, MAXFONTPATH, AROS_CONST_STRPTR("%s/%ld"), name, ysize);
+                        SNPrintf(AROS_STRPTR_BUFFER(TFC->tfc_FileName), MAXFONTPATH, AROS_CONST_STRPTR("%s/%ld"), name, ysize);
                         D(bug("[font.datatype] %s: '%s'\n", __func__, TFC->tfc_FileName));
                         TFC->tfc_TagCount = 1;                                      /* TAG_DONE */
                         TFC->tfc_YSize = ysize;

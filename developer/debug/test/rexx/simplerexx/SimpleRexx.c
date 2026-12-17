@@ -232,8 +232,8 @@ short SendARexxMsg(AREXXCONTEXT RexxContext,char *RString,
 	if (RexxContext) if (RString)
 	{
 		if ((rmsg=CreateRexxMsg(RexxContext->ARexxPort,
-					RexxContext->Extension,
-					RexxContext->PortName)))
+					AROS_STRPTR_BUFFER(RexxContext->Extension),
+					AROS_STRPTR_BUFFER(RexxContext->PortName))))
 		{
 			rmsg->rm_Action=RXCOMM | (StringFile ?
 							(1L << RXFB_STRING):0);
@@ -414,7 +414,7 @@ AREXXCONTEXT InitARexx(char *AppName,char *Extension)
 			}
 
 			RexxContext->ARexxPort=CreatePort(
-						RexxContext->PortName,0);
+						AROS_STRPTR_BUFFER(RexxContext->PortName),0);
 			Permit();
 		}
 

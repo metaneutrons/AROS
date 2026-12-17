@@ -4,6 +4,9 @@
 
 #include <aros/debug.h>
 #include <aros/text.h>
+
+static UBYTE textValue[] = "\"\"";
+
 #include <proto/dos.h>
 #include <proto/exec.h>
 #include <proto/icon.h>
@@ -962,7 +965,7 @@ AROS_LH1(struct TextFont *, New_OpenFont,
             name = textAttr->ta_Name;
         } else {
             *sizestr = '\0';
-            name = "\"\"";
+            name = textValue;
         }
         main_output(AROS_CONST_STRPTR("OpenFont"), name, sizestr, (IPTR)result, TRUE, FALSE);
     }
@@ -1229,7 +1232,7 @@ void GetVolName(BPTR lock, char *buf, int maxlen)
 
     if (lock == BNULL)
     {
-        NameFromLock(lock, buf, maxlen);
+        NameFromLock(lock, AROS_STRPTR_BUFFER(buf), maxlen);
         buf[maxlen - 1] = '\0';
         return;
     }
