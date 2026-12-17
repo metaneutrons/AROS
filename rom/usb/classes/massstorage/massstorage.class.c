@@ -6,7 +6,6 @@
  */
 
 #include <aros/isoascii.h>
-#include <string.h>
 #include "debug.h"
 
 #include "massstorage.class.h"
@@ -3964,69 +3963,6 @@ BOOL nApplyFallback(struct NepClassMS *ncm, ULONG flag, CONST_STRPTR name,
 #undef  ps
 #define ps nh->nh_PsdBase
 
-/* A raw copy of the AROS hybrid live CD exposes a GPT on USB. Its
- * firmware partition is not the system volume. Require the xorriso
- * mapping of the first data partition to the ISO primary descriptor
- * before preferring the whole-device CD filesystem over partitions. */
-static BOOL nHasLiveCDLayout(const UBYTE *buf)
-{
-    static const UBYTE entriesLBA[8] = { 2 };
-    static const UBYTE descriptorLBA[8] = { 64 };
-    static const UBYTE gapName[8] = { 'G', 0, 'a', 0, 'p', 0, '0', 0 };
-
-    return buf[450] == 0xee && buf[510] == 0x55 && buf[511] == 0xaa &&
-           !memcmp(buf + 512, "EFI PART", 8) &&
-           !memcmp(buf + 512 + 72, entriesLBA, sizeof(entriesLBA)) &&
-           !memcmp(buf + 1024 + 32, descriptorLBA, sizeof(descriptorLBA)) &&
-           !memcmp(buf + 1024 + 56, gapName, sizeof(gapName));
-}
-
-static BOOL nHasLiveCDDescriptors(const UBYTE *buf)
-{
-    static const char primary[] = "\001CD001\001\0AROS-";
-    static const char eltorito[] = "\0CD001\001EL TORITO SPECIFICATION";
-
-    return !memcmp(buf, primary, sizeof(primary) - 1) &&
-           !memcmp(buf + 40, "AROS Live CD ", 13) &&
-           !memcmp(buf + 2048, eltorito, sizeof(eltorito) - 1);
-}
-
-static BOOL nReadLiveCD(struct NepClassMS *ncm, UBYTE *buf, ULONG offset, ULONG length)
-{
-    struct NepMSBase *nh = ncm->ncm_ClsBase;
-    struct IOStdReq *io = &nh->nh_IOReq;
-
-    io->io_Command = CMD_READ;
-    io->io_Data = buf;
-    io->io_Offset = offset;
-    io->io_Actual = 0;
-    io->io_Length = length;
-    return !nIOCmdTunnel(ncm, io) && io->io_Actual == length;
-}
-
-static BOOL nIsLiveCD(struct NepClassMS *ncm)
-{
-    struct NepMSBase *nh = ncm->ncm_ClsBase;
-    UBYTE *buf;
-    BOOL found;
-
-    if(ncm->ncm_DeviceType != PDT_DIRECT_ACCESS ||
-       ncm->ncm_BlockSize != 512 || ncm->ncm_Geometry.dg_TotalSectors < 72)
-        return FALSE;
-
-    buf = psdAllocVec(4096);
-    if(!buf)
-        return FALSE;
-
-    found = nReadLiveCD(ncm, buf, 0, 3 * 512) &&
-            nHasLiveCDLayout(buf) &&
-            nReadLiveCD(ncm, buf, 16 * 2048, 4096) &&
-            nHasLiveCDDescriptors(buf);
-    nh->nh_IOReq.io_Data = NULL;
-    psdFreeVec(buf);
-    return found;
-}
-
 /* /// "nRemovableTask()" */
 AROS_UFH0(void, GM_UNIQUENAME(nRemovableTask))
 {
@@ -4185,10 +4121,6 @@ AROS_UFH0(void, GM_UNIQUENAME(nRemovableTask))
                                     }
                                 }
                                 // find and mount partitions
-                                else if(ncm->ncm_CUC->cuc_AutoMountCD && nIsLiveCD(ncm))
-                                {
-                                    mounted = AutoMountCD(ncm);
-                                }
                                 else if(CheckPartitions(ncm))
                                 {
                                     mounted = TRUE;
