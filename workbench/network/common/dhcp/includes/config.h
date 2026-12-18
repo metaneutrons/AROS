@@ -120,6 +120,7 @@
 #include <proto/miami.h>
 #include <utility/hooks.h>
 #include <utility/tagitem.h>
+#include <netinet/in.h>
 #include <net/if.h>
 #include <net/if_dl.h>
 #include <net/route.h>
@@ -158,9 +159,6 @@ const char *aros_inet_ntop(int af, const void *src, char *dst, LONG size);
     *(x) = _xt.tv_sec;          \
 } while (0)
 
-#ifndef INADDR_LOOPBACK
-#define INADDR_LOOPBACK 0x7f000001
-#endif
 #undef F_SETFD
 
 /* AROS's exec/types.h defines TEXT as typedef unsigned char TEXT;
