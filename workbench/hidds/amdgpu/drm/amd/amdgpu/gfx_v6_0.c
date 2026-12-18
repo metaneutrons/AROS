@@ -2201,8 +2201,10 @@ static u64 gfx_v6_0_ring_get_wptr(struct amdgpu_ring *ring)
 		return RREG32(mmCP_RB1_WPTR);
 	else if (ring == &adev->gfx.compute_ring[1])
 		return RREG32(mmCP_RB2_WPTR);
-	else
-		BUG();
+
+	/* BUG() only logs on AROS and returns. */
+	BUG();
+	return 0;
 }
 
 static void gfx_v6_0_ring_set_wptr_gfx(struct amdgpu_ring *ring)
