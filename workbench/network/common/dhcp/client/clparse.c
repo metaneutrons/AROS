@@ -399,10 +399,8 @@ void read_client_leases ()
 	ALIAS client-lease-statement |
 	KEY key-definition */
 
-void parse_client_statement (cfile, ip, config)
-	struct parse *cfile;
-	struct interface_info *ip;
-	struct client_config *config;
+void parse_client_statement (struct parse *cfile, struct interface_info *ip,
+    struct client_config *config)
 {
 	int token;
 	const char *val;
@@ -944,10 +942,8 @@ parse_option_list(struct parse *cfile, struct option ***list)
 /* interface-declaration :==
    	INTERFACE string LBRACE client-declarations RBRACE */
 
-void parse_interface_declaration (cfile, outer_config, name)
-	struct parse *cfile;
-	struct client_config *outer_config;
-	char *name;
+void parse_interface_declaration (struct parse *cfile,
+    struct client_config *outer_config, char *name)
 {
 	int token;
 	const char *val;
@@ -1061,8 +1057,7 @@ int interface_or_dummy (struct interface_info **pi, const char *name)
 	return 1;
 }
 
-void make_client_state (state)
-	struct client_state **state;
+void make_client_state (struct client_state **state)
 {
 	*state = ((struct client_state *)dmalloc (sizeof **state, MDL));
 	if (!*state)
@@ -1070,9 +1065,8 @@ void make_client_state (state)
 	memset (*state, 0, sizeof **state);
 }
 
-void make_client_config (client, config)
-	struct client_state *client;
-	struct client_config *config;
+void make_client_config (struct client_state *client,
+    struct client_config *config)
 {
 	client -> config = (((struct client_config *)
 			     dmalloc (sizeof (struct client_config), MDL)));
@@ -1095,9 +1089,7 @@ void make_client_config (client, config)
 		client-lease-declarations client-lease-declaration */
 
 
-void parse_client_lease_statement (cfile, is_static)
-	struct parse *cfile;
-	int is_static;
+void parse_client_lease_statement (struct parse *cfile, int is_static)
 {
 	struct client_lease *lease;
 	struct interface_info *ip = (struct interface_info *)0;
@@ -1213,11 +1205,9 @@ void parse_client_lease_statement (cfile, is_static)
 	EXPIRE time-decl |
 	KEY id */
 
-void parse_client_lease_declaration (cfile, lease, ipp, clientp)
-	struct parse *cfile;
-	struct client_lease *lease;
-	struct interface_info **ipp;
-	struct client_state **clientp;
+void parse_client_lease_declaration (struct parse *cfile,
+    struct client_lease *lease, struct interface_info **ipp,
+    struct client_state **clientp)
 {
 	int token;
 	const char *val;
@@ -2180,10 +2170,8 @@ parse_client6_iaprefix_statement(struct parse *cfile)
 }
 #endif /* DHCPv6 */
 
-void parse_string_list (cfile, lp, multiple)
-	struct parse *cfile;
-	struct string_list **lp;
-	int multiple;
+void parse_string_list (struct parse *cfile, struct string_list **lp,
+    int multiple)
 {
 	int token;
 	const char *val;
@@ -2230,9 +2218,8 @@ void parse_string_list (cfile, lp, multiple)
 	}
 }
 
-void parse_reject_statement (cfile, config)
-	struct parse *cfile;
-	struct client_config *config;
+void parse_reject_statement (struct parse *cfile,
+    struct client_config *config)
 {
 	int token;
 	const char *val;
@@ -2294,10 +2281,7 @@ void parse_reject_statement (cfile, config)
 			| DYNAMIC_BOOTP
 			| UNKNOWN_CLIENTS */
 
-int parse_allow_deny (oc, cfile, flag)
-	struct option_cache **oc;
-	struct parse *cfile;
-	int flag;
+int parse_allow_deny (struct option_cache **oc, struct parse *cfile, int flag)
 {
 	parse_warn (cfile, "allow/deny/ignore not permitted here.");
 	skip_to_semi (cfile);
