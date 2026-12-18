@@ -48,6 +48,71 @@ and creates one UEFI El Torito entry. The GPT protective MBR has
 no boot code. Write the same image to optical media or a USB stick.
 DOS checks the x86_64 signature in `AROS.boot` at the volume root.
 
+### Installing the UEFI-only build on a blank QEMU disk
+
+Create a new raw disk with `qemu-img create -f raw disk.raw 4G`. Attach
+it as the primary IDE disk and boot the ISO under x86-64 OVMF. Use a
+writable copy of the firmware variable store.
+
+1. Open InstallAROS. Select the blank disk, GPT, Create EFI ESP and
+   DH0. Complete partitioning and reboot from the ISO.
+2. Run InstallAROS again. Use the existing AROS partitions, select the
+   core system and UEFI bootloader, and format the new system partition.
+   Select Format on the **new, empty** ESP and enable boot file copying.
+   The native installer disables formatting on a mounted ESP.
+3. Finish the installation and shut down QEMU. Check the ESP against
+   the ISO. For the default blank disk with 512-byte sectors the ESP
+   begins at LBA 2048. Adjust the byte offset for other layouts.
+
+```sh
+python3 "$src/check-iso.py" --uefi-only --installed disk.raw@@1048576 "$iso"
+```
+
+4. Start a new QEMU process with a fresh copy of the firmware variables
+   and only the IDE disk attached. The firmware should find
+   `EFI/BOOT/BOOTX64.EFI` without a saved boot entry. After Wanderer
+   starts, run `CD SYS:`, `Version` and `Info` in a shell to verify the
+   system volume and the empty CD drive.
+
+The installer copies the configured kernel and modules, then the menu
+configuration and the fallback loader. It obtains the file list from
+`modules.default` at build time. Keep these ESP files in sync when
+updating the installed system. The UEFI-only partitioner reserves no
+BIOS boot partition.
+
+### Using an existing EFI system partition
+
+On a nonempty ESP the UEFI-only installer puts the loader, configuration
+and boot files under `EFI/AROS/`. It requires a new directory. A previous
+installation or a partial copy there must be reviewed before retrying.
+The installed loader opens `EFI/AROS/aros.cfg` and resolves the module
+paths relative to that directory. The ISO also contains this installer
+binary, separate from the live boot image.
+
+The installer leaves the fallback loader, firmware boot order and other
+boot managers' menus alone. Use the firmware's boot-from-file option for
+`\EFI\AROS\BOOTX64.EFI` or configure the existing manager. For example,
+a systemd-boot entry in `loader/entries/aros.conf` can contain
+
+```text
+title AROS
+efi /EFI/AROS/BOOTX64.EFI
+```
+
+For regression testing, snapshot the disk **before** installation.
+Use the existing AROS partitions option with a disposable DH0 and the
+existing ESP. Leave ESP formatting off. After shutting down, compare
+the two images before adding any menu entry. Example for LBA 2048 on
+512-byte sectors
+
+```sh
+python3 "$src/check-iso.py" --uefi-only --before before.raw@@1048576 \
+    --installed after.raw@@1048576 "$iso"
+```
+
+Boot the original default system before and after the install. Then
+select the AROS loader and verify SYS: with the ISO removed.
+
 ### Hybrid BIOS and UEFI
 
 For a GRUB2 or GRUB2 graphics build with XZ boot files, use
@@ -201,4 +266,4 @@ transition tables are allocated below 2 GiB. Transition memory remains
 reserved. The test assumes four-level paging, COM1 and a 32-bit RGB or
 BGR GOP mode. It uses private EFI declarations and a COFF type adapter
 for the generated AROS headers. Physical hardware, Secure Boot,
-32-bit EFI and installation to disk are outside this test.
+and 32-bit EFI are outside this test.

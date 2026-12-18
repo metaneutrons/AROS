@@ -34,6 +34,13 @@ compile "$root/bootstrap/elfloader.c"
 xz="xz-src/linux/lib/xz"
 compile "$xz/xz_crc32.c" "$xz/xz_dec_stream.c" "$xz/xz_dec_lzma2.c"
 clang -target x86_64-pc-windows-msvc -c "$src/handoff.S"
-lld-link /subsystem:efi_application /entry:efi_main /nodefaultlib \
-    /out:esp/EFI/BOOT/BOOTX64.EFI loader.o config.o menu.o modules.o elfloader.o handoff.o \
-    decompress.o xz_crc32.o xz_dec_stream.o xz_dec_lzma2.o
+link_loader() {
+    lld-link /subsystem:efi_application /entry:efi_main /nodefaultlib \
+        "/out:$1" "$2" config.o menu.o modules.o elfloader.o handoff.o \
+        decompress.o xz_crc32.o xz_dec_stream.o xz_dec_lzma2.o
+}
+link_loader esp/EFI/BOOT/BOOTX64.EFI loader.o
+if [ "${4:-}" = install ]; then
+    compile -Wall -Wextra -Werror -DAROS_SHARED_ESP "$src/loader.c" -o shared.o
+    link_loader shared.efi shared.o
+fi

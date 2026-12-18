@@ -43,7 +43,7 @@ awk '
     }
     $1 != "module" { print }
 ' "$work/paths" "$src/aros.cfg" > "$work/iso.cfg"
-(cd "$work" && sh "$src/build-loader.sh" "$gen" "$repo" "$work/iso.cfg")
+(cd "$work" && sh "$src/build-loader.sh" "$gen" "$repo" "$work/iso.cfg" install)
 
 # El Torito stores the load size in 512-byte sectors. A 16 MiB ESP
 # fits that field. Fail the build if the compressed files do not fit.
@@ -73,5 +73,6 @@ fi
     -efi-boot-part --efi-boot-image \
     -m "$tree/efi" -m "$tree/EFI" -m "$tree/efi.img" \
     -graft-points "/=$tree" "/efi.img=$fat" \
-    "/EFI=$work/esp/EFI" "/aros.cfg=$work/esp/aros.cfg"
+    "/EFI=$work/esp/EFI" "/aros.cfg=$work/esp/aros.cfg" \
+    "/EFI/AROS/BOOTX64.EFI=$work/shared.efi"
 mv -f "$work/live.iso" "$output"

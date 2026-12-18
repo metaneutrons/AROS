@@ -388,6 +388,17 @@ Status efi_main(void *handle, const System *table)
     if (s || (s = bs->protocol(img->device, &volume, (void **)&fs)) ||
         (s = fs->root(fs, &root)))
         return s;
+#ifdef AROS_SHARED_ESP
+    /* Never use a different installation's configuration on a shared ESP. */
+    static const uint16_t dir[] = {'E', 'F', 'I', '\\', 'A', 'R', 'O', 'S', 0};
+    File *vendor;
+    s = root->openFile(root, &vendor, dir, 1, 0);
+    root->close(root);
+    if (s)
+        return s;
+    root = vendor;
+    trace("AROS EFI: shared ESP\r\n");
+#endif
     const char *error = readConfig(root);
     if (error)
     {
