@@ -8520,3 +8520,105 @@ diff -ruN mesa-26.3.0/src/vulkan/runtime/vk_frame_pacer.c mesa-26.3.0.aros/src/v
 @@ -136,0 +137,2 @@
 +         if (res != VK_SUCCESS)
 +            return false;
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_unlower_io_to_vars.c mesa-26.3.0.aros/src/compiler/nir/nir_unlower_io_to_vars.c
+--- mesa-26.3.0/src/compiler/nir/nir_unlower_io_to_vars.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_unlower_io_to_vars.c
+@@ -274 +274 @@
+-            unsigned component, decl_size;
++            unsigned decl_size;
+@@ -312,4 +312,3 @@
+-               component = (desc.sem.location == VARYING_SLOT_CLIP_DIST1 ||
+-                            desc.sem.location == VARYING_SLOT_CULL_DIST1) * 4 +
+-                           desc.component;
+-               assert(component < decl_size);
++               assert(((desc.sem.location == VARYING_SLOT_CLIP_DIST1 ||
++                        desc.sem.location == VARYING_SLOT_CULL_DIST1) * 4 +
++                       desc.component) < decl_size);
+diff -ruN mesa-26.3.0/src/amd/addrlib/src/core/addrelemlib.cpp mesa-26.3.0.aros/src/amd/addrlib/src/core/addrelemlib.cpp
+--- mesa-26.3.0/src/amd/addrlib/src/core/addrelemlib.cpp
++++ mesa-26.3.0.aros/src/amd/addrlib/src/core/addrelemlib.cpp
+@@ -1257 +1256,0 @@
+-    BOOL_32 bBCnFormat = FALSE;
+@@ -1282 +1280,0 @@
+-            bBCnFormat = TRUE;
+@@ -1287 +1284,0 @@
+-            bBCnFormat = TRUE;
+diff -ruN mesa-26.3.0/src/amd/addrlib/src/core/addrlib1.cpp mesa-26.3.0.aros/src/amd/addrlib/src/core/addrlib1.cpp
+--- mesa-26.3.0/src/amd/addrlib/src/core/addrlib1.cpp
++++ mesa-26.3.0.aros/src/amd/addrlib/src/core/addrlib1.cpp
+@@ -2175 +2174,0 @@
+-    UINT_32 numGroupBits;
+@@ -2218 +2216,0 @@
+-    numGroupBits = Log2(m_pipeInterleaveBytes);
+@@ -3520,2 +3517,0 @@
+-    // Check if HWL has handled
+-    BOOL_32 hwlHandled = FALSE;
+@@ -3536 +3532 @@
+-    hwlHandled = HwlComputeMipLevel(pIn);
++    HwlComputeMipLevel(pIn);
+diff -ruN mesa-26.3.0/src/amd/addrlib/src/r800/egbaddrlib.cpp mesa-26.3.0.aros/src/amd/addrlib/src/r800/egbaddrlib.cpp
+--- mesa-26.3.0/src/amd/addrlib/src/r800/egbaddrlib.cpp
++++ mesa-26.3.0.aros/src/amd/addrlib/src/r800/egbaddrlib.cpp
+@@ -1074 +1073,0 @@
+-    UINT_64 bytesPerSlice;
+@@ -1084 +1082,0 @@
+-    bytesPerSlice = BITS_TO_BYTES(static_cast<UINT_64>(pitch) * height * bpp * numSamples);
+@@ -2462 +2460 @@
+-    UINT_32             pipe,       ///< [in] pipe number
++    UINT_32             /* pipe */, ///< [in] pipe number
+@@ -2464 +2462 @@
+-    UINT_32             pipeSwizzle,///< [in] pipe swizzle
++    UINT_32             /* pipeSwizzle */,///< [in] pipe swizzle
+@@ -2515 +2512,0 @@
+-        pipe ^= pipeSwizzle;
+@@ -2521 +2517,0 @@
+-        pipe ^= pipeRotation * (slice / microTileThickness) + pipeSwizzle;
+@@ -4089 +4084,0 @@
+-    UINT_64 physicalSliceSize;
+@@ -4097,2 +4091,0 @@
+-    // Physical slice: multiplied by thickness
+-    physicalSliceSize =  logicalSliceSize * thickness;
+@@ -4103 +4096 @@
+-    ADDR_ASSERT((physicalSliceSize % baseAlign) == 0);
++    ADDR_ASSERT(((logicalSliceSize * thickness) % baseAlign) == 0);
+diff -ruN mesa-26.3.0/src/compiler/nir/nir.h mesa-26.3.0.aros/src/compiler/nir/nir.h
+--- mesa-26.3.0/src/compiler/nir/nir.h
++++ mesa-26.3.0.aros/src/compiler/nir/nir.h
+@@ -5476 +5476 @@
+-   if (!_mesa_set_search(skip, (void (*)())&pass))                   \
++   if (!_mesa_set_search(skip, (const void *)&pass))                  \
+@@ -5481 +5481 @@
+-      _mesa_set_add(skip, (void (*)())&pass);                        \
++      _mesa_set_add(skip, (const void *)&pass);                       \
+diff -ruN mesa-26.3.0/src/nouveau/compiler/nak_nir_lower_cmat.c mesa-26.3.0.aros/src/nouveau/compiler/nak_nir_lower_cmat.c
+--- mesa-26.3.0/src/nouveau/compiler/nak_nir_lower_cmat.c
++++ mesa-26.3.0.aros/src/nouveau/compiler/nak_nir_lower_cmat.c
+@@ -257 +256,0 @@
+-   unsigned vec_size = value->num_components;
+@@ -262 +261 @@
+-      assert(vec_size == 2);
++      assert(value->num_components == 2);
+@@ -284 +283 @@
+-      assert(vec_size == 2);
++      assert(value->num_components == 2);
+diff -ruN mesa-26.3.0/src/nouveau/compiler/nak_nir_lower_mesh_intrinsics.c mesa-26.3.0.aros/src/nouveau/compiler/nak_nir_lower_mesh_intrinsics.c
+--- mesa-26.3.0/src/nouveau/compiler/nak_nir_lower_mesh_intrinsics.c
++++ mesa-26.3.0.aros/src/nouveau/compiler/nak_nir_lower_mesh_intrinsics.c
+@@ -231,2 +231 @@
+-   const uint8_t bit_size = intrin->def.bit_size;
+-   assert(bit_size == 32 && intrin->def.num_components == 1);
++   assert(intrin->def.bit_size == 32 && intrin->def.num_components == 1);
+@@ -259,2 +258 @@
+-   const uint8_t bit_size = value->bit_size;
+-   assert(bit_size == 32 &&
++   assert(value->bit_size == 32 &&
+@@ -285,2 +283 @@
+-   const uint8_t bit_size = intrin->def.bit_size;
+-   assert(bit_size == 32 && intrin->def.num_components == 1);
++   assert(intrin->def.bit_size == 32 && intrin->def.num_components == 1);
+diff -ruN mesa-26.3.0/src/nouveau/compiler/nak_nir_lower_image_addrs.c mesa-26.3.0.aros/src/nouveau/compiler/nak_nir_lower_image_addrs.c
+--- mesa-26.3.0/src/nouveau/compiler/nak_nir_lower_image_addrs.c
++++ mesa-26.3.0.aros/src/nouveau/compiler/nak_nir_lower_image_addrs.c
+@@ -535 +535 @@
+-   for (int i = 0; i < cdim; i++) {
++   for (unsigned i = 0; i < cdim; i++) {
