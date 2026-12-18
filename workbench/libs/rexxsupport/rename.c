@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2006, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Rename a file
 */
@@ -46,7 +46,7 @@ LONG rxsupp_rename(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE *
     BOOL ok;
 
     ok = Rename(ARG1(msg), ARG2(msg));
-    *argstring = CreateArgstring(ok ? "1" : "0", 1);
+    *argstring = CreateArgstring(AROS_CONST_STRPTR(ok ? "1" : "0"), 1);
     
     return RC_OK;
 }

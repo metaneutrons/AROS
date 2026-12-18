@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2002, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Rexx stub for AllocMem system function
 */
@@ -31,7 +31,7 @@ AROS_UFH2(void, __putChr,
     AROS_USERFUNC_EXIT;
 }
 
-void my_sprintf(struct Library *RexxSupportBase, UBYTE *buffer, UBYTE *format, ...)
+void my_sprintf(struct Library *RexxSupportBase, UBYTE *buffer, CONST_STRPTR format, ...)
 {
     AROS_SLOWSTACKFORMAT_PRE(format);
     RawDoFmt(format, AROS_SLOWSTACKFORMAT_ARG(format), (VOID_FUNC)__putChr, &buffer);
@@ -81,7 +81,7 @@ LONG rxsupp_statef(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE *
     lock = Lock(RXARG(msg,1), ACCESS_READ);
     if (lock == BNULL)
     {
-        *argstring = CreateArgstring("", 0);
+        *argstring = CreateArgstring(AROS_CONST_STRPTR(""), 0);
         return RC_OK;
     }
     else
@@ -94,7 +94,7 @@ LONG rxsupp_statef(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE *
         }
         Examine(lock, fib);
         string = AllocMem(1024, MEMF_ANY);
-        my_sprintf(RexxSupportBase, string, "%s %ld %ld %s%s%s%s%s%s%s%s %ld %ld %ld",
+        my_sprintf(RexxSupportBase, string, AROS_CONST_STRPTR("%s %ld %ld %s%s%s%s%s%s%s%s %ld %ld %ld"),
                   fib->fib_DirEntryType<0 ? "FILE" : "DIR",
                   fib->fib_Size,
                   fib->fib_NumBlocks,
@@ -112,7 +112,7 @@ LONG rxsupp_statef(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE *
         FreeDosObject(DOS_FIB, fib);
     }
     
-    *argstring = CreateArgstring(string, strlen(string));
+    *argstring = CreateArgstring(string, strlen(AROS_CSTR(string)));
     FreeMem(string, 1024);
     return RC_OK;
 }

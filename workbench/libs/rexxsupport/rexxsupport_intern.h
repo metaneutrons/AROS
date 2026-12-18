@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2006, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #ifndef REXXSUPPORT_INTERN_H
@@ -29,6 +29,7 @@
 #   include <rexx/storage.h>
 #endif
 #include <rexx/rxslib.h>
+#include <aros/text.h>
 
 /* Some external stuff (rexxsupport_init.c) */
 struct RexxSupportBase_intern; /* prereference */
@@ -49,6 +50,6 @@ struct RexxSupportBase_intern
 /* Definittion for ARexx functions */
 /***********************************/
 
-#define NEST_VAR "__RXSUPP__.__NESTING__"
+#define NEST_VAR AROS_CONST_STRPTR("__RXSUPP__.__NESTING__")
 
 #endif /* REXXSUPPORT_INTERN_H */
