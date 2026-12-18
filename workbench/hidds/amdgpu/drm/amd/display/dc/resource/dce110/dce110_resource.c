@@ -835,7 +835,7 @@ static void dce110_resource_destruct(struct dce110_resource_pool *pool)
 		}
 	}
 
-	for (i = 0; i < pool->base.res_cap->num_ddc; i++) {
+	for (i = 0; i < (unsigned int)(pool->base.res_cap->num_ddc); i++) {
 		if (pool->base.engines[i] != NULL)
 			dce110_engine_destroy(&pool->base.engines[i]);
 		if (pool->base.hw_i2cs[i] != NULL) {
@@ -1207,7 +1207,7 @@ struct stream_encoder *dce110_find_first_free_match_stream_enc_for_link(
 	int j = -1;
 	struct dc_link *link = stream->link;
 
-	for (i = 0; i < pool->stream_enc_count; i++) {
+	for (i = 0; (unsigned int)i < pool->stream_enc_count; i++) {
 		if (!res_ctx->is_stream_enc_acquired[i] &&
 				pool->stream_enc[i]) {
 			/* Store first available for MST second display
@@ -1484,7 +1484,7 @@ static bool dce110_resource_construct(
 		}
 	}
 
-	for (i = 0; i < pool->base.res_cap->num_ddc; i++) {
+	for (i = 0; i < (unsigned int)(pool->base.res_cap->num_ddc); i++) {
 		pool->base.engines[i] = dce110_aux_engine_create(ctx, i);
 		if (pool->base.engines[i] == NULL) {
 			BREAK_TO_DEBUGGER();

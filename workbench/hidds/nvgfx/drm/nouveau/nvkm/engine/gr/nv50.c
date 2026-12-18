@@ -347,7 +347,7 @@ nv50_gr_tp_trap(struct nv50_gr *gr, int type, u32 ustatus_old,
 		case 6: /* texture error... unknown for now */
 			if (display) {
 				nvkm_error(subdev, "magic set %d:\n", i);
-				for (r = ustatus_addr + 4; r <= ustatus_addr + 0x10; r += 4)
+				for (r = ustatus_addr + 4; (unsigned int)r <= ustatus_addr + 0x10; r += 4)
 					nvkm_error(subdev, "\t%08x: %08x\n", r,
 						   nvkm_rd32(device, r));
 				if (ustatus) {

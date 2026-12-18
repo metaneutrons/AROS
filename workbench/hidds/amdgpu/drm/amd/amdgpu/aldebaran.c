@@ -219,7 +219,7 @@ static int aldebaran_mode2_restore_ip(struct amdgpu_device *adev)
 	int i, r;
 
 	dev_dbg(adev->dev, "Reloading ucodes after reset\n");
-	for (i = 0; i < adev->firmware.max_ucodes; i++) {
+	for (i = 0; (unsigned int)i < adev->firmware.max_ucodes; i++) {
 		ucode = &adev->firmware.ucode[i];
 		if (!ucode->fw)
 			continue;

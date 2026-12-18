@@ -470,7 +470,7 @@ ga100_runl_new(struct nvkm_fifo *fifo, int id, u32 addr, struct nvkm_runl **prun
 		}
 	}
 
-	nvkm_list_foreach(tdev, &device->top->device, head, tdev->runlist == runl->addr) {
+	nvkm_list_foreach(tdev, &device->top->device, head, (unsigned int)tdev->runlist == runl->addr) {
 		if (tdev->engine < 0) {
 			RUNL_DEBUG(runl, "engn !top");
 			return -EINVAL;

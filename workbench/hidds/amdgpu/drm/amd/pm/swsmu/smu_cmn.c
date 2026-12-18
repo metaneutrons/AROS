@@ -606,7 +606,7 @@ int smu_cmn_feature_is_supported(struct smu_context *smu,
 	if (feature_id < 0)
 		return 0;
 
-	WARN_ON(feature_id > feature->feature_num);
+	WARN_ON((unsigned int)feature_id > feature->feature_num);
 
 	return test_bit(feature_id, feature->supported);
 }

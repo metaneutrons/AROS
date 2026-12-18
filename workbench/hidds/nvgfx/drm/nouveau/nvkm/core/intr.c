@@ -50,7 +50,7 @@ nvkm_intr_xlat(struct nvkm_subdev *subdev, struct nvkm_intr *intr,
 						}
 					}
 				} else
-				if (data->type == subdev->type && data->inst == subdev->inst) {
+				if ((unsigned int)data->type == subdev->type && data->inst == subdev->inst) {
 					*leaf = data->leaf;
 					*mask = data->mask;
 					return 0;
@@ -62,7 +62,7 @@ nvkm_intr_xlat(struct nvkm_subdev *subdev, struct nvkm_intr *intr,
 			return -ENOSYS;
 		}
 	} else {
-		if (type < intr->leaves * sizeof(*intr->stat) * 8) {
+		if ((size_t)type < intr->leaves * sizeof(*intr->stat) * 8) {
 			*leaf = type / 32;
 			*mask = BIT(type % 32);
 			return 0;

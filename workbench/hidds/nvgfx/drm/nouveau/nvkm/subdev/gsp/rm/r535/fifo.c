@@ -184,7 +184,7 @@ r535_chan_ramfc_write(struct nvkm_chan *chan, u64 offset, u64 length, u32 devm, 
 		break;
 	}
 
-	if (WARN_ON(eT == ~0))
+	if (WARN_ON(eT == ~0U))
 		return -EINVAL;
 
 	chan->rm.mthdbuf.ptr = dma_alloc_coherent(fifo->engine.subdev.device->dev,

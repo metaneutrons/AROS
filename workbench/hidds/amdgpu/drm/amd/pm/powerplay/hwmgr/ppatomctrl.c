@@ -740,14 +740,14 @@ int atomctrl_get_voltage_evv(struct pp_hwmgr *hwmgr,
 	int entry_id;
 
 	/* search for leakage voltage ID 0xff01 ~ 0xff08 and sckl */
-	for (entry_id = 0; entry_id < hwmgr->dyn_state.vddc_dependency_on_sclk->count; entry_id++) {
+	for (entry_id = 0; (unsigned int)entry_id < hwmgr->dyn_state.vddc_dependency_on_sclk->count; entry_id++) {
 		if (hwmgr->dyn_state.vddc_dependency_on_sclk->entries[entry_id].v == virtual_voltage_id) {
 			/* found */
 			break;
 		}
 	}
 
-	if (entry_id >= hwmgr->dyn_state.vddc_dependency_on_sclk->count) {
+	if ((unsigned int)entry_id >= hwmgr->dyn_state.vddc_dependency_on_sclk->count) {
 	        pr_debug("Can't find requested voltage id in vddc_dependency_on_sclk table!\n");
 	        return -EINVAL;
 	}

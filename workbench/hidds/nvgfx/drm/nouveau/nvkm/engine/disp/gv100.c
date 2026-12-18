@@ -919,7 +919,7 @@ gv100_disp_exception(struct nvkm_disp *disp, int chid)
 			   chid, stat, type, reason ? reason->name : "", mthd);
 	}
 
-	if (chid < ARRAY_SIZE(disp->chan) && disp->chan[chid]) {
+	if ((size_t)chid < ARRAY_SIZE(disp->chan) && disp->chan[chid]) {
 		switch (mthd) {
 		case 0x0200:
 			nv50_disp_chan_mthd(disp->chan[chid], NV_DBG_ERROR);

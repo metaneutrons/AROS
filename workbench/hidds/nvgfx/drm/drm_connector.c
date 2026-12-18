@@ -3334,7 +3334,7 @@ int drm_mode_getconnector(struct drm_device *dev, void *data,
 
 	encoders_count = hweight32(connector->possible_encoders);
 
-	if ((out_resp->count_encoders >= encoders_count) && encoders_count) {
+	if ((out_resp->count_encoders >= (unsigned int)encoders_count) && encoders_count) {
 		copied = 0;
 		encoder_ptr = (uint32_t __user *)(unsigned long)(out_resp->encoders_ptr);
 
@@ -3385,7 +3385,7 @@ int drm_mode_getconnector(struct drm_device *dev, void *data,
 	 * This ioctl is called twice, once to determine how much space is
 	 * needed, and the 2nd time to fill it.
 	 */
-	if ((out_resp->count_modes >= mode_count) && mode_count) {
+	if ((out_resp->count_modes >= (unsigned int)mode_count) && mode_count) {
 		copied = 0;
 		mode_ptr = (struct drm_mode_modeinfo __user *)(unsigned long)out_resp->modes_ptr;
 		list_for_each_entry(mode, &connector->modes, head) {

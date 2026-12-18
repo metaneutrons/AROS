@@ -187,7 +187,7 @@ gk20a_pllg_calc_mnp(struct gk20a_clk *clk, unsigned long rate,
 	}
 
 found_match:
-	WARN_ON(best_delta == ~0);
+	WARN_ON(best_delta == ~0U);
 
 	if (best_delta != 0)
 		nvkm_debug(subdev,

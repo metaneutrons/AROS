@@ -3562,7 +3562,7 @@ EXPORT_SYMBOL(drm_mode_put_tile_group);
  * tile group or NULL if not found.
  */
 struct drm_tile_group *drm_mode_get_tile_group(struct drm_device *dev,
-					       const char topology_id[9])
+					       const u8 *topology_id)
 {
 	struct drm_tile_group *tg;
 	int id;
@@ -3593,7 +3593,7 @@ EXPORT_SYMBOL(drm_mode_get_tile_group);
  * new tile group or NULL.
  */
 struct drm_tile_group *drm_mode_create_tile_group(struct drm_device *dev,
-						  const char topology_id[9])
+						  const u8 *topology_id)
 {
 	struct drm_tile_group *tg;
 	int ret;

@@ -42,7 +42,7 @@ displayid_get_header(const u8 *displayid, int length, int index)
 {
 	const struct displayid_header *base;
 
-	if (sizeof(*base) > length - index)
+	if (sizeof(*base) > (size_t)(length - index))
 		return ERR_PTR(-EINVAL);
 
 	base = (const struct displayid_header *)&displayid[index];
@@ -121,8 +121,8 @@ displayid_iter_block(const struct displayid_iter *iter)
 
 	block = (const struct displayid_block *)&iter->section[iter->idx];
 
-	if (iter->idx + sizeof(*block) <= iter->length &&
-	    iter->idx + sizeof(*block) + block->num_bytes <= iter->length)
+	if (iter->idx + sizeof(*block) <= (size_t)iter->length &&
+	    iter->idx + sizeof(*block) + block->num_bytes <= (size_t)iter->length)
 		return block;
 
 	return NULL;

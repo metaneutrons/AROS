@@ -921,7 +921,7 @@ bool dc_state_remove_phantom_streams_and_planes(
 	bool removed_phantom = false;
 	struct dc_stream_state *phantom_stream = NULL;
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe = &state->res_ctx.pipe_ctx[i];
 
 		if (pipe->plane_state && pipe->stream && dc_state_get_pipe_subvp_type(state, pipe) == SUBVP_PHANTOM) {
@@ -946,12 +946,12 @@ void dc_state_release_phantom_streams_and_planes(
 
 	phantom_count = state->phantom_stream_count;
 	memcpy(phantom_streams, state->phantom_streams, sizeof(struct dc_stream_state *) * MAX_PHANTOM_PIPES);
-	for (i = 0; i < phantom_count; i++)
+	for (i = 0; (unsigned int)i < phantom_count; i++)
 		dc_state_release_phantom_stream(dc, state, phantom_streams[i]);
 
 	phantom_count = state->phantom_plane_count;
 	memcpy(phantom_planes, state->phantom_planes, sizeof(struct dc_plane_state *) * MAX_PHANTOM_PIPES);
-	for (i = 0; i < phantom_count; i++)
+	for (i = 0; (unsigned int)i < phantom_count; i++)
 		dc_state_release_phantom_plane(dc, state, phantom_planes[i]);
 }
 

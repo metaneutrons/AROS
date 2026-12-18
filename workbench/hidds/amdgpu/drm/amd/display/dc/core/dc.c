@@ -169,7 +169,7 @@ static uint32_t get_num_of_internal_disp(struct dc_link **links, uint32_t num_li
 	int i;
 	uint32_t count = 0;
 
-	for (i = 0; i < num_links; i++) {
+	for (i = 0; (unsigned int)i < num_links; i++) {
 		if (links[i]->connector_signal == SIGNAL_TYPE_EDP ||
 				links[i]->is_internal_display)
 			count++;
@@ -256,7 +256,7 @@ static bool create_links(
 
 	/* Create a link for each usb4 dpia port */
 	dc->lowest_dpia_link_index = MAX_LINKS;
-	for (i = 0; i < dc->res_pool->usb4_dpia_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->usb4_dpia_count; i++) {
 		struct link_init_data link_init_params = {0};
 		struct dc_link *link;
 
@@ -277,7 +277,7 @@ static bool create_links(
 		}
 	}
 
-	for (i = 0; i < num_virtual_links; i++) {
+	for (i = 0; (unsigned int)i < num_virtual_links; i++) {
 		struct dc_link *link = kzalloc(sizeof(*link), GFP_KERNEL);
 		struct encoder_init_data enc_init = {0};
 
@@ -347,7 +347,7 @@ static bool create_link_encoders(struct dc *dc)
 	 * endpoints can be programmably mapped to any DIG.
 	 */
 	if (num_dig_link_enc > dc->res_pool->dig_link_enc_count) {
-		for (i = 0; i < num_dig_link_enc; i++) {
+		for (i = 0; (unsigned int)i < num_dig_link_enc; i++) {
 			struct link_encoder *link_enc = dc->res_pool->link_encoders[i];
 
 			if (!link_enc && dc->res_pool->funcs->link_enc_create_minimal) {
@@ -389,7 +389,7 @@ static void destroy_link_encoders(struct dc *dc)
 	if (num_usb4_dpia == 0)
 		return;
 
-	for (i = 0; i < num_dig_link_enc; i++) {
+	for (i = 0; (unsigned int)i < num_dig_link_enc; i++) {
 		struct link_encoder *link_enc = dc->res_pool->link_encoders[i];
 
 		if (link_enc) {
@@ -1194,7 +1194,7 @@ static void disable_all_writeback_pipes_for_stream(
 {
 	int i;
 
-	for (i = 0; i < stream->num_wb_info; i++)
+	for (i = 0; (unsigned int)i < stream->num_wb_info; i++)
 		stream->writeback_info[i].wb_enabled = false;
 }
 
@@ -1209,7 +1209,7 @@ static void apply_ctx_interdependent_lock(struct dc *dc,
 	if (dc->hwss.interdependent_update_lock)
 		dc->hwss.interdependent_update_lock(dc, context, lock);
 	else {
-		for (i = 0; i < dc->res_pool->pipe_count; i++) {
+		for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 			struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[i];
 			struct pipe_ctx *old_pipe_ctx = &dc->current_state->res_ctx.pipe_ctx[i];
 
@@ -1320,7 +1320,7 @@ static void disable_dangling_plane(struct dc *dc, struct dc_state *context)
 	if (dangling_context == NULL)
 		return;
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct dc_stream_state *old_stream =
 				dc->current_state->res_ctx.pipe_ctx[i].stream;
 		bool should_disable = true;
@@ -1451,9 +1451,9 @@ static void disable_vbios_mode_if_required(
 			unsigned int pix_clk_100hz = 0;
 
 			enc_inst = link->link_enc->funcs->get_dig_frontend(link->link_enc);
-			if (enc_inst != ENGINE_ID_UNKNOWN) {
+			if (enc_inst != (unsigned int)ENGINE_ID_UNKNOWN) {
 				for (j = 0; j < dc->res_pool->stream_enc_count; j++) {
-					if (dc->res_pool->stream_enc[j]->id == enc_inst) {
+					if ((unsigned int)(dc->res_pool->stream_enc[j]->id) == enc_inst) {
 						tg_inst = dc->res_pool->stream_enc[j]->funcs->dig_source_otg(
 							dc->res_pool->stream_enc[j]);
 						break;
@@ -1497,7 +1497,7 @@ struct dc *dc_create(const struct dc_init_data *init_params)
 			goto destruct_dc;
 
 		full_pipe_count = dc->res_pool->pipe_count;
-		if (dc->res_pool->underlay_pipe_index != NO_UNDERLAY_PIPE)
+		if (dc->res_pool->underlay_pipe_index != (unsigned int)NO_UNDERLAY_PIPE)
 			full_pipe_count--;
 		dc->caps.max_streams = min(
 				full_pipe_count,
@@ -1795,13 +1795,13 @@ bool dc_validate_boot_timing(const struct dc *dc,
 
 	enc_inst = link->link_enc->funcs->get_dig_frontend(link->link_enc);
 
-	if (enc_inst == ENGINE_ID_UNKNOWN) {
+	if (enc_inst == (unsigned int)ENGINE_ID_UNKNOWN) {
 		DC_LOG_DEBUG("boot timing validation failed due to unknown DIG engine ID\n");
 		return false;
 	}
 
 	for (i = 0; i < dc->res_pool->stream_enc_count; i++) {
-		if (dc->res_pool->stream_enc[i]->id == enc_inst) {
+		if ((unsigned int)(dc->res_pool->stream_enc[i]->id) == enc_inst) {
 
 			se = dc->res_pool->stream_enc[i];
 
@@ -1822,7 +1822,7 @@ bool dc_validate_boot_timing(const struct dc *dc,
 		return false;
 	}
 
-	if (tg_inst != link->link_enc->preferred_engine) {
+	if (tg_inst != (unsigned int)link->link_enc->preferred_engine) {
 		DC_LOG_DEBUG("boot timing validation failed due to non-preferred timing generator\n");
 		return false;
 	}
@@ -2041,7 +2041,7 @@ static uint8_t get_stream_mask(struct dc *dc, struct dc_state *context)
 	int i;
 	unsigned int stream_mask = 0;
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		if (context->res_ctx.pipe_ctx[i].stream)
 			stream_mask |= 1 << i;
 	}
@@ -2120,7 +2120,7 @@ static enum dc_status dc_commit_state_no_check(struct dc *dc, struct dc_state *c
 	dc_z10_restore(dc);
 	dc_allow_idle_optimizations(dc, false);
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *old_pipe = &dc->current_state->res_ctx.pipe_ctx[i];
 
 		/* Check old context for SubVP */
@@ -2138,7 +2138,7 @@ static enum dc_status dc_commit_state_no_check(struct dc *dc, struct dc_state *c
 	}
 
 	if (dc->hwseq->funcs.wait_for_pipe_update_if_needed) {
-		for (i = 0; i < dc->res_pool->pipe_count; i++) {
+		for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 			pipe = &context->res_ctx.pipe_ctx[i];
 			//Only delay otg master for a given config
 			if (resource_is_pipe_type(pipe, OTG_MASTER)) {
@@ -2183,7 +2183,7 @@ static enum dc_status dc_commit_state_no_check(struct dc *dc, struct dc_state *c
 	}
 
 	/* Program hardware */
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		pipe = &context->res_ctx.pipe_ctx[i];
 		dc->hwss.wait_for_mpcc_disconnect(dc, dc->res_pool, pipe);
 	}
@@ -2215,7 +2215,7 @@ static enum dc_status dc_commit_state_no_check(struct dc *dc, struct dc_state *c
 		dc->hwss.program_front_end_for_ctx(dc, context);
 
 		if (dc->hwseq->funcs.set_wait_for_update_needed_for_pipe) {
-			for (i = 0; i < dc->res_pool->pipe_count; i++) {
+			for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 				pipe = &context->res_ctx.pipe_ctx[i];
 				dc->hwseq->funcs.set_wait_for_update_needed_for_pipe(dc, pipe);
 			}
@@ -2389,7 +2389,7 @@ enum dc_status dc_commit_streams(struct dc *dc, struct dc_commit_streams_params 
 	 */
 	if (params->stream_count > dc->current_state->stream_count &&
 			dc->current_state->stream_count == 1) {
-		for (i = 0; i < dc->res_pool->pipe_count; i++) {
+		for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 			pipe = &dc->current_state->res_ctx.pipe_ctx[i];
 			if (pipe->next_odm_pipe)
 				handle_exit_odm2to1 = true;
@@ -2478,7 +2478,7 @@ bool dc_acquire_release_mpc_3dlut(
 	if (pool && res_ctx) {
 		if (acquire) {
 			/*find pipe idx for the given stream*/
-			for (pipe_idx = 0; pipe_idx < pool->pipe_count; pipe_idx++) {
+			for (pipe_idx = 0; (unsigned int)pipe_idx < pool->pipe_count; pipe_idx++) {
 				if (res_ctx->pipe_ctx[pipe_idx].stream == stream) {
 					found_pipe_idx = true;
 					mpcc_id = res_ctx->pipe_ctx[pipe_idx].plane_res.hubp->inst;
@@ -2561,7 +2561,7 @@ void dc_post_update_surfaces_to_stream(struct dc *dc)
 		if (is_flip_pending_in_pipes(dc, context))
 			return;
 
-		for (i = 0; i < dc->res_pool->pipe_count; i++)
+		for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++)
 			if (context->res_ctx.pipe_ctx[i].stream == NULL ||
 					context->res_ctx.pipe_ctx[i].plane_state == NULL) {
 				context->res_ctx.pipe_ctx[i].pipe_idx = i;
@@ -2768,7 +2768,7 @@ static enum surface_update_type get_scaling_info_update_type(
 			/* Making dst rect smaller requires a bandwidth change */
 			update_flags->bits.bandwidth_change = 1;
 
-		if (u->scaling_info->src_rect.width > dc->caps.max_optimizable_video_width &&
+		if ((unsigned int)(u->scaling_info->src_rect.width) > dc->caps.max_optimizable_video_width &&
 			(u->scaling_info->clip_rect.width > u->surface->clip_rect.width ||
 			 u->scaling_info->clip_rect.height > u->surface->clip_rect.height))
 			 /* Changing clip size of a large surface may result in MPC slice count change */
@@ -3324,7 +3324,7 @@ static void copy_stream_update_to_stream(struct dc *dc,
 
 		stream->num_wb_info = update->wb_update->num_wb_info;
 		ASSERT(stream->num_wb_info <= MAX_DWB_PIPES);
-		for (i = 0; i < stream->num_wb_info; i++)
+		for (i = 0; (unsigned int)i < stream->num_wb_info; i++)
 			stream->writeback_info[i] =
 				update->wb_update->writeback_info[i];
 	}
@@ -3551,7 +3551,7 @@ static bool update_planes_and_stream_state(struct dc *dc,
 		if (update_type != UPDATE_TYPE_MED)
 			continue;
 		if (surface->update_flags.bits.position_change) {
-			for (j = 0; j < dc->res_pool->pipe_count; j++) {
+			for (j = 0; (unsigned int)j < dc->res_pool->pipe_count; j++) {
 				struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[j];
 
 				if (pipe_ctx->plane_state != surface)
@@ -3593,7 +3593,7 @@ static void commit_planes_do_stream_update(struct dc *dc,
 	int j;
 
 	// Stream updates
-	for (j = 0; j < dc->res_pool->pipe_count; j++) {
+	for (j = 0; (unsigned int)j < dc->res_pool->pipe_count; j++) {
 		struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[j];
 
 		if (resource_is_pipe_type(pipe_ctx, OTG_MASTER) && pipe_ctx->stream == stream) {
@@ -3774,7 +3774,7 @@ void dc_dmub_update_dirty_rect(struct dc *dc,
 		sizeof(cmd.update_dirty_rect) -
 		sizeof(cmd.update_dirty_rect.header);
 	update_dirty_rect = &cmd.update_dirty_rect.update_dirty_rect_data;
-	for (i = 0; i < surface_count; i++) {
+	for (i = 0; i < (unsigned int)surface_count; i++) {
 		struct dc_plane_state *plane_state = srf_updates[i].surface;
 		const struct dc_flip_addrs *flip_addr = srf_updates[i].flip_addr;
 
@@ -3830,7 +3830,7 @@ static void build_dmub_update_dirty_rect(
 		sizeof(cmd.update_dirty_rect) -
 		sizeof(cmd.update_dirty_rect.header);
 	update_dirty_rect = &cmd.update_dirty_rect.update_dirty_rect_data;
-	for (i = 0; i < surface_count; i++) {
+	for (i = 0; i < (unsigned int)surface_count; i++) {
 		struct dc_plane_state *plane_state = srf_updates[i].surface;
 		const struct dc_flip_addrs *flip_addr = srf_updates[i].flip_addr;
 
@@ -3915,7 +3915,7 @@ static void commit_plane_for_stream_offload_fams2_flip(struct dc *dc,
 	for (i = 0; i < surface_count; i++) {
 		struct dc_plane_state *plane_state = srf_updates[i].surface;
 
-		for (j = 0; j < dc->res_pool->pipe_count; j++) {
+		for (j = 0; (unsigned int)j < dc->res_pool->pipe_count; j++) {
 			struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[j];
 
 			if (!should_update_pipe_for_stream(context, pipe_ctx, stream))
@@ -3986,7 +3986,7 @@ static void commit_planes_for_stream_fast(struct dc *dc,
 	if (!top_pipe_to_program)
 		return;
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe = &context->res_ctx.pipe_ctx[i];
 
 		if (pipe->stream && pipe->plane_state) {
@@ -4001,7 +4001,7 @@ static void commit_planes_for_stream_fast(struct dc *dc,
 	for (i = 0; i < surface_count; i++) {
 		struct dc_plane_state *plane_state = srf_updates[i].surface;
 		/*set logical flag for lock/unlock use*/
-		for (j = 0; j < dc->res_pool->pipe_count; j++) {
+		for (j = 0; (unsigned int)j < dc->res_pool->pipe_count; j++) {
 			struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[j];
 
 			if (!pipe_ctx->plane_state)
@@ -4087,7 +4087,7 @@ static void commit_planes_for_stream(struct dc *dc,
 	if (update_type != UPDATE_TYPE_FAST && dc->res_pool->funcs->prepare_mcache_programming)
 		dc->res_pool->funcs->prepare_mcache_programming(dc, context);
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe = &context->res_ctx.pipe_ctx[i];
 
 		if (pipe->stream && pipe->plane_state) {
@@ -4119,7 +4119,7 @@ static void commit_planes_for_stream(struct dc *dc,
 				stream);
 	ASSERT(top_pipe_to_program != NULL);
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *old_pipe = &dc->current_state->res_ctx.pipe_ctx[i];
 
 		// Check old context for SubVP
@@ -4128,7 +4128,7 @@ static void commit_planes_for_stream(struct dc *dc,
 			break;
 	}
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe = &context->res_ctx.pipe_ctx[i];
 
 		if (dc_state_get_pipe_subvp_type(context, pipe) == SUBVP_PHANTOM) {
@@ -4235,7 +4235,7 @@ static void commit_planes_for_stream(struct dc *dc,
 	}
 
 	if (update_type != UPDATE_TYPE_FAST) {
-		for (j = 0; j < dc->res_pool->pipe_count; j++) {
+		for (j = 0; (unsigned int)j < dc->res_pool->pipe_count; j++) {
 			struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[j];
 
 			if ((dc->debug.visual_confirm == VISUAL_CONFIRM_SUBVP ||
@@ -4255,7 +4255,7 @@ static void commit_planes_for_stream(struct dc *dc,
 		struct dc_plane_state *plane_state = srf_updates[i].surface;
 
 		/*set logical flag for lock/unlock use*/
-		for (j = 0; j < dc->res_pool->pipe_count; j++) {
+		for (j = 0; (unsigned int)j < dc->res_pool->pipe_count; j++) {
 			struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[j];
 			if (!pipe_ctx->plane_state)
 				continue;
@@ -4277,7 +4277,7 @@ static void commit_planes_for_stream(struct dc *dc,
 	}
 
 	// Update Type FULL, Surface updates
-	for (j = 0; j < dc->res_pool->pipe_count; j++) {
+	for (j = 0; (unsigned int)j < dc->res_pool->pipe_count; j++) {
 		struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[j];
 
 		if (!pipe_ctx->top_pipe &&
@@ -4301,7 +4301,7 @@ static void commit_planes_for_stream(struct dc *dc,
 		}
 	}
 
-	for (j = 0; j < dc->res_pool->pipe_count; j++) {
+	for (j = 0; (unsigned int)j < dc->res_pool->pipe_count; j++) {
 		struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[j];
 
 		if (!pipe_ctx->plane_state)
@@ -4324,7 +4324,7 @@ static void commit_planes_for_stream(struct dc *dc,
 
 		//Pipe busy until some frame and line #
 		if (dc->hwseq->funcs.set_wait_for_update_needed_for_pipe && update_type == UPDATE_TYPE_FULL) {
-			for (j = 0; j < dc->res_pool->pipe_count; j++) {
+			for (j = 0; (unsigned int)j < dc->res_pool->pipe_count; j++) {
 				struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[j];
 
 				dc->hwseq->funcs.set_wait_for_update_needed_for_pipe(dc, pipe_ctx);
@@ -4332,7 +4332,7 @@ static void commit_planes_for_stream(struct dc *dc,
 		}
 
 		if (dc->debug.validate_dml_output) {
-			for (i = 0; i < dc->res_pool->pipe_count; i++) {
+			for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 				struct pipe_ctx *cur_pipe = &context->res_ctx.pipe_ctx[i];
 				if (cur_pipe->stream == NULL)
 					continue;
@@ -4352,7 +4352,7 @@ static void commit_planes_for_stream(struct dc *dc,
 			for (i = 0; i < surface_count; i++) {
 				struct dc_plane_state *plane_state = srf_updates[i].surface;
 
-				for (j = 0; j < dc->res_pool->pipe_count; j++) {
+				for (j = 0; (unsigned int)j < dc->res_pool->pipe_count; j++) {
 					struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[j];
 
 					if (!should_update_pipe_for_stream(context, pipe_ctx, stream))
@@ -4371,7 +4371,7 @@ static void commit_planes_for_stream(struct dc *dc,
 		for (i = 0; i < surface_count; i++) {
 			struct dc_plane_state *plane_state = srf_updates[i].surface;
 
-			for (j = 0; j < dc->res_pool->pipe_count; j++) {
+			for (j = 0; (unsigned int)j < dc->res_pool->pipe_count; j++) {
 				struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[j];
 
 				if (!should_update_pipe_for_stream(context, pipe_ctx, stream))
@@ -4477,7 +4477,7 @@ static void commit_planes_for_stream(struct dc *dc,
 	}
 
 	// Fire manual trigger only when bottom plane is flipped
-	for (j = 0; j < dc->res_pool->pipe_count; j++) {
+	for (j = 0; (unsigned int)j < dc->res_pool->pipe_count; j++) {
 		struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[j];
 
 		if (!pipe_ctx->plane_state)
@@ -4717,7 +4717,7 @@ static void swap_and_release_current_context(struct dc *dc,
 	dc_state_release(old);
 
 	// clear any forced full updates
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		pipe_ctx = &new_context->res_ctx.pipe_ctx[i];
 
 		if (pipe_ctx->plane_state && pipe_ctx->stream == stream)
@@ -4961,7 +4961,7 @@ static bool commit_minimal_transition_state(struct dc *dc,
 
 	/* force full surface update */
 	for (i = 0; i < dc->current_state->stream_count; i++) {
-		for (j = 0; j < dc->current_state->stream_status[i].plane_count; j++) {
+		for (j = 0; j < (unsigned int)(dc->current_state->stream_status[i].plane_count); j++) {
 			dc->current_state->stream_status[i].plane_states[j]->update_flags.raw = 0xFFFFFFFF;
 		}
 	}
@@ -5452,7 +5452,7 @@ bool dc_get_flip_pending_on_otg(struct dc *dc, int otg_inst)
 
 	dc_exit_ips_for_hw_access(dc);
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe_ctx = &dc->current_state->res_ctx.pipe_ctx[i];
 		struct hubp *hubp = pipe_ctx->plane_res.hubp;
 
@@ -5664,7 +5664,7 @@ void dc_allow_idle_optimizations_internal(struct dc *dc, bool allow, char const 
 		idle_dramclk_khz = dc->clk_mgr->funcs->get_hard_min_memclk(dc->clk_mgr);
 
 	if (dc->res_pool && context) {
-		for (i = 0; i < dc->res_pool->pipe_count; i++) {
+		for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 			pipe = &context->res_ctx.pipe_ctx[i];
 			subvp_pipe_type[i] = dc_state_get_pipe_subvp_type(context, pipe);
 		}
@@ -5726,7 +5726,7 @@ static void blank_and_force_memclk(struct dc *dc, bool apply, unsigned int memcl
 	struct pipe_ctx *pipe;
 	int i;
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		pipe = &context->res_ctx.pipe_ctx[i];
 
 		if (pipe->stream != NULL) {
@@ -5746,7 +5746,7 @@ static void blank_and_force_memclk(struct dc *dc, bool apply, unsigned int memcl
 	if (dc->clk_mgr->funcs->set_min_memclk)
 		dc->clk_mgr->funcs->set_min_memclk(dc->clk_mgr, memclk_mhz);
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		pipe = &context->res_ctx.pipe_ctx[i];
 
 		if (pipe->stream != NULL) {
