@@ -6,6 +6,8 @@
 #define ICONWINDOW_OPTION_NOSEARCHBUTTON
 
 #define DEBUG 0
+#include <aros/text.h>
+#include "support.h"
 #include <aros/debug.h>
 
 #include <exec/types.h>
@@ -54,9 +56,9 @@ extern struct List                     iconwindow_Extensions;
 
 /*** Private Data *********************************************************/
 
-static CONST_STRPTR                     extension_Name = "IconWindow ToolBar Extension";
-static CONST_STRPTR                     extension_PrefsFile = "ENV:SYS/Wanderer/toolbar.prefs";
-static CONST_STRPTR                     strTrue = "True";
+static UBYTE extension_Name[] = "IconWindow ToolBar Extension";
+static UBYTE extension_PrefsFile[] = "ENV:SYS/Wanderer/toolbar.prefs";
+static UBYTE strTrue[] = "True";
 static STRPTR                           extension_PrefsData;
 static struct iconWindow_Extension      panelToolBar__Extension;
 struct List                             panelToolBar__ToolBars;
@@ -72,48 +74,11 @@ struct panel_ToolBar_DATA
     struct Hook                         iwp_ToolBar_LocationStrHook;
 };
 
-///ExpandEnvName()
-/* Expand a passed in env: string to its full location */
-/* Wanderer doesnt free this mem at the moment but should
-   incase it is every closed */
-STRPTR ExpandEnvName(CONST_STRPTR env_path)
-{
-    BOOL     ok = FALSE;
-    char     tmp_envbuff[1024];
-    STRPTR   fullpath = NULL;
-    BPTR     env_lock = (BPTR) NULL;
-
-    env_lock = Lock("ENV:", SHARED_LOCK);
-    if (env_lock)
-    {
-        if (NameFromLock(env_lock, tmp_envbuff, 256)) ok = TRUE;
-        UnLock(env_lock);
-    }
-    
-    if (ok)
-    {
-        if ((fullpath = AllocVec(strlen(tmp_envbuff) + strlen(env_path) + 1 + 1 - 4, MEMF_CLEAR | MEMF_PUBLIC)) != NULL)
-        {
-            strcpy(fullpath, tmp_envbuff);
-            AddPart(fullpath, env_path + 4, 1019);
-            return fullpath;
-        }
-    }
-
-    // We couldn't expand it so just use as is, but the
-    // caller is expecting a newly allocated string...
-    fullpath = AllocVec(strlen(env_path) + 1, MEMF_PUBLIC);
-    CopyMem(env_path, fullpath, strlen(env_path) + 1);
-
-    return fullpath;
-}
-///
-
 /*** Hook functions *********************************************************/
 
 ///panelToolBar__HookFunc_LocationStringFunc()
 AROS_UFH3(
-  void, panelToolBar__HookFunc_LocationStringFunc,
+  IPTR, panelToolBar__HookFunc_LocationStringFunc,
   AROS_UFHA(struct Hook *,    hook,   A0),
   AROS_UFHA(APTR *,           obj,    A2),
   AROS_UFHA(APTR,             param,  A1)
@@ -135,7 +100,7 @@ AROS_UFH3(
     if ((panelToolBarPrivate = (struct panel_ToolBar_DATA *)data->iwd_TopPanel.iwp_PanelPrivate) != NULL)
     {
         if (panelToolBarPrivate->iwp_Node.ln_Name != (char *)extension_Name)
-            return;
+            return 0;
 
         GET(panelToolBarPrivate->iwp_ToolBar_LocationStringObj, MUIA_String_Contents, &str);
 
@@ -144,19 +109,19 @@ AROS_UFH3(
 
         fib = AllocDosObject(DOS_FIB, NULL);
         if (!fib)
-            return;
+            return 0;
 
         if (!(fp = Lock(str, ACCESS_READ)))
         {
             FreeDosObject(DOS_FIB, fib);
-            return;
+            return 0;
         }
 
         if (!(Examine(fp, fib)))
         {
             UnLock (fp );
             FreeDosObject(DOS_FIB, fib);
-            return;
+            return 0;
         }
 
         /* Change directory! */
@@ -170,6 +135,7 @@ AROS_UFH3(
         FreeDosObject(DOS_FIB, fib);
     }
 
+    return 0;
     AROS_USERFUNC_EXIT
 }
 
@@ -179,7 +145,7 @@ IPTR panelToolBar__HandleFSUpdate(Object *WandererObj, struct NotifyMessage *msg
     if (GetVar(extension_PrefsFile, extension_PrefsData, TOOLBAR_PREFSSIZE, GVF_GLOBAL_ONLY) != -1)
     {
         D(bug("[IW.toolbar] %s: Prefs contain '%s'\n", __PRETTY_FUNCTION__, extension_PrefsData));
-        if ((strcasecmp(extension_PrefsData, strTrue)) == 0)
+        if ((strcasecmp(AROS_CSTR(extension_PrefsData), AROS_CSTR(strTrue))) == 0)
         {
             SET(panelToolBar__PrefsNotificationObject, MUIA_ShowMe, TRUE);
         }
@@ -226,21 +192,25 @@ IPTR panelToolBar__PrefsSetup(Class *CLASS, Object *self, struct opSet *message)
 
         if ((_prefsNotifyHandler = AllocMem(sizeof(struct Wanderer_FSHandler), MEMF_CLEAR)) != NULL)
         {
-            _prefsNotifyHandler->fshn_Node.ln_Name                      = ExpandEnvName(extension_PrefsFile);
-            panelToolBar__PrefsNotifyRequest.nr_Name                    = _prefsNotifyHandler->fshn_Node.ln_Name;
+            _prefsNotifyHandler->fshn_Node.ln_Name = AROS_CHAR_BUFFER(ExpandEnvName(extension_PrefsFile));
+            panelToolBar__PrefsNotifyRequest.nr_Name = AROS_STRPTR_BUFFER(_prefsNotifyHandler->fshn_Node.ln_Name);
             panelToolBar__PrefsNotifyRequest.nr_Flags                   = NRF_SEND_MESSAGE;
             panelToolBar__PrefsNotifyRequest.nr_stuff.nr_Msg.nr_Port    = (struct MsgPort *)panelToolBarFSNotifyPort;
             _prefsNotifyHandler->HandleFSUpdate                         = panelToolBar__HandleFSUpdate;
 
-            if (StartNotify(&panelToolBar__PrefsNotifyRequest))
+            if (panelToolBar__PrefsNotifyRequest.nr_Name && StartNotify(&panelToolBar__PrefsNotifyRequest))
             {
+                AddTail(panelToolBarFSNotifyList, &_prefsNotifyHandler->fshn_Node);
                 D(bug("[IW.toolbar]%s: Prefs-notification setup on '%s'\n", __PRETTY_FUNCTION__, panelToolBar__PrefsNotifyRequest.nr_Name));
             }
             else
             {
                 D(bug("[IW.toolbar] %s: FAILED to setup Prefs-notification!\n", __PRETTY_FUNCTION__));
+                FreeVec(panelToolBar__PrefsNotifyRequest.nr_Name);
+                panelToolBar__PrefsNotifyRequest.nr_Name = NULL;
+                FreeMem(_prefsNotifyHandler, sizeof(*_prefsNotifyHandler));
             }
-            AddTail(panelToolBarFSNotifyList, &_prefsNotifyHandler->fshn_Node);
+
         }
         panelToolBar__PrefsNotificationObject = (Object *)NotifyObject, End;
 
@@ -370,7 +340,7 @@ IPTR panelToolBar__Setup(Class *CLASS, Object *self, struct opSet *message)
                   );
 
                 panelToolBarPrivate->iwp_ToolBar_LocationStringObj = panelToolBar_StringLocation;
-                panelToolBarPrivate->iwp_ToolBar_LocationStrHook.h_Entry = ( HOOKFUNC )panelToolBar__HookFunc_LocationStringFunc;
+                panelToolBarPrivate->iwp_ToolBar_LocationStrHook.h_Entry = panelToolBar__HookFunc_LocationStringFunc;
 
                 NNSET(
                     panelToolBarPrivate->iwp_ToolBar_LocationStringObj, MUIA_String_Contents,
@@ -392,7 +362,7 @@ IPTR panelToolBar__Setup(Class *CLASS, Object *self, struct opSet *message)
                     (IPTR)data->iwd_TopPanel.iwp_PanelContainerObj, 3, MUIM_Set, MUIA_ShowMe, MUIV_TriggerValue
                   );
 
-                if ((strcasecmp(extension_PrefsData, strTrue)) == 0)
+                if ((strcasecmp(AROS_CSTR(extension_PrefsData), AROS_CSTR(strTrue))) == 0)
                 {
                     SET(data->iwd_TopPanel.iwp_PanelContainerObj, MUIA_ShowMe, TRUE);
                 }
