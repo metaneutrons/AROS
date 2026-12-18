@@ -184,7 +184,7 @@ LONG intern_IEEEDPisodd(QUAD fnum);
 
 #define neg_pio2_hi_Hi 0xBFF921FB
 #define neg_pio2_hi_Lo 0x54442D18
-#define neg_pio2_hi_64 0x3FF921FB54442D18ULL
+#define neg_pio2_hi_64 0xBFF921FB54442D18ULL
 #define neg_pio2_hi QuadData(neg_pio2_hi_Hi, neg_pio2_hi_Lo, neg_pio2_hi_64)
 
 #define pio2_lo_Hi 0x3C91A626
@@ -382,6 +382,23 @@ static inline QUAD dp_asin_ratio(QUAD x)
     QUAD q = DP_POLYNOMIAL(x, denominator);
 
     return dp_div(p, q);
+}
+
+/* Reduce a non-negative argument to [0, pi/2] and return the sign
+   change for the selected function. Only cosine changes on reflection. */
+static inline BOOL dp_reduce_angle(QUAD *angle, BOOL cosine)
+{
+    QUAD periods = dp_floor(dp_div(*angle, pi));
+    BOOL negate = intern_IEEEDPisodd(periods);
+
+    *angle = dp_sub(*angle, dp_mul(periods, pi));
+    if (is_greaterC(*angle, pio2_Hi, pio2_Lo))
+    {
+        *angle = dp_sub(pi, *angle);
+        if (cosine)
+            negate = !negate;
+    }
+    return negate;
 }
 
 #ifdef __mc68000
