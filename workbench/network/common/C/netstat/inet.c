@@ -33,9 +33,7 @@
  * SUCH DAMAGE.
  */
 
-#ifndef lint
-static char sccsid[] = "@(#)inet.c	8.4 (Berkeley) 4/20/94";
-#endif /* not lint */
+/* @(#)inet.c	8.4 (Berkeley) 4/20/94 */
 
 #if defined(__AROS__)
 #include <clib/netlib_protos.h>
@@ -91,12 +89,10 @@ void	inetprint __P((struct in_addr *, int, char *));
  * -a (all) flag is specified.
  */
 void
-protopr(off, name)
-	u_long off;
-	char *name;
+protopr(u_long off, char *name)
 {
 	struct inpcbhead head;
-	register struct inpcb *prev, *next;
+	register struct inpcb *next;
 	int istcp;
 	static int first = 1;
 
@@ -105,7 +101,6 @@ protopr(off, name)
 
 	istcp = strcmp(name, "tcp") == 0;
 	kread(off, (char *)&head, sizeof (struct inpcbhead));
-	prev = (struct inpcb *)off;
 
 	for (next = head.lh_first; next != NULL; next = inpcb.inp_list.le_next) {
 		kread((u_long)next, (char *)&inpcb, sizeof (inpcb));
@@ -117,7 +112,6 @@ protopr(off, name)
 		}
 		if (!aflag &&
 		  inet_lnaof(inpcb.inp_laddr) == INADDR_ANY) {
-			prev = next;
 			continue;
 		}
 		kread((u_long)inpcb.inp_socket, (char *)&sockb, sizeof (sockb));
@@ -161,7 +155,6 @@ protopr(off, name)
                       }
 		}
 		putchar('\n');
-		prev = next;
 	}
 }
 
@@ -169,9 +162,7 @@ protopr(off, name)
  * Dump TCP statistics structure.
  */
 void
-tcp_stats(off, name)
-	u_long off;
-	char *name;
+tcp_stats(u_long off, char *name)
 {
 	struct tcpstat tcpstat;
 
@@ -245,9 +236,7 @@ tcp_stats(off, name)
  * Dump UDP statistics structure.
  */
 void
-udp_stats(off, name)
-	u_long off;
-	char *name;
+udp_stats(u_long off, char *name)
 {
 	struct udpstat udpstat;
 	u_long delivered;
@@ -282,9 +271,7 @@ udp_stats(off, name)
  * Dump IP statistics structure.
  */
 void
-ip_stats(off, name)
-	u_long off;
-	char *name;
+ip_stats(u_long off, char *name)
 {
 	struct ipstat ipstat;
 
@@ -349,9 +336,7 @@ static	char *icmpnames[] = {
  * Dump ICMP statistics.
  */
 void
-icmp_stats(off, name)
-	u_long off;
-	char *name;
+icmp_stats(u_long off, char *name)
 {
 	struct icmpstat icmpstat;
 	register int i, first;
@@ -432,10 +417,7 @@ igmp_stats(off, name)
  * If the nflag was specified, use numbers instead of names.
  */
 void
-inetprint(in, port, proto)
-	register struct in_addr *in;
-	int port;
-	char *proto;
+inetprint(register struct in_addr *in, int port, char *proto)
 {
 	struct servent *sp = 0;
 	char line[80], *cp;
@@ -459,8 +441,7 @@ inetprint(in, port, proto)
  * numeric value, otherwise try for symbolic name.
  */
 char *
-inetname(inp)
-	struct in_addr *inp;
+inetname(struct in_addr *inp)
 {
 	register char *cp;
 	static char line[50];
