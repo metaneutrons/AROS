@@ -2,6 +2,7 @@
     Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
 #include <string.h>
 #include <exec/memory.h>
 #include <intuition/icclass.h>
@@ -679,7 +680,7 @@ IPTR Register__MUIM_Setup(struct IClass *cl, Object *obj,
 
     for (i = 0; i < data->numitems; i++)
     {
-        data->items[i].ztext = zune_text_new(NULL, data->labels[i], ZTEXT_ARG_NONE, 0);
+        data->items[i].ztext = zune_text_new(NULL, AROS_CONST_STRPTR(data->labels[i]), ZTEXT_ARG_NONE, 0);
         zune_text_get_bounds(data->items[i].ztext, obj);
     }
 
@@ -1013,8 +1014,8 @@ BOOPSI_DISPATCHER_END
 
 const struct __MUIBuiltinClass _MUI_Register_desc =
 {
-    MUIC_Register,
-    MUIC_Group,
+    AROS_CONST_STRPTR(MUIC_Register),
+    AROS_CONST_STRPTR(MUIC_Group),
     sizeof(struct Register_DATA),
     (void *) Register_Dispatcher
 };

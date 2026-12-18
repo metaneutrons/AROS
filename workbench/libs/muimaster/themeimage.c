@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2026-2026, The AROS Development Team. All rights reserved.
 
     Desc: Locating external images in image sets and themes.
 */
@@ -36,6 +36,7 @@
     is the image of that name in whichever form the theme provides it.
 */
 
+#include <aros/text.h>
 #include <string.h>
 #include <stdio.h>
 
@@ -116,7 +117,7 @@ ULONG zune_themeimage_parse_size(CONST_STRPTR name, ULONG len)
 
 BOOL zune_themeimage_is_image(CONST_STRPTR name)
 {
-    ULONG len = strlen(name);
+    ULONG len = strlen(AROS_CSTR(name));
     int i;
 
     for (i = 0; themeimage_exts[i]; i++)
@@ -161,7 +162,7 @@ ULONG zune_themeimage_sizes(CONST_STRPTR imagedir, ULONG wanted,
                 if (fib->fib_DirEntryType <= 0)
                     continue;
                 size = zune_themeimage_parse_size(fib->fib_FileName,
-                    strlen(fib->fib_FileName));
+                    strlen(AROS_CSTR(fib->fib_FileName)));
                 if (size)
                     sizes[count++] = size;
             }
@@ -202,13 +203,18 @@ static BOOL file_exists(CONST_STRPTR path)
 
 static STRPTR join_path(CONST_STRPTR prefix, CONST_STRPTR name)
 {
-    ULONG size = strlen(prefix) + strlen(name) + 1;
-    STRPTR path = AllocVec(size, MEMF_ANY);
+    size_t prefix_len = strlen(AROS_CSTR(prefix));
+    size_t name_len = strlen(AROS_CSTR(name));
+    STRPTR path;
+
+    if (prefix_len >= (size_t)-1 - name_len)
+        return NULL;
+    path = AllocVec(prefix_len + name_len + 1, MEMF_ANY);
 
     if (path)
     {
-        strcpy(path, prefix);
-        strcat(path, name);
+        CopyMem(prefix, path, prefix_len);
+        CopyMem(name, path + prefix_len, name_len + 1);
     }
     return path;
 }
@@ -238,11 +244,11 @@ static STRPTR locate_in_theme(CONST_STRPTR name)
 
     /* only plain image names; one with a type is a file name, and has
        been looked for already */
-    if (!*name || strchr(name, '/') || strchr(name, ':')
+    if (!*name || strchr(AROS_CSTR(name), '/') || strchr(AROS_CSTR(name), ':')
         || zune_themeimage_is_image(name))
         return NULL;
 
-    buflen = strlen(THEMEIMAGE_PREFIX) + strlen(name) + 8;
+    buflen = strlen(THEMEIMAGE_PREFIX) + strlen(AROS_CSTR(name)) + 8;
     buf = AllocVec(buflen, MEMF_ANY);
     if (!buf)
         return NULL;
@@ -251,8 +257,8 @@ static STRPTR locate_in_theme(CONST_STRPTR name)
     {
         snprintf(buf, buflen, "%s%s%s", THEMEIMAGE_PREFIX, name,
             themeimage_exts[e]);
-        if (file_exists(buf))
-            return buf;
+        if (file_exists(AROS_CONST_STRPTR(buf)))
+            return AROS_STRPTR_BUFFER(buf);
     }
     FreeVec(buf);
 
@@ -283,13 +289,13 @@ static STRPTR locate_image(CONST_STRPTR name, struct Screen *scr)
             return StrDup(name);
     }
 
-    if (!strchr(name, ':'))
+    if (!strchr(AROS_CSTR(name), ':'))
     {
         /* relative names belong to an image set */
-        if ((path = existing_path(IMSPEC_EXTERNAL_PREFIX, name)) != NULL)
+        if ((path = existing_path(AROS_CONST_STRPTR(IMSPEC_EXTERNAL_PREFIX), name)) != NULL)
             return path;
 #ifdef __AROS__
-        if ((path = existing_path(THEMEIMAGE_SETS_PREFIX, name)) != NULL)
+        if ((path = existing_path(AROS_CONST_STRPTR(THEMEIMAGE_SETS_PREFIX), name)) != NULL)
             return path;
 #endif
         return NULL;

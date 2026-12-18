@@ -2,6 +2,7 @@
     Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
 #include <string.h>
 
 #include <proto/muimaster.h>
@@ -69,7 +70,7 @@
             if (FreeClass(cl))
             {
                 CloseLibrary(MUIMasterBase);
-                if (strcmp(super->cl_ID, ROOTCLASS) != 0)
+                if (strcmp(AROS_CSTR(super->cl_ID), ROOTCLASS) != 0)
                     MUI_FreeClass(super);
             }
             else

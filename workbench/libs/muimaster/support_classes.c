@@ -1,7 +1,8 @@
 /*
-    Copyright (C) 2002-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
 #include <string.h>
 #include <stdio.h>
 
@@ -90,10 +91,10 @@ Class *ZUNE_GetExternalClass(ClassID classname,
 {
     struct Library *mcclib = NULL;
     struct MUI_CustomClass *mcc = NULL;
-    CONST_STRPTR const *pathptr;
+    const char *const *pathptr;
     TEXT s[255];
 
-    static CONST_STRPTR const searchpaths[] = {
+    static const char *const searchpaths[] = {
         "Zune/%s",
         "Classes/Zune/%s",
         "MUI/%s",
@@ -102,7 +103,7 @@ Class *ZUNE_GetExternalClass(ClassID classname,
 
     for (pathptr = searchpaths; *pathptr; pathptr++)
     {
-        snprintf(s, 255, *pathptr, classname);
+        snprintf(AROS_CHAR_BUFFER(s), 255, *pathptr, AROS_CSTR(classname));
 
         D(bug("Trying opening of %s\n", s));
 
@@ -142,7 +143,7 @@ static Class *ZUNE_FindBuiltinClass(ClassID classid, struct Library *MUIMasterBa
 
     ForeachNode(&intZuneBase->BuiltinClasses, cl2)
     {
-        if (!strcmp(cl2->cl_ID, classid))
+        if (!strcmp(AROS_CSTR(cl2->cl_ID), AROS_CSTR(classid)))
         {
             cl = cl2;
             break;
@@ -163,7 +164,7 @@ static Class *ZUNE_MakeBuiltinClass(ClassID classid,
 
     for (i = 0; i < sizeof(builtins) / sizeof(builtins[0]); i++)
     {
-        if (!strcmp(builtins[i]->name, classid))
+        if (!strcmp(AROS_CSTR(builtins[i]->name), AROS_CSTR(classid)))
         {
             Class *supercl;
             ClassID superclid;
@@ -182,9 +183,9 @@ static Class *ZUNE_MakeBuiltinClass(ClassID classid,
             if (!mb)
                 break;
 
-            if (strcmp(builtins[i]->supername, ROOTCLASS) == 0)
+            if (strcmp(AROS_CSTR(builtins[i]->supername), ROOTCLASS) == 0)
             {
-                superclid = ROOTCLASS;
+                superclid = AROS_CONST_STRPTR(ROOTCLASS);
                 supercl = NULL;
             }
             else
