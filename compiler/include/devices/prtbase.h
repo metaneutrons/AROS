@@ -2,7 +2,7 @@
 #define DEVICES_PRTBASE_H
 
 /*
-    Copyright © 1995-2001, The AROS Development Team. All rights reserved.
+    Copyright © 1995-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     Desc: printer driver structures and tags
@@ -83,6 +83,8 @@ struct DeviceData
 #define P_BUFSIZE               256
 #define P_SAFESIZE              128
 
+struct Hook;
+struct PrtErrMsg;
 union printerIO;
 
 struct PrinterData
