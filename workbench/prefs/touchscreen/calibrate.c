@@ -1,5 +1,6 @@
 /* Touchscreen: the four-target calibration window. */
 
+#include <aros/text.h>
 #include <intuition/intuition.h>
 #include <proto/exec.h>
 #include <proto/graphics.h>
@@ -27,12 +28,13 @@ static void draw_target(struct RastPort *rp, LONG x, LONG y, ULONG pen)
 }
 
 static void draw_line(struct RastPort *rp, LONG width, LONG y,
-                      CONST_STRPTR text)
+                      const char *text)
 {
+    CONST_STRPTR label = AROS_CONST_STRPTR(text);
     LONG length = strlen(text);
 
-    Move(rp, (width - TextLength(rp, text, length)) / 2, y);
-    Text(rp, text, length);
+    Move(rp, (width - TextLength(rp, label, length)) / 2, y);
+    Text(rp, label, length);
 }
 
 /* Targets in screen coordinates; points[] holds them in logical ones. */
