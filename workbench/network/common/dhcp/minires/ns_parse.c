@@ -126,7 +126,7 @@ ns_initparse(const u_char *msg, unsigned msglen, ns_msg *handle) {
 					  handle->_counts[i], &b);
 
 			if (status != ISC_R_SUCCESS)
-				return STATUS;
+				return status;
 			handle->_sections[i] = msg;
 			msg += b;
 		}
