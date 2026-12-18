@@ -210,7 +210,7 @@ static struct Hook *installbackfillhook(struct Screen *scr, struct Hook *backfil
         {WA_Borderless  ,TRUE                           },
         {WA_Backdrop    ,TRUE                           },
         {WA_BackFill    ,(IPTR)LAYERS_NOBACKFILL        },
-        {TAG_DONE                                       }
+        { TAG_DONE, 0 }
     };
 
     backfillhook->h_Entry    = HookEntry;
@@ -237,7 +237,7 @@ static void removebackfillhook(struct Screen *scr, struct Hook *oldhook)
         { WA_Borderless, TRUE                    },
         { WA_Backdrop  , TRUE                    },
         { WA_BackFill  , (IPTR)LAYERS_NOBACKFILL },
-        { TAG_DONE                               }
+        { TAG_DONE, 0 }
     };
     struct Window *tempwin;
     

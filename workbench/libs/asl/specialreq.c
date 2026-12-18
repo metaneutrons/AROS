@@ -157,7 +157,7 @@ STRPTR REQ_String(STRPTR title, STRPTR stringtext, STRPTR oktext, STRPTR cancelt
             {GA_Height          , buttonheight          },
             {GA_Image           , 0                     }, /* 0 means we want a frame */
             {GA_RelVerify       , TRUE                  },
-            {TAG_DONE                                   }
+            { TAG_DONE, 0 }
         };
 
 #if SPECIALREQ_COOL_BUTTONS
@@ -217,7 +217,7 @@ STRPTR REQ_String(STRPTR title, STRPTR stringtext, STRPTR oktext, STRPTR cancelt
                 {STRINGA_TextVal        , (IPTR)stringtext                      },
                 {STRINGA_BufferPos      , strlen(AROS_CSTR(stringtext))                    },
                 {STRINGA_EditHook       , (IPTR)&edithook                       },
-                {TAG_DONE                                                       }
+                { TAG_DONE, 0 }
             };
 
             textstring = NewObjectA(AslBase->aslstringclass, NULL, string_tags);

@@ -212,7 +212,7 @@ static void NotifyGun(Object * obj, struct MUI_PaletteData *data, LONG gun)
         { MUIA_NoNotify, TRUE},
         { 0, 0},
         { MUIA_Coloradjust_RGB, 0},
-        { TAG_DONE}
+        { TAG_DONE, 0 }
     };
 
     tags[1].ti_Tag = guntotag[gun];

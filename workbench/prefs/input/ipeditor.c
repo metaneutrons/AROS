@@ -401,7 +401,7 @@ static BOOL Gadgets2InputPrefs(struct IPEditor_DATA *data)
     IPTR    val = 0;
     ULONG   micros, secs;
     STRPTR key = NULL;
-    struct InputXpression ix = {IX_VERSION, 0};
+    struct InputXpression ix = { .ix_Version = IX_VERSION };
 
     GET(data->iped_RepeatRate, MUIA_Numeric_Value, &val);
 

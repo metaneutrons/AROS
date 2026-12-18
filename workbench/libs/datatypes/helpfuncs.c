@@ -73,7 +73,7 @@ struct DataTypesList *GetDataTypesList(struct DataTypesBase *DataTypesBase)
             {ANO_NameSpace  , TRUE                          },
             {ANO_UserSpace  , sizeof(struct DataTypesList)  },
             {ANO_Flags      , NSF_NODUPS | NSF_CASE         },
-            {TAG_DONE                                       }
+            { TAG_DONE, 0 }
         };
         
         if((no = AllocNamedObjectA(DATATYPESLIST, tags)))

@@ -98,17 +98,17 @@ static const struct libinfo
 }
 libtable[] =
 {
-    {&IntuitionBase     , textIntuitionLibrary           , 39, FALSE },
-    {&GfxBase           , textGraphicsLibrary            , 39, FALSE },
-    {&UtilityBase       , textUtilityLibrary             , 39, TRUE  },
-    {&IFFParseBase      , textIffparseLibrary            , 39, FALSE },
-    {&LocaleBase        , textLocaleLibrary              , 39, TRUE  },
-    {&KeymapBase        , textKeymapLibrary              , 39, FALSE },
+    {&IntuitionBase     , textIntuitionLibrary           , 39, FALSE, .optional = 0 },
+    {&GfxBase           , textGraphicsLibrary            , 39, FALSE, .optional = 0 },
+    {&UtilityBase       , textUtilityLibrary             , 39, TRUE, .optional = 0 },
+    {&IFFParseBase      , textIffparseLibrary            , 39, FALSE, .optional = 0 },
+    {&LocaleBase        , textLocaleLibrary              , 39, TRUE, .optional = 0 },
+    {&KeymapBase        , textKeymapLibrary              , 39, FALSE, .optional = 0 },
     {&KMSBase           , textKmsLibrary                 , 3,  FALSE, TRUE },
-    {&LayersBase        , textLayersLibrary              , 39, FALSE },
-    {&DataTypesBase     , textDatatypesLibrary           , 39, FALSE },
-    {&DiskfontBase      , textDiskfontLibrary            , 39, FALSE },
-    {NULL                                                           }
+    {&LayersBase        , textLayersLibrary              , 39, FALSE, .optional = 0 },
+    {&DataTypesBase     , textDatatypesLibrary           , 39, FALSE, .optional = 0 },
+    {&DiskfontBase      , textDiskfontLibrary            , 39, FALSE, .optional = 0 },
+    { 0 }
 };
 
 /*********************************************************************************************/
@@ -123,18 +123,18 @@ static struct prefinfo
 }
 preftable[] =
 {
-    {textInput        , inputprefsname     , InputPrefs_Handler      },
-    {textLocale       , localeprefsname    , LocalePrefs_Handler     }, /* Keep before font */
-    {textFont         , fontprefsname      , FontPrefs_Handler       },
-    {textPalette      , paletteprefsname   , PalettePrefs_Handler    },
-    {textWbpattern    , patternprefsname   , WBPatternPrefs_Handler  },
-    {textIcontrol     , icontrolprefsname  , IControlPrefs_Handler   },
-    {textScreenmode   , screenmodeprefsname, ScreenModePrefs_Handler },
-    {textSerial       , serialprefsname    , SerialPrefs_Handler     },
-    {textPrinter      , printerprefsname   , PrinterPrefs_Handler    },
-    {textPointer      , pointerprefsname   , PointerPrefs_Handler    },
-    {textOverscan     , overscanprefsname  , NULL                    },
-    {NULL                                                          }
+    {textInput        , inputprefsname     , InputPrefs_Handler, .nr = { 0 } },
+    {textLocale       , localeprefsname    , LocalePrefs_Handler, .nr = { 0 } }, /* Keep before font */
+    {textFont         , fontprefsname      , FontPrefs_Handler, .nr = { 0 } },
+    {textPalette      , paletteprefsname   , PalettePrefs_Handler, .nr = { 0 } },
+    {textWbpattern    , patternprefsname   , WBPatternPrefs_Handler, .nr = { 0 } },
+    {textIcontrol     , icontrolprefsname  , IControlPrefs_Handler, .nr = { 0 } },
+    {textScreenmode   , screenmodeprefsname, ScreenModePrefs_Handler, .nr = { 0 } },
+    {textSerial       , serialprefsname    , SerialPrefs_Handler, .nr = { 0 } },
+    {textPrinter      , printerprefsname   , PrinterPrefs_Handler, .nr = { 0 } },
+    {textPointer      , pointerprefsname   , PointerPrefs_Handler, .nr = { 0 } },
+    {textOverscan     , overscanprefsname  , NULL, .nr = { 0 } },
+    { 0 }
 
 };
 

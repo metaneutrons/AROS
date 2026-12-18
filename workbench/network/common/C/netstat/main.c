@@ -100,72 +100,72 @@ char	*prog;		/* program name */
 
 struct nlist nl[] = {
 #define	N_MBSTAT	0
-	{ "_mbstat" },
+	{ .n_name = "_mbstat" },
 #define	N_IPSTAT	1
-	{ "_ipstat" },
+	{ .n_name = "_ipstat" },
 #define	N_TCB		2
-	{ "_tcb" },
+	{ .n_name = "_tcb" },
 #define	N_TCPSTAT	3
-	{ "_tcpstat" },
+	{ .n_name = "_tcpstat" },
 #define	N_UDB		4
-	{ "_udb" },
+	{ .n_name = "_udb" },
 #define	N_UDPSTAT	5
-	{ "_udpstat" },
+	{ .n_name = "_udpstat" },
 #define	N_IFNET		6
-	{ "_ifnet" },
+	{ .n_name = "_ifnet" },
 #define	N_IMP		7
-	{ "_imp_softc" },
+	{ .n_name = "_imp_softc" },
 #define	N_ICMPSTAT	8
-	{ "_icmpstat" },
+	{ .n_name = "_icmpstat" },
 #define	N_RTSTAT	9
-	{ "_rtstat" },
+	{ .n_name = "_rtstat" },
 #define	N_UNIXSW	10
-	{ "_unixsw" },
+	{ .n_name = "_unixsw" },
 #define N_IDP		11
-	{ "_nspcb"},
+	{ .n_name = "_nspcb"},
 #define N_IDPSTAT	12
-	{ "_idpstat"},
+	{ .n_name = "_idpstat"},
 #define N_SPPSTAT	13
-	{ "_spp_istat"},
+	{ .n_name = "_spp_istat"},
 #define N_NSERR		14
-	{ "_ns_errstat"},
+	{ .n_name = "_ns_errstat"},
 #define	N_CLNPSTAT	15
-	{ "_clnp_stat"},
+	{ .n_name = "_clnp_stat"},
 #define	IN_NOTUSED	16
-	{ "_tp_inpcb" },
+	{ .n_name = "_tp_inpcb" },
 #define	ISO_TP		17
-	{ "_tp_refinfo" },
+	{ .n_name = "_tp_refinfo" },
 #define	N_TPSTAT	18
-	{ "_tp_stat" },
+	{ .n_name = "_tp_stat" },
 #define	N_ESISSTAT	19
-	{ "_esis_stat"},
+	{ .n_name = "_esis_stat"},
 #define N_NIMP		20
-	{ "_nimp"},
+	{ .n_name = "_nimp"},
 #define N_RTREE		21
-	{ "_rt_tables"},
+	{ .n_name = "_rt_tables"},
 #define N_CLTP		22
-	{ "_cltb"},
+	{ .n_name = "_cltb"},
 #define N_CLTPSTAT	23
-	{ "_cltpstat"},
+	{ .n_name = "_cltpstat"},
 #define	N_NFILE		24
-	{ "_nfile" },
+	{ .n_name = "_nfile" },
 #define	N_FILE		25
-	{ "_file" },
+	{ .n_name = "_file" },
 #define N_IGMPSTAT	26
-	{ "_igmpstat" },
+	{ .n_name = "_igmpstat" },
 #define N_MRTPROTO	27
-	{ "_ip_mrtproto" },
+	{ .n_name = "_ip_mrtproto" },
 #define N_MRTSTAT	28
-	{ "_mrtstat" },
+	{ .n_name = "_mrtstat" },
 #define N_MRTTABLE	29
-	{ "_mrttable" },
+	{ .n_name = "_mrttable" },
 #define N_VIFTABLE	30
-	{ "_viftable" },
+	{ .n_name = "_viftable" },
 #define N_IP6STAT	31
-	{ "_ip6stat" },
+	{ .n_name = "_ip6stat" },
 #define N_ICMP6STAT	32
-	{ "_icmp6stat" },
-	"",
+	{ .n_name = "_icmp6stat" },
+	{ .n_name = "" },
 };
 
 struct protox {

@@ -6,6 +6,7 @@
 
 #include "global.h"
 #include "version.h"
+#include <aros/text.h>
 
 #include <string.h>
 
@@ -31,55 +32,55 @@ static const char internal_about_tmpl[] = "%s %ld.%ld (%s)\n%s %s\n\n%s %s\n%s %
 
 struct NewMenu nm[] =
 {
-    {NM_TITLE, (STRPTR)MSG_MEN_PROJECT                                                  },      /* 0 */
-     {NM_ITEM, (STRPTR)MSG_MEN_PROJECT_OPEN                                             },
-     {NM_ITEM, NM_BARLABEL                                                              },
-     {NM_ITEM, (STRPTR)MSG_MEN_PROJECT_EXPORT                                           },
-     {NM_ITEM, (STRPTR)MSG_MEN_PROJECT_SAVEAS_IFF                                       },
-     {NM_ITEM, NM_BARLABEL                                                              },
-     {NM_ITEM, (STRPTR)MSG_MEN_PROJECT_PRINT                                            },
-     {NM_ITEM, (STRPTR)MSG_MEN_PROJECT_ABOUT                                            },
-     {NM_ITEM, NM_BARLABEL                                                              },
-     {NM_ITEM, (STRPTR)MSG_MEN_PROJECT_QUIT                                             },
-    {NM_TITLE, (STRPTR)MSG_MEN_EDIT                                                     },      /* 1 */
-     {NM_ITEM, (STRPTR)MSG_MEN_EDIT_MARK                                                },
-     {NM_ITEM, (STRPTR)MSG_MEN_EDIT_COPY                                                },
-     {NM_ITEM, NM_BARLABEL                                                              },
-     {NM_ITEM, (STRPTR)MSG_MEN_EDIT_SELECTALL                                           },
-     {NM_ITEM, (STRPTR)MSG_MEN_EDIT_CLEARSELECTED                                       },
-    {NM_TITLE, (STRPTR)MSG_MEN_WINDOW                                                   },      /* 2 */
-     {NM_ITEM, (STRPTR)MSG_MEN_WINDOW_SEPSCREEN         , 0, CHECKIT | MENUTOGGLE       },
-     {NM_ITEM, NM_BARLABEL                                                              },
-     {NM_ITEM, (STRPTR)MSG_MEN_WINDOW_MINIMIZE                                          },
-     {NM_ITEM, (STRPTR)MSG_MEN_WINDOW_NORMAL                                            },
-     {NM_ITEM, (STRPTR)MSG_MEN_WINDOW_MAXIMIZE                                          },
-    {NM_TITLE, (STRPTR)MSG_MEN_SETTINGS                                                 },      /* 3 */
-     {NM_ITEM, (STRPTR)MSG_MEN_SETTINGS_SAVEDEF                                         },
+    { .nm_Type = NM_TITLE, .nm_Label = (STRPTR)MSG_MEN_PROJECT },      /* 0 */
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_OPEN },
+     { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_EXPORT },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_SAVEAS_IFF },
+     { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_PRINT },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_ABOUT },
+     { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_QUIT },
+    { .nm_Type = NM_TITLE, .nm_Label = (STRPTR)MSG_MEN_EDIT },      /* 1 */
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_EDIT_MARK },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_EDIT_COPY },
+     { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_EDIT_SELECTALL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_EDIT_CLEARSELECTED },
+    { .nm_Type = NM_TITLE, .nm_Label = (STRPTR)MSG_MEN_WINDOW },      /* 2 */
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_WINDOW_SEPSCREEN, .nm_Flags = CHECKIT | MENUTOGGLE },
+     { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_WINDOW_MINIMIZE },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_WINDOW_NORMAL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_WINDOW_MAXIMIZE },
+    { .nm_Type = NM_TITLE, .nm_Label = (STRPTR)MSG_MEN_SETTINGS },      /* 3 */
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_SETTINGS_SAVEDEF },
     {NM_END}
 };
 
 struct NewMenu nmpict[] =
 {
-    {NM_TITLE, (STRPTR)MSG_MEN_PICT                                                      },
-     {NM_ITEM, (STRPTR)MSG_MEN_PICT_ZOOM_IN                                              },
-     {NM_ITEM, (STRPTR)MSG_MEN_PICT_ZOOM_OUT                                             },
-     {NM_ITEM, (STRPTR)MSG_MEN_PICT_RESET                                                },
-     {NM_ITEM, NM_BARLABEL                                                               },
-     {NM_ITEM, (STRPTR)MSG_MEN_PICT_FIT_WIN              , 0, CHECKIT | MENUTOGGLE       },
-     {NM_ITEM, (STRPTR)MSG_MEN_PICT_KEEP_ASPECT          , 0, CHECKIT | MENUTOGGLE       },
-     {NM_ITEM, NM_BARLABEL                                                               },
-     {NM_ITEM, (STRPTR)MSG_MEN_PICT_FORCE_MAP            , 0, CHECKIT | MENUTOGGLE       },
-     {NM_ITEM, (STRPTR)MSG_MEN_PICT_DITHER               , 0, CHECKIT | MENUTOGGLE | CHECKED },
+    { .nm_Type = NM_TITLE, .nm_Label = (STRPTR)MSG_MEN_PICT },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PICT_ZOOM_IN },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PICT_ZOOM_OUT },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PICT_RESET },
+     { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PICT_FIT_WIN, .nm_Flags = CHECKIT | MENUTOGGLE },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PICT_KEEP_ASPECT, .nm_Flags = CHECKIT | MENUTOGGLE },
+     { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PICT_FORCE_MAP, .nm_Flags = CHECKIT | MENUTOGGLE },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PICT_DITHER, .nm_Flags = CHECKIT | MENUTOGGLE | CHECKED },
     {NM_END}
 };
 
 struct NewMenu nmtext[] =
 {
-    {NM_TITLE, (STRPTR)MSG_MEN_TEXT                                                      },
-     {NM_ITEM, (STRPTR)MSG_MEN_TEXT_WORDWRAP             , 0, CHECKIT | MENUTOGGLE       },
-     {NM_ITEM, (STRPTR)MSG_MEN_TEXT_SEARCH                                               },
-     {NM_ITEM, (STRPTR)MSG_MEN_TEXT_SEARCH_PREV                                          },
-     {NM_ITEM, (STRPTR)MSG_MEN_TEXT_SEARCH_NEXT                                          },
+    { .nm_Type = NM_TITLE, .nm_Label = (STRPTR)MSG_MEN_TEXT },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_TEXT_WORDWRAP, .nm_Flags = CHECKIT | MENUTOGGLE },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_TEXT_SEARCH },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_TEXT_SEARCH_PREV },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_TEXT_SEARCH_NEXT },
     {NM_END}
 };
 
@@ -200,7 +201,7 @@ struct Menu * MakeMenus(struct NewMenu *newm)
     struct TagItem menu_tags[] =
     {
         {GTMN_NewLookMenus, TRUE},
-        {TAG_DONE               }
+        { TAG_DONE, 0 }
     };
 
     D(bug("[MultiView] %s()\n", __func__));
@@ -304,7 +305,7 @@ void SetMenuFlags(void)
         struct TagItem menu_tags[] =
         {
             {GTMN_NewLookMenus, TRUE},
-            {TAG_DONE               }
+            { TAG_DONE, 0 }
         };
         
         LayoutMenusA(menus, vi, menu_tags);
@@ -335,10 +336,9 @@ STRPTR GetFileName(ULONG msgtextid)
     AslBase = OpenLibrary("asl.library", 39);
     if (AslBase)
     {
-        filebuffer[299] = 0;
         pathbuffer[299] = 0;
         
-        strncpy(filebuffer, FilePart(filenamebuffer), 299);
+        strlcpy(AROS_CHAR_BUFFER(filebuffer), AROS_CSTR(FilePart(filenamebuffer)), sizeof(filebuffer));
         CopyMem(filenamebuffer, pathbuffer, 299);
         filepart = FilePart(pathbuffer);
         *filepart = 0;
@@ -354,7 +354,7 @@ STRPTR GetFileName(ULONG msgtextid)
         {
             if (AslRequest(req, NULL))
             {
-                strncpy(filebuffer, req->fr_Drawer, 299);
+                strlcpy(AROS_CHAR_BUFFER(filebuffer), AROS_CSTR(req->fr_Drawer), sizeof(filebuffer));
                 AddPart(filebuffer, req->fr_File, 299);
                 
                 retval = filebuffer;
@@ -406,7 +406,7 @@ static struct IClass *FindClassSuper(struct IClass *baseClass)
     D(bug("[MultiView] %s()\n", __func__));
 
     while ((tmp->cl_Super != NULL) &&
-           (strncmp(tmp->cl_Super->cl_ID, "datatypesclass", 14)))
+           (strncmp(AROS_CSTR(tmp->cl_Super->cl_ID), "datatypesclass", 14)))
     {
         tmp = tmp->cl_Super;
     }
@@ -424,11 +424,12 @@ static struct IClass *FindClassSuper(struct IClass *baseClass)
  * caller releases the allocated result with FreeVec. The input must
  * not be NULL; allocation failure is not handled here.
  */
-static char *versToStr(char *version)
+static char *versToStr(const char *version)
 {
     UBYTE  stringBuff[100];
     char *tmp;
-    STRPTR              sp;
+    const char *num;
+    const char *sp;
     WORD                i = 0;
 
     D(bug("[MultiView] %s()\n", __func__));
@@ -438,13 +439,13 @@ static char *versToStr(char *version)
     {
         if ((*sp >= '0') && (*sp <= '9'))
         {
-            for (tmp = sp; (*tmp >= '0') && (*tmp <= '9'); tmp++)
+            for (num = sp; (*num >= '0') && (*num <= '9'); num++)
             {
             }
-            if ((*tmp == '.') && (tmp[1] >= '0') && (tmp[1] <= '9'))
+            if ((*num == '.') && (num[1] >= '0') && (num[1] <= '9'))
                 break;
-            if ((*tmp == 0) || (*tmp == ' ') || (*tmp == '\t') ||
-                (*tmp == '\r') || (*tmp == '\n'))
+            if ((*num == 0) || (*num == ' ') || (*num == '\t') ||
+                (*num == '\r') || (*num == '\n'))
                 break;
         }
         while (*sp && (*sp != ' ') && (*sp != '\t') &&
@@ -504,7 +505,7 @@ void About(void)
         fmtTemplate[tmplLen++] = '\n';
         classInfo->aboutTemplate(&fmtTemplate[tmplLen]);
     }
-    es.es_TextFormat = fmtTemplate;
+    es.es_TextFormat = AROS_CONST_STRPTR(fmtTemplate);
 
     abouttxt = AllocVec(count * sizeof(IPTR), MEMF_ANY | MEMF_CLEAR);
 
@@ -545,7 +546,7 @@ void About(void)
     }
 
     if (!abouttxt[10]) abouttxt[10] = (IPTR)"";
-    if (!abouttxt[11]) abouttxt[11] = (IPTR)StrDup("");
+    if (!abouttxt[11]) abouttxt[11] = (IPTR)StrDup(AROS_CONST_STRPTR(""));
 
     es.es_StructSize   = sizeof(es);
     es.es_Flags        = 0;

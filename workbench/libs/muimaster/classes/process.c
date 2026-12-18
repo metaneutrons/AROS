@@ -548,7 +548,7 @@ IPTR Process__MUIM_Process_Launch(struct IClass *cl, Object *obj,
                 (IPTR) data->name},
             {NP_Priority, data->priority},
             {NP_UserData, (IPTR) data},
-            {TAG_DONE}
+            { TAG_DONE, 0 }
         };
 
         data->task = CreateNewProc(tags);

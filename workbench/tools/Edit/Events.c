@@ -26,7 +26,7 @@
 #define DEBUG 0
 #include <aros/debug.h>
 
-static struct InputEvent   ie = {0,IECLASS_RAWKEY}; /* Keyboard translation map */
+static struct InputEvent   ie = { .ie_Class = IECLASS_RAWKEY }; /* Keyboard translation map */
 extern struct IntuiMessage msgbuf;
 extern Project edit;
 

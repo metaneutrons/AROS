@@ -1,5 +1,5 @@
 /*
-    Copyright © 2012-2025, The AROS Development Team. All rights reserved.
+    Copyright © 2012-2026, The AROS Development Team. All rights reserved.
     $Id$
 */
 
@@ -136,7 +136,7 @@ static IPTR QPPartition__OM_NEW
     struct TagItem ptAttrs[] = 
     {
         { PT_TYPE, (IPTR)&Part_Type },
-        { TAG_DONE }
+        { TAG_DONE, 0 }
     };
     D(bug("[QuickPart:Part.I] Getting Partition Type Attributes\n"));
     GetPartitionAttrs(Part_PHandle, ptAttrs);

@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2008, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <proto/alib.h>
@@ -214,7 +214,7 @@ STATIC IPTR pt_new(Class *cl, Object *obj, struct opSet *msg)
         {IA_Height,     0UL             },
         {IA_Resolution, 0UL             },
         {IA_FrameType,  FRAME_BUTTON    },
-        {TAG_DONE                       }
+        { TAG_DONE, 0 }
     };
 
     D(bug("[HDToolBox] pt_new()\n"));
@@ -562,7 +562,7 @@ STATIC VOID notify_all(Class *cl, Object *obj, struct GadgetInfo *gi, BOOL inter
         {PTCT_PartitionTable, (IPTR)data->table    },
         {PTCT_PartitionMove,  (IPTR)data->move     },
         {PTCT_Selected,       (IPTR)data->selected },
-        {TAG_DONE                                  }
+        { TAG_DONE, 0 }
     };
 
     D(bug("[HDToolBox] notify_all()\n"));
@@ -911,7 +911,7 @@ STATIC IPTR pt_render(Class *cl, Object *obj, struct gpRender *msg)
         {
             {OBP_Precision, PRECISION_EXACT },
             {OBP_FailIfBad, TRUE                },
-            {TAG_DONE                           }
+            { TAG_DONE, 0 }
         };
 
         WORD i;
