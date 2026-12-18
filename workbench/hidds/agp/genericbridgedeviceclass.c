@@ -25,7 +25,7 @@ struct HiddAgpPciDevicesEnumeratorData
 UBYTE readconfigbyte(OOP_Object * pciDevice, UBYTE where)
 {
     struct pHidd_PCIDevice_ReadConfigByte rcbmsg = {
-        .mID    = OOP_GetMethodID(IID_Hidd_PCIDevice, moHidd_PCIDevice_ReadConfigByte),
+        .mID    = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_PCIDevice, moHidd_PCIDevice_ReadConfigByte),
         .reg    = where,
     }, *msg = &rcbmsg;
 
@@ -35,7 +35,7 @@ UBYTE readconfigbyte(OOP_Object * pciDevice, UBYTE where)
 UWORD readconfigword(OOP_Object * pciDevice, UBYTE where)
 {
     struct pHidd_PCIDevice_ReadConfigWord rcwmsg = {
-        .mID    = OOP_GetMethodID(IID_Hidd_PCIDevice, moHidd_PCIDevice_ReadConfigWord),
+        .mID    = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_PCIDevice, moHidd_PCIDevice_ReadConfigWord),
         .reg    = where,
     }, *msg = &rcwmsg;
 
@@ -45,7 +45,7 @@ UWORD readconfigword(OOP_Object * pciDevice, UBYTE where)
 ULONG readconfiglong(OOP_Object * pciDevice, UBYTE where)
 {
     struct pHidd_PCIDevice_ReadConfigLong rclmsg = {
-        .mID    = OOP_GetMethodID(IID_Hidd_PCIDevice, moHidd_PCIDevice_ReadConfigLong),
+        .mID    = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_PCIDevice, moHidd_PCIDevice_ReadConfigLong),
         .reg    = where,
     }, *msg = &rclmsg;
 
@@ -55,7 +55,7 @@ ULONG readconfiglong(OOP_Object * pciDevice, UBYTE where)
 VOID writeconfiglong(OOP_Object * pciDevice, UBYTE where, ULONG val)
 {
     struct pHidd_PCIDevice_WriteConfigLong wclmsg = {
-        .mID    = OOP_GetMethodID(IID_Hidd_PCIDevice, moHidd_PCIDevice_WriteConfigLong),
+        .mID    = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_PCIDevice, moHidd_PCIDevice_WriteConfigLong),
         .reg    = where,
         .val    = val,
     }, *msg = &wclmsg;
@@ -66,7 +66,7 @@ VOID writeconfiglong(OOP_Object * pciDevice, UBYTE where, ULONG val)
 VOID writeconfigbyte(OOP_Object * pciDevice, UBYTE where, UBYTE val)
 {
     struct pHidd_PCIDevice_WriteConfigByte wcbmsg = {
-        .mID    = OOP_GetMethodID(IID_Hidd_PCIDevice, moHidd_PCIDevice_WriteConfigByte),
+        .mID    = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_PCIDevice, moHidd_PCIDevice_WriteConfigByte),
         .reg    = where,
         .val    = val,
     }, *msg = &wcbmsg;
@@ -77,7 +77,7 @@ VOID writeconfigbyte(OOP_Object * pciDevice, UBYTE where, UBYTE val)
 VOID writeconfigword(OOP_Object * pciDevice, UBYTE where, UWORD val)
 {
     struct pHidd_PCIDevice_WriteConfigWord wcwmsg = {
-        .mID    = OOP_GetMethodID(IID_Hidd_PCIDevice, moHidd_PCIDevice_WriteConfigWord),
+        .mID    = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_PCIDevice, moHidd_PCIDevice_WriteConfigWord),
         .reg    = where,
         .val    = val,
     }, *msg = &wcwmsg;
@@ -85,7 +85,7 @@ VOID writeconfigword(OOP_Object * pciDevice, UBYTE where, UWORD val)
     OOP_DoMethod(pciDevice, (OOP_Msg)msg);
 }
 
-AROS_UFH3(void, HiddAgpPciDevicesEnumerator,
+AROS_UFH3(IPTR, HiddAgpPciDevicesEnumerator,
     AROS_UFHA(struct Hook *, hook, A0),
     AROS_UFHA(OOP_Object *, pciDevice, A2),
     AROS_UFHA(APTR, message, A1))
@@ -110,7 +110,7 @@ AROS_UFH3(void, HiddAgpPciDevicesEnumerator,
 
         /* If the device is not a bridge and it has not interrupt line set, skip it */
         if ((class != 0x06) && ((intline == 0) || (intline >= 255)))
-            return;
+            return 0;
 
         struct PciAgpDevice * pciagpdev =
             (struct PciAgpDevice *)AllocVec(sizeof(struct PciAgpDevice), MEMF_ANY | MEMF_CLEAR);
@@ -128,6 +128,7 @@ AROS_UFH3(void, HiddAgpPciDevicesEnumerator,
 
 #undef HiddPCIDeviceAttrBase
 
+    return 0;
     AROS_USERFUNC_EXIT
 }
 
@@ -315,7 +316,7 @@ BOOL METHOD(GenericBridgeDevice, Hidd_AGPBridgeDevice, ScanAndDetectDevices)
     };
 
     struct pHidd_PCI_EnumDevices enummsg = {
-        .mID            = OOP_GetMethodID(IID_Hidd_PCI, moHidd_PCI_EnumDevices),
+        .mID            = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_PCI, moHidd_PCI_EnumDevices),
         .callback       = &FindHook,
         .requirements   = (struct TagItem*)&Requirements,
     };
@@ -554,7 +555,7 @@ VOID METHOD(GenericBridgeDevice, Hidd_AGPBridgeDevice, BindMemory)
 
     /* Flush GATT table at card */
     struct pHidd_AGPBridgeDevice_FlushGattTable fgtmsg = {
-        .mID    = OOP_GetMethodID(IID_Hidd_AGPBridgeDevice, moHidd_AGPBridgeDevice_FlushGattTable)
+        .mID    = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_AGPBridgeDevice, moHidd_AGPBridgeDevice_FlushGattTable)
     };
 
     OOP_DoMethod(o, (OOP_Msg)&fgtmsg);
@@ -592,7 +593,7 @@ VOID METHOD(GenericBridgeDevice, Hidd_AGPBridgeDevice, UnBindMemory)
 
     /* Flush GATT table */
     struct pHidd_AGPBridgeDevice_FlushGattTable fgtmsg = {
-        .mID    = OOP_GetMethodID(IID_Hidd_AGPBridgeDevice, moHidd_AGPBridgeDevice_FlushGattTable)
+        .mID    = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_AGPBridgeDevice, moHidd_AGPBridgeDevice_FlushGattTable)
     };
 
     OOP_DoMethod(o, (OOP_Msg)&fgtmsg);

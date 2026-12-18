@@ -63,7 +63,7 @@ amdgpu_gem_add_input_fence(struct drm_file *filp,
 	if (IS_ERR(syncobj_handles))
 		return PTR_ERR(syncobj_handles);
 
-	for (i = 0; i < num_syncobj_handles; i++) {
+	for (i = 0; (unsigned int)i < num_syncobj_handles; i++) {
 
 		if (!syncobj_handles[i]) {
 			ret = -EINVAL;
@@ -486,7 +486,7 @@ retry:
 int amdgpu_gem_userptr_ioctl(struct drm_device *dev, void *data,
 			     struct drm_file *filp)
 {
-	struct ttm_operation_ctx ctx = { true, false };
+	struct ttm_operation_ctx ctx = { .interruptible = true, .no_wait_gpu = false };
 	struct amdgpu_device *adev = drm_to_adev(dev);
 	struct drm_amdgpu_gem_userptr *args = data;
 	struct amdgpu_fpriv *fpriv = filp->driver_priv;
@@ -1093,7 +1093,7 @@ int amdgpu_gem_op_ioctl(struct drm_device *dev, void *data,
 		}
 
 		amdgpu_vm_bo_va_for_each_valid_mapping(bo_va, mapping) {
-			if (num_mappings < args->num_entries) {
+			if ((unsigned int)num_mappings < args->num_entries) {
 				vm_entries[num_mappings].addr = mapping->start * AMDGPU_GPU_PAGE_SIZE;
 				vm_entries[num_mappings].size = (mapping->last - mapping->start + 1) * AMDGPU_GPU_PAGE_SIZE;
 				vm_entries[num_mappings].offset = mapping->offset;
@@ -1103,7 +1103,7 @@ int amdgpu_gem_op_ioctl(struct drm_device *dev, void *data,
 		}
 
 		amdgpu_vm_bo_va_for_each_invalid_mapping(bo_va, mapping) {
-			if (num_mappings < args->num_entries) {
+			if ((unsigned int)num_mappings < args->num_entries) {
 				vm_entries[num_mappings].addr = mapping->start * AMDGPU_GPU_PAGE_SIZE;
 				vm_entries[num_mappings].size = (mapping->last - mapping->start + 1) * AMDGPU_GPU_PAGE_SIZE;
 				vm_entries[num_mappings].offset = mapping->offset;
@@ -1114,7 +1114,7 @@ int amdgpu_gem_op_ioctl(struct drm_device *dev, void *data,
 
 		drm_exec_fini(&exec);
 
-		if (num_mappings > 0 && num_mappings <= args->num_entries)
+		if (num_mappings > 0 && (unsigned int)num_mappings <= args->num_entries)
 			if (copy_to_user(u64_to_user_ptr(args->value), vm_entries, num_mappings * sizeof(*vm_entries)))
 				r = -EFAULT;
 
@@ -1166,7 +1166,7 @@ int amdgpu_gem_list_handles_ioctl(struct drm_device *dev, void *data,
 		num_bos += 1;
 	spin_unlock(&filp->table_lock);
 
-	if (args->num_entries < num_bos) {
+	if (args->num_entries < (unsigned int)num_bos) {
 		args->num_entries = num_bos;
 		return 0;
 	}

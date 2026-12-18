@@ -139,7 +139,7 @@ static int vcn_v1_0_sw_init(struct amdgpu_ip_block *ip_block)
 		return r;
 
 	/* VCN ENC TRAP */
-	for (i = 0; i < adev->vcn.inst[0].num_enc_rings; ++i) {
+	for (i = 0; (unsigned int)i < adev->vcn.inst[0].num_enc_rings; ++i) {
 		r = amdgpu_irq_add_id(adev, SOC15_IH_CLIENTID_VCN, i + VCN_1_0__SRCID__UVD_ENC_GENERAL_PURPOSE,
 					&adev->vcn.inst->irq);
 		if (r)
@@ -178,7 +178,7 @@ static int vcn_v1_0_sw_init(struct amdgpu_ip_block *ip_block)
 	adev->vcn.inst[0].internal.nop = adev->vcn.inst->external.nop =
 		SOC15_REG_OFFSET(UVD, 0, mmUVD_NO_OP);
 
-	for (i = 0; i < adev->vcn.inst[0].num_enc_rings; ++i) {
+	for (i = 0; (unsigned int)i < adev->vcn.inst[0].num_enc_rings; ++i) {
 		enum amdgpu_ring_priority_level hw_prio = amdgpu_vcn_get_enc_ring_prio(i);
 
 		ring = &adev->vcn.inst->ring_enc[i];
@@ -254,7 +254,7 @@ static int vcn_v1_0_hw_init(struct amdgpu_ip_block *ip_block)
 	if (r)
 		return r;
 
-	for (i = 0; i < adev->vcn.inst[0].num_enc_rings; ++i) {
+	for (i = 0; (unsigned int)i < adev->vcn.inst[0].num_enc_rings; ++i) {
 		ring = &adev->vcn.inst->ring_enc[i];
 		r = amdgpu_ring_test_helper(ring);
 		if (r)
@@ -1833,7 +1833,7 @@ static void vcn_v1_0_dec_ring_insert_nop(struct amdgpu_ring *ring, uint32_t coun
 
 	WARN_ON(ring->wptr % 2 || count % 2);
 
-	for (i = 0; i < count / 2; i++) {
+	for (i = 0; (unsigned int)i < count / 2; i++) {
 		amdgpu_ring_write(ring, PACKET0(SOC15_REG_OFFSET(UVD, 0, mmUVD_NO_OP), 0));
 		amdgpu_ring_write(ring, 0);
 	}
@@ -1988,7 +1988,7 @@ static void vcn_v1_0_print_ip_state(struct amdgpu_ip_block *ip_block, struct drm
 
 		if (is_powered) {
 			drm_printf(p, "\nActive Instance:VCN%d\n", i);
-			for (j = 0; j < reg_count; j++)
+			for (j = 0; (unsigned int)j < reg_count; j++)
 				drm_printf(p, "%-50s \t 0x%08x\n", vcn_reg_list_1_0[j].reg_name,
 					   adev->vcn.ip_dump[inst_off + j]);
 		} else {
@@ -2019,7 +2019,7 @@ static void vcn_v1_0_dump_ip_state(struct amdgpu_ip_block *ip_block)
 				UVD_POWER_STATUS__UVD_POWER_STATUS_MASK) != 1;
 
 		if (is_powered)
-			for (j = 1; j < reg_count; j++)
+			for (j = 1; (unsigned int)j < reg_count; j++)
 				adev->vcn.ip_dump[inst_off + j] =
 					RREG32(SOC15_REG_ENTRY_OFFSET_INST(vcn_reg_list_1_0[j], i));
 	}
@@ -2051,7 +2051,7 @@ static int vcn_v1_0_validate_bo(struct amdgpu_cs_parser *parser,
 				struct amdgpu_job *job,
 				uint64_t addr)
 {
-	struct ttm_operation_ctx ctx = { false, false };
+	struct ttm_operation_ctx ctx = { 0 };
 	struct amdgpu_fpriv *fpriv = parser->filp->driver_priv;
 	struct amdgpu_vm *vm = &fpriv->vm;
 	struct amdgpu_bo_va_mapping *mapping;
@@ -2092,7 +2092,7 @@ static int vcn_v1_0_ring_patch_cs_in_place(struct amdgpu_cs_parser *p,
 	if (!(ib->flags & AMDGPU_IB_FLAGS_SECURE))
 		return 0;
 
-	for (i = 0; i < ib->length_dw; i += 2) {
+	for (i = 0; (unsigned int)i < ib->length_dw; i += 2) {
 		uint32_t reg = amdgpu_ib_get_value(ib, i);
 		uint32_t val = amdgpu_ib_get_value(ib, i + 1);
 
@@ -2185,7 +2185,7 @@ static void vcn_v1_0_set_enc_ring_funcs(struct amdgpu_device *adev)
 {
 	int i;
 
-	for (i = 0; i < adev->vcn.inst[0].num_enc_rings; ++i)
+	for (i = 0; (unsigned int)i < adev->vcn.inst[0].num_enc_rings; ++i)
 		adev->vcn.inst->ring_enc[i].funcs = &vcn_v1_0_enc_ring_vm_funcs;
 }
 

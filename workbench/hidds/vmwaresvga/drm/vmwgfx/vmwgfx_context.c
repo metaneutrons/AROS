@@ -126,7 +126,7 @@ static void vmw_context_cotables_unref(struct vmw_private *dev_priv,
 	u32 cotable_max = has_sm5_context(dev_priv) ?
 		SVGA_COTABLE_MAX : SVGA_COTABLE_DX10_MAX;
 
-	for (i = 0; i < cotable_max; ++i) {
+	for (i = 0; (unsigned int)i < cotable_max; ++i) {
 		spin_lock(&uctx->cotable_lock);
 		res = uctx->cotables[i];
 		uctx->cotables[i] = NULL;
@@ -215,7 +215,7 @@ static int vmw_gb_context_init(struct vmw_private *dev_priv,
 	if (dx) {
 		u32 cotable_max = has_sm5_context(dev_priv) ?
 			SVGA_COTABLE_MAX : SVGA_COTABLE_DX10_MAX;
-		for (i = 0; i < cotable_max; ++i) {
+		for (i = 0; (unsigned int)i < cotable_max; ++i) {
 			uctx->cotables[i] = vmw_cotable_alloc(dev_priv,
 							      &uctx->res, i);
 			if (IS_ERR(uctx->cotables[i])) {
@@ -450,7 +450,7 @@ static int vmw_gb_context_destroy(struct vmw_resource *res)
 	cmd->header.size = sizeof(cmd->body);
 	cmd->body.cid = res->id;
 	vmw_cmd_commit(dev_priv, sizeof(*cmd));
-	if (dev_priv->query_cid == res->id)
+	if (dev_priv->query_cid == (unsigned int)res->id)
 		dev_priv->query_cid_valid = false;
 	vmw_resource_release_id(res);
 	vmw_fifo_resource_dec(dev_priv);
@@ -557,7 +557,7 @@ void vmw_dx_context_scrub_cotables(struct vmw_resource *ctx,
 	int i;
 
 	vmw_binding_state_scrub(uctx->cbs);
-	for (i = 0; i < cotable_max; ++i) {
+	for (i = 0; (unsigned int)i < cotable_max; ++i) {
 		struct vmw_resource *res;
 
 		/* Avoid racing with ongoing cotable destruction. */
@@ -666,7 +666,7 @@ static int vmw_dx_context_destroy(struct vmw_resource *res)
 	cmd->header.size = sizeof(cmd->body);
 	cmd->body.cid = res->id;
 	vmw_cmd_commit(dev_priv, sizeof(*cmd));
-	if (dev_priv->query_cid == res->id)
+	if (dev_priv->query_cid == (unsigned int)res->id)
 		dev_priv->query_cid_valid = false;
 	vmw_resource_release_id(res);
 	vmw_fifo_resource_dec(dev_priv);

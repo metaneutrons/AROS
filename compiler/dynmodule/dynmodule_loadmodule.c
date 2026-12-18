@@ -60,7 +60,7 @@ BOOL dynmodule__InternalHandleOpenMsg(__dynmoduleinstance_t *dynmod, int slotid,
 BOOL dynmodule__InternalValidModuleFile(const char *modname)
 {
     BPTR modf;
-    if ((!modname) || !(modf = Open(modname, MODE_OLDFILE)))
+    if ((!modname) || !(modf = Open((CONST_STRPTR)modname, MODE_OLDFILE)))
         return FALSE;
     Close(modf);
     return TRUE;
@@ -101,7 +101,7 @@ void *dynmodule__InternalLoadModule(const char *modname, const char *port, BOOL 
     D(bug("[DynLink] %s: dynamicmodule instance @ 0x%p\n", __func__, dynmod));
     D(bug("[DynLink] %s:                 ifport @ 0x%p\n", __func__, replyport));
 
-    if (!(dmodport = FindPort(port)))
+    if (!(dmodport = FindPort((CONST_STRPTR)port)))
         dmodport = dynmodule__InternalBootstrapDynMod(modname, port, 10);
 
     if (!dmodport) {

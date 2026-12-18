@@ -64,7 +64,7 @@ struct drm_dp_pending_up_req {
 };
 
 static bool dump_dp_payload_table(struct drm_dp_mst_topology_mgr *mgr,
-				  char *buf);
+				  u8 *buf);
 
 static void drm_dp_mst_topology_put_port(struct drm_dp_mst_port *port);
 
@@ -165,7 +165,7 @@ static const char *drm_dp_mst_sideband_tx_state_str(int state)
 		DP_STR(TIMEOUT),
 	};
 
-	if (state >= ARRAY_SIZE(sideband_reason_str) ||
+	if ((size_t)state >= ARRAY_SIZE(sideband_reason_str) ||
 	    !sideband_reason_str[state])
 		return "unknown";
 
@@ -588,7 +588,7 @@ drm_dp_decode_sideband_req(const struct drm_dp_sideband_msg_tx *raw,
 		break;
 	case DP_QUERY_STREAM_ENC_STATUS:
 		req->u.enc_status.stream_id = buf[idx++];
-		for (i = 0; i < sizeof(req->u.enc_status.client_id); i++)
+		for (i = 0; (size_t)i < sizeof(req->u.enc_status.client_id); i++)
 			req->u.enc_status.client_id[i] = buf[idx++];
 
 		req->u.enc_status.stream_event = FIELD_GET(GENMASK(1, 0),
@@ -4653,7 +4653,7 @@ void drm_dp_mst_atomic_wait_for_dependencies(struct drm_atomic_state *state)
 	int i, j, ret;
 
 	for_each_oldnew_mst_mgr_in_state(state, mgr, old_mst_state, new_mst_state, i) {
-		for (j = 0; j < old_mst_state->num_commit_deps; j++) {
+		for (j = 0; (size_t)j < old_mst_state->num_commit_deps; j++) {
 			ret = drm_crtc_commit_wait(old_mst_state->commit_deps[j]);
 			if (ret < 0)
 				drm_err(state->dev, "Failed to wait for %s: %d\n",
@@ -4877,7 +4877,7 @@ static void drm_dp_mst_dump_mstb(struct seq_file *m,
 #define DP_PAYLOAD_TABLE_SIZE		64
 
 static bool dump_dp_payload_table(struct drm_dp_mst_topology_mgr *mgr,
-				  char *buf)
+				  u8 *buf)
 {
 	int i;
 
@@ -5181,7 +5181,7 @@ static void drm_dp_mst_destroy_state(struct drm_private_obj *obj,
 		kfree(pos);
 	}
 
-	for (i = 0; i < mst_state->num_commit_deps; i++)
+	for (i = 0; (size_t)i < mst_state->num_commit_deps; i++)
 		drm_crtc_commit_put(mst_state->commit_deps[i]);
 
 	kfree(mst_state->commit_deps);
@@ -5838,7 +5838,7 @@ static int drm_dp_mst_i2c_read(struct drm_dp_mst_branch *mstb,
 	msg.req_type = DP_REMOTE_I2C_READ;
 	msg.u.i2c_read.num_transactions = num - 1;
 	msg.u.i2c_read.port_number = port->port_num;
-	for (i = 0; i < num - 1; i++) {
+	for (i = 0; i < (unsigned int)(num - 1); i++) {
 		msg.u.i2c_read.transactions[i].i2c_dev_id = msgs[i].addr;
 		msg.u.i2c_read.transactions[i].num_bytes = msgs[i].len;
 		msg.u.i2c_read.transactions[i].bytes = msgs[i].buf;
@@ -5892,7 +5892,7 @@ static int drm_dp_mst_i2c_write(struct drm_dp_mst_branch *mstb,
 		ret = -ENOMEM;
 		goto out;
 	}
-	for (i = 0; i < num; i++) {
+	for (i = 0; i < (unsigned int)num; i++) {
 		memset(&msg, 0, sizeof(msg));
 		msg.req_type = DP_REMOTE_I2C_WRITE;
 		msg.u.i2c_write.port_number = port->port_num;

@@ -1636,12 +1636,14 @@ enum smu_baco_seq {
 #define smu_memcpy_trailing(dst, first_dst_member, last_dst_member,	   \
 			    src, first_src_member)			   \
 ({									   \
-	size_t __src_offset = offsetof(typeof(*(src)), first_src_member);  \
-	size_t __src_size = sizeof(*(src)) - __src_offset;		   \
-	size_t __dst_offset = offsetof(typeof(*(dst)), first_dst_member);  \
-	size_t __dst_size = offsetofend(typeof(*(dst)), last_dst_member) - \
-			    __dst_offset;				   \
-	BUILD_BUG_ON(__src_size != __dst_size);				   \
+	enum {                                                                 \
+		__src_offset = offsetof(typeof(*(src)), first_src_member),     \
+		__src_size = sizeof(*(src)) - __src_offset,                    \
+		__dst_offset = offsetof(typeof(*(dst)), first_dst_member),     \
+		__dst_size = offsetofend(typeof(*(dst)), last_dst_member) -    \
+		             __dst_offset                                      \
+	};                                                                     \
+	_Static_assert(__src_size == __dst_size, "SMU table size mismatch");   \
 	__builtin_memcpy((u8 *)(dst) + __dst_offset,			   \
 			 (u8 *)(src) + __src_offset,			   \
 			 __dst_size);					   \

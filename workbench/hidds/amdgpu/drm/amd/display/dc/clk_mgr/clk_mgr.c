@@ -105,7 +105,7 @@ void clk_mgr_exit_optimized_pwr_state(const struct dc *dc, struct clk_mgr *clk_m
 		dc->hwss.exit_optimized_pwr_state(dc, dc->current_state);
 
 	if (edp_num) {
-		for (panel_inst = 0; panel_inst < edp_num; panel_inst++) {
+		for (panel_inst = 0; panel_inst < (unsigned int)edp_num; panel_inst++) {
 			bool allow_active = false;
 
 			edp_link = edp_links[panel_inst];
@@ -128,7 +128,7 @@ void clk_mgr_optimize_pwr_state(const struct dc *dc, struct clk_mgr *clk_mgr)
 
 	dc_get_edp_links(dc, edp_links, &edp_num);
 	if (edp_num) {
-		for (panel_inst = 0; panel_inst < edp_num; panel_inst++) {
+		for (panel_inst = 0; panel_inst < (unsigned int)edp_num; panel_inst++) {
 			edp_link = edp_links[panel_inst];
 			if (!edp_link->psr_settings.psr_feature_enabled)
 				continue;

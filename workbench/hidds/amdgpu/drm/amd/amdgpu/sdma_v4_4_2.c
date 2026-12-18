@@ -351,7 +351,7 @@ static void sdma_v4_4_2_page_ring_set_wptr(struct amdgpu_ring *ring)
 static void sdma_v4_4_2_ring_insert_nop(struct amdgpu_ring *ring, uint32_t count)
 {
 	struct amdgpu_sdma_instance *sdma = amdgpu_sdma_get_instance_from_ring(ring);
-	int i;
+	unsigned int i;
 
 	for (i = 0; i < count; i++)
 		if (sdma && sdma->burst_nop && (i == 0))
@@ -942,7 +942,7 @@ static int sdma_v4_4_2_inst_load_microcode(struct amdgpu_device *adev,
 
 		WREG32_SDMA(i, regSDMA_UCODE_ADDR, 0);
 
-		for (j = 0; j < fw_size; j++)
+		for (j = 0; (unsigned int)j < fw_size; j++)
 			WREG32_SDMA(i, regSDMA_UCODE_DATA,
 				    le32_to_cpup(fw_data++));
 
@@ -1085,14 +1085,14 @@ static int sdma_v4_4_2_ring_test_ring(struct amdgpu_ring *ring)
 	amdgpu_ring_write(ring, 0xDEADBEEF);
 	amdgpu_ring_commit(ring);
 
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		tmp = le32_to_cpu(adev->wb.wb[index]);
 		if (tmp == 0xDEADBEEF)
 			break;
 		udelay(1);
 	}
 
-	if (i >= adev->usec_timeout)
+	if (i >= (unsigned int)adev->usec_timeout)
 		r = -ETIMEDOUT;
 
 error_free_wb:
@@ -1265,7 +1265,7 @@ static void sdma_v4_4_2_ring_pad_ib(struct amdgpu_ring *ring, struct amdgpu_ib *
 {
 	struct amdgpu_sdma_instance *sdma = amdgpu_sdma_get_instance_from_ring(ring);
 	u32 pad_count;
-	int i;
+	unsigned int i;
 
 	pad_count = (-ib->length_dw) & 7;
 	for (i = 0; i < pad_count; i++)
@@ -1611,7 +1611,7 @@ static bool sdma_v4_4_2_is_idle(struct amdgpu_ip_block *ip_block)
 	struct amdgpu_device *adev = ip_block->adev;
 	u32 i;
 
-	for (i = 0; i < adev->sdma.num_instances; i++) {
+	for (i = 0; i < (unsigned int)adev->sdma.num_instances; i++) {
 		u32 tmp = RREG32_SDMA(i, regSDMA_STATUS_REG);
 
 		if (!(tmp & SDMA_STATUS_REG__IDLE_MASK))
@@ -1627,13 +1627,13 @@ static int sdma_v4_4_2_wait_for_idle(struct amdgpu_ip_block *ip_block)
 	u32 sdma[AMDGPU_MAX_SDMA_INSTANCES];
 	struct amdgpu_device *adev = ip_block->adev;
 
-	for (i = 0; i < adev->usec_timeout; i++) {
-		for (j = 0; j < adev->sdma.num_instances; j++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
+		for (j = 0; j < (unsigned int)adev->sdma.num_instances; j++) {
 			sdma[j] = RREG32_SDMA(j, regSDMA_STATUS_REG);
 			if (!(sdma[j] & SDMA_STATUS_REG__IDLE_MASK))
 				break;
 		}
-		if (j == adev->sdma.num_instances)
+		if (j == (unsigned int)adev->sdma.num_instances)
 			return 0;
 		udelay(1);
 	}
@@ -1770,14 +1770,14 @@ static int sdma_v4_4_2_process_trap_irq(struct amdgpu_device *adev,
 	/* Client id gives the SDMA instance in AID. To know the exact SDMA
 	 * instance, interrupt entry gives the node id which corresponds to the AID instance.
 	 * Match node id with the AID id associated with the SDMA instance. */
-	for (i = instance; i < adev->sdma.num_instances;
+	for (i = instance; i < (unsigned int)adev->sdma.num_instances;
 	     i += adev->sdma.num_inst_per_aid) {
 		if (adev->sdma.instance[i].aid_id ==
-		    node_id_to_phys_map[entry->node_id])
+		    (unsigned int)(node_id_to_phys_map[entry->node_id]))
 			break;
 	}
 
-	if (i >= adev->sdma.num_instances) {
+	if (i >= (unsigned int)adev->sdma.num_instances) {
 		dev_WARN_ONCE(
 			adev->dev, 1,
 			"Couldn't find the right sdma instance in trap handler");
@@ -2062,7 +2062,7 @@ static void sdma_v4_4_2_print_ip_state(struct amdgpu_ip_block *ip_block, struct 
 		instance_offset = i * reg_count;
 		drm_printf(p, "\nInstance:%d\n", i);
 
-		for (j = 0; j < reg_count; j++)
+		for (j = 0; (unsigned int)j < reg_count; j++)
 			drm_printf(p, "%-50s \t 0x%08x\n", sdma_reg_list_4_4_2[j].reg_name,
 				   adev->sdma.ip_dump[instance_offset + j]);
 	}
@@ -2080,7 +2080,7 @@ static void sdma_v4_4_2_dump_ip_state(struct amdgpu_ip_block *ip_block)
 
 	for (i = 0; i < adev->sdma.num_instances; i++) {
 		instance_offset = i * reg_count;
-		for (j = 0; j < reg_count; j++)
+		for (j = 0; (unsigned int)j < reg_count; j++)
 			adev->sdma.ip_dump[instance_offset + j] =
 				RREG32(sdma_v4_4_2_get_reg_offset(adev, i,
 				       sdma_reg_list_4_4_2[j].reg_offset));
@@ -2330,7 +2330,7 @@ static void sdma_v4_4_2_set_vm_pte_funcs(struct amdgpu_device *adev)
 	unsigned i;
 
 	adev->vm_manager.vm_pte_funcs = &sdma_v4_4_2_vm_pte_funcs;
-	for (i = 0; i < adev->sdma.num_instances; i++) {
+	for (i = 0; i < (unsigned int)adev->sdma.num_instances; i++) {
 		if (adev->sdma.has_page_queue)
 			sched = &adev->sdma.instance[i].page.sched;
 		else

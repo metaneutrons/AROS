@@ -84,7 +84,7 @@ void dcn30_log_color_state(struct dc *dc,
 		 "C21        C22        C23        C24        "
 		 "C31        C32        C33        C34        \n");
 
-	for (i = 0; i < pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < pool->pipe_count; i++) {
 		struct dpp *dpp = pool->dpps[i];
 		struct dcn_dpp_state s = {0};
 
@@ -176,7 +176,7 @@ void dcn30_log_color_state(struct dc *dc,
 		 "C21        C22        C23        C24        "
 		 "C31        C32        C33        C34        \n");
 
-	for (i = 0; i < pool->mpcc_count; i++) {
+	for (i = 0; (unsigned int)i < pool->mpcc_count; i++) {
 		struct mpcc_state s = {0};
 
 		pool->mpc->funcs->read_mpcc_state(pool->mpc, i, &s);
@@ -435,7 +435,7 @@ static void dcn30_set_writeback(
 	ASSERT(wb_info->dwb_pipe_inst < MAX_DWB_PIPES);
 	ASSERT(wb_info->wb_enabled);
 	ASSERT(wb_info->mpcc_inst >= 0);
-	ASSERT(wb_info->mpcc_inst < dc->res_pool->mpcc_count);
+	ASSERT((unsigned int)wb_info->mpcc_inst < dc->res_pool->mpcc_count);
 	mcif_wb = dc->res_pool->mcif_wb[wb_info->dwb_pipe_inst];
 	mcif_buf_params = &wb_info->mcif_buf_params;
 
@@ -589,9 +589,9 @@ void dcn30_program_all_writeback_pipes_in_tree(
 	}
 	ASSERT(stream_status);
 
-	ASSERT(stream->num_wb_info <= dc->res_pool->res_cap->num_dwb);
+	ASSERT(stream->num_wb_info <= (unsigned int)dc->res_pool->res_cap->num_dwb);
 	/* For each writeback pipe */
-	for (i_wb = 0; i_wb < stream->num_wb_info; i_wb++) {
+	for (i_wb = 0; (unsigned int)i_wb < stream->num_wb_info; i_wb++) {
 
 		/* copy writeback info to local non-const so mpcc_inst can be set */
 		wb_info = stream->writeback_info[i_wb];
@@ -599,7 +599,7 @@ void dcn30_program_all_writeback_pipes_in_tree(
 
 			/* get the MPCC instance for writeback_source_plane */
 			wb_info.mpcc_inst = -1;
-			for (i_pipe = 0; i_pipe < dc->res_pool->pipe_count; i_pipe++) {
+			for (i_pipe = 0; (unsigned int)i_pipe < dc->res_pool->pipe_count; i_pipe++) {
 				struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[i_pipe];
 
 				if (!pipe_ctx->plane_state)
@@ -772,7 +772,7 @@ void dcn30_init_hw(struct dc *dc)
 		}
 	}
 
-	for (i = 0; i < res_pool->audio_count; i++) {
+	for (i = 0; (unsigned int)i < res_pool->audio_count; i++) {
 		struct audio *audio = res_pool->audios[i];
 
 		audio->funcs->hw_init(audio);
@@ -787,7 +787,7 @@ void dcn30_init_hw(struct dc *dc)
 		}
 	}
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		if (abms[i] != NULL)
 			abms[i]->funcs->abm_init(abms[i], backlight, user_level);
 	}
@@ -1199,8 +1199,8 @@ void dcn30_prepare_bandwidth(struct dc *dc,
 	}
 
 	if (dc->clk_mgr->dc_mode_softmax_enabled)
-		if (dc->clk_mgr->clks.dramclk_khz <= dc->clk_mgr->bw_params->dc_mode_softmax_memclk * 1000 &&
-				context->bw_ctx.bw.dcn.clk.dramclk_khz > dc->clk_mgr->bw_params->dc_mode_softmax_memclk * 1000)
+		if ((unsigned int)(dc->clk_mgr->clks.dramclk_khz) <= dc->clk_mgr->bw_params->dc_mode_softmax_memclk * 1000 &&
+				(unsigned int)(context->bw_ctx.bw.dcn.clk.dramclk_khz) > dc->clk_mgr->bw_params->dc_mode_softmax_memclk * 1000)
 			dc->clk_mgr->funcs->set_max_memclk(dc->clk_mgr, dc->clk_mgr->bw_params->clk_table.entries[dc->clk_mgr->bw_params->clk_table.num_entries - 1].memclk_mhz);
 
 	dcn20_prepare_bandwidth(dc, context);

@@ -46,7 +46,7 @@ OOP_Object * HIDD_Parallel_NewUnit(OOP_Object *obj, ULONG unitnum)
     STATIC_MID;
     struct pHidd_Parallel_NewUnit p, *msg = &p;
     
-    if(!static_mid) static_mid = OOP_GetMethodID(IID_Hidd_Parallel, moHidd_Parallel_NewUnit);
+    if(!static_mid) static_mid = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_Parallel, moHidd_Parallel_NewUnit);
         
     p.mID      = static_mid;
     p.unitnum  = unitnum;
@@ -60,7 +60,7 @@ VOID HIDD_Parallel_DisposeUnit(OOP_Object *obj, OOP_Object *unit)
     STATIC_MID;
     struct pHidd_Parallel_DisposeUnit p, *msg = &p;
     
-    if(!static_mid) static_mid = OOP_GetMethodID(IID_Hidd_Parallel, moHidd_Parallel_DisposeUnit);
+    if(!static_mid) static_mid = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_Parallel, moHidd_Parallel_DisposeUnit);
         
     p.mID    = static_mid;
     p.unit   = unit;
@@ -78,7 +78,7 @@ BOOL HIDD_ParallelUnit_Init(OOP_Object *obj, VOID * DataReceived, VOID * DataRec
     STATIC_MID;
     struct pHidd_ParallelUnit_Init p, *msg = &p;
     
-    if(!static_mid) static_mid = OOP_GetMethodID(IID_Hidd_ParallelUnit, moHidd_ParallelUnit_Init);
+    if(!static_mid) static_mid = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_ParallelUnit, moHidd_ParallelUnit_Init);
         
     p.mID                  = static_mid;
     p.DataReceived         = DataReceived;
@@ -95,7 +95,7 @@ ULONG HIDD_ParallelUnit_Write (OOP_Object *obj, UBYTE * data, ULONG length)
     STATIC_MID;
     struct pHidd_ParallelUnit_Write p, *msg = &p;
     
-    if(!static_mid) static_mid = OOP_GetMethodID(IID_Hidd_ParallelUnit, moHidd_ParallelUnit_Write);
+    if(!static_mid) static_mid = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_ParallelUnit, moHidd_ParallelUnit_Write);
         
     p.mID       = static_mid;
     p.Length    = length;
@@ -111,7 +111,7 @@ VOID HIDD_ParallelUnit_Start (OOP_Object *obj)
     STATIC_MID;
     struct pHidd_ParallelUnit_Start p, *msg = &p;
     
-    if(!static_mid) static_mid = OOP_GetMethodID(IID_Hidd_ParallelUnit, moHidd_ParallelUnit_Start);
+    if(!static_mid) static_mid = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_ParallelUnit, moHidd_ParallelUnit_Start);
         
     p.mID       = static_mid;
 
@@ -125,7 +125,7 @@ VOID HIDD_ParallelUnit_Stop (OOP_Object *obj)
     STATIC_MID;
     struct pHidd_ParallelUnit_Stop p, *msg = &p;
     
-    if(!static_mid) static_mid = OOP_GetMethodID(IID_Hidd_ParallelUnit, moHidd_ParallelUnit_Stop);
+    if(!static_mid) static_mid = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_ParallelUnit, moHidd_ParallelUnit_Stop);
         
     p.mID       = static_mid;
 
@@ -139,7 +139,7 @@ UWORD HIDD_ParallelUnit_GetStatus(OOP_Object *obj)
     STATIC_MID;
     struct pHidd_ParallelUnit_GetStatus p, *msg = &p;
 
-    if (!static_mid) static_mid = OOP_GetMethodID(IID_Hidd_ParallelUnit, moHidd_ParallelUnit_GetStatus);
+    if (!static_mid) static_mid = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_ParallelUnit, moHidd_ParallelUnit_GetStatus);
 
     p.mID         = static_mid;
 

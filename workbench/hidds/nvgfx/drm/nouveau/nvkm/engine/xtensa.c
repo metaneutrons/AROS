@@ -128,7 +128,7 @@ nvkm_xtensa_init(struct nvkm_engine *engine)
 		}
 
 		nvkm_kmap(xtensa->gpu_fw);
-		for (i = 0; i < fw->size / 4; i++)
+		for (i = 0; (size_t)i < fw->size / 4; i++)
 			nvkm_wo32(xtensa->gpu_fw, i * 4, *((u32 *)fw->data + i));
 		nvkm_done(xtensa->gpu_fw);
 		release_firmware(fw);

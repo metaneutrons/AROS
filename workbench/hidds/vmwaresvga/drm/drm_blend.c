@@ -599,7 +599,7 @@ int drm_plane_create_blend_mode_property(struct drm_plane *plane,
 	if (!prop)
 		return -ENOMEM;
 
-	for (i = 0; i < ARRAY_SIZE(props); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(props); i++) {
 		int ret;
 
 		if (!(BIT(props[i].type) & supported_modes))

@@ -1008,7 +1008,7 @@ int drm_gem_change_handle_ioctl(struct drm_device *dev, void *data,
 		return -EINVAL;
 	new_handle = args->new_handle;
 
-	if (args->handle == new_handle)
+	if (args->handle == (unsigned int)new_handle)
 		return 0;
 
 	mutex_lock(&file_priv->prime.lock);

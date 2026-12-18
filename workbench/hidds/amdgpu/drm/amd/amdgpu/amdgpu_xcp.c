@@ -457,7 +457,7 @@ int amdgpu_xcp_open_device(struct amdgpu_device *adev,
 		}
 	}
 
-	fpriv->vm.mem_id = fpriv->xcp_id == AMDGPU_XCP_NO_PARTITION ? -1 :
+	fpriv->vm.mem_id = fpriv->xcp_id == (unsigned int)AMDGPU_XCP_NO_PARTITION ? -1 :
 				adev->xcp_mgr->xcp[fpriv->xcp_id].mem_id;
 	return 0;
 }
@@ -488,7 +488,7 @@ int amdgpu_xcp_select_scheds(struct amdgpu_device *adev,
 	int i;
 	struct amdgpu_xcp_mgr *xcp_mgr = adev->xcp_mgr;
 
-	if (fpriv->xcp_id == AMDGPU_XCP_NO_PARTITION) {
+	if (fpriv->xcp_id == (unsigned int)AMDGPU_XCP_NO_PARTITION) {
 		u32 least_ref_cnt = ~0;
 
 		fpriv->xcp_id = 0;
@@ -617,7 +617,7 @@ int amdgpu_xcp_update_partition_sched_list(struct amdgpu_device *adev)
 {
 	int i;
 
-	for (i = 0; i < adev->num_rings; i++) {
+	for (i = 0; (unsigned int)i < adev->num_rings; i++) {
 		struct amdgpu_ring *ring = adev->rings[i];
 
 		if (ring->funcs->type == AMDGPU_RING_TYPE_COMPUTE ||
@@ -1001,7 +1001,7 @@ static ssize_t xcp_metrics_show(struct kobject *kobj,
 	if (size <= 0)
 		return size;
 
-	if (size > PAGE_SIZE)
+	if ((size_t)size > PAGE_SIZE)
 		return -ENOSPC;
 
 	return amdgpu_dpm_get_xcp_metrics(xcp_mgr->adev, xcp->id, buf);

@@ -1,4 +1,4 @@
-#define cmd_Nak	       -1
+#define cmd_Nak        ((ULONG)-1)
 #define cmd_Query      0x80000001
 #define cmd_Show       0x80000002
 #define cmd_Update     0x00000003

@@ -1535,7 +1535,7 @@ static int arcturus_set_power_profile_mode(struct smu_context *smu,
 				return -EINVAL;
 			idx = custom_params[0] * ARCTURUS_CUSTOM_PARAMS_COUNT;
 			smu->custom_profile_params[idx] = 1;
-			for (i = 1; i < custom_params_max_idx; i++)
+			for (i = 1; (unsigned int)i < custom_params_max_idx; i++)
 				smu->custom_profile_params[idx + i] = custom_params[i];
 		}
 		ret = arcturus_set_power_profile_mode_coeff(smu,
@@ -1834,7 +1834,7 @@ static void arcturus_log_thermal_throttling_event(struct smu_context *smu)
 		return;
 
 	memset(log_buf, 0, sizeof(log_buf));
-	for (throttler_idx = 0; throttler_idx < ARRAY_SIZE(logging_label);
+	for (throttler_idx = 0; throttler_idx < (int)(ARRAY_SIZE(logging_label));
 	     throttler_idx++) {
 		if (throttler_status & logging_label[throttler_idx].feature_mask) {
 			throttling_events++;
@@ -1843,7 +1843,7 @@ static void arcturus_log_thermal_throttling_event(struct smu_context *smu)
 					    "%s%s",
 					    throttling_events > 1 ? " and " : "",
 					    logging_label[throttler_idx].label);
-			if (buf_idx >= sizeof(log_buf)) {
+			if (buf_idx >= (int)(sizeof(log_buf))) {
 				dev_err(adev->dev, "buffer overflow!\n");
 				log_buf[sizeof(log_buf) - 1] = '\0';
 				break;

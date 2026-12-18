@@ -33,19 +33,19 @@ nvkm_udisp_sclass(struct nvkm_object *object, int index, struct nvkm_oclass *scl
 	struct nvkm_disp *disp = nvkm_udisp(object);
 
 	if (index-- == 0) {
-		sclass->base = (struct nvkm_sclass) { 0, 0, NVIF_CLASS_CONN };
+		sclass->base = (struct nvkm_sclass) { 0, 0, NVIF_CLASS_CONN, .func = NULL };
 		sclass->ctor = nvkm_uconn_new;
 		return 0;
 	}
 
 	if (index-- == 0) {
-		sclass->base = (struct nvkm_sclass) { 0, 0, NVIF_CLASS_OUTP };
+		sclass->base = (struct nvkm_sclass) { 0, 0, NVIF_CLASS_OUTP, .func = NULL };
 		sclass->ctor = nvkm_uoutp_new;
 		return 0;
 	}
 
 	if (index-- == 0) {
-		sclass->base = (struct nvkm_sclass) { 0, 0, NVIF_CLASS_HEAD };
+		sclass->base = (struct nvkm_sclass) { 0, 0, NVIF_CLASS_HEAD, .func = NULL };
 		sclass->ctor = nvkm_uhead_new;
 		return 0;
 	}

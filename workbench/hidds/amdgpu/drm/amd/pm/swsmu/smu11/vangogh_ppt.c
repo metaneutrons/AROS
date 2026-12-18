@@ -638,7 +638,7 @@ static int vangogh_print_legacy_clk_levels(struct smu_context *smu,
 	case SMU_DCLK:
 	case SMU_MCLK:
 	case SMU_FCLK:
-		for (i = 0; i < count; i++) {
+		for (i = 0; (unsigned int)i < count; i++) {
 			idx = (clk_type == SMU_FCLK || clk_type == SMU_MCLK) ? (count - i - 1) : i;
 			ret = vangogh_get_dpm_clk_limited(smu, clk_type, idx, &value);
 			if (ret)
@@ -741,7 +741,7 @@ static int vangogh_print_clk_levels(struct smu_context *smu,
 	case SMU_DCLK:
 	case SMU_MCLK:
 	case SMU_FCLK:
-		for (i = 0; i < count; i++) {
+		for (i = 0; (unsigned int)i < count; i++) {
 			idx = (clk_type == SMU_FCLK || clk_type == SMU_MCLK) ? (count - i - 1) : i;
 			ret = vangogh_get_dpm_clk_limited(smu, clk_type, idx, &value);
 			if (ret)
@@ -1275,7 +1275,7 @@ static int vangogh_force_dpm_limit_value(struct smu_context *smu, bool highest)
 		SMU_FCLK,
 	};
 
-	for (i = 0; i < ARRAY_SIZE(clks); i++) {
+	for (i = 0; (unsigned long)i < ARRAY_SIZE(clks); i++) {
 		clk_type = clks[i];
 		ret = vangogh_get_dpm_ultimate_freq(smu, clk_type, &min_freq, &max_freq);
 		if (ret)
@@ -1306,7 +1306,7 @@ static int vangogh_unforce_dpm_levels(struct smu_context *smu)
 		{SMU_DCLK, SMU_FEATURE_VCN_DPM_BIT},
 	};
 
-	for (i = 0; i < ARRAY_SIZE(clk_feature_map); i++) {
+	for (i = 0; (unsigned long)i < ARRAY_SIZE(clk_feature_map); i++) {
 
 		if (!smu_cmn_feature_is_enabled(smu, clk_feature_map[i].feature))
 		    continue;
@@ -1590,7 +1590,6 @@ static int vangogh_set_apu_thermal_limit(struct smu_context *smu, uint32_t limit
 static int vangogh_set_watermarks_table(struct smu_context *smu,
 				       struct pp_smu_wm_range_sets *clock_ranges)
 {
-	int i;
 	int ret = 0;
 	Watermarks_t *table = smu->smu_table.watermarks_table;
 
@@ -1602,7 +1601,7 @@ static int vangogh_set_watermarks_table(struct smu_context *smu,
 			clock_ranges->num_writer_wm_sets > NUM_WM_RANGES)
 			return -EINVAL;
 
-		for (i = 0; i < clock_ranges->num_reader_wm_sets; i++) {
+		for (unsigned int i = 0; i < clock_ranges->num_reader_wm_sets; i++) {
 			table->WatermarkRow[WM_DCFCLK][i].MinClock =
 				clock_ranges->reader_wm_sets[i].min_drain_clk_mhz;
 			table->WatermarkRow[WM_DCFCLK][i].MaxClock =
@@ -1616,7 +1615,7 @@ static int vangogh_set_watermarks_table(struct smu_context *smu,
 				clock_ranges->reader_wm_sets[i].wm_inst;
 		}
 
-		for (i = 0; i < clock_ranges->num_writer_wm_sets; i++) {
+		for (unsigned int i = 0; i < clock_ranges->num_writer_wm_sets; i++) {
 			table->WatermarkRow[WM_SOCCLK][i].MinClock =
 				clock_ranges->writer_wm_sets[i].min_fill_clk_mhz;
 			table->WatermarkRow[WM_SOCCLK][i].MaxClock =
@@ -2488,7 +2487,8 @@ static u32 vangogh_get_gfxoff_residency(struct smu_context *smu, uint32_t *resid
  */
 static u32 vangogh_get_gfxoff_entrycount(struct smu_context *smu, uint64_t *entrycount)
 {
-	int ret = 0, value = 0;
+	int ret = 0;
+	uint32_t value = 0;
 	struct amdgpu_device *adev = smu->adev;
 
 	if (!(adev->pm.pp_feature & PP_GFXOFF_MASK))

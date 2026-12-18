@@ -59,7 +59,7 @@ void
 nv50_lut_fini(struct nv50_lut *lut)
 {
 	int i;
-	for (i = 0; i < ARRAY_SIZE(lut->mem); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(lut->mem); i++)
 		nvif_mem_dtor(&lut->mem[i]);
 }
 
@@ -69,7 +69,7 @@ nv50_lut_init(struct nv50_disp *disp, struct nvif_mmu *mmu,
 {
 	const u32 size = disp->disp->object.oclass < GF110_DISP ? 257 : 1025;
 	int i;
-	for (i = 0; i < ARRAY_SIZE(lut->mem); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(lut->mem); i++) {
 		int ret = nvif_mem_ctor_map(mmu, "kmsLut", NVIF_MEM_VRAM,
 					    size * 8, &lut->mem[i]);
 		if (ret)

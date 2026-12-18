@@ -354,7 +354,7 @@ static const struct kv_pt_config_reg didt_config_kv[] = {
 	{ 0x61, 0x0000ffff, 0, 0x3FFF, KV_CONFIGREG_DIDT_IND },
 	{ 0x61, 0xffff0000, 16, 0x3FFF, KV_CONFIGREG_DIDT_IND },
 	{ 0x60, 0x00000001, 0, 0x0, KV_CONFIGREG_DIDT_IND },
-	{ 0xFFFFFFFF }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static struct kv_ps *kv_get_ps(struct amdgpu_ps *rps)
@@ -1795,9 +1795,9 @@ static void kv_set_valid_clock_range(struct amdgpu_device *adev,
 		struct sumo_sclk_voltage_mapping_table *table =
 			&pi->sys_info.sclk_voltage_mapping_table;
 
-		for (i = 0; i < (int)pi->graphics_dpm_level_count; i++) {
+		for (i = 0; i < (unsigned int)((int)pi->graphics_dpm_level_count); i++) {
 			if (table->entries[i].sclk_frequency >= new_ps->levels[0].sclk ||
-			    i == (int)(pi->graphics_dpm_level_count - 1)) {
+			    i == (unsigned int)((int)(pi->graphics_dpm_level_count - 1))) {
 				pi->lowest_valid = i;
 				break;
 			}
@@ -2067,14 +2067,14 @@ static void kv_patch_voltage_values(struct amdgpu_device *adev)
 	}
 
 	if (samu_table->count) {
-		for (i = 0; i < samu_table->count; i++)
+		for (i = 0; (unsigned int)i < samu_table->count; i++)
 			samu_table->entries[i].v =
 				kv_convert_8bit_index_to_voltage(adev,
 								 samu_table->entries[i].v);
 	}
 
 	if (acp_table->count) {
-		for (i = 0; i < acp_table->count; i++)
+		for (i = 0; (unsigned int)i < acp_table->count; i++)
 			acp_table->entries[i].v =
 				kv_convert_8bit_index_to_voltage(adev,
 								 acp_table->entries[i].v);
@@ -2243,13 +2243,13 @@ static void kv_apply_state_adjust_rules(struct amdgpu_device *adev,
 
 	ps->need_dfs_bypass = true;
 
-	for (i = 0; i < ps->num_levels; i++) {
+	for (i = 0; (unsigned int)i < ps->num_levels; i++) {
 		if (ps->levels[i].sclk < sclk)
 			ps->levels[i].sclk = sclk;
 	}
 
 	if (table && table->count) {
-		for (i = 0; i < ps->num_levels; i++) {
+		for (i = 0; (unsigned int)i < ps->num_levels; i++) {
 			if (pi->high_voltage_t &&
 			    (pi->high_voltage_t <
 			     kv_convert_8bit_index_to_voltage(adev, ps->levels[i].vddc_index))) {
@@ -2261,7 +2261,7 @@ static void kv_apply_state_adjust_rules(struct amdgpu_device *adev,
 		struct sumo_sclk_voltage_mapping_table *table =
 			&pi->sys_info.sclk_voltage_mapping_table;
 
-		for (i = 0; i < ps->num_levels; i++) {
+		for (i = 0; (unsigned int)i < ps->num_levels; i++) {
 			if (pi->high_voltage_t &&
 			    (pi->high_voltage_t <
 			     kv_convert_8bit_index_to_voltage(adev, ps->levels[i].vddc_index))) {
@@ -2272,7 +2272,7 @@ static void kv_apply_state_adjust_rules(struct amdgpu_device *adev,
 	}
 
 	if (pi->caps_stable_p_state) {
-		for (i = 0; i < ps->num_levels; i++) {
+		for (i = 0; (unsigned int)i < ps->num_levels; i++) {
 			ps->levels[i].sclk = stable_p_state_sclk;
 		}
 	}
@@ -2764,7 +2764,7 @@ static int kv_parse_power_table(struct amdgpu_device *adev)
 	adev->pm.dpm.num_ps = state_array->ucNumEntries;
 
 	/* fill in the vce power states */
-	for (i = 0; i < adev->pm.dpm.num_of_vce_states; i++) {
+	for (i = 0; (unsigned int)i < adev->pm.dpm.num_of_vce_states; i++) {
 		u32 sclk;
 		clock_array_index = adev->pm.dpm.vce_states[i].clk_idx;
 		clock_info = (union pplib_clock_info *)
@@ -2890,7 +2890,7 @@ kv_dpm_print_power_state(void *handle, void *request_ps)
 	amdgpu_dpm_dbg_print_cap_info(adev, rps->caps);
 	drm_dbg(adev_to_drm(adev), "vclk: %d, dclk: %d\n",
 		rps->vclk, rps->dclk);
-	for (i = 0; i < ps->num_levels; i++) {
+	for (i = 0; (unsigned int)i < ps->num_levels; i++) {
 		struct kv_pl *pl = &ps->levels[i];
 		drm_dbg(adev_to_drm(adev),
 			"power level %d    sclk: %u vddc: %u\n",
@@ -3220,7 +3220,7 @@ static int kv_check_state_equal(void *handle,
 {
 	struct kv_ps *kv_cps;
 	struct kv_ps *kv_rps;
-	int i;
+	unsigned int i;
 	struct amdgpu_ps *cps = (struct amdgpu_ps *)current_ps;
 	struct amdgpu_ps *rps = (struct amdgpu_ps *)request_ps;
 	struct amdgpu_device *adev = (struct amdgpu_device *)handle;

@@ -91,32 +91,32 @@ struct drm_conn_prop_enum_list {
  * Connector and encoder types.
  */
 static struct drm_conn_prop_enum_list drm_connector_enum_list[] = {
-	{ DRM_MODE_CONNECTOR_Unknown, "Unknown" },
-	{ DRM_MODE_CONNECTOR_VGA, "VGA" },
-	{ DRM_MODE_CONNECTOR_DVII, "DVI-I" },
-	{ DRM_MODE_CONNECTOR_DVID, "DVI-D" },
-	{ DRM_MODE_CONNECTOR_DVIA, "DVI-A" },
-	{ DRM_MODE_CONNECTOR_Composite, "Composite" },
-	{ DRM_MODE_CONNECTOR_SVIDEO, "SVIDEO" },
-	{ DRM_MODE_CONNECTOR_LVDS, "LVDS" },
-	{ DRM_MODE_CONNECTOR_Component, "Component" },
-	{ DRM_MODE_CONNECTOR_9PinDIN, "DIN" },
-	{ DRM_MODE_CONNECTOR_DisplayPort, "DP" },
-	{ DRM_MODE_CONNECTOR_HDMIA, "HDMI-A" },
-	{ DRM_MODE_CONNECTOR_HDMIB, "HDMI-B" },
-	{ DRM_MODE_CONNECTOR_TV, "TV" },
-	{ DRM_MODE_CONNECTOR_eDP, "eDP" },
-	{ DRM_MODE_CONNECTOR_VIRTUAL, "Virtual" },
-	{ DRM_MODE_CONNECTOR_DSI, "DSI" },
-	{ DRM_MODE_CONNECTOR_DPI, "DPI" },
-	{ DRM_MODE_CONNECTOR_WRITEBACK, "Writeback" },
-	{ DRM_MODE_CONNECTOR_SPI, "SPI" },
-	{ DRM_MODE_CONNECTOR_USB, "USB" },
+	{ .type = DRM_MODE_CONNECTOR_Unknown, .name = "Unknown" },
+	{ .type = DRM_MODE_CONNECTOR_VGA, .name = "VGA" },
+	{ .type = DRM_MODE_CONNECTOR_DVII, .name = "DVI-I" },
+	{ .type = DRM_MODE_CONNECTOR_DVID, .name = "DVI-D" },
+	{ .type = DRM_MODE_CONNECTOR_DVIA, .name = "DVI-A" },
+	{ .type = DRM_MODE_CONNECTOR_Composite, .name = "Composite" },
+	{ .type = DRM_MODE_CONNECTOR_SVIDEO, .name = "SVIDEO" },
+	{ .type = DRM_MODE_CONNECTOR_LVDS, .name = "LVDS" },
+	{ .type = DRM_MODE_CONNECTOR_Component, .name = "Component" },
+	{ .type = DRM_MODE_CONNECTOR_9PinDIN, .name = "DIN" },
+	{ .type = DRM_MODE_CONNECTOR_DisplayPort, .name = "DP" },
+	{ .type = DRM_MODE_CONNECTOR_HDMIA, .name = "HDMI-A" },
+	{ .type = DRM_MODE_CONNECTOR_HDMIB, .name = "HDMI-B" },
+	{ .type = DRM_MODE_CONNECTOR_TV, .name = "TV" },
+	{ .type = DRM_MODE_CONNECTOR_eDP, .name = "eDP" },
+	{ .type = DRM_MODE_CONNECTOR_VIRTUAL, .name = "Virtual" },
+	{ .type = DRM_MODE_CONNECTOR_DSI, .name = "DSI" },
+	{ .type = DRM_MODE_CONNECTOR_DPI, .name = "DPI" },
+	{ .type = DRM_MODE_CONNECTOR_WRITEBACK, .name = "Writeback" },
+	{ .type = DRM_MODE_CONNECTOR_SPI, .name = "SPI" },
+	{ .type = DRM_MODE_CONNECTOR_USB, .name = "USB" },
 };
 
 void drm_connector_ida_init(void)
 {
-	int i;
+	size_t i;
 
 	for (i = 0; i < ARRAY_SIZE(drm_connector_enum_list); i++)
 		ida_init(&drm_connector_enum_list[i].ida);
@@ -124,7 +124,7 @@ void drm_connector_ida_init(void)
 
 void drm_connector_ida_destroy(void)
 {
-	int i;
+	size_t i;
 
 	for (i = 0; i < ARRAY_SIZE(drm_connector_enum_list); i++)
 		ida_destroy(&drm_connector_enum_list[i].ida);
@@ -2416,7 +2416,7 @@ int drm_connector_attach_scaling_mode_property(struct drm_connector *connector,
 {
 	struct drm_device *dev = connector->dev;
 	struct drm_property *scaling_mode_property;
-	int i;
+	size_t i;
 	const unsigned valid_scaling_mode_mask =
 		(1U << ARRAY_SIZE(drm_scaling_mode_enum_list)) - 1;
 
@@ -3314,8 +3314,8 @@ int drm_mode_getconnector(struct drm_device *dev, void *data,
 	struct drm_connector *connector;
 	struct drm_encoder *encoder;
 	struct drm_display_mode *mode;
-	int mode_count = 0;
-	int encoders_count = 0;
+	u32 mode_count = 0;
+	u32 encoders_count = 0;
 	int ret = 0;
 	int copied = 0;
 	struct drm_mode_modeinfo u_mode;
@@ -3562,7 +3562,7 @@ EXPORT_SYMBOL(drm_mode_put_tile_group);
  * tile group or NULL if not found.
  */
 struct drm_tile_group *drm_mode_get_tile_group(struct drm_device *dev,
-					       const char topology_id[9])
+					       const u8 *topology_id)
 {
 	struct drm_tile_group *tg;
 	int id;
@@ -3593,7 +3593,7 @@ EXPORT_SYMBOL(drm_mode_get_tile_group);
  * new tile group or NULL.
  */
 struct drm_tile_group *drm_mode_create_tile_group(struct drm_device *dev,
-						  const char topology_id[9])
+						  const u8 *topology_id)
 {
 	struct drm_tile_group *tg;
 	int ret;

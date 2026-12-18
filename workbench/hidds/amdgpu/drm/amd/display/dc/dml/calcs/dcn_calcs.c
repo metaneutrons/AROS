@@ -890,7 +890,7 @@ bool dcn_validate_bandwidth(
 	v->ta_pscalculation = dcn_bw_override;
 	v->allow_different_hratio_vratio = dcn_bw_yes;
 
-	for (i = 0, input_idx = 0; i < pool->pipe_count; i++) {
+	for (i = 0, input_idx = 0; (unsigned int)i < pool->pipe_count; i++) {
 		struct pipe_ctx *pipe = &context->res_ctx.pipe_ctx[i];
 
 		if (!pipe->stream)
@@ -1166,7 +1166,7 @@ bool dcn_validate_bandwidth(
 		if (dc->debug.max_disp_clk == true)
 			context->bw_ctx.bw.dcn.clk.dispclk_khz = (int)(dc->dcn_soc->max_dispclk_vmax0p9 * 1000);
 
-		if (context->bw_ctx.bw.dcn.clk.dispclk_khz <
+		if ((unsigned int)(context->bw_ctx.bw.dcn.clk.dispclk_khz) <
 				dc->debug.min_disp_clk_khz) {
 			context->bw_ctx.bw.dcn.clk.dispclk_khz =
 					dc->debug.min_disp_clk_khz;
@@ -1196,7 +1196,7 @@ bool dcn_validate_bandwidth(
 
 		BW_VAL_TRACE_END_WATERMARKS();
 
-		for (i = 0, input_idx = 0; i < pool->pipe_count; i++) {
+		for (i = 0, input_idx = 0; (unsigned int)i < pool->pipe_count; i++) {
 			struct pipe_ctx *pipe = &context->res_ctx.pipe_ctx[i];
 
 			/* skip inactive pipe */
@@ -1306,7 +1306,7 @@ bool dcn_validate_bandwidth(
 	PERFORMANCE_TRACE_END();
 	BW_VAL_TRACE_FINISH();
 
-	if (bw_limit_pass && v->voltage_level <= get_highest_allowed_voltage_level(dc->config.is_vmin_only_asic))
+	if (bw_limit_pass && (unsigned int)v->voltage_level <= get_highest_allowed_voltage_level(dc->config.is_vmin_only_asic))
 		return true;
 	else
 		return false;

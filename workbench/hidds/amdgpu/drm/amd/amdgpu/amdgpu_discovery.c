@@ -339,7 +339,7 @@ static int amdgpu_discovery_read_binary_from_file(struct amdgpu_device *adev,
 static uint16_t amdgpu_discovery_calculate_checksum(uint8_t *data, uint32_t size)
 {
 	uint16_t checksum = 0;
-	int i;
+	unsigned int i;
 
 	for (i = 0; i < size; i++)
 		checksum += data[i];
@@ -849,7 +849,7 @@ static ssize_t base_addr_show(struct ip_hw_instance *ip_hw_instance, char *buf)
 	for (res = at = ii = 0; ii < ip_hw_instance->num_base_addresses; ii++) {
 		/* Here we satisfy the condition that, at + size <= PAGE_SIZE.
 		 */
-		if (at + 12 > PAGE_SIZE)
+		if ((unsigned long)(at + 12) > PAGE_SIZE)
 			break;
 		res = sysfs_emit_at(buf, at, "0x%08X\n",
 				    ip_hw_instance->base_addr[ii]);
@@ -1248,7 +1248,7 @@ static int amdgpu_discovery_sysfs_init(struct amdgpu_device *adev)
 		goto Err;
 	}
 
-	for (ii = 0; ii < ARRAY_SIZE(ip_hw_attr); ii++)
+	for (ii = 0; ii < (int)(ARRAY_SIZE(ip_hw_attr)); ii++)
 		ip_hw_instance_attrs[ii] = &ip_hw_attr[ii].attr;
 	ip_hw_instance_attrs[ii] = NULL;
 
@@ -1521,8 +1521,8 @@ static void amdgpu_discovery_harvest_ip(struct amdgpu_device *adev)
 {
 	struct ip_discovery_header *ihdr;
 	struct binary_header *bhdr;
-	int vcn_harvest_count = 0;
-	int umc_harvest_count = 0;
+	uint32_t vcn_harvest_count = 0;
+	uint32_t umc_harvest_count = 0;
 	uint16_t offset, ihdr_ver;
 
 	bhdr = (struct binary_header *)adev->mman.discovery_bin;
@@ -1559,7 +1559,7 @@ static void amdgpu_discovery_harvest_ip(struct amdgpu_device *adev)
 		adev->harvest_ip_mask |= AMD_HARVEST_IP_JPEG_MASK;
 	}
 
-	if (umc_harvest_count < adev->gmc.num_umc) {
+	if ((int64_t)umc_harvest_count < adev->gmc.num_umc) {
 		adev->gmc.num_umc -= umc_harvest_count;
 	}
 }
@@ -1708,7 +1708,7 @@ static int amdgpu_discovery_get_mall_info(struct amdgpu_device *adev)
 		mall_size_per_umc = le32_to_cpu(mall_info->v1.mall_size_per_m);
 		m_s_present = le32_to_cpu(mall_info->v1.m_s_present);
 		half_use = le32_to_cpu(mall_info->v1.m_half_use);
-		for (u = 0; u < adev->gmc.num_umc; u++) {
+		for (u = 0; u < (unsigned int)adev->gmc.num_umc; u++) {
 			if (m_s_present & (1 << u))
 				mall_size += mall_size_per_umc * 2;
 			else if (half_use & (1 << u))

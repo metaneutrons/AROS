@@ -570,7 +570,7 @@ void amdgpu_irq_gpu_reset_resume_helper(struct amdgpu_device *adev)
 
 			if (!src || !src->funcs || !src->funcs->set)
 				continue;
-			for (k = 0; k < src->num_types; k++)
+			for (k = 0; (unsigned int)k < src->num_types; k++)
 				amdgpu_irq_update(adev, src, k);
 		}
 	}

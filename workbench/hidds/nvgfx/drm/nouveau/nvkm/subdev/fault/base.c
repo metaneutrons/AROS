@@ -105,7 +105,7 @@ nvkm_fault_oneinit(struct nvkm_subdev *subdev)
 	struct nvkm_fault *fault = nvkm_fault(subdev);
 	int ret, i;
 
-	for (i = 0; i < ARRAY_SIZE(fault->buffer); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(fault->buffer); i++) {
 		if (i < fault->func->buffer.nr) {
 			ret = nvkm_fault_oneinit_buffer(fault, i);
 			if (ret)

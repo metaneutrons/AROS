@@ -470,7 +470,7 @@ ga100_runl_new(struct nvkm_fifo *fifo, int id, u32 addr, struct nvkm_runl **prun
 		}
 	}
 
-	nvkm_list_foreach(tdev, &device->top->device, head, tdev->runlist == runl->addr) {
+	nvkm_list_foreach(tdev, &device->top->device, head, (unsigned int)tdev->runlist == runl->addr) {
 		if (tdev->engine < 0) {
 			RUNL_DEBUG(runl, "engn !top");
 			return -EINVAL;
@@ -611,8 +611,8 @@ ga100_fifo = {
 	.runq = &ga100_runq,
 	.engn = &ga100_engn,
 	.engn_ce = &ga100_engn_ce,
-	.cgrp = {{ 0, 0, KEPLER_CHANNEL_GROUP_A  }, &ga100_cgrp, .force = true },
-	.chan = {{ 0, 0, AMPERE_CHANNEL_GPFIFO_A }, &ga100_chan },
+	.cgrp = {{ 0, 0, KEPLER_CHANNEL_GROUP_A, .func = NULL }, &ga100_cgrp, .force = true },
+	.chan = {{ 0, 0, AMPERE_CHANNEL_GPFIFO_A, .func = NULL }, &ga100_chan },
 };
 
 int
