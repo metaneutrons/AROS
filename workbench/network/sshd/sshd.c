@@ -1131,7 +1131,7 @@ static void handle_shell(ssh_session session, ssh_channel channel, ssh_event eve
     for (;;)
     {
         fd_set rfds;
-        struct timeval tv = { 0, 200000 };
+        struct timeval tv = { .tv_sec = 0, .tv_usec = 200000 };
         ULONG sigs = (1UL << con->port->mp_SigBit) | SIGF_CHILD | SIGBREAKF_CTRL_C;
         BOOL watch_socket;
 
