@@ -84,10 +84,7 @@ static void DebugIO(struct MsgPort *Handler, SIPTR Type, SIPTR Arg1, SIPTR Arg2,
 **      The return value is nonzero iff no error occurred.
 */
 
-int  InitDebugIO (NodePri)
-
-BYTE  NodePri;
-
+int  InitDebugIO (BYTE NodePri)
 {
   DebugDOSPort=  NULL;
   DebugMsg=      NULL;
@@ -138,11 +135,7 @@ void  CleanupDebugIO ()
 ** this function.
 */
 
-BPTR  DebugOpen (name, mode)
-
-char  *name;
-int   mode;
-
+BPTR  DebugOpen (char *name, int mode)
 {
   BSTR               Bname;
   struct MsgPort     *HandlerPID;
@@ -194,10 +187,7 @@ int   mode;
 ** this function.
 */
 
-void  DebugClose (fh)
-
-BPTR  fh;
-
+void  DebugClose (BPTR fh)
 { struct FileHandle  *handle;
 
   handle= (struct FileHandle *) BPTRtoCptr (fh);
@@ -213,12 +203,7 @@ BPTR  fh;
 ** this function.
 */
 
-int  DebugWrite (fh, buf, len)
-
-BPTR   fh;
-BYTE   *buf;
-ULONG  len;
-
+int  DebugWrite (BPTR fh, BYTE *buf, ULONG len)
 { struct FileHandle  *handle;
 
   handle= (struct FileHandle *) BPTRtoCptr (fh);
@@ -233,14 +218,8 @@ ULONG  len;
 ** the request, and waits for the reply.
 */
 
-static void  DebugIO (Handler, Type, Arg1, Arg2, Arg3)
-
-struct MsgPort  *Handler;
-SIPTR           Type;
-SIPTR           Arg1;
-SIPTR           Arg2;
-SIPTR           Arg3;
-
+static void  DebugIO (struct MsgPort *Handler, SIPTR Type, SIPTR Arg1,
+    SIPTR Arg2, SIPTR Arg3)
 {
   DebugMsg->mn_ReplyPort=    DebugDOSPort;
   DebugMsg->mn_Node.ln_Type= NT_MESSAGE;
@@ -264,11 +243,7 @@ SIPTR           Arg3;
 ** OutStr() outputs the null-terminated string "str" to the filehandle "fh".
 */
 
-void  OutStr (str, fh)
-
-char  *str;
-BPTR  fh;
-
+void  OutStr (char *str, BPTR fh)
 {
   DebugWrite (fh, str, strlen (str));
 }
@@ -281,11 +256,7 @@ BPTR  fh;
 ** on all systems.  In that case, such a function will need to be written.
 */
 
-void  OutLONG (n, fh)
-
-ULONG  n;
-BPTR   fh;
-
+void  OutLONG (ULONG n, BPTR fh)
 {
    char buff[16];
    int i = sizeof(buff)-1;

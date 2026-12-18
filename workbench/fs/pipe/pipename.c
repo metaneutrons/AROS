@@ -88,13 +88,10 @@ static int ParseNum ( char   *str, ULONG  *nump);
 static char  default_tapname_prefix[]  =  DEFAULT_TAPNAME_PREFIX;
 static char  namebuf[sizeof (default_tapname_prefix) + PIPENAMELEN];
 
-int  ParsePipeName (Bname, nmp, sizep, tapnmp)
-
-BYTE   *Bname;       /* reference to BSTR name sent to handler */
-char   **nmp;        /* reference to pipe name pointer */
-ULONG  *sizep;       /* size longword pointer */
-char   **tapnmp;     /* reference to tap name pointer, returns NULL if none */
-
+int  ParsePipeName (BYTE *Bname /* reference to BSTR name sent to handler */,
+    char **nmp /* reference to pipe name pointer */,
+    ULONG *sizep /* size longword pointer */,
+    char **tapnmp /* reference to tap name pointer, returns NULL if none */)
 { char  *cp;
 
   l_strcpy (namebuf, default_tapname_prefix);
@@ -143,12 +140,7 @@ char   **tapnmp;     /* reference to tap name pointer, returns NULL if none */
 ** by "str".  At most "maxsize" bytes will be stored.
 */
 
-void  BSTRtoCstr (BSTRp, str, maxsize)
-
-register BYTE  *BSTRp;
-register char  *str;
-unsigned       maxsize;
-
+void  BSTRtoCstr (register BYTE *BSTRp, register char *str, unsigned maxsize)
 {
 #ifdef AROS_FAST_BSTR
   strncpy(str, BSTRp, maxsize);
@@ -176,12 +168,7 @@ unsigned       maxsize;
 ** be stored.
 */
 
-void  CstrtoBSTR (str, BSTRp, maxsize)
-
-register const char  *str;
-BYTE           *BSTRp;
-unsigned       maxsize;
-
+void  CstrtoBSTR (register const char *str, BYTE *BSTRp, unsigned maxsize)
 {
 #ifdef AROS_FAST_BSTR
   strncpy(BSTRp, str, maxsize);
@@ -208,12 +195,7 @@ unsigned       maxsize;
 ** At most "maxsize" bytes will be stored.
 */
 
-void  CstrtoFIB (str, BSTRp, maxsize)
-
-register char  *str;
-BYTE           *BSTRp;
-unsigned       maxsize;
-
+void  CstrtoFIB (register char *str, BYTE *BSTRp, unsigned maxsize)
 {
   register char  *bp;
   register int   i, limit;
@@ -239,20 +221,12 @@ unsigned       maxsize;
 ** uppercase(c++), where the side-effect occurs more than once.
 */
 
-int  inrange (x, lower, upper)
-
-register int  x;
-register int  lower;
-register int  upper;
-
+int  inrange (register int x, register int lower, register int upper)
 { return  ((x >= lower) && (x <= upper));
 }
 
 
-char  uppercase (c)
-
-register char  c;
-
+char  uppercase (register char c)
 { return  (char) (inrange (c, 'a', 'z') ? (c + ('A' - 'a')) : c);
 }
 
@@ -264,11 +238,7 @@ register char  c;
 ** a pointer to the terminating '\0' in "str" is returned.
 */
 
-char  *findchar (str, ch)
-
-register char  *str;
-register char  ch;
-
+char  *findchar (register char *str, register char ch)
 { while ((*str != '\0') && (*str != ch))
     ++str;
 
@@ -282,11 +252,7 @@ register char  ch;
 ** libraries.
 */
 
-void  l_strcpy (to, from)
-
-register char  *to;
-register char  *from;
-
+void  l_strcpy (register char *to, register char *from)
 {
   /* ParsePipeName also uses this to remove a prefix in place. */
   while ((*(to++)= *(from++)) != '\0')
@@ -302,11 +268,7 @@ register char  *from;
 ** The returned pointer is to a character in "str1".
 */
 
-char  *strdiff (str1, str2)
-
-register char  *str1;
-register char  *str2;
-
+char  *strdiff (register char *str1, register char *str2)
 { while ( *str1 && (uppercase (*str1) == uppercase (*str2)) )
     { ++str1;
       ++str2;
@@ -329,10 +291,7 @@ register char  *str2;
 
 static char  autoname[]  =  AUTONAME_INIT;
 
-char  *get_autoname (newflag)
-
-BYTE  newflag;
-
+char  *get_autoname (BYTE newflag)
 { char      *cp, *cpc;
 
   if (newflag)     /* then create a new unique pipe name */
@@ -372,11 +331,7 @@ BYTE  newflag;
 ** Otherwise, it is interpreted as decimal.
 */
 
-static int  ParseNum (str, nump)
-
-char   *str;
-ULONG  *nump;
-
+static int  ParseNum (char *str, ULONG *nump)
 { int   radix    =  10;
   char  *digits  =  "0123456789ABCDEF";
   LONG  value;

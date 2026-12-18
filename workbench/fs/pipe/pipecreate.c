@@ -92,11 +92,7 @@ static int TapFormsLoop(BPTR tapfh, PIPEDATA *pipe);
 static void CloseTap(BPTR tapfh);
 static void OpenTap(struct DosPacket *pkt,const char *tapname);
 
-void  OpenPipe (pkt, tapfh)
-
-struct DosPacket  *pkt;
-BPTR              tapfh;
-
+void  OpenPipe (struct DosPacket *pkt, BPTR tapfh)
 {
   LONG               openmode;
   struct FileHandle  *handle;
@@ -291,11 +287,7 @@ OPENREPLY:
 ** high priority.
 */
 
-static int  TapFormsLoop (tapfh, pipe)
-
-BPTR      tapfh;
-PIPEDATA  *pipe;
-
+static int  TapFormsLoop (BPTR tapfh, PIPEDATA *pipe)
 { struct FileHandle  *handle;
   PIPEKEY            *tapkey;
   PIPEDATA           *tappipe;
@@ -331,10 +323,7 @@ PIPEDATA  *pipe;
 ** and is not opened for read or write.
 */
 
-void  ClosePipe (pkt)
-
-struct DosPacket  *pkt;
-
+void  ClosePipe (struct DosPacket *pkt)
 { PIPEKEY   *pipekey;
   PIPEDATA  *pipe;
   void      DeletePipe();
@@ -368,10 +357,7 @@ struct DosPacket  *pkt;
 ** assumed empty and having no clients.
 */
 
-void  DiscardPipe (pipe)
-
-PIPEDATA  *pipe;
-
+void  DiscardPipe (PIPEDATA *pipe)
 {
 #ifdef DEBUG
   OS ("*** discarding pipe '"); OS (pipe->name); OS ("'\n");
@@ -396,11 +382,7 @@ PIPEDATA  *pipe;
 ** deal with the reply and, if successful, re-call OpenPipe().
 */
 
-static void  OpenTap (pkt, tapname)
-
-struct DosPacket  *pkt;
-const char        *tapname;
-
+static void  OpenTap (struct DosPacket *pkt, const char *tapname)
 { char               *Bname;
   struct FileHandle  *handle;
   WAITINGDATA        *wd;
@@ -461,10 +443,7 @@ OPENTAPERR:
 ** gets the reply, it merely discards it.
 */
 
-static void  CloseTap (tapfh)
-
-BPTR  tapfh;
-
+static void  CloseTap (BPTR tapfh)
 { struct FileHandle  *taphandle;
   struct DosPacket   *tappkt;
   WAITINGDATA        *wd;
