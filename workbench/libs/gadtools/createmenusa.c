@@ -83,7 +83,6 @@
     struct MenuItem     * newitem, * firstitem = NULL, * curitem = NULL;
     struct MenuItem     * newsubitem, * firstsubitem = NULL, * cursubitem = NULL;
     struct TagItem      * ti;
-    ULONG               menu_ctr = 0;
     ULONG               item_ctr = 0;
     ULONG               subitem_ctr = 0;
     BOOL                end;
@@ -239,7 +238,6 @@
                 else
                     appendmenu(firstmenu, curmenu);
 
-                menu_ctr ++;
                 item_ctr = 0;
                 curitem = firstitem = cursubitem = firstsubitem = NULL;
                 break;
@@ -485,7 +483,6 @@ failexit:
     struct MenuItem     * newitem, * firstitem = NULL, * curitem = NULL;
     struct MenuItem     * newsubitem, * firstsubitem = NULL, * cursubitem = NULL;
     struct TagItem      * ti;
-    ULONG               menu_ctr = 0;
     ULONG               item_ctr = 0;
     ULONG               subitem_ctr = 0;
     BOOL                end = FALSE;
@@ -527,7 +524,6 @@ failexit:
                 else
                     appendmenu(firstmenu, curmenu);
 
-                menu_ctr ++;
                 item_ctr = 0;
                 curitem = firstitem = cursubitem = firstsubitem = NULL;
                 break;
