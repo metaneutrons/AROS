@@ -41,6 +41,7 @@ endif
 USER_CPPFLAGS += -DDEBUG=0
 ifeq ($(AROS_TARGET_ARCH)-$(AROS_TARGET_CPU)-$(AROS_TARGET_BOOTLOADER),pc-x86_64-uefi)
 USER_CPPFLAGS += -DINSTALL_NATIVE_EFI
+FILES += ia_efi
 EFI_MODULES := $(SRCDIR)/arch/x86_64-pc/boot/modules.default
 endif
 
