@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2004-2013, The AROS Development Team. All rights reserved.
+    Copyright (C) 2004-2026, The AROS Development Team. All rights reserved.
     This file is part of the LoadResource program, which is distributed under
     the terms of version 2 of the GNU General Public License.
 
@@ -11,6 +11,7 @@
 */
 
 #include <exec/io.h>
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
 
@@ -40,7 +41,7 @@ int main(void)
 {
     int            rc              = RETURN_OK;
     struct RDArgs *rdargs          = NULL;
-    IPTR           args[ARG_COUNT] = { 0 };
+    SIPTR           args[ARG_COUNT] = { 0 };
     
     if ((rdargs = ReadArgs(TEMPLATE, args, NULL)) != NULL)
     {
@@ -52,9 +53,9 @@ int main(void)
             while ((name = *names++) != NULL)
             {
                 BOOL res;
-                int len = strlen(name);
+                int len = strlen(AROS_CSTR(name));
                 
-                if ((len > 7) && (!strcmp(&name[len-7], ".device")))
+                if ((len > 7) && (!strcmp(AROS_CSTR(&name[len-7]), ".device")))
                     res = dev_process(name);
                 else
                     res = process(name);

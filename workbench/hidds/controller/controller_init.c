@@ -6,6 +6,7 @@
 
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <aros/symbolsets.h>
 #include <hidd/hidd.h>
@@ -29,12 +30,12 @@ static int ControllerHidd_InitClass(struct controllerbase *LIBBASE)
 {
     struct OOP_ABDescr attrbases[] =
     {
-        {IID_Hidd,                  &LIBBASE->csd.hiddAB                },
-        {IID_HW,                    &LIBBASE->csd.hwAttrBase            },
-        {IID_Hidd_Input,            &LIBBASE->csd.hiddInputAB           },
-        {IID_HW_Input,              &LIBBASE->csd.hwInputAB             },
-        {IID_Hidd_Controller,       &LIBBASE->csd.hiddControllerAB      },
-        {IID_HW_Controller,         &LIBBASE->csd.hwControllerAB        },
+        {AROS_CONST_STRPTR(IID_Hidd),                  &LIBBASE->csd.hiddAB                },
+        {AROS_CONST_STRPTR(IID_HW),                    &LIBBASE->csd.hwAttrBase            },
+        {AROS_CONST_STRPTR(IID_Hidd_Input),            &LIBBASE->csd.hiddInputAB           },
+        {AROS_CONST_STRPTR(IID_HW_Input),              &LIBBASE->csd.hwInputAB             },
+        {AROS_CONST_STRPTR(IID_Hidd_Controller),       &LIBBASE->csd.hiddControllerAB      },
+        {AROS_CONST_STRPTR(IID_HW_Controller),         &LIBBASE->csd.hwControllerAB        },
         {NULL,                      NULL                                }
     };
     OOP_Object *root;
@@ -84,12 +85,12 @@ static int ControllerHidd_ExpungeClass(struct controllerbase *LIBBASE)
 {
     struct OOP_ABDescr attrbases[] =
     {
-        {IID_Hidd,                  &LIBBASE->csd.hiddAB                },
-        {IID_HW,                    &LIBBASE->csd.hwAttrBase            },
-        {IID_Hidd_Input,            &LIBBASE->csd.hiddInputAB           },
-        {IID_HW_Input,              &LIBBASE->csd.hwInputAB             },
-        {IID_Hidd_Controller,       &LIBBASE->csd.hiddControllerAB      },
-        {IID_HW_Controller,         &LIBBASE->csd.hwControllerAB        },
+        {AROS_CONST_STRPTR(IID_Hidd),                  &LIBBASE->csd.hiddAB                },
+        {AROS_CONST_STRPTR(IID_HW),                    &LIBBASE->csd.hwAttrBase            },
+        {AROS_CONST_STRPTR(IID_Hidd_Input),            &LIBBASE->csd.hiddInputAB           },
+        {AROS_CONST_STRPTR(IID_HW_Input),              &LIBBASE->csd.hwInputAB             },
+        {AROS_CONST_STRPTR(IID_Hidd_Controller),       &LIBBASE->csd.hiddControllerAB      },
+        {AROS_CONST_STRPTR(IID_HW_Controller),         &LIBBASE->csd.hwControllerAB        },
         {NULL,                      NULL                                }
     };
 

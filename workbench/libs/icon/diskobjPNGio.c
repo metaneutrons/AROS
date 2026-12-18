@@ -7,6 +7,7 @@
 #define DTT(x)
 
 #include <datatypes/datatypes.h>
+#include <aros/text.h>
 #include <intuition/intuition.h>
 
 #include <proto/dos.h>
@@ -118,8 +119,11 @@ static ULONG dd_to_flags(struct DiskObject *dobj)
  * Set &width == -1 and &height == -1 to get the size.
  * Otherwise, sets the image size of width & height
  */
-ULONG *ReadMemPNG(struct DiskObject *icon, APTR stream, LONG *width, LONG *height, const CONST_STRPTR *chunknames, APTR *chunkpointer, struct IconBase *IconBase)
+ULONG *ReadMemPNG(struct DiskObject *icon, APTR stream, ULONG *outWidth, ULONG *outHeight, const CONST_STRPTR *chunknames, APTR *chunkpointer, struct IconBase *IconBase)
 {
+    LONG width = (LONG)*outWidth;
+    LONG height = (LONG)*outHeight;
+
     APTR PNGBase = OpenLibrary("SYS:Classes/datatypes/png.datatype", 41);
     APTR handle;
     ULONG *argb = NULL;
@@ -137,22 +141,22 @@ ULONG *ReadMemPNG(struct DiskObject *icon, APTR stream, LONG *width, LONG *heigh
 
         PNG_GetImageInfo(handle, &w, &h, NULL, NULL);
         D(bug("[%s] Dest (%d x %d), Image (%d x %d)\n", __func__,
-                    *width, *height, w, h));
-        if (*width == -1 && *height == -1) {
-            *width = w;
-            *height = h;
+                    width, height, w, h));
+        if (width == -1 && height == -1) {
+            *outWidth = width = w;
+            *outHeight = height = h;
         }
 
         PNG_GetImageData(handle, (APTR *)&src, NULL);
 
-        argb = AllocMemIcon(icon, (*width) * (*height) * sizeof(ULONG),
+        argb = AllocMemIcon(icon, (width) * (height) * sizeof(ULONG),
             MEMF_PUBLIC, IconBase);
         if (argb) {
-            xoff = ((*width) - w)/2;
-            yoff = ((*height) - h)/2;
+            xoff = ((width) - w)/2;
+            yoff = ((height) - h)/2;
 
             dst = argb;
-            for (y = 0; y < *height; y++) {
+            for (y = 0; y < height; y++) {
                 LONG sy = y + yoff;
 
                 if (sy < 0)
@@ -161,7 +165,7 @@ ULONG *ReadMemPNG(struct DiskObject *icon, APTR stream, LONG *width, LONG *heigh
                 if (sy >= h)
                     sy = h-1;
 
-                for (x = 0; x < *width; x++, dst++) {
+                for (x = 0; x < width; x++, dst++) {
                     LONG sx = x + xoff;
 
                     if (sx < 0)
@@ -324,7 +328,7 @@ BOOL ReadIconPNG(struct DiskObject *dobj, BPTR file, struct IconBase *IconBase)
 {
     static CONST_STRPTR const chunknames[] =
     {
-        "icOn",
+        AROS_CONST_STRPTR("icOn"),
         NULL
     };
     APTR chunkpointer[] =
@@ -356,7 +360,7 @@ BOOL ReadIconPNG(struct DiskObject *dobj, BPTR file, struct IconBase *IconBase)
     if (!data)
         return FALSE;
 
-    if (Read(file, data, filesize) != filesize)
+    if (filesize > 0x7fffffffUL || Read(file, data, filesize) != (LONG)filesize)
     {
         D(bug("[%s] Can't read from file\n", __func__));
         return FALSE;
@@ -526,7 +530,7 @@ BOOL ReadIconPNG(struct DiskObject *dobj, BPTR file, struct IconBase *IconBase)
                                 MEMF_PUBLIC | MEMF_CLEAR, IconBase);
                         if (DO(icon)->do_DefaultTool)
                         {
-                            strcpy(DO(icon)->do_DefaultTool, (char *)val);
+                            strcpy(AROS_CHAR_BUFFER(DO(icon)->do_DefaultTool), (char *)val);
                         }
                         else
                         {
@@ -575,7 +579,7 @@ BOOL ReadIconPNG(struct DiskObject *dobj, BPTR file, struct IconBase *IconBase)
                             MEMF_PUBLIC | MEMF_CLEAR, IconBase);
                         if (DO(icon)->do_ToolTypes[ttnum - 1])
                         {
-                            strcpy(DO(icon)->do_ToolTypes[ttnum - 1], (char *)val);
+                            strcpy(AROS_CHAR_BUFFER(DO(icon)->do_ToolTypes[ttnum - 1]), (char *)val);
                         }
                         else
                         {
@@ -778,7 +782,8 @@ STATIC BOOL WriteIconData(struct IconChunkWriter *w, CONST_APTR data, ULONG len)
 {
     struct IconBase *IconBase = w->IconBase;
 
-    if (Write(w->file, data, len) != len) return FALSE;
+    if (len > 0x7fffffffUL || Write(w->file, data, len) != (LONG)len)
+        return FALSE;
     w->crc = UpdateCRC(w->crc, (UBYTE *)data, len, IconBase);
     w->chunksize += len;
     return TRUE;
@@ -842,7 +847,7 @@ STATIC BOOL WriteIconChunk(BPTR file, struct DiskObject *dobj, struct IconBase *
     }
     
     /* Write Icon X Position */
-    if (dobj->do_CurrentX != NO_ICON_POSITION)
+    if (dobj->do_CurrentX != (LONG)NO_ICON_POSITION)
     {
         if (!WriteIconAttr(&w, ATTR_ICONX, dobj->do_CurrentX))
         {
@@ -851,7 +856,7 @@ STATIC BOOL WriteIconChunk(BPTR file, struct DiskObject *dobj, struct IconBase *
     }
 
     /* Write Icon Y Position */
-    if (dobj->do_CurrentY != NO_ICON_POSITION)
+    if (dobj->do_CurrentY != (LONG)NO_ICON_POSITION)
     {
         if (!WriteIconAttr(&w, ATTR_ICONY, dobj->do_CurrentY))
         {
@@ -891,7 +896,7 @@ STATIC BOOL WriteIconChunk(BPTR file, struct DiskObject *dobj, struct IconBase *
             
     if (dobj->do_DefaultTool)
     {
-        if (!WriteIconStrAttr(&w, ATTR_DEFAULTTOOL, dobj->do_DefaultTool))
+        if (!WriteIconStrAttr(&w, ATTR_DEFAULTTOOL, AROS_CHAR_BUFFER(dobj->do_DefaultTool)))
         {
             return FALSE;
         }
@@ -904,7 +909,7 @@ STATIC BOOL WriteIconChunk(BPTR file, struct DiskObject *dobj, struct IconBase *
         
         for(tt = (STRPTR *)dobj->do_ToolTypes; *tt; tt++)
         {
-            if (!WriteIconStrAttr(&w, ATTR_TOOLTYPE, *tt))
+            if (!WriteIconStrAttr(&w, ATTR_TOOLTYPE, AROS_CHAR_BUFFER(*tt)))
             {
                 return FALSE;
             }
@@ -969,7 +974,7 @@ BOOL WriteIconPNG(BPTR file, struct DiskObject *dobj, struct IconBase *IconBase)
         
         if (chunktype != MAKE_ID('i', 'c', 'O', 'n'))
         {
-            if (Write(file, mempos, chunksize) != chunksize)
+            if (chunksize > 0x7fffffffUL || Write(file, mempos, chunksize) != (LONG)chunksize)
             {
                 return FALSE;
             }
@@ -985,7 +990,8 @@ BOOL WriteIconPNG(BPTR file, struct DiskObject *dobj, struct IconBase *IconBase)
 
         /* 2nd PNG Image attached */
 
-        if (Write(file, nativeicon->ni_Extra.Data + nativeicon->ni_Extra.PNG[1].Offset, size) != size) return FALSE;
+        if (size > 0x7fffffffUL || Write(file, nativeicon->ni_Extra.Data + nativeicon->ni_Extra.PNG[1].Offset, size) != (LONG)size)
+            return FALSE;
     }
         
     return TRUE;

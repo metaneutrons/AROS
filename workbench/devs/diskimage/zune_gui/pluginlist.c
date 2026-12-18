@@ -28,6 +28,7 @@
 #include <proto/utility.h>
 #endif
 #include "diskimagegui.h"
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <proto/intuition.h>
 #include <proto/muimaster.h>
@@ -55,8 +56,8 @@ struct PluginListData {
 };
 
 static CONST CONST_STRPTR image_name[PLUG_ICO_MAX] = {
-	"Plugin",
-	"Checkmark"
+	AROS_CONST_STRPTR("Plugin"),
+	AROS_CONST_STRPTR("Checkmark")
 };
 
 static TEXT image_path[PLUG_ICO_MAX][IMG_PATH_LEN];
@@ -126,7 +127,7 @@ static IPTR PluginList_Setup(Class *cl, Object *o, Msg msg) {
 		} else {
 			data->handle[i] = (IPTR)NULL;
 		}
-		SNPrintf(image_str[i], sizeof(image_str[i]), "\33O[%p]", data->handle[i]);
+		SNPrintf(image_str[i], sizeof(image_str[i]), AROS_CONST_STRPTR("\33O[%p]"), data->handle[i]);
 	}
 	return TRUE;
 }
@@ -146,8 +147,8 @@ static IPTR PluginList_Cleanup(Class *cl, Object *o, Msg msg) {
 
 HOOKPROTO(PluginList_ConstructFunc, IPTR, APTR pool, struct PluginEntry *e) {
 	if (e) {
-		e->priority = ASPrintfPooled(pool, "%ld", (LONG)e->pri_num);
-		e->name = ASPrintfPooled(pool, e->is_builtin ? "%s (builtin)" : "%s", e->name);
+		e->priority = ASPrintfPooled(pool, AROS_CONST_STRPTR("%ld"), (LONG)e->pri_num);
+		e->name = ASPrintfPooled(pool, AROS_CONST_STRPTR(e->is_builtin ? "%s (builtin)" : "%s"), e->name);
 	}
 	return (IPTR)e;
 }
@@ -173,7 +174,7 @@ HOOKPROTO(PluginList_DisplayFunc, IPTR, CONST_STRPTR *array, struct PluginEntry 
 		array[PLUG_COL_WRITE] = e->has_write ? image_str[PLUG_ICO_CHECKMARK] : (STRPTR)"";
 		array[PLUG_COL_NAME] = e->name;
 	} else {
-		array[PLUG_COL_ICON] = "";
+		array[PLUG_COL_ICON] = AROS_CONST_STRPTR("");
 		array[PLUG_COL_PRI] = GetString(&LocaleInfo, MSG_PRIORITY_LBL);
 		array[PLUG_COL_WRITE] = GetString(&LocaleInfo, MSG_WRITESUPPORT_LBL);
 		array[PLUG_COL_NAME] = GetString(&LocaleInfo, MSG_PLUGIN_LBL);

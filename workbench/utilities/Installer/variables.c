@@ -13,7 +13,7 @@
 
 /* External variables */
 extern InstallerPrefs preferences;
-extern IPTR args[TOTAL_ARGS];
+extern SIPTR args[TOTAL_ARGS];
 extern UBYTE **tooltypes;
 
 

@@ -178,7 +178,7 @@ int main(void)
     struct  NewDecorator *decor;
     struct MsgPort *port;
 
-    IPTR rd_Args[] = {0, 0, };
+    SIPTR rd_Args[] = {0, 0, };
 
     struct RDArgs *args, *newargs;
 
