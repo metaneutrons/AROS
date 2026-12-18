@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -33,7 +33,6 @@ struct PrintMessage
 
 void AsyncPrinter(void)
 {
-    struct DataTypesBase *DataTypesBase;
     struct PrintMessage  *pm;
     struct DTSpecialInfo *dtsi;
     Object               *object;
@@ -45,7 +44,6 @@ void AsyncPrinter(void)
     WaitPort(&MyProc->pr_MsgPort);
     pm = (struct PrintMessage *)GetMsg(&MyProc->pr_MsgPort);
    
-    DataTypesBase = pm->pm_dtb;
    
     object = pm->pm_object;
     dtsi = ((struct Gadget *)object)->SpecialInfo;

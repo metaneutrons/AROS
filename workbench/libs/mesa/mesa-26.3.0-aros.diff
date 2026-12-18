@@ -8520,3 +8520,635 @@ diff -ruN mesa-26.3.0/src/vulkan/runtime/vk_frame_pacer.c mesa-26.3.0.aros/src/v
 @@ -136,0 +137,2 @@
 +         if (res != VK_SUCCESS)
 +            return false;
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_unlower_io_to_vars.c mesa-26.3.0.aros/src/compiler/nir/nir_unlower_io_to_vars.c
+--- mesa-26.3.0/src/compiler/nir/nir_unlower_io_to_vars.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_unlower_io_to_vars.c
+@@ -274 +274 @@
+-            unsigned component, decl_size;
++            unsigned decl_size;
+@@ -312,4 +312,3 @@
+-               component = (desc.sem.location == VARYING_SLOT_CLIP_DIST1 ||
+-                            desc.sem.location == VARYING_SLOT_CULL_DIST1) * 4 +
+-                           desc.component;
+-               assert(component < decl_size);
++               assert(((desc.sem.location == VARYING_SLOT_CLIP_DIST1 ||
++                        desc.sem.location == VARYING_SLOT_CULL_DIST1) * 4 +
++                       desc.component) < decl_size);
+diff -ruN mesa-26.3.0/src/amd/addrlib/src/core/addrelemlib.cpp mesa-26.3.0.aros/src/amd/addrlib/src/core/addrelemlib.cpp
+--- mesa-26.3.0/src/amd/addrlib/src/core/addrelemlib.cpp
++++ mesa-26.3.0.aros/src/amd/addrlib/src/core/addrelemlib.cpp
+@@ -1257 +1256,0 @@
+-    BOOL_32 bBCnFormat = FALSE;
+@@ -1282 +1280,0 @@
+-            bBCnFormat = TRUE;
+@@ -1287 +1284,0 @@
+-            bBCnFormat = TRUE;
+diff -ruN mesa-26.3.0/src/amd/addrlib/src/core/addrlib1.cpp mesa-26.3.0.aros/src/amd/addrlib/src/core/addrlib1.cpp
+--- mesa-26.3.0/src/amd/addrlib/src/core/addrlib1.cpp
++++ mesa-26.3.0.aros/src/amd/addrlib/src/core/addrlib1.cpp
+@@ -2175 +2174,0 @@
+-    UINT_32 numGroupBits;
+@@ -2218 +2216,0 @@
+-    numGroupBits = Log2(m_pipeInterleaveBytes);
+@@ -3520,2 +3517,0 @@
+-    // Check if HWL has handled
+-    BOOL_32 hwlHandled = FALSE;
+@@ -3536 +3532 @@
+-    hwlHandled = HwlComputeMipLevel(pIn);
++    HwlComputeMipLevel(pIn);
+diff -ruN mesa-26.3.0/src/amd/addrlib/src/r800/egbaddrlib.cpp mesa-26.3.0.aros/src/amd/addrlib/src/r800/egbaddrlib.cpp
+--- mesa-26.3.0/src/amd/addrlib/src/r800/egbaddrlib.cpp
++++ mesa-26.3.0.aros/src/amd/addrlib/src/r800/egbaddrlib.cpp
+@@ -1074 +1073,0 @@
+-    UINT_64 bytesPerSlice;
+@@ -1084 +1082,0 @@
+-    bytesPerSlice = BITS_TO_BYTES(static_cast<UINT_64>(pitch) * height * bpp * numSamples);
+@@ -2462 +2460 @@
+-    UINT_32             pipe,       ///< [in] pipe number
++    UINT_32             /* pipe */, ///< [in] pipe number
+@@ -2464 +2462 @@
+-    UINT_32             pipeSwizzle,///< [in] pipe swizzle
++    UINT_32             /* pipeSwizzle */,///< [in] pipe swizzle
+@@ -2515 +2512,0 @@
+-        pipe ^= pipeSwizzle;
+@@ -2521 +2517,0 @@
+-        pipe ^= pipeRotation * (slice / microTileThickness) + pipeSwizzle;
+@@ -4089 +4084,0 @@
+-    UINT_64 physicalSliceSize;
+@@ -4097,2 +4091,0 @@
+-    // Physical slice: multiplied by thickness
+-    physicalSliceSize =  logicalSliceSize * thickness;
+@@ -4103 +4096 @@
+-    ADDR_ASSERT((physicalSliceSize % baseAlign) == 0);
++    ADDR_ASSERT(((logicalSliceSize * thickness) % baseAlign) == 0);
+diff -ruN mesa-26.3.0/src/compiler/nir/nir.h mesa-26.3.0.aros/src/compiler/nir/nir.h
+--- mesa-26.3.0/src/compiler/nir/nir.h
++++ mesa-26.3.0.aros/src/compiler/nir/nir.h
+@@ -5476 +5476 @@
+-   if (!_mesa_set_search(skip, (void (*)())&pass))                   \
++   if (!_mesa_set_search(skip, (const void *)&pass))                  \
+@@ -5481 +5481 @@
+-      _mesa_set_add(skip, (void (*)())&pass);                        \
++      _mesa_set_add(skip, (const void *)&pass);                       \
+diff -ruN mesa-26.3.0/src/nouveau/compiler/nak_nir_lower_cmat.c mesa-26.3.0.aros/src/nouveau/compiler/nak_nir_lower_cmat.c
+--- mesa-26.3.0/src/nouveau/compiler/nak_nir_lower_cmat.c
++++ mesa-26.3.0.aros/src/nouveau/compiler/nak_nir_lower_cmat.c
+@@ -257 +256,0 @@
+-   unsigned vec_size = value->num_components;
+@@ -262 +261 @@
+-      assert(vec_size == 2);
++      assert(value->num_components == 2);
+@@ -284 +283 @@
+-      assert(vec_size == 2);
++      assert(value->num_components == 2);
+diff -ruN mesa-26.3.0/src/nouveau/compiler/nak_nir_lower_mesh_intrinsics.c mesa-26.3.0.aros/src/nouveau/compiler/nak_nir_lower_mesh_intrinsics.c
+--- mesa-26.3.0/src/nouveau/compiler/nak_nir_lower_mesh_intrinsics.c
++++ mesa-26.3.0.aros/src/nouveau/compiler/nak_nir_lower_mesh_intrinsics.c
+@@ -231,2 +231 @@
+-   const uint8_t bit_size = intrin->def.bit_size;
+-   assert(bit_size == 32 && intrin->def.num_components == 1);
++   assert(intrin->def.bit_size == 32 && intrin->def.num_components == 1);
+@@ -259,2 +258 @@
+-   const uint8_t bit_size = value->bit_size;
+-   assert(bit_size == 32 &&
++   assert(value->bit_size == 32 &&
+@@ -285,2 +283 @@
+-   const uint8_t bit_size = intrin->def.bit_size;
+-   assert(bit_size == 32 && intrin->def.num_components == 1);
++   assert(intrin->def.bit_size == 32 && intrin->def.num_components == 1);
+diff -ruN mesa-26.3.0/src/nouveau/compiler/nak_nir_lower_image_addrs.c mesa-26.3.0.aros/src/nouveau/compiler/nak_nir_lower_image_addrs.c
+--- mesa-26.3.0/src/nouveau/compiler/nak_nir_lower_image_addrs.c
++++ mesa-26.3.0.aros/src/nouveau/compiler/nak_nir_lower_image_addrs.c
+@@ -535 +535 @@
+-   for (int i = 0; i < cdim; i++) {
++   for (unsigned i = 0; i < cdim; i++) {
+diff -ruN mesa-26.3.0/src/nouveau/vulkan/nvk_cmd_copy.c mesa-26.3.0.aros/src/nouveau/vulkan/nvk_cmd_copy.c
+--- mesa-26.3.0/src/nouveau/vulkan/nvk_cmd_copy.c
++++ mesa-26.3.0.aros/src/nouveau/vulkan/nvk_cmd_copy.c
+@@ -143,0 +144 @@
++#ifndef NDEBUG
+@@ -149,0 +151 @@
++#endif
+@@ -159,0 +162 @@
++#ifndef NDEBUG
+@@ -165,0 +169 @@
++#endif
+diff -ruN mesa-26.3.0/src/nouveau/vulkan/nvk_cmd_draw.c mesa-26.3.0.aros/src/nouveau/vulkan/nvk_cmd_draw.c
+--- mesa-26.3.0/src/nouveau/vulkan/nvk_cmd_draw.c
++++ mesa-26.3.0.aros/src/nouveau/vulkan/nvk_cmd_draw.c
+@@ -1505,0 +1506 @@
++#ifndef NDEBUG
+@@ -1506,0 +1508 @@
++#endif
+@@ -1576 +1578 @@
+-      for (int i = 0; i < zcull_info.subregion_count; i++) {
++      for (uint32_t i = 0; i < zcull_info.subregion_count; i++) {
+@@ -1589,2 +1591 @@
+-      uint32_t end_count = nv_push_dw_count(p);
+-      assert(end_count - start_count <= zcull_count);
++      assert(nv_push_dw_count(p) - start_count <= zcull_count);
+@@ -1909 +1910 @@
+-   assert(stage < ARRAY_SIZE(cmd->state.gfx.shaders));
++   assert((size_t)stage < ARRAY_SIZE(cmd->state.gfx.shaders));
+@@ -2680 +2681 @@
+-   const uint32_t xmin = MIN2(sr_max, s->offset.x);
++   const uint32_t xmin = MIN2(sr_max, (uint32_t)s->offset.x);
+@@ -2682 +2683 @@
+-   const uint32_t ymin = MIN2(sr_max, s->offset.y);
++   const uint32_t ymin = MIN2(sr_max, (uint32_t)s->offset.y);
+@@ -2811 +2812 @@
+-            xmin = MIN2(sr_max, r->offset.x);
++            xmin = MIN2(sr_max, (uint32_t)r->offset.x);
+@@ -2813 +2814 @@
+-            ymin = MIN2(sr_max, r->offset.y);
++            ymin = MIN2(sr_max, (uint32_t)r->offset.y);
+@@ -3216,0 +3218 @@
++#ifndef NDEBUG
+@@ -3227,0 +3230 @@
++#endif
+@@ -3592,0 +3596 @@
++#ifndef NDEBUG
+@@ -3600 +3604 @@
+-   for (int i = 0; i < ARRAY_SIZE(expected_table); i++) {
++   for (unsigned i = 0; i < ARRAY_SIZE(expected_table); i++) {
+@@ -3635,0 +3640 @@
++#endif
+@@ -4571,0 +4577 @@
++#ifndef NDEBUG
+@@ -4604,0 +4611 @@
++#endif
+diff -ruN mesa-26.3.0/src/nouveau/vulkan/nvk_cmd_indirect.c mesa-26.3.0.aros/src/nouveau/vulkan/nvk_cmd_indirect.c
+--- mesa-26.3.0/src/nouveau/vulkan/nvk_cmd_indirect.c
++++ mesa-26.3.0.aros/src/nouveau/vulkan/nvk_cmd_indirect.c
+@@ -1327 +1327 @@
+-   const uint32_t num_buffers = DIV_ROUND_UP(info->copyCount, cmds_per_buffer);
++   const uint32_t num_buffers = DIV_ROUND_UP((uint64_t)info->copyCount, cmds_per_buffer);
+@@ -1347 +1347 @@
+-   for (int i = 0; i < info->copyCount; i += cmds_per_buffer) {
++   for (uint32_t i = 0; i < info->copyCount; ) {
+@@ -1362,0 +1363 @@
++      i += count;
+@@ -1374 +1375 @@
+-   for (int i = 0; i < info->copyCount; i += cmds_per_buffer) {
++   for (uint32_t i = 0; i < info->copyCount; ) {
+@@ -1381,0 +1383 @@
++      i += count;
+diff -ruN mesa-26.3.0/src/nouveau/vulkan/nvk_cmd_meta.c mesa-26.3.0.aros/src/nouveau/vulkan/nvk_cmd_meta.c
+--- mesa-26.3.0/src/nouveau/vulkan/nvk_cmd_meta.c
++++ mesa-26.3.0.aros/src/nouveau/vulkan/nvk_cmd_meta.c
+@@ -323 +323 @@
+-   for (int l = 0; l < nil_image->num_levels; l++) {
++   for (unsigned l = 0; l < nil_image->num_levels; l++) {
+diff -ruN mesa-26.3.0/src/nouveau/vulkan/nvk_device_memory.c mesa-26.3.0.aros/src/nouveau/vulkan/nvk_device_memory.c
+--- mesa-26.3.0/src/nouveau/vulkan/nvk_device_memory.c
++++ mesa-26.3.0.aros/src/nouveau/vulkan/nvk_device_memory.c
+@@ -437,0 +438 @@
++#ifndef NDEBUG
+@@ -440,0 +442 @@
++#endif
+@@ -484,0 +487 @@
++#ifndef NDEBUG
+@@ -487,0 +491 @@
++#endif
+diff -ruN mesa-26.3.0/src/nouveau/vulkan/nvk_host_copy.c mesa-26.3.0.aros/src/nouveau/vulkan/nvk_host_copy.c
+--- mesa-26.3.0/src/nouveau/vulkan/nvk_host_copy.c
++++ mesa-26.3.0.aros/src/nouveau/vulkan/nvk_host_copy.c
+@@ -574,0 +575 @@
++#ifndef NDEBUG
+@@ -580,0 +582 @@
++#endif
+diff -ruN mesa-26.3.0/src/nouveau/vulkan/nvk_instance.c mesa-26.3.0.aros/src/nouveau/vulkan/nvk_instance.c
+--- mesa-26.3.0/src/nouveau/vulkan/nvk_instance.c
++++ mesa-26.3.0.aros/src/nouveau/vulkan/nvk_instance.c
+@@ -236,0 +237 @@
++#ifndef __AROS__
+@@ -238,0 +240 @@
++#endif
+diff -ruN mesa-26.3.0/src/nouveau/vulkan/nvk_nir_lower_descriptors.c mesa-26.3.0.aros/src/nouveau/vulkan/nvk_nir_lower_descriptors.c
+--- mesa-26.3.0/src/nouveau/vulkan/nvk_nir_lower_descriptors.c
++++ mesa-26.3.0.aros/src/nouveau/vulkan/nvk_nir_lower_descriptors.c
+@@ -698 +698 @@
+-      int components32 = num_components * bit_size / 32;
++      unsigned components32 = num_components * bit_size / 32;
+diff -ruN mesa-26.3.0/src/nouveau/vulkan/nvk_query_pool.c mesa-26.3.0.aros/src/nouveau/vulkan/nvk_query_pool.c
+--- mesa-26.3.0/src/nouveau/vulkan/nvk_query_pool.c
++++ mesa-26.3.0.aros/src/nouveau/vulkan/nvk_query_pool.c
+@@ -901 +901 @@
+-   } while (os_time_get_nano() < abs_timeout_ns);
++   } while ((uint64_t)os_time_get_nano() < abs_timeout_ns);
+diff -ruN mesa-26.3.0/src/nouveau/vulkan/nvkmd/nouveau/nvkmd_nouveau_mem.c mesa-26.3.0.aros/src/nouveau/vulkan/nvkmd/nouveau/nvkmd_nouveau_mem.c
+--- mesa-26.3.0/src/nouveau/vulkan/nvkmd/nouveau/nvkmd_nouveau_mem.c
++++ mesa-26.3.0.aros/src/nouveau/vulkan/nvkmd/nouveau/nvkmd_nouveau_mem.c
+@@ -326 +325,0 @@
+-   struct nvkmd_nouveau_mem *mem = nvkmd_nouveau_mem(_mem);
+@@ -331,0 +331 @@
++   struct nvkmd_nouveau_mem *mem = nvkmd_nouveau_mem(_mem);
+diff -ruN mesa-26.3.0/src/nouveau/vulkan/nvkmd/nvkmd.c mesa-26.3.0.aros/src/nouveau/vulkan/nvkmd/nvkmd.c
+--- mesa-26.3.0/src/nouveau/vulkan/nvkmd/nvkmd.c
++++ mesa-26.3.0.aros/src/nouveau/vulkan/nvkmd/nvkmd.c
+@@ -460,0 +461 @@
++#ifndef NDEBUG
+@@ -463,0 +465 @@
++#endif
+@@ -479,0 +482 @@
++#ifndef NDEBUG
+@@ -482,0 +486 @@
++#endif
+diff -ruN mesa-26.3.0/src/util/xmlconfig.c mesa-26.3.0.aros/src/util/xmlconfig.c
+--- mesa-26.3.0/src/util/xmlconfig.c
++++ mesa-26.3.0.aros/src/util/xmlconfig.c
+@@ -373 +373 @@
+-   for (int o = 0; o < numOptions; o++) {
++   for (unsigned o = 0; o < numOptions; o++) {
+@@ -477 +477 @@
+-   for (int o = 0; o < numOptions; o++) {
++   for (unsigned o = 0; o < numOptions; o++) {
+@@ -574 +574 @@
+-         for (int i = 0; i < ARRAY_SIZE(opt->enums) && opt->enums[i].desc; i++) {
++         for (unsigned i = 0; i < ARRAY_SIZE(opt->enums) && opt->enums[i].desc; i++) {
+diff -ruN mesa-26.3.0/src/vulkan/runtime/vk_drm_syncobj.c mesa-26.3.0.aros/src/vulkan/runtime/vk_drm_syncobj.c
+--- mesa-26.3.0/src/vulkan/runtime/vk_drm_syncobj.c
++++ mesa-26.3.0.aros/src/vulkan/runtime/vk_drm_syncobj.c
+@@ -255 +255 @@
+-         if (os_time_get_nano() >= abs_timeout_ns)
++         if ((uint64_t)os_time_get_nano() >= abs_timeout_ns)
+@@ -270 +270 @@
+-            if (os_time_get_nano() >= abs_timeout_ns)
++            if ((uint64_t)os_time_get_nano() >= abs_timeout_ns)
+diff -ruN mesa-26.3.0/src/gallium/winsys/nouveau/drm/nouveau.c mesa-26.3.0.aros/src/gallium/winsys/nouveau/drm/nouveau.c
+--- mesa-26.3.0/src/gallium/winsys/nouveau/drm/nouveau.c
++++ mesa-26.3.0.aros/src/gallium/winsys/nouveau/drm/nouveau.c
+@@ -155,2 +155,2 @@
+-      struct nvif_ioctl_v0 ioctl;
+-      struct nvif_ioctl_new_v0 new;
++      struct nvif_ioctl_v0_header ioctl;
++      struct nvif_ioctl_new_v0_header new;
+@@ -233,2 +233 @@
+-      struct nvif_ioctl_v0 ioctl;
+-      struct nvif_ioctl_del del;
++      struct nvif_ioctl_v0_header ioctl;
+@@ -289,2 +288,2 @@
+-      struct nvif_ioctl_v0 ioctl;
+-      struct nvif_ioctl_sclass_v0 sclass;
++      struct nvif_ioctl_v0_header ioctl;
++      struct nvif_ioctl_sclass_v0_header sclass;
+@@ -339,2 +338,2 @@
+-      struct nvif_ioctl_v0 ioctl;
+-      struct nvif_ioctl_mthd_v0 mthd;
++      struct nvif_ioctl_v0_header ioctl;
++      struct nvif_ioctl_mthd_v0_header mthd;
+@@ -382,2 +381,2 @@
+-      struct nvif_ioctl_v0 ioctl;
+-      struct nvif_ioctl_new_v0 new;
++      struct nvif_ioctl_v0_header ioctl;
++      struct nvif_ioctl_new_v0_header new;
+diff -ruN mesa-26.3.0/src/nouveau/drm/nvif/ioctl.h mesa-26.3.0.aros/src/nouveau/drm/nvif/ioctl.h
+--- mesa-26.3.0/src/nouveau/drm/nvif/ioctl.h
++++ mesa-26.3.0.aros/src/nouveau/drm/nvif/ioctl.h
+@@ -6,2 +5,0 @@
+-struct nvif_ioctl_v0 {
+-	__u8  version;
+@@ -21,2 +18,0 @@
+-	__u8  type;
+-	__u8  pad02[4];
+@@ -25 +20,0 @@
+-	__u8  owner;
+@@ -28,2 +23,10 @@
+-	__u8  route;
+-	__u64 token;
++
++/* Fixed-size request prefixes can be embedded before typed payloads.
++ * Keep the flexible request types and their prefixes on the same field list. */
++#define NVIF_IOCTL_V0_FIELDS \
++	__u8  version; \
++	__u8  type; \
++	__u8  pad02[4]; \
++	__u8  owner; \
++	__u8  route; \
++	__u64 token; \
+@@ -30,0 +34,7 @@
++
++struct nvif_ioctl_v0_header {
++	NVIF_IOCTL_V0_FIELDS
++};
++
++struct nvif_ioctl_v0 {
++	NVIF_IOCTL_V0_FIELDS
+@@ -32,0 +43,2 @@
++
++#undef NVIF_IOCTL_V0_FIELDS
+@@ -37,0 +50,15 @@
++struct nvif_ioctl_sclass_oclass_v0 {
++	__s32 oclass;
++	__s16 minver;
++	__s16 maxver;
++};
++
++#define NVIF_IOCTL_SCLASS_V0_FIELDS \
++	__u8  version; \
++	__u8  count; \
++	__u8  pad02[6];
++
++struct nvif_ioctl_sclass_v0_header {
++	NVIF_IOCTL_SCLASS_V0_FIELDS
++} __attribute__((aligned(__alignof__(struct nvif_ioctl_sclass_oclass_v0))));
++
+@@ -39,9 +66,17 @@
+-	/* nvif_ioctl ... */
+-	__u8  version;
+-	__u8  count;
+-	__u8  pad02[6];
+-	struct nvif_ioctl_sclass_oclass_v0 {
+-		__s32 oclass;
+-		__s16 minver;
+-		__s16 maxver;
+-	} oclass[];
++	NVIF_IOCTL_SCLASS_V0_FIELDS
++	struct nvif_ioctl_sclass_oclass_v0 oclass[];
++};
++
++#undef NVIF_IOCTL_SCLASS_V0_FIELDS
++
++#define NVIF_IOCTL_NEW_V0_FIELDS \
++	__u8  version; \
++	__u8  pad01[6]; \
++	__u8  route; \
++	__u64 token; \
++	__u64 object; \
++	__u32 handle; \
++	__s32 oclass;
++
++struct nvif_ioctl_new_v0_header {
++	NVIF_IOCTL_NEW_V0_FIELDS
+@@ -51,8 +86 @@
+-	/* nvif_ioctl ... */
+-	__u8  version;
+-	__u8  pad01[6];
+-	__u8  route;
+-	__u64 token;
+-	__u64 object;
+-	__u32 handle;
+-	__s32 oclass;
++	NVIF_IOCTL_NEW_V0_FIELDS
+@@ -60,0 +89,2 @@
++
++#undef NVIF_IOCTL_NEW_V0_FIELDS
+@@ -123,0 +154,9 @@
++#define NVIF_IOCTL_MTHD_V0_FIELDS \
++	__u8  version; \
++	__u8  method; \
++	__u8  pad02[6];
++
++struct nvif_ioctl_mthd_v0_header {
++	NVIF_IOCTL_MTHD_V0_FIELDS
++};
++
+@@ -125,4 +164 @@
+-	/* nvif_ioctl ... */
+-	__u8  version;
+-	__u8  method;
+-	__u8  pad02[6];
++	NVIF_IOCTL_MTHD_V0_FIELDS
+@@ -131,0 +168,2 @@
++#undef NVIF_IOCTL_MTHD_V0_FIELDS
++
+diff -ruN mesa-26.3.0/src/nouveau/drm-shim/nouveau_noop.c mesa-26.3.0.aros/src/nouveau/drm-shim/nouveau_noop.c
+--- mesa-26.3.0/src/nouveau/drm-shim/nouveau_noop.c
++++ mesa-26.3.0.aros/src/nouveau/drm-shim/nouveau_noop.c
+@@ -272 +272 @@
+-      struct nvif_ioctl_v0 ioctl;
++      struct nvif_ioctl_v0_header ioctl;
+@@ -278,2 +278,3 @@
+-         struct nvif_ioctl_v0 ioctl;
+-         struct nvif_ioctl_mthd_v0 mthd;
++         struct nvif_ioctl_v0_header ioctl;
++         struct nvif_ioctl_mthd_v0_header mthd;
++         struct nv_device_info_v0 info;
+@@ -283 +284 @@
+-         struct nv_device_info_v0 *info = (void *)&mthd->mthd.data;
++         struct nv_device_info_v0 *info = &mthd->info;
+@@ -298,2 +299,3 @@
+-         struct nvif_ioctl_v0 ioctl;
+-         struct nvif_ioctl_sclass_v0 sclass;
++         struct nvif_ioctl_v0_header ioctl;
++         struct nvif_ioctl_sclass_v0_header sclass;
++         struct nvif_ioctl_sclass_oclass_v0 list[];
+@@ -321 +323 @@
+-         sclass->sclass.oclass[idx].oclass = KEPLER_INLINE_TO_MEMORY_B;
++         sclass->list[idx].oclass = KEPLER_INLINE_TO_MEMORY_B;
+@@ -324 +326 @@
+-         sclass->sclass.oclass[idx].oclass = KEPLER_INLINE_TO_MEMORY_A;
++         sclass->list[idx].oclass = KEPLER_INLINE_TO_MEMORY_A;
+@@ -327,5 +329,5 @@
+-         sclass->sclass.oclass[idx].oclass = FERMI_MEMORY_TO_MEMORY_FORMAT_A;
+-         break;
+-      }
+-      sclass->sclass.oclass[idx].minver = -1;
+-      sclass->sclass.oclass[idx].maxver = -1;
++         sclass->list[idx].oclass = FERMI_MEMORY_TO_MEMORY_FORMAT_A;
++         break;
++      }
++      sclass->list[idx].minver = -1;
++      sclass->list[idx].maxver = -1;
+@@ -336 +338 @@
+-            sclass->sclass.oclass[idx].oclass = BLACKWELL_DMA_COPY_B;
++            sclass->list[idx].oclass = BLACKWELL_DMA_COPY_B;
+@@ -339 +341 @@
+-            sclass->sclass.oclass[idx].oclass = BLACKWELL_DMA_COPY_A;
++            sclass->list[idx].oclass = BLACKWELL_DMA_COPY_A;
+@@ -342 +344 @@
+-            sclass->sclass.oclass[idx].oclass = AMPERE_DMA_COPY_B;
++            sclass->list[idx].oclass = AMPERE_DMA_COPY_B;
+@@ -345 +347 @@
+-            sclass->sclass.oclass[idx].oclass = HOPPER_DMA_COPY_A;
++            sclass->list[idx].oclass = HOPPER_DMA_COPY_A;
+@@ -348 +350 @@
+-            sclass->sclass.oclass[idx].oclass = AMPERE_DMA_COPY_B;
++            sclass->list[idx].oclass = AMPERE_DMA_COPY_B;
+@@ -351 +353 @@
+-            sclass->sclass.oclass[idx].oclass = TURING_DMA_COPY_A;
++            sclass->list[idx].oclass = TURING_DMA_COPY_A;
+@@ -354 +356 @@
+-            sclass->sclass.oclass[idx].oclass = VOLTA_DMA_COPY_A;
++            sclass->list[idx].oclass = VOLTA_DMA_COPY_A;
+@@ -357 +359 @@
+-            sclass->sclass.oclass[idx].oclass = PASCAL_DMA_COPY_A;
++            sclass->list[idx].oclass = PASCAL_DMA_COPY_A;
+@@ -361 +363 @@
+-            sclass->sclass.oclass[idx].oclass = MAXWELL_DMA_COPY_A;
++            sclass->list[idx].oclass = MAXWELL_DMA_COPY_A;
+@@ -366 +368 @@
+-            sclass->sclass.oclass[idx].oclass = KEPLER_DMA_COPY_A;
++            sclass->list[idx].oclass = KEPLER_DMA_COPY_A;
+@@ -369,2 +371,2 @@
+-         sclass->sclass.oclass[idx].minver = -1;
+-         sclass->sclass.oclass[idx].maxver = -1;
++         sclass->list[idx].minver = -1;
++         sclass->list[idx].maxver = -1;
+@@ -376 +378 @@
+-            sclass->sclass.oclass[idx].oclass = NV50_TWOD;
++            sclass->list[idx].oclass = NV50_TWOD;
+@@ -378,4 +380,4 @@
+-            sclass->sclass.oclass[idx].oclass = FERMI_TWOD_A;
+-
+-         sclass->sclass.oclass[idx].minver = -1;
+-         sclass->sclass.oclass[idx].maxver = -1;
++            sclass->list[idx].oclass = FERMI_TWOD_A;
++
++         sclass->list[idx].minver = -1;
++         sclass->list[idx].maxver = -1;
+@@ -387 +389 @@
+-         sclass->sclass.oclass[idx].oclass = BLACKWELL_B;
++         sclass->list[idx].oclass = BLACKWELL_B;
+@@ -390 +392 @@
+-         sclass->sclass.oclass[idx].oclass = BLACKWELL_A;
++         sclass->list[idx].oclass = BLACKWELL_A;
+@@ -393 +395 @@
+-         sclass->sclass.oclass[idx].oclass = ADA_A;
++         sclass->list[idx].oclass = ADA_A;
+@@ -396 +398 @@
+-         sclass->sclass.oclass[idx].oclass = HOPPER_A;
++         sclass->list[idx].oclass = HOPPER_A;
+@@ -399 +401 @@
+-         sclass->sclass.oclass[idx].oclass = AMPERE_B;
++         sclass->list[idx].oclass = AMPERE_B;
+@@ -402 +404 @@
+-         sclass->sclass.oclass[idx].oclass = TURING_A;
++         sclass->list[idx].oclass = TURING_A;
+@@ -405 +407 @@
+-         sclass->sclass.oclass[idx].oclass = VOLTA_A;
++         sclass->list[idx].oclass = VOLTA_A;
+@@ -411 +413 @@
+-            sclass->sclass.oclass[idx].oclass = PASCAL_A;
++            sclass->list[idx].oclass = PASCAL_A;
+@@ -414 +416 @@
+-            sclass->sclass.oclass[idx].oclass = PASCAL_B;
++            sclass->list[idx].oclass = PASCAL_B;
+@@ -419 +421 @@
+-         sclass->sclass.oclass[idx].oclass = MAXWELL_B;
++         sclass->list[idx].oclass = MAXWELL_B;
+@@ -422 +424 @@
+-         sclass->sclass.oclass[idx].oclass = MAXWELL_A;
++         sclass->list[idx].oclass = MAXWELL_A;
+@@ -426 +428 @@
+-         sclass->sclass.oclass[idx].oclass = KEPLER_B;
++         sclass->list[idx].oclass = KEPLER_B;
+@@ -431 +433 @@
+-            sclass->sclass.oclass[idx].oclass = KEPLER_C;
++            sclass->list[idx].oclass = KEPLER_C;
+@@ -434 +436 @@
+-            sclass->sclass.oclass[idx].oclass = KEPLER_A;
++            sclass->list[idx].oclass = KEPLER_A;
+@@ -439 +441 @@
+-         sclass->sclass.oclass[idx].oclass = FERMI_C;
++         sclass->list[idx].oclass = FERMI_C;
+@@ -445 +447 @@
+-            sclass->sclass.oclass[idx].oclass = FERMI_C;
++            sclass->list[idx].oclass = FERMI_C;
+@@ -448 +450 @@
+-            sclass->sclass.oclass[idx].oclass = FERMI_B;
++            sclass->list[idx].oclass = FERMI_B;
+@@ -451 +453 @@
+-            sclass->sclass.oclass[idx].oclass = FERMI_A;
++            sclass->list[idx].oclass = FERMI_A;
+@@ -456,2 +458,2 @@
+-      sclass->sclass.oclass[idx].minver = -1;
+-      sclass->sclass.oclass[idx].maxver = -1;
++      sclass->list[idx].minver = -1;
++      sclass->list[idx].maxver = -1;
+@@ -461 +463 @@
+-         sclass->sclass.oclass[idx].oclass = BLACKWELL_COMPUTE_B;
++         sclass->list[idx].oclass = BLACKWELL_COMPUTE_B;
+@@ -464 +466 @@
+-         sclass->sclass.oclass[idx].oclass = BLACKWELL_COMPUTE_A;
++         sclass->list[idx].oclass = BLACKWELL_COMPUTE_A;
+@@ -467 +469 @@
+-         sclass->sclass.oclass[idx].oclass = ADA_COMPUTE_A;
++         sclass->list[idx].oclass = ADA_COMPUTE_A;
+@@ -470 +472 @@
+-         sclass->sclass.oclass[idx].oclass = HOPPER_COMPUTE_A;
++         sclass->list[idx].oclass = HOPPER_COMPUTE_A;
+@@ -473 +475 @@
+-         sclass->sclass.oclass[idx].oclass = AMPERE_COMPUTE_B;
++         sclass->list[idx].oclass = AMPERE_COMPUTE_B;
+@@ -476 +478 @@
+-         sclass->sclass.oclass[idx].oclass = TURING_COMPUTE_A;
++         sclass->list[idx].oclass = TURING_COMPUTE_A;
+@@ -479 +481 @@
+-         sclass->sclass.oclass[idx].oclass = VOLTA_COMPUTE_A;
++         sclass->list[idx].oclass = VOLTA_COMPUTE_A;
+@@ -485 +487 @@
+-            sclass->sclass.oclass[idx].oclass = PASCAL_COMPUTE_A;
++            sclass->list[idx].oclass = PASCAL_COMPUTE_A;
+@@ -488 +490 @@
+-            sclass->sclass.oclass[idx].oclass = PASCAL_COMPUTE_B;
++            sclass->list[idx].oclass = PASCAL_COMPUTE_B;
+@@ -493 +495 @@
+-         sclass->sclass.oclass[idx].oclass = MAXWELL_COMPUTE_B;
++         sclass->list[idx].oclass = MAXWELL_COMPUTE_B;
+@@ -496 +498 @@
+-         sclass->sclass.oclass[idx].oclass = MAXWELL_COMPUTE_A;
++         sclass->list[idx].oclass = MAXWELL_COMPUTE_A;
+@@ -500 +502 @@
+-         sclass->sclass.oclass[idx].oclass = KEPLER_COMPUTE_B;
++         sclass->list[idx].oclass = KEPLER_COMPUTE_B;
+@@ -503 +505 @@
+-         sclass->sclass.oclass[idx].oclass = KEPLER_COMPUTE_A;
++         sclass->list[idx].oclass = KEPLER_COMPUTE_A;
+@@ -506,5 +508,5 @@
+-         sclass->sclass.oclass[idx].oclass = FERMI_COMPUTE_A;
+-         break;
+-      }
+-      sclass->sclass.oclass[idx].minver = -1;
+-      sclass->sclass.oclass[idx].maxver = -1;
++         sclass->list[idx].oclass = FERMI_COMPUTE_A;
++         break;
++      }
++      sclass->list[idx].minver = -1;
++      sclass->list[idx].maxver = -1;
+diff -ruN mesa-26.3.0/src/nouveau/winsys/nouveau_context.c mesa-26.3.0.aros/src/nouveau/winsys/nouveau_context.c
+--- mesa-26.3.0/src/nouveau/winsys/nouveau_context.c
++++ mesa-26.3.0.aros/src/nouveau/winsys/nouveau_context.c
+@@ -18,2 +18 @@
+-      struct nvif_ioctl_v0 ioctl;
+-      struct nvif_ioctl_del del;
++      struct nvif_ioctl_v0_header ioctl;
+@@ -40,2 +39,2 @@
+-      struct nvif_ioctl_v0 ioctl;
+-      struct nvif_ioctl_sclass_v0 sclass;
++      struct nvif_ioctl_v0_header ioctl;
++      struct nvif_ioctl_sclass_v0_header sclass;
+@@ -86,2 +85,2 @@
+-      struct nvif_ioctl_v0 ioctl;
+-      struct nvif_ioctl_new_v0 new;
++      struct nvif_ioctl_v0_header ioctl;
++      struct nvif_ioctl_new_v0_header new;
+@@ -122 +121,4 @@
+-   int ret = drmCommandWrite(fd, DRM_NOUVEAU_CHANNEL_FREE, &req, sizeof(req));
++#ifndef NDEBUG
++   int ret =
++#endif
++      drmCommandWrite(fd, DRM_NOUVEAU_CHANNEL_FREE, &req, sizeof(req));
+diff -ruN mesa-26.3.0/src/nouveau/winsys/nouveau_device.c mesa-26.3.0.aros/src/nouveau/winsys/nouveau_device.c
+--- mesa-26.3.0/src/nouveau/winsys/nouveau_device.c
++++ mesa-26.3.0.aros/src/nouveau/winsys/nouveau_device.c
+@@ -374,2 +374,2 @@
+-      struct nvif_ioctl_v0 ioctl;
+-      struct nvif_ioctl_new_v0 new;
++      struct nvif_ioctl_v0_header ioctl;
++      struct nvif_ioctl_new_v0_header new;
+@@ -405,2 +405,2 @@
+-      struct nvif_ioctl_v0 ioctl;
+-      struct nvif_ioctl_mthd_v0 mthd;
++      struct nvif_ioctl_v0_header ioctl;
++      struct nvif_ioctl_mthd_v0_header mthd;
+diff -ruN mesa-26.3.0/src/util/libsync.h mesa-26.3.0.aros/src/util/libsync.h
+--- mesa-26.3.0/src/util/libsync.h
++++ mesa-26.3.0.aros/src/util/libsync.h
+@@ -37,0 +38,4 @@
++#ifdef __AROS__
++#include <clib/posixc_protos.h>
++#include "drm-uapi/sync_file.h"
++#else
+@@ -38,0 +43 @@
++#endif

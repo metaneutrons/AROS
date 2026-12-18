@@ -280,14 +280,12 @@ route_get(char *dest)
 		struct sockaddr_in6 dst;	/* large enough for both */
 	} msg;
 	struct rt_msghdr *rtm = &msg.rtm;
-	int family;
 
 	memset(&msg, 0, sizeof(msg));
 
 	/* Determine address family */
 	if (opts.family == AF_INET6 || strchr(dest, ':')) {
 		struct sockaddr_in6 *sin6 = &msg.dst;
-		family = AF_INET6;
 		sin6->sin6_family = AF_INET6;
 		sin6->sin6_len = sizeof(*sin6);
 		if (inet_pton(AF_INET6, dest, &sin6->sin6_addr) != 1) {
@@ -298,7 +296,6 @@ route_get(char *dest)
 		rtm->rtm_msglen = sizeof(struct rt_msghdr) + sizeof(*sin6);
 	} else {
 		struct sockaddr_in *sin = (struct sockaddr_in *)&msg.dst;
-		family = AF_INET;
 		sin->sin_family = AF_INET;
 		sin->sin_len = sizeof(*sin);
 		if (inet_pton(AF_INET, dest, &sin->sin_addr) != 1) {

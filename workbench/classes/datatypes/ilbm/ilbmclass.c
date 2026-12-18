@@ -122,7 +122,7 @@ static BOOL ReadBitMapPic(Class *cl, Object *o, struct IFFHandle *handle, struct
     body_bpr = (w16 >> 3);
 
     p = body_cn->cn_Size;
-    if ((file_bmhd->bmh_Compression == cmpByteRun1))
+    if (file_bmhd->bmh_Compression == cmpByteRun1)
     {
         p += body_bpr * totdepth;
     }
@@ -227,7 +227,7 @@ static BOOL ReadRGBPic(Class *cl, Object *o, struct IFFHandle *handle, struct Bi
     bodysize = body_cn->cn_Size;
 
     p = bodysize + width * 3;
-    if ((file_bmhd->bmh_Compression == cmpByteRun1))
+    if (file_bmhd->bmh_Compression == cmpByteRun1)
     {
         p += body_bpr * numplanes;
     }
@@ -688,7 +688,6 @@ static BOOL Save_BitMapPic(struct IClass *cl, Object *o, struct dtWrite *dtw )
     WriteBytes(fileHandle, &FileOutL, offset, length);
 
     /* Prepare BMHD information. */
-    int count = 0;
     offset += 4;
     length = 20;
 
@@ -733,7 +732,7 @@ static BOOL Save_BitMapPic(struct IClass *cl, Object *o, struct dtWrite *dtw )
 
         /* Write ColorMap and CAMG information. */
         offset += 4;
-        count = WriteBytes(fileHandle, Cmap, offset, numcolors*3);
+        WriteBytes(fileHandle, Cmap, offset, numcolors*3);
         FreeVec(Cmap);
     }
 
