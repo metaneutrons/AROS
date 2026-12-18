@@ -118,9 +118,7 @@ static struct RDArgs    *myargs;
 static SIPTR             args[NUM_ARGS];
 static UBYTE            fontname[256];
 static WORD             winwidth, winheight;
-static WORD             sizeimagewidth, sizeimageheight;
 static BOOL             model_has_members;
-static BOOL             FromWB;
 static BOOL             bClipBoard = FALSE;
 static BOOL             bRequester = TRUE;
 static BOOL             bWindow = FALSE;
@@ -412,6 +410,22 @@ static void InitDefaultFont(void)
 }
 
 /*********************************************************************************************/
+static void SetFontName(const char *name)
+{
+    static const char suffix[] = ".font";
+    char *dest = AROS_CHAR_BUFFER(fontname);
+    size_t length = 0;
+
+    while (length < sizeof(fontname) - sizeof(suffix) && name[length])
+    {
+        dest[length] = name[length];
+        ++length;
+    }
+    dest[length] = '\0';
+    if (!strstr(dest, suffix))
+        memcpy(dest + length, suffix, sizeof(suffix));
+    textattr.ta_Name = fontname;
+}
 
 /*
  * Maps parsed CLI options from args into filename, input-source flags,
@@ -448,12 +462,7 @@ static void GetArguments(void)
         clipunit = *(APTR *)args[ARG_CLIPUNIT];
 
     if (args[ARG_FONTNAME])
-    {
-        strncpy(AROS_CHAR_BUFFER(fontname), (char *)args[ARG_FONTNAME], 255 - 5);
-        if (!strstr(AROS_CSTR(fontname), ".font")) strcat(AROS_CHAR_BUFFER(fontname), ".font");
-
-        textattr.ta_Name = fontname;
-    }
+        SetFontName((const char *)args[ARG_FONTNAME]);
 
     if (args[ARG_FONTSIZE])
         textattr.ta_YSize = *(LONG *)args[ARG_FONTSIZE];
@@ -482,8 +491,8 @@ static void GetArguments(void)
 static void GetFileToolTypes(STRPTR fname)
 {
     struct DiskObject *dobj;
-    char **toolarray;
-    char *s;
+    const STRPTR *toolarray;
+    const char *s;
 
     D(bug("[MultiView] %s()\n", __func__));
     if (!fname)
@@ -500,50 +509,54 @@ static void GetFileToolTypes(STRPTR fname)
     else
     {
         /* We have read the DiskObject (icon) for this arg */
-        toolarray = (char **)dobj->do_ToolTypes; 
+        toolarray = dobj->do_ToolTypes;
 
-        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,textRequester))
+        if (FindToolType(toolarray, textRequester) != NULL)
             bRequester = TRUE;  
 
-        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,textClipboard))
+        if (FindToolType(toolarray, textClipboard) != NULL)
         {
             bClipBoard = TRUE;
             bRequester = FALSE; /* Mutually Exclusive options */
             bWindow    = FALSE; /* Mutually Exclusive options */
         }
 
-        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,textWindow))
+        if (FindToolType(toolarray, textWindow) != NULL)
         {
             bWindow    = TRUE;
             bRequester = FALSE; /* Mutually Exclusive options */
             bClipBoard = FALSE; /* Mutually Exclusive options */
         }
         
-        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,textClipunit))
+        s = AROS_CSTR(FindToolType(toolarray, textClipunit));
+        if (s != NULL)
             clipunit = (APTR)(IPTR)atoi(s);
         
-        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,textPubscreen))
+        s = AROS_CSTR(FindToolType(toolarray, textPubscreen));
+        if (s != NULL)
             pubScreen = (STRPTR)strdup(s);
 
-        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,textFontname))
-        {
-            strncpy(AROS_CHAR_BUFFER(fontname), s, 255 - 5);
-            if (!strstr(AROS_CSTR(fontname), ".font")) strcat(AROS_CHAR_BUFFER(fontname), ".font");
-            textattr.ta_Name = fontname;
-        }
-        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,textFontsize))
+        s = AROS_CSTR(FindToolType(toolarray, textFontname));
+        if (s != NULL)
+            SetFontName(s);
+        s = AROS_CSTR(FindToolType(toolarray, textFontsize));
+        if (s != NULL)
             textattr.ta_YSize = (LONG)atoi(s);
 
-        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,textWindowleft))
+        s = AROS_CSTR(FindToolType(toolarray, textWindowleft));
+        if (s != NULL)
             wincoords.MinX = (LONG)atoi(s);
 
-        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,textWindowtop))
+        s = AROS_CSTR(FindToolType(toolarray, textWindowtop));
+        if (s != NULL)
             wincoords.MinY = (LONG)atoi(s);
 
-        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,textWindowwidth))
+        s = AROS_CSTR(FindToolType(toolarray, textWindowwidth));
+        if (s != NULL)
             wincoords.MaxX = (LONG)atoi(s);
 
-        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,textWindowheight))
+        s = AROS_CSTR(FindToolType(toolarray, textWindowheight));
+        if (s != NULL)
             wincoords.MaxY = (LONG)atoi(s);
 
         FreeDiskObject(dobj);
@@ -730,9 +743,6 @@ static void MakeGadgets(void)
         GetAttr(IA_Width,(Object *)img[i],&imagew[i]);
         GetAttr(IA_Height,(Object *)img[i],&imageh[i]);
     }
-
-    sizeimagewidth  = imagew[IMG_SIZE];
-    sizeimageheight = imageh[IMG_SIZE];
 
     btop = scr->WBorTop + dri->dri_Font->tf_YSize + 1;
 
@@ -1911,7 +1921,8 @@ static void HandleAll(void)
 
                                         stags[0].ti_Data = (IPTR)filepath;
                                         RawDoFmt(cmdexport, (RAWARG)&stags[0].ti_Data, RAWFMTFUNC_STRING, command);
-                                        if (tmpLock = Open(autocon, MODE_OLDFILE))
+                                        tmpLock = Open(autocon, MODE_OLDFILE);
+                                        if (tmpLock != BNULL)
                                         {
                                             stags[0].ti_Tag = SYS_Input;
                                             stags[0].ti_Data = (IPTR)tmpLock;
