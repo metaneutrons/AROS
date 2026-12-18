@@ -9,6 +9,7 @@
 
 #define MUIMASTER_YES_INLINE_STDARG
 
+#include <aros/text.h>
 #include <dos/dos.h>
 #include <dos/dosextens.h>
 #include <exec/memory.h>
@@ -91,7 +92,7 @@ static void cal_to_hidd(struct HIDD_TouchCalibration *out,
     out->flags = in->flags;
 }
 
-static void editor_message(struct Editor *ed, CONST_STRPTR text)
+static void editor_message(struct Editor *ed, const char *text)
 {
     MUI_Request(ed->app, ed->win, 0, "Touchscreen", "_OK", (STRPTR)text,
                 TAG_DONE);
@@ -171,8 +172,8 @@ static void editor_load(struct Editor *ed)
     ed->prefs.cal = ed->start_cal;
 }
 
-static BOOL editor_write(struct Editor *ed, CONST_STRPTR dir,
-                         CONST_STRPTR path, const struct TouchPrefs *p)
+static BOOL editor_write(struct Editor *ed, const char *dir,
+                         const char *path, const struct TouchPrefs *p)
 {
     char buf[FILE_BYTES];
     struct TouchPrefs out = *p;
@@ -189,10 +190,10 @@ static BOOL editor_write(struct Editor *ed, CONST_STRPTR dir,
                                 (size_t)ed->keep_length, buf, sizeof(buf));
     if (!length)
         return FALSE;
-    lock = CreateDir(dir);
+    lock = CreateDir(AROS_CONST_STRPTR(dir));
     if (lock)
         UnLock(lock);
-    file = Open(path, MODE_NEWFILE);
+    file = Open(AROS_CONST_STRPTR(path), MODE_NEWFILE);
     if (!file)
         return FALSE;
     written = Write(file, buf, (LONG)length);
@@ -321,7 +322,7 @@ static void editor_calibrate(struct Editor *ed)
                   "The previous calibration stays.");
 }
 
-static Object *slider(LONG min, LONG max, CONST_STRPTR format)
+static Object *slider(LONG min, LONG max, const char *format)
 {
     return SliderObject,
         MUIA_Numeric_Min, min,
