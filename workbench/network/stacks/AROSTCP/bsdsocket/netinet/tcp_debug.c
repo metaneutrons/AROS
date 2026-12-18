@@ -149,12 +149,10 @@ tcp_debug_free(void)
  * Tcp debug routines
  */
 void
-tcp_trace(act, ostate, tp, ti, req)
-short act, ostate;
-struct tcpcb *tp;
-struct tcpiphdr *ti;
-int req;
+tcp_trace(int action, int old_state, struct tcpcb *tp, struct tcpiphdr *ti,
+    int req)
 {
+    short act = action, ostate = old_state;
     __unused tcp_seq seq, ack;
     __unused int len, flags;
     struct tcp_debug *td;
