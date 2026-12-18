@@ -34,9 +34,9 @@
 #endif
 
 /*
- * The Multiboot-compliant header has to be within the first 4KB (1KB??) of ELF file,
- * therefore it will be packed into the .aros.startup section. I hope, that turning debug on
- * will not shift it into some distinct location.
+ * Multiboot 1 searches the first 8 KiB of the file and Multiboot 2 the first
+ * 32 KiB. The linker script keeps the headers in .aros.startup at the
+ * beginning of the file-backed load segment.
  * We support both legacy Multiboot v1 specification (for backwards compatibility with GRUB1)
  * and new Multiboot v2 specification (EFI-compatible).
  */
