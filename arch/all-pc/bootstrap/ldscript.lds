@@ -1,3 +1,13 @@
+/* Keep protected zero-initialized tables in their own load segment so
+ * their memory size does not push the Multiboot headers beyond the search window.
+ * Preserve the existing bootstrap addresses and executable image permissions.
+ */
+PHDRS
+{
+    tables PT_LOAD FLAGS(6);
+    image PT_LOAD FLAGS(7);
+}
+
 SECTIONS
 {
     . = 0x00100000;
@@ -5,14 +15,14 @@ SECTIONS
     .tables :
     {
 	*(.aros.tables)
-    }
+    } :tables
     
     _prot_lo = . ;
     
     .bsstables :
     {
 	*(.bss.aros.tables)
-    }
+    } :tables
     
     _prot_hi = . ;
     
@@ -24,7 +34,7 @@ SECTIONS
         *(.stub)
         *(.gnu.warning)
         *(.gnu.linkonce.t.*)
-    } = 0x90909090
+    } :image = 0x90909090
 
     .rodata ALIGN(0x10) :
     {
