@@ -20,6 +20,7 @@
  * OTHER DEALINGS IN THE SOFTWARE.
  *
  */
+#include <inttypes.h>
 #include <linux/delay.h>
 #include <linux/kernel.h>
 #include <linux/firmware.h>
@@ -1297,7 +1298,7 @@ static void gfx_v11_0_rlc_backdoor_autoload_copy_toc_ucode(struct amdgpu_device 
 
 	*(uint64_t *)fw_autoload_mask |= 0x1;
 
-	DRM_DEBUG("rlc autoload enabled fw: 0x%llx\n", *(uint64_t *)fw_autoload_mask);
+	DRM_DEBUG("rlc autoload enabled fw: 0x%" PRIx64 "\n", *(uint64_t *)fw_autoload_mask);
 
 	data = adev->psp.toc.start_addr;
 	size = rlc_autoload_info[SOC21_FIRMWARE_ID_RLC_TOC].size;

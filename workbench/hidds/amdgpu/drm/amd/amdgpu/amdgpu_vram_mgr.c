@@ -22,6 +22,7 @@
  * Authors: Christian König
  */
 
+#include <inttypes.h>
 #include <linux/dma-mapping.h>
 #include <drm/ttm/ttm_range_manager.h>
 #include <drm/drm_drv.h>
@@ -105,7 +106,7 @@ static ssize_t amdgpu_mem_info_vram_total_show(struct device *dev,
 	struct drm_device *ddev = dev_get_drvdata(dev);
 	struct amdgpu_device *adev = drm_to_adev(ddev);
 
-	return sysfs_emit(buf, "%llu\n", adev->gmc.real_vram_size);
+	return sysfs_emit(buf, "%" PRIu64 "\n", adev->gmc.real_vram_size);
 }
 
 /**
@@ -122,7 +123,7 @@ static ssize_t amdgpu_mem_info_vis_vram_total_show(struct device *dev,
 	struct drm_device *ddev = dev_get_drvdata(dev);
 	struct amdgpu_device *adev = drm_to_adev(ddev);
 
-	return sysfs_emit(buf, "%llu\n", adev->gmc.visible_vram_size);
+	return sysfs_emit(buf, "%" PRIu64 "\n", adev->gmc.visible_vram_size);
 }
 
 /**
@@ -141,7 +142,7 @@ static ssize_t amdgpu_mem_info_vram_used_show(struct device *dev,
 	struct amdgpu_device *adev = drm_to_adev(ddev);
 	struct ttm_resource_manager *man = &adev->mman.vram_mgr.manager;
 
-	return sysfs_emit(buf, "%llu\n", ttm_resource_manager_usage(man));
+	return sysfs_emit(buf, "%" PRIu64 "\n", ttm_resource_manager_usage(man));
 }
 
 /**
@@ -159,7 +160,7 @@ static ssize_t amdgpu_mem_info_vis_vram_used_show(struct device *dev,
 	struct drm_device *ddev = dev_get_drvdata(dev);
 	struct amdgpu_device *adev = drm_to_adev(ddev);
 
-	return sysfs_emit(buf, "%llu\n",
+	return sysfs_emit(buf, "%" PRIu64 "\n",
 			  amdgpu_vram_mgr_vis_usage(&adev->mman.vram_mgr));
 }
 
@@ -315,7 +316,7 @@ static void amdgpu_vram_mgr_do_reserve(struct ttm_resource_manager *man)
 		if (!block)
 			continue;
 
-		dev_dbg(adev->dev, "Reservation 0x%llx - %lld, Succeeded\n",
+		dev_dbg(adev->dev, "Reservation 0x%" PRIx64 " - %" PRIu64 ", Succeeded\n",
 			rsv->start, rsv->size);
 
 		vis_usage = amdgpu_vram_mgr_vis_size(adev, block);
@@ -882,18 +883,18 @@ static void amdgpu_vram_mgr_debug(struct ttm_resource_manager *man,
 	struct gpu_buddy *mm = &mgr->mm;
 	struct amdgpu_vram_reservation *rsv;
 
-	drm_printf(printer, "  vis usage:%llu\n",
+	drm_printf(printer, "  vis usage:%" PRIu64 "\n",
 		   amdgpu_vram_mgr_vis_usage(mgr));
 
 	mutex_lock(&mgr->lock);
-	drm_printf(printer, "default_page_size: %lluKiB\n",
+	drm_printf(printer, "default_page_size: %" PRIu64 "KiB\n",
 		   mgr->default_page_size >> 10);
 
 	drm_buddy_print(mm, printer);
 
 	drm_printf(printer, "reserved:\n");
 	list_for_each_entry(rsv, &mgr->reserved_pages, blocks)
-		drm_printf(printer, "%#018llx-%#018llx: %llu\n",
+		drm_printf(printer, "%#018" PRIx64 "-%#018" PRIx64 ": %" PRIu64 "\n",
 			rsv->start, rsv->start + rsv->size, rsv->size);
 	mutex_unlock(&mgr->lock);
 }

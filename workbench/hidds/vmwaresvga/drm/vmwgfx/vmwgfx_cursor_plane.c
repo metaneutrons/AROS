@@ -5,6 +5,7 @@
  * “Broadcom” refers to Broadcom Inc. and/or its subsidiaries.
  *
  **************************************************************************/
+#include <inttypes.h>
 #include "vmwgfx_cursor_plane.h"
 
 #include "vmwgfx_bo.h"
@@ -775,7 +776,7 @@ int vmw_cursor_plane_atomic_check(struct drm_plane *plane,
 
 			if (mob_size > mob_max_size) {
 				drm_warn(&vmw->drm,
-					 "Cursor MOB size %llu exceeds device max %u\n",
+					 "Cursor MOB size %" PRIu64 " exceeds device max %u\n",
 					 mob_size, mob_max_size);
 				return -EINVAL;
 			}

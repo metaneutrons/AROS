@@ -23,6 +23,7 @@
  *          Alex Deucher <alexdeucher@gmail.com>
  */
 
+#include <inttypes.h>
 #include "amdgpu.h"
 #include "amdgpu_drv.h"
 #include "amdgpu_pm.h"
@@ -1549,7 +1550,7 @@ static ssize_t amdgpu_get_pcie_bw(struct device *dev,
 
 	amdgpu_pm_put_access(adev);
 
-	return sysfs_emit(buf, "%llu %llu %i\n",
+	return sysfs_emit(buf, "%" PRIu64 " %" PRIu64 " %i\n",
 			  count0, count1, pcie_get_mps(adev->pdev));
 }
 
@@ -1571,7 +1572,7 @@ static ssize_t amdgpu_get_unique_id(struct device *dev,
 	struct amdgpu_device *adev = drm_to_adev(ddev);
 
 	if (adev->unique_id)
-		return sysfs_emit(buf, "%016llx\n", adev->unique_id);
+		return sysfs_emit(buf, "%016" PRIx64 "\n", adev->unique_id);
 
 	return 0;
 }

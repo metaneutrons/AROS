@@ -21,6 +21,7 @@
  *
  *
  */
+#include <inttypes.h>
 #include <linux/debugfs.h>
 #include <linux/list.h>
 #include <linux/module.h>
@@ -179,12 +180,12 @@ static int amdgpu_reserve_page_direct(struct amdgpu_device *adev, uint64_t addre
 	ret = amdgpu_ras_check_bad_page(adev, address);
 	if (ret == -EINVAL) {
 		dev_warn(adev->dev,
-			"RAS WARN: input address 0x%llx is invalid.\n",
+			"RAS WARN: input address 0x%" PRIx64 " is invalid.\n",
 			address);
 		return -EINVAL;
 	} else if (ret == 1) {
 		dev_warn(adev->dev,
-			"RAS WARN: 0x%llx has already been marked as bad page!\n",
+			"RAS WARN: 0x%" PRIx64 " has already been marked as bad page!\n",
 			address);
 		return 0;
 	}
@@ -586,11 +587,11 @@ static ssize_t amdgpu_ras_debugfs_ctrl_write(struct file *f,
 		if (data.head.block == AMDGPU_RAS_BLOCK__UMC)
 			ret = amdgpu_ras_check_bad_page(adev, data.inject.address);
 		if (ret == -EINVAL) {
-			dev_warn(adev->dev, "RAS WARN: input address 0x%llx is invalid.",
+			dev_warn(adev->dev, "RAS WARN: input address 0x%" PRIx64 " is invalid.",
 					data.inject.address);
 			break;
 		} else if (ret == 1) {
-			dev_warn(adev->dev, "RAS WARN: inject: 0x%llx has already been marked as bad!\n",
+			dev_warn(adev->dev, "RAS WARN: inject: 0x%" PRIx64 " has already been marked as bad!\n",
 					data.inject.address);
 			break;
 		}
@@ -1130,7 +1131,7 @@ static void amdgpu_ras_error_print_error_data(struct amdgpu_device *adev,
 			mcm_info = &err_info->mcm_info;
 			if (err_info->ue_count) {
 				RAS_EVENT_LOG(adev, event_id, "socket: %d, die: %d, "
-					      "%lld new uncorrectable hardware errors detected in %s block\n",
+					      "%" PRIu64 " new uncorrectable hardware errors detected in %s block\n",
 					      mcm_info->socket_id,
 					      mcm_info->die_id,
 					      err_info->ue_count,
@@ -1142,7 +1143,7 @@ static void amdgpu_ras_error_print_error_data(struct amdgpu_device *adev,
 			err_info = &err_node->err_info;
 			mcm_info = &err_info->mcm_info;
 			RAS_EVENT_LOG(adev, event_id, "socket: %d, die: %d, "
-				      "%lld uncorrectable hardware errors detected in total in %s block\n",
+				      "%" PRIu64 " uncorrectable hardware errors detected in total in %s block\n",
 				      mcm_info->socket_id, mcm_info->die_id, err_info->ue_count, blk_name);
 		}
 
@@ -1153,7 +1154,7 @@ static void amdgpu_ras_error_print_error_data(struct amdgpu_device *adev,
 				mcm_info = &err_info->mcm_info;
 				if (err_info->de_count) {
 					RAS_EVENT_LOG(adev, event_id, "socket: %d, die: %d, "
-						      "%lld new deferred hardware errors detected in %s block\n",
+						      "%" PRIu64 " new deferred hardware errors detected in %s block\n",
 						      mcm_info->socket_id,
 						      mcm_info->die_id,
 						      err_info->de_count,
@@ -1165,7 +1166,7 @@ static void amdgpu_ras_error_print_error_data(struct amdgpu_device *adev,
 				err_info = &err_node->err_info;
 				mcm_info = &err_info->mcm_info;
 				RAS_EVENT_LOG(adev, event_id, "socket: %d, die: %d, "
-					      "%lld deferred hardware errors detected in total in %s block\n",
+					      "%" PRIu64 " deferred hardware errors detected in total in %s block\n",
 					      mcm_info->socket_id, mcm_info->die_id,
 					      err_info->de_count, blk_name);
 			}
@@ -1178,7 +1179,7 @@ static void amdgpu_ras_error_print_error_data(struct amdgpu_device *adev,
 				mcm_info = &err_info->mcm_info;
 				if (err_info->ce_count) {
 					RAS_EVENT_LOG(adev, event_id, "socket: %d, die: %d, "
-						      "%lld new correctable hardware errors detected in %s block\n",
+						      "%" PRIu64 " new correctable hardware errors detected in %s block\n",
 						      mcm_info->socket_id,
 						      mcm_info->die_id,
 						      err_info->ce_count,
@@ -1190,7 +1191,7 @@ static void amdgpu_ras_error_print_error_data(struct amdgpu_device *adev,
 				err_info = &err_node->err_info;
 				mcm_info = &err_info->mcm_info;
 				RAS_EVENT_LOG(adev, event_id, "socket: %d, die: %d, "
-					      "%lld correctable hardware errors detected in total in %s block\n",
+					      "%" PRIu64 " correctable hardware errors detected in total in %s block\n",
 					      mcm_info->socket_id, mcm_info->die_id,
 					      err_info->ce_count, blk_name);
 			}
@@ -1880,10 +1881,10 @@ static ssize_t amdgpu_ras_sysfs_event_state_show(struct device *dev,
 	if (!event_mgr)
 		return -EINVAL;
 
-	size += sysfs_emit_at(buf, size, "current seqno: %llu\n", atomic64_read(&event_mgr->seqno));
+	size += sysfs_emit_at(buf, size, "current seqno: %" PRId64 "\n", atomic64_read(&event_mgr->seqno));
 	for (i = 0; (size_t)i < ARRAY_SIZE(dump_event); i++) {
 		event_state = &event_mgr->event_state[dump_event[i].type];
-		size += sysfs_emit_at(buf, size, "%s: count:%llu, last_seqno:%llu\n",
+		size += sysfs_emit_at(buf, size, "%s: count:%" PRId64 ", last_seqno:%" PRIu64 "\n",
 				      dump_event[i].name,
 				      atomic64_read(&event_state->count),
 				      event_state->last_seqno);
@@ -2956,9 +2957,11 @@ static int __amdgpu_ras_convert_rec_array_from_rom(struct amdgpu_device *adev,
 			/* for specific old eeprom data, mca address is not stored,
 			 * calc it from pa
 			 */
+			uint64_t address;
 			if (amdgpu_umc_pa2mca(adev, bps[0].retired_page << AMDGPU_GPU_PAGE_SHIFT,
-				&(bps[0].address), AMDGPU_NPS1_PARTITION_MODE))
+				&address, AMDGPU_NPS1_PARTITION_MODE))
 				return -EINVAL;
+			bps[0].address = address;
 		}
 
 		if (amdgpu_ras_mca2pa(adev, &bps[0], err_data)) {
@@ -3003,9 +3006,11 @@ static int __amdgpu_ras_convert_rec_from_rom(struct amdgpu_device *adev,
 			/* for specific old eeprom data, mca address is not stored,
 			 * calc it from pa
 			 */
+			uint64_t address;
 			if (amdgpu_umc_pa2mca(adev, bps->retired_page << AMDGPU_GPU_PAGE_SHIFT,
-				&(bps->address), AMDGPU_NPS1_PARTITION_MODE))
+				&address, AMDGPU_NPS1_PARTITION_MODE))
 				return -EINVAL;
+			bps->address = address;
 
 			if (amdgpu_ras_mca2pa(adev, bps, err_data))
 				return -EOPNOTSUPP;
@@ -5393,7 +5398,7 @@ void amdgpu_ras_event_log_print(struct amdgpu_device *adev, u64 event_id,
 	vaf.va = &args;
 
 	if (RAS_EVENT_ID_IS_VALID(event_id))
-		dev_printk(KERN_INFO, adev->dev, "{%llu}%pV", event_id, &vaf);
+		dev_printk(KERN_INFO, adev->dev, "{%" PRIu64 "}%pV", event_id, &vaf);
 	else
 		dev_printk(KERN_INFO, adev->dev, "%pV", &vaf);
 
