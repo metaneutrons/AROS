@@ -2,7 +2,7 @@
 #define AROS_MACROS_H
 
 /*
-    Copyright © 1995-2001, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     Desc: Miscellanous macros
@@ -269,6 +269,25 @@
 #define AROS_BE2WORD(w) AROS_BE(WORD)(w)
 #define AROS_BE2LONG(l) AROS_BE(LONG)(l)
 #define AROS_BE2QUAD(q) AROS_BE(QUAD)(q)
+
+/* Read an unsigned big-endian value from a byte buffer.
+ * The input is evaluated once and need not be naturally aligned.
+ */
+#define AROS_READ_BE_WORD(p) \
+({ \
+    const UBYTE *__aros_be_word_ptr = (const UBYTE *)(p); \
+    (UWORD)(((ULONG)__aros_be_word_ptr[0] << 8) | \
+            (ULONG)__aros_be_word_ptr[1]); \
+})
+
+#define AROS_READ_BE_LONG(p) \
+({ \
+    const UBYTE *__aros_be_long_ptr = (const UBYTE *)(p); \
+    ((ULONG)__aros_be_long_ptr[0] << 24) | \
+    ((ULONG)__aros_be_long_ptr[1] << 16) | \
+    ((ULONG)__aros_be_long_ptr[2] << 8) | \
+     (ULONG)__aros_be_long_ptr[3]; \
+})
 
 /* Convert a word, long or quad to little endian and vice versa on the current hardware */
 #define AROS_WORD2LE(w) AROS_LE(WORD)(w)
