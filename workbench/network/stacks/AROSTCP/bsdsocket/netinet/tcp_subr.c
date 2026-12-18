@@ -410,11 +410,8 @@ tcp_autobuf_one()
  * stops growing. 1 if it grew.
  */
 int
-tcp_autobuf_grow(tp, sb, want, max)
-struct tcpcb *tp;
-struct sockbuf *sb;
-u_long want;
-u_long max;
+tcp_autobuf_grow(struct tcpcb *tp, struct sockbuf *sb, u_long want,
+    u_long max)
 {
     u_long old = sb->sb_hiwat;
     u_long pool, cap, inuse;
@@ -451,8 +448,7 @@ u_long max;
  * share, a few of them kept every new connection from growing).
  */
 void
-tcp_autobuf_release(tp)
-struct tcpcb *tp;
+tcp_autobuf_release(struct tcpcb *tp)
 {
     tcp_autobuf_used -= tp->t_autobuf;
     tp->t_autobuf = 0;
@@ -465,8 +461,7 @@ struct tcpcb *tp;
  * handshake.
  */
 int
-tcp_rscale(so)
-struct socket *so;
+tcp_rscale(struct socket *so)
 {
     u_long want = so->so_rcv.sb_hiwat;
     int scale = 0;
@@ -586,14 +581,13 @@ tcp_deinit()
  * necessary when the connection is used. The addresses are the PCB's and
  * go into the network header when a segment is sent (inf_output).
  */
-struct tcphdr *
-tcp_template(tp)
-struct tcpcb *tp;
+tcp_ahdr_t *
+tcp_template(struct tcpcb *tp)
 {
     register struct inpcb *inp = tp->t_inpcb;
     register tcp_ahdr_t *n;      /* in an mbuf: even-aligned */
 
-    if((n = (tcp_ahdr_t *)tp->t_template) == 0) {
+    if((n = tp->t_template) == 0) {
         register struct mbuf *m;
         m = m_get(M_DONTWAIT, MT_HEADER);
         if(m == NULL)
@@ -611,7 +605,7 @@ struct tcpcb *tp;
     n->th_win = 0;
     n->th_sum = 0;
     n->th_urp = 0;
-    return ((struct tcphdr *)n);
+    return n;
 }
 
 /*
@@ -628,14 +622,9 @@ struct tcpcb *tp;
  * segment are as specified by the parameters.
  */
 void
-tcp_respond(tp, inf, laddr, faddr, th, m, ack, seq, flags)
-struct tcpcb *tp;
-const struct inetfamily *inf;
-const void *laddr, *faddr;
-register tcp_ahdr_t *th;
-register struct mbuf *m;
-tcp_seq ack, seq;
-int flags;
+tcp_respond(struct tcpcb *tp, const struct inetfamily *inf, const void *laddr,
+    const void *faddr, register tcp_ahdr_t *th, register struct mbuf *m,
+    tcp_seq ack, tcp_seq seq, int flags)
 {
     register int tlen;
     int win = 0;
@@ -706,8 +695,7 @@ int flags;
  * protocol control block.
  */
 struct tcpcb *
-tcp_newtcpcb(inp)
-struct inpcb *inp;
+tcp_newtcpcb(struct inpcb *inp)
 {
     register struct tcpcb *tp;
 
@@ -790,9 +778,7 @@ tcp_ifgone(struct ifnet *ifp)
  * then send a RST to peer.
  */
 struct tcpcb *
-tcp_drop(tp, _errno)
-register struct tcpcb *tp;
-int _errno;
+tcp_drop(register struct tcpcb *tp, int _errno)
 {
     struct socket *so = tp->t_inpcb->inp_socket;
 
@@ -832,8 +818,7 @@ tcp_rt_isdefault(const struct rtentry *rt)
  *	wake up any sleepers
  */
 struct tcpcb *
-tcp_close(tp)
-register struct tcpcb *tp;
+tcp_close(register struct tcpcb *tp)
 {
     struct inpcb *inp = tp->t_inpcb;
     struct socket *so = inp->inp_socket;
@@ -946,9 +931,7 @@ tcp_drain()
  * (for now, won't do anything until can select for soft error).
  */
 void
-tcp_notify(inp, error)
-struct inpcb *inp;
-int error;
+tcp_notify(struct inpcb *inp, int error)
 {
     register struct tcpcb *tp = (struct tcpcb *)inp->inp_ppcb;
     register struct socket *so = inp->inp_socket;
@@ -1124,9 +1107,7 @@ tcp_pmtud_blackhole(struct tcpcb *tp)
  * to one segment.  We will gradually open it again as we proceed.
  */
 void
-tcp_quench(inp, _errno)
-struct inpcb *inp;
-int _errno;
+tcp_quench(struct inpcb *inp, int _errno)
 {
     struct tcpcb *tp = intotcpcb(inp);
 
@@ -1141,8 +1122,7 @@ int _errno;
  * the route metrics.
  */
 struct rmxp_tao *
-tcp_gettaocache(inp)
-struct inpcb *inp;
+tcp_gettaocache(struct inpcb *inp)
 {
     const struct inetfamily *inf = inp->inp_family;
     struct rtentry *rt;
