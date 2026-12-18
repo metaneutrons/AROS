@@ -339,7 +339,7 @@ IPTR Title__OM_SET(struct IClass *cl, Object *obj, struct opSet *msg)
         {
         case MUIA_Group_ActivePage:
             {
-                if (data->activetab != tag->ti_Data)
+                if ((unsigned long)data->activetab != tag->ti_Data)
                 {
                     data->oldactivetab = data->activetab;
                     data->activetab = tag->ti_Data;

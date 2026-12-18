@@ -32,7 +32,8 @@
 #define NPOS_TOPRIGHT       2
 #define NPOS_TOPLEFT        3
 
-#define NPREFS_POSITIONS    { "BottomRight", "BottomLeft", "TopRight", "TopLeft", NULL }
+#include <aros/text.h>
+#define NPREFS_POSITIONS    { AROS_CONST_STRPTR("BottomRight"), AROS_CONST_STRPTR("BottomLeft"), AROS_CONST_STRPTR("TopRight"), AROS_CONST_STRPTR("TopLeft"), NULL }
 
 #define NDEF_POSITION       NPOS_TOPRIGHT
 #define NDEF_DISPLAYTIME    0

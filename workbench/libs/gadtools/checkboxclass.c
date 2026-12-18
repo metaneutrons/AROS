@@ -6,6 +6,7 @@
  
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <exec/libraries.h>
 #include <exec/memory.h>
 #include <proto/dos.h>
@@ -241,7 +242,7 @@ IPTR GTCheckBox__OM_NEW(Class *cl, Object *supercl, struct opSet *msg)
         tags[0].ti_Data = g->Width;
         tags[1].ti_Data = g->Height;
         tags[2].ti_Data = (IPTR) data->dri;
-        g->GadgetRender = (struct Image *) NewObjectA(NULL, SYSICLASS,
+        g->GadgetRender = (struct Image *) NewObjectA(NULL, AROS_STRPTR_BUFFER(SYSICLASS),
                                                            tags);
         data->flags |= CF_CustomImage;
     }

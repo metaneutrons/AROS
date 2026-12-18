@@ -399,7 +399,7 @@ dhc6_retrans_advance(struct client_state *client)
 		elapsed.tv_sec += 1;
 		elapsed.tv_usec -= 1000000;
 	}
-	if (elapsed.tv_sec >= client->MRD) {
+	if (elapsed.tv_sec >= (unsigned int)client->MRD) {
 		/*
 		 * The desired RT is the time that will be remaining in MRD
 		 * when the current timeout finishes.  We then have
@@ -1654,7 +1654,7 @@ check_timing6 (struct client_state *client, u_int8_t msg_type,
 	}
 
 	/* Check if finished (-1 argument). */
-	if ((client->MRD != 0) && (elapsed.tv_sec >= client->MRD)) {
+	if ((client->MRD != 0) && (elapsed.tv_sec >= (unsigned int)client->MRD)) {
 		log_info("Max retransmission duration exceeded.");
 		return(CHK_TIM_MRD_EXCEEDED);
 	}
@@ -2194,7 +2194,7 @@ do_init6(void *input)
 
 	send_ret = send_packet6(client->interface,
 				ds.data, ds.len, &DHCPv6DestAddr);
-	if (send_ret != ds.len) {
+	if ((unsigned int)send_ret != ds.len) {
 		log_error("dhc6: send_packet6() sent %d of %d bytes",
 			  send_ret, ds.len);
 	}
@@ -2249,7 +2249,7 @@ do_info_request6(void *input)
 
 	send_ret = send_packet6(client->interface,
 				ds.data, ds.len, &DHCPv6DestAddr);
-	if (send_ret != ds.len) {
+	if ((unsigned int)send_ret != ds.len) {
 		log_error("dhc6: send_packet6() sent %d of %d bytes",
 			  send_ret, ds.len);
 	}
@@ -2338,7 +2338,7 @@ do_confirm6(void *input)
 
 	send_ret = send_packet6(client->interface, ds.data, ds.len,
 				&DHCPv6DestAddr);
-	if (send_ret != ds.len) {
+	if ((unsigned int)send_ret != ds.len) {
 		log_error("dhc6: sendpacket6() sent %d of %d bytes",
 			  send_ret, ds.len);
 	}
@@ -2451,7 +2451,7 @@ do_release6(void *input)
 
 	send_ret = send_packet6(client->interface, ds.data, ds.len,
 				&DHCPv6DestAddr);
-	if (send_ret != ds.len) {
+	if ((unsigned int)send_ret != ds.len) {
 		log_error("dhc6: sendpacket6() sent %d of %d bytes",
 			  send_ret, ds.len);
 	}
@@ -3658,7 +3658,7 @@ do_select6(void *input)
 
 	send_ret = send_packet6(client->interface,
 				ds.data, ds.len, &DHCPv6DestAddr);
-	if (send_ret != ds.len) {
+	if ((unsigned int)send_ret != ds.len) {
 		log_error("dhc6: send_packet6() sent %d of %d bytes",
 			  send_ret, ds.len);
 	}
@@ -4632,7 +4632,7 @@ dhc6_check_times(struct client_state *client)
 		/* We'd like to hit renewing, but if rebinding has already
 		 * passed (time warp), head straight there.
 		 */
-		if ((rebind > cur_time) && (renew < rebind)) {
+		if (((unsigned int)rebind > cur_time) && (renew < rebind)) {
 			log_debug("PRC: Renewal event scheduled in %d seconds, "
 				  "to run for %u seconds.",
 				  (int)(renew - cur_time),
@@ -5126,7 +5126,7 @@ do_decline6(void *input)
 
 	send_ret = send_packet6(client->interface, ds.data, ds.len,
 				&DHCPv6DestAddr);
-	if (send_ret != ds.len) {
+	if ((unsigned int)send_ret != ds.len) {
 		log_error("dhc6: sendpacket6() sent %d of %d bytes",
 			  send_ret, ds.len);
 	}
@@ -5238,7 +5238,7 @@ do_refresh6(void *input)
 		elapsed.tv_usec += 1000000;
 	}
 	if (((client->MRC != 0) && (client->txcount > client->MRC)) ||
-	    ((client->MRD != 0) && (elapsed.tv_sec >= client->MRD))) {
+	    ((client->MRD != 0) && (elapsed.tv_sec >= (unsigned int)client->MRD))) {
 		/* We're done.  Move on to the next phase, if any. */
 		dhc6_check_times(client);
 		return;
@@ -5336,7 +5336,7 @@ do_refresh6(void *input)
 
 	send_ret = send_packet6(client->interface, ds.data, ds.len, dest_addr);
 
-	if (send_ret != ds.len) {
+	if ((unsigned int)send_ret != ds.len) {
 		log_error("dhc6: send_packet6() sent %d of %d bytes",
 			  send_ret, ds.len);
 	}
@@ -5636,7 +5636,7 @@ dhc6_check_irt(struct client_state *client)
 			expire = getULong(irt.data);
 			if (expire < IRT_MINIMUM)
 				expire = IRT_MINIMUM;
-			if (expire == 0xffffffff)
+			if ((unsigned int)expire == 0xffffffff)
 				expire = MAX_TIME;
 		}
 		data_string_forget(&irt, MDL);

@@ -535,7 +535,7 @@ udp_output(struct inpcb *inp, struct mbuf *m, struct mbuf *addr,
      * Get room for the UDP header and, in the same mbuf, for the family's
      * network header in front of it, which is left to the family.
      */
-    M_PREPEND(m, sizeof(struct udphdr) + inf->inf_hdrlen, M_DONTWAIT);
+    M_PREPEND(m, (int)(sizeof(struct udphdr) + inf->inf_hdrlen), M_DONTWAIT);
     if(m == 0) {
         error = ENOBUFS;
         goto release;

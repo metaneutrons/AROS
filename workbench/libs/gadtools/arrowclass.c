@@ -6,6 +6,7 @@
  
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <exec/libraries.h>
 #include <exec/memory.h>
 #include <proto/dos.h>
@@ -123,7 +124,7 @@ Object *GTArrow__OM_NEW(Class * cl, Object * o, struct opSet *msg)
     itags[0].ti_Data = arrowtype = GetTagData(GTA_Arrow_Type, LEFTIMAGE, msg->ops_AttrList);
     itags[1].ti_Data = (IPTR)dri;
     
-    arrowimage = NewObjectA(NULL, SYSICLASS, itags);
+    arrowimage = NewObjectA(NULL, AROS_STRPTR_BUFFER(SYSICLASS), itags);
     if (!arrowimage)
         goto failure;
     

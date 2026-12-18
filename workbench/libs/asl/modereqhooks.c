@@ -6,6 +6,7 @@
 
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <proto/intuition.h>
@@ -344,7 +345,7 @@ STATIC BOOL SMGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
     {
         if(!bi[i].text) bi[i].text = GetString(bi[i].deftextid, GetIR(ismreq)->ir_Catalog, AslBase);
 
-        x = TextLength(&ld->ld_DummyRP, bi[i].text, strlen(bi[i].text));
+        x = TextLength(&ld->ld_DummyRP, bi[i].text, strlen(AROS_CSTR(bi[i].text)));
 
 #if SREQ_COOL_BUTTONS
 #if USE_SHARED_COOLIMAGES
@@ -572,7 +573,7 @@ STATIC BOOL SMGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
         {
             if (!li[i].doit) continue;
 
-            label_tags[2].ti_Data = TextLength(&ld->ld_DummyRP, li[i].text, strlen(li[i].text));
+            label_tags[2].ti_Data = TextLength(&ld->ld_DummyRP, li[i].text, strlen(AROS_CSTR(li[i].text)));
             label_tags[0].ti_Data = x + w - label_tags[2].ti_Data;
             label_tags[4].ti_Data = (IPTR)li[i].text;
             label_tags[5].ti_Data = (IPTR)gad;

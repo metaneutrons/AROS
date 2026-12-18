@@ -6,6 +6,7 @@
 
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 #include <aros/printertag.h>
 
 #include <clib/alib_protos.h>
@@ -45,183 +46,183 @@ static LONG ps_DoSpecial(UWORD *command, UBYTE output_buffer[],
                          BYTE *crlf_flag, UBYTE params[]);
 
 static CONST_STRPTR PED_Commands[] = {
-    "\377",                             /*  0 aRIS   (reset) */
-    "\377\377",                         /*  1 aRIN   (initialize) */
-    ") aSHOW aIND (",                   /*  2 aIND   (linefeed) */
-    ") aSHOW aNEL (",                   /*  3 aNEL   (CR/LF) */
-    "\377",                             /*  4 aRI    (reverse LF) */
-    ") aSHOW aSGR0 (",                  /*  5 aSGR0  (Courier) */
-    ") aSHOW aSGR3 (",                  /*  6 aSGR3  (italics) */
-    ") aSHOW aSGR23 (",                 /*  7 aSGR23 (no italics) */
-    ") aSHOW aSGR4 (",                  /*  8 aSGR4  (underline) */
-    ") aSHOW aSGR24 (",                 /*  9 aSGR24 (no underline) */
-    ") aSHOW aSGR1 (",                  /* 10 aSGR1  (boldface) */
-    ") aSHOW aSGR22 (",                 /* 11 aSGR22 (no boldface) */
-    "\377",                             /* 12 aSFC   (set text color) */
-    "\377",                             /* 13 aSBC   (set background color) */
-    ") aSHOW aSHORP0 (",                /* 14 aSHORP0 (normal pitch) */
-    ") aSHOW aSHORP2 (",                /* 15 aSHORP2 (elite) */
-    ") aSHOW aSHORP1 (",                /* 16 aSHORP1 (no elite) */
-    ") aSHOW aSHORP4 (",                /* 17 aSHORP4 (condensed) */
-    ") aSHOW aSHORP3 (",                /* 18 aSHORP3 (no condensed) */
-    ") aSHOW aSHORP6 (",                /* 19 aSHORP6 (enlarge) */
-    ") aSHOW aSHORP5 (",                /* 20 aSHORT5 (no enlarge) */
-    ") aSHOW aDEN6 (",                  /* 21 aDEN6   (shadow) */
-    ") aSHOW aDEN5 (",                  /* 22 aDEN5   (no shadow) */
-    ") aSHOW aDEN4 (",                  /* 23 aDEN4   (double strike) */
-    ") aSHOW aDEN3 (",                  /* 24 aDEN3   (no double strike) */
-    ") aSHOW aDEN2 (",                  /* 25 aDEN2   (NLQ) */
-    ") aSHOW aDEN1 (",                  /* 26 aDEN1   (no NLQ) */
-    ") aSHOW aSUS2 (",                  /* 27 aSUS2   (superscript) */
-    ") aSHOW aSUS1 (",                  /* 28 aSUS1   (no superscript) */
-    ") aSHOW aSUS4 (",                  /* 29 aSUS4   (subscript) */
-    ") aSHOW aSUS3 (",                  /* 30 aSUS3   (no subscript) */
-    ") aSHOW aSUS0 (",                  /* 31 aSUS0   (normal) */
-    ") aSHOW aPLU (",                   /* 32 aPLU    (partial line up) */
-    ") aSHOW aPLD (",                   /* 33 aPLD    (partial line down) */
-    ") aSHOW aFNT0 (",                  /* 34 aFNT0   (Courier) */
-    ") aSHOW aFNT1 (",                  /* 35 aFNT1   (Helvetica) */
-    ") aSHOW aFNT2 (",                  /* 36 aFNT2   (Font 2) */
-    ") aSHOW aFNT3 (",                  /* 37 aFNT3   (Font 3) */
-    ") aSHOW aFNT4 (",                  /* 38 aFNT4   (Font 4) */
-    ") aSHOW aFNT5 (",                  /* 39 aFNT5   (Font 5) */
-    ") aSHOW aFNT6 (",                  /* 40 aFNT6   (Font 6) */
-    ") aSHOW aFNT7 (",                  /* 41 aFNT7   (Font 7) */
-    ") aSHOW aFNT8 (",                  /* 42 aFNT8   (Font 8) */
-    ") aSHOW aFNT9 (",                  /* 43 aFNT9   (Font 9) */
-    ") aSHOW aFNT10 (",                 /* 44 aFNT10  (Font 10) */
-    ") aSHOW aPROP2 (",                 /* 45 aPROP2  (proportional) */
-    ") aSHOW aPROP1 (",                 /* 46 aPROP1  (no proportional) */
-    ") aSHOW aPROP0 (",                 /* 47 aPROP0  (default proportion) */
-    "\377",                             /* 48 aTSS    (set proportional offset) */
-    ") aSHOW aJFY5 (",                  /* 49 aJFY5   (left justify) */
-    ") aSHOW aJFY7 (",                  /* 50 aJFY7   (right justify) */
-    ") aSHOW aJFY6 (",                  /* 51 aJFY6   (full justify) */
-    ") aSHOW aJFY0 (",                  /* 52 aJFY0   (no justify) */
-    ") aSHOW aJFY3 (",                  /* 53 aJFY3   (letter space) */
-    ") aSHOW aJFY1 (",                  /* 54 aJFY1   (word fill) */
-    ") aSHOW aVERP0 (",                 /* 55 aVERP0  (1/8" line spacing) */
-    ") aSHOW aVERP1 (",                 /* 56 aVERP1  (1/6" line spacing) */
-    "\377",                             /* 57 aSLPP   (form length) */
-    "\377",                             /* 58 aPERF   (skip n perfs) */
-    "\377",                             /* 59 aPERF0  (no skip perfs) */
-    "\377",                             /* 60 aLMS    (left margin) */
-    "\377",                             /* 61 aRMS    (right margin) */
-    "\377",                             /* 62 aTMS    (top margin) */
-    "\377",                             /* 63 aBMS    (bot margin) */
-    "\377",                             /* 64 aSTBM   (top & bottom margin) */
-    "\377",                             /* 65 aSLRM   (left & right margin) */
-    "\377",                             /* 66 aCAM    (no margins) */
-    "\377",                             /* 67 aHTS    (horizontal tabs) */
-    "\377",                             /* 68 aVTS    (vertical tabs) */
-    "\377",                             /* 69 aTBC0   (clear horizontal tab) */
-    "\377",                             /* 70 aTBC3   (clear all horiz. tabs) */
-    "\377",                             /* 71 aTBC1   (clear vertical tab) */
-    "\377",                             /* 72 aTBC4   (clear all vertical tabs) */
-    "\377",                             /* 73 aTBCALL (clear all tabs) */
-    "\377",                             /* 74 aTBSALL (default tabs) */
-    "\377",                             /* 75 aEXTEND (extended chars) */
-    "\377",                             /* 76 aRAW    (next N chars are literal) */
+    AROS_CONST_STRPTR("\377"),                             /*  0 aRIS   (reset) */
+    AROS_CONST_STRPTR("\377\377"),                         /*  1 aRIN   (initialize) */
+    AROS_CONST_STRPTR(") aSHOW aIND ("),                   /*  2 aIND   (linefeed) */
+    AROS_CONST_STRPTR(") aSHOW aNEL ("),                   /*  3 aNEL   (CR/LF) */
+    AROS_CONST_STRPTR("\377"),                             /*  4 aRI    (reverse LF) */
+    AROS_CONST_STRPTR(") aSHOW aSGR0 ("),                  /*  5 aSGR0  (Courier) */
+    AROS_CONST_STRPTR(") aSHOW aSGR3 ("),                  /*  6 aSGR3  (italics) */
+    AROS_CONST_STRPTR(") aSHOW aSGR23 ("),                 /*  7 aSGR23 (no italics) */
+    AROS_CONST_STRPTR(") aSHOW aSGR4 ("),                  /*  8 aSGR4  (underline) */
+    AROS_CONST_STRPTR(") aSHOW aSGR24 ("),                 /*  9 aSGR24 (no underline) */
+    AROS_CONST_STRPTR(") aSHOW aSGR1 ("),                  /* 10 aSGR1  (boldface) */
+    AROS_CONST_STRPTR(") aSHOW aSGR22 ("),                 /* 11 aSGR22 (no boldface) */
+    AROS_CONST_STRPTR("\377"),                             /* 12 aSFC   (set text color) */
+    AROS_CONST_STRPTR("\377"),                             /* 13 aSBC   (set background color) */
+    AROS_CONST_STRPTR(") aSHOW aSHORP0 ("),                /* 14 aSHORP0 (normal pitch) */
+    AROS_CONST_STRPTR(") aSHOW aSHORP2 ("),                /* 15 aSHORP2 (elite) */
+    AROS_CONST_STRPTR(") aSHOW aSHORP1 ("),                /* 16 aSHORP1 (no elite) */
+    AROS_CONST_STRPTR(") aSHOW aSHORP4 ("),                /* 17 aSHORP4 (condensed) */
+    AROS_CONST_STRPTR(") aSHOW aSHORP3 ("),                /* 18 aSHORP3 (no condensed) */
+    AROS_CONST_STRPTR(") aSHOW aSHORP6 ("),                /* 19 aSHORP6 (enlarge) */
+    AROS_CONST_STRPTR(") aSHOW aSHORP5 ("),                /* 20 aSHORT5 (no enlarge) */
+    AROS_CONST_STRPTR(") aSHOW aDEN6 ("),                  /* 21 aDEN6   (shadow) */
+    AROS_CONST_STRPTR(") aSHOW aDEN5 ("),                  /* 22 aDEN5   (no shadow) */
+    AROS_CONST_STRPTR(") aSHOW aDEN4 ("),                  /* 23 aDEN4   (double strike) */
+    AROS_CONST_STRPTR(") aSHOW aDEN3 ("),                  /* 24 aDEN3   (no double strike) */
+    AROS_CONST_STRPTR(") aSHOW aDEN2 ("),                  /* 25 aDEN2   (NLQ) */
+    AROS_CONST_STRPTR(") aSHOW aDEN1 ("),                  /* 26 aDEN1   (no NLQ) */
+    AROS_CONST_STRPTR(") aSHOW aSUS2 ("),                  /* 27 aSUS2   (superscript) */
+    AROS_CONST_STRPTR(") aSHOW aSUS1 ("),                  /* 28 aSUS1   (no superscript) */
+    AROS_CONST_STRPTR(") aSHOW aSUS4 ("),                  /* 29 aSUS4   (subscript) */
+    AROS_CONST_STRPTR(") aSHOW aSUS3 ("),                  /* 30 aSUS3   (no subscript) */
+    AROS_CONST_STRPTR(") aSHOW aSUS0 ("),                  /* 31 aSUS0   (normal) */
+    AROS_CONST_STRPTR(") aSHOW aPLU ("),                   /* 32 aPLU    (partial line up) */
+    AROS_CONST_STRPTR(") aSHOW aPLD ("),                   /* 33 aPLD    (partial line down) */
+    AROS_CONST_STRPTR(") aSHOW aFNT0 ("),                  /* 34 aFNT0   (Courier) */
+    AROS_CONST_STRPTR(") aSHOW aFNT1 ("),                  /* 35 aFNT1   (Helvetica) */
+    AROS_CONST_STRPTR(") aSHOW aFNT2 ("),                  /* 36 aFNT2   (Font 2) */
+    AROS_CONST_STRPTR(") aSHOW aFNT3 ("),                  /* 37 aFNT3   (Font 3) */
+    AROS_CONST_STRPTR(") aSHOW aFNT4 ("),                  /* 38 aFNT4   (Font 4) */
+    AROS_CONST_STRPTR(") aSHOW aFNT5 ("),                  /* 39 aFNT5   (Font 5) */
+    AROS_CONST_STRPTR(") aSHOW aFNT6 ("),                  /* 40 aFNT6   (Font 6) */
+    AROS_CONST_STRPTR(") aSHOW aFNT7 ("),                  /* 41 aFNT7   (Font 7) */
+    AROS_CONST_STRPTR(") aSHOW aFNT8 ("),                  /* 42 aFNT8   (Font 8) */
+    AROS_CONST_STRPTR(") aSHOW aFNT9 ("),                  /* 43 aFNT9   (Font 9) */
+    AROS_CONST_STRPTR(") aSHOW aFNT10 ("),                 /* 44 aFNT10  (Font 10) */
+    AROS_CONST_STRPTR(") aSHOW aPROP2 ("),                 /* 45 aPROP2  (proportional) */
+    AROS_CONST_STRPTR(") aSHOW aPROP1 ("),                 /* 46 aPROP1  (no proportional) */
+    AROS_CONST_STRPTR(") aSHOW aPROP0 ("),                 /* 47 aPROP0  (default proportion) */
+    AROS_CONST_STRPTR("\377"),                             /* 48 aTSS    (set proportional offset) */
+    AROS_CONST_STRPTR(") aSHOW aJFY5 ("),                  /* 49 aJFY5   (left justify) */
+    AROS_CONST_STRPTR(") aSHOW aJFY7 ("),                  /* 50 aJFY7   (right justify) */
+    AROS_CONST_STRPTR(") aSHOW aJFY6 ("),                  /* 51 aJFY6   (full justify) */
+    AROS_CONST_STRPTR(") aSHOW aJFY0 ("),                  /* 52 aJFY0   (no justify) */
+    AROS_CONST_STRPTR(") aSHOW aJFY3 ("),                  /* 53 aJFY3   (letter space) */
+    AROS_CONST_STRPTR(") aSHOW aJFY1 ("),                  /* 54 aJFY1   (word fill) */
+    AROS_CONST_STRPTR(") aSHOW aVERP0 ("),                 /* 55 aVERP0  (1/8" line spacing) */
+    AROS_CONST_STRPTR(") aSHOW aVERP1 ("),                 /* 56 aVERP1  (1/6" line spacing) */
+    AROS_CONST_STRPTR("\377"),                             /* 57 aSLPP   (form length) */
+    AROS_CONST_STRPTR("\377"),                             /* 58 aPERF   (skip n perfs) */
+    AROS_CONST_STRPTR("\377"),                             /* 59 aPERF0  (no skip perfs) */
+    AROS_CONST_STRPTR("\377"),                             /* 60 aLMS    (left margin) */
+    AROS_CONST_STRPTR("\377"),                             /* 61 aRMS    (right margin) */
+    AROS_CONST_STRPTR("\377"),                             /* 62 aTMS    (top margin) */
+    AROS_CONST_STRPTR("\377"),                             /* 63 aBMS    (bot margin) */
+    AROS_CONST_STRPTR("\377"),                             /* 64 aSTBM   (top & bottom margin) */
+    AROS_CONST_STRPTR("\377"),                             /* 65 aSLRM   (left & right margin) */
+    AROS_CONST_STRPTR("\377"),                             /* 66 aCAM    (no margins) */
+    AROS_CONST_STRPTR("\377"),                             /* 67 aHTS    (horizontal tabs) */
+    AROS_CONST_STRPTR("\377"),                             /* 68 aVTS    (vertical tabs) */
+    AROS_CONST_STRPTR("\377"),                             /* 69 aTBC0   (clear horizontal tab) */
+    AROS_CONST_STRPTR("\377"),                             /* 70 aTBC3   (clear all horiz. tabs) */
+    AROS_CONST_STRPTR("\377"),                             /* 71 aTBC1   (clear vertical tab) */
+    AROS_CONST_STRPTR("\377"),                             /* 72 aTBC4   (clear all vertical tabs) */
+    AROS_CONST_STRPTR("\377"),                             /* 73 aTBCALL (clear all tabs) */
+    AROS_CONST_STRPTR("\377"),                             /* 74 aTBSALL (default tabs) */
+    AROS_CONST_STRPTR("\377"),                             /* 75 aEXTEND (extended chars) */
+    AROS_CONST_STRPTR("\377"),                             /* 76 aRAW    (next N chars are literal) */
 };
 
 static CONST_STRPTR PED_8BitChars[] = {
 
-          " ", /* SPC (160) */
-          "?", /* ! */
-          "?", /* c */
-          "?", /* £ */
-          "?", /* o */
-          "?", /* Y */
-          "|",
-          "?", /* S */
-          "?",
-          "?", /* Copyright */
-          "?", /* a */
-          "?", /* < */
-          "?", /* - */
-          "?", /* SHY */
-          "?", /* R */
-          "?", /* - */
-          "?", /* o (176) */
-          "?", /* +- */
-          "?", /* 2 */
-          "?", /* 3 */
-          "?",
-          "?", /* u */
-          "?", /* P */
-          "?", /* . */
-          "?", /* , */
-          "?", /* 1 */
-          "?", /* o */
-          "?", /* > */
-          "?", /* 1/4 */
-          "?", /* 1/2 */
-          "?", /* 3/4 */
-          "?", /* ? */
-          "?", /* A' (192) */
-          "?", /* A' */
-          "?", /* A^ */
-          "?", /* A~ */
-          "?", /* A: */
-          "?", /* Ao */
-          "?", /* AE */
-          "?", /* C */
-          "?", /* E' */
-          "?", /* E' */
-          "?", /* E^ */
-          "?", /* E: */
-          "?", /* I' */
-          "?", /* I' */
-          "?", /* I^ */
-          "?", /* I: */
-          "?", /* D- (208) */
-          "?", /* N~ */
-          "?", /* O' */
-          "?", /* O' */
-          "?", /* O^ */
-          "?", /* O~ */
-          "?", /* O: */
-          "?", /* x  */
-          "?", /* 0  */
-          "?", /* U' */
-          "?", /* U' */
-          "?", /* U^ */
-          "?", /* U: */
-          "?", /* Y' */
-          "?", /* p  */
-          "?", /* B  */
-          "?", /* a' (224) */
-          "?", /* a' */
-          "?", /* a^ */
-          "?", /* a~ */
-          "?", /* a: */
-          "?", /* ao */
-          "?", /* ae */
-          "?", /* c */
-          "?", /* e' */
-          "?", /* e' */
-          "?", /* e^ */
-          "?", /* e: */
-          "?", /* i' */
-          "?", /* i' */
-          "?", /* i^ */
-          "?", /* i: */
-          "?", /* o (240) */
-          "?", /* n~ */
-          "?", /* o' */
-          "?", /* o' */
-          "?", /* o^ */
-          "?", /* o~ */
-          "?", /* o: */
-          "?", /* /  */
-          "?", /* 0  */
-          "?", /* u' */
-          "?", /* u' */
-          "?", /* u^ */
-          "?", /* u: */
-          "?", /* y' */
-          "?", /* p  */
-          "?", /* y: */
+          AROS_CONST_STRPTR(" "), /* SPC (160) */
+          AROS_CONST_STRPTR("?"), /* ! */
+          AROS_CONST_STRPTR("?"), /* c */
+          AROS_CONST_STRPTR("?"), /* £ */
+          AROS_CONST_STRPTR("?"), /* o */
+          AROS_CONST_STRPTR("?"), /* Y */
+          AROS_CONST_STRPTR("|"),
+          AROS_CONST_STRPTR("?"), /* S */
+          AROS_CONST_STRPTR("?"),
+          AROS_CONST_STRPTR("?"), /* Copyright */
+          AROS_CONST_STRPTR("?"), /* a */
+          AROS_CONST_STRPTR("?"), /* < */
+          AROS_CONST_STRPTR("?"), /* - */
+          AROS_CONST_STRPTR("?"), /* SHY */
+          AROS_CONST_STRPTR("?"), /* R */
+          AROS_CONST_STRPTR("?"), /* - */
+          AROS_CONST_STRPTR("?"), /* o (176) */
+          AROS_CONST_STRPTR("?"), /* +- */
+          AROS_CONST_STRPTR("?"), /* 2 */
+          AROS_CONST_STRPTR("?"), /* 3 */
+          AROS_CONST_STRPTR("?"),
+          AROS_CONST_STRPTR("?"), /* u */
+          AROS_CONST_STRPTR("?"), /* P */
+          AROS_CONST_STRPTR("?"), /* . */
+          AROS_CONST_STRPTR("?"), /* , */
+          AROS_CONST_STRPTR("?"), /* 1 */
+          AROS_CONST_STRPTR("?"), /* o */
+          AROS_CONST_STRPTR("?"), /* > */
+          AROS_CONST_STRPTR("?"), /* 1/4 */
+          AROS_CONST_STRPTR("?"), /* 1/2 */
+          AROS_CONST_STRPTR("?"), /* 3/4 */
+          AROS_CONST_STRPTR("?"), /* ? */
+          AROS_CONST_STRPTR("?"), /* A' (192) */
+          AROS_CONST_STRPTR("?"), /* A' */
+          AROS_CONST_STRPTR("?"), /* A^ */
+          AROS_CONST_STRPTR("?"), /* A~ */
+          AROS_CONST_STRPTR("?"), /* A: */
+          AROS_CONST_STRPTR("?"), /* Ao */
+          AROS_CONST_STRPTR("?"), /* AE */
+          AROS_CONST_STRPTR("?"), /* C */
+          AROS_CONST_STRPTR("?"), /* E' */
+          AROS_CONST_STRPTR("?"), /* E' */
+          AROS_CONST_STRPTR("?"), /* E^ */
+          AROS_CONST_STRPTR("?"), /* E: */
+          AROS_CONST_STRPTR("?"), /* I' */
+          AROS_CONST_STRPTR("?"), /* I' */
+          AROS_CONST_STRPTR("?"), /* I^ */
+          AROS_CONST_STRPTR("?"), /* I: */
+          AROS_CONST_STRPTR("?"), /* D- (208) */
+          AROS_CONST_STRPTR("?"), /* N~ */
+          AROS_CONST_STRPTR("?"), /* O' */
+          AROS_CONST_STRPTR("?"), /* O' */
+          AROS_CONST_STRPTR("?"), /* O^ */
+          AROS_CONST_STRPTR("?"), /* O~ */
+          AROS_CONST_STRPTR("?"), /* O: */
+          AROS_CONST_STRPTR("?"), /* x  */
+          AROS_CONST_STRPTR("?"), /* 0  */
+          AROS_CONST_STRPTR("?"), /* U' */
+          AROS_CONST_STRPTR("?"), /* U' */
+          AROS_CONST_STRPTR("?"), /* U^ */
+          AROS_CONST_STRPTR("?"), /* U: */
+          AROS_CONST_STRPTR("?"), /* Y' */
+          AROS_CONST_STRPTR("?"), /* p  */
+          AROS_CONST_STRPTR("?"), /* B  */
+          AROS_CONST_STRPTR("?"), /* a' (224) */
+          AROS_CONST_STRPTR("?"), /* a' */
+          AROS_CONST_STRPTR("?"), /* a^ */
+          AROS_CONST_STRPTR("?"), /* a~ */
+          AROS_CONST_STRPTR("?"), /* a: */
+          AROS_CONST_STRPTR("?"), /* ao */
+          AROS_CONST_STRPTR("?"), /* ae */
+          AROS_CONST_STRPTR("?"), /* c */
+          AROS_CONST_STRPTR("?"), /* e' */
+          AROS_CONST_STRPTR("?"), /* e' */
+          AROS_CONST_STRPTR("?"), /* e^ */
+          AROS_CONST_STRPTR("?"), /* e: */
+          AROS_CONST_STRPTR("?"), /* i' */
+          AROS_CONST_STRPTR("?"), /* i' */
+          AROS_CONST_STRPTR("?"), /* i^ */
+          AROS_CONST_STRPTR("?"), /* i: */
+          AROS_CONST_STRPTR("?"), /* o (240) */
+          AROS_CONST_STRPTR("?"), /* n~ */
+          AROS_CONST_STRPTR("?"), /* o' */
+          AROS_CONST_STRPTR("?"), /* o' */
+          AROS_CONST_STRPTR("?"), /* o^ */
+          AROS_CONST_STRPTR("?"), /* o~ */
+          AROS_CONST_STRPTR("?"), /* o: */
+          AROS_CONST_STRPTR("?"), /* /  */
+          AROS_CONST_STRPTR("?"), /* 0  */
+          AROS_CONST_STRPTR("?"), /* u' */
+          AROS_CONST_STRPTR("?"), /* u' */
+          AROS_CONST_STRPTR("?"), /* u^ */
+          AROS_CONST_STRPTR("?"), /* u: */
+          AROS_CONST_STRPTR("?"), /* y' */
+          AROS_CONST_STRPTR("?"), /* p  */
+          AROS_CONST_STRPTR("?"), /* y: */
 };
 
 static struct TagItem PED_TagList[] = {
@@ -327,7 +328,7 @@ static AROS_UFH2(void, ps_PPutC,
 
 static inline void ps_PWrite(const char *fmt, ...)
 {
-    AROS_SLOWSTACKFORMAT_PRE(fmt);
+    AROS_SLOWSTACKFORMAT_PRE(AROS_CONST_STRPTR(fmt));
     RawDoFmt(fmt, AROS_SLOWSTACKFORMAT_ARG(fmt), (VOID_FUNC)ps_PPutC, NULL);
     AROS_SLOWSTACKFORMAT_POST(fmt);
     PFLUSH();
@@ -341,7 +342,7 @@ static inline void ps_PWrite(const char *fmt, ...)
 
 static inline void ps_VWrite(char *buf, const char *fmt, ...)
 {
-    AROS_SLOWSTACKFORMAT_PRE(fmt);
+    AROS_SLOWSTACKFORMAT_PRE(AROS_CONST_STRPTR(fmt));
     RawDoFmt(fmt, AROS_SLOWSTACKFORMAT_ARG(fmt), STRING_FUNC, buf);
     AROS_SLOWSTACKFORMAT_POST(fmt);
 }
@@ -359,7 +360,7 @@ CONST TEXT ps_PageHeader[] =
 
 static void ps_VSendPage(char *buff, BOOL formfeed)
 {
-    ps_VWrite(buff, ps_PageHeader, formfeed ? ") aSHOW aFF" : "",
+    ps_VWrite(buff, AROS_CSTR(ps_PageHeader), formfeed ? ") aSHOW aFF" : "",
         ps_PageID, ps_PageID,
         /* Aspect */
         PD->pd_Preferences.PrintAspect ? "Landscape" : "Portrait",
@@ -376,7 +377,7 @@ static void ps_VSendPage(char *buff, BOOL formfeed)
 
 static void ps_SendPage(BOOL formfeed)
 {
-    ps_PWrite(ps_PageHeader, formfeed ? ") aSHOW aFF" : "",
+    ps_PWrite(AROS_CSTR(ps_PageHeader), formfeed ? ") aSHOW aFF" : "",
         ps_PageID, ps_PageID,
         /* Aspect */
         PD->pd_Preferences.PrintAspect ? "Landscape" : "Portrait",
@@ -531,7 +532,7 @@ static void ps_SendHeader(void)
         ;
 
     if (!ps_HeaderSent) {
-        ps_PWrite(header,
+        ps_PWrite(AROS_CSTR(header),
                 __pmh.pmh_Version,
                 __pmh.pmh_Revision,
                 /* BoundingBox */
@@ -835,21 +836,21 @@ static LONG ps_RenderPreInit(struct IODRPReq *io, LONG flags)
 
     switch (PD->pd_Preferences.PaperSize) {
 /* PaperSize (in units of 0.0001 meters) */
-    case US_LETTER: ps_PaperSize = "Letter";  break;   /* 8.5"x11" */
-    case US_LEGAL:  ps_PaperSize = "Legal";   break;   /* 8.5"x14" */
-    case N_TRACTOR: ps_PaperSize = "80-Col";  break;   /* 9.5"x11" */
-    case W_TRACTOR: ps_PaperSize = "132-Col"; break;   /* 14.86"x11" */
+    case US_LETTER: ps_PaperSize = AROS_CONST_STRPTR("Letter");  break;   /* 8.5"x11" */
+    case US_LEGAL:  ps_PaperSize = AROS_CONST_STRPTR("Legal");   break;   /* 8.5"x14" */
+    case N_TRACTOR: ps_PaperSize = AROS_CONST_STRPTR("80-Col");  break;   /* 9.5"x11" */
+    case W_TRACTOR: ps_PaperSize = AROS_CONST_STRPTR("132-Col"); break;   /* 14.86"x11" */
 /* European sizes */
-    case EURO_A0:   ps_PaperSize = "A0";      break;  /* A0: 841 x 1189 */
-    case EURO_A1:   ps_PaperSize = "A1";      break;  /* A1: 594 x 841  */
-    case EURO_A2:   ps_PaperSize = "A2";      break;  /* A2: 420 x 594  */
-    case EURO_A3:   ps_PaperSize = "A3";      break;  /* A3: 297 x 420  */
-    case EURO_A4:   ps_PaperSize = "A4";      break;  /* A4: 210 x 297  */
-    case EURO_A5:   ps_PaperSize = "A5";      break;  /* A5: 148 x 210  */
-    case EURO_A6:   ps_PaperSize = "A6";      break;  /* A6: 105 x 148  */
-    case EURO_A7:   ps_PaperSize = "A7";      break;  /* A7: 74 x 105   */
-    case EURO_A8:   ps_PaperSize = "A8";      break;  /* A8: 52 x 74    */
-    case CUSTOM:    ps_PaperSize = "Custom";  break;
+    case EURO_A0:   ps_PaperSize = AROS_CONST_STRPTR("A0");      break;  /* A0: 841 x 1189 */
+    case EURO_A1:   ps_PaperSize = AROS_CONST_STRPTR("A1");      break;  /* A1: 594 x 841  */
+    case EURO_A2:   ps_PaperSize = AROS_CONST_STRPTR("A2");      break;  /* A2: 420 x 594  */
+    case EURO_A3:   ps_PaperSize = AROS_CONST_STRPTR("A3");      break;  /* A3: 297 x 420  */
+    case EURO_A4:   ps_PaperSize = AROS_CONST_STRPTR("A4");      break;  /* A4: 210 x 297  */
+    case EURO_A5:   ps_PaperSize = AROS_CONST_STRPTR("A5");      break;  /* A5: 148 x 210  */
+    case EURO_A6:   ps_PaperSize = AROS_CONST_STRPTR("A6");      break;  /* A6: 105 x 148  */
+    case EURO_A7:   ps_PaperSize = AROS_CONST_STRPTR("A7");      break;  /* A7: 74 x 105   */
+    case EURO_A8:   ps_PaperSize = AROS_CONST_STRPTR("A8");      break;  /* A8: 52 x 74    */
+    case CUSTOM:    ps_PaperSize = AROS_CONST_STRPTR("Custom");  break;
     default:        return PDERR_BADDIMENSION;
     }
 
@@ -980,12 +981,12 @@ static LONG ps_DoSpecial(UWORD *command, UBYTE output_buffer[],
         ret = -2;
         break;
     case aSFC:
-        ps_VWrite(output_buffer, ") aSHOW %ld aSFC (\n", params[0] % 10);
-        ret = strlen(output_buffer);
+        ps_VWrite(AROS_CHAR_BUFFER(output_buffer), ") aSHOW %ld aSFC (\n", params[0] % 10);
+        ret = strlen(AROS_CSTR(output_buffer));
         break;
     case aSBC:
-        ps_VWrite(output_buffer, ") aSHOW %ld aSBC (\n", params[0] % 10);
-        ret = strlen(output_buffer);
+        ps_VWrite(AROS_CHAR_BUFFER(output_buffer), ") aSHOW %ld aSBC (\n", params[0] % 10);
+        ret = strlen(AROS_CSTR(output_buffer));
         break;
     default:
         ret = -1;
@@ -1000,8 +1001,8 @@ static LONG ps_ConvFunc(UBYTE *buf, UBYTE c, LONG crlf_flag)
     D(bug("ps_ConvFunc: %p '%c' %d\n", buf, c, crlf_flag));
 
     if (c == '\014') {  /* Formfeed */
-        ps_VSendPage(buf, TRUE);
-        return strlen(buf);
+        ps_VSendPage(AROS_CHAR_BUFFER(buf), TRUE);
+        return strlen(AROS_CSTR(buf));
     }
 
     if (c < 0x1f || c > 0x7f)
