@@ -9142,3 +9142,13 @@ diff -ruN mesa-26.3.0/src/nouveau/winsys/nouveau_device.c mesa-26.3.0.aros/src/n
 -      struct nvif_ioctl_mthd_v0 mthd;
 +      struct nvif_ioctl_v0_header ioctl;
 +      struct nvif_ioctl_mthd_v0_header mthd;
+diff -ruN mesa-26.3.0/src/util/libsync.h mesa-26.3.0.aros/src/util/libsync.h
+--- mesa-26.3.0/src/util/libsync.h
++++ mesa-26.3.0.aros/src/util/libsync.h
+@@ -37,0 +38,4 @@
++#ifdef __AROS__
++#include <clib/posixc_protos.h>
++#include "drm-uapi/sync_file.h"
++#else
+@@ -38,0 +43 @@
++#endif
