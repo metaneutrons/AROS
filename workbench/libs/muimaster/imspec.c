@@ -88,7 +88,7 @@ const static MPattern patternPens[] = {
 
 #define PATTERN_COUNT (MUII_LASTPAT - MUII_BACKGROUND + 1)
 
-static struct MUI_ImageSpec_intern *get_pattern_imspec(LONG in)
+static struct MUI_ImageSpec_intern *get_pattern_imspec(IPTR in)
 {
     struct MUI_ImageSpec_intern *spec = NULL;
 
@@ -254,7 +254,7 @@ static struct MUI_ImageSpec_intern *get_bitmap_imspec(CONST_STRPTR filename)
 }
 
 
-static struct MUI_ImageSpec_intern *get_config_imspec(LONG img)
+static struct MUI_ImageSpec_intern *get_config_imspec(IPTR img)
 {
     if ((img >= MUII_WindowBack) && (img <= MUII_ReadListBack))
     {
@@ -351,8 +351,8 @@ static struct MUI_ImageSpec_intern *zune_image_spec_to_structure(IPTR in)
         case '0':              /* builtin pattern */
             {
                 LONG pat;
-                StrToLong(s + 2, &pat);
-                spec = get_pattern_imspec(pat);
+                if (StrToLong(s + 2, &pat) > 0)
+                    spec = get_pattern_imspec(pat);
                 break;
             }
 
@@ -391,9 +391,7 @@ static struct MUI_ImageSpec_intern *zune_image_spec_to_structure(IPTR in)
         case '6':              /* preconfigured image or background */
             {
                 LONG img;
-                StrToLong(s + 2, &img);
-
-                if (img >= MUII_WindowBack && img <= MUII_ReadListBack)
+                if (StrToLong(s + 2, &img) > 0)
                     spec = get_config_imspec(img);
                 break;
             }
