@@ -2,6 +2,7 @@
  * $Id$
  */
 
+#include <aros/text.h>
 #include <exec/types.h>
 #include <exec/resident.h>
 #include <exec/io.h>
@@ -188,7 +189,7 @@ VOID SendPacket( LIBBASETYPEPTR LIBBASE ,struct IOSana2Req *ios2 ){
 	if( ( Phase() == PPP_PHASE_NETWORK ) && LIBBASE->device_up && LIBBASE->ser ){
 
 		if( LIBBASE->CopyFromBuffer( LIBBASE->ser->TxBuff , ios2->ios2_Data , ios2->ios2_DataLength ) ){
-			send_IP_packet( LIBBASE->ser->TxBuff , ios2->ios2_DataLength );		
+			send_IP_packet( AROS_BYTE_BUFFER(LIBBASE->ser->TxBuff) , ios2->ios2_DataLength );
             LIBBASE->BytesOut += ios2->ios2_DataLength;
 		}else{
 			bug( "SendPacket CopyFromBuffer FAIL !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n");
