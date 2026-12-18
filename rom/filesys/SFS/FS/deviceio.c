@@ -4,6 +4,25 @@
 */
 
 #include <devices/scsidisk.h>
+#include <aros/text.h>
+
+static UBYTE textOk[] = "Ok";
+static UBYTE textContinue[] = "Continue";
+static UBYTE textRetryCancel[] = "Retry|Cancel";
+static UBYTE textThisVolumeIsWriteProtected[] = "This volume is write protected.";
+static UBYTE textThisVolumeTriedToAccessABlockNoutsideIts[] = "This volume tried to access a block\noutside its partition.\n(blockoffset = %ld, blocklength = %ld)\n";
+static UBYTE textError76[] = "General device failure.\nThe disk is in an unreadable format.\n\n";
+static UBYTE textError79[] = "Invalid or bad sector.\nThe disk is in an unreadable format.\n\n";
+static UBYTE textError82[] = "Not enough sectors found.\nThe disk is in an unreadable format.\n\n";
+static UBYTE textError85[] = "The device ran out of memory.\n\n";
+static UBYTE textError88[] = "\n\n";
+static UBYTE textError91[] = "DMA error.\nThe transfering of data to/from the device failed.\n\n";
+static UBYTE textError94[] = "Parity error.\nThe transfering of data to/from the device failed.\n\n";
+static UBYTE textError97[] = "Selection timeout.\nThe device doesn't respond.\n\n";
+static UBYTE textError100[] = "General device failure.\nThe device is in an invalid state.\n\n";
+static UBYTE textError103[] = "The device aborted the request.\nIt could not complete this transfer.\n\n";
+static UBYTE textError106[] = "Unknown error.\n\n";
+
 #include <devices/trackdisk.h>
 #include <dos/filehandler.h>
 #include <exec/errors.h>
@@ -73,37 +92,37 @@ void motoroff(void)
 static UBYTE *errordescription(LONG errorcode)
 {
     if(errorcode==TDERR_NotSpecified || errorcode==TDERR_SeekError) {
-        return("General device failure.\nThe disk is in an unreadable format.\n\n");
+        return textError76;
     }
     else if(errorcode==TDERR_BadSecPreamble || errorcode==TDERR_BadSecID || errorcode==TDERR_BadSecHdr || errorcode==TDERR_BadHdrSum || errorcode==TDERR_BadSecSum) {
-        return("Invalid or bad sector.\nThe disk is in an unreadable format.\n\n");
+        return textError79;
     }
     else if(errorcode==TDERR_TooFewSecs || errorcode==TDERR_NoSecHdr) {
-        return("Not enough sectors found.\nThe disk is in an unreadable format.\n\n");
+        return textError82;
     }
     else if(errorcode==TDERR_NoMem) {
-        return("The device ran out of memory.\n\n");
+        return textError85;
     }
     else if(errorcode==HFERR_SelfUnit) {
-        return("\n\n");
+        return textError88;
     }
     else if(errorcode==HFERR_DMA) {
-        return("DMA error.\nThe transfering of data to/from the device failed.\n\n");
+        return textError91;
     }
     else if(errorcode==HFERR_Parity) {
-        return("Parity error.\nThe transfering of data to/from the device failed.\n\n");
+        return textError94;
     }
     else if(errorcode==HFERR_SelTimeout) {
-        return("Selection timeout.\nThe device doesn't respond.\n\n");
+        return textError97;
     }
     else if(errorcode==HFERR_BadStatus || errorcode==HFERR_Phase) {
-        return("General device failure.\nThe device is in an invalid state.\n\n");
+        return textError100;
     }
     else if(errorcode==IOERR_ABORTED) {
-        return("The device aborted the request.\nIt could not complete this transfer.\n\n");
+        return textError103;
     }
 
-    return("Unknown error.\n\n");
+    return textError106;
 }
 
 LONG writeprotection(void)
@@ -142,9 +161,9 @@ UBYTE isdiskpresent(void)
         }
     }
 
-    req("This device doesn't support disk change detection!\n"\
+    req(((UBYTE[]){"This device doesn't support disk change detection!\n"\
         "(errorcode = %ld).  SFS will now assume that a\n"\
-        "disk IS present.", "Ok", errorcode);
+        "disk IS present."}), textOk, errorcode);
 
     /* If anything went wrong, we assume a disk is inserted. */
     return(TRUE);
@@ -344,10 +363,10 @@ LONG changegeometry(struct DosEnvec *de)
                 sector_high=totalsectors;
             }
             else {
-                req("Geometry could not be used because\n"\
+                req(((UBYTE[]){"Geometry could not be used because\n"\
                     "sectorsize does not match that of the\n"\
                     "mountlist (%ld<>%ld).\n"\
-                    "Please notify the author.", "Continue", sectorsize, bytes_sector);
+                    "Please notify the author."}), textContinue, sectorsize, bytes_sector);
             }
         }
     }
@@ -482,7 +501,7 @@ LONG initdeviceio(UBYTE *devicename, IPTR unit, ULONG flags, struct DosEnvec *de
                             if(DoIO((struct IORequest *)globals->ioreq)==0 && (globals->ioreq->io_Actual >= 16) && (nsdqr.SizeAvailable == globals->ioreq->io_Actual) && (nsdqr.DeviceType == NSDEVTYPE_TRACKDISK)) {
                                 /* This must be a new style trackdisk device */
 
-//                              req("New style device", "Ok");
+//                              req(((UBYTE[]){"New style device"}), "Ok");
 
                                 globals->newstyledevice=TRUE;
 
@@ -515,7 +534,7 @@ LONG initdeviceio(UBYTE *devicename, IPTR unit, ULONG flags, struct DosEnvec *de
 
                                 td64errorcode=DoIO((struct IORequest *)globals->ioreq);
                                 if(td64errorcode!=-1 && td64errorcode!=IOERR_NOCMD) {
-//                                  req("TD64 device", "Ok");
+//                                  req(((UBYTE[]){"TD64 device"}), "Ok");
 
                                     globals->does64bit=TRUE;
                                     globals->cmdread=24;
@@ -545,7 +564,7 @@ LONG initdeviceio(UBYTE *devicename, IPTR unit, ULONG flags, struct DosEnvec *de
 
                                         if((td64errorcode=DoIO((struct IORequest *)globals->ioreq))==0 &&
                                            globals->scsicmd.scsi_Actual==globals->bytes_sector) {
-    //                                      req("SCSI direct command returned no error.", "Ok");
+    //                                      req(((UBYTE[]){"SCSI direct command returned no error."}), "Ok");
     
                                             globals->does64bit=TRUE;
                                             globals->scsidirect=TRUE;
@@ -556,7 +575,7 @@ LONG initdeviceio(UBYTE *devicename, IPTR unit, ULONG flags, struct DosEnvec *de
                                         FreeVec(destbuffer);
                                     }
                                     else {
-    //                                  req("Not enough memory.", "Ok");
+    //                                  req(((UBYTE[]){"Not enough memory."}), "Ok");
                                         errorcode=ERROR_NO_FREE_STORE;
                                     }
                                 }
@@ -564,8 +583,8 @@ LONG initdeviceio(UBYTE *devicename, IPTR unit, ULONG flags, struct DosEnvec *de
     
                             if(globals->does64bit==FALSE) {
                                 errorcode=ERROR_NO_64BIT_SUPPORT;
-    /*                          req("There is no 64-bit support, but your\n"\
-                                    "partition was (partially) located above 4 GB.", "Ok");
+    /*                          req(((UBYTE[]){"There is no 64-bit support, but your\n"\
+                                    "partition was (partially) located above 4 GB."}), "Ok");
     */
                             }
                         }
@@ -608,13 +627,13 @@ void cleanupdeviceio()
 LONG handleioerror(LONG errorcode, UWORD action, struct IOStdReq *ioreq)
 {
     if(errorcode==TDERR_DiskChanged) {
-        if(req("You MUST reinsert this volume!\n"\
-               "There still was some data which needs to be transferred.", "Retry|Cancel")<=0) {
+        if(req(((UBYTE[]){"You MUST reinsert this volume!\n"\
+               "There still was some data which needs to be transferred."}), textRetryCancel)<=0) {
             return(errorcode);
         }
     }
     else if(errorcode==TDERR_WriteProt || (action==DIO_WRITE && writeprotection()==ID_WRITE_PROTECTED)) {
-        if(req("This volume is write protected.", "Retry|Cancel")<=0) {
+        if(req(textThisVolumeIsWriteProtected, textRetryCancel)<=0) {
             return(ERROR_DISK_WRITE_PROTECTED);
         }
     }
@@ -624,12 +643,12 @@ LONG handleioerror(LONG errorcode, UWORD action, struct IOStdReq *ioreq)
             return(0);
         }
 
-        if(req("There was an error while accessing this volume:\n\n%s"\
+        if(req(((UBYTE[]){"There was an error while accessing this volume:\n\n%s"\
                "errorcode = %ld\n"\
                "io_Command = %ld\n"\
                "io_Offset = %ld\n"\
                "io_Length = %ld\n"\
-               "io_Actual = %ld\n", "Retry|Cancel",
+               "io_Actual = %ld\n"}), textRetryCancel,
                errordescription(errorcode), errorcode,
                (ULONG)ioreq->io_Command, ioreq->io_Offset,
                ioreq->io_Length, ioreq->io_Actual)<=0) {
@@ -850,7 +869,7 @@ static LONG asynctransfer(UWORD action, UBYTE *buffer, ULONG blockoffset, ULONG 
         return(0);
     }
     else {
-        req("This volume tried to access a block\noutside its partition.\n(blockoffset = %ld, blocklength = %ld)\n", "Ok", blockoffset, blocklength);
+        req(((UBYTE[]){"This volume tried to access a block\noutside its partition.\n(blockoffset = %ld, blocklength = %ld)\n"}), "Ok", blockoffset, blocklength);
 
         return(ERROR_OUTSIDE_PARTITION);
     }
@@ -907,7 +926,7 @@ LONG transfer(UWORD action, UBYTE *buffer, ULONG blockoffset, ULONG blocklength)
     }
     else
     {
-        req("This volume tried to access a block\noutside its partition.\n(blockoffset = %ld, blocklength = %ld)\n", "Ok", blockoffset, blocklength);
+        req(textThisVolumeTriedToAccessABlockNoutsideIts, textOk, blockoffset, blocklength);
         return(ERROR_OUTSIDE_PARTITION);
     }
 }

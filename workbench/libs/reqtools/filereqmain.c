@@ -12,6 +12,7 @@
 **************************************************************/
 
 #include "filereq.h"
+#include <aros/text.h>
 
 /* The AmigaOS V40 ScrollWindowRaster() function is buggy and
    causes Enforcer Hits */
@@ -146,7 +147,7 @@ IPTR ASM SAVEDS PropReqHandler (
             switch (tag->ti_Tag) {
             case RTRH_EndRequest:
                 if (tagdata == REQ_OK)
-                    return (LeaveReq (glob, filename));
+                    return (LeaveReq (glob, AROS_CHAR_BUFFER(filename)));
 
                 FreeAllCheckBuffer (glob);
 
@@ -164,7 +165,7 @@ IPTR ASM SAVEDS PropReqHandler (
                 if (appmsg->am_NumArgs >= 1) {
                     NameFromLock (appmsg->am_ArgList->wa_Lock, fdir, 256);
                     my_SetStringGadget (glob->reqwin, glob->filegad,
-                                        appmsg->am_ArgList->wa_Name);
+                                        AROS_CHAR_BUFFER(appmsg->am_ArgList->wa_Name));
                     NewDir (glob);
                 }
                 ReplyMsg ((struct Message *)appmsg);
@@ -201,7 +202,7 @@ IPTR ASM SAVEDS PropReqHandler (
                         if (glob->fib.fib_EntryType <= 0)
                             UnLockReqLock (glob);
                     } else if ((glob->flags & FREQF_SAVE) &&
-                               fdir[strlen(fdir)-1] != ':' &&
+                               fdir[strlen(AROS_CSTR(fdir))-1] != ':' &&
                                IoErr() != ERROR_DEVICE_NOT_MOUNTED) {
                         struct TagItem tags[] = {
                             {RT_Window          , (IPTR)glob->reqwin    },
@@ -224,13 +225,13 @@ IPTR ASM SAVEDS PropReqHandler (
                         ClearDisplayList (glob);
                         glob->nodir = TRUE;
                     } else {
-                        i = strlen (fdir);
+                        i = strlen (AROS_CSTR(fdir));
 
                         if (fdir[i-1] == '/' && i > 1) {
                             if (fdir[i-2] != ':' && fdir[i-2] != '/') fdir[i-1] = 0;
                         }
 
-                        my_SetStringGadget (glob->reqwin, glob->drawergad, fdir);
+                        my_SetStringGadget (glob->reqwin, glob->drawergad, AROS_CHAR_BUFFER(fdir));
                         glob->exnext = TRUE;
                         glob->nodir = FALSE;
                         /* first examine before ExNext */
@@ -246,8 +247,8 @@ IPTR ASM SAVEDS PropReqHandler (
                     AddDiskNames (glob, glob->volumerequest);
 
                     if (fdir[0]) {
-                        if (!FindCurrentPos (glob, fdir, MAXINT, VOLUME))
-                            FindCurrentPos (glob, fdir, MAXINT, ASSIGN);
+                        if (!FindCurrentPos (glob, AROS_CHAR_BUFFER(fdir), MAXINT, VOLUME))
+                            FindCurrentPos (glob, AROS_CHAR_BUFFER(fdir), MAXINT, ASSIGN);
 
                         glob->buff->pos -= (glob->numentries - 1);
 
@@ -273,7 +274,7 @@ IPTR ASM SAVEDS PropReqHandler (
                 if (afh) {
                     if (!dlist) afh = NULL;
                     else {
-                        if (ReqToolsBase->FontsAssignType != dlist->dol_Type) afh = NULL;
+                        if ((long long)(ReqToolsBase->FontsAssignType) != dlist->dol_Type) afh = NULL;
                         else {
                             if (ReqToolsBase->FontsAssignLock != dlist->dol_Lock)
                                 afh = NULL;
@@ -359,10 +360,10 @@ IPTR ASM SAVEDS PropReqHandler (
                         }
 
                         str = af->af_Attr.ta_Name;
-                        val = strlen(str) - 5;
+                        val = strlen(AROS_CSTR(str)) - 5;
                         str[val] = 0;
 
-                        if (!(entry = AddEntry (glob, buff, str, af->af_Attr.ta_YSize, FONT)))
+                        if (!(entry = AddEntry (glob, buff, AROS_CHAR_BUFFER(str), af->af_Attr.ta_YSize, FONT)))
                             break;
 
                         str[val] = '.';
@@ -371,9 +372,9 @@ IPTR ASM SAVEDS PropReqHandler (
                     }
 
                     str = filename;
-                    val = strlen(str) - 5;
+                    val = strlen(AROS_CSTR(str)) - 5;
                     str[val] = 0;
-                    FindCurrentPos (glob, str, glob->fontreq->Attr.ta_YSize, FONT);
+                    FindCurrentPos (glob, AROS_CHAR_BUFFER(str), glob->fontreq->Attr.ta_YSize, FONT);
                     str[val] = '.';
 
                 }
@@ -385,7 +386,7 @@ IPTR ASM SAVEDS PropReqHandler (
             } /* else if (glob->reqtype == RT_FONTREQ) */
             else {
                 id = INVALID_ID;
-                while ((id = NextDisplayInfo (id)) != INVALID_ID) {
+                while ((id = NextDisplayInfo (id)) != (unsigned int)(INVALID_ID)) {
                     if (glob->filterhook) {
                         if (!CallHookPkt (glob->filterhook, glob->scrmodereq, (APTR)(IPTR)id))
                             continue;
@@ -398,13 +399,13 @@ IPTR ASM SAVEDS PropReqHandler (
                     if (!GetModeData (glob, id, &mon)) continue;
                     /* is mode available ? */
                     if (glob->dispinfo.NotAvailable) continue;
-                    if (!(entry = AddEntry (glob, buff, glob->nameinfo.Name, id, SCRMODE)))
+                    if (!(entry = AddEntry (glob, buff, AROS_CHAR_BUFFER(glob->nameinfo.Name), id, SCRMODE)))
                         break;
                 }
                 /* get mode data for currently selected mode */
                 GetModeData (glob, glob->modeid, &mon);
 
-                if (!FindCurrentPos (glob, glob->nameinfo.Name, glob->modeid, SCRMODE)) {
+                if (!FindCurrentPos (glob, AROS_CHAR_BUFFER(glob->nameinfo.Name), glob->modeid, SCRMODE)) {
                     if (glob->firstentry->re_Next) {
                         glob->modeid  = (ULONG)(((struct ReqEntry *)glob->firstentry->re_Next)->re_Size);
                         SetTextGad (glob, glob->modetxtgad, ((struct ReqEntry *)glob->firstentry->re_Next)->re_Name);
@@ -479,7 +480,7 @@ IPTR ASM SAVEDS PropReqHandler (
 
             ctype = ( ctype > 0 ) ? glob->directory_id : glob->file_id;
 
-            if( !AddEntry( glob, buff, glob->fib.fib_FileName, size, ctype ) )
+            if( !AddEntry( glob, buff, AROS_CHAR_BUFFER(glob->fib.fib_FileName), size, ctype ) )
                 glob->exnext = FALSE;
 
 skipfile:
@@ -612,7 +613,7 @@ skipfile:
                         if( !glob->disks ) {
                             ShowDisks( glob );
                         } else {
-                            strcpy( fdir, glob->drawerstr );
+                            strcpy( AROS_CHAR_BUFFER(fdir), glob->drawerstr );
                             NewDir( glob );
                         }
                     } else if( code == MIDDLEDOWN ) {
@@ -636,7 +637,7 @@ skipfile:
                     glob->clicked = ~0;
                     clicked = CalcClicked (glob, &im);
                     if (ClickDown (glob, clicked, &im, qual))
-                        return (LeaveReq (glob, filename));
+                        return (LeaveReq (glob, AROS_CHAR_BUFFER(filename)));
                 } else if (id == FPROP) {
                     ScrollerMoved (glob, code);
                 }
@@ -714,7 +715,7 @@ skipfile:
                     break;
                 }
 
-                if ((id = CheckGadgetKey (code, qual, &key, &glob->buttoninfo)))
+                if ((id = CheckGadgetKey (code, qual, AROS_CHAR_BUFFER(&key), &glob->buttoninfo)))
                     goto dogadgetup;
 
                 gad = NULL;
@@ -819,7 +820,7 @@ dogadgetup:
                     if (clicked != glob->clicked) break;
 
                     entry = glob->displaylist[clicked];
-                    str = entry->re_Name;
+                    str = AROS_STRPTR_BUFFER(entry->re_Name);
                     doubleclick = ((clicked == glob->lastclicked)
                                    && DoubleClick (glob->sec, glob->mic, im.Seconds, im.Micros));
                     ctype = entry->re_Type;
@@ -848,10 +849,10 @@ dogadgetup:
                                 if ((glob->volumerequest && !( *str == '-' && str[ 1 ] == ' ' ))
                                         || *str3 == ':'
                                         || FindVolume (glob, str3, entry)) {
-                                    strcpy (fdir, str);
+                                    strcpy (AROS_CHAR_BUFFER(fdir), AROS_CSTR(str));
                                     fdir[str2-str] = 0;
-                                } else strcpy (fdir, str3);
-                            } else strcpy (fdir, str);
+                                } else strcpy (AROS_CHAR_BUFFER(fdir), AROS_CSTR(str3));
+                            } else strcpy (AROS_CHAR_BUFFER(fdir), AROS_CSTR(str));
 
                             if (!glob->volumerequest) {
                                 NewDir (glob);
@@ -865,21 +866,21 @@ dogadgetup:
                                 break;
                             }
 
-                            my_SetStringGadget (glob->reqwin, glob->drawergad, fdir);
+                            my_SetStringGadget (glob->reqwin, glob->drawergad, AROS_CHAR_BUFFER(fdir));
 checkdoubleclick:
                             if (doubleclick)
-                                return (LeaveReq (glob, filename));
+                                return (LeaveReq (glob, AROS_CHAR_BUFFER(filename)));
 
                             goto rememberclicked;
 
                         case FONT:
                             CompClicked (glob);
-                            strcpy (filename, str);
-                            StrCat (filename, DOTFONTSTR);
+                            strcpy (AROS_CHAR_BUFFER(filename), AROS_CSTR(str));
+                            StrCat (AROS_CHAR_BUFFER(filename), DOTFONTSTR);
                             my_SetStringGadget (glob->reqwin,
-                                                glob->filegad, filename);
+                                                glob->filegad, AROS_CHAR_BUFFER(filename));
                             if (doubleclick)
-                                return (LeaveReq (glob, filename));
+                                return (LeaveReq (glob, AROS_CHAR_BUFFER(filename)));
 
                             fontreq->Attr.ta_YSize = entry->re_Size;
                             fontreq->Attr.ta_Flags = entry->re_Flags;
@@ -897,7 +898,7 @@ rememberclicked:
 
                         case SCRMODE:
                             CompClicked (glob);
-                            SetTextGad (glob, glob->modetxtgad, str);
+                            SetTextGad (glob, glob->modetxtgad, AROS_CHAR_BUFFER(str));
                             glob->modeid = (ULONG)entry->re_Size;
                             if (!GetModeData (glob, glob->modeid, &mon))
                                 DisplayBeep (glob->scr);
@@ -1020,7 +1021,7 @@ updatestyle:
                             {TAG_MORE           , (IPTR)getstringtags   }
                         };
 
-                        if (rtGetStringA (glob->selpattern, 123,
+                        if (rtGetStringA (AROS_STRPTR_BUFFER(glob->selpattern), 123,
                                           GetStr (glob->catalog, MSG_MATCH_WINTITLE),
                                           NULL, tags))
                             SelectAll (glob, glob->selpattern);
@@ -1040,8 +1041,8 @@ updatestyle:
                 case PATSTR:
                     EndQuiet (glob);
                     if (Stricmp (freq->patstr, glob->patgadstr)) {
-                        strcpy (freq->patstr, glob->patgadstr);
-                        ParsePatternNoCase (freq->patstr, glob->matchpat, sizeof( glob->matchpat ) );
+                        strcpy (AROS_CHAR_BUFFER(freq->patstr), glob->patgadstr);
+                        ParsePatternNoCase (freq->patstr, AROS_STRPTR_BUFFER(glob->matchpat), sizeof( glob->matchpat ) );
                         glob->activegadget = glob->mainstrgad;
                         goto refreshlist;
                     }
@@ -1064,14 +1065,14 @@ refreshlist:
                                 (!glob->nodir && !Stricmp (fdir, glob->drawerstr))) {
                             if (qual & IEQUALIFIER_SHIFT) break;
 
-                            strcpy (fdir, glob->drawerstr);
+                            strcpy (AROS_CHAR_BUFFER(fdir), glob->drawerstr);
                             val = (glob->volumerequest && !*fdir);
                             my_SelectGadget (!val ? glob->okgad : glob->cancelgad, glob->reqwin);
                             ShortDelay();
 
                             if (val) goto docancel;
 
-                            return (LeaveReq (glob, filename));
+                            return (LeaveReq (glob, AROS_CHAR_BUFFER(filename)));
                         }
                     }
 
@@ -1082,7 +1083,7 @@ refreshlist:
                 /* FALLTHROUGH */
 
                 case GETDIR:
-                    strcpy (fdir, glob->drawerstr);
+                    strcpy (AROS_CHAR_BUFFER(fdir), glob->drawerstr);
                     NewDir (glob);
                     break;
 
@@ -1104,10 +1105,10 @@ refreshlist:
                         char tempstr[108];
                         BPTR templock = BNULL, dirlock, oldcd;
 
-                        str = glob->filestr;
+                        str = AROS_STRPTR_BUFFER(glob->filestr);
 
                         if (*str == '/') {
-                            strcpy (tempstr, str + 1);
+                            strcpy (tempstr, AROS_CSTR(str + 1));
                             my_SetStringGadget (glob->reqwin, glob->filegad,
                                                 tempstr);
                             goto parentdir;
@@ -1132,9 +1133,9 @@ refreshlist:
 
                                 if (glob->fib.fib_EntryType > 0) {
                                     if (dirlock) {
-                                        strcpy (fdir, glob->drawerstr);
+                                        strcpy (AROS_CHAR_BUFFER(fdir), glob->drawerstr);
                                         AddPart (fdir, str, 256);
-                                    } else strcpy (fdir, str);
+                                    } else strcpy (AROS_CHAR_BUFFER(fdir), AROS_CSTR(str));
 
                                     tempstr[0] = 0;
 
@@ -1144,11 +1145,11 @@ refreshlist:
                         }
 
                         if (PathPart (str) != str) {
-                            val = strlen (str);
+                            val = strlen (AROS_CSTR(str));
 
                             for (i = 0; i < val; i++) {
                                 if (str[i] == ':') {
-                                    strcpy (fdir, str);
+                                    strcpy (AROS_CHAR_BUFFER(fdir), AROS_CSTR(str));
                                     break;
                                 }
                             }
@@ -1156,11 +1157,11 @@ refreshlist:
                             if (i >= val) AddPart (fdir, str, 256);
 
                             *(PathPart (fdir)) = 0;
-                            strcpy (tempstr, FilePart (glob->filestr));
+                            strcpy (tempstr, AROS_CSTR(FilePart (glob->filestr)));
 setfnamedirgads:
                             NewDir (glob);
                             my_SetStringGadget (glob->reqwin, glob->filegad, tempstr);
-                            my_SetStringGadget (glob->reqwin, glob->drawergad, fdir);
+                            my_SetStringGadget (glob->reqwin, glob->drawergad, AROS_CHAR_BUFFER(fdir));
                             break;
 
                         }
@@ -1177,7 +1178,7 @@ setfnamedirgads:
                     ShortDelay();
 
                 case OK:
-                    return (LeaveReq (glob, filename));
+                    return (LeaveReq (glob, AROS_CHAR_BUFFER(filename)));
 
                 case CANCEL:
 docancel:
@@ -1191,7 +1192,7 @@ parentdir:
                     str = PathPart ( fdir );
                     if (*str) {
                         *str = 0;
-                        my_SetStringGadget (glob->reqwin, glob->drawergad, fdir);
+                        my_SetStringGadget (glob->reqwin, glob->drawergad, AROS_CHAR_BUFFER(fdir));
                         NewDir (glob);
                         break;
                     } else {
@@ -1213,7 +1214,7 @@ parentdir:
                     if (!glob->disks)
                         ShowDisks (glob);
                     else {
-                        strcpy (fdir, glob->drawerstr);
+                        strcpy (AROS_CHAR_BUFFER(fdir), glob->drawerstr);
                         NewDir (glob);
                     }
                     break;

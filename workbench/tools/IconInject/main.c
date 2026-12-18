@@ -1,6 +1,7 @@
 
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -34,35 +35,35 @@ int main(int argc, char **argv)
     char *IISourceIcon = NULL;
     char *IITargetIcon = NULL;
 
-    iireadargs = ReadArgs(iitemplate, (IPTR *)IIArgList, NULL);
+    iireadargs = ReadArgs(iitemplate, (SIPTR *)IIArgList, NULL);
     if (iireadargs)
     {
         if ((IIArgList->sourceIcon) && (IIArgList->targetIcon))
         {
             D(bug("[IconInject] Source @ %p, Dest @ %p\n", IIArgList->sourceIcon, IIArgList->targetIcon));
             D(bug("[IconInject] '%s' -> '%s'\n", IIArgList->sourceIcon, IIArgList->targetIcon));
-            if ((strlen(IIArgList->sourceIcon) > 5) && (strncmp(IIArgList->sourceIcon + strlen(IIArgList->sourceIcon) - 5, ".info",5)))
+            if ((strlen(AROS_CSTR(IIArgList->sourceIcon)) > 5) && (strncmp(AROS_CSTR(IIArgList->sourceIcon + strlen(AROS_CSTR(IIArgList->sourceIcon)) - 5), ".info",5)))
             {
-                if ((IISourceIcon = AllocVec(strlen(IIArgList->sourceIcon) - 4, MEMF_CLEAR)) != NULL)
-                    CopyMem(IIArgList->sourceIcon, IISourceIcon, strlen(IIArgList->sourceIcon) - 5);
+                if ((IISourceIcon = AllocVec(strlen(AROS_CSTR(IIArgList->sourceIcon)) - 4, MEMF_CLEAR)) != NULL)
+                    CopyMem(IIArgList->sourceIcon, IISourceIcon, strlen(AROS_CSTR(IIArgList->sourceIcon)) - 5);
             }
             else
             {
 /* "TODO: Check if the name is a device and append disk.." */
-                if ((IISourceIcon = AllocVec(strlen(IIArgList->sourceIcon) + 1, MEMF_CLEAR)) != NULL)
-                    CopyMem(IIArgList->sourceIcon, IISourceIcon, strlen(IIArgList->sourceIcon) - 5);
+                if ((IISourceIcon = AllocVec(strlen(AROS_CSTR(IIArgList->sourceIcon)) + 1, MEMF_CLEAR)) != NULL)
+                    CopyMem(IIArgList->sourceIcon, IISourceIcon, strlen(AROS_CSTR(IIArgList->sourceIcon)) - 5);
             }
 
-            if ((strlen(IIArgList->targetIcon) > 5) && (strncmp(IIArgList->targetIcon + strlen(IIArgList->targetIcon) - 5, ".info",5)))
+            if ((strlen(AROS_CSTR(IIArgList->targetIcon)) > 5) && (strncmp(AROS_CSTR(IIArgList->targetIcon + strlen(AROS_CSTR(IIArgList->targetIcon)) - 5), ".info",5)))
             {
-                if ((IITargetIcon = AllocVec(strlen(IIArgList->targetIcon) - 4, MEMF_CLEAR)) != NULL)
-                    CopyMem(IIArgList->targetIcon, IITargetIcon, strlen(IIArgList->targetIcon) - 5);
+                if ((IITargetIcon = AllocVec(strlen(AROS_CSTR(IIArgList->targetIcon)) - 4, MEMF_CLEAR)) != NULL)
+                    CopyMem(IIArgList->targetIcon, IITargetIcon, strlen(AROS_CSTR(IIArgList->targetIcon)) - 5);
             }
             else
             {
 /* "TODO: Check if the name is a device and append disk.." */
-                if ((IITargetIcon = AllocVec(strlen(IIArgList->targetIcon) + 1, MEMF_CLEAR)) != NULL)
-                    CopyMem(IIArgList->targetIcon, IITargetIcon, strlen(IIArgList->targetIcon) - 5);
+                if ((IITargetIcon = AllocVec(strlen(AROS_CSTR(IIArgList->targetIcon)) + 1, MEMF_CLEAR)) != NULL)
+                    CopyMem(IIArgList->targetIcon, IITargetIcon, strlen(AROS_CSTR(IIArgList->targetIcon)) - 5);
             }
 
             if (IISourceIcon && IITargetIcon)

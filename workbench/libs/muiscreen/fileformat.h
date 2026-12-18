@@ -2,7 +2,7 @@
 #define FILEFORMAT_H
 
 /*
-    Copyright © 2009, The AROS Development Team. All rights reserved.
+    Copyright © 2009-2026, The AROS Development Team. All rights reserved.
     $Id$
 */
 
@@ -82,7 +82,7 @@ struct MUI_PubScreenDescArray
 			   (y)[1] = (UBYTE)(ULONG)((x));
 
 #define ARRAY_TO_COLS(x,y) do {                                              \
-                               int i;                                        \
+                               size_t i;                                        \
                                for(i = 0; i < sizeof(x) / sizeof(x[0]); i++) \
                                {                                             \
 				    struct MUI_RGBcolorArray *src = &x[i];   \
@@ -94,7 +94,7 @@ struct MUI_PubScreenDescArray
                            } while(0);
 
 #define COLS_TO_ARRAY(x,y) do {                                              \
-                               int i;                                        \
+                               size_t i;                                        \
                                for(i = 0; i < sizeof(x) / sizeof(x[0]); i++) \
                                {                                             \
 				    struct MUI_RGBcolor *src = &x[i];   \

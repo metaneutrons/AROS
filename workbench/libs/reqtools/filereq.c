@@ -6,6 +6,11 @@
 **************************************************************/
 
 #include <proto/wb.h>
+#include <aros/text.h>
+
+static UBYTE textTopazFont[] = "topaz.font";
+static UBYTE textDiskfontLibrary[] = "diskfont.library";
+
 
 #include "filereq.h"
 
@@ -16,7 +21,7 @@ struct Library *WorkbenchBase;
 char TOPAZSTR[] = "topaz.font";
 char DOTINFOSTR[] = ".info";
 
-struct TextAttr topaz80 = { "topaz.font",8,FS_NORMAL,FPF_ROMFONT|FPF_DESIGNED };
+struct TextAttr topaz80 = { textTopazFont,8,FS_NORMAL,FPF_ROMFONT|FPF_DESIGNED };
 
 
 /****************************************************************************************/
@@ -80,12 +85,12 @@ APTR ASM SAVEDS FileRequestA (
 
         glob->buff = &freq->buff;
         glob->freq = freq;
-        freq->filename = filename;
-        glob->wilddotinfo = EndsInDotInfo (freq->patstr, strlen (freq->patstr));
-        ParsePatternNoCase (freq->patstr, glob->matchpat, sizeof( glob->matchpat ) );
+        freq->filename = AROS_STRPTR_BUFFER(filename);
+        glob->wilddotinfo = EndsInDotInfo (AROS_CHAR_BUFFER(freq->patstr), strlen (AROS_CSTR(freq->patstr)));
+        ParsePatternNoCase (freq->patstr, AROS_STRPTR_BUFFER(glob->matchpat), sizeof( glob->matchpat ) );
     } else if (glob->reqtype == RT_FONTREQ) {
 
-        DiskfontBase = (struct DiskfontBase *)OldOpenLibrary ("diskfont.library");
+        DiskfontBase = (struct DiskfontBase *)OldOpenLibrary (textDiskfontLibrary);
         glob->diskfontbase = DiskfontBase;
 
         if (!DiskfontBase) {
@@ -95,7 +100,7 @@ APTR ASM SAVEDS FileRequestA (
 
         glob->fontreq = fontreq = (struct RealFontRequester *)freq;
         glob->buff = &fontreq->buff;
-        filename = fontreq->fontname;
+        filename = AROS_CHAR_BUFFER(fontreq->fontname);
         glob->sampleheight = 24;
         glob->maxsize = MAXINT;
     } else {
@@ -304,7 +309,7 @@ APTR ASM SAVEDS FileRequestA (
 
     if (glob->reqtype == RT_SCREENMODEREQ) {
 
-        if (scrmodereq->DisplayID == INVALID_ID) {
+        if (scrmodereq->DisplayID == (unsigned int)(INVALID_ID)) {
             glob->modeid = GetVPModeID (glob->vp);
             glob->depth = GetBitMapAttr(glob->scr->RastPort.BitMap, BMA_DEPTH);
             glob->width = glob->scr->Width;
@@ -553,11 +558,11 @@ struct IntuiMessage *REGARGS ProcessWin_Msg_Freq (GlobData *glob, struct IntuiMe
 void REGARGS SetDrawerAndFileFields (GlobData *glob)
 {
     if (REQTYPE(glob->req) == RT_FILEREQ) {
-        glob->tempdir = glob->freq->Dir;
+        glob->tempdir = AROS_CHAR_BUFFER(glob->freq->Dir);
         glob->freq->Dir = glob->freq->dirname;
         if (!(glob->flags & FREQF_NOFILES)) {
-            strcpy (glob->tempfname, glob->freq->filename);
-            strcpy (glob->freq->filename, ((struct StringInfo *)glob->filegad->SpecialInfo)->Buffer);
+            strcpy (glob->tempfname, AROS_CSTR(glob->freq->filename));
+            strcpy (AROS_CHAR_BUFFER(glob->freq->filename), AROS_CSTR(((struct StringInfo *)glob->filegad->SpecialInfo)->Buffer));
         }
     }
 }
@@ -567,9 +572,9 @@ void REGARGS SetDrawerAndFileFields (GlobData *glob)
 void REGARGS ResetDrawerAndFileFields (GlobData *glob)
 {
     if (REQTYPE(glob->req) == RT_FILEREQ) {
-        glob->freq->Dir = glob->tempdir;
+        glob->freq->Dir = AROS_STRPTR_BUFFER(glob->tempdir);
         if (!(glob->flags & FREQF_NOFILES))
-            strcpy (glob->freq->filename, glob->tempfname);
+            strcpy (AROS_CHAR_BUFFER(glob->freq->filename), glob->tempfname);
     }
 }
 
@@ -816,7 +821,7 @@ IPTR REGARGS LeaveReq (GlobData *glob, char *filename)
         glob->fontreq->Attr.ta_Style |= glob->fontstyle;
         selfile = (APTR)(IPTR)(filename[0] != 0);
     } else {
-        if (glob->modeid == INVALID_ID) selfile = FALSE;
+        if (glob->modeid == (unsigned int)(INVALID_ID)) selfile = FALSE;
         else {
             glob->scrmodereq->DisplayID = glob->modeid;
             if (glob->modeid & HAM ) glob->depth = (glob->depth == 7 ? 6 : 8 );

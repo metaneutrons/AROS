@@ -5,6 +5,7 @@
 /* execute.c -- Here are all functions used to execute the script */
 
 #include "Installer.h"
+#include <aros/text.h>
 #include "execute.h"
 #include "cmdlist.h"
 #include "misc.h"
@@ -1602,7 +1603,7 @@ void *params;
                     {
                     char *tempnam;
                         GetString(current->arg);
-                        tempnam = FilePart(string);
+                        tempnam = AROS_CHAR_BUFFER(FilePart(string));
                         i = strlen(tempnam);
                         clip = malloc(sizeof(char) * i + 3);
                         clip[0] = '"';
@@ -1625,7 +1626,7 @@ void *params;
                     if (current->arg != NULL)
                     {
                         GetString(current->arg);
-                        tempnam = PathPart(string);
+                        tempnam = AROS_CHAR_BUFFER(PathPart(string));
                         clip = malloc(sizeof(char) * (tempnam - string + 3));
                         clip[0] = '"';
                         strncpy(&clip[1], string, tempnam - string);
@@ -1803,7 +1804,7 @@ void *params;
                         string = strip_quotes(current->arg);
 
 /* FIXME: flag must be one of GVF_GLOBAL_ONLY or GVF_LOCAL_ONLY??? */
-                        i = GetVar(string, buffer, 1023, 0);
+                        i = GetVar(string, AROS_STRPTR_BUFFER(buffer), 1023, 0);
 
                         free(string);
 
@@ -1977,7 +1978,7 @@ DMSG("ASSIGN(%b:):\n",tdl->dol_Name);
                                     case DLT_LATE:
                                     case DLT_NONBINDING:
 DMSG("   %s\n",tdl->dol_misc.dol_assign.dol_AssignName);
-                                        ret = strdup(tdl->dol_misc.dol_assign.dol_AssignName);
+                                        ret = strdup(AROS_CSTR(tdl->dol_misc.dol_assign.dol_AssignName));
                                         break;
 
                                     default:
@@ -2143,13 +2144,13 @@ DMSG("   %s\n",ret);
                     }
 
                     ret[0] = 0;
-                    if (AddPart(ret, clip, MAXFILENAMELENGTH) == 0)
+                    if (AddPart(AROS_STRPTR_BUFFER(ret), clip, MAXFILENAMELENGTH) == 0)
                     {
                         error = DOSERROR;
                         traperr("AddPart(%s) failed!\n", clip);
                     }
                     free(clip);
-                    if (AddPart(ret, string, MAXFILENAMELENGTH) == 0)
+                    if (AddPart(AROS_STRPTR_BUFFER(ret), string, MAXFILENAMELENGTH) == 0)
                     {
                         error = DOSERROR;
                         traperr("AddPart(%s) failed!\n", string);
@@ -2380,7 +2381,7 @@ DMSG("   %s\n",ret);
                     GetString(current->next->arg);
                     patbuf = malloc(strlen(clip) * 2 + 2);
                     outofmem(patbuf);
-                    if (ParsePatternNoCase(clip, patbuf, strlen(clip) * 2 + 2) < 0)
+                    if (ParsePatternNoCase(clip, AROS_STRPTR_BUFFER(patbuf), strlen(clip) * 2 + 2) < 0)
                     {
                         current->parent->intval = 0;
                     }
@@ -2628,7 +2629,7 @@ DMSG("   %s\n",ret);
                     }
                     else if (preferences.pretend == 0 || GetPL(parameter, _SAFE).used == 1)
                     {
-                        current->parent->intval = OpenWorkbenchObject(string, TAG_DONE) ? 1 : 0;
+                        current->parent->intval = OpenWorkbenchObject(AROS_STRPTR_BUFFER(string), TAG_DONE) ? 1 : 0;
                     }
                     else
                     {
@@ -2659,11 +2660,11 @@ DMSG("   %s\n",ret);
                     GetString(current->arg);
                     if (cmd_type == _SHOWWBOBJECT)
                     {
-                        current->parent->intval = MakeWorkbenchObjectVisible(string, TAG_DONE) ? 1 : 0;
+                        current->parent->intval = MakeWorkbenchObjectVisible(AROS_STRPTR_BUFFER(string), TAG_DONE) ? 1 : 0;
                     }
                     else
                     {
-                        current->parent->intval = CloseWorkbenchObject(string, TAG_DONE) ? 1 : 0;
+                        current->parent->intval = CloseWorkbenchObject(AROS_STRPTR_BUFFER(string), TAG_DONE) ? 1 : 0;
                     }
                     free(string);
                 }
@@ -2869,7 +2870,9 @@ DMSG("   %s\n",ret);
                                 {
                                     if (which == _APPEND)
                                     {
-                                        ok = (Write(out, part.arg[i], strlen(part.arg[i])) == strlen(part.arg[i]));
+                                        const size_t length = strlen(part.arg[i]);
+                                        ok = length <= 0x7fffffffUL &&
+                                            Write(out, part.arg[i], (LONG)length) == (LONG)length;
                                     }
                                     else
                                     {
@@ -2937,10 +2940,8 @@ DMSG("   %s\n",ret);
             case _TOOLTYPE: /* Change an icon: (dest) (settooltype) (setdefaulttool) (setstack) (setposition) (noposition) */
                 if (current->next != NULL)
                 {
-                struct DiskObject *dobj;
                 ScriptArg *tag;
                 char **origtt, **tt;
-                char *origtool;
                 int usrconfirm = TRUE, ok = FALSE;
 
                     parameter = get_parameters(current->next, level);
@@ -2963,11 +2964,11 @@ DMSG("   %s\n",ret);
                         {
                             iconname[i - 5] = 0;
                         }
-                        dobj = GetDiskObject(iconname);
+                        struct DiskObject *dobj = GetDiskObject(iconname);
                         if (dobj != NULL)
                         {
                             origtt = (char **)dobj->do_ToolTypes;
-                            origtool = dobj->do_DefaultTool;
+                            STRPTR origtool = dobj->do_DefaultTool;
                             tt = tooltypes_clone(origtt);
                             /* (settooltype) tags in script order: one string deletes, two set */
                             for (tag = current->next ; tag != NULL ; tag = tag->next)
@@ -2989,7 +2990,7 @@ DMSG("   %s\n",ret);
                             dobj->do_ToolTypes = (STRPTR *)tt;
                             if (GetPL(parameter, _SETDEFAULTTOOL).used == 1 && GetPL(parameter, _SETDEFAULTTOOL).intval > 0)
                             {
-                                dobj->do_DefaultTool = GetPL(parameter, _SETDEFAULTTOOL).arg[0];
+                                dobj->do_DefaultTool = AROS_STRPTR_BUFFER(GetPL(parameter, _SETDEFAULTTOOL).arg[0]);
                             }
                             if (GetPL(parameter, _SETSTACK).used == 1)
                             {
@@ -3097,7 +3098,7 @@ DMSG("   %s\n",ret);
                             collect_stringargs(tag->cmd->next, level, &part);
                             if (part.intval >= 2)
                             {
-                                value = dobj->do_ToolTypes ? (char *)FindToolType((const STRPTR *)dobj->do_ToolTypes, part.arg[0]) : NULL;
+                                value = dobj->do_ToolTypes ? (char *)FindToolType((const STRPTR *)dobj->do_ToolTypes, AROS_STRPTR_BUFFER(part.arg[0])) : NULL;
                                 set_variable(part.arg[1], value ? value : "", 0);
                             }
                             free_parameter(part);
@@ -4366,7 +4367,7 @@ char *DynNameFromLock(BPTR lock)
         {
             break;
         }
-        if (NameFromLock(lock, dirName, size))
+        if (NameFromLock(lock, AROS_STRPTR_BUFFER(dirName), size))
         {
             break;
         }

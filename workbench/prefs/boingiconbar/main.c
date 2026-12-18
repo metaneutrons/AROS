@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2012-2019, The AROS Development Team. All rights reserved.
+    Copyright (C) 2012-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -9,6 +9,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <proto/alib.h>
+#include <aros/text.h>
 #include <proto/icon.h>
 #include <proto/intuition.h>
 #include <proto/muimaster.h>
@@ -32,8 +33,6 @@ int main(int argc, char **argv)
     Object *application;
     Object *window;
     struct DiskObject *disko;
-    static struct WBStartup *argmsg;
-    static struct WBArg *wb_arg;
     static STRPTR cxname;
 
     D(bug("[bib prefs] InitLocale\n"));
@@ -43,11 +42,10 @@ int main(int argc, char **argv)
 
     if (argc)
     {
-        cxname = argv[0];
+        cxname = AROS_STRPTR_BUFFER(argv[0]);
     } else {
-        argmsg = (struct WBStartup *)argv;
-        wb_arg = argmsg->sm_ArgList;
-        cxname = wb_arg->wa_Name;
+        struct WBStartup *argmsg = (struct WBStartup *)argv;
+        cxname = AROS_STRPTR_BUFFER(argmsg->sm_ArgList->wa_Name);
     }
     disko = GetDiskObject(cxname);
     

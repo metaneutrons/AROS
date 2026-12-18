@@ -23,6 +23,7 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 #include <aros/asmcall.h>
 
 #include <proto/exec.h>
@@ -381,7 +382,7 @@ VkResult vkl_flip_create(struct vkl_swapchain *sc, const VkSwapchainCreateInfoKH
     char mode[16];
     VkResult res = VK_ERROR_INITIALIZATION_FAILED;
 
-    vkl_flip_debug = GetVar("VK_DEBUG", mode, sizeof(mode), 0) > 0;
+    vkl_flip_debug = GetVar("VK_DEBUG", AROS_STRPTR_BUFFER(mode), sizeof(mode), 0) > 0;
 
     if (!dev->flipExts || !vkl_basebm || s->lost)
     {
@@ -390,7 +391,7 @@ VkResult vkl_flip_create(struct vkl_swapchain *sc, const VkSwapchainCreateInfoKH
     }
 
     /* VK_PRESENT=readback: never by scan-out */
-    if (GetVar("VK_PRESENT", mode, sizeof(mode), 0) > 0 && !stricmp(mode, "readback"))
+    if (GetVar("VK_PRESENT", AROS_STRPTR_BUFFER(mode), sizeof(mode), 0) > 0 && !stricmp(mode, "readback"))
         return res;
 
     /* the device must be the one the window's display belongs to */
