@@ -41,17 +41,11 @@ static Object *PCIWindow__OM_NEW(Class *cl, Object *self, struct opSet *msg)
         "Capabilities",
         NULL
     };
-    IPTR name, driver;
-    OOP_Object *pcihidd_obj =
-        (OOP_Object *)GetTagData(MUIA_PropertyWin_Object, 0, msg->ops_AttrList);
-
-//    OOP_GetAttr(pcihidd_obj, aHidd_HardwareName, &name);
-//    OOP_GetAttr(pcihidd_obj, aHidd_Name, &driver);
 
     self = (Object *) DoSuperNewTags
     (
         cl, self, NULL,
-        MUIA_Window_Title, (IPTR)name,
+        MUIA_Window_Title, PCIWindowTitle(msg->ops_AttrList, "PCI controller"),
         MUIA_Window_ID, MAKE_ID('P', 'C', 'I', 'C'),
         WindowContents, (IPTR)(RegisterObject,
             MUIA_Register_Titles, (IPTR) pagetitles,
