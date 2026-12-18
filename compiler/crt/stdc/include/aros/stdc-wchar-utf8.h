@@ -1,7 +1,7 @@
 #ifndef _STDC_WCHAR_UTF8_H
 #define _STDC_WCHAR_UTF8_H
 /*
-    Copyright © 2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 2025-2026, The AROS Development Team. All rights reserved.
     $Id$
 */
 
@@ -40,7 +40,8 @@ static __inline__ size_t WCHARFUNC(wcrtomb)(char *s, wchar_t wc, mbstate_t *ps) 
         s[1] = 0x80 | (wc & 0x3F);
         return 2;
     } else if (wc < 0x10000) {
-        if (wc >= 0xD800 && wc <= 0xDFFF) goto error;
+        if (wc >= 0xD800 && wc <= 0xDFFF)
+            goto error;
         s[0] = 0xE0 | (wc >> 12);
         s[1] = 0x80 | ((wc >> 6) & 0x3F);
         s[2] = 0x80 | (wc & 0x3F);

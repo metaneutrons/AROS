@@ -2,7 +2,7 @@
 #define _AROS_TYPES_SIGACTION_S_H
 
 /*
-    Copyright © 2010-2012, The AROS Development Team. All rights reserved.
+    Copyright (C) 2010-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     Desc: POSIX.1-2008 struct sigaction definition
