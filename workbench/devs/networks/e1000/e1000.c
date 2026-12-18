@@ -1192,8 +1192,6 @@ void e1000func_alloc_rx_buffers_fake(struct net_device *unit,
                                    struct e1000_rx_ring *rx_ring,
                                    int cleaned_count)
 {
-    struct e1000_rx_desc *rx_desc;
-    struct e1000_rx_buffer *buffer_info;
     unsigned int i;
 
     i = rx_ring->next_to_use;
@@ -1428,13 +1426,14 @@ BOOL e1000func_clean_rx_irq(struct net_device *unit,
     struct IOSana2Req *request, *request_tail;
     struct eth_frame *frame;
 
-    unsigned int i, total_rx_bytes=0, total_rx_packets=0;
+    D(unsigned int total_rx_bytes = 0;)
+    unsigned int i, total_rx_packets=0;
     int cleaned_count = 0;
     UBYTE status = 0;
     ULONG length, errors = 0;
     ULONG frag_len = unit->e1ku_rx_frag_len, frag_errors = unit->e1ku_rx_frag_errors;
     UWORD packet_type;	/* unsigned: IPv6 ethertype 0x86dd must not sign-extend */
-    BOOL accepted, is_orphan, cleaned = FALSE, update = FALSE;
+    BOOL accepted, is_orphan, cleaned = FALSE;
     BOOL assembling = unit->e1ku_rx_assembling, frag_ok = unit->e1ku_rx_frag_ok;
 
     i = rx_ring->next_to_clean;
@@ -1558,7 +1557,7 @@ BOOL e1000func_clean_rx_irq(struct net_device *unit,
         length -= ETH_CRCSIZE;
 
         /* probably a little skewed due to removing CRC */
-        total_rx_bytes += length;
+        D(total_rx_bytes += length;)
         total_rx_packets++;
 
         /* Receive Checksum Offload */
@@ -1693,8 +1692,6 @@ next_desc:
      )
 
     unit->e1ku_stats.PacketsReceived += total_rx_packets;
-    //adapter->total_rx_packets += total_rx_packets;
-    //adapter->total_rx_bytes += total_rx_bytes;
     D(bug("[%s] %s: Received %d packets (%d bytes)\n", unit->e1ku_name, __func__, total_rx_packets, total_rx_bytes);)
 
     return cleaned;
