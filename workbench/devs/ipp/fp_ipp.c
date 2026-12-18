@@ -182,7 +182,7 @@ static LONG post(const char *uri, const UBYTE *data, LONG datalen, UBYTE *buf, L
 {
     struct sockaddr_in sin;
     struct hostent *he;
-    struct timeval tv = { HTTP_TIMEOUT, 0 };
+    struct timeval tv = { .tv_sec = HTTP_TIMEOUT, .tv_usec = 0 };
     char host[128], head[512];
     const char *path, *h;
     UWORD port;
