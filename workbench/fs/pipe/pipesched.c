@@ -70,11 +70,8 @@ static void FailPipeWrite (PIPEDATA *pipe, WAITINGDATA *wd);
 ** the pipe change in such a way that more requests for it can be honored.
 */
 
-void  StartPipeIO (pkt, iotype)
-
-struct DosPacket  *pkt;
-IOTYPE            iotype;     /* assumed only PIPEREAD or PIPEWRITE */
-
+void  StartPipeIO (struct DosPacket *pkt,
+    IOTYPE iotype /* assumed only PIPEREAD or PIPEWRITE */)
 { PIPEKEY      *pipekey;
   PIPEDATA     *pipe;
   WAITINGDATA  *wd;
@@ -142,10 +139,7 @@ SPIOEXIT:
 ** will be discarded.
 */
 
-void  CheckWaiting (pipe)
-
-PIPEDATA  *pipe;
-
+void  CheckWaiting (PIPEDATA *pipe)
 { BYTE         change;
   WAITINGDATA  *wd;
   ULONG        amt;
@@ -232,11 +226,7 @@ PIPEDATA  *pipe;
 ** later write gets the error.
 */
 
-static void  FailPipeWrite (pipe, wd)
-
-PIPEDATA     *pipe;
-WAITINGDATA  *wd;
-
+static void  FailPipeWrite (PIPEDATA *pipe, WAITINGDATA *wd)
 { struct DosPacket  *pkt= wd->pkt;
   LONG              written= pkt->dp_Arg3 - wd->pktinfo.pipewait.len;
 
@@ -259,11 +249,7 @@ WAITINGDATA  *wd;
 ** tap window.)
 */
 
-static void  EndPipeIO (pipe, wd)
-
-PIPEDATA     *pipe;
-WAITINGDATA  *wd;
-
+static void  EndPipeIO (PIPEDATA *pipe, WAITINGDATA *wd)
 { struct DosPacket   *pkt, *tappkt;
   struct FileHandle  *taphandle;
 
@@ -318,10 +304,7 @@ WAITINGDATA  *wd;
 ** A pointer to the packet is returned, or NULL if it could not be allocated.
 */
 
-struct DosPacket  *AllocPacket (ReplyPort)
-
-struct MsgPort  *ReplyPort;
-
+struct DosPacket  *AllocPacket (struct MsgPort *ReplyPort)
 { struct Message    *msg;
   struct DosPacket  *pkt;
 
@@ -351,10 +334,7 @@ struct MsgPort  *ReplyPort;
 ** A DosPacket/exec Message pair is freed.
 */
 
-void  FreePacket (pkt)
-
-struct DosPacket  *pkt;
-
+void  FreePacket (struct DosPacket *pkt)
 { if (pkt != NULL)
     { if (pkt->dp_Link != NULL)
         FreeMem (pkt->dp_Link, sizeof (struct Message));
@@ -369,15 +349,8 @@ struct DosPacket  *pkt;
 ** The indicated fields are filled into the packet and it is sent.
 */
 
-void  StartTapIO (pkt, Type, Arg1, Arg2, Arg3, Handler)
-
-struct DosPacket  *pkt;
-SIPTR              Type;
-SIPTR              Arg1;
-SIPTR              Arg2;
-SIPTR              Arg3;
-struct MsgPort    *Handler;
-
+void  StartTapIO (struct DosPacket *pkt, SIPTR Type, SIPTR Arg1, SIPTR Arg2,
+    SIPTR Arg3, struct MsgPort *Handler)
 { pkt->dp_Type= Type;
   pkt->dp_Arg1= Arg1;
   pkt->dp_Arg2= Arg2;
@@ -393,10 +366,7 @@ struct MsgPort    *Handler;
 ** CloseTap() and EndPipeIO().
 */
 
-void  HandleTapReply (pkt)
-
-struct DosPacket  *pkt;
-
+void  HandleTapReply (struct DosPacket *pkt)
 { WAITINGDATA  *wd;
 
 

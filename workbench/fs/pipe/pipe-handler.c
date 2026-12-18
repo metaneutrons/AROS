@@ -165,10 +165,7 @@ static struct DosPacket *QuickGetPkt (register struct MsgPort  *port);
 ** if there is some initialization error.
 */
 
-void  handler (StartPkt)
-
-struct DosPacket  *StartPkt;
-
+void  handler (struct DosPacket *StartPkt)
 { char              *cp;
   struct Task       *Task;
   ULONG             PipeMask, TapReplyMask, WakeupMask, SigMask;
@@ -382,10 +379,7 @@ QUIT:
 ** if the port is empty.  The message is removed from the port.
 ** A related macro, QuickReplyPkt() is provided in pipe-handler.h.
 */
-static struct DosPacket  *QuickGetPkt (port)
-
-register struct MsgPort  *port;
-
+static struct DosPacket  *QuickGetPkt (register struct MsgPort *port)
 { register struct Message  *msg;
 
   return  ((msg= GetMsg (port)) == NULL)
@@ -400,10 +394,7 @@ register struct MsgPort  *port;
 ** to the pipe returns.  Otherwise, NULL returns.
 */
 
-PIPEDATA  *FindPipe (name)
-
-char  *name;
-
+PIPEDATA  *FindPipe (char *name)
 { PIPEDATA  *p;
   char      *cp;
 
