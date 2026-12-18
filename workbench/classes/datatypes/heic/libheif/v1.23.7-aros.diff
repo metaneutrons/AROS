@@ -255,3 +255,37 @@ diff -ruN libheif-1.23.7/libheif/codecs/uncompressed/unc_boxes.cc libheif-1.23.7
 +    cmpd->add_component({heif_cmpd_component_type_Cr, {}});
 +    cmpd->add_component({heif_cmpd_component_type_Cb, {}});
      uncC->set_sampling_type(sampling_mode_420);
+@@ -970,4 +970,4 @@
+ static uint64_t MAX_OFFSET_UNIT_CODE_3 = std::numeric_limits<uint32_t>::max();
+-
++
+-const uint8_t Box_icef::get_required_offset_code(uint64_t offset) const
++uint8_t Box_icef::get_required_offset_code(uint64_t offset) const
+ {
+@@ -989,4 +989,4 @@
+ static uint64_t MAX_SIZE_UNIT_CODE_3 = std::numeric_limits<uint32_t>::max();
+-
++
+-const uint8_t Box_icef::get_required_size_code(uint64_t size) const
++uint8_t Box_icef::get_required_size_code(uint64_t size) const
+ {
+diff -ruN libheif-1.23.7/libheif/codecs/uncompressed/unc_boxes.h libheif-1.23.7.aros/libheif/codecs/uncompressed/unc_boxes.h
+--- libheif-1.23.7/libheif/codecs/uncompressed/unc_boxes.h
++++ libheif-1.23.7.aros/libheif/codecs/uncompressed/unc_boxes.h
+@@ -340,4 +340,4 @@
+ private:
+-  const uint8_t get_required_offset_code(uint64_t offset) const;
+-  const uint8_t get_required_size_code(uint64_t size) const;
++  uint8_t get_required_offset_code(uint64_t offset) const;
++  uint8_t get_required_size_code(uint64_t size) const;
+ };
+diff -ruN libheif-1.23.7/libheif/image/image_description.h libheif-1.23.7.aros/libheif/image/image_description.h
+--- libheif-1.23.7/libheif/image/image_description.h
++++ libheif-1.23.7.aros/libheif/image/image_description.h
+@@ -445,4 +445,4 @@
+   }
+-
++
+-  const heif_omaf_image_projection get_omaf_image_projection() const {
++  heif_omaf_image_projection get_omaf_image_projection() const {
+     return m_omaf_image_projection;
