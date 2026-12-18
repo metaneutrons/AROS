@@ -1,6 +1,6 @@
 #define DEBUG 0
 /*
-    Copyright (c) 2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2026, The AROS Development Team. All rights reserved.
 
     Desc: Goodix GT911 touch controller.
 
@@ -30,6 +30,7 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/oop.h>
@@ -56,7 +57,7 @@
 #define GT911_CONTACT_BYTES     8
 #define GT911_REPORT_BYTES      (1 + GT911_MAX_CONTACTS * GT911_CONTACT_BYTES)
 
-static CONST_STRPTR gt911ChipName = "GT911";
+static CONST_STRPTR gt911ChipName = AROS_CONST_STRPTR("GT911");
 
 static BOOL gt911_xfer(OOP_Class *cl, OOP_Object *dev,
                        UBYTE *w, ULONG wlen, UBYTE *r, ULONG rlen)
@@ -173,7 +174,7 @@ OOP_Object *GT911__Root__New(OOP_Class *cl, OOP_Object *o,
     if (!bus || !pref || pref > 0x7F || alt > 0x7F)
     {
         bug("[GT911] refused: bus %p, address %02lx/%02lx\n", bus,
-            (ULONG)pref, (ULONG)alt);
+            (unsigned long)pref, (unsigned long)alt);
         return NULL;
     }
     o = (OOP_Object *)OOP_DoSuperMethod(cl, o, (OOP_Msg)msg);
@@ -285,7 +286,7 @@ BOOL GT911__Hidd_TouchController__Start(OOP_Class *cl, OOP_Object *o,
         id[1] >= 0x20 && id[1] < 0x7F ? id[1] : '?',
         id[2] >= 0x20 && id[2] < 0x7F ? id[2] : '?',
         id[3] >= 0x20 && id[3] < 0x7F ? id[3] : '.',
-        data->firmware, data->res_x, data->res_y);
+        data->firmware, (unsigned long)data->res_x, (unsigned long)data->res_y);
     return TRUE;
 }
 
