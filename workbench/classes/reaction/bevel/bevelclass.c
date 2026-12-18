@@ -6,6 +6,7 @@
 #define DEBUG 0
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/intuition.h>
 #include <proto/utility.h>
 #include <proto/graphics.h>
@@ -435,7 +436,7 @@ static void bevel_render(struct BevelData *data, struct RastPort *rp,
         UWORD pen = data->bd_TextPen ? data->bd_TextPen : pens[TEXTPEN];
         WORD textX = x + 8;
         WORD textY = y;
-        ULONG len = strlen(data->bd_Label);
+        ULONG len = strlen(AROS_CSTR(data->bd_Label));
 
         SetAPen(rp, pens[BACKGROUNDPEN]);
         RectFill(rp, textX - 2, textY - 1,

@@ -1,7 +1,7 @@
 /*
  * ntfs.handler - New Technology FileSystem handler
  *
- * Copyright (C) 2012-2025 The AROS Development Team
+ * Copyright (C) 2012-2026 The AROS Development Team
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the same terms as AROS itself.
@@ -12,6 +12,7 @@
 #define USE_INLINE_STDARG
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/errors.h>
 
 #include <dos/dos.h>
@@ -247,11 +248,11 @@ void DoDiskInsert(void)
 
             return;
         } else if (err == IOERR_BADADDRESS) {
-            ErrorMessage("Your device does not support 64-bit\n"
+            ErrorMessage(AROS_CONST_STRPTR("Your device does not support 64-bit\n"
                          "access to the disk while it is needed!\n"
                          "In order to prevent data damage access to\n"
                          "this disk was blocked.\n"
-                         "Please upgrade your device driver.");
+                         "Please upgrade your device driver."));
         }
 
         _FreeVecPooled(glob->mempool, fs_data);
@@ -417,12 +418,12 @@ ULONG AccessDisk(BOOL do_write, ULONG num, ULONG nblocks, ULONG block_size, UBYT
         if (num + nblocks <= glob->data->first_device_sector) {
             if (num != glob->last_num) {
                 glob->last_num = num;
-                ErrorMessage("A handler attempted to %s %lu sector(s) starting\n"
+                ErrorMessage(AROS_CONST_STRPTR("A handler attempted to %s %lu sector(s) starting\n"
                              "from %lu, before the actual volume space.\n"
                              "First volume sector is %lu, sector size is %lu.\n"
                              "Either your disk is damaged or it is a bug in\n"
                              "the handler. Please check your disk and/or\n"
-                             "report this problem to the developers team.",
+                             "report this problem to the developers team."),
                              (IPTR)(do_write ? "write" : "read"), nblocks, num,
                              glob->data->first_device_sector, block_size);
             }
@@ -437,12 +438,12 @@ ULONG AccessDisk(BOOL do_write, ULONG num, ULONG nblocks, ULONG block_size, UBYT
         if (num >= end) {
             if (num != glob->last_num) {
                 glob->last_num = num;
-                ErrorMessage("A handler attempted to %s %lu sector(s) starting\n"
+                ErrorMessage(AROS_CONST_STRPTR("A handler attempted to %s %lu sector(s) starting\n"
                              "from %lu, beyond the actual volume space.\n"
                              "Last volume sector is %lu, sector size is %lu.\n"
                              "Either your disk is damaged or it is a bug in\n"
                              "the handler. Please check your disk and/or\n"
-                             "report this problem to the developers team.",
+                             "report this problem to the developers team."),
                              (IPTR)(do_write ? "write" : "read"), nblocks, num,
                              end - 1, block_size);
             }

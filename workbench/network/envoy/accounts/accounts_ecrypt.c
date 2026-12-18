@@ -7,13 +7,14 @@
 */
 
 #include <string.h>
+#include <aros/text.h>
 #include "accounts_intern.h"
 
 STRPTR AccECrypt(STRPTR buffer, CONST_STRPTR password, CONST_STRPTR username)
 {
     LONG v[12];
-    ULONG plen = password ? strlen(password) : 0;
-    ULONG ulen = username ? strlen(username) : 0;
+    ULONG plen = password ? strlen(AROS_CSTR(password)) : 0;
+    ULONG ulen = username ? strlen(AROS_CSTR(username)) : 0;
     int i, k;
 
     for (i = 0; i < 12; i++)

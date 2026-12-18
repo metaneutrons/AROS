@@ -7,6 +7,7 @@
 /**************************************************************************************************/
 
 #include <stdio.h>
+#include <aros/text.h>
 #include <string.h>
 
 #include <proto/exec.h>
@@ -75,7 +76,7 @@ BOOL is_menubarlabelclass_image(struct Image *im, struct GadToolsBase_intern *Ga
                 DEBUG_FREEMENUS(bug("is_menubarlabelclass_image: ID %p\n",cl->cl_ID));
                 if (cl->cl_ID)
                 {
-                    if (strcmp(cl->cl_ID, MENUBARLABELCLASS) == 0)
+                    if (strcmp(AROS_CSTR(cl->cl_ID), MENUBARLABELCLASS) == 0)
                     {
                         DEBUG_FREEMENUS(bug("is_menubarlabelclass_image: barlabel\n"));
                         is_barlabel = TRUE;
@@ -116,7 +117,7 @@ struct Menu * makemenutitle(struct NewMenu * newmenu,
     *p = 0;
     menu = (struct Menu *)(p + 1);
     menu->Flags               = (newmenu->nm_Flags & NM_MENUDISABLED) ^ MENUENABLED;
-    menu->MenuName            = (STRPTR)newmenu->nm_Label;
+    menu->MenuName            = (BYTE *)newmenu->nm_Label;
     GTMENU_USERDATA(menu) = newmenu->nm_UserData;
 
     return menu;
@@ -256,7 +257,7 @@ struct MenuItem * makemenuitem(struct NewMenu * newmenu,
 
                 menuitem->Flags &= ~ITEMENABLED;
 
-                menuitem->ItemFill = NewObjectA(NULL, MENUBARLABELCLASS, barlabel_tags);
+                menuitem->ItemFill = NewObjectA(NULL, ((UBYTE[]){MENUBARLABELCLASS}), barlabel_tags);
 
                 DEBUG_ALLOCMENUS(bug("makemenuitem: BarImage 0x%lx\n",menuitem->ItemFill));
 
@@ -515,7 +516,7 @@ static WORD MyIntuiTextLength(struct VisualInfo *vi, struct IntuiText *it,
     }
     else
     {
-        width = TextLength(&vi->vi_screen->RastPort, it->IText, strlen(it->IText));
+        width = TextLength(&vi->vi_screen->RastPort, it->IText, strlen(AROS_CSTR(it->IText)));
     }
 
     return width;
@@ -831,7 +832,7 @@ BOOL layoutmenuitems(struct MenuItem * firstitem,
         }
         
         menuwidth = maxx - minx + 1;
-        titlewidth = TextLength(&vi->vi_screen->RastPort, menu->MenuName, strlen(menu->MenuName));
+        titlewidth = TextLength(&vi->vi_screen->RastPort, AROS_STRPTR_BUFFER(menu->MenuName), strlen(AROS_CHAR_BUFFER(menu->MenuName)));
         
         if (titlewidth > menuwidth)
         {

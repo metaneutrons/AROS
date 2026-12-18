@@ -1,11 +1,12 @@
 /*
     Copyright (C) 1995-1997 Stefan Stuntz.
-    Copyright (C) 2009-2025, The AROS Development Team.
+    Copyright (C) 2009-2026, The AROS Development Team.
     All rights reserved.
 
 */
 
 #include <proto/muiscreen.h>
+#include <aros/text.h>
 #include <proto/graphics.h>
 #include <proto/alib.h>
 #include <proto/intuition.h>
@@ -101,8 +102,8 @@ LONG ScreenList_DisplayFunc(struct Hook *hook, char **array, struct MUI_PubScree
         static char buf1[30], buf2[30];
         strcpy(buf1, "\33b\33u");
         strcpy(buf2, "\33b\33u");
-        strcat(buf1, GetStr(MSG_LIST_SCREENNAME));
-        strcat(buf2, GetStr(MSG_LIST_SCREENMODE));
+        strcat(buf1, AROS_CSTR(GetStr(MSG_LIST_SCREENNAME)));
+        strcat(buf2, AROS_CSTR(GetStr(MSG_LIST_SCREENMODE)));
         *array++ = "";
         *array++ = buf1;
         *array   = buf2;
@@ -126,14 +127,14 @@ LONG ScreenList_DisplayFunc(struct Hook *hook, char **array, struct MUI_PubScree
         */
         {
             if (!GetDisplayInfoData(0, (UBYTE *)&ni, sizeof(ni), DTAG_NAME, desc->DisplayID))
-                strcpy(ni.Name, GetStr(MSG_LIST_UNKNOWNMODE));
+                strcpy(AROS_CHAR_BUFFER(ni.Name), AROS_CSTR(GetStr(MSG_LIST_UNKNOWNMODE)));
 
             sprintf(buf2, "\33O[%p]", (void *)data->inormal[TestPubScreen(desc->Name) ? 1 : 0]);
         }
 
         *array++ = buf2;
         *array++ = buf1;
-        *array   = ni.Name;
+        *array   = AROS_CHAR_BUFFER(ni.Name);
     }
 
     return 0;

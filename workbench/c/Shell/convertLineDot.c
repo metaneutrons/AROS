@@ -3,6 +3,7 @@
  */
 
 #include <exec/memory.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
 
@@ -31,7 +32,7 @@ static LONG getArgumentIdx(ShellState *ss, STRPTR name, LONG len)
     {
         a = ss->arguments->args + i;
 
-        if (a->namelen == len && strncmp(a->name, name, len) == 0)
+        if (a->namelen == len && strncmp(AROS_CSTR(a->name), AROS_CSTR(name), len) == 0)
             return i;
     }
 

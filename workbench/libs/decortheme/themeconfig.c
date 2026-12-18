@@ -5,6 +5,7 @@
 */
 
 #include <proto/dos.h>
+#include <aros/text.h>
 #include <dos/var.h>
 #include <proto/exec.h>
 
@@ -18,10 +19,15 @@
 #define DEBUG 0
 #include <aros/debug.h>
 
+static STRPTR FindText(STRPTR text, const char *key)
+{
+    return AROS_STRPTR_BUFFER(strstr(AROS_CHAR_BUFFER(text), key));
+}
+
 static STRPTR SkipChars(STRPTR v)
 {
     STRPTR c;
-    c = strstr(v, "=");
+    c = FindText(v, "=");
     return ++c;
 }
 
@@ -29,7 +35,7 @@ static LONG GetInt(STRPTR v)
 {
     STRPTR c;
     c = SkipChars(v);
-    return (LONG) atol(c);
+    return (LONG) atol(AROS_CSTR(c));
 }
 
 static void GetIntegers(STRPTR v, LONG *v1, LONG *v2)
@@ -42,17 +48,17 @@ static void GetIntegers(STRPTR v, LONG *v1, LONG *v2)
     D(bug("Decoration/GetIntegers: c='%s'\n", c));
     if (c)
     {
-        cnt = sscanf(c, "%31s %31s", va1, va2);
+        cnt = sscanf(AROS_CSTR(c), "%31s %31s", va1, va2);
         D(bug("Decoration/GetIntegers: va1='%s', va2='%s'\n", va1, va2));
         if (cnt == 1)
         {
             *v1 = -1;
-            *v2 = atol(va1);
+            *v2 = atol(AROS_CSTR(va1));
         }
         else if (cnt == 2)
         {
-            *v1 = atol(va1);
-            *v2 = atol(va2);
+            *v1 = atol(AROS_CSTR(va1));
+            *v2 = atol(AROS_CSTR(va2));
         }
     }
 }
@@ -66,7 +72,7 @@ static void GetTripleIntegers(STRPTR v, LONG *v1, LONG *v2, LONG *v3)
     ch = SkipChars(v);
     if (ch)
     {
-        cnt = sscanf(ch, "%x %x %d", &a, &b, &c);
+        cnt = sscanf(AROS_CSTR(ch), "%x %x %d", &a, &b, &c);
         if (cnt == 3)
         {
             *v1 = a;
@@ -84,7 +90,7 @@ static void GetColors(STRPTR v, LONG *v1, LONG *v2)
     ch = SkipChars(v);
     if (ch)
     {
-        cnt = sscanf(ch, "%x %x", &a, &b);
+        cnt = sscanf(AROS_CSTR(ch), "%x %x", &a, &b);
         if (cnt == 2)
         {
             *v1 = a;
@@ -96,9 +102,12 @@ static void GetColors(STRPTR v, LONG *v1, LONG *v2)
     }
 }
 
-static BOOL GetBool(STRPTR v, STRPTR id)
+static BOOL GetBool(CONST_STRPTR v, const char *id)
 {
-    if (strstr(v, id)) return TRUE; else return FALSE;
+    if (strstr(AROS_CSTR(v), id))
+        return TRUE;
+    else
+        return FALSE;
 }
 
 /* Reads the menu settings found in 'name', a file beneath the theme.
@@ -139,45 +148,49 @@ static void LoadMenuConfig(STRPTR path, CONST_STRPTR name, struct DecorConfig * 
             line = FGets(file, buffer, 256);
             if (line)
             {
-                if ((v = strstr(line, "TileLeft ")) == line)
+                if ((v = FindText(line, "TileLeft ")) == line)
                 {
                     dc->MenuTileLeft = GetInt(v);
                     dc->MenuIsTiled = TRUE;
                 }
-                else  if ((v = strstr(line, "TileTop ")) == line)
+                else  if ((v = FindText(line, "TileTop ")) == line)
                 {
                     dc->MenuTileTop = GetInt(v);
                     dc->MenuIsTiled = TRUE;
                 }
-                else  if ((v = strstr(line, "TileRight ")) == line)
+                else  if ((v = FindText(line, "TileRight ")) == line)
                 {
                     dc->MenuTileRight = GetInt(v);
                     dc->MenuIsTiled = TRUE;
                 }
-                else  if ((v = strstr(line, "TileBottom ")) == line)
+                else  if ((v = FindText(line, "TileBottom ")) == line)
                 {
                     dc->MenuTileBottom = GetInt(v);
                     dc->MenuIsTiled = TRUE;
                 }
-                else if ((v = strstr(line, "InnerLeft ")) == line)
+                else if ((v = FindText(line, "InnerLeft ")) == line)
                 {
                     dc->MenuInnerLeft = GetInt(v);
                 }
-                else  if ((v = strstr(line, "InnerTop ")) == line)
+                else  if ((v = FindText(line, "InnerTop ")) == line)
                 {
                     dc->MenuInnerTop = GetInt(v);
                 }
-                else  if ((v = strstr(line, "InnerRight ")) == line)
+                else  if ((v = FindText(line, "InnerRight ")) == line)
                 {
                     dc->MenuInnerRight = GetInt(v);
                 }
-                else  if ((v = strstr(line, "InnerBottom ")) == line)
+                else  if ((v = FindText(line, "InnerBottom ")) == line)
                 {
                     dc->MenuInnerBottom = GetInt(v);
                 }
-                else if ((v = strstr(line, "HighlightTint ")) == line)
+                else if ((v = FindText(line, "HighlightTint ")) == line)
                 {
-                    GetColors(v, &dc->MenuHighlightTint, NULL);
+                    {
+                        LONG tint = (LONG)dc->MenuHighlightTint;
+                        GetColors(v, &tint, NULL);
+                        dc->MenuHighlightTint = (ULONG)tint;
+                    }
                 }
             }
         }
@@ -347,150 +360,150 @@ static void LoadSystemConfig(STRPTR path, CONST_STRPTR name, struct DecorConfig 
             if (line)
             {
                 D(bug("Decoration/ReadSystemConfig: Parsing line '%s'\n", line));
-                if ((v = strstr(line, "DecorVers ")) == line) {
+                if ((v = FindText(line, "DecorVers ")) == line) {
                     dc->DecorVers = GetInt(v);
-                } else if ((v = strstr(line, "DefaultSize ")) == line) {
+                } else if ((v = FindText(line, "DefaultSize ")) == line) {
                     dc->DefaultSize = GetInt(v);
-                } else if ((v = strstr(line, "NoInactiveSelected ")) == line) {
+                } else if ((v = FindText(line, "NoInactiveSelected ")) == line) {
                     dc->GadgetsThreeState = GetBool(v, "Yes");
-                } else if ((v = strstr(line, "FrameStyle ")) == line) {
+                } else if ((v = FindText(line, "FrameStyle ")) == line) {
                     dc->WinFrameStyle = GetInt(v);
-                } else if ((v = strstr(line, "BarRounded ")) == line) {
+                } else if ((v = FindText(line, "BarRounded ")) == line) {
                     dc->BarRounded = GetBool(v, "Yes");
-                } else if ((v = strstr(line, "WindowTitleMode ")) == line) {
+                } else if ((v = FindText(line, "WindowTitleMode ")) == line) {
                     dc->TitleOutline = GetBool(v, "Outline");
                     dc->TitleShadow = GetBool(v, "Shadow");
-                } else if ((v = strstr(line, "FillTitleBar ")) == line) {
+                } else if ((v = FindText(line, "FillTitleBar ")) == line) {
                     dc->FillTitleBar = GetBool(v, "Yes");
-                } else if ((v = strstr(line, "BarMasking ")) == line) {
+                } else if ((v = FindText(line, "BarMasking ")) == line) {
                     dc->BarMasking = GetBool(v, "Yes");
-                } else if ((v = strstr(line, "CloseRight ")) == line) {
+                } else if ((v = FindText(line, "CloseRight ")) == line) {
                     dc->CloseGadgetOnRight = GetBool(v, "Yes");
-                } else if ((v = strstr(line, "UseGradients ")) == line) {
+                } else if ((v = FindText(line, "UseGradients ")) == line) {
                     dc->UseGradients = GetBool(v, "Yes");
-                } else if ((v = strstr(line, "BarLayout ")) == line) {
+                } else if ((v = FindText(line, "BarLayout ")) == line) {
                     dc->BarVertical = GetBool(v, "Vertical");
-                } else  if ((v = strstr(line, "RightBorderGads ")) == line) {
+                } else  if ((v = FindText(line, "RightBorderGads ")) == line) {
                     dc->RightBorderGadgets = GetInt(v);
-                } else  if ((v = strstr(line, "HorScrollerHeight ")) == line) {
+                } else  if ((v = FindText(line, "HorScrollerHeight ")) == line) {
                     dc->HorizScrollerHeight = GetInt(v);
-                } else  if ((v = strstr(line, "ScrollerInnerSpacing ")) == line) {
+                } else  if ((v = FindText(line, "ScrollerInnerSpacing ")) == line) {
                     dc->ScrollerInnerSpacing = GetInt(v);
-                } else  if ((v = strstr(line, "BottomBorderGads ")) == line) {
+                } else  if ((v = FindText(line, "BottomBorderGads ")) == line) {
                     dc->BottomBorderGadgets = GetInt(v);
-                } else  if ((v = strstr(line, "RightBorderNoGads ")) == line) {
+                } else  if ((v = FindText(line, "RightBorderNoGads ")) == line) {
                     dc->RightBorderNoGadgets = GetInt(v);
-                } else  if ((v = strstr(line, "BottomBorderNoGads ")) == line) {
+                } else  if ((v = FindText(line, "BottomBorderNoGads ")) == line) {
                     dc->BottomBorderNoGadgets = GetInt(v);
-                } else  if ((v = strstr(line, "BarHeight ")) == line) {
+                } else  if ((v = FindText(line, "BarHeight ")) == line) {
                     dc->BarHeight = GetInt(v); //screen, window
-                } else  if ((v = strstr(line, "BarFrame ")) == line) {
+                } else  if ((v = FindText(line, "BarFrame ")) == line) {
                     dc->BarFrame = GetInt(v);
-                } else  if ((v = strstr(line, "BarJoinTB ")) == line) {
+                } else  if ((v = FindText(line, "BarJoinTB ")) == line) {
                     GetIntegers(v, &dc->BarJoinTB_o, &dc->BarJoinTB_s);
-                } else  if ((v = strstr(line, "BarPreGadget ")) == line) {
+                } else  if ((v = FindText(line, "BarPreGadget ")) == line) {
                     GetIntegers(v, &dc->BarPreGadget_o, &dc->BarPreGadget_s);
-                } else  if ((v = strstr(line, "BarPre ")) == line) {
+                } else  if ((v = FindText(line, "BarPre ")) == line) {
                     GetIntegers(v, &dc->BarPre_o, &dc->BarPre_s);
-                } else  if ((v = strstr(line, "BarLGadgetFill ")) == line) {
+                } else  if ((v = FindText(line, "BarLGadgetFill ")) == line) {
                     GetIntegers(v, &dc->BarLGadgetFill_o, &dc->BarLGadgetFill_s);
-                } else  if ((v = strstr(line, "BarJoinGB ")) == line) {
+                } else  if ((v = FindText(line, "BarJoinGB ")) == line) {
                     GetIntegers(v, &dc->BarJoinGB_o, &dc->BarJoinGB_s);
-                } else  if ((v = strstr(line, "BarLFill ")) == line) {
+                } else  if ((v = FindText(line, "BarLFill ")) == line) {
                     GetIntegers(v, &dc->BarLFill_o, &dc->BarLFill_s);
-                } else  if ((v = strstr(line, "BarJoinBT ")) == line) {
+                } else  if ((v = FindText(line, "BarJoinBT ")) == line) {
                     GetIntegers(v, &dc->BarJoinBT_o, &dc->BarJoinBT_s);
-                } else  if ((v = strstr(line, "BarTitleFill ")) == line) {
+                } else  if ((v = FindText(line, "BarTitleFill ")) == line) {
                     GetIntegers(v, &dc->BarTitleFill_o, &dc->BarTitleFill_s);
-                } else  if ((v = strstr(line, "BarRFill ")) == line) {
+                } else  if ((v = FindText(line, "BarRFill ")) == line) {
                     GetIntegers(v, &dc->BarRFill_o, &dc->BarRFill_s);
-                } else  if ((v = strstr(line, "BarJoinBG ")) == line) {
+                } else  if ((v = FindText(line, "BarJoinBG ")) == line) {
                     GetIntegers(v, &dc->BarJoinBG_o, &dc->BarJoinBG_s);
-                } else  if ((v = strstr(line, "BarRGadgetFill ")) == line) {
+                } else  if ((v = FindText(line, "BarRGadgetFill ")) == line) {
                     GetIntegers(v, &dc->BarRGadgetFill_o, &dc->BarRGadgetFill_s);
-                } else  if ((v = strstr(line, "BarPostGadget ")) == line) {
+                } else  if ((v = FindText(line, "BarPostGadget ")) == line) {
                     GetIntegers(v, &dc->BarPostGadget_o, &dc->BarPostGadget_s);
-                } else  if ((v = strstr(line, "BarPost ")) == line) {
+                } else  if ((v = FindText(line, "BarPost ")) == line) {
                     GetIntegers(v, &dc->BarPost_o, &dc->BarPost_s);
-                } else  if ((v = strstr(line, "ContainerTop ")) == line) {
+                } else  if ((v = FindText(line, "ContainerTop ")) == line) {
                     GetIntegers(v, &dc->ContainerTop_o, &dc->ContainerTop_s);
-                } else  if ((v = strstr(line, "ContainerVertTile ")) == line) {
+                } else  if ((v = FindText(line, "ContainerVertTile ")) == line) {
                     GetIntegers(v, &dc->ContainerVertTile_o, &dc->ContainerVertTile_s);
-                } else  if ((v = strstr(line, "KnobTop ")) == line) {
+                } else  if ((v = FindText(line, "KnobTop ")) == line) {
                     GetIntegers(v, &dc->KnobTop_o, &dc->KnobTop_s);
-                } else  if ((v = strstr(line, "KnobTileTop ")) == line) {
+                } else  if ((v = FindText(line, "KnobTileTop ")) == line) {
                     GetIntegers(v, &dc->KnobTileTop_o, &dc->KnobTileTop_s);
-                } else  if ((v = strstr(line, "KnobVertGripper ")) == line) {
+                } else  if ((v = FindText(line, "KnobVertGripper ")) == line) {
                     GetIntegers(v, &dc->KnobVertGripper_o, &dc->KnobVertGripper_s);
-                } else  if ((v = strstr(line, "KnobTileBottom ")) == line) {
+                } else  if ((v = FindText(line, "KnobTileBottom ")) == line) {
                     GetIntegers(v, &dc->KnobTileBottom_o, &dc->KnobTileBottom_s);
-                } else  if ((v = strstr(line, "KnobBottom ")) == line) {
+                } else  if ((v = FindText(line, "KnobBottom ")) == line) {
                     GetIntegers(v, &dc->KnobBottom_o, &dc->KnobBottom_s);
-                } else  if ((v = strstr(line, "ContainerBottom ")) == line) {
+                } else  if ((v = FindText(line, "ContainerBottom ")) == line) {
                     GetIntegers(v, &dc->ContainerBottom_o, &dc->ContainerBottom_s);
-                } else  if ((v = strstr(line, "ContainerLeft ")) == line) {
+                } else  if ((v = FindText(line, "ContainerLeft ")) == line) {
                     GetIntegers(v, &dc->ContainerLeft_o, &dc->ContainerLeft_s);
-                } else  if ((v = strstr(line, "ContainerHorTile ")) == line) {
+                } else  if ((v = FindText(line, "ContainerHorTile ")) == line) {
                     GetIntegers(v, &dc->ContainerHorTile_o, &dc->ContainerHorTile_s);
-                } else  if ((v = strstr(line, "KnobLeft ")) == line) {
+                } else  if ((v = FindText(line, "KnobLeft ")) == line) {
                     GetIntegers(v, &dc->KnobLeft_o, &dc->KnobLeft_s);
-                } else  if ((v = strstr(line, "KnobTileLeft ")) == line) {
+                } else  if ((v = FindText(line, "KnobTileLeft ")) == line) {
                     GetIntegers(v, &dc->KnobTileLeft_o, &dc->KnobTileLeft_s);
-                } else  if ((v = strstr(line, "KnobHorGripper ")) == line) {
+                } else  if ((v = FindText(line, "KnobHorGripper ")) == line) {
                     GetIntegers(v, &dc->KnobHorGripper_o, &dc->KnobHorGripper_s);
-                } else  if ((v = strstr(line, "KnobTileRight ")) == line) {
+                } else  if ((v = FindText(line, "KnobTileRight ")) == line) {
                     GetIntegers(v, &dc->KnobTileRight_o, &dc->KnobTileRight_s);
-                } else  if ((v = strstr(line, "KnobRight ")) == line) {
+                } else  if ((v = FindText(line, "KnobRight ")) == line) {
                     GetIntegers(v, &dc->KnobRight_o, &dc->KnobRight_s);
-                } else  if ((v = strstr(line, "ContainerRight ")) == line) {
+                } else  if ((v = FindText(line, "ContainerRight ")) == line) {
                     GetIntegers(v, &dc->ContainerRight_o, &dc->ContainerRight_s);
-                } else  if ((v = strstr(line, "AddSize ")) == line) {
+                } else  if ((v = FindText(line, "AddSize ")) == line) {
                     GetIntegers(v, &dc->SizeAddX, &dc->SizeAddY);
-                } else  if ((v = strstr(line, "AddUpDown ")) == line) {
+                } else  if ((v = FindText(line, "AddUpDown ")) == line) {
                     GetIntegers(v, &dc->UpDownAddX, &dc->UpDownAddY);
-                } else  if ((v = strstr(line, "AddLeftRight ")) == line) {
+                } else  if ((v = FindText(line, "AddLeftRight ")) == line) {
                     GetIntegers(v, &dc->LeftRightAddX, &dc->LeftRightAddY);
-                } else  if ((v = strstr(line, "ActivatedGradient ")) == line) {
+                } else  if ((v = FindText(line, "ActivatedGradient ")) == line) {
                     GetTripleIntegers(v, &dc->ActivatedGradientColor_s, &dc->ActivatedGradientColor_e, &dc->ActivatedGradientColor_a);
-                } else  if ((v = strstr(line, "DeactivatedGradient ")) == line) {
+                } else  if ((v = FindText(line, "DeactivatedGradient ")) == line) {
                     GetTripleIntegers(v, &dc->DeactivatedGradientColor_s, &dc->DeactivatedGradientColor_e, &dc->DeactivatedGradientColor_a);
-                } else  if ((v = strstr(line, "ShadeValues ")) == line) {
+                } else  if ((v = FindText(line, "ShadeValues ")) == line) {
                     GetTripleIntegers(v, &dc->ShadeValues_l, &dc->ShadeValues_m, &dc->ShadeValues_d);
-                } else  if ((v = strstr(line, "BaseColors ")) == line) {
+                } else  if ((v = FindText(line, "BaseColors ")) == line) {
                     GetColors(v, &dc->BaseColors_a, &dc->BaseColors_d);
-                } else  if ((v = strstr(line, "WindowTitleColors ")) == line) {
+                } else  if ((v = FindText(line, "WindowTitleColors ")) == line) {
                     GetColors(v, &dc->TitleColorText, &dc->TitleColorShadow);
-                } else if ((v = strstr(line, "LeftBorder ")) == line) {
+                } else if ((v = FindText(line, "LeftBorder ")) == line) {
                     dc->LeftBorder = GetInt(v);
-                } else  if ((v = strstr(line, "RightBorder ")) == line) {
+                } else  if ((v = FindText(line, "RightBorder ")) == line) {
                     dc->RightBorder = GetInt(v);
-                } else  if ((v = strstr(line, "BottomBorder ")) == line) {
+                } else  if ((v = FindText(line, "BottomBorder ")) == line) {
                     dc->BottomBorder = GetInt(v);
-                } else  if ((v = strstr(line, "LogoOffset ")) == line) {
+                } else  if ((v = FindText(line, "LogoOffset ")) == line) {
                     dc->SLogoOffset = GetInt(v);
-                } else  if ((v = strstr(line, "TitleOffset ")) == line) {
+                } else  if ((v = FindText(line, "TitleOffset ")) == line) {
                     dc->STitleOffset = GetInt(v);
-                } else  if ((v = strstr(line, "SBarHeight ")) == line) {
+                } else  if ((v = FindText(line, "SBarHeight ")) == line) {
                     dc->SBarHeight = GetInt(v);
-                } else  if ((v = strstr(line, "SBarFrame ")) == line) {
+                } else  if ((v = FindText(line, "SBarFrame ")) == line) {
                     dc->SBarFrame = GetInt(v);
-                } else  if ((v = strstr(line, "SBarChildPre ")) == line) {
+                } else  if ((v = FindText(line, "SBarChildPre ")) == line) {
                     GetIntegers(v, &dc->SBarChildPre_o, &dc->SBarChildPre_s);
-                } else  if ((v = strstr(line, "SBarChildFill ")) == line) {
+                } else  if ((v = FindText(line, "SBarChildFill ")) == line) {
                     GetIntegers(v, &dc->SBarChildFill_o, &dc->SBarChildFill_s);
-                } else  if ((v = strstr(line, "SBarChildPost ")) == line) {
+                } else  if ((v = FindText(line, "SBarChildPost ")) == line) {
                     GetIntegers(v, &dc->SBarChildPost_o, &dc->SBarChildPost_s);
-                } else  if ((v = strstr(line, "SBarGadPre ")) == line) {
+                } else  if ((v = FindText(line, "SBarGadPre ")) == line) {
                     GetIntegers(v, &dc->SBarGadPre_o, &dc->SBarGadPre_s);
-                } else  if ((v = strstr(line, "SBarGadFill ")) == line) {
+                } else  if ((v = FindText(line, "SBarGadFill ")) == line) {
                     GetIntegers(v, &dc->SBarGadFill_o, &dc->SBarGadFill_s);
-                } else  if ((v = strstr(line, "SBarGadPost ")) == line) {
+                } else  if ((v = FindText(line, "SBarGadPost ")) == line) {
                     GetIntegers(v, &dc->SBarGadPost_o, &dc->SBarGadPost_s);
-                } else  if ((v = strstr(line, "LUTBaseColors ")) == line) {
+                } else  if ((v = FindText(line, "LUTBaseColors ")) == line) {
                     GetColors(v, &dc->LUTBaseColors_a, &dc->LUTBaseColors_d);
-                } else  if ((v = strstr(line, "ScreenTitleColors ")) == line) {
+                } else  if ((v = FindText(line, "ScreenTitleColors ")) == line) {
                     GetColors(v, &dc->STitleColorText, &dc->STitleColorShadow);
-                } else if ((v = strstr(line, "ScreenTitleMode ")) == line) {
+                } else if ((v = FindText(line, "ScreenTitleMode ")) == line) {
                     dc->STitleOutline = GetBool(v, "Outline");
                     dc->STitleShadow = GetBool(v, "Shadow");
                 }
@@ -539,11 +552,11 @@ ULONG FindThemeSizes(CONST_STRPTR path, ULONG *sizes, ULONG maxsizes)
     LONG                    len;
     ULONG                   count = 0, i, j;
 
-    len = strlen(path) + sizeof(DECORTHEME_IMAGEDIR) + 2;
+    len = strlen(AROS_CSTR(path)) + sizeof(DECORTHEME_IMAGEDIR) + 2;
     dirname = AllocVec(len, MEMF_ANY | MEMF_CLEAR);
     if (!dirname)
         return 0;
-    strcpy(dirname, path);
+    strcpy(AROS_CHAR_BUFFER(dirname), AROS_CSTR(path));
     AddPart(dirname, DECORTHEME_IMAGEDIR, len);
 
     lock = Lock(dirname, ACCESS_READ);
@@ -648,21 +661,21 @@ struct DecorConfig * LoadConfig(STRPTR path, ULONG size)
     if (!dc)
         return NULL;
 
-    dc->ThemePath = AllocVec(strlen(path) + 1, MEMF_ANY | MEMF_CLEAR);
+    dc->ThemePath = AllocVec(strlen(AROS_CSTR(path)) + 1, MEMF_ANY | MEMF_CLEAR);
     if (!dc->ThemePath)
     {
         FreeVec(dc);
         return NULL;
     }
-    strcpy(dc->ThemePath, path);
+    strcpy(AROS_CHAR_BUFFER(dc->ThemePath), AROS_CSTR(path));
 
     D(bug("Decoration/LoadConfig: dc->ThemePath=%p('%s')\n", dc->ThemePath, dc->ThemePath));
 
-    LoadMenuConfig(path, "Menu/Config", dc, TRUE);
+    LoadMenuConfig(path, AROS_CONST_STRPTR("Menu/Config"), dc, TRUE);
 
     D(bug("Decoration/LoadConfig: menu config loaded\n"));
 
-    LoadSystemConfig(path, "System/Config", dc, TRUE);
+    LoadSystemConfig(path, AROS_CONST_STRPTR("System/Config"), dc, TRUE);
 
     D(bug("Decoration/LoadConfig: system config loaded\n"));
 
@@ -685,7 +698,7 @@ struct DecorConfig * LoadConfig(STRPTR path, ULONG size)
     {
         TEXT name[48];
 
-        snprintf(name, sizeof(name), DECORTHEME_IMAGEDIR "/%lupt/Config", (unsigned long)dc->ImageSize);
+        snprintf(AROS_CHAR_BUFFER(name), sizeof(name), DECORTHEME_IMAGEDIR "/%lupt/Config", (unsigned long)dc->ImageSize);
         LoadMenuConfig(path, name, dc, FALSE);
         LoadSystemConfig(path, name, dc, FALSE);
     }
@@ -703,11 +716,11 @@ ULONG GetDecorVers(STRPTR path)
     LONG    len;
     ULONG   version = 0;
 
-    len = strlen(path) + sizeof("System/Config") + 2;
+    len = strlen(AROS_CSTR(path)) + sizeof("System/Config") + 2;
     name = AllocVec(len, MEMF_ANY | MEMF_CLEAR);
     if (!name)
         return 0;
-    strcpy(name, path);
+    strcpy(AROS_CHAR_BUFFER(name), AROS_CSTR(path));
     AddPart(name, "System/Config", len);
 
     file = Open(name, MODE_OLDFILE);
@@ -717,7 +730,7 @@ ULONG GetDecorVers(STRPTR path)
 
     while ((line = FGets(file, buffer, sizeof(buffer))) != NULL)
     {
-        if ((v = strstr(line, "DecorVers ")) == line)
+        if ((v = FindText(line, "DecorVers ")) == line)
         {
             version = GetInt(v);
             break;

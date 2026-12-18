@@ -7,6 +7,7 @@
 /*********************************************************************************************/
 
 #include <stdio.h>
+#include <aros/text.h>
 #include <string.h>
 #include <stdlib.h>
 
@@ -323,20 +324,20 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
     {
         if (!Prefs_Load(from))
         {
-            ShowMessage("Can't read from input file");
+            ShowMessage(AROS_CONST_STRPTR("Can't read from input file"));
             return FALSE;
         }
     }
     else
     {
-        if (!Prefs_Load(PREFS_PATH_ENV))
+        if (!Prefs_Load(((UBYTE[]){PREFS_PATH_ENV})))
         {
-            if (!Prefs_Load(PREFS_PATH_ENVARC))
+            if (!Prefs_Load(((UBYTE[]){PREFS_PATH_ENVARC})))
             {
                 ShowMessage
                 (
-                    "Can't read from file " PREFS_PATH_ENVARC
-                    ".\nUsing default values."
+                    AROS_CONST_STRPTR("Can't read from file " PREFS_PATH_ENVARC
+                    ".\nUsing default values.")
                 );
                 Prefs_Default(0);
             }
@@ -353,7 +354,7 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
         }
         else
         {
-            ShowMessage("Cant' open " PREFS_PATH_ENV " for writing.");
+            ShowMessage(AROS_CONST_STRPTR("Cant' open " PREFS_PATH_ENV " for writing."));
         }
     }
     if (save)
@@ -366,7 +367,7 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
         }
         else
         {
-            ShowMessage("Cant' open " PREFS_PATH_ENVARC " for writing.");
+            ShowMessage(AROS_CONST_STRPTR("Cant' open " PREFS_PATH_ENVARC " for writing."));
         }
     }
     return TRUE;
@@ -385,7 +386,7 @@ BOOL Prefs_Default(int PrinterUnit)
 
     D(bug("Prefs_Default: Unit %d\n", PrinterUnit));
 
-    strcpy(txt->pt_Driver, "PostScript");
+    strcpy(AROS_CHAR_BUFFER(txt->pt_Driver), "PostScript");
     txt->pt_Port = PP_PARALLEL;   /* Actually, unused */
     txt->pt_PaperType = PT_SINGLE;
     txt->pt_PaperSize = PS_US_LETTER;
@@ -398,10 +399,10 @@ BOOL Prefs_Default(int PrinterUnit)
 
     unit->pu_UnitNum = PrinterUnit; /* printtofile.device unit == printer.device unit */
     unit->pu_OpenDeviceFlags = 0;
-    strcpy(unit->pu_DeviceName, "printtofile");
+    strcpy(AROS_CHAR_BUFFER(unit->pu_DeviceName), "printtofile");
 
     devunit->pd_UnitNum = PrinterUnit;
-    snprintf(devunit->pd_UnitName, sizeof(devunit->pd_UnitName), "Unit %d", PrinterUnit);
+    snprintf(AROS_CHAR_BUFFER(devunit->pd_UnitName), sizeof(devunit->pd_UnitName), "Unit %d", PrinterUnit);
 
     gfx->pg_Aspect = PA_HORIZONTAL;
     gfx->pg_Shade = PS_COLOR;

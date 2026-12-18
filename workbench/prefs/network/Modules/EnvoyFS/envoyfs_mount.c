@@ -17,6 +17,7 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
 
@@ -34,7 +35,7 @@ BOOL EFS_ReadMount(const struct NetPrefsMountInfo *mi, struct MountedShare *ms)
     int f = 0;
 
     if (mi->nmi_Filesystem == NULL
-        || strcasecmp(FilePart((STRPTR)mi->nmi_Filesystem), EFS_HANDLER) != 0)
+        || strcasecmp(AROS_CSTR(FilePart((STRPTR)mi->nmi_Filesystem)), EFS_HANDLER) != 0)
         return FALSE;
     if (mi->nmi_Unit == NULL)
         return FALSE;
@@ -107,7 +108,7 @@ BOOL EFS_WriteMount(FILE *f, const struct MountedShare *ms)
 /* Defaults for a freshly added Envoy share. */
 void EFS_InitShare(struct MountedShare *ms, CONST_STRPTR domain)
 {
-    strlcpy(ms->ms_device, EFS_DEFAULTDEV, sizeof(ms->ms_device));
+    strlcpy(AROS_CHAR_BUFFER(ms->ms_device), EFS_DEFAULTDEV, sizeof(ms->ms_device));
     ms->ms_host[0]   = '\0';
     ms->ms_volume[0] = '\0';
     ms->ms_user[0]   = '\0';

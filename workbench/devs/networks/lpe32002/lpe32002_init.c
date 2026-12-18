@@ -29,6 +29,7 @@
  */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/resident.h>
 #include <exec/io.h>
 #include <exec/errors.h>
@@ -81,7 +82,7 @@ static struct pci_device_ids lpe_devices[] =
 #if defined(__OOP_NOATTRBASES__)
 static CONST_STRPTR const GM_UNIQUENAME(AttrBaseIDs)[] =
 {
-    IID_Hidd_PCIDevice,
+    AROS_CONST_STRPTR(IID_Hidd_PCIDevice),
     NULL
 };
 #endif
@@ -89,9 +90,9 @@ static CONST_STRPTR const GM_UNIQUENAME(AttrBaseIDs)[] =
 #if defined(__OOP_NOMETHODBASES__)
 static CONST_STRPTR const GM_UNIQUENAME(MethBaseIDs)[] =
 {
-    IID_Hidd_PCI,
-    IID_Hidd_PCIDevice,
-    IID_Hidd_PCIDriver,
+    AROS_CONST_STRPTR(IID_Hidd_PCI),
+    AROS_CONST_STRPTR(IID_Hidd_PCIDevice),
+    AROS_CONST_STRPTR(IID_Hidd_PCIDriver),
     NULL
 };
 #endif
@@ -123,7 +124,7 @@ AROS_UFH3(void, GM_UNIQUENAME(PCI_Enumerator),
                 __func__, lpe_devices[devid_count].devicename, DeviceID));
 
             if (HIDD_PCIDevice_Obtain(pciDevice,
-                    LIBBASE->lpeb_Device.dd_Library.lib_Node.ln_Name) != NULL)
+                    AROS_CONST_STRPTR(LIBBASE->lpeb_Device.dd_Library.lib_Node.ln_Name)) != NULL)
             {
                 D(bug("[lpe32002] %s: Device is already owned!\n", __func__));
                 break;
@@ -165,7 +166,7 @@ static int GM_UNIQUENAME(Init)(LIBBASETYPEPTR LIBBASE)
     NEWLIST(&LIBBASE->lpeb_Units);
 
 #if defined(__OOP_NOLIBBASE__)
-    if ((LIBBASE->lpeb_OOPBase = OpenLibrary("oop.library", 0)) == NULL)
+    if ((LIBBASE->lpeb_OOPBase = OpenLibrary(AROS_CONST_STRPTR("oop.library"), 0)) == NULL)
         return FALSE;
 #endif
 
@@ -187,7 +188,7 @@ static int GM_UNIQUENAME(Init)(LIBBASETYPEPTR LIBBASE)
     }
 #endif
 
-    LIBBASE->lpeb_PCI = OOP_NewObject(NULL, CLID_Hidd_PCI, NULL);
+    LIBBASE->lpeb_PCI = OOP_NewObject(NULL, AROS_CONST_STRPTR(CLID_Hidd_PCI), NULL);
     if (LIBBASE->lpeb_PCI)
     {
         D(bug("[lpe32002] %s: PCI HIDD @ %p\n", __func__, LIBBASE->lpeb_PCI));

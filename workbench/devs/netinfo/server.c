@@ -12,6 +12,7 @@
 #endif
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -46,14 +47,14 @@ SAVEDS ASM LONG NetInfoStartup(void)
         dev->nid_WorkerID = GetETaskID(FindTask(NULL));
         D(bug("[NetInfo:Server] %s: device @ 0x%p\n", __func__, dev));
 
-        len = GetVar("SYS/userdb", buf, sizeof(buf), GVF_GLOBAL_ONLY);
+        len = GetVar("SYS/userdb", AROS_STRPTR_BUFFER(buf), sizeof(buf), GVF_GLOBAL_ONLY);
         if (len > 0) {
-            dev->nid_dbuser = StrDup(buf);
+            dev->nid_dbuser = AROS_CSTR(StrDup(AROS_CONST_STRPTR(buf)));
         } else
             dev->nid_dbuser = dbuser_default;
-        len = GetVar("SYS/groupdb", buf, sizeof(buf), GVF_GLOBAL_ONLY);
+        len = GetVar("SYS/groupdb", AROS_STRPTR_BUFFER(buf), sizeof(buf), GVF_GLOBAL_ONLY);
         if (len > 0) {
-            dev->nid_dbgroup = StrDup(buf);
+            dev->nid_dbgroup = AROS_CSTR(StrDup(AROS_CONST_STRPTR(buf)));
         } else
             dev->nid_dbgroup = dbgroup_default;
 
@@ -257,7 +258,7 @@ void ExpungeUnit(struct NetInfoDevice *nid, struct Unit *u)
     D(bug("[NetInfo:Server] %s: unit map @ 0x%p\n", __func__, nim));
     if (nim == NULL) {
         /* We should do an Alert */
-        InMsg("CloseDevice(): illegal unit pointer %lx", u);
+        InMsg(AROS_CONST_STRPTR("CloseDevice(): illegal unit pointer %lx"), u);
     } else {
         ObtainSemaphore(nim->nim_PointerLock);
         nim->nim_OpenCnt--;

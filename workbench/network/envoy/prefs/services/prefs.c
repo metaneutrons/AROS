@@ -9,6 +9,7 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <exec/memory.h>
@@ -37,7 +38,7 @@ BOOL Prefs_Default(VOID)
 {
     FreePrefsEntries(&SvcList);
     SvcAutoRun = TRUE;
-    return AddPrefsEntry(&SvcList, DEFAULT_NAME, DEFAULT_PATH, TRUE) != NULL;
+    return AddPrefsEntry(&SvcList, AROS_CONST_STRPTR(DEFAULT_NAME), AROS_CONST_STRPTR(DEFAULT_PATH), TRUE) != NULL;
 }
 
 BOOL Prefs_Load(CONST_STRPTR filename)
@@ -87,13 +88,13 @@ BOOL Prefs_LoadAutoRun(CONST_STRPTR filename)
 
 BOOL Prefs_SaveAutoRun(CONST_STRPTR filename)
 {
-    CONST_STRPTR text = SvcAutoRun ? "True" : "False";
+    CONST_STRPTR text = AROS_CONST_STRPTR(SvcAutoRun ? "True" : "False");
     BPTR fh;
     BOOL ok;
 
     if (!(fh = Open(filename, MODE_NEWFILE)))
         return FALSE;
-    ok = Write(fh, (APTR)text, strlen(text)) == (LONG)strlen(text);
+    ok = Write(fh, (APTR)text, strlen(AROS_CSTR(text))) == (LONG)strlen(AROS_CSTR(text));
     Close(fh);
     return ok;
 }
@@ -138,7 +139,7 @@ BOOL Prefs_ImportFH(BPTR fh)
         ok = CopyFH(fh, tmp);
         Close(tmp);
         if (ok)
-            ok = Prefs_Load(name);
+            ok = Prefs_Load(AROS_CONST_STRPTR(name));
         DeleteFile(name);
     }
     return ok;
@@ -151,7 +152,7 @@ BOOL Prefs_ExportFH(BPTR fh)
     BOOL ok = FALSE;
 
     TempName(name, sizeof(name));
-    if (Prefs_Save(name) && (tmp = Open(name, MODE_OLDFILE)))
+    if (Prefs_Save(AROS_CONST_STRPTR(name)) && (tmp = Open(name, MODE_OLDFILE)))
     {
         ok = CopyFH(tmp, fh);
         Close(tmp);
@@ -170,18 +171,18 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
     {
         if (!Prefs_Load(from))
         {
-            Printf("Services: cannot read %s\n", from);
+            Printf(AROS_CONST_STRPTR("Services: cannot read %s\n"), from);
             return FALSE;
         }
     }
-    else if (!Prefs_Load(PREFS_PATH_ENV) && !Prefs_Load(PREFS_PATH_ENVARC))
+    else if (!Prefs_Load(AROS_CONST_STRPTR(PREFS_PATH_ENV)) && !Prefs_Load(AROS_CONST_STRPTR(PREFS_PATH_ENVARC)))
         Prefs_Default();
 
     ok = TRUE;
     if (use || save)
-        ok = Prefs_Save(PREFS_PATH_ENV);
+        ok = Prefs_Save(AROS_CONST_STRPTR(PREFS_PATH_ENV));
     if (save)
-        ok = Prefs_Save(PREFS_PATH_ENVARC) && ok;
+        ok = Prefs_Save(AROS_CONST_STRPTR(PREFS_PATH_ENVARC)) && ok;
     if (!ok)
         PutStr("Services: cannot write the preferences\n");
     return ok;
