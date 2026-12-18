@@ -291,7 +291,6 @@ void
 icmp6_input(void *args, ...)
 {
     struct mbuf  *m = args;
-    struct ip6_hdr   *ip6;
     struct icmp6_hdr *icmp6;
     struct mbuf *n;
     int off, icmp6len;
@@ -301,7 +300,6 @@ icmp6_input(void *args, ...)
     off = va_arg(va, int);
     va_end(va);
 
-    ip6 = mtod(m, struct ip6_hdr *);
 
     /* pull up icmp6 header */
     if(m->m_len < off + ICMPv6_HDRLEN &&
@@ -309,7 +307,6 @@ icmp6_input(void *args, ...)
         icmp6stat.icp6s_tooshort++;
         return;
     }
-    ip6   = mtod(m, struct ip6_hdr *);
     icmp6 = (struct icmp6_hdr *)(mtod(m, u_int8_t *) + off);
     icmp6len = m->m_pkthdr.len - off;
 
@@ -477,14 +474,14 @@ icmp6_error(struct mbuf *m, int type, int code, int param)
 
     /* never send ICMPv6 errors in response to multicast, nor to a packet
      * whose source does not identify a single node (RFC 4443 2.4 (e)) */
-    if(IN6_IS_ADDR_MULTICAST(&oip6->ip6_dst) ||
-            IN6_IS_ADDR_UNSPECIFIED(&oip6->ip6_src) ||
-            IN6_IS_ADDR_MULTICAST(&oip6->ip6_src)) {
+    osrc = oip6->ip6_src;
+    odst = oip6->ip6_dst;
+    if(IN6_IS_ADDR_MULTICAST(&odst) ||
+            IN6_IS_ADDR_UNSPECIFIED(&osrc) ||
+            IN6_IS_ADDR_MULTICAST(&osrc)) {
         m_freem(m);
         return;
     }
-    osrc = oip6->ip6_src;
-    odst = oip6->ip6_dst;
     /* never send ICMPv6 errors in response to ICMPv6 errors */
     if(oip6->ip6_nxt == IPPROTO_ICMPV6) {
         struct icmp6_hdr *oicmp6 = (struct icmp6_hdr *)(oip6 + 1);
