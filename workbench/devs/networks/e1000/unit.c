@@ -359,7 +359,6 @@ AROS_INTH1(e1000func_IntHandler,struct e1000Unit *,unit)
 {
     AROS_INTFUNC_INIT
 
-    struct Device *TimerBase = unit->e1ku_TimerSlowReq->tr_node.io_Device;
 	int rx_cleaned, tx_cleaned, i, j;
 
     ULONG icr = E1000_READ_REG((struct e1000_hw *)unit->e1ku_Private00, E1000_ICR);
@@ -1057,18 +1056,18 @@ struct e1000Unit *CreateUnit(struct e1000Base *e1KBase, OOP_Object *pciDevice)
                 unit->e1ku_irqhandler.is_Node.ln_Type = NT_INTERRUPT;
                 unit->e1ku_irqhandler.is_Node.ln_Pri = 100;
                 unit->e1ku_irqhandler.is_Node.ln_Name = LIBBASE->e1kb_Device.dd_Library.lib_Node.ln_Name;
-                unit->e1ku_irqhandler.is_Code = (VOID_FUNC)e1000func_IntHandler;
+                unit->e1ku_irqhandler.is_Code = AROS_INT_SERVER(e1000func_IntHandler);
                 unit->e1ku_irqhandler.is_Data = unit;
 
                 unit->e1ku_touthandler.is_Node.ln_Type = NT_INTERRUPT;
                 unit->e1ku_touthandler.is_Node.ln_Pri = 100;
                 unit->e1ku_touthandler.is_Node.ln_Name = LIBBASE->e1kb_Device.dd_Library.lib_Node.ln_Name;
-                unit->e1ku_touthandler.is_Code = (VOID_FUNC)e1000func_WatchdogHandler;
+                unit->e1ku_touthandler.is_Code = AROS_INT_SERVER(e1000func_WatchdogHandler);
                 unit->e1ku_touthandler.is_Data = unit;
 
                 unit->e1ku_tx_int.is_Node.ln_Type = NT_INTERRUPT;
                 unit->e1ku_tx_int.is_Node.ln_Name = AROS_CHAR_BUFFER(unit->e1ku_name);
-                unit->e1ku_tx_int.is_Code = (VOID_FUNC)e1000func_TX_Int;
+                unit->e1ku_tx_int.is_Code = AROS_INT_SERVER(e1000func_TX_Int);
                 unit->e1ku_tx_int.is_Data = unit;
 
                 for (i = 0; i < REQUEST_QUEUE_COUNT; i++)
