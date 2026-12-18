@@ -779,7 +779,7 @@ static IPTR Group__MUIM_AddObject(struct IClass *cl, Object *obj, Msg msg)
         { MUIA_NoNotify,        TRUE    },
         { MUIA_NestedDisabled,  TRUE    },
         { MUIA_Disabled,        FALSE   },
-        { TAG_DONE                      }
+        { TAG_DONE, 0                   }
     };
 
     DoMethodA(data->family, (Msg) msg);
@@ -837,7 +837,6 @@ IPTR Group__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     struct MUI_GroupData *data;
     struct TagItem *tags, *tag;
     BOOL bad_children = FALSE;
-    IPTR disabled = FALSE;
     IPTR frame = MUIV_Frame_None;
 
     D(bug("[group.mui] OM_NEW, object 0x%p\n", obj));
@@ -958,19 +957,6 @@ IPTR Group__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
          * Also MUI_Layout() uses this. Probably for speed up reason  */
         _flags(obj) |= MADF_ISVIRTUALGROUP;
     }
-
-#if (0)
-    // kalamatee : disabled as unnecessary.
-    // Object is created before children are added, so MUIA_Disabled is set
-    // and OM_ADDMEMBER (called on the children) already does this.
-
-    /* will forward MUIA_Disabled to children */
-    get(obj, MUIA_Disabled, &disabled);
-    if (disabled)
-    {
-        set(obj, MUIA_Disabled, TRUE);
-    }
-#endif
 
     /* This is only used for virtual groups */
     data->ehn.ehn_Events = IDCMP_MOUSEBUTTONS;  /* Will be filled on demand */
@@ -2450,7 +2436,7 @@ static void
 minmax_2d_rows_pass(struct MUI_GroupData *data, struct MinList *children,
     struct MUI_MinMax *req, WORD maxmin_height, WORD maxdef_height)
 {
-    int i, j;
+    ULONG i;
     APTR cstate;
     Object *child;
 
@@ -2465,7 +2451,7 @@ minmax_2d_rows_pass(struct MUI_GroupData *data, struct MinList *children,
 
         data->row_infos[i].weight = 0;
 
-        j = 0;
+        ULONG j = 0;
         while ((child = NextObject(&cstate)))
         {
             if (IS_HIDDEN(child))
@@ -2516,7 +2502,7 @@ static void
 minmax_2d_columns_pass(struct MUI_GroupData *data, struct MinList *children,
     struct MUI_MinMax *req, WORD maxmin_width, WORD maxdef_width)
 {
-    int i, j;
+    ULONG i;
     APTR cstate;
     Object *child;
 
@@ -2528,7 +2514,7 @@ minmax_2d_columns_pass(struct MUI_GroupData *data, struct MinList *children,
 
         data->col_infos[i].weight = 0;
 
-        j = 0;
+        ULONG j = 0;
         /* process all children to get children on a column */
         cstate = children->mlh_Head;
         while ((child = NextObject(&cstate)))
@@ -3415,7 +3401,7 @@ static void Layout2D_weight_constraint(struct MUI_GroupData *data,
     WORD total_size_height, WORD total_size_width,
     WORD *total_init_height, WORD *total_init_width)
 {
-    int i;
+    ULONG i;
     ULONG total_weight_vert = data->vert_weight_sum;
     ULONG total_weight_horiz = data->horiz_weight_sum;
 
@@ -3554,7 +3540,7 @@ layout_2d_distribute_space(struct MUI_GroupData *data,
     LONG top;
     LONG col_width;
     LONG row_height;
-    int i, j;
+    ULONG i;
 
     /*
      * pass 2 : distribute space
@@ -3569,7 +3555,7 @@ layout_2d_distribute_space(struct MUI_GroupData *data,
 
         /* max height for children in this row */
         row_height = row_infos[i].dim;
-        j = 0;
+        ULONG j = 0;
         /* for each column */
         while ((child = NextObject(&cstate)))
         {

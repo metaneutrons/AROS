@@ -270,8 +270,7 @@ static void RenderRegisterTabItem(struct IClass *cl, Object *obj,
 {
     struct Register_DATA *data = INST_DATA(cl, obj);
     struct RegisterTabItem *ri = &data->items[item];
-    struct TextExtent extent;
-    WORD x, y;
+    WORD x;
     WORD top_item_bar_y;
     WORD bottom_item_bar_y;
     WORD left_item_bar_x;
@@ -283,7 +282,6 @@ static void RenderRegisterTabItem(struct IClass *cl, Object *obj,
     if ((item < 0) || (item >= data->numitems))
         return;
 
-    y = data->top + ri->y1;
 
     if (data->active == item)
     {
@@ -532,7 +530,6 @@ static void SetHardCoord(Object *obj, struct Register_DATA *data)
 IPTR Register__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
 {
     struct Register_DATA *data;
-    int i;
     IPTR tmp = 0;
 
     obj =
@@ -794,7 +791,7 @@ IPTR Register__MUIM_Layout(struct IClass *cl, Object *obj,
 
     get(obj, MUIA_Group_ActivePage, &active);
 
-    if (active != data->active)
+    if ((SIPTR)active != data->active)
     {
         data->oldactive = data->active;
         data->active = active;
