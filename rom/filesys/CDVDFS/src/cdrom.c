@@ -409,7 +409,10 @@ CDROM *Open_CDROM
             break;
 
         cd->cache_mem_handler.is_Node.ln_Name = "CDVDFS cache";
-        cd->cache_mem_handler.is_Code = (VOID_FUNC)CDCacheLowMemHandler;
+        {
+            LONG (*entry)(struct MemHandlerData *, CDROM *, struct ExecBase *) = CDCacheLowMemHandler;
+            cd->cache_mem_handler.is_Code = (void (*)(void))entry;
+        }
         cd->cache_mem_handler.is_Data = cd;
         AddMemHandler(&cd->cache_mem_handler);
         cd->cache_mem_handler_added = TRUE;
@@ -425,7 +428,7 @@ CDROM *Open_CDROM
             cd->changeint.is_Node.ln_Type = NT_INTERRUPT;
             cd->changeint.is_Node.ln_Name = "CDFS ChangeInt";
             cd->changeint.is_Data = (APTR)global;
-            cd->changeint.is_Code = (VOID_FUNC)CDChangeHandler;
+            cd->changeint.is_Code = AROS_INT_SERVER(CDChangeHandler);
             cd->iochangeint->io_Length  = sizeof(struct Interrupt);
             cd->iochangeint->io_Data    = &cd->changeint;
             cd->iochangeint->io_Command = TD_ADDCHANGEINT;
