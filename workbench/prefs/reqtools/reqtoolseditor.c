@@ -1,5 +1,5 @@
 /*
-   Copyright (C) 2013-2022, The AROS Development Team. All rights reserved.
+   Copyright (C) 2013-2026, The AROS Development Team. All rights reserved.
 */
 
 #define DEBUG 0
@@ -249,9 +249,9 @@ IPTR ReqToolsEditor__OM_NEW
     D(bug("[ReqToolsEditor.class] %s()\n", __PRETTY_FUNCTION__));
 
     selectdefaultshook.h_Entry = HookEntry;
-    selectdefaultshook.h_SubEntry = (HOOKFUNC)SelectDefaultsHook;
+    selectdefaultshook.h_SubEntry = SelectDefaultsHook;
     updatedefaultshook.h_Entry = HookEntry;
-    updatedefaultshook.h_SubEntry = (HOOKFUNC)UpdateDefaultsHook;
+    updatedefaultshook.h_SubEntry = UpdateDefaultsHook;
 
     colorwheelstyle_labels[0] = _(MSG_WHEEL_NONE);
     colorwheelstyle_labels[1] = _(MSG_WHEEL_SIMPLE);
