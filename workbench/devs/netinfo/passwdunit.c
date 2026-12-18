@@ -28,7 +28,6 @@
 static void *CopyEntToPasswd(struct NetInfoReq *req, struct Ent *e);
 static struct Ent *CopyPasswdToEnt(struct NetInfoDevice *nid, struct NetInfoReq *req);
 static struct Ent *ParsePasswd(struct NetInfoDevice *nid, register UBYTE *p);
-static void GetMembers(struct NetInfoDevice *nid, struct NetInfoReq *req, struct NetInfoMap *nim);
 static int PrintPasswd(struct NetInfoDevice *nid, BPTR file, struct Ent *e);
 
 const static struct MapMethods passwd_methods[1] = {
@@ -322,15 +321,4 @@ static int PrintPasswd(struct NetInfoDevice *nid, BPTR file, struct Ent *e)
         return NIERR_ACCESS;
     else
         return 0;
-}
-
-/*
- * Find all UIDs in the named group
- */
-static void GetMembers(struct NetInfoDevice *nid, struct NetInfoReq *req, struct NetInfoMap *nim)
-{
-    D(bug("[NetInfo] %s()\n", __func__));
-
-    req->io_Error = NIERR_NOTFOUND;
-    TermIO(req);
 }
