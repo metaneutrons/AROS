@@ -4,28 +4,28 @@ diff -ruN libcodesets-6.22/developer/examples/b64d.c libcodesets-6.22.aros/devel
 @@ -55,8 +55,8 @@
          {
              ULONG r;
- 
+
 -            r = CodesetsDecodeB64(CSA_B64SourceFile, (Tag)argv[1],
 -                                  CSA_B64DestFile,   (Tag)argv[2],
 +            r = CodesetsDecodeB64(CSA_B64SourceFile, (IPTR)argv[1],
 +                                  CSA_B64DestFile,   (IPTR)argv[2],
                                    TAG_DONE);
              printf("Res %d\n", (int)r);
- 
+
 diff -ruN libcodesets-6.22/developer/examples/b64e.c libcodesets-6.22.aros/developer/examples/b64e.c
 --- libcodesets-6.22/developer/examples/b64e.c	2024-02-26 07:56:38.000000000 +0000
 +++ libcodesets-6.22.aros/developer/examples/b64e.c	2025-06-19 22:12:24.447588886 +0000
 @@ -53,8 +53,8 @@
          {
              ULONG r;
- 
+
 -            r = CodesetsEncodeB64(CSA_B64SourceFile, (Tag)argv[1],
 -                                  CSA_B64DestFile,   (Tag)argv[2],
 +            r = CodesetsEncodeB64(CSA_B64SourceFile, (IPTR)argv[1],
 +                                  CSA_B64DestFile,   (IPTR)argv[2],
                                    TAG_DONE);
              printf("Res %d\n", (int)r);
- 
+
 diff -ruN libcodesets-6.22/developer/examples/Convert.c libcodesets-6.22.aros/developer/examples/Convert.c
 --- libcodesets-6.22/developer/examples/Convert.c
 +++ libcodesets-6.22.aros/developer/examples/Convert.c
@@ -68,11 +68,39 @@ diff -ruN libcodesets-6.22/developer/examples/Convert.c libcodesets-6.22.aros/de
              {
                fprintf(stderr, "Result length: %u\n", (unsigned int)destlen);
 diff -ruN libcodesets-6.22/developer/examples/demo1.c libcodesets-6.22.aros/developer/examples/demo1.c
---- libcodesets-6.22/developer/examples/demo1.c	2024-02-26 07:56:38.000000000 +0000
-+++ libcodesets-6.22.aros/developer/examples/demo1.c	2025-06-19 22:18:59.929442305 +0000
-@@ -427,8 +427,8 @@
+--- libcodesets-6.22/developer/examples/demo1.c
++++ libcodesets-6.22.aros/developer/examples/demo1.c
+@@ -37,6 +37,7 @@
+ #include <clib/alib_protos.h>
+
+ #include <proto/exec.h>
++#include <aros/text.h>
+ #include <proto/dos.h>
+ #include <proto/utility.h>
+ #include <proto/muimaster.h>
+@@ -196,7 +197,7 @@
+                 break;
+             }
+             else
+-                if (stricmp(x,s) == 0)
++                if (stricmp(AROS_CSTR(x),AROS_CSTR(s)) == 0)
+                 {
+                     set(list,MUIA_List_Active,i);
+                     break;
+@@ -367,8 +368,8 @@
+         char fname[256];
+         BPTR lock;
+
+-        strlcpy(fname,data->req->fr_Drawer,sizeof(fname));
+-        AddPart(fname,data->req->fr_File,sizeof(fname));
++        strlcpy(fname,AROS_CSTR(data->req->fr_Drawer),sizeof(fname));
++        AddPart(AROS_STRPTR_BUFFER(fname),data->req->fr_File,sizeof(fname));
+
+         /* Get size */
+         if((lock = Lock(fname,SHARED_LOCK)))
+@@ -427,8 +428,8 @@
                                      codeset = CodesetsFindA(cname,NULL);
- 
+
                                      /* Convert */
 -                                    str = CodesetsUTF8ToStr(CSA_Source,        (Tag)buf,
 -                                                            CSA_SourceCodeset, (Tag)codeset,
@@ -81,17 +109,17 @@ diff -ruN libcodesets-6.22/developer/examples/demo1.c libcodesets-6.22.aros/deve
                                                              TAG_DONE);
                                      if (str)
                                      {
-@@ -477,16 +477,16 @@
+@@ -477,16 +478,16 @@
          struct codeset *codeset;
          UTF8           *utf8;
          STRPTR                  cname = NULL;
 -        ULONG                   dlen;
 +        IPTR                   dlen;
- 
+
          /* Get current user codeset */
          get(data->codesetsObj, MUIA_Text_Contents, (IPTR *)&cname);
          codeset = CodesetsFindA(cname,NULL);
- 
+
          /* Convert text as utf8 */
 -        if((utf8 = CodesetsUTF8Create(CSA_Source,         (Tag)text,
 -                                      CSA_SourceCodeset,  (Tag)codeset,
@@ -102,6 +130,17 @@ diff -ruN libcodesets-6.22/developer/examples/demo1.c libcodesets-6.22.aros/deve
                                        TAG_DONE)))
          {
              /* Save converted text to a file */
+@@ -496,8 +497,8 @@
+                 char fname[256];
+                 BPTR file;
+
+-                strlcpy(fname,data->req->fr_Drawer,sizeof(fname));
+-                AddPart(fname,data->req->fr_File,sizeof(fname));
++                strlcpy(fname,AROS_CSTR(data->req->fr_Drawer),sizeof(fname));
++                AddPart(AROS_STRPTR_BUFFER(fname),data->req->fr_File,sizeof(fname));
+
+                 if((file = Open(fname,MODE_NEWFILE)))
+                 {
 diff -ruN libcodesets-6.22/developer/examples/DetectCodeset.c libcodesets-6.22.aros/developer/examples/DetectCodeset.c
 --- libcodesets-6.22/developer/examples/DetectCodeset.c	2024-02-26 07:56:38.000000000 +0000
 +++ libcodesets-6.22.aros/developer/examples/DetectCodeset.c	2025-06-19 22:19:23.169314044 +0000
@@ -112,7 +151,7 @@ diff -ruN libcodesets-6.22/developer/examples/DetectCodeset.c libcodesets-6.22.a
 -    ULONG errNum = 0;
 +    IPTR errNum = 0;
      struct codeset *cs;
- 
+
 -    if((cs = CodesetsFindBest(CSA_Source, (Tag)ISO8859_1_STR,
 -                              CSA_ErrPtr, (Tag)&errNum,
 +    if((cs = CodesetsFindBest(CSA_Source, (IPTR)ISO8859_1_STR,
@@ -123,7 +162,7 @@ diff -ruN libcodesets-6.22/developer/examples/DetectCodeset.c libcodesets-6.22.a
 @@ -66,8 +66,8 @@
      else
        printf("couldn't identify ISO8859_1_STR!\n");
- 
+
 -    if((cs = CodesetsFindBest(CSA_Source, (Tag)CP1251_STR,
 -                              CSA_ErrPtr, (Tag)&errNum,
 +    if((cs = CodesetsFindBest(CSA_Source, (IPTR)CP1251_STR,
@@ -134,7 +173,7 @@ diff -ruN libcodesets-6.22/developer/examples/DetectCodeset.c libcodesets-6.22.a
 @@ -76,8 +76,8 @@
      else
        printf("couldn't identify CP1251_STR!\n");
- 
+
 -    if((cs = CodesetsFindBest(CSA_Source, (Tag)ASCII_STR,
 -                              CSA_ErrPtr, (Tag)&errNum,
 +    if((cs = CodesetsFindBest(CSA_Source, (IPTR)ASCII_STR,
@@ -145,7 +184,7 @@ diff -ruN libcodesets-6.22/developer/examples/DetectCodeset.c libcodesets-6.22.a
 @@ -86,8 +86,8 @@
      else
        printf("couldn't identify ASCII_STR!\n");
- 
+
 -    if((cs = CodesetsFindBest(CSA_Source, (Tag)KOI8R_STR,
 -                              CSA_ErrPtr, (Tag)&errNum,
 +    if((cs = CodesetsFindBest(CSA_Source, (IPTR)KOI8R_STR,
@@ -154,11 +193,22 @@ diff -ruN libcodesets-6.22/developer/examples/DetectCodeset.c libcodesets-6.22.a
                                TAG_DONE)))
      {
 diff -ruN libcodesets-6.22/developer/examples/UTF8ToStrHook.c libcodesets-6.22.aros/developer/examples/UTF8ToStrHook.c
---- libcodesets-6.22/developer/examples/UTF8ToStrHook.c	2024-02-26 07:56:38.000000000 +0000
-+++ libcodesets-6.22.aros/developer/examples/UTF8ToStrHook.c	2025-06-19 22:13:06.387377649 +0000
-@@ -81,9 +81,9 @@
+--- libcodesets-6.22/developer/examples/UTF8ToStrHook.c
++++ libcodesets-6.22.aros/developer/examples/UTF8ToStrHook.c
+@@ -25,6 +25,7 @@
+ ***************************************************************************/
+
+ #include <proto/exec.h>
++#include <aros/text.h>
+ #include <proto/codesets.h>
+ #include <stdio.h>
+ #include <string.h>
+@@ -79,11 +80,11 @@
+
+         // check that the string only contains UTF8
          // sequences.
-         if(CodesetsIsValidUTF8(str))
+-        if(CodesetsIsValidUTF8(str))
++        if(CodesetsIsValidUTF8(AROS_CONST_STRPTR(str)))
          {
 -          CodesetsUTF8ToStr(CSA_Source,   (Tag)str,
 +          CodesetsUTF8ToStr(CSA_Source,   (IPTR)str,
@@ -182,54 +232,54 @@ diff -ruN libcodesets-6.22/developer/include/defines/codesets.h libcodesets-6.22
 +#endif
  #endif /* __HAVE_IPTR_ATTR__ */
  #endif /* _SFDC_VARARG_DEFINED */
- 
+
 diff -ruN libcodesets-6.22/developer/include/libraries/codesets.h libcodesets-6.22.aros/developer/include/libraries/codesets.h
 --- libcodesets-6.22/developer/include/libraries/codesets.h	2024-02-26 07:56:38.000000000 +0000
 +++ libcodesets-6.22.aros/developer/include/libraries/codesets.h	2025-09-03 10:13:09.471684948 +0000
 @@ -58,17 +58,17 @@
- 
+
  #ifndef UTF32_TYPEDEF
  #define UTF32_TYPEDEF
 -typedef unsigned long  UTF32;   /* at least 32 bits */
 +typedef ULONG UTF32;   /* at least 32 bits */
  #endif
- 
+
  #ifndef UTF16_TYPEDEF
  #define UTF16_TYPEDEF
 -typedef unsigned short UTF16;   /* at least 16 bits */
 +typedef UWORD UTF16;   /* at least 16 bits */
  #endif
- 
+
  #ifndef UTF8_TYPEDEF
  #define UTF8_TYPEDEF
 -typedef unsigned char  UTF8;    /* typically 8 bits */
 +typedef UBYTE UTF8;    /* typically 8 bits */
  #endif
- 
+
  /***********************************************************************/
 diff -ruN libcodesets-6.22/include/libraries/codesets.h libcodesets-6.22.aros/include/libraries/codesets.h
 --- libcodesets-6.22/include/libraries/codesets.h	2024-02-26 07:56:38.000000000 +0000
 +++ libcodesets-6.22.aros/include/libraries/codesets.h	2025-09-03 10:13:04.062684690 +0000
 @@ -58,17 +58,17 @@
- 
+
  #ifndef UTF32_TYPEDEF
  #define UTF32_TYPEDEF
 -typedef unsigned long  UTF32;   /* at least 32 bits */
 +typedef ULONG UTF32;   /* at least 32 bits */
  #endif
- 
+
  #ifndef UTF16_TYPEDEF
  #define UTF16_TYPEDEF
 -typedef unsigned short UTF16;   /* at least 16 bits */
 +typedef UWORD UTF16;   /* at least 16 bits */
  #endif
- 
+
  #ifndef UTF8_TYPEDEF
  #define UTF8_TYPEDEF
 -typedef unsigned char  UTF8;    /* typically 8 bits */
 +typedef UBYTE UTF8;    /* typically 8 bits */
  #endif
- 
+
  /***********************************************************************/
 diff -ruN libcodesets-6.22/include/SDI_lib.h libcodesets-6.22.aros/include/SDI_lib.h
 --- libcodesets-6.22/include/SDI_lib.h	2024-02-26 07:56:38.000000000 +0000
@@ -241,7 +291,7 @@ diff -ruN libcodesets-6.22/include/SDI_lib.h libcodesets-6.22.aros/include/SDI_l
 + WIP   21.08.14 : fix for AROS
   1.13  28.09.15 : removed the exclusion of C++ (Thore Böckelmann)
   1.14  18.02.16 : added LFUNC_NULL (Jens Maus)
- 
+
 @@ -167,6 +168,25 @@
    #define LFUNC_VA_(name)
    #define LFUNC_NULL      ,NULL
@@ -585,3 +635,86 @@ diff -ruN libcodesets-6.22/src/codesets.c libcodesets-6.22.aros/src/codesets.c
 -          codesetsScanDir(csList, (STRPTR)tag->ti_Data);
 +          codesetsScanDir(csList, AROS_CSTR((STRPTR)tag->ti_Data));
            result = TRUE;
+diff -ruN libcodesets-6.22/src/init.c libcodesets-6.22.aros/src/init.c
+--- libcodesets-6.22/src/init.c
++++ libcodesets-6.22.aros/src/init.c
+@@ -28,6 +28,7 @@
+ #include <proto/keymap.h>
+ #include <proto/locale.h>
+ #include <proto/exec.h>
++#include <aros/text.h>
+ #include <proto/dos.h>
+ #include <proto/utility.h>
+ #include <libraries/iffparse.h>
+@@ -142,16 +143,16 @@
+ static const struct loc locs[] =
+ {
+   { "bosanski",     8,  "ISO-8859-2",        MAKE_ID('B', 'A', 0, 0),   MAKE_ID('B', 'I', 'H', 0) },
+-  { "català",       6,  "ISO-8859-1 + Euro", MAKE_ID('E', 0, 0, 0),     MAKE_ID('E', 'S', 'P', 0) }, // same as spanish
++  { "catal\340",       6,  "ISO-8859-1 + Euro", MAKE_ID('E', 0, 0, 0),     MAKE_ID('E', 'S', 'P', 0) }, // same as spanish
+   { "czech",        5,  "ISO-8859-2",        MAKE_ID('C', 'Z', 0, 0),   MAKE_ID('C', 'Z', 'E', 0) },
+   { "dansk",        5,  "ISO-8859-1 + Euro", MAKE_ID('D', 'K', 0, 0),   MAKE_ID('D', 'N', 'K', 0) },
+   { "deutsch",      7,  "ISO-8859-1 + Euro", MAKE_ID('D', 0, 0, 0),     MAKE_ID('D', 'E', 'U', 0) },
+   { "english",      7,  "ISO-8859-1 + Euro", MAKE_ID('G', 'B', 0, 0),   MAKE_ID('G', 'B', 'R', 0) },
+   { "esperanto",    9,  "ISO-8859-3",        MAKE_ID(0, 0, 0, 0),       MAKE_ID(0, 0, 0, 0)       },
+   { "eesti",        5,  "ISO-8859-15",       MAKE_ID('E', 'E', 0, 0),   MAKE_ID('E', 'S', 'T', 0) },
+-  { "èe¹tina",      7,  "ISO-8859-2",        MAKE_ID('C', 'Z', 0, 0),   MAKE_ID('C', 'Z', 'E', 0) }, // czech in MorphOS 2.0
+-  { "español",      7,  "ISO-8859-1 + Euro", MAKE_ID('E', 0, 0, 0),     MAKE_ID('E', 'S', 'P', 0) },
+-  { "français",     8,  "ISO-8859-1 + Euro", MAKE_ID('F', 0, 0, 0),     MAKE_ID('F', 'R', 'A', 0) },
++  { "\350e\271tina",      7,  "ISO-8859-2",        MAKE_ID('C', 'Z', 0, 0),   MAKE_ID('C', 'Z', 'E', 0) }, // czech in MorphOS 2.0
++  { "espa\361ol",      7,  "ISO-8859-1 + Euro", MAKE_ID('E', 0, 0, 0),     MAKE_ID('E', 'S', 'P', 0) },
++  { "fran\347ais",     8,  "ISO-8859-1 + Euro", MAKE_ID('F', 0, 0, 0),     MAKE_ID('F', 'R', 'A', 0) },
+   { "gaeilge",      7,  "ISO-8859-15",       MAKE_ID(0, 0, 0, 0),       MAKE_ID(0, 0, 0, 0)       },
+   { "galego",       6,  "ISO-8859-1 + Euro", MAKE_ID('E', 0, 0, 0),     MAKE_ID('E', 'S', 'P', 0) }, // same as spanish
+   { "greek",        5,  "ISO-8859-7",        MAKE_ID('G', 'R', 0, 0),   MAKE_ID('G', 'R', 'C', 0) },
+@@ -162,14 +163,14 @@
+   { "nederlands",  10,  "ISO-8859-1 + Euro", MAKE_ID('N', 'L', 0, 0),   MAKE_ID('N', 'L', 'D', 0) },
+   { "norsk",        5,  "ISO-8859-1 + Euro", MAKE_ID('N', 0, 0, 0),     MAKE_ID('N', 'O', 'R', 0) },
+   { "polski",       6,  "ISO-8859-2",        MAKE_ID('P', 'L', 0, 0),   MAKE_ID('P', 'O', 'L', 0) },
+-  { "português",    9,  "ISO-8859-1 + Euro", MAKE_ID('P', 'T', 0, 0),   MAKE_ID('P', 'R', 'T', 0) },
++  { "portugu\352s",    9,  "ISO-8859-1 + Euro", MAKE_ID('P', 'T', 0, 0),   MAKE_ID('P', 'R', 'T', 0) },
+   { "russian",      7,  "Amiga-1251",        MAKE_ID('R', 'U', 0, 0),   MAKE_ID('R', 'U', 'S', 0) },
+   { "slovak",       6,  "ISO-8859-2",        MAKE_ID('S', 'K', 0, 0),   MAKE_ID('S', 'V', 'K', 0) },
+   { "slovensko",    9,  "ISO-8859-2",        MAKE_ID('S', 'I', 0, 0),   MAKE_ID('S', 'V', 'N', 0) },
+   { "srpski",       6,  "ISO-8859-2",        MAKE_ID('R', 'S', 0, 0),   MAKE_ID('S', 'R', 'B', 0) },
+   { "suomi",        5,  "ISO-8859-1",        MAKE_ID('F', 'I', 'N', 0), MAKE_ID('F', 'I', 'N', 0) },
+   { "svenska",      7,  "ISO-8859-1 + Euro", MAKE_ID('S', 0, 0, 0),     MAKE_ID('S', 'W', 'E', 0) },
+-  { "türkçe",       6,  "ISO-8859-9",        MAKE_ID('T', 'R', 0, 0),   MAKE_ID('T', 'U', 'R', 0) },
++  { "t\374rk\347e",       6,  "ISO-8859-9",        MAKE_ID('T', 'R', 0, 0),   MAKE_ID('T', 'U', 'R', 0) },
+   { NULL,           0,  NULL,                MAKE_ID(0, 0, 0, 0),       MAKE_ID(0, 0, 0, 0)       }
+ };
+
+@@ -199,7 +200,7 @@
+     char codepage[40];
+
+     codepage[0] = '\0';
+-    if(GetVar("CODEPAGE", codepage, sizeof(codepage), 0) > 0)
++    if(GetVar("CODEPAGE", AROS_STRPTR_BUFFER(codepage), sizeof(codepage), 0) > 0)
+     {
+       D(DBF_STARTUP, "trying ENV:CODEPAGE '%s'", codepage);
+       foundCodeset = codesetsFind(&lib->codesets, codepage);
+@@ -252,7 +253,7 @@
+     char charset[80];
+
+     charset[0] = '\0';
+-    if(GetVar("CHARSET", charset, sizeof(charset), 0) > 0)
++    if(GetVar("CHARSET", AROS_STRPTR_BUFFER(charset), sizeof(charset), 0) > 0)
+     {
+       D(DBF_STARTUP, "trying ENV:CHARSET '%s'", charset);
+       foundCodeset = codesetsFind(&lib->codesets, charset);
+@@ -305,7 +306,7 @@
+     char language[80];
+
+     language[0] = '\0';
+-    if(GetVar("LANGUAGE", language, sizeof(language), 0) > 0)
++    if(GetVar("LANGUAGE", AROS_STRPTR_BUFFER(language), sizeof(language), 0) > 0)
+     {
+       int i;
+       const struct loc *curLoc = NULL;
+@@ -343,5 +344,5 @@
+     {
+       int i;
+-      char *language = locale->loc_LanguageName;
++      const char *language = AROS_CSTR(locale->loc_LanguageName);
+       const struct loc *curLoc = NULL;
+       BOOL found = FALSE;
