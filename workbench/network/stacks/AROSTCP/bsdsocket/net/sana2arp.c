@@ -1536,9 +1536,7 @@ arpioctl(int cmd, caddr_t data)
 }
 
 static int
-arpioctl_locked(cmd, data)
-int cmd;
-caddr_t data;
+arpioctl_locked(int cmd, caddr_t data)
 {
     register struct arpreq *ar = (struct arpreq *)data;
     register struct arptab *at;
