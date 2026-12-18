@@ -5,6 +5,11 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE textClass[] = "CLASS";
+static UBYTE textLibrary[] = "LIBRARY";
+
 #include <dos/dosextens.h>
 #include <oop/oop.h>
 #include <workbench/startup.h>
@@ -38,7 +43,7 @@ int main(void)
 
     if (WBenchMsg) {
         olddir = CurrentDir(WBenchMsg->sm_ArgList[0].wa_Lock);
-        myname = WBenchMsg->sm_ArgList[0].wa_Name;
+        myname = AROS_STRPTR_BUFFER(WBenchMsg->sm_ArgList[0].wa_Name);
     } else {
         struct Process *me = (struct Process *)FindTask(NULL);
     
@@ -47,7 +52,7 @@ int main(void)
         
             myname = AROS_BSTR_ADDR(cli->cli_CommandName);
         } else
-            myname = me->pr_Task.tc_Node.ln_Name;
+            myname = AROS_STRPTR_BUFFER(me->pr_Task.tc_Node.ln_Name);
     }
     D(bug("[MonWrapper] Command name: %s\n", myname));
 
@@ -55,12 +60,12 @@ int main(void)
     D(bug("[MonWrapper] Icon 0x%p\n", icon));
 
     if (icon) {
-        args.hidd = FindToolType(icon->do_ToolTypes, "CLASS");
-        args.lib = FindToolType(icon->do_ToolTypes, "LIBRARY");
+        args.hidd = FindToolType(icon->do_ToolTypes, textClass);
+        args.lib = FindToolType(icon->do_ToolTypes, textLibrary);
     }
 
     if (!WBenchMsg) {
-        rdargs = ReadArgs("CLASS=HIDD/A,LIBRARY=LIB", (IPTR *)&args, NULL);
+        rdargs = ReadArgs("CLASS=HIDD/A,LIBRARY=LIB", (SIPTR *)&args, NULL);
         D(bug("[MonWrapper] RDArgs 0x%p\n", rdargs));
     }
 

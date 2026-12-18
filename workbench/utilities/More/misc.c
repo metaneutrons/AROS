@@ -5,6 +5,7 @@
 /*********************************************************************************************/
 
 #include <intuition/intuition.h>
+#include <aros/text.h>
 #include <libraries/asl.h>
 #include <libraries/gadtools.h>
 #include <proto/exec.h>
@@ -113,7 +114,7 @@ STRPTR GetFile(BOOL open)
         filebuffer[sizeof(filebuffer) - 1] = 0;
         pathbuffer[sizeof(pathbuffer) - 1] = 0;
 
-        strncpy(filebuffer, FilePart(filenamebuffer), sizeof(filebuffer) - 1);
+        strncpy(AROS_CHAR_BUFFER(filebuffer), AROS_CSTR(FilePart(filenamebuffer)), sizeof(filebuffer) - 1);
         CopyMem(filenamebuffer, pathbuffer, 300);
         *(FilePart(pathbuffer)) = 0;
 
@@ -132,7 +133,7 @@ STRPTR GetFile(BOOL open)
         {
             if (AslRequest(req, NULL))
             {
-                strncpy(filebuffer, req->fr_Drawer, sizeof filebuffer - 1);
+                strncpy(AROS_CHAR_BUFFER(filebuffer), AROS_CSTR(req->fr_Drawer), sizeof filebuffer - 1);
                 AddPart(filebuffer, req->fr_File, sizeof filebuffer - 1);
 
                 retval = filebuffer;

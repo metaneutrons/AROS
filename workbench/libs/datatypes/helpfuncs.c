@@ -4,6 +4,10 @@
 
 //#define DEBUG 1
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE textDirectory[] = "directory";
+
 
 #define USE_BOOPSI_STUBS
 #include <aros/macros.h>
@@ -49,8 +53,6 @@ UBYTE const BinaryTable[256]=
    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 };
-
-
 
 /* Return the named, shared descriptor list.  Its storage is not
  * owned by the caller; NULL indicates failure. */
@@ -195,9 +197,6 @@ BPTR NewOpen(struct Library *DataTypesBase, STRPTR name, ULONG SourceType,
     return returnfh;
 }
 
-
-
-
 #define getDTLIST (GPB(DataTypesBase)->dtb_DTList)
 
 /*
@@ -223,7 +222,7 @@ struct CompoundDataType *ExamineLock(BPTR lock, struct FileInfoBlock *fib, const
             {
                 cdt = (struct CompoundDataType *)FindNameNoCase(DataTypesBase,
                                                                 &getDTLIST->dtl_MiscList,
-                                                                "directory");
+                                                                textDirectory);
                 if (cdt && grpid && cdt->DTH.dth_GroupID != grpid)
                     cdt = NULL;
             }
@@ -546,13 +545,13 @@ struct CompoundDataType *ExamineData(struct Library *DataTypesBase,
                 cdt = cdt_asc;
 
                 /* After ASCII matches, continue with more specific binary matches. */
-                if (!cdt_asc || !strcmp(cdt_asc->DTH.dth_Name, "ascii"))
+                if (!cdt_asc || !strcmp(AROS_CSTR(cdt_asc->DTH.dth_Name), "ascii"))
                 {
                     D(bug("[ExamineData] Trying binary list\n"));
                     cdt_bin = FindDtInList(DataTypesBase, dthc, &getDTLIST->dtl_BinaryList,
                                            NULL, grpid, CheckArray, CheckSize, Filename);
                     D(bug("[ExamineData] Binary datatype: 0x%p\n", cdt_bin));
-                    if (cdt_bin && strcmp(cdt_bin->DTH.dth_Name, "binary"))
+                    if (cdt_bin && strcmp(AROS_CSTR(cdt_bin->DTH.dth_Name), "binary"))
                         cdt = cdt_bin;
                 }
             }
@@ -560,7 +559,7 @@ struct CompoundDataType *ExamineData(struct Library *DataTypesBase,
             {
                 cdt_bin = FindDtInList(DataTypesBase, dthc, &getDTLIST->dtl_BinaryList,
                                        prevdt, grpid, CheckArray, CheckSize, Filename);
-                if (cdt_bin && strcmp(cdt_bin->DTH.dth_Name, "binary"))
+                if (cdt_bin && strcmp(AROS_CSTR(cdt_bin->DTH.dth_Name), "binary"))
                     cdt = cdt_bin;
             }
         }
@@ -580,9 +579,6 @@ struct CompoundDataType *ExamineData(struct Library *DataTypesBase,
 
 
 #undef getDTLIST
-
-
-
 
 /*
  * Internal RawDoFmt() output callback: append chr at the byte pointer held

@@ -3,6 +3,11 @@
 */
 
 #include <proto/alib.h>
+#include <aros/text.h>
+#include <intuition/gadgetclass.h>
+#include <intuition/imageclass.h>
+#include <intuition/icclass.h>
+static UBYTE classFrameiclass[] = FRAMEICLASS;
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
@@ -592,7 +597,7 @@ IPTR AslListView__OM_NEW(Class * cl, Object * o, struct opSet * msg)
            RELWIDTH/RELHEIGHT or not */
         g->Flags |= GFLG_RELSPECIAL;
 
-        data->frame = NewObjectA(NULL, FRAMEICLASS, fitags);
+        data->frame = NewObjectA(NULL, classFrameiclass, fitags);
         data->ld = (struct LayoutData *)GetTagData(GA_UserData, 0, msg->ops_AttrList);
 
         if (!data->ld || !data->frame)
@@ -835,7 +840,7 @@ IPTR AslListView__GM_HANDLEINPUT(Class *cl, Object *o, struct gpInput *msg)
                                 {
                                     if (n-data->active > 1)
                                     {
-                                        for (i = data->active+1; i < n; i++)
+                                        for (i = data->active+1; i < (unsigned int)n; i++)
                                         {
                                             tmp = findnode(cl, o, i);
 
@@ -849,7 +854,7 @@ IPTR AslListView__GM_HANDLEINPUT(Class *cl, Object *o, struct gpInput *msg)
                                 }
                                 else if(data->active-n > 1)
                                 {
-                                    for(i = data->active-1; i > n; i--)
+                                    for(i = data->active-1; i > (unsigned int)n; i--)
                                     {
                                         tmp = findnode(cl, o, i);
 

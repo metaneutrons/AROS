@@ -689,7 +689,7 @@ isc_result_t dns_zone_lookup (struct dns_zone **zone, const char *name)
 	}
 	if (!dns_zone_hash_lookup (zone, dns_zone_hash, name, 0, MDL))
 		status = ISC_R_NOTFOUND;
-	else if ((*zone)->timeout && (*zone)->timeout < cur_time) {
+	else if ((*zone)->timeout && (unsigned int)((*zone)->timeout) < cur_time) {
 		dns_zone_hash_delete(dns_zone_hash, (*zone)->name, 0, MDL);
 		dns_zone_dereference(zone, MDL);
 		status = ISC_R_NOTFOUND;

@@ -7,6 +7,10 @@
 /****************************************************************************************/
 
 #include <stdio.h>
+#include <aros/text.h>
+
+static UBYTE textLd[] = "%ld";
+
 #include <string.h>
 #include <proto/exec.h>
 #include <exec/types.h>
@@ -538,7 +542,7 @@ struct Gadget *makeslider(struct GadToolsBase_intern *GadToolsBase,
             
         /* Set some defaults */
         if (!lformat)
-            lformat = "%ld";
+            lformat = textLd;
         if (!lmaxlen)
             lmaxlen = 2;
         if (!lmaxpixellen)

@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 1995-2008, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <proto/alib.h>
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <proto/gadtools.h>
 #include <proto/intuition.h>
@@ -76,7 +77,7 @@ void typestrncpy(STRPTR dst, STRPTR src, ULONG len)
         else
         {
             *dst++ = '\\';
-            sprintf(dst,"%o", *src++);
+            sprintf(AROS_CHAR_BUFFER(dst),"%o", *src++);
             while (*dst)
                 dst++;
         }
@@ -137,7 +138,7 @@ void getSizeStr(STRPTR str, ULONG size)
         size = size / 1024;
     }
     r = r*10/1024;
-    sprintf(str, "%d.%d%c",(int)size,(int)r,c);
+    sprintf(AROS_CHAR_BUFFER(str), "%d.%d%c",(int)size,(int)r,c);
 }
 
 /* size in kB */
@@ -148,7 +149,7 @@ ULONG sizeStrToUL(STRPTR str)
     ULONG value = 0;
     ULONG div;
 
-    size = strtoul(str, &end, 0);
+    size = strtoul(AROS_CSTR(str), &end, 0);
     if (*end == '.')
     {
         value = strtoul(end+1, &end, 0);

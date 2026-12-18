@@ -501,7 +501,7 @@ read_whitespace(int c, struct parse *cfile) {
 	 */
 	ofs = 0;
 	do {
-		if (ofs >= (sizeof(cfile->tokbuf) - 1)) {
+		if (ofs >= ((int)(sizeof(cfile->tokbuf) - 1))) {
 			/*
 			 * As the file includes a huge amount of whitespace,
 			 * it's probably broken.
@@ -541,7 +541,7 @@ static enum dhcp_token read_string (cfile)
 	int value = 0;
 	int hex = 0;
 
-	for (i = 0; i < sizeof cfile -> tokbuf; i++) {
+	for (i = 0; (unsigned long)i < sizeof cfile -> tokbuf; i++) {
 	      again:
 		c = get_char (cfile);
 		if (c == EOF) {
@@ -648,7 +648,7 @@ static enum dhcp_token read_number (c, cfile)
 	int token = NUMBER;
 
 	cfile -> tokbuf [i++] = c;
-	for (; i < sizeof cfile -> tokbuf; i++) {
+	for (; (unsigned long)i < sizeof cfile -> tokbuf; i++) {
 		c = get_char (cfile);
 
 		/* Promote NUMBER -> NUMBER_OR_NAME -> NAME, never demote.
@@ -722,7 +722,7 @@ static enum dhcp_token read_num_or_name (c, cfile)
 	int i = 0;
 	enum dhcp_token rv = NUMBER_OR_NAME;
 	cfile -> tokbuf [i++] = c;
-	for (; i < sizeof cfile -> tokbuf; i++) {
+	for (; (unsigned long)i < sizeof cfile -> tokbuf; i++) {
 		c = get_char (cfile);
 		if (!isascii (c) ||
 		    (c != '-' && c != '_' && !isalnum (c))) {

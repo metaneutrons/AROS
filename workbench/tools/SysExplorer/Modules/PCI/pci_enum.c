@@ -3,6 +3,7 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/sysexp.h>
 
@@ -72,7 +73,7 @@ AROS_UFH3(void, PCIEnumerator_h,
     if (!Device)
         return;
 
-//    PciBase = GetBase("PCI.Module");
+//    PciBase = GetBase(AROS_CONST_STRPTR("PCI.Module"));
     msg.winClass = PCIDevWindow_CLASS;
     SysexpBase->GlobalCount++;
 
@@ -147,15 +148,15 @@ void PCIStartup(struct SysexpBase *SysexpBase)
     struct SysexpPCIBase *PciBase;
     D(bug("[pci.sysexp] %s(%p)\n", __func__, SysexpBase));
 
-    PciBase = GetBase("PCI.Module");
+    PciBase = GetBase(AROS_CONST_STRPTR("PCI.Module"));
     D(bug("[pci.sysexp] %s: PciBase @ %p\n", __func__, PciBase));
 
     privatehookdata.ed_sysexpbase = SysexpBase;
 
-    PciBase->sepb_DevicePageCLASS = GetBase("DevicePage.Class");
-    PciBase->sepb_GenericWindowCLASS = GetBase("GenericWindow.Class");
+    PciBase->sepb_DevicePageCLASS = GetBase(AROS_CONST_STRPTR("DevicePage.Class"));
+    PciBase->sepb_GenericWindowCLASS = GetBase(AROS_CONST_STRPTR("GenericWindow.Class"));
 
-    RegisterClassHandler(CLID_Hidd_PCIDriver, 90, PCIWindow_CLASS, pciEnum, NULL);
+    RegisterClassHandler(AROS_CONST_STRPTR(CLID_Hidd_PCIDriver), 90, PCIWindow_CLASS, pciEnum, NULL);
 //    RegisterClassHandler(CLID_Hidd_PCIDevice, 90, PCIDevWindow_CLASS, NULL, pciValid);
 }
 
