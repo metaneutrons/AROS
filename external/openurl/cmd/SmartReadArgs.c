@@ -288,6 +288,7 @@ LONG SmartReadArgs(struct WBStartup * wb_startup, struct SmartArgs * args)
    D(DBF_STARTUP, "IconBase    = 0x%08lx", (ULONG)IconBase);
    D(DBF_STARTUP, "WBStartup   = 0x%08lx", (ULONG)wb_startup);
 
+#ifdef DEBUG
    if (wb_startup != NULL)
    {
       struct WBArg *wbarg = wb_startup->sm_ArgList;
@@ -301,6 +302,7 @@ LONG SmartReadArgs(struct WBStartup * wb_startup, struct SmartArgs * args)
          arg_counter += 1;
       }
    }
+#endif
 
    if (wb_startup != NULL)
    {
