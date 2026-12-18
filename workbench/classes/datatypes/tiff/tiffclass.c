@@ -644,7 +644,7 @@ static BOOL LoadTIFF(struct IClass *cl, Object *o)
         BOOL haveSMinSampleValue = FALSE, haveSMaxSampleValue = FALSE;
         STRPTR name = NULL;
         BOOL isTiled = FALSE, useYCbCr = TRUE, useFallback = FALSE;
-        ULONG buffersize = 0, bufsize = 0, x = 0, y = 0;
+        ULONG buffersize = 0, x = 0, y = 0;
         UBYTE *buf = NULL, *tmp_buf = NULL;
         IPTR pformat = 0;
 
