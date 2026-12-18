@@ -31,7 +31,7 @@ struct AmigaGuideFile *AllocAGFile(Class *cl, Object *obj)
       agf->agf_Width    = 80;
       agf->agf_Height   = 40;
       /* default word delimiters for this guide */
-      agf->agf_WordDelim = "\t *-,<>()[]{};.\"";
+      agf->agf_WordDelim = AROS_CONST_STRPTR("\t *-,<>()[]{};.\"");
 
       AddTail(&data->ag_Files, &agf->agf_Node);
    }
@@ -48,7 +48,7 @@ void AddMacro(Class *cl, Object *obj, struct AmigaGuideFile *agf,
 
    /* allocate and copy macro string */
    if((macrostring = AllocAGVec(cl, obj, macrolen + 1)) != NULL)
-      strncpy(macrostring,macro,macrolen);
+      strncpy(AROS_CHAR_BUFFER(macrostring),AROS_CSTR(macro),macrolen);
 
    /* try to find given macro name and if a macro of that name is already
       there replace the macro string. */
@@ -65,8 +65,8 @@ void AddMacro(Class *cl, Object *obj, struct AmigaGuideFile *agf,
    if((mac = AllocAGVec(cl, obj, sizeof(struct AmigaGuideMacro) + namelen + 1)) != NULL)
    {
       /* copy the macro name. */
-      mac->agm_Node.ln_Name = (STRPTR) (mac + 1);
-      strncpy(mac->agm_Node.ln_Name, name, namelen);
+      mac->agm_Node.ln_Name = (char *) (mac + 1);
+      strncpy(mac->agm_Node.ln_Name, AROS_CSTR(name), namelen);
       mac->agm_Macro = macrostring;
 
       /* link into macro list */
@@ -103,8 +103,8 @@ ParseNodeLine(Class *cl, Object *obj, struct AmigaGuideFile *agf,
 
    if((agn = AllocAGVec(cl, obj, size)) != NULL)
    {
-      agn->agn_Node.ln_Name = (STRPTR) (agn + 1);
-      strcpy(agn->agn_Node.ln_Name, name);
+      agn->agn_Node.ln_Name = (char *) (agn + 1);
+      strcpy(agn->agn_Node.ln_Name, AROS_CSTR(name));
 
       /* CHECK: possible Flush(fh) ? */
 #ifdef __AROS__
@@ -132,6 +132,7 @@ void ParseMacroLine(Class *cl, Object *obj,
    STRPTR ptr  = args;
    STRPTR name = ptr;
    ULONG namelen;
+   static UBYTE nomacro[] = "";
    STRPTR macro;
 
    while(*ptr != ' ' && *ptr != '\t' && *ptr != '\n')
@@ -163,7 +164,7 @@ void ParseMacroLine(Class *cl, Object *obj,
 #ifndef __AROS__ /* debug output requires sysbase */
 	 DB(("Macro string wrong: \"%s\"!\n",macro));
 #endif
-	 macro = "";
+	 macro = nomacro;
 	 ptr   = macro;
       }
    }
@@ -320,7 +321,7 @@ void ScanFile(Class *cl, Object *obj, struct AmigaGuideFile *agf)
 	       {
 	       case CMD_NODE:
 		  global = FALSE; /* first node terminates global section */
-		  agn = ParseNodeLine(cl, obj, agf, args, strlen(buf));
+		  agn = ParseNodeLine(cl, obj, agf, args, strlen(AROS_CSTR(buf)));
 		  break;
 	       case CMD_MACRO:
 		  ParseMacroLine(cl, obj, agf, args);
@@ -392,7 +393,7 @@ void ScanFile(Class *cl, Object *obj, struct AmigaGuideFile *agf)
 	       ptr += 4;
 	       ptr = eatws(ptr);
 
-	       agn = ParseNodeLine(cl, obj, agf, ptr, strlen(buf));
+	       agn = ParseNodeLine(cl, obj, agf, ptr, strlen(AROS_CSTR(buf)));
 	    } else if(agn != NULL)
 	    {
 	       STRPTR args = NULL;
@@ -406,7 +407,7 @@ void ScanFile(Class *cl, Object *obj, struct AmigaGuideFile *agf)
       	    	  /* stegerg: definitely needed for AROS */
 		  Flush(fh);
 #endif
-		  agn->agn_Length = DTIO_GetFilePosition(fh) - agn->agn_Pos - strlen(buf) - 1;
+		  agn->agn_Length = DTIO_GetFilePosition(fh) - agn->agn_Pos - strlen(AROS_CSTR(buf)) - 1;
 		  agn = NULL;
 		  break;
 	       case CMD_KEYWORDS:

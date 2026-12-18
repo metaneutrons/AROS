@@ -36,7 +36,7 @@ struct NodeData
    struct AmigaGuideFile *n_AGFile;
 
 
-   STRPTR n_WordDelim;
+   CONST_STRPTR n_WordDelim;
 
    struct
    {
@@ -203,32 +203,32 @@ struct ParseNodeData
 static
 const struct AmigaGuideAttr amigaguide_attrs[] =
 {
-   {"amigaguide", ATTR_AMIGAGUIDE},
-   {"apen",    ATTR_APEN},
-   {"b",       ATTR_B},
-   {"bg",      ATTR_BG},
-   {"body",    ATTR_BODY},
-   {"bpen",    ATTR_BPEN},
-   {"cleartabs", ATTR_CLEARTABS},
-   {"code",    ATTR_CODE},
-   {"fg",      ATTR_FG},
-   {"i",       ATTR_I},
-   {"jcenter", ATTR_JCENTER},
-   {"jleft",   ATTR_JLEFT},
-   {"jright",  ATTR_JRIGHT},
-   {"lindent", ATTR_LINDENT},
-   {"line",    ATTR_LINE},
-   {"par",     ATTR_PAR},
-   {"pard",    ATTR_PARD},
-   {"pari",    ATTR_PARI},
-   {"plain",   ATTR_PLAIN},
-   {"settabs", ATTR_SETTABS},
-   {"tab",     ATTR_TAB},
-   {"u",       ATTR_U},
-   {"ub",      ATTR_UB},
-   {"ui",      ATTR_UI},
-   {"uu",      ATTR_UU},
-   {"",        ATTR_MAX}
+   {AROS_CONST_STRPTR("amigaguide"), ATTR_AMIGAGUIDE},
+   {AROS_CONST_STRPTR("apen"),    ATTR_APEN},
+   {AROS_CONST_STRPTR("b"),       ATTR_B},
+   {AROS_CONST_STRPTR("bg"),      ATTR_BG},
+   {AROS_CONST_STRPTR("body"),    ATTR_BODY},
+   {AROS_CONST_STRPTR("bpen"),    ATTR_BPEN},
+   {AROS_CONST_STRPTR("cleartabs"), ATTR_CLEARTABS},
+   {AROS_CONST_STRPTR("code"),    ATTR_CODE},
+   {AROS_CONST_STRPTR("fg"),      ATTR_FG},
+   {AROS_CONST_STRPTR("i"),       ATTR_I},
+   {AROS_CONST_STRPTR("jcenter"), ATTR_JCENTER},
+   {AROS_CONST_STRPTR("jleft"),   ATTR_JLEFT},
+   {AROS_CONST_STRPTR("jright"),  ATTR_JRIGHT},
+   {AROS_CONST_STRPTR("lindent"), ATTR_LINDENT},
+   {AROS_CONST_STRPTR("line"),    ATTR_LINE},
+   {AROS_CONST_STRPTR("par"),     ATTR_PAR},
+   {AROS_CONST_STRPTR("pard"),    ATTR_PARD},
+   {AROS_CONST_STRPTR("pari"),    ATTR_PARI},
+   {AROS_CONST_STRPTR("plain"),   ATTR_PLAIN},
+   {AROS_CONST_STRPTR("settabs"), ATTR_SETTABS},
+   {AROS_CONST_STRPTR("tab"),     ATTR_TAB},
+   {AROS_CONST_STRPTR("u"),       ATTR_U},
+   {AROS_CONST_STRPTR("ub"),      ATTR_UB},
+   {AROS_CONST_STRPTR("ui"),      ATTR_UI},
+   {AROS_CONST_STRPTR("uu"),      ATTR_UU},
+   {AROS_CONST_STRPTR(""),        ATTR_MAX}
 };
 
 #undef INSTDATA
@@ -286,7 +286,7 @@ LONG GetAmigaGuideAttr(Class *cl, Object *obj, STRPTR attr, LONG attr_len)
 
    while(attrs->aga_Id != ATTR_MAX)
    {
-      LONG len = strlen(attrs->aga_Name);
+      LONG len = strlen(AROS_CSTR(attrs->aga_Name));
       if(len == attr_len && !Strnicmp(attrs->aga_Name, attr, len))
          return attrs->aga_Id;
       ++attrs;
@@ -300,25 +300,25 @@ LONG GetPenColor(Class *cl, Object *obj, struct ParseNodeData *pd,
 {
    const struct DrawInfoPen
    {
-      STRPTR Name;
+      CONST_STRPTR Name;
       LONG Index;
    } pens[] =
    {
-      {"Text",     TEXTPEN},
-      {"Shine",    SHINEPEN},
-      {"Shadow",   SHADOWPEN},
-      {"Fill",     FILLPEN},
-      {"FillText", FILLTEXTPEN},
-      {"Background", BACKGROUNDPEN},
-      {"Back",       BACKGROUNDPEN},
-      {"Highlight", HIGHLIGHTTEXTPEN},
-      {"", -1}
+      {AROS_CONST_STRPTR("Text"),     TEXTPEN},
+      {AROS_CONST_STRPTR("Shine"),    SHINEPEN},
+      {AROS_CONST_STRPTR("Shadow"),   SHADOWPEN},
+      {AROS_CONST_STRPTR("Fill"),     FILLPEN},
+      {AROS_CONST_STRPTR("FillText"), FILLTEXTPEN},
+      {AROS_CONST_STRPTR("Background"), BACKGROUNDPEN},
+      {AROS_CONST_STRPTR("Back"),       BACKGROUNDPEN},
+      {AROS_CONST_STRPTR("Highlight"), HIGHLIGHTTEXTPEN},
+      {AROS_CONST_STRPTR(""), -1}
    };
    LONG i;
 
    for(i=0; pens[i].Index != -1; ++i)
    {
-      LONG len = strlen(pens[i].Name);
+      LONG len = strlen(AROS_CSTR(pens[i].Name));
       if(len == arg_len && !Strnicmp(arg, pens[i].Name, len))
       {
          *val = pd->p_DrawInfo->dri_Pens[pens[i].Index];
@@ -353,19 +353,19 @@ STRPTR ParseNodeString(Class *cl, Object *obj, STRPTR args, STRPTR end, LONG *le
 }
 
 static
-STRPTR CopyNodeString(Class *cl, Object *obj, STRPTR args, LONG len, STRPTR old)
+STRPTR CopyNodeString(Class *cl, Object *obj, CONST_STRPTR args, LONG len, STRPTR old)
 {
    STRPTR str;
-   STRPTR ptr = args;
-   STRPTR help = ptr;
-   STRPTR end = ptr + ((len == -1) ? strlen(ptr) : len);
+   CONST_STRPTR ptr = args;
+   CONST_STRPTR help = ptr;
+   CONST_STRPTR end = ptr + ((len == -1) ? strlen(AROS_CSTR(ptr)) : len);
 
    while(ptr < end && *ptr != '\n' && *ptr != '\0')
       ptr++;
 
    if((str = AllocNodeVec(cl, obj, ptr-help+1)) != NULL)
    {
-      strncpy(str, help, ptr-help);
+      strncpy(AROS_CHAR_BUFFER(str), AROS_CSTR(help), ptr-help);
       if(old != NULL)
 	 FreeNodeVec(cl, obj, old);
    } else
@@ -378,18 +378,22 @@ STRPTR CopyNodeString(Class *cl, Object *obj, STRPTR args, LONG len, STRPTR old)
 
 static
 STRPTR CopyLineString(Class *cl, Object *obj,
-                      STRPTR str, LONG len)
+                      CONST_STRPTR str, LONG len)
 {
    INSTDATA;
    STRPTR cpy;
-   STRPTR end = str + ((len == -1) ? strlen(str) : len);
+   CONST_STRPTR end = str + ((len == -1) ? strlen(AROS_CSTR(str)) : len);
 
    if((cpy = AllocPooled(data->n_LinePool, end-str+1)) != NULL)
    {
-      strncpy(cpy, str, len);
+      strncpy(AROS_CHAR_BUFFER(cpy), AROS_CSTR(str), len);
    }
    return cpy;
 }
+
+/* Line text is STRPTR in struct Line, so literal text needs UBYTE storage. */
+static UBYTE emptytext[] = "";
+static UBYTE titletext[] = "AmigaGuide" ISOASCII_REGISTERED;
 
 static
 struct Line *AllocLine(Class *cl, Object *obj,
@@ -464,7 +468,7 @@ struct Line *AllocTextLine(Class *cl, Object *obj,
 
    if(pd->p_Flags.WordWrap)
    {
-      STRPTR delim = data->n_WordDelim;
+      CONST_STRPTR delim = data->n_WordDelim;
       LONG width;
       LONG tmp, last;
       BOOL failed;
@@ -480,7 +484,7 @@ struct Line *AllocTextLine(Class *cl, Object *obj,
          {
             wrapped = TRUE;
             --tmp;
-            while(tmp >= 0 && strchr(delim, text[tmp]) == NULL)
+            while(tmp >= 0 && strchr(AROS_CSTR(delim), text[tmp]) == NULL)
                --tmp;
             if(tmp <= 0)
             {
@@ -527,7 +531,7 @@ struct Line *AllocLFLine(Class *cl, Object *obj,
       line = AllocTextLine(cl, obj, pd, text, ptr-text);
    } else
    {
-      line = AllocLine(cl, obj, pd, "", 0);
+      line = AllocLine(cl, obj, pd, emptytext, 0);
    }
    if(line != NULL)
    {
@@ -548,7 +552,7 @@ struct Line *AllocTabLine(Class *cl, Object *obj,
       AllocTextLine(cl, obj, pd, text, ptr-text);
    }
 
-   line = AllocLine(cl, obj, pd, "", 0);
+   line = AllocLine(cl, obj, pd, emptytext, 0);
    if(line != NULL)
    {
       BOOL done = FALSE;
@@ -703,7 +707,7 @@ BOOL DoNodeAttr(Class *cl, Object *obj, struct ParseNodeData *pd,
       break;
    /* misc attributes */
    case ATTR_AMIGAGUIDE:
-      if((line = AllocLine(cl, obj, pd, "AmigaGuide" ISOASCII_REGISTERED, 11)) != NULL)
+      if((line = AllocLine(cl, obj, pd, titletext, 11)) != NULL)
       {
          line->ln_Style |= FSF_BOLD;
       }
@@ -1233,7 +1237,7 @@ IPTR om_new(Class *cl, Object *obj, struct opSet *msg)
    IPTR val;
 
    data->n_TabWidth = 8;
-   data->n_WordDelim = " ,.;";
+   data->n_WordDelim = AROS_CONST_STRPTR(" ,.;");
 
    /* initialize the instance data */
    data->n_Pool = CreatePool(MEMF_CLEAR | MEMF_ANY, AG_PUDDLE_SIZE, AG_PUDDLE_SIZE);
@@ -1399,7 +1403,7 @@ IPTR om_set(Class *cl,Object *obj,struct opSet *msg)
 	 data->n_Title = CopyNodeString(cl, obj, (STRPTR) tag->ti_Data, -1, data->n_Title);
 	 break;
       case TDTA_WordDelim:
-         data->n_WordDelim = (STRPTR) tag->ti_Data;
+         data->n_WordDelim = (CONST_STRPTR) tag->ti_Data;
          break;
       }
    }
