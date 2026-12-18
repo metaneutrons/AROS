@@ -11,7 +11,7 @@
         AROS_LHDOUBLE1(double, IEEEDPCos,
 
 /*  SYNOPSIS */
-        AROS_LHA2(double, y, D0, D1),
+        AROS_LHA2(double, input_y, D0, D1),
 
 /*  LOCATION */
         struct MathIeeeDoubTransBase *, MathIeeeDoubTransBase, 7, MathIeeeDoubTrans)
@@ -37,6 +37,7 @@
 *****************************************************************************/
 {
     AROS_LIBFUNC_INIT
+    QUAD y = dp_bits(input_y);
     
     LONG tmp;
     QUAD z,Res, ysquared, yabs, Qtmp;
@@ -51,17 +52,17 @@
     {
         SetSR(Overflow_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
         Set_Value64C(Res, IEEEDPNAN_Hi, IEEEDPNAN_Lo);
-        return Res;
+        return dp_value(Res);
     }
     
-    z = IEEEDPFloor(IEEEDPDiv(yabs, pi));
-    Qtmp  = IEEEDPMul(z,pi);
+    z = dp_floor(dp_div(yabs, pi));
+    Qtmp  = dp_mul(z,pi);
     OR64QC(Qtmp, IEEEDPSign_Mask_Hi, IEEEDPSign_Mask_Lo) /* Qtmp=-Qtmp */
-    yabs = IEEEDPAdd(yabs, Qtmp);
+    yabs = dp_add(yabs, Qtmp);
     if (is_greaterC(yabs, pio2_Hi, pio2_Lo))
     {
         OR64QC(yabs, IEEEDPSign_Mask_Hi, IEEEDPSign_Mask_Lo) /* yabs=-yabs */
-        yabs  =IEEEDPAdd(pi, yabs);
+        yabs  =dp_add(pi, yabs);
         tmp = TRUE;
     }
     else
@@ -69,27 +70,17 @@
         tmp = FALSE;
     }
     
-    ysquared = IEEEDPMul(yabs,yabs);
-    Res = IEEEDPAdd(cosf1,
-          IEEEDPMul(ysquared,
-          IEEEDPAdd(cosf2,
-          IEEEDPMul(ysquared,
-          IEEEDPAdd(cosf3,
-          IEEEDPMul(ysquared,
-          IEEEDPAdd(cosf4,
-          IEEEDPMul(ysquared,
-          IEEEDPAdd(cosf5,
-          IEEEDPMul(ysquared,
-          IEEEDPAdd(cosf6,
-          IEEEDPMul(ysquared,
-          IEEEDPAdd(cosf7,
-          IEEEDPMul(ysquared, cosf8))))))))))))));
+    ysquared = dp_mul(yabs,yabs);
+    static const QUAD coefficients[] = {
+        cosf1, cosf2, cosf3, cosf4, cosf5, cosf6, cosf7, cosf8
+    };
+    Res = DP_POLYNOMIAL(ysquared, coefficients);
     
     if (is_eqC(Res, 0x0, 0x0))
     {
         SetSR(Zero_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
         Set_Value64C(Res, 0x0, 0x0);
-        return Res;
+        return dp_value(Res);
     }
     
     if (TRUE == intern_IEEEDPisodd(z))
@@ -107,7 +98,7 @@
         SetSR(Negative_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
     }
     
-    return Res;
+    return dp_value(Res);
 
     AROS_LIBFUNC_EXIT
 }
