@@ -72,7 +72,7 @@
     if (lock == BNULL || dosrel_IsAbsolute(name))
         return SetComment(name, comment);
 
-    if (strlen(comment) > MAXCOMMENTLENGTH)
+    if (strnlen(dosrel_CString(comment), MAXCOMMENTLENGTH + 1) > MAXCOMMENTLENGTH)
     {
         SetIoErr(ERROR_COMMENT_TOO_BIG);
         return DOSFALSE;
