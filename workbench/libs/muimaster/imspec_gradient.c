@@ -1,9 +1,10 @@
 /*
-    Copyright  2003-2025, The AROS Development Team.
+    Copyright (C) 2003-2026, The AROS Development Team.
     All rights reserved.
 
 */
 
+#include <aros/text.h>
 #include <math.h>
 #include <intuition/imageclass.h>
 #include <cybergraphx/cybergraphics.h>
@@ -128,23 +129,11 @@ BOOL zune_gradient_string_to_intern(CONST_STRPTR str,
     return TRUE;
 }
 
-VOID zune_scaled_gradient_intern_to_string(struct MUI_ImageSpec_intern *
-    spec, STRPTR buf)
+VOID zune_gradient_intern_to_string(const struct MUI_ImageSpec_intern *spec,
+    char *buf, IPTR capacity)
 {
-    sprintf(buf, "7:%d,%08x,%08x,%08x-%08x,%08x,%08x",
-        (int)spec->u.gradient.angle,
-        (unsigned int)spec->u.gradient.start_rgb[0] * 0x01010101,
-        (unsigned int)spec->u.gradient.start_rgb[1] * 0x01010101,
-        (unsigned int)spec->u.gradient.start_rgb[2] * 0x01010101,
-        (unsigned int)spec->u.gradient.end_rgb[0] * 0x01010101,
-        (unsigned int)spec->u.gradient.end_rgb[1] * 0x01010101,
-        (unsigned int)spec->u.gradient.end_rgb[2] * 0x01010101);
-}
-
-VOID zune_tiled_gradient_intern_to_string(struct MUI_ImageSpec_intern *spec,
-    STRPTR buf)
-{
-    sprintf(buf, "8:%d,%08x,%08x,%08x-%08x,%08x,%08x",
+    snprintf(buf, capacity, "%d:%d,%08x,%08x,%08x-%08x,%08x,%08x",
+        spec->type == IST_SCALED_GRADIENT ? 7 : 8,
         (int)spec->u.gradient.angle,
         (unsigned int)spec->u.gradient.start_rgb[0] * 0x01010101,
         (unsigned int)spec->u.gradient.start_rgb[1] * 0x01010101,

@@ -1,7 +1,8 @@
 /*
-    Copyright  2002-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
 #include "intuition/classusr.h"
 #define MUIMASTER_YES_INLINE_STDARG
 
@@ -171,7 +172,7 @@ static void SliderFunc(struct Hook *hook, Object *obj,
         data->fs_intern.innerRight = val;
     }
 
-    zune_frame_intern_to_spec(&data->fs_intern, fs);
+    zune_frame_intern_to_spec(&data->fs_intern, AROS_STRPTR_BUFFER(fs));
     set(data->FD_display, MUIA_Framedisplay_Spec, (IPTR)fs);
 }
 
@@ -213,7 +214,7 @@ static void RoundedFunc(struct Hook *hook, Object *obj,
         data->fs_intern.border_width = 0;
     }
 
-    zune_frame_intern_to_spec(&data->fs_intern, fs);
+    zune_frame_intern_to_spec(&data->fs_intern, AROS_STRPTR_BUFFER(fs));
     set(data->FD_display, MUIA_Framedisplay_Spec, (IPTR)fs);
 }
 
@@ -237,7 +238,7 @@ static void FramesFunc(struct Hook *hook, Object *obj,
 
     data->fs_intern.type = msg->type;
     data->fs_intern.state = msg->state;
-    zune_frame_intern_to_spec(&data->fs_intern, fs);
+    zune_frame_intern_to_spec(&data->fs_intern, AROS_STRPTR_BUFFER(fs));
     set(data->FD_display, MUIA_Framedisplay_Spec, (IPTR)fs);
 }
 
@@ -261,7 +262,7 @@ static Object *MakeFrameDisplay(int i, int state)
     fsi.border_width = 0;
     fsi.type = i;
     fsi.state = state;
-    zune_frame_intern_to_spec(&fsi, fs);
+    zune_frame_intern_to_spec(&fsi, AROS_STRPTR_BUFFER(fs));
 
     obj = MUI_NewObject(MUIC_Framedisplay, MUIA_FixWidth, 32, MUIA_FixHeight, 32,
                         MUIA_Frame, "022220", InnerSpacing(6, 6), MUIA_Background,
@@ -521,7 +522,7 @@ BOOPSI_DISPATCHER(IPTR, Frameadjust_Dispatcher, cl, obj, msg)
 BOOPSI_DISPATCHER_END
 
 const struct __MUIBuiltinClass _MUI_Frameadjust_desc = {
-    MUIC_Frameadjust, MUIC_Group, sizeof(struct Frameadjust_DATA),
+    AROS_CONST_STRPTR(MUIC_Frameadjust), AROS_CONST_STRPTR(MUIC_Group), sizeof(struct Frameadjust_DATA),
     (void *)Frameadjust_Dispatcher
 };
 #endif /* ZUNE_BUILTIN_FRAMEADJUST */
