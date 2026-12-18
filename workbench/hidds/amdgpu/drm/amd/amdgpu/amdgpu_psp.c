@@ -23,6 +23,7 @@
  *
  */
 
+#include <inttypes.h>
 #include <linux/firmware.h>
 #include <drm/drm_drv.h>
 
@@ -340,7 +341,7 @@ static int psp_memory_training_init(struct psp_context *psp)
 	}
 
 	dev_dbg(psp->adev->dev,
-		"train_data_size:%llx,p2c_train_data_offset:%llx,c2p_train_data_offset:%llx.\n",
+		"train_data_size:%" PRIx64 ",p2c_train_data_offset:%" PRIx64 ",c2p_train_data_offset:%" PRIx64 ".\n",
 		ctx->train_data_size,
 		ctx->p2c_train_data_offset,
 		ctx->c2p_train_data_offset);
@@ -922,7 +923,7 @@ static int psp_tmr_load(struct psp_context *psp)
 
 	psp_prep_tmr_cmd_buf(psp, cmd, psp->tmr_mc_addr, psp->tmr_bo);
 	if (psp->tmr_bo)
-		dev_info(psp->adev->dev, "reserve 0x%lx from 0x%llx for PSP TMR\n",
+		dev_info(psp->adev->dev, "reserve 0x%lx from 0x%" PRIx64 " for PSP TMR\n",
 			 amdgpu_bo_size(psp->tmr_bo), psp->tmr_mc_addr);
 
 	ret = psp_cmd_submit_buf(psp, NULL, cmd,

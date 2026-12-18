@@ -24,6 +24,7 @@
  *          Alex Deucher
  */
 
+#include <inttypes.h>
 #include <drm/amdgpu_drm.h>
 #include "amdgpu.h"
 #include "amdgpu_i2c.h"
@@ -957,7 +958,7 @@ static int check_tiling_flags_gfx6(struct amdgpu_framebuffer *afb)
 		return 0;
 	default:
 		drm_dbg_kms(afb->base.dev,
-			    "Micro tile mode %llu not supported for scanout\n",
+			    "Micro tile mode %" PRIu64 " not supported for scanout\n",
 			    micro_tile_mode);
 		return -EINVAL;
 	}
@@ -1047,7 +1048,7 @@ static int amdgpu_display_verify_plane(struct amdgpu_framebuffer *rfb, int plane
 
 	if (rfb->base.obj[0]->size < size) {
 		drm_dbg_kms(rfb->base.dev,
-			    "BO size 0x%zx is less than 0x%llx required for plane %d\n",
+			    "BO size 0x%zx is less than 0x%" PRIx64 " required for plane %d\n",
 			    rfb->base.obj[0]->size, size, plane);
 		return -EINVAL;
 	}
@@ -1208,7 +1209,7 @@ static int amdgpu_display_gem_fb_verify_and_init(struct drm_device *dev,
 	if (!drm_any_plane_has_format(dev, mode_cmd->pixel_format,
 				      mode_cmd->modifier[0])) {
 		drm_dbg_kms(dev,
-			    "unsupported pixel format %p4cc / modifier 0x%llx\n",
+			    "unsupported pixel format %p4cc / modifier 0x%" PRIx64 "\n",
 			    &mode_cmd->pixel_format, mode_cmd->modifier[0]);
 
 		ret = -EINVAL;
@@ -1277,7 +1278,7 @@ static int amdgpu_display_framebuffer_init(struct drm_device *dev,
 			ret = convert_tiling_flags_to_modifier(rfb);
 
 		if (ret) {
-			drm_dbg_kms(dev, "Failed to convert tiling flags 0x%llX to a modifier",
+			drm_dbg_kms(dev, "Failed to convert tiling flags 0x%" PRIX64 " to a modifier",
 				    rfb->tiling_flags);
 			return ret;
 		}

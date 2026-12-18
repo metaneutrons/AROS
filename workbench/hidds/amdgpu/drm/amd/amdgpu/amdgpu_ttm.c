@@ -30,6 +30,7 @@
  *    Dave Airlie
  */
 
+#include <inttypes.h>
 #include <linux/dma-mapping.h>
 #include <linux/iommu.h>
 #include <linux/pagemap.h>
@@ -1302,8 +1303,7 @@ int amdgpu_ttm_tt_set_userptr(struct ttm_buffer_object *bo,
 
 	if (gtt->usertask)
 		put_task_struct(gtt->usertask);
-	gtt->usertask = current->group_leader;
-	get_task_struct(gtt->usertask);
+	gtt->usertask = get_task_struct(current->group_leader);
 
 	return 0;
 }
@@ -1772,7 +1772,7 @@ static void amdgpu_ttm_training_data_block_init(struct amdgpu_device *adev,
 	ctx->train_data_size =
 		GDDR6_MEM_TRAINING_DATA_SIZE_IN_BYTES;
 
-	DRM_DEBUG("train_data_size:%llx,p2c_train_data_offset:%llx,c2p_train_data_offset:%llx.\n",
+	DRM_DEBUG("train_data_size:%" PRIx64 ",p2c_train_data_offset:%" PRIx64 ",c2p_train_data_offset:%" PRIx64 ".\n",
 			ctx->train_data_size,
 			ctx->p2c_train_data_offset,
 			ctx->c2p_train_data_offset);
@@ -2076,7 +2076,7 @@ int amdgpu_ttm_init(struct amdgpu_device *adev)
 			"Configuring gttsize via module parameter is deprecated, please use ttm.pages_limit\n");
 		if (gtt_size != configured_size)
 			drm_warn(&adev->ddev,
-				"GTT size has been set as %llu but TTM size has been set as %llu, this is unusual\n",
+				"GTT size has been set as %" PRIu64 " but TTM size has been set as %" PRIu64 ", this is unusual\n",
 				configured_size, gtt_size);
 
 		gtt_size = configured_size;

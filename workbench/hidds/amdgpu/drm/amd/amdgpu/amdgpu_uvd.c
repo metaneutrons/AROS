@@ -28,6 +28,7 @@
  *    Christian König <deathsimple@vodafone.de>
  */
 
+#include <inttypes.h>
 #include <linux/firmware.h>
 #include <linux/module.h>
 
@@ -610,7 +611,7 @@ static int amdgpu_uvd_cs_pass1(struct amdgpu_uvd_cs_ctx *ctx)
 
 	r = amdgpu_cs_find_mapping(ctx->parser, addr, &bo, &mapping);
 	if (r) {
-		DRM_ERROR("Can't find BO for addr 0x%08llx\n", addr);
+		DRM_ERROR("Can't find BO for addr 0x%08" PRIx64 "\n", addr);
 		return r;
 	}
 
@@ -949,7 +950,7 @@ static int amdgpu_uvd_cs_pass2(struct amdgpu_uvd_cs_ctx *ctx)
 
 	r = amdgpu_cs_find_mapping(ctx->parser, addr, &bo, &mapping);
 	if (r) {
-		DRM_ERROR("Can't find BO for addr 0x%08llx\n", addr);
+		DRM_ERROR("Can't find BO for addr 0x%08" PRIx64 "\n", addr);
 		return r;
 	}
 
@@ -987,14 +988,14 @@ static int amdgpu_uvd_cs_pass2(struct amdgpu_uvd_cs_ctx *ctx)
 
 	if (!ctx->parser->adev->uvd.address_64_bit) {
 		if ((start >> 28) != ((end - 1) >> 28)) {
-			DRM_ERROR("reloc %llx-%llx crossing 256MB boundary!\n",
+			DRM_ERROR("reloc %" PRIx64 "-%" PRIx64 " crossing 256MB boundary!\n",
 				  start, end);
 			return -EINVAL;
 		}
 
 		if ((cmd == 0 || cmd == 0x3) &&
 		    (start >> 28) != (ctx->parser->adev->uvd.inst->gpu_addr >> 28)) {
-			DRM_ERROR("msg/fb buffer %llx-%llx out of 256MB segment!\n",
+			DRM_ERROR("msg/fb buffer %" PRIx64 "-%" PRIx64 " out of 256MB segment!\n",
 				  start, end);
 			return -EINVAL;
 		}

@@ -30,6 +30,7 @@
 #ifndef DRM_FB_HELPER_H
 #define DRM_FB_HELPER_H
 
+struct fb_cmap;
 struct drm_clip_rect;
 struct drm_fb_helper;
 
