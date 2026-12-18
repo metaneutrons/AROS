@@ -73,7 +73,7 @@
     cnt = FRead (fdesc->fcb->handle, buf, size, nblocks);
     __fcb_unlock(fdesc->fcb);
 
-    if (cnt == -1)
+    if (cnt == (unsigned long)(-1))
     {
         errno = __stdc_ioerr2errno (IoErr ());
         stream->flags |= __POSIXC_STDIO_ERROR;

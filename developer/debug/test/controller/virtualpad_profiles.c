@@ -422,7 +422,7 @@ const struct VirtualPad_Profile vpad_profiles[] =
       0, 0, 0, vHidd_Controller_Bus_Virtual, vHidd_Controller_Family_Virtual,
       vHidd_Controller_Type_Other, vHidd_Controller_Conn_Unknown, overflow_controls, overflow_outputs, NULL },
 
-    { NULL }
+    { 0 }
 };
 
 const struct VirtualPad_Profile *vpad_FindProfile(CONST_STRPTR name)

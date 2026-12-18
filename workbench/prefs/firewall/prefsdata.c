@@ -6,6 +6,7 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
 
@@ -61,10 +62,10 @@ SaveFirewallPrefs(void)
 {
     BOOL ok = TRUE;
 
-    ok = ok && WriteFilterConf(PREFS_PATH_ENVARC);
-    ok = ok && WriteNATConf(PREFS_PATH_ENVARC);
-    ok = ok && WriteFilterConf(PREFS_PATH_ENV);
-    ok = ok && WriteNATConf(PREFS_PATH_ENV);
+    ok = ok && WriteFilterConf(AROS_STRPTR_BUFFER(PREFS_PATH_ENVARC));
+    ok = ok && WriteNATConf(AROS_STRPTR_BUFFER(PREFS_PATH_ENVARC));
+    ok = ok && WriteFilterConf(AROS_STRPTR_BUFFER(PREFS_PATH_ENV));
+    ok = ok && WriteNATConf(AROS_STRPTR_BUFFER(PREFS_PATH_ENV));
 
     if (ok)
         ApplyFirewallRules();
@@ -80,8 +81,8 @@ UseFirewallPrefs(void)
 {
     BOOL ok = TRUE;
 
-    ok = ok && WriteFilterConf(PREFS_PATH_ENV);
-    ok = ok && WriteNATConf(PREFS_PATH_ENV);
+    ok = ok && WriteFilterConf(AROS_STRPTR_BUFFER(PREFS_PATH_ENV));
+    ok = ok && WriteNATConf(AROS_STRPTR_BUFFER(PREFS_PATH_ENV));
 
     if (ok)
         ApplyFirewallRules();

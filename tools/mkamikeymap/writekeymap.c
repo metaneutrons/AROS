@@ -64,7 +64,8 @@ BOOL writeKeyMap(struct config *cfg)
     BOOL doverbose = cfg->verbose;
     D(doverbose = TRUE;)
     ULONG tmp;
-    int r = 0, i;
+    ULONG r = 0;
+    int i;
 
     char *kmname = basename(cfg->keymap);
     struct AmiKMap_Hunk *hunkRaw;
@@ -113,6 +114,8 @@ BOOL writeKeyMap(struct config *cfg)
     hunksize = (sizeof(struct AmiKMap_Hunk) + stdtsize + strlen(kmname) + 1 + MKAKM_HUNKALIGN) & ~MKAKM_HUNKALIGN;
 
     hunkRaw = malloc(hunksize);
+    if (!hunkRaw)
+        return FALSE;
     hunkRaw->Hunk = htonl(HUNK_CODE);
     hunkRaw->Length = htonl((hunksize >> 2) - 2);
 
@@ -121,6 +124,11 @@ BOOL writeKeyMap(struct config *cfg)
     memcpy(&hunkRaw->kh_LoRepeatable[0], cfg->LoRepeatable, 0x8);
 
     relocData = malloc((reloccnt + 12) << 2);
+    if (!relocData)
+    {
+        free(hunkRaw);
+        return FALSE;
+    }
     relocData[r++] = htonl(HUNK_RELOC32);
     relocData[r++] = htonl(reloccnt + 9);
     relocData[r++] = 0;
@@ -232,5 +240,10 @@ BOOL writeKeyMap(struct config *cfg)
     tmp = htonl(HUNK_END);
     fwrite(&tmp, 4, 1, out);
 
-    fclose(out);
+    BOOL ok = !ferror(out);
+    if (fclose(out) != 0)
+        ok = FALSE;
+    free(relocData);
+    free(hunkRaw);
+    return ok;
 }

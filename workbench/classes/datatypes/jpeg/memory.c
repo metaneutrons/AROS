@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 1995-2014, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <exec/memory.h>
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <stdlib.h>
@@ -25,5 +26,5 @@ char *getenv (const char *name)
     if (GetVar(name, buff, 128, GVF_BINARY_VAR) == -1)
         return NULL;
     else
-        return buff;
+        return AROS_CHAR_BUFFER(buff);
 }

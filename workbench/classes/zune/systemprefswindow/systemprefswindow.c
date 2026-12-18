@@ -456,7 +456,7 @@ Object *SystemPrefsWindow__OM_NEW
         data->spwd_Catalog = catalog;
         data->spwd_Editor  = editor;
         data->spwd_IMsgHook.h_Entry = HookEntry;
-        data->spwd_IMsgHook.h_SubEntry = (HOOKFUNC)IMsgHook;
+        data->spwd_IMsgHook.h_SubEntry = IMsgHook;
 
         data->spwd_FileRequester = MUI_AllocAslRequestTags
         (

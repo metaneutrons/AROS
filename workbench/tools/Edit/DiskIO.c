@@ -197,11 +197,12 @@ char myFWrite(BPTR file, CONST_STRPTR buf, ULONG size)
 		goto emergency;
 
 	if(size+usage > MEM_CHUNK) {
-		if( Write(file, buffer, usage) != usage ) return 0;
+                if( usage > 0x7fffffffUL || Write(file, buffer, usage) != (LONG)usage )
+                    return 0;
 		else usage = 0;
 	}
 	if(size > MEM_CHUNK)
-		emergency: return (char) (Write(file, buf, size) == size ? 1 : 0);
+                emergency: return (char) (size <= 0x7fffffffUL && Write(file, buf, size) == (LONG)size ? 1 : 0);
 	else
 		CopyMem(buf, buffer+usage, size), usage+=size;
 	return 1;
@@ -213,7 +214,7 @@ char myFClose( BPTR file )
 	/* Flush buffer before closing */
 	if(buffer) {
 		/* Everything must be controlled */
-		if(usage > 0 && Write(file, buffer, usage) != usage)
+                if(usage > 0 && (usage > 0x7fffffffUL || Write(file, buffer, usage) != (LONG)usage))
 			retcode = 0;
 		FreeVec(buffer); buffer=NULL; usage=0;
 	}
@@ -365,7 +366,7 @@ WORD read_file( LoadFileArgs *args, ULONG *len )
 					/* This is a critical call, with a high probability to fail ! */
 					if( ( args->buffer = (STRPTR) AllocVec(*len, MEMF_PUBLIC) ) )
 					{
-						if( Read(fh, args->buffer, *len) != *len )
+                                                if( *len > 0x7fffffffUL || Read(fh, args->buffer, *len) != (LONG)*len )
 							err = ERR_LOADFILE;
 					}
 					else err = ERR_NOMEM;

@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2016, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include "iffparse_intern.h"
@@ -134,7 +134,7 @@
         (
             GetIntIH(iff)->iff_BufferStartDepth
         ==
-            iff->iff_Depth
+            (unsigned int)(iff->iff_Depth)
         )
         {
             /* a routine that writes the buffer to stream and reinstallss the old streamhandler */

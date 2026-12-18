@@ -638,7 +638,9 @@ AROS_UFH3(IPTR, Dispatcher,
                                             dto->dto_MouseX = ((struct gpInput *)msg)->gpi_Mouse.X;
                                             dto->dto_MouseY = ((struct gpInput *)msg)->gpi_Mouse.Y;
                                             
-                                            if(dto->dto_MouseX >= dto->dto_TotalPHoriz)
+        if (dto->dto_MouseX < 0)
+            dto->dto_MouseX = 0;
+                                            if ((ULONG)dto->dto_MouseX >= dto->dto_TotalPHoriz)
                                                 dto->dto_MouseX = dto->dto_TotalPHoriz - 1;
 
                                             if(hunit>1)
@@ -647,7 +649,9 @@ AROS_UFH3(IPTR, Dispatcher,
                                             dto->dto_SelectRect.MinX = dto->dto_MouseX + dtsi->si_TopHoriz*hunit;
                                             dto->dto_StartX = dto->dto_MouseX = dto->dto_MouseX + ((struct Gadget *)object)->LeftEdge;
                                             
-                                            if(dto->dto_MouseY >= dto->dto_TotalPVert)
+        if (dto->dto_MouseY < 0)
+            dto->dto_MouseY = 0;
+                                            if ((ULONG)dto->dto_MouseY >= dto->dto_TotalPVert)
                                                 dto->dto_MouseY = dto->dto_TotalPVert - 1;
                                             
                                             if(vunit > 1)
@@ -691,7 +695,7 @@ AROS_UFH3(IPTR, Dispatcher,
                                         if(dto->dto_MouseX >= domain->Width)
                                             dto->dto_MouseX = domain->Width - 1;
                                         
-                                        if(dto->dto_MouseX >= dto->dto_TotalPHoriz)
+                                        if ((ULONG)dto->dto_MouseX >= dto->dto_TotalPHoriz)
                                             dto->dto_MouseX = dto->dto_TotalPHoriz - 1;
                                         
                                         if(hunit > 1)
@@ -706,7 +710,7 @@ AROS_UFH3(IPTR, Dispatcher,
                                         if(dto->dto_MouseY >= domain->Height)
                                             dto->dto_MouseY = domain->Height - 1;
                                         
-                                        if(dto->dto_MouseY >= dto->dto_TotalPVert)
+                                        if ((ULONG)dto->dto_MouseY >= dto->dto_TotalPVert)
                                             dto->dto_MouseY = dto->dto_TotalPVert - 1;
                                         
                                         if(vunit > 1)

@@ -181,14 +181,14 @@ AROS_LH0(struct utmp *, getutent,
         if (UserGroupBase->utfile) {
             for (;;) {
                 if (UserGroupBase->utent_left == 0) {
-                    LONG read;
+                    LONG bytesRead;
 
                     UserGroupBase->uttell = Seek(UserGroupBase->utfile, 0, OFFSET_CURRENT);
-                    read = Read(UserGroupBase->utfile, UserGroupBase->utentbuf, sizeof(*UserGroupBase->utent) * UTENTS);
+                    bytesRead = Read(UserGroupBase->utfile, UserGroupBase->utentbuf, sizeof(*UserGroupBase->utent) * UTENTS);
 
                     UserGroupBase->utent = UserGroupBase->utentbuf;
-                    if (read >= sizeof(*UserGroupBase->utent)) {
-                        UserGroupBase->utent_left = read / sizeof(*UserGroupBase->utent);
+                    if (bytesRead >= 0 && (size_t)bytesRead >= sizeof(*UserGroupBase->utent)) {
+                        UserGroupBase->utent_left = bytesRead / sizeof(*UserGroupBase->utent);
                     } else {
                         break;
                     }
@@ -470,7 +470,7 @@ AROS_LH1(struct utmp *, getutsid,
             } else {
                 LONG utslot = -1;
 
-                while (oldut = getutent()) {
+                while ((oldut = getutent())) {
                     if (oldut->ut_sid == sid) {
                         utslot = UserGroupBase->uttell;
                         break;

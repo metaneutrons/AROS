@@ -165,11 +165,11 @@ IPTR Poplist__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
         data->list = list;
 
         data->strobj_hook.h_Entry = HookEntry;
-        data->strobj_hook.h_SubEntry = (HOOKFUNC) PoplistStrObjFunc;
+        data->strobj_hook.h_SubEntry = PoplistStrObjFunc;
         data->strobj_hook.h_Data = data;
 
         data->objstr_hook.h_Entry = HookEntry;
-        data->objstr_hook.h_SubEntry = (HOOKFUNC) PoplistObjStrFunc;
+        data->objstr_hook.h_SubEntry = PoplistObjStrFunc;
         data->objstr_hook.h_Data = data;
 
         SetAttrs(obj, MUIA_Popobject_StrObjHook, (IPTR) & data->strobj_hook,

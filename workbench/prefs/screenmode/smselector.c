@@ -101,7 +101,7 @@ Object *ScreenModeSelector__OM_NEW(Class *CLASS, Object *self, struct opSet *mes
     struct ScreenModeSelector_DATA *data;
 
     num_modes = 0; id = INVALID_ID;
-    while ((id = NextDisplayInfo(id)) != INVALID_ID) num_modes++;
+    while ((id = NextDisplayInfo(id)) != (ULONG)INVALID_ID) num_modes++;
 
     modes_array = AllocVec(sizeof(STRPTR) * (num_modes + 1), MEMF_CLEAR);
     if (!modes_array)
@@ -114,7 +114,7 @@ Object *ScreenModeSelector__OM_NEW(Class *CLASS, Object *self, struct opSet *mes
     ids_array[num_modes] = INVALID_ID;
 
     cur_mode = 0;
-    while ((id = NextDisplayInfo(id)) != INVALID_ID)
+    while ((id = NextDisplayInfo(id)) != (ULONG)INVALID_ID)
     {
         if ((id & MONITOR_ID_MASK) == DEFAULT_MONITOR_ID)
             continue;
@@ -227,15 +227,15 @@ IPTR ScreenModeSelector__OM_SET(Class *CLASS, Object *self, struct opSet *messag
                 for
                 (
                     i = 0;
-                    data->ids_array[i] != tag->ti_Data && data->ids_array[i] != INVALID_ID;
+                    data->ids_array[i] != tag->ti_Data && data->ids_array[i] != (ULONG)INVALID_ID;
                     i++
                 );
                 
-                if (data->ids_array[i] == INVALID_ID)
+                if (data->ids_array[i] == (ULONG)INVALID_ID)
                     tag->ti_Data = INVALID_ID;
                 else
                 {
-                    if (XGET(data->mode_list, MUIA_List_Active) != i)
+                    if (XGET(data->mode_list, MUIA_List_Active) != (IPTR)i)
                     {
                         D(bug("[smselector] Set active item %lu\n", i));
                         NNFSET(data->mode_list, MUIA_List_Active, i);

@@ -46,7 +46,7 @@ struct Catalog *Catalog;
 CONST_STRPTR GetStr(int num)
 {
     struct CatCompArrayType *cca = (struct CatCompArrayType *)CatCompArray;
-    while (cca->cca_ID != num) cca++;
+    while (cca->cca_ID != (IPTR)num) cca++;
     if (LocaleBase)
         return GetCatalogStr(Catalog,num,cca->cca_Str);
 

@@ -140,10 +140,13 @@ static BPTR             fh;
 static UWORD            tabsize = DEFAULT_TABSIZE;
 
 static WORD             fontwidth, fontheight, borderleft, bordertop;
-static WORD             shinepen, shadowpen, bgpen, textpen;
+static WORD             shinepen, bgpen, textpen;
 static LONG             borderright, borderbottom, visiblex, visibley;
 static LONG             fontbaseline, textstartx, textstarty, textendx, textendy;
-static LONG             textwidth, textheight, viewstartx, viewstarty;
+static LONG             viewstartx, viewstarty;
+#ifndef USE_SIMPLEREFRESH
+static LONG textwidth, textheight;
+#endif
 static WORD             winwidth, winheight;
 
 static ULONG            winmask, msgmask;
@@ -472,7 +475,6 @@ static void GetVisual(void)
     }
     
     shinepen = dri->dri_Pens[SHINEPEN];
-    shadowpen = dri->dri_Pens[SHADOWPEN];
     textpen = dri->dri_Pens[TEXTPEN];
     bgpen = dri->dri_Pens[BACKGROUNDPEN];
 }
@@ -604,8 +606,10 @@ static void CalcVisible(void)
     textendx = textstartx + visiblex * fontwidth - 1;
     textendy = textstarty + visibley * fontheight - 1;
 
+#ifndef USE_SIMPLEREFRESH
     textwidth = textendx - textstartx + 1;
     textheight = textendy - textstarty + 1;
+#endif
 }
 
 /****************************************************************************************/

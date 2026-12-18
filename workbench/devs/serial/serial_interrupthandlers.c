@@ -3,6 +3,7 @@
 */
 
 #include <aros/asmcall.h>
+#include <aros/text.h>
 #include <aros/libcall.h>
 #include <stdio.h>
 #include <proto/exec.h>
@@ -62,7 +63,7 @@ ULONG RBF_InterruptHandler(UBYTE * data, ULONG length, ULONG unitnum, APTR userd
 
                                         D(bug("io_Length %d:  io_Actual: %d\n",ioreq->io_Length,indexDestBuf));
 
-                                        if ((-1 == ioreq->io_Length && 0 == destBuf[indexDestBuf-1]) ||
+                                        if (((unsigned int)(-1) == ioreq->io_Length && 0 == destBuf[indexDestBuf-1]) ||
                                             (indexDestBuf >= ioreq->io_Length)) {
                                                 /*
                                                 ** this request is done, I answer the message
@@ -149,7 +150,7 @@ ULONG WBE_InterruptHandler( ULONG unitnum, APTR userdata)
                         if (NULL != ioserreq) {
                                 ULONG writtenbytes;
                                 writtenbytes = HIDD_SerialUnit_Write(SU->su_Unit,
-                                                                     &((char *)ioserreq->IOSer.io_Data)[SU->su_NextToWrite],
+                                                                     AROS_STRPTR_BUFFER(&((char *)ioserreq->IOSer.io_Data)[SU->su_NextToWrite]),
                                                                      SU->su_WriteLength);
                                 ioserreq->IOSer.io_Actual += writtenbytes;
                                 /*
@@ -188,7 +189,7 @@ ULONG WBE_InterruptHandler( ULONG unitnum, APTR userdata)
                          * There is a new request.
                          */
                         SU->su_NextToWrite = 0;
-                        if (-1 == ioserreq->IOSer.io_Length) {
+                        if ((unsigned int)(-1) == ioserreq->IOSer.io_Length) {
                                 SU->su_WriteLength = strlen(ioserreq->IOSer.io_Data);
                         } else {
                                 SU->su_WriteLength = ioserreq->IOSer.io_Length;

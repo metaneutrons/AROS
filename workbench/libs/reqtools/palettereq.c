@@ -2,6 +2,12 @@
 /* INCLUDES */
 
 #include <exec/types.h>
+#include <aros/text.h>
+
+static UBYTE text000[] = "000 ";
+static UBYTE textGradientsliderGadget[] = "gradientslider.gadget";
+static UBYTE textColorwheelGadget[] = "colorwheel.gadget";
+
 #include <exec/memory.h>
 #include <libraries/dos.h>
 #include <libraries/dosextens.h>
@@ -71,9 +77,9 @@ extern ULONG ASM myGetDisplayInfoData (
 /****************************************************************************************/
 
 STRPTR ModeTitles[] = {
-    MSG_COPY_TITLE,
-    MSG_SWAP_TITLE,
-    MSG_SPREAD_TITLE
+    AROS_STRPTR_BUFFER(MSG_COPY_TITLE),
+    AROS_STRPTR_BUFFER(MSG_SWAP_TITLE),
+    AROS_STRPTR_BUFFER(MSG_SPREAD_TITLE)
 };
 
 /****************************************************************************************/
@@ -656,7 +662,7 @@ static LONG ASM SAVEDS PalReqHandler (
                 default:
                     if( ( gadid == SWAP_ID ) || ( gadid == COPY_ID ) || ( gadid == SPREAD_ID ) ) {
                         glob->mode = gadid;
-                        SetWindowTitles( glob->palwin, GetStr( glob->catalog, ModeTitles[ gadid - MODE_TITLE_OFFSET ] ), NO_TITLE );
+                        SetWindowTitles( glob->palwin, GetStr( glob->catalog, AROS_CHAR_BUFFER(ModeTitles[ gadid - MODE_TITLE_OFFSET ]) ), NO_TITLE );
                     }
 
                     break;
@@ -913,7 +919,7 @@ static int REGARGS SetupPalWindow (GlobData *glob, char *title)
 
     for (i = 0; i < 6; i++) {
         string[i] = GetStr (glob->catalog, gadtxt[i]);
-        val = StrWidth_noloc (&glob->itxt, string[i]) + 16;
+        val = StrWidth_noloc (&glob->itxt, AROS_STRPTR_BUFFER(string[i])) + 16;
         if (i < 3) {
             if (val > width1) width1 = val;
         } else {
@@ -995,7 +1001,7 @@ static int REGARGS SetupPalWindow (GlobData *glob, char *title)
     glob->palettekey = KeyFromStr (str, '_');
 
     i = leftoff + 25 + ( winwidth - ( leftoff + rightoff + 25 ) -
-                         StrWidth_noloc( &glob->itxt, str ) ) / 2;
+                         StrWidth_noloc( &glob->itxt, AROS_STRPTR_BUFFER(str) ) ) / 2;
 
 #ifdef COLORWHEEL
     if( i < wheeloff ) {
@@ -1035,11 +1041,11 @@ static int REGARGS SetupPalWindow (GlobData *glob, char *title)
     for (i = 0; i < 3; i++) {
         string[i] = GetStr (glob->catalog, colstr[i]);
         glob->key[i] = KeyFromStr (string[i], '_');
-        val = StrWidth_noloc (&glob->itxt, string[i]);
+        val = StrWidth_noloc (&glob->itxt, AROS_STRPTR_BUFFER(string[i]));
         if (val > maxwidth) maxwidth = val;
     }
 
-    levelwidth = StrWidth_noloc (&glob->itxt, "000 ");
+    levelwidth = StrWidth_noloc (&glob->itxt, text000);
     maxwidth += levelwidth;
 
 
@@ -1148,7 +1154,7 @@ static int REGARGS SetupPalWindow (GlobData *glob, char *title)
                 {TAG_END                                            }
             };
 
-            glob->wheel_slider = (struct Gadget *)NewObjectA(NULL, "gradientslider.gadget", slider_tags);
+            glob->wheel_slider = (struct Gadget *)NewObjectA(NULL, textGradientsliderGadget, slider_tags);
 
         }
 
@@ -1178,7 +1184,7 @@ static int REGARGS SetupPalWindow (GlobData *glob, char *title)
                 {TAG_END                                            }
             };
 
-            glob->wheel = (struct Gadget *)NewObjectA(NULL, "colorwheel.gadget", wheel_tags);
+            glob->wheel = (struct Gadget *)NewObjectA(NULL, textColorwheelGadget, wheel_tags);
 
         }
 
@@ -1205,7 +1211,7 @@ static int REGARGS SetupPalWindow (GlobData *glob, char *title)
                             |WFLG_SIMPLE_REFRESH|WFLG_RMBTRAP|WFLG_CLOSEGADGET;
     glob->newpalwin.DetailPen = glob->drinfo->dri_Pens[BACKGROUNDPEN];
     glob->newpalwin.BlockPen = glob->drinfo->dri_Pens[SHADOWPEN];
-    glob->newpalwin.Title = title;
+    glob->newpalwin.Title = AROS_STRPTR_BUFFER(title);
     glob->newpalwin.LeftEdge = glob->leftedge;
     glob->newpalwin.TopEdge = glob->topedge;
 

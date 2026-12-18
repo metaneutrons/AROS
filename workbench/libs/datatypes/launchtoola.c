@@ -1,8 +1,12 @@
 /*
-    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include "datatypes_intern.h"
+#include <aros/text.h>
+
+static UBYTE textSS[] = "\"%s\" \"%s\"";
+
 #include <datatypes/datatypesclass.h>
 #include <utility/tagitem.h>
 #include <dos/dostags.h>
@@ -109,8 +113,8 @@ void dt__sprintf(struct Library *DataTypesBase, UBYTE *buffer,
 
             dt__sprintf
             (
-                DataTypesBase, tBuffer,
-                "\"%s\" \"%s\"", tool->tn_Program, project
+                DataTypesBase, AROS_STRPTR_BUFFER(tBuffer),
+                textSS, tool->tn_Program, project
             );
 
             output = Open("CON:////Output window/AUTO/WAIT/CLOSE/INACTIVE",

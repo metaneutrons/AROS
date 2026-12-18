@@ -521,8 +521,6 @@ Object *LoginWindow__OM_NEW
     CONST_STRPTR            imageBase           = LoginWindow_ImageBase();
     char                    logoSpec[IMAGESPEC_MAX],
                             userSpec[IMAGESPEC_MAX];
-    IPTR                    logoFrame           = 0,
-                            detailsFrame        = 0;
     BOOL                    localLogins         = TRUE,
                             nametypeset         = FALSE,
                             methodtypeset       = FALSE;
@@ -617,11 +615,7 @@ Object *LoginWindow__OM_NEW
             break;
 
         case MUIA_LoginWindow_LogoFrame:
-            logoFrame = (IPTR) tag->ti_Data;
-            break;
-
         case MUIA_LoginWindow_DetailsFrame:
-            detailsFrame = (IPTR) tag->ti_Data;
             break;
 
         case TAG_IGNORE:
@@ -728,7 +722,10 @@ Object *LoginWindow__OM_NEW
         if (GetVar("HostName", AROS_STRPTR_BUFFER(&tmphostname[0]), 32, GVF_GLOBAL_ONLY) == -1) hostname = StrDup( AROS_CONST_STRPTR("?") );
         else
         {
-            for (i = 0; tmphostname[i] && (tmphostname[i] != '.'); i++);
+            for (i = 0; tmphostname[i] && (tmphostname[i] != '.'); i++)
+                {
+                    /* Scan to the end of the host label. */
+                }
             {
                 if (tmphostname[i] == '.') tmphostname[i] = '\0';
             }
@@ -990,7 +987,6 @@ IPTR LoginWindow__OM_DISPOSE
 )
 {
     struct LoginWindow_DATA *data = INST_DATA(CLASS, self);
-    char                    *authmethodList[20];
     UBYTE                    i;
     APTR                     ptrs[] =
     {

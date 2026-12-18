@@ -345,7 +345,7 @@ WORD cmdRead(struct BTPanUnit *ncp, struct IOSana2Req *ioreq)
 WORD cmdWrite(struct BTPanUnit *ncp, struct IOSana2Req *ioreq)
 {
     struct BufMan *bufman;
-    int size;
+    ULONG size;
 
     KPRINTF(1, ("CMD_WRITE ioreq: 0x%08lx type: %lu len: %lu\n",
                 ioreq, ioreq->ios2_PacketType, ioreq->ios2_DataLength));

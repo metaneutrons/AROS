@@ -175,7 +175,7 @@ BYTE setup_winsearch(Project p, UBYTE replace)
 #ifdef	__GNUC__
 		/* Init strgad hook (v37+ only) */
 		hook.h_Entry    = HookEntry;
-		hook.h_SubEntry = (HOOKFUNC)CheckConfirm;
+                hook.h_SubEntry = CheckConfirm;
 #endif
 
 		/** `Search' string gadget **/
@@ -517,7 +517,8 @@ void ReplaceAllPat( Project p )
 				retcode = HilitePattern(p, find, 0, FULLY_QUIET);
 				/* Show modifications to the line */
 				if((lastline != p->edited || retcode == 0) &&
-				   p->top_line <= nblast && nblast < p->top_line+gui.nbline)
+                                   nblast >= 0 && p->top_line <= (ULONG)nblast &&
+                                   (ULONG)nblast - p->top_line < (ULONG)gui.nbline)
 				{
 					Move(RP,gui.left,(nblast-p->top_line)*YSIZE+gui.topcurs);
 					write_text(p, lastline);
@@ -666,7 +667,8 @@ void goto_line( Project p )
 		if(line_num < 0)             line_num += p->max_lines;
 		else                         line_num --;
 		if(line_num <  0)            line_num = 0;
-		if(line_num >= p->max_lines) line_num = p->max_lines-1;
+                if((ULONG)line_num >= p->max_lines)
+                    line_num = p->max_lines-1;
 
 		move_to_line(p, line_num, LINE_AS_IS);
 	}
@@ -695,7 +697,7 @@ void match_bracket( Project p )
 		/* Can't use HilitePattern because of nested char */
 		ln     = p->edited;
 		cch    = Brackets[ NbBrak-i ];
-		i      = (i <= (NbBrak>>1) ? 1 : -1);
+                i      = ((size_t)i <= (NbBrak>>1) ? 1 : -1);
 		search = ln->stream + p->nbc + i;
 		nb     = (i>0 ? ln->size - p->nbc - 1 : p->nbc);
 		nbl    = p->nbl;
@@ -729,7 +731,7 @@ void match_bracket( Project p )
 		inv_curs(p,FALSE);
 		set_cursor_line(p, nbl, nb);
 		nbl = center_horiz(p);
-		if( nb != p->top_line || nbl != p->left_pos )
+                if( (QUAD)nb != p->top_line || (QUAD)nbl != p->left_pos )
 			scroll_xy(p, nbl, nb, TRUE);
 		if(p->ccp.select) move_selection(p,p->nbrc,p->nbl);
 		inv_curs(p,TRUE);

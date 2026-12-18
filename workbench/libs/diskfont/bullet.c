@@ -109,7 +109,7 @@ struct OTagList *OTAG_GetFile(CONST_STRPTR filename, struct DiskfontBase *Diskfo
 
     if (AROS_LONG2BE(otaglist->data[0]) != OT_FileIdent)
         ok = FALSE;
-    if (AROS_LONG2BE(otaglist->data[1]) != l)
+    if (AROS_LONG2BE(otaglist->data[1]) != (ULONG)l)
         ok = FALSE;
 
     if (!ok)
@@ -283,14 +283,14 @@ static BOOL OTAG_SetupFontEngine(struct TTextAttr *ta,
     {
         {OT_OTagList, (IPTR)otag->tags      },
         {OT_OTagPath, (IPTR)otag->filename  },
-        {TAG_DONE                           }
+        {TAG_DONE, 0 }
     };
     struct TagItem sizetags[] =
     {
         {OT_PointHeight, 0  },
         {OT_DeviceDPI  , 0  },
         {OT_DotSize    , 0  },
-        {TAG_DONE           }
+        {TAG_DONE, 0 }
     };
     LONG pointheight, xdot, ydot;
     LONG xdpi, ydpi, taxdpi, taydpi;
@@ -361,7 +361,7 @@ static VOID OTAG_FreeAAGlyphMaps(struct GlyphEngine *ge,
             struct TagItem releasetags[] =
             {
                 {OT_GlyphMap8Bits, (IPTR)gm[i]},
-                {TAG_DONE                     }
+                {TAG_DONE, 0 }
             };
 
             ReleaseInfoA(ge, releasetags);
@@ -387,7 +387,7 @@ static VOID OTAG_FreeGlyphMaps(struct GlyphEngine *ge,
             struct TagItem releasetags[] =
             {
                 {OT_GlyphMap, (IPTR)gm[i]},
-                {TAG_DONE                }
+                {TAG_DONE, 0 }
             };
 
             ReleaseInfoA(ge, releasetags);
@@ -421,12 +421,12 @@ static BOOL OTAG_GetGlyphMaps(struct GlyphEngine *ge,
         struct TagItem settags[] =
         {
             {OT_GlyphCode, (i < 256) ? i : 0x25A1},
-            {TAG_DONE                            }
+            {TAG_DONE, 0 }
         };
         struct TagItem obtaintags[] =
         {
             {OT_GlyphMap, (IPTR)&gm[i]          },
-            {TAG_DONE                           }
+            {TAG_DONE, 0 }
         };
 
         SetInfoA(ge, settags);
@@ -471,12 +471,12 @@ static BOOL OTAG_GetAAGlyphMaps(struct GlyphEngine *ge,
         struct TagItem settags[] =
         {
             {OT_GlyphCode, (i < 256) ? i : 0x25A1},
-            {TAG_DONE                            }
+            {TAG_DONE, 0 }
         };
         struct TagItem obtaintags[] =
         {
             {OT_GlyphMap8Bits, (IPTR)&gm[i]     },
-            {TAG_DONE                           }
+            {TAG_DONE, 0 }
         };
 
         SetInfoA(ge, settags);
@@ -538,15 +538,13 @@ struct AADiskFontHeader *OTAG_AllocFontStruct(STRPTR name, UWORD numchars, LONG 
 
                     if (chardata)
                     {
-                        WORD i;
 
                         dfh->dfh_FileID     = DFH_ID;
                         dfh->dfh_DF.ln_Name = dfh->dfh_Name;
                         dfh->dfh_Segment    = MAKE_REAL_SEGMENT(dfh);
 
-                        i = strlen(AROS_CSTR(FilePart(name))) + 1;
-                        if (i >= sizeof(dfh->dfh_Name)) i = sizeof(dfh->dfh_Name) - 1;
-                        CopyMem(FilePart(name), dfh->dfh_Name, i);
+                        strlcpy(AROS_CHAR_BUFFER(dfh->dfh_Name), AROS_CSTR(FilePart(name)),
+                                sizeof(dfh->dfh_Name));
 
                         dfh->dfh_TF.ctf_TF.tf_Message.mn_Node.ln_Name = dfh->dfh_Name;
                         dfh->dfh_TF.ctf_TF.tf_Message.mn_Node.ln_Type = NT_FONT;
@@ -948,7 +946,7 @@ struct TextFont *OTAG_ReadOutlineFont(struct TTextAttr *attr, struct TTextAttr *
         {
             {OT_EmboldenX, 0xE75},
             {OT_EmboldenY, 0x99E},
-            {TAG_DONE           }
+            {TAG_DONE, 0 }
         };
 
         if (SetInfoA(ge, bold_tags) == OTERR_Success)
@@ -963,7 +961,7 @@ struct TextFont *OTAG_ReadOutlineFont(struct TTextAttr *attr, struct TTextAttr *
         {
             {OT_ShearSin, 0x4690},
             {OT_ShearCos, 0xF615},
-            {TAG_DONE           }
+            {TAG_DONE, 0 }
         };
 
         if (SetInfoA(ge, italic_tags) == OTERR_Success)

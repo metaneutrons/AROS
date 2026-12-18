@@ -4,6 +4,7 @@
 //
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <intuition/intuition.h>
 #include <cybergraphx/cybergraphics.h>
 #include <proto/cybergraphics.h>
@@ -52,7 +53,7 @@ struct Image *MakeSysImage(struct PM_Root *p, ULONG image, ULONG ist)
             dri.dri_Pens=TP;
         }*/
 
-        img = NewObject(NULL, SYSICLASS,
+        img = NewObject(NULL, AROS_STRPTR_BUFFER(SYSICLASS),
             //SYSIA_DrawInfo, &dri,
 		SYSIA_DrawInfo, p->DrawInfo,
 		SYSIA_Size, SYSISIZE_HIRES,

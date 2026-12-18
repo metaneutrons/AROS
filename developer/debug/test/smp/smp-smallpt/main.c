@@ -181,7 +181,7 @@ int main()
         if (ptr)
             req_height = *ptr;
 
-        if (max_cpus > 0 && coreCount > max_cpus)
+        if (max_cpus > 0 && coreCount > (IPTR)max_cpus)
             coreCount = max_cpus;
 
         if (max_iter == 0)

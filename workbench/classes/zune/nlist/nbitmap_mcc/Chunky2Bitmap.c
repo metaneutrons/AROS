@@ -21,6 +21,7 @@
 ***************************************************************************/
 
 #include <proto/graphics.h>
+#include <aros/text.h>
 
 #include "Chunky2Bitmap.h"
 #include "SetPatch.h"
@@ -79,7 +80,7 @@ struct BitMap *Chunky2Bitmap(APTR chunky, ULONG width, ULONG height, ULONG depth
 
         for(y = 0; y < height; y++)
         {
-          WPL8(&remapRP, 0, y, width, chunkyPtr, &tempRP);
+          WPL8(&remapRP, 0, y, width, AROS_STRPTR_BUFFER(chunkyPtr), &tempRP);
 
           chunkyPtr += width;
         }

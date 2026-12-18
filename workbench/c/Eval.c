@@ -86,6 +86,7 @@
 
 #define   DEBUG  0
 #include  <aros/debug.h>
+#include <aros/text.h>
 
 #include  "evalParser.tab.c"
 
@@ -156,7 +157,7 @@ int main(void)
            felt it was necessary to patch the arguments back together. */
         argString = fixExpression(value1, op, value2);
 
-        text = argString; /* Note: text is a global variable that is
+        text = AROS_CHAR_BUFFER(argString); /* Note: text is a global variable that is
                                    modified, so we cannot free 'text' below */
 
         D(bug("Put together text: %s\n", text));
@@ -172,7 +173,7 @@ int main(void)
             
                 if (file == BNULL)
                 {
-                    Printf("Cannot open output file %s\n", toFile);
+                    Printf(AROS_CONST_STRPTR("Cannot open output file %s\n"), toFile);
 
                     retval= RETURN_FAIL;
                 }
@@ -189,7 +190,7 @@ int main(void)
                 }
                 else
                 {
-                    Printf("%ld\n", g_result);
+                    Printf(AROS_CONST_STRPTR("%ld\n"), g_result);
                 }
         
                 /* Reinstall output stream if we changed it */
@@ -228,11 +229,11 @@ void printLformat(STRPTR format, int value)
         case '*':
             if (format[i] == 'n')
             {
-                Printf("\n");
+                Printf(AROS_CONST_STRPTR("\n"));
             }
             else
             {
-                Printf("*");
+                Printf(AROS_CONST_STRPTR("*"));
             }
 
             break;
@@ -244,30 +245,30 @@ void printLformat(STRPTR format, int value)
             {
             /* Hexadecimal display */
             case 'x':
-                __sprintf(s, "%X", value);
+                __sprintf(AROS_STRPTR_BUFFER(s), AROS_CONST_STRPTR("%X"), value);
                 s[format[++i] - '0'] = 0;
-                Printf("%s", s);
+                Printf(AROS_CONST_STRPTR("%s"), s);
                 break;
 
             /* Octal display */
             case 'o':
-                __sprintf(s, "%o", value);
+                __sprintf(AROS_STRPTR_BUFFER(s), AROS_CONST_STRPTR("%o"), value);
                 s[format[++i] - '0'] = 0;
-                Printf("%s", s);
+                Printf(AROS_CONST_STRPTR("%s"), s);
                 break;
 
             /* Integer display */
             case 'n':
-                Printf("%ld", value);
+                Printf(AROS_CONST_STRPTR("%ld"), value);
                 break;
 
             /* Character display */
             case 'c':
-                Printf("%c", value);
+                Printf(AROS_CONST_STRPTR("%c"), value);
                 break;
 
             case '%':
-                Printf("%%");       /* AROS extension */
+                Printf(AROS_CONST_STRPTR("%%"));       /* AROS extension */
                 break;
 
                 /* Stupid user writes "...%" */
@@ -276,7 +277,7 @@ void printLformat(STRPTR format, int value)
                 break;
 
             default:
-                Printf("%%%c", format[i]);
+                Printf(AROS_CONST_STRPTR("%%%c"), format[i]);
                 break;
                 
             } /* switch(%-command) */
@@ -284,7 +285,7 @@ void printLformat(STRPTR format, int value)
             break;
 
         default:
-            Printf("%c", format[i]);
+            Printf(AROS_CONST_STRPTR("%c"), format[i]);
             break;
         } /* switch format character */
     }
@@ -298,17 +299,17 @@ STRPTR fixExpression(STRPTR val1, STRPTR op, STRPTR *vals)
     int    i;                        /* Loop variable */
     STRPTR arg;
 
-    len = strlen(val1) + 1 + 1;             /* One extra for the 0 byte to end
+    len = strlen(AROS_CSTR(val1)) + 1 + 1;             /* One extra for the 0 byte to end
                                         the string */
 
     if (op != NULL)
     {
-        len += strlen(op) + 1;
+        len += strlen(AROS_CSTR(op)) + 1;
     }
 
     if (vals) for (i = 0; vals[i] != NULL; i++)
     {
-        len += strlen(vals[i]) + 1;
+        len += strlen(AROS_CSTR(vals[i])) + 1;
     }
 
     arg = AllocVec(len, MEMF_ANY);
@@ -318,19 +319,19 @@ STRPTR fixExpression(STRPTR val1, STRPTR op, STRPTR *vals)
         return NULL;
     }
 
-    strcpy(arg, val1);
-    strcat(arg, " ");
+    strcpy(AROS_CHAR_BUFFER(arg), AROS_CSTR(val1));
+    strcat(AROS_CHAR_BUFFER(arg), " ");
 
     if (op != NULL)
     {
-        strcat(arg, op);
-        strcat(arg, " ");
+        strcat(AROS_CHAR_BUFFER(arg), AROS_CSTR(op));
+        strcat(AROS_CHAR_BUFFER(arg), " ");
     }
 
     if (vals) for (i = 0; vals[i] != NULL; i++)
     {
-        strcat(arg, vals[i]);
-        strcat(arg, " ");
+        strcat(AROS_CHAR_BUFFER(arg), AROS_CSTR(vals[i]));
+        strcat(AROS_CHAR_BUFFER(arg), " ");
     }
 
     return arg;

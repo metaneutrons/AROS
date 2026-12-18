@@ -14,6 +14,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/nipc.h>
 #include <envoy/nipc.h>
@@ -36,12 +37,12 @@ static void Serve(struct AccStore *s, struct Transaction *t)
     ULONG len = t->trans_ReqDataActual;
 
     host[0] = '\0';
-    GetHostName(t->trans_SourceEntity, host, sizeof(host));
+    GetHostName(t->trans_SourceEntity, AROS_STRPTR_BUFFER(host), sizeof(host));
 
     if (!req)
         t->trans_Error = ENVOYERR_SMALLREQBUFF;
     else
-        t->trans_Error = AccHandle(s, t->trans_Command, req, len, host);
+        t->trans_Error = AccHandle(s, t->trans_Command, req, len, AROS_CONST_STRPTR(host));
 
     /* the request buffer is the response (§6.1); copy if it is separate */
     if (t->trans_ResponseData && req)

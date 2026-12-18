@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     C99 function setvbuf().
 */
 
 #include <dos/stdio.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <errno.h>
 #include "__fdesc.h"
@@ -106,6 +107,6 @@
         return EOF;
     }
 
-    return SetVBuf(desc->fcb->handle, buf, mode, size ? size : -1);
+    return SetVBuf(desc->fcb->handle, AROS_STRPTR_BUFFER(buf), mode, size ? size : -1);
 } /* setvbuf */
 

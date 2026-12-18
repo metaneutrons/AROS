@@ -266,7 +266,7 @@ static BOOL parse_template(struct Req *req)
 {
     TEXT *chr;
     LONG len;
-    LONG arg;
+    ULONG arg;
 
     if (req->cmd_template[0] == '\0')
         return FALSE;
