@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2012, The AROS Development Team
+ * Copyright (C) 2012-2026, The AROS Development Team
  * All right reserved.
  *
  * Licensed under the AROS PUBLIC LICENSE (APL) Version 1.1
@@ -7,6 +7,25 @@
  * Generate include/interface/XXXX.h files
  */
 #include "genmodule.h"
+
+static void writeattrbase(FILE *out, const struct interfaceinfo *in)
+{
+    fprintf(out,
+            "#if !defined(%s)\n"
+            "#define %-32s __I%s\n"
+            "\n"
+            "#if !defined(__OOP_NOATTRBASES__) && !defined(__%s_NOATTRBASE__)\n"
+            "extern OOP_AttrBase %s;\n"
+            "#endif\n"
+            "#endif\n"
+            "\n"
+            , in->attributebase
+            , in->attributebase
+            , in->interfacename
+            , in->interfacename
+            , in->attributebase
+    );
+}
 
 static void writeincinterface(struct config *cfg, struct interfaceinfo *in)
 {
@@ -78,20 +97,8 @@ static void writeincinterface(struct config *cfg, struct interfaceinfo *in)
     );
 
     if (in->attributelist) {
-        fprintf(out,
-                "#define %-32s __I%s\n"
-                "\n"
-                "#if !defined(__OOP_NOATTRBASES__) && !defined(__%s_NOATTRBASE__)\n"
-                "extern OOP_AttrBase %s;\n"
-                "#endif\n"
-                "\n"
-                "enum\n"
-                "{\n"
-                , in->attributebase
-                , in->interfacename
-                , in->interfacename
-                , in->attributebase
-        );
+        writeattrbase(out, in);
+        fputs("enum\n{\n", out);
     }
 
     /* Define all the attribute ids */
