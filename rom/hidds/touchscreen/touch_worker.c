@@ -149,7 +149,7 @@ static ULONG touch_primary(const struct HIDD_TouchFrame *frame,
                            ULONG width, ULONG height,
                            BOOL down, WORD last_x, WORD last_y)
 {
-    ULONG best = 0, best_distance = ~0UL, i;
+    ULONG best = 0, best_distance = ~(ULONG)0, i;
 
     if (!down || frame->count < 2)
         return 0;
