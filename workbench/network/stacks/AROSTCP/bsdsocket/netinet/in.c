@@ -97,8 +97,7 @@
  * Formulate an Internet address from network + host.
  */
 struct in_addr
-in_makeaddr(net, host)
-u_long net, host;
+in_makeaddr(u_long net, u_long host)
 {
     register struct in_ifaddr *ia;
     register u_long mask;
@@ -126,8 +125,7 @@ u_long net, host;
  * Return the network number from an internet address.
  */
 u_long
-in_netof(in)
-struct in_addr in;
+in_netof(struct in_addr in)
 {
     register u_long i = ntohl(in.s_addr);
     register u_long net;
@@ -156,9 +154,7 @@ struct in_addr in;
  * Compute and save network mask as sockaddr from an internet address.
  */
 void
-in_sockmaskof(in, sockmask)
-struct in_addr in;
-register struct sockaddr_in *sockmask;
+in_sockmaskof(struct in_addr in, register struct sockaddr_in *sockmask)
 {
     register u_long net;
     register u_long mask;
@@ -209,8 +205,7 @@ register struct sockaddr_in *sockmask;
  * Return the host portion of an internet address.
  */
 u_long
-in_lnaof(in)
-struct in_addr in;
+in_lnaof(struct in_addr in)
 {
     register u_long i = ntohl(in.s_addr);
     register u_long net, host;
@@ -249,8 +244,7 @@ int subnetsarelocal = SUBNETSARELOCAL;
  * Otherwise, it includes only the directly-connected (sub)nets.
  */
 int
-in_localaddr(in)
-struct in_addr in;
+in_localaddr(struct in_addr in)
 {
     register u_long i = ntohl(in.s_addr);
     register struct in_ifaddr *ia;
@@ -273,8 +267,7 @@ struct in_addr in;
  * may be forwarded.
  */
 int
-in_canforward(in)
-struct in_addr in;
+in_canforward(struct in_addr in)
 {
     register u_long i = ntohl(in.s_addr);
 
@@ -351,12 +344,8 @@ in_control(struct socket *so, int cmd, caddr_t data, struct ifnet *ifp)
 }
 
 static int
-in_control_locked(so, cmd, data, ifp, origin)
-struct socket *so;
-int cmd;
-caddr_t data;
-register struct ifnet *ifp;
-u_char origin;
+in_control_locked(struct socket *so, int cmd, caddr_t data,
+    register struct ifnet *ifp, u_char origin)
 {
     register struct ifreq *ifr = (struct ifreq *)data;
     register struct in_ifaddr *ia = 0;
@@ -716,9 +705,7 @@ in_prefix_address_ready(struct in_ifaddr *ia)
  * Delete any existing route for an interface.
  */
 void
-in_ifscrub(ifp, ia)
-register struct ifnet *ifp;
-register struct in_ifaddr *ia;
+in_ifscrub(register struct ifnet *ifp, register struct in_ifaddr *ia)
 {
 
     if((ia->ia_flags & IFA_ROUTE) == 0)
@@ -735,13 +722,9 @@ register struct in_ifaddr *ia;
  * and routing table entry.
  */
 int
-in_ifinit(ifp, ia, sin, mask, dst, origin)
-register struct ifnet *ifp;
-register struct in_ifaddr *ia;
-struct sockaddr_in *sin;
-const struct sockaddr_in *mask;
-const struct sockaddr_in *dst;
-u_char origin;
+in_ifinit(register struct ifnet *ifp, register struct in_ifaddr *ia,
+    struct sockaddr_in *sin, const struct sockaddr_in *mask,
+    const struct sockaddr_in *dst, u_char origin)
 {
     register u_long i = ntohl(sin->sin_addr.s_addr);
     struct sockaddr_in oldaddr, oldmask, olddst;
@@ -906,8 +889,7 @@ in_readyia(struct in_ifaddr *ia)
  * Return address info for specified internet network.
  */
 struct in_ifaddr *
-in_iaonnetof(net)
-u_long net;
+in_iaonnetof(u_long net)
 {
     register struct in_ifaddr *ia;
 
@@ -921,8 +903,7 @@ u_long net;
  * Return 1 if the address might be a local broadcast address.
  */
 int
-in_broadcast(in)
-struct in_addr in;
+in_broadcast(struct in_addr in)
 {
     register struct in_ifaddr *ia;
 

@@ -51,11 +51,7 @@
 ** identified by "headerp".
 */
 
-void  InsertHead (headerp, nodep)
-
-PIPELISTHEADER  *headerp;
-PIPELISTNODE    *nodep;
-
+void  InsertHead (PIPELISTHEADER *headerp, PIPELISTNODE *nodep)
 { nodep->next= headerp->head;
   headerp->head= nodep;
 }
@@ -67,11 +63,7 @@ PIPELISTNODE    *nodep;
 ** identified by "headerp".
 */
 
-void  InsertTail (headerp, nodep)
-
-PIPELISTHEADER  *headerp;
-PIPELISTNODE    *nodep;
-
+void  InsertTail (PIPELISTHEADER *headerp, PIPELISTNODE *nodep)
 { register PIPELISTNODE  *l;
 
 
@@ -89,11 +81,7 @@ PIPELISTNODE    *nodep;
 ** "headerp".  If the node is not found in the list, nothing is done.
 */
 
-void  Delete (headerp, nodep)
-
-PIPELISTHEADER  *headerp;
-PIPELISTNODE    *nodep;
-
+void  Delete (PIPELISTHEADER *headerp, PIPELISTNODE *nodep)
 { PIPELISTNODE  *l;
 
 

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The AROS Development Team. All rights reserved.
+ * Copyright (C) 2026-2026 The AROS Development Team. All rights reserved.
  *
  * IPv6 protocol statistics and connection display for netstat.
  *
@@ -119,9 +119,7 @@ icmp6_typename(int type)
  * Dump IPv6 statistics.
  */
 void
-ip6_stats(off, name)
-	u_long off;
-	char *name;
+ip6_stats(u_long off, char *name)
 {
 	struct ip6stat ip6stat;
 
@@ -165,9 +163,7 @@ ip6_stats(off, name)
  * Dump ICMPv6 statistics.
  */
 void
-icmp6_stats(off, name)
-	u_long off;
-	char *name;
+icmp6_stats(u_long off, char *name)
 {
 	struct icmp6stat icmp6stat;
 	int i, first;
@@ -227,8 +223,7 @@ icmp6_stats(off, name)
  * Pretty print an IPv6 address (numeric only for now).
  */
 char *
-inet6name(in6)
-	struct in6_addr *in6;
+inet6name(struct in6_addr *in6)
 {
 	static char line[NI_MAXHOST];
 	static const struct in6_addr in6addr_any = IN6ADDR_ANY_INIT;
@@ -246,10 +241,7 @@ inet6name(in6)
  * Print an IPv6 address + port.
  */
 void
-inet6print(in6, port, proto)
-	struct in6_addr *in6;
-	int port;
-	char *proto;
+inet6print(struct in6_addr *in6, int port, char *proto)
 {
 	struct servent *sp = 0;
 	char line[80], *cp;

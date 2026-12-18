@@ -123,10 +123,8 @@ tcp_connreuse(struct inpcb *oinp)
 
 /*ARGSUSED*/
 int
-tcp_usrreq(so, req, m, nam, control)
-struct socket *so;
-int req;
-struct mbuf *m, *nam, *control;
+tcp_usrreq(struct socket *so, int req, struct mbuf *m, struct mbuf *nam,
+    struct mbuf *control)
 {
     register struct inpcb *inp;
     register struct tcpcb *tp = 0;
@@ -447,9 +445,7 @@ struct mbuf *m, *nam, *control;
  * Initialize connection parameters and enter SYN-SENT state.
  */
 int
-tcp_connect(tp, nam)
-register struct tcpcb *tp;
-struct mbuf *nam;
+tcp_connect(register struct tcpcb *tp, struct mbuf *nam)
 {
     struct inpcb *inp = tp->t_inpcb;
     struct socket *so = inp->inp_socket;
@@ -535,11 +531,8 @@ tcp_fill_info(const struct tcpcb *tp, struct tcp_info *ti)
 }
 
 int
-tcp_ctloutput(op, so, level, optname, mp)
-int op;
-struct socket *so;
-int level, optname;
-struct mbuf **mp;
+tcp_ctloutput(int op, struct socket *so, int level, int optname,
+    struct mbuf **mp)
 {
     int error = 0, s;
     struct inpcb *inp;
@@ -747,8 +740,7 @@ u_long	tcp_recvspace = TCP_SPACE_DFLT;
  * bufer space, and entering LISTEN state if to accept connections.
  */
 int
-tcp_attach(so)
-struct socket *so;
+tcp_attach(struct socket *so)
 {
     register struct tcpcb *tp;
     struct inpcb *inp;
@@ -794,8 +786,7 @@ struct socket *so;
  * send segment to peer (with FIN).
  */
 struct tcpcb *
-tcp_disconnect(tp)
-register struct tcpcb *tp;
+tcp_disconnect(register struct tcpcb *tp)
 {
     struct socket *so = tp->t_inpcb->inp_socket;
 
@@ -826,8 +817,7 @@ register struct tcpcb *tp;
  * We can let the user exit from the close as soon as the FIN is acked.
  */
 struct tcpcb *
-tcp_usrclosed(tp)
-register struct tcpcb *tp;
+tcp_usrclosed(register struct tcpcb *tp)
 {
 
     switch(tp->t_state) {
