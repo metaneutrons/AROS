@@ -5,6 +5,7 @@
 #define ZCC_QUIET
 
 #define DEBUG 0
+#include <aros/text.h>
 #include <aros/debug.h>
 
 #define MUIMASTER_YES_INLINE_STDARG
@@ -52,10 +53,10 @@
 #include <prefs/prefhdr.h>
 #include <prefs/wanderer.h>
 
-static CONST_STRPTR     wandererPrefs_PrefsFile = "ENV:SYS/Wanderer/global.prefs";
-static CONST_STRPTR     wandererPrefs_FontsPrefsFile = "ENV:SYS/Font.prefs";
-static CONST_STRPTR     wandererPrefs_HiddenVolumesFile = "ENV:SYS/Wanderer/hiddenvolumes.prefs";
-static CONST_STRPTR     wandererPrefs_HiddenVolumesVar = "SYS/Wanderer/hiddenvolumes.prefs";
+static const UBYTE wandererPrefs_PrefsFile[] = "ENV:SYS/Wanderer/global.prefs";
+static const UBYTE wandererPrefs_FontsPrefsFile[] = "ENV:SYS/Font.prefs";
+static const UBYTE wandererPrefs_HiddenVolumesFile[] = "ENV:SYS/Wanderer/hiddenvolumes.prefs";
+static const UBYTE wandererPrefs_HiddenVolumesVar[] = "SYS/Wanderer/hiddenvolumes.prefs";
 
 struct TagItem32 {
     ULONG ti_Tag;
@@ -107,7 +108,7 @@ BOOL SetString(STRPTR *dst, STRPTR src)
 {
     if (src != NULL)
     {
-        if ((*dst == NULL) || (strcmp(src, *dst) != 0))
+        if ((*dst == NULL) || (strcmp(AROS_CSTR(src), AROS_CSTR(*dst)) != 0))
         {
             STRPTR tmp =(STRPTR) StrDup(src);
 
@@ -222,11 +223,11 @@ struct Node *findname(struct List *list, CONST_STRPTR name)
 STRPTR ProcessUserScreenTitle(STRPTR screentitle_Template)
 {
 /* Work in progress :-) */
-  int screentitle_TemplateLen;
+  size_t screentitle_TemplateLen;
   STATIC char title[256];
-  char temp[256], buffer[256];
-  char infostr[12];
-  int screentitle_curChar;
+  char temp[256];
+  char infostr[32];
+  size_t screentitle_curChar;
 
   if (screentitle_Template == NULL)
   {
@@ -238,7 +239,7 @@ D(bug("[Wanderer:Prefs] ProcessUserScreenTitle(),EXTERN screentitle = NULL\n"));
 D(bug("[Wanderer:Prefs] ProcessUserScreenTitle('%s')\n", screentitle_Template));
   }
 
-  screentitle_TemplateLen = strlen(screentitle_Template);
+  screentitle_TemplateLen = strlen(AROS_CSTR(screentitle_Template));
 
   if (screentitle_TemplateLen > sizeof(temp)-1)
   {
@@ -246,13 +247,13 @@ D(bug("[Wanderer:Prefs] ProcessUserScreenTitle: EXTERN screentitle_TemplateLen =
     return (STRPTR)NULL;
   }
   
-  strcpy(temp, screentitle_Template);
+  memcpy(temp, screentitle_Template, screentitle_TemplateLen + 1);
   
   for (screentitle_curChar = 0; screentitle_curChar < screentitle_TemplateLen; screentitle_curChar++)
   {
     if (temp[screentitle_curChar]=='%')
     {
-      if (screentitle_TemplateLen >= 3)
+      if (screentitle_TemplateLen - screentitle_curChar >= 3)
       {
         BOOL found = FALSE;
 
@@ -260,10 +261,11 @@ D(bug("[Wanderer:Prefs] ProcessUserScreenTitle: EXTERN screentitle_TemplateLen =
         {
           struct Library *MyLibrary = NULL;
 
-          MyLibrary = (struct Library *)findname(&SysBase->LibList, "workbench.library");
-          //workbench.library is just opened, what is the sense of this istruction?
+          MyLibrary = (struct Library *)findname(&SysBase->LibList, AROS_CONST_STRPTR("workbench.library"));
+          if (!MyLibrary)
+            return NULL;
 
-          sprintf(infostr, "%ld.%ld",(long int) MyLibrary->lib_Version,(long int) MyLibrary->lib_Revision);
+          snprintf(infostr, sizeof(infostr), "%ld.%ld",(long int) MyLibrary->lib_Version,(long int) MyLibrary->lib_Revision);
           found = TRUE;
         }
 
@@ -281,7 +283,7 @@ D(bug("[Wanderer:Prefs] ProcessUserScreenTitle: EXTERN screentitle_TemplateLen =
                 AI_ArosVersion, (IPTR)&ver,
                 TAG_DONE
               );
-            sprintf(infostr, "%d", ver);
+            snprintf(infostr, sizeof(infostr), "%d", ver);
             CloseLibrary(AROSBase);
             found = TRUE;
           }
@@ -302,7 +304,7 @@ D(bug("[Wanderer:Prefs] ProcessUserScreenTitle: EXTERN screentitle_TemplateLen =
                 AI_ArosReleaseMinor, (IPTR)&rev,
                 TAG_DONE
               );
-            sprintf(infostr, "%d.%d", (int)ver, (int)rev);
+            snprintf(infostr, sizeof(infostr), "%d.%d", (int)ver, (int)rev);
             CloseLibrary(AROSBase);
             found = TRUE;
           }
@@ -323,7 +325,7 @@ D(bug("[Wanderer:Prefs] ProcessUserScreenTitle: EXTERN screentitle_TemplateLen =
                 AI_ArosReleaseMinor, (IPTR)&rev,
                 TAG_DONE
               );
-            sprintf(infostr, "%d.%d", WANDERERVERS, WANDERERREV);
+            snprintf(infostr, sizeof(infostr), "%d.%d", WANDERERVERS, WANDERERREV);
             CloseLibrary(AROSBase);
             found = TRUE;
           }
@@ -331,113 +333,68 @@ D(bug("[Wanderer:Prefs] ProcessUserScreenTitle: EXTERN screentitle_TemplateLen =
 
         if (strncmp(temp + screentitle_curChar, "%pc", 3) == 0)
         {
-          fmtlarge(infostr, AvailMem(MEMF_CHIP));
+          fmtlarge(AROS_STRPTR_BUFFER(infostr), AvailMem(MEMF_CHIP));
           found = TRUE;
         }
 
         if (strncmp(temp + screentitle_curChar, "%pf", 3) == 0)
         {
-          fmtlarge(infostr, AvailMem(MEMF_FAST));
+          fmtlarge(AROS_STRPTR_BUFFER(infostr), AvailMem(MEMF_FAST));
           found = TRUE;
         }
 
         if (strncmp(temp + screentitle_curChar, "%pt", 3) == 0)
         {
-          fmtlarge(infostr, AvailMem(MEMF_ANY));
+          fmtlarge(AROS_STRPTR_BUFFER(infostr), AvailMem(MEMF_ANY));
           found = TRUE;
         }
 
         if (strncmp(temp + screentitle_curChar, "%PC", 3) == 0)
         {
-          fmtlarge(infostr, AvailMem(MEMF_CHIP|MEMF_TOTAL));
+          fmtlarge(AROS_STRPTR_BUFFER(infostr), AvailMem(MEMF_CHIP|MEMF_TOTAL));
           found = TRUE;
         }
 
         if (strncmp(temp + screentitle_curChar, "%PF", 3) == 0)
         {
-          fmtlarge(infostr, AvailMem(MEMF_FAST|MEMF_TOTAL));
+          fmtlarge(AROS_STRPTR_BUFFER(infostr), AvailMem(MEMF_FAST|MEMF_TOTAL));
           found = TRUE;
         }
 
         if (strncmp(temp + screentitle_curChar, "%PT", 3) == 0)
         {
-          fmtlarge(infostr, AvailMem(MEMF_ANY|MEMF_TOTAL));
+          fmtlarge(AROS_STRPTR_BUFFER(infostr), AvailMem(MEMF_ANY|MEMF_TOTAL));
           found = TRUE;
         }
 
         if (found)
         {
-          temp[screentitle_curChar + 1] = 's';
-          temp[screentitle_curChar + 2] = ' ';
-
-          sprintf(title, temp, infostr);
-
-          screentitle_curChar = screentitle_curChar + strlen(infostr);
-          strncpy(buffer, title, screentitle_curChar);
-          strcpy(&buffer[screentitle_curChar], &temp[(screentitle_curChar + 3) - strlen(infostr)]);
-          strcpy(temp, buffer);
-
-          screentitle_TemplateLen = screentitle_TemplateLen + strlen(infostr);
+          size_t n = strlen(infostr);
+          size_t tail = screentitle_TemplateLen - screentitle_curChar - 3;
+          if (!n || n > sizeof(temp) - 1 - screentitle_curChar - tail)
+            return NULL;
+          memmove(temp + screentitle_curChar + n, temp + screentitle_curChar + 3, tail + 1);
+          memcpy(temp + screentitle_curChar, infostr, n);
+          screentitle_TemplateLen = screentitle_curChar + n + tail;
+          screentitle_curChar += n - 1;
         }
         else
         {
           temp[screentitle_curChar] = '?';
           temp[screentitle_curChar + 1] = '?';
           temp[screentitle_curChar + 2] = '?';
-          strcpy(title, temp);
         }
       }
       else
       {
-        switch (screentitle_TemplateLen)
-        {
-          case 2:
-            temp[screentitle_curChar]= '?';
-            temp[screentitle_curChar + 1]= '?';
-            break;
-          case 1:
-            temp[screentitle_curChar] = '?';
-        }
-        strcpy(title, temp);
+        memset(temp + screentitle_curChar, '?', screentitle_TemplateLen - screentitle_curChar);
+        break;
       }
     }
   }
-  strcpy(title, temp);
+  memcpy(title, temp, screentitle_TemplateLen + 1);
 
-  return title;
-}
-///
-
-///ExpandEnvName()
-/* Expand a passed in env: string to its full location */
-/* Wanderer doesnt free this mem at the moment but should
-   incase it is every closed */
-static CONST_STRPTR ExpandEnvName(CONST_STRPTR env_path)
-{
-    BOOL     ok = FALSE;
-    char     tmp_envbuff[1024];
-    STRPTR   fullpath = NULL;
-    BPTR     env_lock = (BPTR) NULL;
-
-    env_lock = Lock("ENV:", SHARED_LOCK);
-    if (env_lock)
-    {
-        if (NameFromLock(env_lock, tmp_envbuff, 256)) ok = TRUE;
-        UnLock(env_lock);
-    }
-    
-    if (ok)
-    {
-        if ((fullpath = AllocVec(strlen(tmp_envbuff) + strlen(env_path) + 1 + 1 - 4, MEMF_CLEAR | MEMF_PUBLIC)) != NULL)
-        {
-            strcpy(fullpath, tmp_envbuff);
-            AddPart(fullpath, env_path + 4, 1019);
-            return fullpath;
-        }
-    }
-
-    //We couldnt expand it so just use as is ..
-    return env_path;
+  return AROS_STRPTR_BUFFER(title);
 }
 ///
 
@@ -480,20 +437,21 @@ Object *WandererPrefs__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
         if (_wandererPrefs__FSNotifyPort != 0)
         {
             data->wpd_PrefsFSHandler.target                         = self;
-            data->wpd_PrefsFSHandler.fshn_Node.ln_Name              = (STRPTR)ExpandEnvName(wandererPrefs_PrefsFile);
+            data->wpd_PrefsFSHandler.fshn_Node.ln_Name = AROS_CHAR_BUFFER(ExpandEnvName(wandererPrefs_PrefsFile));
             data->wpd_PrefsFSHandler.HandleFSUpdate                 = WandererPrefs__HandleFSUpdate;
-            data->wpd_PrefsNotifyRequest.nr_Name                    = data->wpd_PrefsFSHandler.fshn_Node.ln_Name;
+            data->wpd_PrefsNotifyRequest.nr_Name = AROS_STRPTR_BUFFER(data->wpd_PrefsFSHandler.fshn_Node.ln_Name);
             data->wpd_PrefsNotifyRequest.nr_Flags                   = NRF_SEND_MESSAGE;
             data->wpd_PrefsNotifyRequest.nr_stuff.nr_Msg.nr_Port    = (struct MsgPort *)_wandererPrefs__FSNotifyPort;
             data->wpd_PrefsNotifyRequest.nr_UserData                = (IPTR)&data->wpd_PrefsFSHandler;
 
-            if (StartNotify(&data->wpd_PrefsNotifyRequest))
+            if (data->wpd_PrefsNotifyRequest.nr_Name && StartNotify(&data->wpd_PrefsNotifyRequest))
             {
                 D(bug("[Wanderer:Prefs] Wanderer__OM_NEW: Prefs-notification setup on '%s'\n", data->wpd_PrefsNotifyRequest.nr_Name));
             }
             else
             {
                 D(bug("[Wanderer:Prefs] Wanderer__OM_NEW: FAILED to setup Prefs-notification!\n"));
+                FreeVec(data->wpd_PrefsNotifyRequest.nr_Name);
                 data->wpd_PrefsFSHandler.fshn_Node.ln_Name = NULL;
                 data->wpd_PrefsNotifyRequest.nr_Name = NULL;
             }
@@ -503,21 +461,22 @@ Object *WandererPrefs__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
         if (_wandererPrefs__FSNotifyPort != 0)
         {
             data->wpd_FontPrefsFSHandler.target                         = self;
-            data->wpd_FontPrefsFSHandler.fshn_Node.ln_Name              = (STRPTR)ExpandEnvName(wandererPrefs_FontsPrefsFile);
+            data->wpd_FontPrefsFSHandler.fshn_Node.ln_Name = AROS_CHAR_BUFFER(ExpandEnvName(wandererPrefs_FontsPrefsFile));
             data->wpd_FontPrefsFSHandler.HandleFSUpdate                 = WandererPrefs__HandleFontPrefsFSUpdate;
-            data->wpd_FontPrefsNotifyRequest.nr_Name                    = data->wpd_FontPrefsFSHandler.fshn_Node.ln_Name;
+            data->wpd_FontPrefsNotifyRequest.nr_Name = AROS_STRPTR_BUFFER(data->wpd_FontPrefsFSHandler.fshn_Node.ln_Name);
             data->wpd_FontPrefsNotifyRequest.nr_Flags                   = NRF_SEND_MESSAGE;
             data->wpd_FontPrefsNotifyRequest.nr_stuff.nr_Msg.nr_Port    = (struct MsgPort *)_wandererPrefs__FSNotifyPort;
             data->wpd_FontPrefsNotifyRequest.nr_UserData                = (IPTR)&data->wpd_FontPrefsFSHandler;
 
 
-            if (StartNotify(&data->wpd_FontPrefsNotifyRequest))
+            if (data->wpd_FontPrefsNotifyRequest.nr_Name && StartNotify(&data->wpd_FontPrefsNotifyRequest))
             {
                 D(bug("[Wanderer:Prefs] Wanderer__OM_NEW: Prefs-notification setup on '%s'\n", data->wpd_FontPrefsNotifyRequest.nr_Name));
             }
             else
             {
                 D(bug("[Wanderer:Prefs] Wanderer__OM_NEW: FAILED to setup Prefs-notification!\n"));
+                FreeVec(data->wpd_FontPrefsNotifyRequest.nr_Name);
                 data->wpd_FontPrefsFSHandler.fshn_Node.ln_Name = NULL;
                 data->wpd_FontPrefsNotifyRequest.nr_Name = NULL;
             }
@@ -527,20 +486,21 @@ Object *WandererPrefs__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
         if (_wandererPrefs__FSNotifyPort != 0)
         {
             data->wpd_HiddenVolumesFSHandler.target                         = self;
-            data->wpd_HiddenVolumesFSHandler.fshn_Node.ln_Name              = (STRPTR)ExpandEnvName(wandererPrefs_HiddenVolumesFile);
+            data->wpd_HiddenVolumesFSHandler.fshn_Node.ln_Name = AROS_CHAR_BUFFER(ExpandEnvName(wandererPrefs_HiddenVolumesFile));
             data->wpd_HiddenVolumesFSHandler.HandleFSUpdate                 = WandererPrefs__HandleHiddenVolumesFSUpdate;
-            data->wpd_HiddenVolumesNotifyRequest.nr_Name                    = data->wpd_HiddenVolumesFSHandler.fshn_Node.ln_Name;
+            data->wpd_HiddenVolumesNotifyRequest.nr_Name = AROS_STRPTR_BUFFER(data->wpd_HiddenVolumesFSHandler.fshn_Node.ln_Name);
             data->wpd_HiddenVolumesNotifyRequest.nr_Flags                   = NRF_SEND_MESSAGE;
             data->wpd_HiddenVolumesNotifyRequest.nr_stuff.nr_Msg.nr_Port    = (struct MsgPort *)_wandererPrefs__FSNotifyPort;
             data->wpd_HiddenVolumesNotifyRequest.nr_UserData                = (IPTR)&data->wpd_HiddenVolumesFSHandler;
 
-            if (StartNotify(&data->wpd_HiddenVolumesNotifyRequest))
+            if (data->wpd_HiddenVolumesNotifyRequest.nr_Name && StartNotify(&data->wpd_HiddenVolumesNotifyRequest))
             {
                 D(bug("[Wanderer:Prefs] Wanderer__OM_NEW: Prefs-notification setup on '%s'\n", data->wpd_HiddenVolumesNotifyRequest.nr_Name));
             }
             else
             {
                 D(bug("[Wanderer:Prefs] Wanderer__OM_NEW: FAILED to setup Prefs-notification!\n"));
+                FreeVec(data->wpd_HiddenVolumesNotifyRequest.nr_Name);
                 data->wpd_HiddenVolumesFSHandler.fshn_Node.ln_Name = NULL;
                 data->wpd_HiddenVolumesNotifyRequest.nr_Name = NULL;
             }
@@ -566,9 +526,21 @@ Object *WandererPrefs__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
 IPTR WandererPrefs__OM_DISPOSE(Class *CLASS, Object *self, Msg message)
 {
   SETUP_INST_DATA;
-  EndNotify(&data->wpd_PrefsNotifyRequest);
-  EndNotify(&data->wpd_FontPrefsNotifyRequest);
-  EndNotify(&data->wpd_HiddenVolumesNotifyRequest);
+  if (data->wpd_PrefsNotifyRequest.nr_Name)
+  {
+      EndNotify(&data->wpd_PrefsNotifyRequest);
+      FreeVec(data->wpd_PrefsNotifyRequest.nr_Name);
+  }
+  if (data->wpd_FontPrefsNotifyRequest.nr_Name)
+  {
+      EndNotify(&data->wpd_FontPrefsNotifyRequest);
+      FreeVec(data->wpd_FontPrefsNotifyRequest.nr_Name);
+  }
+  if (data->wpd_HiddenVolumesNotifyRequest.nr_Name)
+  {
+      EndNotify(&data->wpd_HiddenVolumesNotifyRequest);
+      FreeVec(data->wpd_HiddenVolumesNotifyRequest.nr_Name);
+  }
   return DoSuperMethodA(CLASS, self, (Msg)message);
 }
 ///
@@ -596,16 +568,23 @@ IPTR WandererPrefs__OM_SET(Class *CLASS, Object *self, struct opSet *message)
         break;
 
       case MUIA_IconWindowExt_ScreenTitle_String:
-        strcpy((STRPTR)data->wpd_ScreenTitleString, (STRPTR)tag->ti_Data);
-        //data->wpd_ScreenTitleString = (LONG)tag->ti_Data;
+        if (tag->ti_Data)
+        {
+            const char *src = (const char *)tag->ti_Data;
+            size_t len = strlen(src);
+            if (len < sizeof(data->wpd_ScreenTitleString))
+                memmove(data->wpd_ScreenTitleString, src, len + 1);
+        }
         break;
 
       case MUIA_IconWindowExt_Volumes_Hidden:
         if (tag->ti_Data)
         {
-            strncpy(data->wpd_HiddenVolumes, (STRPTR)tag->ti_Data,
-                sizeof(data->wpd_HiddenVolumes) - 1);
-            data->wpd_HiddenVolumes[sizeof(data->wpd_HiddenVolumes) - 1] = '\0';
+            size_t n = strlen((const char *)tag->ti_Data);
+            if (n >= sizeof(data->wpd_HiddenVolumes))
+                n = sizeof(data->wpd_HiddenVolumes) - 1;
+            memmove(data->wpd_HiddenVolumes, (const char *)tag->ti_Data, n);
+            data->wpd_HiddenVolumes[n] = '\0';
         }
         else
             data->wpd_HiddenVolumes[0] = '\0';
@@ -701,7 +680,7 @@ D(bug("[Wanderer:Prefs] WandererPrefs_ProccessGlobalChunk()\n"));
                 { TAG_DONE, 0                                                                   }
           };
 /* TODO: What should we use for the name arg in WorkbenchControlA */
-          WorkbenchControlA("", wbca_Tags);
+          WorkbenchControlA((UBYTE[]){""}, wbca_Tags);
       }
       else
       {
@@ -730,8 +709,8 @@ BOOL WPEditor_ProccessNetworkChunk(Class *CLASS, Object *self, UBYTE *_viewSetti
 BOOL WPEditor_ProccessScreenTitleChunk(Class *CLASS, Object *self, UBYTE *_ScreenTitle_Chunk)
 {
   //SETUP_INST_DATA;
-  char *displayed_screentitle = _ScreenTitle_Chunk;
-  char *userscreentitle = NULL;
+  STRPTR displayed_screentitle = _ScreenTitle_Chunk;
+  STRPTR userscreentitle = NULL;
 
 D(bug("[Wanderer:Prefs] WandererPrefs__ProccessScreenTitleChunk@@@@@@@@@: ScreenTitle Template = '%s'\n", _ScreenTitle_Chunk));
 
@@ -771,84 +750,66 @@ BOOL WandererPrefs_ProccessViewSettingsChunk(Class *CLASS, Object *self, char *_
 
 D(bug("[Wanderer:Prefs] WandererPrefs_ProccessViewSettingsChunk()\n"));
 
-  _viewSettings_Node = WandererPrefs_FindViewSettingsNode(data, _viewSettings_ViewName);
-
-  if (_viewSettings_Node)
+  if (!_viewSettings_Chunk || !chunk_size || chunk_size > IFF_CHUNK_BUFFER_SIZE)
+    return FALSE;
+  const UBYTE *end = memchr(_viewSettings_Chunk, 0, chunk_size);
+  if (!end)
+    return FALSE;
+  size_t bytes = end - _viewSettings_Chunk + 1;
+  size_t offset = (bytes + 3) & ~(size_t)3;
+  size_t count = offset < chunk_size ? (chunk_size - offset) / sizeof(struct TagItem32) : 0;
+  STRPTR background = AllocVec(bytes, MEMF_PUBLIC);
+  if (!background)
+    return FALSE;
+  CopyMem(_viewSettings_Chunk, background, bytes);
+  struct TagItem32 *options = AllocVec((count + 1) * sizeof(*options), MEMF_CLEAR | MEMF_PUBLIC);
+  if (!options)
   {
-D(bug("[Wanderer:Prefs] WandererPrefs_ProccessViewSettingsChunk: Updating Existing node @ 0x%p\n", _viewSettings_Node));
-    FreeVec((APTR)_viewSettings_Node->wpbn_Background);
-    /* TODO: Free any Cached backgrounds here .. */
+    FreeVec(background);
+    return FALSE;
   }
-  else
+  if (count)
+    CopyMem(_viewSettings_Chunk + offset, options, count * sizeof(*options));
+  options[count].ti_Tag = TAG_DONE;
+
+  _viewSettings_Node = WandererPrefs_FindViewSettingsNode(data, _viewSettings_ViewName);
+  if (!_viewSettings_Node)
   {
-D(bug("[Wanderer:Prefs] WandererPrefs_ProccessViewSettingsChunk: Creating new node for '%s'\n", _viewSettings_ViewName));
-    _viewSettings_Node = AllocMem(sizeof(struct WandererPrefs_ViewSettingsNode), MEMF_CLEAR|MEMF_PUBLIC);
-
-    _viewSettings_Node->wpbn_Name = AllocVec(strlen(_viewSettings_ViewName) + 1, MEMF_CLEAR|MEMF_PUBLIC);
-    strcpy(_viewSettings_Node->wpbn_Name, _viewSettings_ViewName);
+    _viewSettings_Node = AllocMem(sizeof(*_viewSettings_Node), MEMF_CLEAR | MEMF_PUBLIC);
+    if (!_viewSettings_Node)
+      goto fail;
+    _viewSettings_Node->wpbn_Name = AROS_CHAR_BUFFER(StrDup(AROS_CONST_STRPTR(_viewSettings_ViewName)));
+    if (!_viewSettings_Node->wpbn_Name)
+      goto fail;
     _viewSettings_Node->wpbn_NotifyObject = (Object *)NotifyObject, End;
-
+    if (!_viewSettings_Node->wpbn_NotifyObject)
+      goto fail;
     AddTail(&data->wpd_ViewSettings, &_viewSettings_Node->wpbn_Node);
   }
-
-  _viewSettings_Node->wpbn_Background =(IPTR) AllocVec(strlen(_viewSettings_Chunk) + 1, MEMF_CLEAR|MEMF_PUBLIC);
-  strcpy((char *)_viewSettings_Node->wpbn_Background, _viewSettings_Chunk);
-D(bug("[Wanderer:Prefs] WandererPrefs_ProccessViewSettingsChunk: NAME BACKGROUND= %s\n",_viewSettings_Chunk));
-  SET(_viewSettings_Node->wpbn_NotifyObject, MUIA_Background, _viewSettings_Chunk);
-
-/* TODO: Cache backgrounds here .. */
-
-  if (chunk_size > (strlen(_viewSettings_Chunk) + 1))
+  FreeVec((APTR)_viewSettings_Node->wpbn_Background);
+  FreeVec(_viewSettings_Node->wpbn_Options);
+  _viewSettings_Node->wpbn_Background = (IPTR)background;
+  _viewSettings_Node->wpbn_Options = options;
+  SET(_viewSettings_Node->wpbn_NotifyObject, MUIA_Background, background);
+  for (size_t i = 0; i < count; ++i)
   {
-    UBYTE _viewSettings_TagOffset = ((strlen(_viewSettings_Chunk)  + 1)/4);
-    IPTR _viewSettings_TagCount;
-
-D(bug("[Wanderer:Prefs] WandererPrefs_ProccessViewSettingsChunk: Chunk has options Tag data ..\n"));
-
-    if ((_viewSettings_TagOffset * 4) != (strlen(_viewSettings_Chunk)  + 1))
-    {
-      _viewSettings_TagOffset = (_viewSettings_TagOffset + 1) * 4;
-D(bug("[WPEditor] WPEditor_ProccessBackgroundChunk: String length unalined - rounding up (length %d, rounded %d) \n", strlen(_viewSettings_Chunk) + 1, _viewSettings_TagOffset ));
-    }
-    else
-    {
-      _viewSettings_TagOffset = _viewSettings_TagOffset * 4;
-D(bug("[WPEditor] WPEditor_ProccessBackgroundChunk: String length doesnt need aligned (length %d) \n", strlen(_viewSettings_Chunk) + 1));
-    }
-
-    _viewSettings_TagCount  = ((chunk_size - _viewSettings_TagOffset)/sizeof(struct TagItem32));
-
-D(bug("[Wanderer:Prefs] WandererPrefs_ProccessViewSettingsChunk: %d Tags at offset %d ..\n", _viewSettings_TagCount, _viewSettings_TagOffset));
-
-    if (_viewSettings_Node->wpbn_Options != NULL)
-    {
-D(bug("[Wanderer:Prefs] WandererPrefs_ProccessViewSettingsChunk: Freeing old background tag's @ 0x%p\n", _viewSettings_Node->wpbn_Options));
-      FreeVec(_viewSettings_Node->wpbn_Options);
-      _viewSettings_Node->wpbn_Options = NULL;
-    }
-    
-    _viewSettings_Node->wpbn_Options = AllocVec((_viewSettings_TagCount + 1) * sizeof(struct TagItem32), MEMF_CLEAR|MEMF_PUBLIC);
-D(bug("[Wanderer:Prefs] WandererPrefs_ProccessViewSettingsChunk: New tag storage @ 0x%p\n", _viewSettings_Node->wpbn_Options));
-
-    CopyMem(_viewSettings_Chunk + _viewSettings_TagOffset, _viewSettings_Node->wpbn_Options, (_viewSettings_TagCount) * sizeof(struct TagItem32));
-D(bug("[Wanderer:Prefs] WandererPrefs_ProccessViewSettingsChunk: Tags copied to storage \n"));
-
-    _viewSettings_Node->wpbn_Options[_viewSettings_TagCount].ti_Tag = TAG_DONE;
-    
-    {
-      int i = 0;
-      for (i = 0; i < _viewSettings_TagCount; i++)
-      {
 #if AROS_BIG_ENDIAN
-      _viewSettings_Node->wpbn_Options[i].ti_Tag  = AROS_LE2LONG(_viewSettings_Node->wpbn_Options[i].ti_Tag);
-      _viewSettings_Node->wpbn_Options[i].ti_Data = AROS_LE2LONG(_viewSettings_Node->wpbn_Options[i].ti_Data);
+    options[i].ti_Tag = AROS_LE2LONG(options[i].ti_Tag);
+    options[i].ti_Data = AROS_LE2LONG(options[i].ti_Data);
 #endif
-D(bug("[Wanderer:Prefs] WandererPrefs_ProccessViewSettingsChunk: Setting Tag 0x%p Value %d\n", _viewSettings_Node->wpbn_Options[i].ti_Tag, _viewSettings_Node->wpbn_Options[i].ti_Data));
-      SET(_viewSettings_Node->wpbn_NotifyObject, _viewSettings_Node->wpbn_Options[i].ti_Tag, _viewSettings_Node->wpbn_Options[i].ti_Data);
-      }
-    }
+    SET(_viewSettings_Node->wpbn_NotifyObject, options[i].ti_Tag, options[i].ti_Data);
   }
   return TRUE;
+
+fail:
+  if (_viewSettings_Node)
+  {
+    FreeVec(_viewSettings_Node->wpbn_Name);
+    FreeMem(_viewSettings_Node, sizeof(*_viewSettings_Node));
+  }
+  FreeVec(background);
+  FreeVec(options);
+  return FALSE;
 }
 ///
 
@@ -863,7 +824,7 @@ IPTR WandererPrefs__MUIM_WandererPrefs_Reload
   BOOL                   success = TRUE;
   LONG                   error;
   IPTR                   iff_parse_mode = IFFPARSE_SCAN;
-  UBYTE                  chunk_buffer[IFF_CHUNK_BUFFER_SIZE];
+  UBYTE                  chunk_buffer[IFF_CHUNK_BUFFER_SIZE + 1];
 
 D(bug("[Wanderer:Prefs] WandererPrefs__MUIM_WandererPrefs_Reload()\n"));
 
@@ -925,8 +886,9 @@ D(bug("[Wanderer:Prefs] WandererPrefs__MUIM_WandererPrefs_Reload: Context 0x%p\n
                           this_chunk_size
                         );
 
-                  if (error == this_chunk_size)
+                  if (error >= 0 && (IPTR)error == this_chunk_size)
                   {
+                    chunk_buffer[this_chunk_size] = 0;
 D(bug("[Wanderer:Prefs] WandererPrefs__MUIM_WandererPrefs_Reload: ReadChunkBytes() Chunk matches Prefs Data size .. (%d)\n", error));
                     if ((strcmp(this_chunk_name, "wanderer:global")) == 0)
                     {
@@ -1004,8 +966,7 @@ IPTR WandererPrefs__MUIM_WandererPrefs_ReloadHiddenVolumes
   Class *CLASS, Object *self, Msg message
 )
 {
-    SETUP_INST_DATA;
-    char buffer[IFF_CHUNK_BUFFER_SIZE];
+    UBYTE buffer[IFF_CHUNK_BUFFER_SIZE];
     LONG len;
 
     D(bug("[Wanderer:Prefs] %s()\n", __func__));
