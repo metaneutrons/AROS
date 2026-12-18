@@ -12,6 +12,8 @@
 #include <intuition/intuition.h>
 #include <proto/exec.h>
 
+struct IntuitionBase;
+
 /* EasyRequestArgs() is vector 98 in intuition.library */
 #define EASYREQUESTARGS_SLOT 98
 #define EASYREQUESTARGS_LVO  (-(EASYREQUESTARGS_SLOT) * LIB_VECTSIZE)
