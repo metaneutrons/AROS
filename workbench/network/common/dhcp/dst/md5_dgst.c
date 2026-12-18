@@ -81,8 +81,7 @@ static void md5_block(MD5_CTX *c, unsigned long *p);
 static void md5_block();
 #endif
 
-void MD5_Init(c)
-MD5_CTX *c;
+void MD5_Init(MD5_CTX *c)
 	{
 	c->A=INIT_DATA_A;
 	c->B=INIT_DATA_B;
@@ -93,10 +92,8 @@ MD5_CTX *c;
 	c->num=0;
 	}
 
-void MD5_Update(c, data, len)
-MD5_CTX *c;
-const register unsigned char *data;
-unsigned long len;
+void MD5_Update(MD5_CTX *c, const register unsigned char *data,
+    unsigned long len)
 	{
 	register ULONGx *p;
 	int sw,sc;
@@ -212,9 +209,7 @@ unsigned long len;
 		}
 	}
 
-static void md5_block(c, X)
-MD5_CTX *c;
-register ULONGx *X;
+static void md5_block(MD5_CTX *c, register ULONGx *X)
 	{
 	register ULONGx A,B,C,D;
 
@@ -298,9 +293,7 @@ register ULONGx *X;
 	c->D+=D&0xffffffffL;
 	}
 
-void MD5_Final(md, c)
-unsigned char *md;
-MD5_CTX *c;
+void MD5_Final(unsigned char *md, MD5_CTX *c)
 	{
 	register int i,j;
 	register ULONGx l;

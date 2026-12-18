@@ -1203,8 +1203,7 @@ discover_interfaces(int state) {
 #endif /* F_SETFD */
 }
 
-int if_readsocket (h)
-	omapi_object_t *h;
+int if_readsocket (omapi_object_t *h)
 {
 	struct interface_info *ip;
 
@@ -1248,8 +1247,7 @@ void reinitialize_interfaces ()
 	interfaces_invalidated = 1;
 }
 
-isc_result_t got_one (h)
-	omapi_object_t *h;
+isc_result_t got_one (omapi_object_t *h)
 {
 	struct sockaddr_in from;
 	struct hardware hfrom;
