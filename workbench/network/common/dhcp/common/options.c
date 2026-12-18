@@ -318,7 +318,7 @@ struct universe *find_option_universe (struct option *eopt, const char *uname)
 		}
 	} else if (t != s) {
 		for (i = 0; i < universe_count; i++) {
-			if (strlen (universes [i] -> name) == t - s &&
+			if (strlen (universes [i] -> name) == (unsigned long)(t - s) &&
 			    !memcmp (universes [i] -> name,
 				     s, (unsigned)(t - s))) {
 				universe = universes [i];
@@ -692,7 +692,7 @@ cons_options(struct packet *inpacket, struct dhcp_packet *outpacket,
 		 * Copy the client's PRL onto the priority_list after our high
 		 * priority header.
 		 */
-		for (i = 0; i < prl->len; i++) {
+		for (i = 0; (unsigned int)i < prl->len; i++) {
 			/*
 			 * Prevent client from changing order of delivery
 			 * of relay agent information option.
@@ -755,7 +755,7 @@ cons_options(struct packet *inpacket, struct dhcp_packet *outpacket,
 			    for (pp = hash[i]; pp; pp = pp->cdr) {
 				op = (struct option_cache *)(pp->car);
 				if (op->option->code <
-				     cfg_options->site_code_min &&
+				     (unsigned int)cfg_options->site_code_min &&
 				    priority_len < PRIORITY_COUNT &&
 				    op->option->code != DHO_DHCP_AGENT_OPTIONS)
 					priority_list[priority_len++] =
@@ -776,7 +776,7 @@ cons_options(struct packet *inpacket, struct dhcp_packet *outpacket,
 			for (pp = hash[i]; pp; pp = pp->cdr) {
 				op = (struct option_cache *)(pp->car);
 				if (op->option->code >=
-				     cfg_options->site_code_min &&
+				     (unsigned int)cfg_options->site_code_min &&
 				    priority_len < PRIORITY_COUNT &&
 				    op->option->code != DHO_DHCP_AGENT_OPTIONS)
 					priority_list[priority_len++] =
@@ -957,7 +957,7 @@ vsio_options(struct option_cache *oc,
 static void
 add_option6_data(char *buf, int buflen, int* bufpos, uint16_t code,
 		struct data_string* ds) {
-	if ((ds->len + 4) > (buflen - *bufpos)) {
+	if ((ds->len + 4) > ((unsigned int)(buflen - *bufpos))) {
 		log_debug("No space for option %d", code);
 	} else {
 		unsigned char* tmp = (unsigned char *)buf + *bufpos;
@@ -1270,13 +1270,13 @@ store_options(int *ocount,
 	    bufend = first_cutoff;
 
 	    if (second_cutoff) {
-	        if (second_cutoff >= buflen)
+	        if ((unsigned int)second_cutoff >= buflen)
 		    log_fatal("%s:%d:store_options: Invalid second cutoff.",
 			      MDL);
 	        sbufend = second_cutoff;
 	    }
 	} else if (second_cutoff) {
-	    if (second_cutoff >= buflen)
+	    if ((unsigned int)second_cutoff >= buflen)
 		log_fatal("%s:%d:store_options: Invalid second cutoff.", MDL);
 	    bufend = second_cutoff;
 	}
@@ -1345,7 +1345,7 @@ store_options(int *ocount,
 
 	    /* Look up the option in the site option space if the code
 	       is above the cutoff, otherwise in the DHCP option space. */
-	    if (code >= cfg_options -> site_code_min)
+	    if (code >= (unsigned int)(cfg_options -> site_code_min))
 		    u = universes [cfg_options -> site_universe];
 	    else
 		    u = &dhcp_universe;
@@ -1515,13 +1515,13 @@ store_options(int *ocount,
 		    /* Try to fit it in the options buffer. */
 		    if (!splitup &&
 			((!six && !tix && (i == priority_len - 1) &&
-			  (bufix + 2 + length < bufend)) ||
-			 (bufix + 5 + length < bufend))) {
+			  (bufix + 2 + length < (unsigned int)bufend)) ||
+			 (bufix + 5 + length < (unsigned int)bufend))) {
 			base = buffer;
 			pix = &bufix;
 		    /* Try to fit it in the second buffer. */
 		    } else if (!splitup && first_cutoff &&
-			       (first_cutoff + six + 3 + length < sbufend)) {
+			       (first_cutoff + six + 3 + length < (unsigned int)sbufend)) {
 			base = &buffer[first_cutoff];
 			pix = &six;
 		    /* Try to fit it in the third buffer. */
@@ -1540,13 +1540,13 @@ store_options(int *ocount,
 			    pix = &bufix;
 			/* Use any remaining first_cutoff space. */
 			} else if (first_cutoff &&
-				   (first_cutoff + six + 4 < sbufend)) {
+				   (first_cutoff + six + 4 < (unsigned int)sbufend)) {
 			    incr = sbufend - (first_cutoff + six) - 3;
 			    base = &buffer[first_cutoff];
 			    pix = &six;
 			/* Use any remaining second_cutoff space. */
 			} else if (second_cutoff &&
-				   (second_cutoff + tix + 4 < buflen)) {
+				   ((unsigned int)(second_cutoff + tix + 4) < buflen)) {
 			    incr = buflen - (second_cutoff + tix) - 3;
 			    base = &buffer[second_cutoff];
 			    pix = &tix;
@@ -1588,10 +1588,10 @@ store_options(int *ocount,
 
 	/* If we can overload, and we have, then PAD and END those spaces. */
 	if (first_cutoff && six) {
-	    if ((first_cutoff + six + 1) < sbufend)
+	    if ((first_cutoff + six + 1) < (unsigned int)sbufend)
 		memset (&buffer[first_cutoff + six + 1], DHO_PAD,
 			sbufend - (first_cutoff + six + 1));
-	    else if (first_cutoff + six >= sbufend)
+	    else if (first_cutoff + six >= (unsigned int)sbufend)
 		log_fatal("Second buffer overflow in overloaded options.");
 
 	    buffer[first_cutoff + six] = DHO_END;
@@ -1600,10 +1600,10 @@ store_options(int *ocount,
 	}
 
 	if (second_cutoff && tix) {
-	    if (second_cutoff + tix + 1 < buflen) {
+	    if ((unsigned int)(second_cutoff + tix + 1) < buflen) {
 		memset (&buffer[second_cutoff + tix + 1], DHO_PAD,
 			buflen - (second_cutoff + tix + 1));
-	    } else if (second_cutoff + tix >= buflen)
+	    } else if ((unsigned int)(second_cutoff + tix) >= buflen)
 		log_fatal("Third buffer overflow in overloaded options.");
 
 	    buffer[second_cutoff + tix] = DHO_END;
@@ -1822,7 +1822,7 @@ const char *pretty_print_option (option, data, len, emit_commas, emit_quotes)
 
 	/* Figure out the size of the data. */
 	for (l = i = 0; option -> format [i]; i++, l++) {
-		if (l >= sizeof(fmtbuf) - 1)
+		if (l >= (int)(sizeof(fmtbuf) - 1))
 			log_fatal("Bounds failure on internal buffer at "
 				  "%s:%d", MDL);
 
@@ -1850,7 +1850,7 @@ const char *pretty_print_option (option, data, len, emit_commas, emit_quotes)
 				i++;
 			/* Fall Through! */
 		      case 'X':
-			for (k = 0; k < len; k++) {
+			for (k = 0; (unsigned int)k < len; k++) {
 				if (!isascii (data [k]) ||
 				    !isprint (data [k]))
 					break;
@@ -1858,7 +1858,7 @@ const char *pretty_print_option (option, data, len, emit_commas, emit_quotes)
 			/* If we found no bogus characters, or the bogus
 			   character we found is a trailing NUL, it's
 			   okay to print this option as text. */
-			if (k == len || (k + 1 == len && data [k] == 0)) {
+			if ((unsigned int)k == len || ((unsigned int)(k + 1) == len && data [k] == 0)) {
 				fmtbuf [l] = 't';
 				numhunk = -2;
 			} else {
@@ -1965,14 +1965,14 @@ const char *pretty_print_option (option, data, len, emit_commas, emit_quotes)
 	}
 
 	/* Check for too few bytes... */
-	if (hunksize - opthunk > len) {
+	if ((unsigned int)(hunksize - opthunk) > len) {
 		log_error ("%s: expecting at least %d bytes; got %d",
 		      option -> name,
 		      hunksize, len);
 		return "<error>";
 	}
 	/* Check for too many bytes... */
-	if (numhunk == -1 && hunksize < len)
+	if (numhunk == -1 && (unsigned int)hunksize < len)
 		log_error ("%s: %d extra bytes",
 		      option -> name,
 		      len - hunksize);
@@ -2017,7 +2017,7 @@ const char *pretty_print_option (option, data, len, emit_commas, emit_quotes)
 		}
 
 		/* See if we got an exact number of hunks. */
-		if (len_used < len) {
+		if ((unsigned int)len_used < len) {
 			log_error ("%s: %d extra bytes at end of array\n",
 				   option -> name,
 				   len - len_used);
@@ -2209,7 +2209,7 @@ const char *pretty_print_option (option, data, len, emit_commas, emit_quotes)
 				break;
 			      case 'T':
 				tval = getULong (dp);
-				if (tval == -1)
+				if (tval == (unsigned long)(-1))
 					sprintf (op, "%s", "infinite");
 				else
 					sprintf(op, "%lu", tval);
@@ -2651,7 +2651,7 @@ prepare_option_buffer(struct universe *universe, struct buffer *bp,
 	if (format_has_text(option->format)) {
 		int min_len = format_min_length(option->format, op);
 
-		while ((op->data.len > min_len) &&
+		while ((op->data.len > (unsigned int)min_len) &&
 		       (op->data.data[op->data.len-1] == '\0')) {
 			op->data.len--;
 			op->flags |= OPTION_HAD_NULLS;
@@ -2885,7 +2885,7 @@ void delete_hashed_option (universe, options, code)
 	hashix = compute_option_hash (code);
 	for (bptr = hash [hashix]; bptr; bptr = bptr -> cdr) {
 		if (((struct option_cache *)(bptr -> car)) -> option -> code
-		    == code)
+		    == (unsigned int)code)
 			break;
 		prev = bptr;
 	}
@@ -3915,7 +3915,7 @@ void delete_linked_option (universe, options, code)
 		return;
 
 	for (tail = &head -> first; *tail; tail = &((*tail) -> cdr)) {
-		if (code ==
+		if ((unsigned int)code ==
 		    ((struct option_cache *)(*tail) -> car) -> option -> code)
 		{
 			tmp = (*tail) -> cdr;
@@ -4091,13 +4091,13 @@ packet6_len_okay(const char *packet, int len) {
 	}
 	if ((packet[0] == DHCPV6_RELAY_FORW) ||
 	    (packet[0] == DHCPV6_RELAY_REPL)) {
-		if (len >= offsetof(struct dhcpv6_relay_packet, options)) {
+		if ((unsigned long)len >= offsetof(struct dhcpv6_relay_packet, options)) {
 			return 1;
 		} else {
 			return 0;
 		}
 	} else {
-		if (len >= offsetof(struct dhcpv6_packet, options)) {
+		if ((unsigned long)len >= offsetof(struct dhcpv6_packet, options)) {
 			return 1;
 		} else {
 			return 0;

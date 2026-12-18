@@ -7,6 +7,7 @@
 
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <exec/memory.h>
 #include <proto/exec.h>
@@ -92,13 +93,13 @@ void ctrl_ComputeGUID(struct ControllerDevice *dev)
 
     if (dev->manufacturer && dev->manufacturer[0] && dev->hwname && dev->hwname[0])
     {
-        crc = c_crc16(crc, dev->manufacturer, c_strlen(dev->manufacturer));
+        crc = c_crc16(crc, AROS_CSTR(dev->manufacturer), c_strlen(AROS_CSTR(dev->manufacturer)));
         crc = c_crc16(crc, " ", 1);
-        crc = c_crc16(crc, dev->hwname, c_strlen(dev->hwname));
+        crc = c_crc16(crc, AROS_CSTR(dev->hwname), c_strlen(AROS_CSTR(dev->hwname)));
     }
     else if (dev->hwname)
     {
-        crc = c_crc16(crc, dev->hwname, c_strlen(dev->hwname));
+        crc = c_crc16(crc, AROS_CSTR(dev->hwname), c_strlen(AROS_CSTR(dev->hwname)));
     }
 
     c_put16le(&dev->guid[0], bus);
@@ -111,7 +112,7 @@ void ctrl_ComputeGUID(struct ControllerDevice *dev)
     }
     else if (dev->hwname)
     {
-        ULONG n = c_strlen(dev->hwname), k;
+        ULONG n = c_strlen(AROS_CSTR(dev->hwname)), k;
         if (n > 11) n = 11;
         for (k = 0; k < n; k++)
             dev->guid[4 + k] = (UBYTE)dev->hwname[k];
@@ -415,7 +416,7 @@ static struct ControllerMapping *ctrl_MappingCopy(OOP_Class *cl, const struct Hi
     CopyMem((APTR)desc->bindings, m->bindings, (n + 1) * sizeof(struct Hidd_Controller_Binding));
     m->nbindings = n;
     if (desc->name)
-        m->name = c_strdup(cl, desc->name, c_strlen(desc->name));
+        m->name = c_strdup(cl, AROS_CSTR(desc->name), c_strlen(AROS_CSTR(desc->name)));
     return m;
 }
 

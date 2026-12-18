@@ -409,14 +409,14 @@ next:
     if(in_ifaddr == NULL)
         goto bad;
     ipstat.ips_total++;
-    if(m->m_len < sizeof(struct ip) &&
+    if(m->m_len < (int)(sizeof(struct ip)) &&
             (m = m_pullup(m, sizeof(struct ip))) == 0) {
         ipstat.ips_toosmall++;
         goto next;
     }
     ip = mtod(m, struct ip *);
     hlen = ip->ip_hl << 2;
-    if(hlen < sizeof(struct ip)) {	/* minimum header length */
+    if(hlen < (int)(sizeof(struct ip))) {	/* minimum header length */
         ipstat.ips_badhlen++;
         goto bad;
     }
@@ -485,7 +485,7 @@ next:
      * to be sent and the original packet to be freed).
      */
     ip_nhops = 0;		/* for source routed packets */
-    if(hlen > sizeof(struct ip) && ip_dooptions(m))
+    if(hlen > (int)(sizeof(struct ip)) && ip_dooptions(m))
         goto next;
 
     /*
@@ -981,7 +981,7 @@ struct mbuf *m;
                 break;
             }
             off--;			/* 0 origin */
-            if(off > optlen - sizeof(struct in_addr)) {
+            if((unsigned long)off > optlen - sizeof(struct in_addr)) {
                 /*
                  * End of source route.  Should be for us.
                  */
@@ -1021,7 +1021,7 @@ struct mbuf *m;
              * If no space remains, ignore.
              */
             off--;			/* 0 origin */
-            if(off > optlen - sizeof(struct in_addr))
+            if((unsigned long)off > optlen - sizeof(struct in_addr))
                 break;
             ipaddr.sin_addr = ip->ip_dst;
             /*

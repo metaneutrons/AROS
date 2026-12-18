@@ -1,0 +1,51 @@
+#
+# Copyright (C) 2026, The AROS Development Team. All rights reserved.
+#
+# BFS 0.4.1 (MPL-2.0), https://github.com/metaneutrons/BFS
+#
+
+include $(SRCDIR)/config/aros.cfg
+
+BFS_COMMIT := dea9dc1ec813469f1ce4759466e19328ebfe646b
+BFS_OBJ := $(GENDIR)/$(CURDIR)/$(BFS_COMMIT)
+BFS_DIR := $(PORTSDIR)/bfs/BFS-$(BFS_COMMIT)
+
+%fetch mmake=workbench-fs-bfs-fetch archive=$(BFS_COMMIT) suffixes=tar.gz \
+    location=$(PORTSSOURCEDIR)/bfs destination=$(PORTSDIR)/bfs \
+    archive_origins=https://github.com/metaneutrons/BFS/archive
+
+# Only the native PC x86-64 ABI has been qualified so far.
+#MM- workbench-fs-complete : workbench-fs-bfs-$(AROS_TARGET_ARCH)-$(AROS_TARGET_CPU)
+#MM- workbench-fs-bfs-pc-x86_64 : workbench-fs-bfs
+#MM- workbench-fs-bfs : workbench-fs-bfs-handler workbench-fs-bfs-command
+#MM workbench-fs-bfs-handler : includes linklibs workbench-fs-bfs-fetch
+#MM workbench-fs-bfs-command : includes linklibs workbench-fs-bfs-fetch
+
+USER_CPPFLAGS := -DBFS_AROS=1 -DBFS_VERSION=\"0.4.1\" \
+    -I$(BFS_DIR)/include -iquote $(BFS_DIR)/src/amiga
+USER_CFLAGS := -std=gnu99
+
+BFS_CORE := alloc bootstrap_alloc btree cache crc32 crc32_zero dir extent file \
+    fs fsck inode namespace refcount snapshot superblock txn
+BFS_HANDLER := handler amiga_bio heap_aros
+BFS_COMMAND := bfs bfs_common bfs_format bfs_snapshot bfs_check
+
+# The DOS handler provides its own process entry and Exec-backed heap.
+%build_prog mmake=workbench-fs-bfs-handler progname=bfshandler objdir=$(BFS_OBJ)/handler \
+    targetdir=$(AROS_FS) usestartup=no ldflags="$(LDFLAGS) $(NOSTARTUP_OBJECTS) -static" \
+    cflags="$(CFLAGS) -ffreestanding -fno-builtin -fno-stack-protector -fno-common" \
+    files="$(addprefix $(BFS_DIR)/src/amiga/,startup_aros $(BFS_HANDLER)) $(addprefix $(BFS_DIR)/src/core/,$(BFS_CORE))"
+
+%build_prog mmake=workbench-fs-bfs-command progname=bfs objdir=$(BFS_OBJ)/command targetdir=$(AROS_C) \
+    files="$(addprefix $(BFS_DIR)/tools/,$(BFS_COMMAND))"
+
+# Register the DosType before DOS scans for bootable volumes.
+#MM kernel-fs-bfs : workbench-fs-bfs-fetch includes
+USER_LDFLAGS := -static
+
+%build_module mmake=kernel-fs-bfs modname=bfs modtype=handler \
+    objdir=$(BFS_OBJ)/resident \
+    cflags="$(CFLAGS) -ffreestanding -fno-builtin -fno-stack-protector -fno-common" \
+    files="resident $(addprefix $(BFS_DIR)/src/amiga/,$(BFS_HANDLER)) $(addprefix $(BFS_DIR)/src/core/,$(BFS_CORE))"
+
+%common

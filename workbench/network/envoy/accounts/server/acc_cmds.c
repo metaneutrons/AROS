@@ -9,6 +9,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <string.h>
 #include <stdio.h>
 
@@ -46,7 +47,7 @@ static void PutName(UBYTE *dst, CONST_STRPTR src)
 /* U := user record, password field zeroed */
 static void PutUser(UBYTE *rec, const struct AccUser *u)
 {
-    PutName(rec, u->Name);
+    PutName(rec, AROS_CONST_STRPTR(u->Name));
     Put16(rec + 32, u->Uid);
     Put16(rec + 34, u->Gid);
     Put32(rec + 36, u->Flags);
@@ -55,7 +56,7 @@ static void PutUser(UBYTE *rec, const struct AccUser *u)
 
 static void PutGroup(UBYTE *rec, const struct AccGroup *g)
 {
-    PutName(rec, g->Name);
+    PutName(rec, AROS_CONST_STRPTR(g->Name));
     Put16(rec + 32, g->Gid);
     Put16(rec + 34, g->Admin);
     Put32(rec + 36, g->Flags);
@@ -78,7 +79,7 @@ static struct AccUser *MatchUser(struct AccStore *s, const UBYTE *rec)
     char name[32];
 
     GetName(name, rec);
-    if (!(u = StoreUserByName(s, name)))
+    if (!(u = StoreUserByName(s, AROS_CONST_STRPTR(name))))
         return NULL;
     if (u->Uid != Get16(rec + 32) || u->Gid != Get16(rec + 34) || u->Flags != Get32(rec + 36))
         return NULL;
@@ -91,7 +92,7 @@ static struct AccGroup *MatchGroup(struct AccStore *s, const UBYTE *rec)
     char name[32];
 
     GetName(name, rec);
-    if (!(g = StoreGroupByName(s, name)))
+    if (!(g = StoreGroupByName(s, AROS_CONST_STRPTR(name))))
         return NULL;
     if (g->Gid != Get16(rec + 32) || g->Admin != Get16(rec + 34) || g->Flags != Get32(rec + 36))
         return NULL;
@@ -106,9 +107,9 @@ static struct AccUser *Authority(struct AccStore *s, const UBYTE *req, CONST_STR
 
     GetName(name, req);
     GetName(pw, req + 32);
-    if (!(u = StoreUserByName(s, name)))
+    if (!(u = StoreUserByName(s, AROS_CONST_STRPTR(name))))
         return NULL;
-    if (StoreVerify(s, u, pw, FALSE, rhost))
+    if (StoreVerify(s, u, AROS_CONST_STRPTR(pw), FALSE, rhost))
         return NULL;
     return u;
 }
@@ -126,7 +127,7 @@ static void DefaultName(struct AccStore *s, char *name, BOOL user)
             strcpy(name, user ? "NewUser" : "NewGroup");
         else
             snprintf(name, 32, user ? "NewUser%d" : "NewGroup%d", n);
-        if (!(user ? (APTR)StoreUserByName(s, name) : (APTR)StoreGroupByName(s, name)))
+        if (!(user ? (APTR)StoreUserByName(s, AROS_CONST_STRPTR(name)) : (APTR)StoreGroupByName(s, AROS_CONST_STRPTR(name))))
             return;
     }
     name[0] = '\0';
@@ -200,7 +201,7 @@ ULONG AccHandle(struct AccStore *s, UBYTE cmd, UBYTE *req, ULONG len, CONST_STRP
     case 210:   /* NameToUser */
         if (len < 72) return ENVOYERR_SMALLREQBUFF;
         GetName(name, req);
-        if (!(u = StoreUserByName(s, name)))
+        if (!(u = StoreUserByName(s, AROS_CONST_STRPTR(name))))
             return ENVOYERR_UNKNOWNUSER;
         PutUser(req, u);
         return 0;
@@ -215,7 +216,7 @@ ULONG AccHandle(struct AccStore *s, UBYTE cmd, UBYTE *req, ULONG len, CONST_STRP
     case 212:   /* NameToGroup */
         if (len < 40) return ENVOYERR_SMALLREQBUFF;
         GetName(name, req);
-        if (!(g = StoreGroupByName(s, name)))
+        if (!(g = StoreGroupByName(s, AROS_CONST_STRPTR(name))))
             return ENVOYERR_UNKNOWNGROUP;
         PutGroup(req, g);
         return 0;
@@ -227,7 +228,7 @@ ULONG AccHandle(struct AccStore *s, UBYTE cmd, UBYTE *req, ULONG len, CONST_STRP
         if (len < 72) return ENVOYERR_SMALLREQBUFF;
         GetName(name, req);
         GetName(token, req + 40);
-        if (!(u = StoreUserByName(s, name)) || StoreVerify(s, u, token, cmd == 217, rhost))
+        if (!(u = StoreUserByName(s, AROS_CONST_STRPTR(name))) || StoreVerify(s, u, AROS_CONST_STRPTR(token), cmd == 217, rhost))
             return ENVOYERR_UNKNOWNUSER;
         PutUser(req, u);
         return 0;
@@ -252,10 +253,10 @@ ULONG AccHandle(struct AccStore *s, UBYTE cmd, UBYTE *req, ULONG len, CONST_STRP
         GetName(name, req + 136);
         if (!name[0])
             DefaultName(s, name, TRUE);
-        if (!name[0] || StoreUserByName(s, name))
+        if (!name[0] || StoreUserByName(s, AROS_CONST_STRPTR(name)))
             return ACCERROR_USEREXISTS;
         GetName(pw, req + 176);
-        if ((err = StoreAddUser(s, name, Get16(req + 170), Get32(req + 172), pw, &u)))
+        if ((err = StoreAddUser(s, AROS_CONST_STRPTR(name), Get16(req + 170), Get32(req + 172), AROS_CONST_STRPTR(pw), &u)))
             return err;
         PutUser(req + 64, u);
         PutUser(req + 136, u);
@@ -277,9 +278,9 @@ ULONG AccHandle(struct AccStore *s, UBYTE cmd, UBYTE *req, ULONG len, CONST_STRP
         GetName(name, req + 104);
         if (!name[0])
             DefaultName(s, name, FALSE);
-        if (!name[0] || StoreGroupByName(s, name))
+        if (!name[0] || StoreGroupByName(s, AROS_CONST_STRPTR(name)))
             return ACCERROR_GROUPEXISTS;
-        if ((err = StoreAddGroup(s, name, Get32(req + 140), auth->Uid, &g)))
+        if ((err = StoreAddGroup(s, AROS_CONST_STRPTR(name), Get32(req + 140), auth->Uid, &g)))
             return err;
         PutGroup(req + 64, g);
         PutGroup(req + 104, g);
@@ -308,11 +309,12 @@ ULONG AccHandle(struct AccStore *s, UBYTE cmd, UBYTE *req, ULONG len, CONST_STRP
         if (!(auth = Authority(s, req, rhost))) return ACCERROR_NOAUTHORITY;
         if (!(target = MatchUser(s, req + 136))) return ENVOYERR_UNKNOWNUSER;
         GetName(name, req + 64);
-        if ((other = StoreUserByName(s, name)) && other != target) return ACCERROR_USEREXISTS;
+        if ((other = StoreUserByName(s, AROS_CONST_STRPTR(name))) && other != target)
+            return ACCERROR_USEREXISTS;
         if (IsAdmin(auth))
-            err = StoreModifyUser(s, target, name, Get16(req + 98), Get32(req + 100));
+            err = StoreModifyUser(s, target, AROS_CONST_STRPTR(name), Get16(req + 98), Get32(req + 100));
         else if (auth == target && (auth->Flags & UFLAGF_AdminName))
-            err = StoreModifyUser(s, target, name, target->Gid, target->Flags);
+            err = StoreModifyUser(s, target, AROS_CONST_STRPTR(name), target->Gid, target->Flags);
         else
             return ACCERROR_NOPRIVS;
         if (err)
@@ -329,7 +331,7 @@ ULONG AccHandle(struct AccStore *s, UBYTE cmd, UBYTE *req, ULONG len, CONST_STRP
         if (!(target = MatchUser(s, req + 136))) return ENVOYERR_UNKNOWNUSER;
         if (!(IsAdmin(auth) || (auth == target && (auth->Flags & UFLAGF_AdminPassword)))) return ACCERROR_NOPRIVS;
         GetName(pw, req + 176);
-        return StoreSetPassword(s, target, pw);
+        return StoreSetPassword(s, target, AROS_CONST_STRPTR(pw));
     }
 
     case 215:   /* ModifyGroup: A, G1 @64 = new values, G2 @104 = as it is now */
@@ -339,9 +341,10 @@ ULONG AccHandle(struct AccStore *s, UBYTE cmd, UBYTE *req, ULONG len, CONST_STRP
         if (!(auth = Authority(s, req, rhost))) return ACCERROR_NOAUTHORITY;
         if (!(g = MatchGroup(s, req + 104))) return ENVOYERR_UNKNOWNGROUP;
         GetName(name, req + 64);
-        if ((other = StoreGroupByName(s, name)) && other != g) return ACCERROR_GROUPEXISTS;
+        if ((other = StoreGroupByName(s, AROS_CONST_STRPTR(name))) && other != g)
+            return ACCERROR_GROUPEXISTS;
         if (!ManagesGroup(auth, g)) return ACCERROR_NOPRIVS;
-        if ((err = StoreModifyGroup(s, g, name, Get16(req + 96), Get16(req + 98), Get32(req + 100))))
+        if ((err = StoreModifyGroup(s, g, AROS_CONST_STRPTR(name), Get16(req + 96), Get16(req + 98), Get32(req + 100))))
             return err;
         PutGroup(req + 64, g);
         return 0;

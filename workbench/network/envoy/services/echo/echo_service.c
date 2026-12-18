@@ -15,6 +15,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <proto/nipc.h>
@@ -175,7 +176,7 @@ static void ServerProcess(void)
 
     if (!err && entname)
     {
-        strncpy(entname, ECHO_ENTITY_NAME, 63);
+        strncpy(AROS_CHAR_BUFFER(entname), ECHO_ENTITY_NAME, 63);
         entname[63] = '\0';
     }
     return err;

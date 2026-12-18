@@ -5,6 +5,10 @@
 */
 
 #include <string.h>
+#include <aros/text.h>
+
+static UBYTE textGlobal[] = "global";
+
 #include <stdio.h>
 
 #include <exec/memory.h>
@@ -151,8 +155,8 @@ static void main_page_list_display(struct Hook *h, char **strings, struct page_e
 {
     if (entry)
     {
-        sprintf(entry->mcp_imagespec, "\33O[%p]", (void *)entry->mcp_listimage);
-        *strings++ = entry->mcp_imagespec;
+        sprintf(AROS_CHAR_BUFFER(entry->mcp_imagespec), "\33O[%p]", (void *)entry->mcp_listimage);
+        *strings++ = AROS_CHAR_BUFFER(entry->mcp_imagespec);
         *strings   = entry->name;
     }
 }
@@ -192,9 +196,9 @@ void find_mcps(void)
 {
     static CONST_STRPTR const searchpaths[] =
     {
-        "Zune/#?.(mcp|mcc)",
-        "Classes/Zune/#?.(mcp|mcc)",
-        "MUI/#?.(mcp|mcc)",
+        AROS_CONST_STRPTR("Zune/#?.(mcp|mcc)"),
+        AROS_CONST_STRPTR("Classes/Zune/#?.(mcp|mcc)"),
+        AROS_CONST_STRPTR("MUI/#?.(mcp|mcc)"),
         NULL,
     };
     CONST_STRPTR const *pathptr;
@@ -247,12 +251,12 @@ void find_mcps(void)
 
                                 mcclib = NULL;
                                 
-                                strncpy(pe->mcp_namebuffer, mcp->mcc_Class->cl_ID, sizeof(pe->mcp_namebuffer) - 1);
+                                strncpy(AROS_CHAR_BUFFER(pe->mcp_namebuffer), AROS_CSTR(mcp->mcc_Class->cl_ID), sizeof(pe->mcp_namebuffer) - 1);
                                 
-                                if ((sp = strrchr(pe->mcp_namebuffer, '.')))
+                                if ((sp = strrchr(AROS_CSTR(pe->mcp_namebuffer), '.')))
                                     *sp = '\0';
                                 
-                                pe->name = pe->mcp_namebuffer;
+                                pe->name = AROS_CHAR_BUFFER(pe->mcp_namebuffer);
                                                 
                                 pe++;
                                 num_page_entries++;
@@ -378,12 +382,12 @@ int init_gui(void)
     page_display_hook.h_Entry = HookEntry;
     page_display_hook.h_SubEntry = (APTR)main_page_list_display;
 
-    if (!strcmp(appname, "global"))
+    if (!strcmp(AROS_CSTR(appname), "global"))
         wintitle = (STRPTR) _(MSG_WINTITLE1);
     else
     {
-        snprintf(titlebuf, 255, _(MSG_WINTITLE2), appname);
-        wintitle = titlebuf;
+        snprintf(titlebuf, 255, AROS_CSTR(_(MSG_WINTITLE2)), appname);
+        wintitle = AROS_STRPTR_BUFFER(titlebuf);
     }
 
     app = ApplicationObject,
@@ -734,7 +738,7 @@ void loop(void)
 {
     ULONG sigs = 0;
 
-    while((LONG) DoMethod(app, MUIM_Application_NewInput, (IPTR)&sigs)
+    while((unsigned int)((LONG) DoMethod(app, MUIM_Application_NewInput, (IPTR)&sigs))
           != MUIV_Application_ReturnID_Quit)
     {
         if (sigs)
@@ -756,7 +760,7 @@ int main(void)
     int  retval = RETURN_OK;
     struct RDArgs *rda = NULL;
 //    APTR *proc=0;
-    IPTR args[] = { 0,0 };
+    SIPTR args[] = { 0,0 };
     enum { ARG_APPNAME = 0,ARG_APPADDR=1 };
 
     Locale_Initialize();
@@ -776,7 +780,7 @@ int main(void)
     if (retval == RETURN_OK)
     {
         if (!appname)
-            appname = "global";
+            appname = textGlobal;
 
         if (open_classes())
         {

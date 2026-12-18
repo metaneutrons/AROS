@@ -1,10 +1,14 @@
 /*
-    Copyright (C) 2012, The AROS Development Team. All rights reserved.
+    Copyright (C) 2012-2026, The AROS Development Team. All rights reserved.
 */
 
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <proto/muimaster.h>
+#include <aros/text.h>
+
+static UBYTE textType[] = "TYPE";
+
 #include <proto/intuition.h>
 #include <proto/icon.h>
 #include <proto/alib.h>
@@ -90,14 +94,14 @@ int main(int argc, char **argv)
     {
         STRPTR *toolarray = dobj->do_ToolTypes;
 
-        result = FindToolType(toolarray, "TYPE");
+        result = FindToolType(toolarray, textType);
         if (result)
         {
-            if (strcasecmp(result, "PC105") == 0)
+            if (strcasecmp(AROS_CSTR(result), "PC105") == 0)
             {
                 kbtype = MUIV_KeyboardGroup_Type_PC105;
             }
-            else if (strcasecmp(result, "PC104") == 0)
+            else if (strcasecmp(AROS_CSTR(result), "PC104") == 0)
             {
                 kbtype = MUIV_KeyboardGroup_Type_PC104;
             }
@@ -128,7 +132,7 @@ int main(int argc, char **argv)
 
     if (app == NULL)
     {
-        cleanup_exit("Can't create application");
+        cleanup_exit(AROS_CONST_STRPTR("Can't create application"));
     }
 
     DoMethod(win, MUIM_Notify, MUIA_Window_CloseRequest, TRUE,
@@ -147,7 +151,7 @@ static void HandleAll(void)
 
     set(win, MUIA_Window_Open, cx_popup);
     
-    while((LONG) DoMethod(app, MUIM_Application_NewInput, (IPTR)&sigs)
+    while((unsigned int)((LONG) DoMethod(app, MUIM_Application_NewInput, (IPTR)&sigs))
            != MUIV_Application_ReturnID_Quit)
     {
         if (sigs)

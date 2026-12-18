@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 2013-2024, The AROS Development Team. All rights reserved.
+    Copyright (C) 2013-2026, The AROS Development Team. All rights reserved.
 */
 
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <utility/tagitem.h>
 #include <libraries/locale.h>
 #include <libraries/mui.h>
@@ -128,13 +129,13 @@ static Object *BootEditor__OM_NEW(Class *CLASS, Object *self,
     debug_output_list[2] = _(MSG_DEBUG_OUTPUT_SERIAL);
 
     storage_tabs[0] = _(MSG_ATA);
-    storage_tabs[1] = "AHCI";
-    storage_tabs[2] = "NVME";
+    storage_tabs[1] = AROS_CONST_STRPTR("AHCI");
+    storage_tabs[2] = AROS_CONST_STRPTR("NVME");
 
-    ahci_generation_list[0] = "None";
-    ahci_generation_list[1] = "Gen1";
-    ahci_generation_list[2] = "Gen2";
-    ahci_generation_list[3] = "Gen3";
+    ahci_generation_list[0] = AROS_CONST_STRPTR("None");
+    ahci_generation_list[1] = AROS_CONST_STRPTR("Gen1");
+    ahci_generation_list[2] = AROS_CONST_STRPTR("Gen2");
+    ahci_generation_list[3] = AROS_CONST_STRPTR("Gen3");
 
     self = (Object *)DoSuperNewTags(CLASS, self, NULL,
         MUIA_PrefsEditor_Name, __(MSG_NAME),
@@ -620,18 +621,18 @@ static IPTR BootEditor__MUIM_PrefsEditor_ImportFH(Class *CLASS, Object *self,
             line = FGets(file, line_buffer, MAX_LINE_LENGTH);
             if (line == NULL)
                 done = TRUE;
-            else if (strstr(line, "multiboot") != NULL
-                && strstr(line, "bootstrap") != NULL)
+            else if (strstr(AROS_CSTR(line), "multiboot") != NULL
+                && strstr(AROS_CSTR(line), "bootstrap") != NULL)
             {
                 if (!ReadBootArgs(line, data))
                     success = FALSE;
             }
-            else if (strstr(line, "module ") != NULL)
+            else if (strstr(AROS_CSTR(line), "module ") != NULL)
             {
                 if (!ReadModule(line, data))
                     success = FALSE;
             }
-            if (strstr(line, "}") != NULL)
+            if (strstr(AROS_CSTR(line), "}") != NULL)
                 done = TRUE;
         }
     }
@@ -673,10 +674,10 @@ static IPTR BootEditor__MUIM_PrefsEditor_Save(Class *CLASS, Object *self,
             line = FGets(old_file, line_buffer, MAX_LINE_LENGTH);
             if (line == NULL)
                 done = TRUE;
-            else if (!found && strstr(line, "multiboot") != NULL
-                && strstr(line, "bootstrap") != NULL)
+            else if (!found && strstr(AROS_CSTR(line), "multiboot") != NULL
+                && strstr(AROS_CSTR(line), "bootstrap") != NULL)
             {
-                strstr(line, ".gz")[3] = '\0';
+                strstr(AROS_CSTR(line), ".gz")[3] = '\0';
                 if (FPuts(new_file, line) != 0)
                     success = FALSE;
                 else if (!WriteBootArgs(new_file, data))
@@ -690,7 +691,7 @@ static IPTR BootEditor__MUIM_PrefsEditor_Save(Class *CLASS, Object *self,
                         line = FGets(old_file, line_buffer, MAX_LINE_LENGTH);
                         if (line == NULL)
                             found = done = TRUE;
-                        else if (strchr(line, '}') != NULL)
+                        else if (strchr(AROS_CSTR(line), '}') != NULL)
                             found = TRUE;
                     }
 
@@ -787,7 +788,7 @@ IPTR BootEditor__MUIM_BootEditor_AddModule(Class *cl, Object *self,
 
     if (success)
     {
-        module->path = StrDup("");
+        module->path = StrDup(AROS_CONST_STRPTR(""));
         if (module->path == NULL)
             success = FALSE;
         module->active = TRUE;
@@ -796,7 +797,7 @@ IPTR BootEditor__MUIM_BootEditor_AddModule(Class *cl, Object *self,
     if (success)
     {
         if (DoMethod(data->module_list, MUIM_List_InsertSingle, module,
-            MUIV_List_Insert_Bottom) == -1)
+            MUIV_List_Insert_Bottom) == (unsigned long)(-1))
             success = FALSE;
         SET(data->module_list, MUIA_List_Active, MUIV_List_Active_Bottom);
     }
@@ -834,23 +835,23 @@ static BOOL ReadBootArgs(CONST_STRPTR line, struct BootEditor_DATA *data)
 
     /* Graphics */
 
-    if (strstr(line, "nomonitors") != NULL
-        && strstr(line, "vesa=") == NULL)
+    if (strstr(AROS_CSTR(line), "nomonitors") != NULL
+        && strstr(AROS_CSTR(line), "vesa=") == NULL)
         choice = 3;
-    else if (strstr(line, "nomonitors") != NULL)
+    else if (strstr(AROS_CSTR(line), "nomonitors") != NULL)
         choice = 2;
-    else if (strstr(line, "vesa=") == NULL)
+    else if (strstr(AROS_CSTR(line), "vesa=") == NULL)
         choice = 1;
     else
         choice = 0;
     SET(data->gfx_type, MUIA_Cycle_Active, choice);
 
     NNSET(data->gfx_composition, MUIA_Selected,
-        strstr(line, "nocomposition") == NULL);
+        strstr(AROS_CSTR(line), "nocomposition") == NULL);
 
     /* VESA */
 
-    options = strstr(line, "vesa=");
+    options = AROS_STRPTR_BUFFER(strstr(AROS_CSTR(line), "vesa="));
     if (options != NULL)
     {
         options += 5;
@@ -904,34 +905,36 @@ static BOOL ReadBootArgs(CONST_STRPTR line, struct BootEditor_DATA *data)
 
     /* ATA */
 
-    options = strstr(line, "ATA=");
+    options = AROS_STRPTR_BUFFER(strstr(AROS_CSTR(line), "ATA="));
     if (options != NULL)
     {
-        if (strstr(options, "nopci") != NULL
-            && strstr(options, "nolegacy") != NULL)
+        if (strstr(AROS_CSTR(options), "nopci") != NULL
+            && strstr(AROS_CSTR(options), "nolegacy") != NULL)
             choice = 3;
-        else if (strstr(options, "nopci") != NULL)
+        else if (strstr(AROS_CSTR(options), "nopci") != NULL)
             choice = 2;
-        else if (strstr(options, "nolegacy") != NULL)
+        else if (strstr(AROS_CSTR(options), "nolegacy") != NULL)
             choice = 1;
         else
             choice = 0;
         NNSET(data->ata_buses, MUIA_Cycle_Active, choice);
 
-        if (strstr(options, "nodma") != NULL)
+        if (strstr(AROS_CSTR(options), "nodma") != NULL)
             NNSET(data->ata_dma, MUIA_Selected, FALSE);
-        if (strstr(options, "nomulti") != NULL)
+        if (strstr(AROS_CSTR(options), "nomulti") != NULL)
             NNSET(data->ata_multi, MUIA_Selected, FALSE);
-        if (strstr(options, "32bit") != NULL)
+        if (strstr(AROS_CSTR(options), "32bit") != NULL)
             NNSET(data->ata_32bit, MUIA_Selected, TRUE);
-        if (strstr(options, "poll") != NULL)
+        if (strstr(AROS_CSTR(options), "poll") != NULL)
             NNSET(data->ata_poll, MUIA_Selected, TRUE);
 
 
-        if ((p = strstr(options, "disable")) != NULL)
+        if ((p = AROS_STRPTR_BUFFER(strstr(AROS_CSTR(options), "disable"))) != NULL)
         {
             /* disable option is used by AHCI and NVME as well */
-            STRPTR options_end = strstr(options, " "); if (options_end == NULL) options_end = strstr(options, "\n");
+            STRPTR options_end = AROS_STRPTR_BUFFER(strstr(AROS_CSTR(options), " "));
+            if (options_end == NULL)
+                options_end = AROS_STRPTR_BUFFER(strstr(AROS_CSTR(options), "\n"));
 
             if (p < options_end)
             {
@@ -943,23 +946,25 @@ static BOOL ReadBootArgs(CONST_STRPTR line, struct BootEditor_DATA *data)
 
     /* AHCI */
 
-    options = strstr(line, "AHCI=");
+    options = AROS_STRPTR_BUFFER(strstr(AROS_CSTR(line), "AHCI="));
     if (options != NULL)
     {
-        if (strstr(options, "force150") != NULL)
+        if (strstr(AROS_CSTR(options), "force150") != NULL)
             choice = 1;
-        else if (strstr(options, "force300") != NULL)
+        else if (strstr(AROS_CSTR(options), "force300") != NULL)
             choice = 2;
-        else if (strstr(options, "force600") != NULL)
+        else if (strstr(AROS_CSTR(options), "force600") != NULL)
             choice = 3;
         else
             choice = 0;
         NNSET(data->ahci_generation, MUIA_Cycle_Active, choice);
 
-        if ((p = strstr(options, "disable")) != NULL)
+        if ((p = AROS_STRPTR_BUFFER(strstr(AROS_CSTR(options), "disable"))) != NULL)
         {
             /* disable option is used by AHCI and NVME as well */
-            STRPTR options_end = strstr(options, " "); if (options_end == NULL) options_end = strstr(options, "\n");
+            STRPTR options_end = AROS_STRPTR_BUFFER(strstr(AROS_CSTR(options), " "));
+            if (options_end == NULL)
+                options_end = AROS_STRPTR_BUFFER(strstr(AROS_CSTR(options), "\n"));
 
             if (p < options_end)
             {
@@ -971,16 +976,16 @@ static BOOL ReadBootArgs(CONST_STRPTR line, struct BootEditor_DATA *data)
 
     /* NVME */
 
-    options = strstr(line, "NVME=");
+    options = AROS_STRPTR_BUFFER(strstr(AROS_CSTR(line), "NVME="));
     if (options != NULL)
     {
-        if (strstr(options, "disable") != NULL)
+        if (strstr(AROS_CSTR(options), "disable") != NULL)
             NNSET(data->nvme_enable, MUIA_Selected, FALSE);
     }
 
     /* Boot Device */
 
-    options = strstr(line, "bootdevice=");
+    options = AROS_STRPTR_BUFFER(strstr(AROS_CSTR(line), "bootdevice="));
     if (options != NULL)
     {
         options += 11;
@@ -992,7 +997,7 @@ static BOOL ReadBootArgs(CONST_STRPTR line, struct BootEditor_DATA *data)
         *p = ch;
     }
 
-    options = strstr(line, "bootdelay=");
+    options = AROS_STRPTR_BUFFER(strstr(AROS_CSTR(line), "bootdelay="));
     if (options != NULL)
     {
         options += 10;
@@ -1005,26 +1010,26 @@ static BOOL ReadBootArgs(CONST_STRPTR line, struct BootEditor_DATA *data)
     /* Miscellaneous */
 
     NNSET(data->ioapic_enable, MUIA_Selected,
-        strstr(line, "noioapic") == NULL);
+        strstr(AROS_CSTR(line), "noioapic") == NULL);
     NNSET(data->acpi_enable, MUIA_Selected,
-        strstr(line, "noacpi") == NULL);
+        strstr(AROS_CSTR(line), "noacpi") == NULL);
     NNSET(data->floppy_enable, MUIA_Selected,
-        strstr(line, "floppy=disabled") == NULL);
+        strstr(AROS_CSTR(line), "floppy=disabled") == NULL);
 
     /* Debugging */
 
-    if (strstr(line, "debug=serial") != NULL)
+    if (strstr(AROS_CSTR(line), "debug=serial") != NULL)
         choice = 2;
-    else if (strstr(line, "debug=memory") != NULL)
+    else if (strstr(AROS_CSTR(line), "debug=memory") != NULL)
         choice = 1;
     else
         choice = 0;
     NNSET(data->debug_output, MUIA_Cycle_Active, choice);
 
     NNSET(data->debug_mungwall, MUIA_Selected,
-        strstr(line, "mungwall") != NULL);
+        strstr(AROS_CSTR(line), "mungwall") != NULL);
     NNSET(data->debug_usb, MUIA_Selected,
-        strstr(line, "usbdebug") != NULL);
+        strstr(AROS_CSTR(line), "usbdebug") != NULL);
 
     return success;
 }
@@ -1039,7 +1044,7 @@ static BOOL WriteBootArgs(BPTR file, struct BootEditor_DATA *data)
 
     if((XGET(data->gfx_type, MUIA_Cycle_Active) & 1) == 0)
     {
-        FPrintf(file, " vesa=");
+        FPrintf(file, AROS_CONST_STRPTR(" vesa="));
         if(!XGET(data->vesa_best_res, MUIA_Selected))
         {
             width = XGET(data->vesa_width, MUIA_String_Integer);
@@ -1047,8 +1052,8 @@ static BOOL WriteBootArgs(BPTR file, struct BootEditor_DATA *data)
 #if 0
             FPrintf(file, "%ux%ux", width, height);
 #else
-            FPrintf(file, "%ux", width);
-            FPrintf(file, "%ux", height);
+            FPrintf(file, AROS_CONST_STRPTR("%ux"), width);
+            FPrintf(file, AROS_CONST_STRPTR("%ux"), height);
 #endif
         }
         choice = XGET(data->vesa_depth, MUIA_Cycle_Active);
@@ -1058,17 +1063,17 @@ static BOOL WriteBootArgs(BPTR file, struct BootEditor_DATA *data)
             depth = 16;
         else
             depth = 8;
-        FPrintf(file, "%u", depth);
+        FPrintf(file, AROS_CONST_STRPTR("%u"), depth);
         if(!XGET(data->vesa_default_refresh, MUIA_Selected))
-            FPrintf(file, "@%u", XGET(data->vesa_refresh, MUIA_String_Integer));
+            FPrintf(file, AROS_CONST_STRPTR("@%u"), XGET(data->vesa_refresh, MUIA_String_Integer));
     }
 
     /* Graphics */
 
     if(XGET(data->gfx_type, MUIA_Cycle_Active) > 1)
-        FPrintf(file, " nomonitors");
+        FPrintf(file, AROS_CONST_STRPTR(" nomonitors"));
     if(!XGET(data->gfx_composition, MUIA_Selected))
-        FPrintf(file, " nocomposition");
+        FPrintf(file, AROS_CONST_STRPTR(" nocomposition"));
 
     /* ATA */
 
@@ -1080,57 +1085,57 @@ static BOOL WriteBootArgs(BPTR file, struct BootEditor_DATA *data)
         XGET(data->ata_buses, MUIA_Cycle_Active) > 0)
     {
         count = 0;
-        FPrintf(file, " ATA=");
+        FPrintf(file, AROS_CONST_STRPTR(" ATA="));
 
         if (!XGET(data->ata_enable, MUIA_Selected))
         {
-            FPrintf(file, "disable");
+            FPrintf(file, AROS_CONST_STRPTR("disable"));
         }
         else
         {
             choice = XGET(data->ata_buses, MUIA_Cycle_Active);
             if (choice == 1)
             {
-                FPrintf(file, "nolegacy");
+                FPrintf(file, AROS_CONST_STRPTR("nolegacy"));
                 count++;
             }
             else if (choice == 2)
             {
-                FPrintf(file, "nopci");
+                FPrintf(file, AROS_CONST_STRPTR("nopci"));
                 count++;
             }
             else if (choice == 3)
             {
-                FPrintf(file, "nopci,nolegacy");
+                FPrintf(file, AROS_CONST_STRPTR("nopci,nolegacy"));
                 count += 2;
             }
 
             if(!XGET(data->ata_dma, MUIA_Selected))
             {
                 if(count > 0)
-                    FPrintf(file, ",");
-                FPrintf(file, "nodma");
+                    FPrintf(file, AROS_CONST_STRPTR(","));
+                FPrintf(file, AROS_CONST_STRPTR("nodma"));
                 count++;
             }
             if(!XGET(data->ata_multi, MUIA_Selected))
             {
                 if(count > 0)
-                    FPrintf(file, ",");
-                FPrintf(file, "nomulti");
+                    FPrintf(file, AROS_CONST_STRPTR(","));
+                FPrintf(file, AROS_CONST_STRPTR("nomulti"));
                 count++;
             }
             if(XGET(data->ata_32bit, MUIA_Selected))
             {
                 if(count > 0)
-                    FPrintf(file, ",");
-                FPrintf(file, "32bit");
+                    FPrintf(file, AROS_CONST_STRPTR(","));
+                FPrintf(file, AROS_CONST_STRPTR("32bit"));
                 count++;
             }
             if(XGET(data->ata_poll, MUIA_Selected))
             {
                 if(count > 0)
-                    FPrintf(file, ",");
-                FPrintf(file, "poll");
+                    FPrintf(file, AROS_CONST_STRPTR(","));
+                FPrintf(file, AROS_CONST_STRPTR("poll"));
                 count++;
             }
         }
@@ -1142,28 +1147,28 @@ static BOOL WriteBootArgs(BPTR file, struct BootEditor_DATA *data)
         XGET(data->ahci_generation, MUIA_Cycle_Active) > 0)
     {
         count = 0;
-        FPrintf(file, " AHCI=");
+        FPrintf(file, AROS_CONST_STRPTR(" AHCI="));
 
         if (!XGET(data->ahci_enable, MUIA_Selected))
         {
-            FPrintf(file, "disable");
+            FPrintf(file, AROS_CONST_STRPTR("disable"));
         }
         else
         {
             choice = XGET(data->ahci_generation, MUIA_Cycle_Active);
             if (choice == 1)
             {
-                FPrintf(file, "force150");
+                FPrintf(file, AROS_CONST_STRPTR("force150"));
                 count++;
             }
             else if (choice == 2)
             {
-                FPrintf(file, "force300");
+                FPrintf(file, AROS_CONST_STRPTR("force300"));
                 count++;
             }
             else if (choice == 3)
             {
-                FPrintf(file, "force600");
+                FPrintf(file, AROS_CONST_STRPTR("force600"));
                 count++;
             }
         }
@@ -1174,11 +1179,11 @@ static BOOL WriteBootArgs(BPTR file, struct BootEditor_DATA *data)
     if(!XGET(data->nvme_enable, MUIA_Selected))
     {
         count = 0;
-        FPrintf(file, " NVME=");
+        FPrintf(file, AROS_CONST_STRPTR(" NVME="));
 
         if (!XGET(data->nvme_enable, MUIA_Selected))
         {
-            FPrintf(file, "disable");
+            FPrintf(file, AROS_CONST_STRPTR("disable"));
         }
     }
 
@@ -1186,32 +1191,32 @@ static BOOL WriteBootArgs(BPTR file, struct BootEditor_DATA *data)
 
     GET(data->device_name, MUIA_String_Contents, &name);
     if (*name != '\0')
-        FPrintf(file, " bootdevice=%s", name);
+        FPrintf(file, AROS_CONST_STRPTR(" bootdevice=%s"), name);
     delay = XGET(data->device_delay, MUIA_String_Integer);
     if(delay != 0)
-        FPrintf(file, " bootdelay=%u", delay);
+        FPrintf(file, AROS_CONST_STRPTR(" bootdelay=%u"), delay);
 
     /* Miscellaneous */
 
     if(!XGET(data->ioapic_enable, MUIA_Selected))
-        FPrintf(file, " noioapic");
+        FPrintf(file, AROS_CONST_STRPTR(" noioapic"));
     if(!XGET(data->acpi_enable, MUIA_Selected))
-        FPrintf(file, " noacpi");
+        FPrintf(file, AROS_CONST_STRPTR(" noacpi"));
     if(!XGET(data->floppy_enable, MUIA_Selected))
-        FPrintf(file, " floppy=disabled");
+        FPrintf(file, AROS_CONST_STRPTR(" floppy=disabled"));
 
     /* Debugging */
 
     if(XGET(data->debug_output, MUIA_Cycle_Active) == 1)
-        FPrintf(file, " debug=memory");
+        FPrintf(file, AROS_CONST_STRPTR(" debug=memory"));
     else if(XGET(data->debug_output, MUIA_Cycle_Active) == 2)
-        FPrintf(file, " debug=serial");
+        FPrintf(file, AROS_CONST_STRPTR(" debug=serial"));
     if(XGET(data->debug_mungwall, MUIA_Selected))
-        FPrintf(file, " mungwall");
+        FPrintf(file, AROS_CONST_STRPTR(" mungwall"));
     if(XGET(data->debug_usb, MUIA_Selected))
-        FPrintf(file, " usbdebug");
+        FPrintf(file, AROS_CONST_STRPTR(" usbdebug"));
 
-    if (FPrintf(file, "\n") < 0)
+    if (FPrintf(file, AROS_CONST_STRPTR("\n")) < 0)
         success = FALSE;
 
     return success;
@@ -1225,8 +1230,8 @@ static BOOL ReadModule(CONST_STRPTR line, struct BootEditor_DATA *data)
 
     /* Parse module line */
 
-    path = strchr(line, '/');
-    comment = strchr(line, '#');
+    path = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(line), '/'));
+    comment = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(line), '#'));
     if (path == NULL)
         success = FALSE;
 
@@ -1241,15 +1246,15 @@ static BOOL ReadModule(CONST_STRPTR line, struct BootEditor_DATA *data)
 
     if (success)
     {
-        path[strlen(path) - 1] = '\0';
-        entry->path = AllocVec(strlen(path) + 4, MEMF_ANY);
+        path[strlen(AROS_CSTR(path)) - 1] = '\0';
+        entry->path = AllocVec(strlen(AROS_CSTR(path)) + 4, MEMF_ANY);
         if (entry->path == NULL)
             success = FALSE;
     }
 
     if (success)
     {
-        sprintf(entry->path, "SYS:%s", path + 1);
+        sprintf(AROS_CHAR_BUFFER(entry->path), "SYS:%s", path + 1);
 
         /* Mark module inactive if there's a comment character before it */
 
@@ -1261,7 +1266,7 @@ static BOOL ReadModule(CONST_STRPTR line, struct BootEditor_DATA *data)
     if (success)
     {
         if (DoMethod(data->module_list, MUIM_List_InsertSingle,
-            (IPTR)entry, MUIV_List_Insert_Bottom) == -1)
+            (IPTR)entry, MUIV_List_Insert_Bottom) == (unsigned long)(-1))
             success = FALSE;
     }
 
@@ -1298,13 +1303,13 @@ static BOOL WriteModule(Object *obj, BPTR file, struct module_entry *entry)
 
     if (success)
     {
-        if ((p = strchr(buffer, ':')) != NULL)
+        if ((p = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(buffer), ':'))) != NULL)
             path = p + 1;
 
-        FPrintf(file, "    ");
+        FPrintf(file, AROS_CONST_STRPTR("    "));
         if (!entry->active)
-            FPrintf(file, "#");
-        FPrintf(file, "module /%s\n", path);
+            FPrintf(file, AROS_CONST_STRPTR("#"));
+        FPrintf(file, AROS_CONST_STRPTR("module /%s\n"), path);
     }
     CurrentDir(old_dir);
 
@@ -1321,12 +1326,12 @@ AROS_UFH3S(LONG, ModuleDisplayHook,
     if (entry != NULL)
     {
         *array++ = entry->active ? "*" : "";
-        *array = entry->path;
+        *array = AROS_CHAR_BUFFER(entry->path);
     }
     else
     {
-        *array++ = (STRPTR)_(MSG_ACTIVE);
-        *array = (STRPTR)_(MSG_PATH);
+        *array++ = AROS_CHAR_BUFFER((STRPTR)_(MSG_ACTIVE));
+        *array = AROS_CHAR_BUFFER((STRPTR)_(MSG_PATH));
     }
 
     return 0;

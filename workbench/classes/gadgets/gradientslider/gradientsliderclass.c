@@ -15,6 +15,11 @@
 #endif
 
 #include <intuition/icclass.h>
+#include <aros/text.h>
+#include <intuition/gadgetclass.h>
+#include <intuition/imageclass.h>
+#include <intuition/icclass.h>
+static UBYTE classFrameiclass[] = FRAMEICLASS;
 #include <intuition/classes.h>
 #include <intuition/classusr.h>
 #include <intuition/cghooks.h>
@@ -206,7 +211,7 @@ Object *GradientSlider__OM_NEW(Class *cl, Object *o, struct opSet *msg)
            {TAG_DONE                            }
         };
         
-        if ((data->frame = NewObjectA(NULL, FRAMEICLASS, fitags)))
+        if ((data->frame = NewObjectA(NULL, classFrameiclass, fitags)))
         {
             data->maxval     = 0xFFFF;
             data->curval     = 0;
@@ -636,7 +641,7 @@ IPTR GradientSlider__GM_HANDLEINPUT(Class *cl, Object *o, struct gpInput *msg)
                     {
                         new_curval = 0;
                     }
-                    else if (new_curval > data->maxval)
+                    else if ((unsigned int)new_curval > data->maxval)
                     {
                         new_curval = (LONG)data->maxval;
                     }

@@ -293,6 +293,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <exec/memory.h>
+#include <aros/text.h>
 #include <utility/tagitem.h>
 #include <dos/dos.h>
 #include <libraries/mui.h>
@@ -394,13 +395,13 @@ BOOL NamesToList
                         ? sectionFirst = FALSE
                         : DoMethod(list, MUIM_List_InsertSingle, (IPTR) "");
                     
-                    length = strlen(MUIX_B) + strlen(sectionName) + 1;
+                    length = strlen(MUIX_B) + strlen(AROS_CSTR(sectionName)) + 1;
                     buffer = AllocPooled(data->awd_Pool, length);
                     if (buffer != NULL)
                     {
                         buffer[0] = '\0';
-                        strcat(buffer, MUIX_B);
-                        strcat(buffer, sectionName);
+                        strcat(AROS_CHAR_BUFFER(buffer), MUIX_B);
+                        strcat(AROS_CHAR_BUFFER(buffer), AROS_CSTR(sectionName));
                         
                         DoMethod
                         (
@@ -420,15 +421,15 @@ BOOL NamesToList
             case NAME_STRING:
                 name   = (STRPTR) tag->ti_Data;
                 
-                length = strlen(name) + 1;
+                length = strlen(AROS_CSTR(name)) + 1;
                 if (sectionName != NULL) length += 4;
                 
                 buffer = AllocPooled(data->awd_Pool, length);
                 if (buffer != NULL)
                 {
                     buffer[0] = '\0';
-                    if (sectionName != NULL) strcat(buffer, "    ");
-                    strcat(buffer, name);
+                    if (sectionName != NULL) strcat(AROS_CHAR_BUFFER(buffer), "    ");
+                    strcat(AROS_CHAR_BUFFER(buffer), AROS_CSTR(name));
                     
                     DoMethod
                     (
@@ -561,8 +562,8 @@ Object *AboutWindow__OM_NEW
         
         if (GetProgramName(program, 1024))
         {
-            strlcat(path, "PROGDIR:", 512);
-            strlcat(path, FilePart(program), 512);
+            strlcat(AROS_CHAR_BUFFER(path), "PROGDIR:", 512);
+            strlcat(AROS_CHAR_BUFFER(path), AROS_CSTR(FilePart(program)), 512);
             imageObject = (Object *)IconImageObject,
                 MUIA_IconImage_File, (IPTR) path,
             End;
@@ -718,15 +719,15 @@ IPTR AboutWindow__MUIM_Window_Setup
                 
                 if (string != NULL)
                 {
-                    length = strlen(string) + strlen(_(MSG_ABOUT)) + 2; /* space + newline */
+                    length = strlen(AROS_CSTR(string)) + strlen(AROS_CSTR(_(MSG_ABOUT))) + 2; /* space + newline */
                     data->awd_WindowTitle = AllocVec(length, MEMF_ANY);
                     
                     if (data->awd_WindowTitle != NULL)
                     {
                         data->awd_WindowTitle[0] = '\0';
-                        strlcat(data->awd_WindowTitle, _(MSG_ABOUT), length);
-                        strlcat(data->awd_WindowTitle, " ", length);
-                        strlcat(data->awd_WindowTitle, string, length);
+                        strlcat(AROS_CHAR_BUFFER(data->awd_WindowTitle), AROS_CSTR(_(MSG_ABOUT)), length);
+                        strlcat(AROS_CHAR_BUFFER(data->awd_WindowTitle), " ", length);
+                        strlcat(AROS_CHAR_BUFFER(data->awd_WindowTitle), AROS_CSTR(string), length);
                         
                         set(self, MUIA_Window_Title, data->awd_WindowTitle);
                     }
@@ -784,22 +785,22 @@ IPTR AboutWindow__MUIM_Window_Setup
         /*- Calculate length -----------------------------------------------*/
         if (title != NULL)
         {
-            length += strlen(MUIX_B) + strlen(title) + strlen(MUIX_N) + 1;
+            length += strlen(MUIX_B) + strlen(AROS_CSTR(title)) + strlen(MUIX_N) + 1;
         }
         
         if (versionNumber != NULL)
         {
-            length += 1 /* space */ + strlen(versionNumber);
+            length += 1 /* space */ + strlen(AROS_CSTR(versionNumber));
         }
         
         if (versionDate != NULL)
         {
-            length += 1 /* space */ + 1 /* ( */ + strlen(versionDate) + 1 /* ) */;
+            length += 1 /* space */ + 1 /* ( */ + strlen(AROS_CSTR(versionDate)) + 1 /* ) */;
         }
         
         if (versionExtra != NULL)
         {
-            length += 1 /* space */ + 1 /* [ */ + strlen(versionExtra) + 1 /* ] */;
+            length += 1 /* space */ + 1 /* [ */ + strlen(AROS_CSTR(versionExtra)) + 1 /* ] */;
         }
         
         /*- Setup version object -------------------------------------------*/
@@ -815,29 +816,29 @@ IPTR AboutWindow__MUIM_Window_Setup
                 /*- Generate text ------------------------------------------*/
                 if (title != NULL)
                 {
-                    strlcat(buffer, MUIX_B, length);
-                    strlcat(buffer, title, length);
-                    strlcat(buffer, MUIX_N, length);
+                    strlcat(AROS_CHAR_BUFFER(buffer), MUIX_B, length);
+                    strlcat(AROS_CHAR_BUFFER(buffer), AROS_CSTR(title), length);
+                    strlcat(AROS_CHAR_BUFFER(buffer), MUIX_N, length);
                 }
                 
                 if (versionNumber != NULL)
                 {
-                    strlcat(buffer, " ", length);
-                    strlcat(buffer, versionNumber, length);
+                    strlcat(AROS_CHAR_BUFFER(buffer), " ", length);
+                    strlcat(AROS_CHAR_BUFFER(buffer), AROS_CSTR(versionNumber), length);
                 }
                 
                 if (versionDate != NULL)
                 {
-                    strlcat(buffer, " (", length);
-                    strlcat(buffer, versionDate, length);
-                    strlcat(buffer, ")", length);
+                    strlcat(AROS_CHAR_BUFFER(buffer), " (", length);
+                    strlcat(AROS_CHAR_BUFFER(buffer), AROS_CSTR(versionDate), length);
+                    strlcat(AROS_CHAR_BUFFER(buffer), ")", length);
                 }
                 
                 if (versionExtra != NULL)
                 {
-                    strlcat(buffer, " [", length);
-                    strlcat(buffer, versionExtra, length);
-                    strlcat(buffer, "]", length);
+                    strlcat(AROS_CHAR_BUFFER(buffer), " [", length);
+                    strlcat(AROS_CHAR_BUFFER(buffer), AROS_CSTR(versionExtra), length);
+                    strlcat(AROS_CHAR_BUFFER(buffer), "]", length);
                 }
                 
                 set(data->awd_VersionObject, MUIA_Text_Contents, buffer);

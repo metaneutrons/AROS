@@ -6,6 +6,10 @@
 #   define DEBUG 0
 #endif
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE textPropgclass[] = "propgclass";
+
 
 #define USE_BOOPSI_STUBS
 #include <exec/libraries.h>
@@ -242,7 +246,7 @@ Object *TapeDeck__OM_NEW(Class *cl, Class *rootcl, struct opSet *msg)
     {
         data = INST_DATA(cl, o);
 
-        EG(o)->GadgetRender = NewObjectA(NULL, FRAMEICLASS, frametags);
+        EG(o)->GadgetRender = NewObjectA(NULL, AROS_STRPTR_BUFFER(FRAMEICLASS), frametags);
         D(bug("[tapedeck.gadget] %s: frame @ 0x%p\n", __PRETTY_FUNCTION__, EG(o)->GadgetRender));
 
         data->tdd_ButtonPen[0] = SHADOWPEN;
@@ -260,7 +264,7 @@ Object *TapeDeck__OM_NEW(Class *cl, Class *rootcl, struct opSet *msg)
 
         pproptags[4].ti_Data = data->tdd_FrameCount;
         pproptags[5].ti_Data = data->tdd_FrameCurrent;
-        data->tdd_PosProp = NewObjectA(NULL, "propgclass", pproptags);
+        data->tdd_PosProp = NewObjectA(NULL, textPropgclass, pproptags);
 
         D(bug("[tapedeck.gadget] %s: playback position prop @ 0x%p\n", __PRETTY_FUNCTION__, data->tdd_PosProp));
     }

@@ -23,6 +23,7 @@
 #define __LOCALE_STDLIBBASE__
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/memory.h>
 #include <exec/libraries.h>
 #include <exec/ports.h>
@@ -315,7 +316,7 @@ static BOOL timer_open(void)
         return FALSE;
     if (!(clockio = (struct timerequest *)CreateIORequest(timerport, sizeof(*clockio))))
         return FALSE;
-    if (OpenDevice(TIMERNAME, UNIT_VBLANK, (struct IORequest *)clockio, 0) != 0) {
+    if (OpenDevice(AROS_CONST_STRPTR(TIMERNAME), UNIT_VBLANK, (struct IORequest *)clockio, 0) != 0) {
         clockio->tr_node.io_Device = NULL;
         return FALSE;
     }
@@ -480,7 +481,7 @@ static int sync_server(const struct TSConfig *c, const char *server,
     if (ip != INADDR_NONE)
         sin.sin_addr.s_addr = ip;
     else {
-        struct hostent *he = gethostbyname((STRPTR)server);
+        const struct hostent *he = gethostbyname(AROS_CSTR(server));
 
         if (!he || !he->h_addr_list[0] || he->h_length != TSD_INADDR_LEN) {
             ts_log(c, "%s: cannot resolve", server);
@@ -584,7 +585,7 @@ static int sync_once(const struct TSConfig *c, ULONG breakmask)
     struct TSResult res;
     int i, rc = SYNC_FAILED;
 
-    if (!(SocketBase = OpenLibrary("bsdsocket.library", 4))) {
+    if (!(SocketBase = OpenLibrary(AROS_CONST_STRPTR("bsdsocket.library"), 4))) {
         ts_log(c, "bsdsocket.library not available - is the stack running?");
         return SYNC_FAILED;
     }
@@ -620,7 +621,7 @@ enum { A_SERVER, A_CONFIG, A_ONCE, A_VERBOSE, A_NOSET, A_NOBATT,
 
 /* Load the config file (ENV:, falling back to ENVARC:) and lay the
  * command-line overrides on top. */
-static void load_config(struct TSConfig *c, const char *cfgpath, IPTR *args)
+static void load_config(struct TSConfig *c, const char *cfgpath, SIPTR *args)
 {
     cfg_defaults(c);
     if (cfgpath)
@@ -654,7 +655,7 @@ int main(void)
 {
     struct TSConfig cfg;
     struct RDArgs *rda = NULL;
-    IPTR args[A_COUNT] = { 0 };
+    SIPTR args[A_COUNT] = { 0 };
     const char *cfgpath = NULL;
     struct MsgPort *port = NULL;
     struct NotifyRequest nr;
@@ -666,8 +667,8 @@ int main(void)
     int rc = RETURN_OK;
 
     if (Cli()) {
-        if (!(rda = ReadArgs(TEMPLATE, args, NULL))) {
-            PrintFault(IoErr(), "timesyncd");
+        if (!(rda = ReadArgs(AROS_CONST_STRPTR(TEMPLATE), args, NULL))) {
+            PrintFault(IoErr(), AROS_CONST_STRPTR("timesyncd"));
             return RETURN_ERROR;
         }
         cfgpath         = (const char *)args[A_CONFIG];
@@ -675,9 +676,9 @@ int main(void)
         once_mode       = args[A_ONCE] != 0;
     }
 
-    LocaleBase    = OpenLibrary("locale.library", 0);
-    BattClockBase = OpenResource(BATTCLOCKNAME);
-    EntropyBase   = OpenResource(ENTROPYNAME);
+    LocaleBase    = OpenLibrary(AROS_CONST_STRPTR("locale.library"), 0);
+    BattClockBase = OpenResource(AROS_CONST_STRPTR(BATTCLOCKNAME));
+    EntropyBase   = OpenResource(AROS_CONST_STRPTR(ENTROPYNAME));
 
     load_config(&cfg, cfgpath, rda ? args : NULL);
 
@@ -699,7 +700,7 @@ int main(void)
     /* ---- daemon ---- */
 
     Forbid();
-    if (FindPort(TSD_PORTNAME)) {
+    if (FindPort(AROS_CONST_STRPTR(TSD_PORTNAME))) {
         Permit();
         ts_log(&cfg, "already running");
         rc = RETURN_WARN;
@@ -715,7 +716,7 @@ int main(void)
 
     /* Supervised by the stack's service framework when it is there; a
      * plain CTRL-C stops us otherwise. */
-    if ((NetServicesBase = OpenLibrary(NETSERVICESNAME, 0))) {
+    if ((NetServicesBase = OpenLibrary(AROS_CONST_STRPTR(NETSERVICESNAME), 0))) {
         sStop  = AllocSignal(-1);
         sBegin = AllocSignal(-1);
         sEnd   = AllocSignal(-1);

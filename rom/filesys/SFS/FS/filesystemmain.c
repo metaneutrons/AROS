@@ -115,7 +115,6 @@ static void sdlhtask(void);
 /* Prototypes of cachebuffer related functions */
 
 LONG readcachebuffercheck(struct CacheBuffer **, ULONG, ULONG);
-void outputcachebuffer(struct CacheBuffer *cb);
 
 /* Prototypes of node related functions */
 

@@ -4,6 +4,12 @@
 
 
 #include <proto/exec.h>
+#include <aros/text.h>
+
+static UBYTE text64[] = "64";
+static UBYTE text4096[] = "4096";
+static UBYTE text16777216[] = "16777216";
+
 #include <proto/dos.h>
 #include <proto/intuition.h>
 #include <proto/graphics.h>
@@ -89,7 +95,7 @@ LONG SMGetModes(struct LayoutData *ld, struct AslBase_intern *AslBase)
     UBYTE                name[DISPLAYNAMELEN];
     ULONG                displayid = INVALID_ID;
 
-    while ((displayid = NextDisplayInfo(displayid)) != INVALID_ID)
+    while ((displayid = NextDisplayInfo(displayid)) != (unsigned int)(INVALID_ID))
     {
         D(bug("SMGetModes: DisplayID 0x%8x\n", displayid));
 
@@ -104,9 +110,9 @@ LONG SMGetModes(struct LayoutData *ld, struct AslBase_intern *AslBase)
             {
                 D(bug("SMGetModes: Got NameInfo. Name = \"%s\"\n", nameinfo.Name));
 
-                stccpy(name, nameinfo.Name, sizeof(name));
+                stccpy(AROS_CHAR_BUFFER(name), AROS_CSTR(nameinfo.Name), sizeof(name));
             } else {
-                sprintf(name, "%dx%dx%d",
+                sprintf(AROS_CHAR_BUFFER(name), "%dx%dx%d",
                         diminfo.Nominal.MaxX - diminfo.Nominal.MinX + 1,
                         diminfo.Nominal.MaxY - diminfo.Nominal.MinY + 1,
                         diminfo.MaxDepth);
@@ -147,7 +153,7 @@ LONG SMGetModes(struct LayoutData *ld, struct AslBase_intern *AslBase)
 
             dispmode->dm_DimensionInfo = diminfo;
             dispmode->dm_PropertyFlags = dispinfo.PropertyFlags;
-            dispmode->dm_Node.ln_Name  = PooledCloneString(name, NULL, ld->ld_IntReq->ir_MemPool, AslBase);
+            dispmode->dm_Node.ln_Name  = PooledCloneString(AROS_CSTR(name), NULL, ld->ld_IntReq->ir_MemPool, AslBase);
 
             SortInNode(ismreq, &udata->ListviewList, &dispmode->dm_Node, (APTR)SMCompareNodes, AslBase);
 
@@ -364,7 +370,7 @@ void SMActivateMode(struct LayoutData *ld, WORD which, LONG depth, struct AslBas
             if (i == 32)
                 i = 24;
 #endif
-            sprintf(text, "%lu", 1UL << i);
+            sprintf(AROS_CHAR_BUFFER(text), "%lu", 1UL << i);
             *array++ = text;
 
             udata->ColorDepth[0]     =
@@ -375,7 +381,7 @@ void SMActivateMode(struct LayoutData *ld, WORD which, LONG depth, struct AslBas
         }
         else if (dispmode->dm_PropertyFlags & DIPF_IS_EXTRAHALFBRITE)
         {
-            *array++ = "64";
+            *array++ = text64;
 
             udata->ColorDepth[0]     =
             udata->RealColorDepth[0] = 6;
@@ -388,7 +394,7 @@ void SMActivateMode(struct LayoutData *ld, WORD which, LONG depth, struct AslBas
 
             if (ismreq->ism_MinDepth <= 6)
             {
-                *array++ = "4096";
+                *array++ = text4096;
 
                 udata->ColorDepth[udata->NumColorEntries]     = 6;
                 udata->RealColorDepth[udata->NumColorEntries] = 12;
@@ -399,7 +405,7 @@ void SMActivateMode(struct LayoutData *ld, WORD which, LONG depth, struct AslBas
             if ((dispmode->dm_DimensionInfo.MaxDepth == 8) &&
                 (ismreq->ism_MaxDepth >= 8))
             {
-                *array++ = "16777216";
+                *array++ = text16777216;
 
                 udata->ColorDepth[udata->NumColorEntries]     = 8;
                 udata->RealColorDepth[udata->NumColorEntries] = 24;
@@ -424,13 +430,13 @@ void SMActivateMode(struct LayoutData *ld, WORD which, LONG depth, struct AslBas
 
             for(i = min; i <= max; i++)
             {
-                sprintf(text, "%lu", 1UL << i);
+                sprintf(AROS_CHAR_BUFFER(text), "%lu", 1UL << i);
                 *array++ = text;
 
                 udata->ColorDepth[i - min]     =
                 udata->RealColorDepth[i - min] = i;
 
-                text += strlen(text) + 1;
+                text += strlen(AROS_CSTR(text)) + 1;
             }
 
             udata->NumColorEntries = max - min + 1;
@@ -823,7 +829,7 @@ void SMRefreshPropertyWindow(struct LayoutData *ld, struct DisplayMode *dispmode
     {
         if ((dispmode->dm_PropertyFlags & pi->mask) == pi->flags)
         {
-            node->ln_Name = *(STRPTR *)(((UBYTE *)ismreq) + pi->offset);
+            node->ln_Name = AROS_CHAR_BUFFER(*(STRPTR *)(((UBYTE *)ismreq) + pi->offset));
             AddTail(&udata->PropertyList, node);
             node++;
         }

@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 1995-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <dos/dos.h>
+#include <aros/text.h>
 #include <dos/rdargs.h>
 #include <exec/lists.h>
 #include <exec/memory.h>
@@ -34,7 +35,7 @@ struct TableTypeNode *findTableTypeNodeName(STRPTR name)
     ttn = (struct TableTypeNode *)tabletypelist.lh_Head;
     while (ttn->ln.ln_Succ)
     {
-        if (strcmp(ttn->pti->pti_Name, name) == 0)
+        if (strcmp(AROS_CSTR(ttn->pti->pti_Name), AROS_CSTR(name)) == 0)
             return ttn;
         ttn = (struct TableTypeNode *)ttn->ln.ln_Succ;
     }
@@ -130,11 +131,11 @@ static LONG parseType(struct TableTypeNode *ttn, ULONG id_len, char *ident, stru
             break;
 
         default:
-            strcpyESC(tn->type.id, ident);
+            strcpyESC(tn->type.id, AROS_STRPTR_BUFFER(ident));
             break;
         }
 
-        res = ReadItem(ident, 256, csrc);
+        res = ReadItem(AROS_STRPTR_BUFFER(ident), 256, csrc);
 
         switch (res)
         {
@@ -142,7 +143,7 @@ static LONG parseType(struct TableTypeNode *ttn, ULONG id_len, char *ident, stru
             return IoErr();
 
         case ITEM_EQUAL:
-            res = ReadItem(ident, 256, csrc);
+            res = ReadItem(AROS_STRPTR_BUFFER(ident), 256, csrc);
 
             switch (res)
             {
@@ -189,7 +190,7 @@ enum SectionNum
 LONG parsePrefs(char *buffer, LONG size)
 {
     struct TableTypeNode *ttn=NULL;
-    struct CSource csrc = {buffer, size, 0};
+    struct CSource csrc = {AROS_STRPTR_BUFFER(buffer), size, 0};
     struct DiskObject *hdtbicon=NULL;
     char ident[256];
     LONG res;
@@ -202,7 +203,7 @@ LONG parsePrefs(char *buffer, LONG size)
     while (csrc.CS_CurChr < csrc.CS_Length)
     {
         DB2(bug("[parsePrefs] Cur %d, Length %d\n", csrc.CS_CurChr, csrc.CS_Length));
-        res = ReadItem(ident, 256, &csrc);
+        res = ReadItem(AROS_STRPTR_BUFFER(ident), 256, &csrc);
 
         DB2(bug("[parsePrefs] Got item %d (%s)\n", res, ident));
 
@@ -224,13 +225,13 @@ LONG parsePrefs(char *buffer, LONG size)
                 switch (current)
                 {
                 case Section_Devices:
-                    addDeviceName(ident);
+                    addDeviceName(AROS_STRPTR_BUFFER(ident));
                     break;
 
                 case Section_TableIDs:
                     if (strcasecmp(ident, "TableType") == 0)
                     {
-                        res = ReadItem(ident, 256, &csrc);
+                        res = ReadItem(AROS_STRPTR_BUFFER(ident), 256, &csrc);
                         
                         switch (res)
                         {
@@ -238,7 +239,7 @@ LONG parsePrefs(char *buffer, LONG size)
                             return IoErr();
 
                         case ITEM_EQUAL:
-                            res = ReadItem(ident, 256, &csrc);
+                            res = ReadItem(AROS_STRPTR_BUFFER(ident), 256, &csrc);
                             
                             switch (res)
                             {
@@ -246,7 +247,7 @@ LONG parsePrefs(char *buffer, LONG size)
                                 return IoErr();
 
                             case ITEM_QUOTED:
-                                ttn = findTableTypeNodeName(ident);
+                                ttn = findTableTypeNodeName(AROS_STRPTR_BUFFER(ident));
                                 break;
 
                             case ITEM_UNQUOTED:
@@ -272,7 +273,7 @@ LONG parsePrefs(char *buffer, LONG size)
                     }
                     else if (strcasecmp(ident, "IDLen") == 0)
                     {
-                        res = ReadItem(ident, 256, &csrc);
+                        res = ReadItem(AROS_STRPTR_BUFFER(ident), 256, &csrc);
 
                         switch (res)
                         {
@@ -280,7 +281,7 @@ LONG parsePrefs(char *buffer, LONG size)
                             return IoErr();
 
                         case ITEM_EQUAL:
-                            res = ReadItem(ident, 256, &csrc);
+                            res = ReadItem(AROS_STRPTR_BUFFER(ident), 256, &csrc);
                             
                             switch (res)
                             {
@@ -311,7 +312,7 @@ LONG parsePrefs(char *buffer, LONG size)
                     {
                         if (ttn && id_len)
                         {
-                            res = ReadItem(ident, 256, &csrc);
+                            res = ReadItem(AROS_STRPTR_BUFFER(ident), 256, &csrc);
                             
                             switch (res)
                             {
@@ -320,7 +321,7 @@ LONG parsePrefs(char *buffer, LONG size)
                                 break;
 
                             case ITEM_EQUAL:
-                                res = ReadItem(ident, 256, &csrc);
+                                res = ReadItem(AROS_STRPTR_BUFFER(ident), 256, &csrc);
                                 switch (res)
                                 {
                                 case ITEM_ERROR:
@@ -328,7 +329,7 @@ LONG parsePrefs(char *buffer, LONG size)
 
                                 case ITEM_QUOTED:
                                     ttn->defaulttype.id_len = id_len;
-                                    strcpyESC(ttn->defaulttype.id, ident);
+                                    strcpyESC(ttn->defaulttype.id, AROS_STRPTR_BUFFER(ident));
                                     break;
 
                                 default:
@@ -398,13 +399,13 @@ D(bug("[HDToolBox] Got our Icon..\n"));
             int   i  = 0;
 D(bug("[HDToolBox] Icon has tooltypes..\n"));
 
-            while ((tt = hdtbicon->do_ToolTypes[i]) != NULL)
+            while ((tt = AROS_CHAR_BUFFER(hdtbicon->do_ToolTypes[i])) != NULL)
             {
-                if (strncmp(hdtbicon->do_ToolTypes[i], "DEVICE=", 7) == 0)
+                if (strncmp(AROS_CSTR(hdtbicon->do_ToolTypes[i]), "DEVICE=", 7) == 0)
                 {
-                    devicename = hdtbicon->do_ToolTypes[i] + 7;
+                    devicename = AROS_CHAR_BUFFER(hdtbicon->do_ToolTypes[i] + 7);
 D(bug("[HDToolBox] Adding Device '%s' from ToolType\n", devicename));
-                    addDeviceName(devicename);
+                    addDeviceName(AROS_STRPTR_BUFFER(devicename));
                 }
                 i++;
             }

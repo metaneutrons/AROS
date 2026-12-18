@@ -5,6 +5,7 @@
 /*********************************************************************************************/
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -203,12 +204,12 @@ STATIC VOID ScanDirectory(char *pattern, struct List *list, LONG entrysize)
     if((error = MatchFirst(pattern, &ap)) == 0)
         curdir = CurrentDir(ap.ap_Current->an_Lock);
 
-    while((error == 0)) {
+    while(error == 0) {
         if(ap.ap_Info.fib_DirEntryType < 0) {
             entry = (struct ListviewEntry *)AllocPooled(mempool, entrysize);
             if(entry) {
-                entry->node.ln_Name = AllocVecPooled(mempool, strlen(ap.ap_Info.fib_FileName) + 1);
-                strcpy(entry->node.ln_Name, ap.ap_Info.fib_FileName);
+                entry->node.ln_Name = AllocVecPooled(mempool, strlen(AROS_CSTR(ap.ap_Info.fib_FileName)) + 1);
+                strcpy(entry->node.ln_Name, AROS_CSTR(ap.ap_Info.fib_FileName));
 
                 if((sp = strchr(entry->node.ln_Name, '.')) != NULL)
                     sp[0] = '\0';
@@ -288,7 +289,7 @@ BOOL Prefs_LoadRegion(STRPTR name, struct CountryPrefs *region)
     BOOL                        retval = FALSE;
 
     strcpy(fullname, "LOCALE:Countries");
-    AddPart(fullname, name, 100);
+    AddPart(AROS_STRPTR_BUFFER(fullname), name, 100);
     strcat(fullname, ".country");
 
     D(bug("[LocalePrefs] LoadRegion: Trying to open \"%s\"\n", fullname));
@@ -515,7 +516,7 @@ static CONST_STRPTR Prefs_CurrentLanguage(void)
     int i;
 
     for(i = 0; i < 10 && localeprefs.lp_PreferredLanguages[i][0]; i++) {
-        CONST_STRPTR lang = localeprefs.lp_PreferredLanguages[i];
+        CONST_STRPTR lang = AROS_CONST_STRPTR(localeprefs.lp_PreferredLanguages[i]);
         BPTR lock;
 
         if(Stricmp(lang, "english") == 0)
@@ -526,7 +527,7 @@ static CONST_STRPTR Prefs_CurrentLanguage(void)
             return lang;
         }
     }
-    return "english";
+    return AROS_CONST_STRPTR("english");
 }
 
 /* The language's entry in charsets.prefs (or the default entry), which
@@ -537,7 +538,7 @@ static BOOL Prefs_ReadCharsetPrefs(CONST_STRPTR language, ULONG *mibenum, char *
     BOOL found = FALSE;
 
     if(CharsetBase) {
-        found = LanguageCharset(language, mibenum, name, CHARSETPREFS_NAMELEN) != LCS_NONE;
+        found = LanguageCharset(language, mibenum, AROS_STRPTR_BUFFER(name), CHARSETPREFS_NAMELEN) != LCS_NONE;
         CloseLibrary(CharsetBase);
     }
     return found;
@@ -558,7 +559,7 @@ static void Prefs_LanguageCharset(void)
 
     if(CodesetsBase) {
         if(name[0])
-            cs = CodesetsFind(name, CSA_FallbackToDefault, FALSE, TAG_DONE);
+            cs = CodesetsFind(AROS_CONST_STRPTR(name), CSA_FallbackToDefault, FALSE, TAG_DONE);
         if(!cs && mibenum)
             cs = CodesetsFind(NULL, CSA_MIBenum, mibenum, CSA_FallbackToDefault, FALSE, TAG_DONE);
     }
@@ -573,7 +574,7 @@ static void Prefs_LanguageCharset(void)
             char plain[CHARACTER_SET_LEN];
 
             strlcpy(plain, cs->name, plus - cs->name + 1);
-            if(CodesetsFind(plain, CSA_FallbackToDefault, FALSE, TAG_DONE))
+            if(CodesetsFind(AROS_CONST_STRPTR(plain), CSA_FallbackToDefault, FALSE, TAG_DONE))
                 strlcpy(character_set, plain, sizeof(character_set));
         }
     } else
@@ -624,16 +625,16 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
 
     if(from) {
         if(!Prefs_Load(from)) {
-            ShowMessage("Can't read from input file");
+            ShowMessage(AROS_CONST_STRPTR("Can't read from input file"));
             return FALSE;
         }
     } else {
-        if(!Prefs_Load(PREFS_PATH_ENV)) {
-            if(!Prefs_Load(PREFS_PATH_ENVARC)) {
+        if(!Prefs_Load(((UBYTE[]){PREFS_PATH_ENV}))) {
+            if(!Prefs_Load(((UBYTE[]){PREFS_PATH_ENVARC}))) {
                 ShowMessage
                 (
-                    "Can't read from file " PREFS_PATH_ENVARC
-                    ".\nUsing default values."
+                    AROS_CONST_STRPTR("Can't read from file " PREFS_PATH_ENVARC
+                    ".\nUsing default values.")
                 );
                 Prefs_Default();
             }
@@ -641,13 +642,13 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
     }
 
     if(use || save) {
-        Prefs_LoadRegion(localeprefs.lp_CountryName, &localeprefs.lp_CountryData);
+        Prefs_LoadRegion(AROS_STRPTR_BUFFER(localeprefs.lp_CountryName), &localeprefs.lp_CountryData);
         fh = Open(PREFS_PATH_ENV, MODE_NEWFILE);
         if(fh) {
             Prefs_ExportFH(fh);
             Close(fh);
         } else {
-            ShowMessage("Cant' open " PREFS_PATH_ENV " for writing.");
+            ShowMessage(AROS_CONST_STRPTR("Cant' open " PREFS_PATH_ENV " for writing."));
         }
     }
     if(save) {
@@ -656,7 +657,7 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
             Prefs_ExportFH(fh);
             Close(fh);
         } else {
-            ShowMessage("Cant' open " PREFS_PATH_ENVARC " for writing.");
+            ShowMessage(AROS_CONST_STRPTR("Cant' open " PREFS_PATH_ENVARC " for writing."));
         }
     }
     if(use || save)
@@ -675,7 +676,7 @@ BOOL Prefs_Initialize(VOID)
 
     mempool = CreatePool(MEMF_PUBLIC | MEMF_CLEAR, 2048, 2048);
     if(!mempool) {
-        ShowMessage("Out of memory!");
+        ShowMessage(AROS_CONST_STRPTR("Out of memory!"));
         return FALSE;
     }
 
@@ -697,7 +698,7 @@ BOOL Prefs_Initialize(VOID)
     }
 
     character_set[0] = 0;
-    GetVar("CHARSET", character_set, sizeof(character_set), 0);
+    GetVar("CHARSET", AROS_STRPTR_BUFFER(character_set), sizeof(character_set), 0);
     D(bug("[LocalePrefs] System character set: %s\n", character_set));
 
     return TRUE;

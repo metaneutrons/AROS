@@ -5,6 +5,10 @@
  */
 
 #include <aros/printertag.h>
+#include <aros/text.h>
+
+static UBYTE text377[] = "\377";
+
 
 #include <devices/printer.h>
 #include <devices/prtgfx.h>
@@ -225,7 +229,7 @@ static LONG pdf_Init(struct PrinterData *pd)
         return PDERR_CANCEL;
 
     for (i = 0; i <= aRAW; i++)
-        PED_Commands[i] = "\377";
+        PED_Commands[i] = text377;
     /* PRS_PREINIT can come before the first open */
     pitch = PITCH_PICA;
     spacing = 1200;
@@ -255,8 +259,8 @@ static LONG pdf_Open(union printerIO *ior)
     style = 0;
 
     do {
-        NewRawDoFmt("T:PDF-%p-%lu.job", RAWFMTFUNC_STRING, jobname, PD, sequence);
-        NewRawDoFmt("T:PDF-%p-%lu.pdf", RAWFMTFUNC_STRING, pdfname, PD, sequence++);
+        NewRawDoFmt(AROS_CONST_STRPTR("T:PDF-%p-%lu.job"), RAWFMTFUNC_STRING, jobname, PD, sequence);
+        NewRawDoFmt(AROS_CONST_STRPTR("T:PDF-%p-%lu.pdf"), RAWFMTFUNC_STRING, pdfname, PD, sequence++);
         lock = Lock(jobname, SHARED_LOCK);
         if (lock)
             UnLock(lock);
@@ -315,7 +319,7 @@ static VOID pdf_Close(union printerIO *ior)
     spool = BNULL;
 
     if (!fault) {
-        NewRawDoFmt("C:PDFRender %s %s", RAWFMTFUNC_STRING, command, jobname, pdfname);
+        NewRawDoFmt(AROS_CONST_STRPTR("C:PDFRender %s %s"), RAWFMTFUNC_STRING, command, jobname, pdfname);
         if (SystemTags(command, NP_StackSize, 512 * 1024, TAG_DONE) != 0)
             fault = PDERR_CANCEL;
     }
@@ -331,7 +335,7 @@ static VOID pdf_Close(union printerIO *ior)
 
         if (log) {
             Seek(log, 0, OFFSET_END);
-            FPrintf(log, "PDF job failed; retained %s\n", jobname);
+            FPrintf(log, AROS_CONST_STRPTR("PDF job failed; retained %s\n"), jobname);
             Close(log);
         }
     }

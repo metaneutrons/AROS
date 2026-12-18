@@ -267,7 +267,7 @@ AROS_LH1(void, devBeginIO,
             case CMD_WRITE:
                 if(!nsu->nsu_DenyRequests)
                 {
-                    if(ioreq->IOSer.io_Length == -1)
+                    if(ioreq->IOSer.io_Length == (unsigned int)(-1))
                     {
                         ioreq->IOSer.io_Length = strlen(ioreq->IOSer.io_Data);
                     }
