@@ -251,11 +251,11 @@
   #include <proto/alib.h>
 
   #define MakeHook(hookname, funcname) struct Hook hookname = {{NULL, NULL}, \
-    (HOOKFUNC)HookEntry, (HOOKFUNC)funcname, NULL}
+    HookEntry, funcname, NULL}
   #define MakeHookWithData(hookname, funcname, data) struct Hook hookname =  \
-    {{NULL, NULL}, (HOOKFUNC)HookEntry, (HOOKFUNC)funcname, (APTR)data}
+    {{NULL, NULL}, HookEntry, funcname, (APTR)data}
   #define MakeStaticHook(hookname, funcname) static struct Hook hookname =   \
-    {{NULL, NULL}, (HOOKFUNC)HookEntry, (HOOKFUNC)funcname, NULL}
+    {{NULL, NULL}, HookEntry, funcname, NULL}
   #define DISPATCHERPROTO(name)  \
     IPTR name(struct IClass * cl, Object * obj, Msg msg); \
     AROS_UFP3(IPTR, Gate_##name, \

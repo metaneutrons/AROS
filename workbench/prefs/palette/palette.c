@@ -336,10 +336,10 @@ IPTR PEPalette__OM_NEW(Class *CLASS, Object *self, struct opSet * msg)
     data->pens = penarray;
 
     data->display_hook.h_Entry = HookEntry;
-    data->display_hook.h_SubEntry = (HOOKFUNC) display_func;
+    data->display_hook.h_SubEntry = display_func;
     data->display_hook.h_Data = data;
     data->setcolor_hook.h_Entry = HookEntry;
-    data->setcolor_hook.h_SubEntry = (HOOKFUNC) setcolor_func;
+    data->setcolor_hook.h_SubEntry = setcolor_func;
     data->setcolor_hook.h_Data = data;
 
     NNSET(list, MUIA_List_DisplayHook, (IPTR) & data->display_hook);
@@ -560,8 +560,6 @@ IPTR PEPalette__MUIM_Cleanup
     Class *CLASS, Object *self, struct MUIP_Cleanup *message
 )
 {
-    struct PEPalette_DATA *data = INST_DATA(CLASS, self);
-
     return DoSuperMethodA(CLASS, self, (Msg) message);
 }
 

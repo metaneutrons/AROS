@@ -105,7 +105,7 @@ static Object *BootEditor__OM_NEW(Class *CLASS, Object *self,
     struct BootEditor_DATA temp_data, *data = &temp_data;
 
     module_display_hook.h_Entry = HookEntry;
-    module_display_hook.h_SubEntry = (HOOKFUNC)ModuleDisplayHook;
+    module_display_hook.h_SubEntry = ModuleDisplayHook;
 
     entry_tabs[0] = _(MSG_OPTIONS);
     entry_tabs[1] = _(MSG_MODULES);

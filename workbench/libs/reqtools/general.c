@@ -528,10 +528,10 @@ struct Window *REGARGS OpenWindowBF (struct NewWindow *nw,
 
 #ifdef __AROS__
     if (backfillpattern) {
-        hook->h_Entry = (HOOKFUNC)PatternWinBackFill;
+        hook->h_Entry = PatternWinBackFill;
     } else
 #endif
-        hook->h_Entry = (HOOKFUNC)WinBackFill;
+        hook->h_Entry = WinBackFill;
 
     hook->h_Data = (void *)pens;
 
