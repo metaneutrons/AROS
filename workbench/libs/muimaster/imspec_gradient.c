@@ -157,7 +157,7 @@ BOOL zune_gradientspec_setup(struct MUI_ImageSpec_intern *spec,
 
         struct TagItem obp_tags[] = {
             {OBP_FailIfBad, FALSE},
-            {TAG_DONE}
+            {TAG_DONE, 0}
         };
 
         for (i = 0; i < 2; i++)

@@ -1,10 +1,12 @@
 /*
-  Copyright  2004-2013, The AROS Development Team. All rights reserved.
+  Copyright  2004-2026, The AROS Development Team. All rights reserved.
 */
 
 #define MUIMASTER_YES_INLINE_STDARG
 
 #define DEBUG 0
+#include <aros/text.h>
+#include "support.h"
 #include <aros/debug.h>
 
 #include <exec/types.h>
@@ -54,9 +56,9 @@ extern struct List                     iconwindow_Extensions;
 
 /*** Private Data *********************************************************/
 
-static CONST_STRPTR                     extension_Name = "IconWindow StatusBar Extension";
-static CONST_STRPTR                     extension_PrefsFile = "ENV:SYS/Wanderer/statusbar.prefs";
-static CONST_STRPTR                     strTrue = "True";
+static UBYTE extension_Name[] = "IconWindow StatusBar Extension";
+static UBYTE extension_PrefsFile[] = "ENV:SYS/Wanderer/statusbar.prefs";
+static UBYTE strTrue[] = "True";
 static STRPTR                           extension_PrefsData;
 static struct iconWindow_Extension      panelStatusBar__Extension;
 static struct List                      panelStatusBar__StatusBars;
@@ -73,7 +75,6 @@ struct panel_StatusBar_DATA
 };
 
 /// From panel_toolbar
-STRPTR ExpandEnvName(CONST_STRPTR env_path);
 ///
 
 const UBYTE MSG_MEM_G[] = "GB";
@@ -141,7 +142,8 @@ static void FmtSizeToString(UBYTE *buf, ULONG num)
     buf++;
   }
 
-  sprintf(buf, " %s", ch);
+  *buf++ = ' ';
+    memcpy(buf, ch, strlen(AROS_CSTR(ch)) + 1);
 }
 ///
 
@@ -149,7 +151,7 @@ static void FmtSizeToString(UBYTE *buf, ULONG num)
 static
 ///panelStatusBar__HookFunc_UpdateStatusFunc()
 AROS_UFH3(
-  void, panelStatusBar__HookFunc_UpdateStatusFunc,
+  IPTR, panelStatusBar__HookFunc_UpdateStatusFunc,
   AROS_UFHA(struct Hook *,    hook,   A0),
   AROS_UFHA(APTR *,           obj,    A2),
   AROS_UFHA(APTR,             param,  A1)
@@ -170,11 +172,11 @@ AROS_UFH3(
     if ((panelStatusBarPrivate = (struct panel_StatusBar_DATA *)data->iwd_BottomPanel.iwp_PanelPrivate) != NULL)
     {
         if (panelStatusBarPrivate->iwp_Node.ln_Name != (char *)extension_Name)
-            return;
+            return 0;
 
         struct List *iconList = NULL;
         struct IconEntry    *icon = NULL;
-        UBYTE status_str[1024];
+        char status_str[1024];
         UBYTE size_str[256];
 
         int files = 0, dirs = 0, hidden = 0;
@@ -211,17 +213,17 @@ D(bug("[IW.statusbar] %s: '%s' FIB Size = %d bytes\n", __PRETTY_FUNCTION__, icon
         if (files  > 0)
         {
             FmtSizeToString(size_str, size);
-            sprintf(status_str, " %s in %d files", size_str, files);
+            snprintf(status_str, sizeof(status_str), " %s in %d files", size_str, files);
             previous = strlen(status_str);
         }
         if (dirs > 0)
         {
-            sprintf(status_str + previous, "%s%d drawers", (previous > 0) ? ", " : " " , dirs);
+            snprintf(status_str + previous, sizeof(status_str) - previous, "%s%d drawers", (previous > 0) ? ", " : " " , dirs);
             previous = strlen(status_str);
         }
         if (hidden > 0)
         {
-            sprintf(status_str + previous, " (%d hidden)", hidden);
+            snprintf(status_str + previous, sizeof(status_str) - previous, " (%d hidden)", hidden);
             previous = strlen(status_str);
         }
 
@@ -235,6 +237,7 @@ D(bug("[IW.statusbar] %s: '%s' FIB Size = %d bytes\n", __PRETTY_FUNCTION__, icon
         }
     }
 
+    return 0;
     AROS_USERFUNC_EXIT
 }
 
@@ -246,7 +249,7 @@ static IPTR panelStatusBar__HandleFSUpdate(Object *WandererObj, struct NotifyMes
     if (GetVar(extension_PrefsFile, extension_PrefsData, STATUSBAR_PREFSSIZE, GVF_GLOBAL_ONLY) != -1)
     {
         D(bug("[IW.statusbar] %s: Prefs contain '%s'\n", __PRETTY_FUNCTION__, extension_PrefsData));
-        if ((strcasecmp(extension_PrefsData, strTrue)) == 0)
+        if ((strcasecmp(AROS_CSTR(extension_PrefsData), AROS_CSTR(strTrue))) == 0)
         {
             SET(panelStatusBar__PrefsNotificationObject, MUIA_ShowMe, TRUE);
         }
@@ -291,21 +294,25 @@ static IPTR panelStatusBar__PrefsSetup(Class *CLASS, Object *self, struct opSet 
 
         if ((_prefsNotifyHandler = AllocMem(sizeof(struct Wanderer_FSHandler), MEMF_CLEAR)) != NULL)
         {
-            _prefsNotifyHandler->fshn_Node.ln_Name                     = ExpandEnvName(extension_PrefsFile);
-            panelStatusBar__PrefsNotifyRequest.nr_Name                 = _prefsNotifyHandler->fshn_Node.ln_Name;
+            _prefsNotifyHandler->fshn_Node.ln_Name = AROS_CHAR_BUFFER(ExpandEnvName(extension_PrefsFile));
+            panelStatusBar__PrefsNotifyRequest.nr_Name = AROS_STRPTR_BUFFER(_prefsNotifyHandler->fshn_Node.ln_Name);
             panelStatusBar__PrefsNotifyRequest.nr_Flags                = NRF_SEND_MESSAGE;
             panelStatusBar__PrefsNotifyRequest.nr_stuff.nr_Msg.nr_Port = (struct MsgPort *)panelStatusBarFSNotifyPort;
             _prefsNotifyHandler->HandleFSUpdate                        = panelStatusBar__HandleFSUpdate;
 
-            if (StartNotify(&panelStatusBar__PrefsNotifyRequest))
+            if (panelStatusBar__PrefsNotifyRequest.nr_Name && StartNotify(&panelStatusBar__PrefsNotifyRequest))
             {
+                AddTail(panelStatusBarFSNotifyList, &_prefsNotifyHandler->fshn_Node);
                 D(bug("[IW.statusbar]%s: Prefs-notification setup on '%s'\n", __PRETTY_FUNCTION__, panelStatusBar__PrefsNotifyRequest.nr_Name));
             }
             else
             {
                 D(bug("[IW.statusbar] %s: FAILED to setup Prefs-notification!\n", __PRETTY_FUNCTION__));
+                FreeVec(panelStatusBar__PrefsNotifyRequest.nr_Name);
+                panelStatusBar__PrefsNotifyRequest.nr_Name = NULL;
+                FreeMem(_prefsNotifyHandler, sizeof(*_prefsNotifyHandler));
             }
-            AddTail(panelStatusBarFSNotifyList, &_prefsNotifyHandler->fshn_Node);
+
         }
         panelStatusBar__PrefsNotificationObject = (Object *)NotifyObject, End;
 
@@ -405,7 +412,7 @@ static IPTR panelStatusBar__Setup(Class *CLASS, Object *self, struct opSet *mess
 
             if (panelStatusBarPrivate->iwp_StatusBar_StatusBarObj)
             {
-                panelStatusBarPrivate->iwp_StatusBar_updateHook.h_Entry = ( HOOKFUNC )panelStatusBar__HookFunc_UpdateStatusFunc;
+                panelStatusBarPrivate->iwp_StatusBar_updateHook.h_Entry = panelStatusBar__HookFunc_UpdateStatusFunc;
 
                 DoMethod (
                     data->iwd_IconListObj, MUIM_Notify, MUIA_IconList_Changed, MUIV_EveryTime,
@@ -421,7 +428,7 @@ static IPTR panelStatusBar__Setup(Class *CLASS, Object *self, struct opSet *mess
                     (IPTR)data->iwd_BottomPanel.iwp_PanelContainerObj, 3, MUIM_Set, MUIA_ShowMe, MUIV_TriggerValue
                   );
 
-                if ((strcasecmp(extension_PrefsData, strTrue)) == 0)
+                if ((strcasecmp(AROS_CSTR(extension_PrefsData), AROS_CSTR(strTrue))) == 0)
                 {
                     SET(data->iwd_BottomPanel.iwp_PanelContainerObj, MUIA_ShowMe, TRUE);
                 }

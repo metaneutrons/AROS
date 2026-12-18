@@ -393,6 +393,11 @@ IPTR Dataspace__MUIM_Remove(struct IClass *cl, Object *obj,
     return 0;
 }
 
+static ULONG read_be32(const UBYTE *p)
+{
+    return ((ULONG)p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
+}
+
 /****** Dataspace.mui/MUIM_Dataspace_ReadIFF ************
 *
 *   NAME
@@ -438,8 +443,6 @@ IPTR Dataspace__MUIM_ReadIFF(struct IClass *cl, Object *obj,
     UBYTE *buffer, *p;
     LONG read;
 
-    LONG len;
-    ULONG id;
 
     cn = CurrentChunk(msg->handle);
     if (!cn)
@@ -459,14 +462,14 @@ IPTR Dataspace__MUIM_ReadIFF(struct IClass *cl, Object *obj,
 
     p = buffer;
 
-    while (p + 8 <= buffer + read)
+    while (buffer + read - p >= 8)
     {
         /* Since data can be stored on uneven addresses we must read
          ** them byte by byte as MC68000 doesn't like this
          */
-        id = (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
+        ULONG id = read_be32(p);
         p += 4;
-        len = (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
+        ULONG len = read_be32(p);
         p += 4;
 
         /* p might be uneven but MUIM_Dataspace_Add use CopyMem() */

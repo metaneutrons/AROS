@@ -1,5 +1,5 @@
 /*
-  Copyright  2004-2013, The AROS Development Team. All rights reserved.
+  Copyright  2004-2026, The AROS Development Team. All rights reserved.
 */
 #define MUIMASTER_YES_INLINE_STDARG
 
@@ -71,7 +71,7 @@ static struct BackFillSourceImageRecord *ImageBackFill_FindSourceRecord(char *so
 ///
 
 ///ImageBackFill_FindBufferRecord()
-static struct BackFillSourceImageBuffer *ImageBackFill_FindBufferRecord(struct BackFillSourceImageRecord *source_record, WORD buffer_width, WORD buffer_height)
+static struct BackFillSourceImageBuffer *ImageBackFill_FindBufferRecord(struct BackFillSourceImageRecord *source_record, ULONG buffer_width, ULONG buffer_height)
 {
   struct BackFillSourceImageBuffer *buffer_record = NULL;
   
@@ -396,11 +396,11 @@ IPTR ImageBackFill__MUIM_IconWindow_BackFill_ProcessBackground
   if (BackGround_Attrib == (IPTR) NULL) return FALSE;
   
   if ((BackGround_Base = DoMethod(_IconWindows_PrefsObj, MUIM_WandererPrefs_ViewSettings_GetAttribute,
-                  BackGround_Attrib, MUIA_Background)) == -1)
+                  BackGround_Attrib, MUIA_Background)) == (IPTR)-1)
     return FALSE;
 
   if ((BackGround_RenderMode = DoMethod(_IconWindows_PrefsObj, MUIM_WandererPrefs_ViewSettings_GetAttribute,
-                  BackGround_Attrib, MUIA_IconWindowExt_ImageBackFill_BGRenderMode)) == -1)
+                  BackGround_Attrib, MUIA_IconWindowExt_ImageBackFill_BGRenderMode)) == (IPTR)-1)
     BackGround_RenderMode = IconWindowExt_ImageBackFill_RenderMode_Tiled;
 
   this_BFI->bfi_ImageFailed = FALSE;
@@ -659,15 +659,15 @@ check_imagebuffer:
       struct BackFillSourceImageBuffer *this_Buffer;
       D(bug("[IconWindow.ImageBackFill] MUIM_IconWindow_BackFill_ProcessBackground: TILED mode\n"));
       if ((BackGround_TileMode = DoMethod(_IconWindows_PrefsObj, MUIM_WandererPrefs_ViewSettings_GetAttribute,
-                                BackGround_Attrib, MUIA_IconWindowExt_ImageBackFill_BGTileMode)) == -1)
+                                BackGround_Attrib, MUIA_IconWindowExt_ImageBackFill_BGTileMode)) == (IPTR)-1)
         BackGround_TileMode = IconWindowExt_ImageBackFill_TileMode_Float;
 
       if ((BackGround_XOffset = DoMethod(_IconWindows_PrefsObj, MUIM_WandererPrefs_ViewSettings_GetAttribute,
-                                BackGround_Attrib, MUIA_IconWindowExt_ImageBackFill_BGXOffset)) == -1)
+                                BackGround_Attrib, MUIA_IconWindowExt_ImageBackFill_BGXOffset)) == (IPTR)-1)
         BackGround_XOffset = 0;
 
       if ((BackGround_YOffset = DoMethod(_IconWindows_PrefsObj, MUIM_WandererPrefs_ViewSettings_GetAttribute,
-                                BackGround_Attrib, MUIA_IconWindowExt_ImageBackFill_BGYOffset)) == -1)
+                                BackGround_Attrib, MUIA_IconWindowExt_ImageBackFill_BGYOffset)) == (IPTR)-1)
         this_BFI->bfi_Options.bfo_OffsetY = 0;
 
       if (this_BFI->bfi_Options.bfo_TileMode != BackGround_TileMode)
