@@ -102,7 +102,7 @@ static gt_makefunc * const gt_makefuncs[NUM_KINDS] =
         {GA_ID          , 0L                    },
         {GA_DrawInfo    , (IPTR)NULL            },
         {GA_UserData    , (IPTR)NULL            },
-        {TAG_DONE                               }
+        { TAG_DONE, 0 }
     };
 
     DEBUG_CREATEGADGETA(dprintf("CreateGadgetA: Kind %d Prev 0x%lx NewGadget 0x%lx TagList 0x%lx\n",

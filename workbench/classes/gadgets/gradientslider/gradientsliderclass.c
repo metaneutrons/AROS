@@ -74,7 +74,7 @@ STATIC VOID notify_curval(Class *cl, Object *o, struct GadgetInfo *gi, BOOL inte
         {GA_ID                  , EG(o)->GadgetID       },
         {GA_UserInput           , userinput             },
         {GRAD_CurVal            , data->curval          },
-        {TAG_DONE                                       }
+        { TAG_DONE, 0 }
     };
     
     opu.MethodID     = OM_NOTIFY;
@@ -208,7 +208,7 @@ Object *GradientSlider__OM_NEW(Class *cl, Object *o, struct opSet *msg)
         static struct TagItem           fitags[]=
         {
            {IA_FrameType        , FRAME_BUTTON  },
-           {TAG_DONE                            }
+           { TAG_DONE, 0 }
         };
         
         if ((data->frame = NewObjectA(NULL, classFrameiclass, fitags)))
@@ -377,7 +377,7 @@ VOID GradientSlider__GM_RENDER(Class *cl, Object *o, struct gpRender *msg)
                     {
                         {IA_Width       , gbox.Width    },
                         {IA_Height      , gbox.Height   },
-                        {TAG_DONE                       }
+                        { TAG_DONE, 0 }
                     };
 
                     SetAttrsA(data->frame, fitags);

@@ -39,7 +39,7 @@ int main(void)
     struct DiskObject *icon;
     struct RDArgs *rdargs = NULL;
     int res = RETURN_OK;
-    struct MyArgs args = {NULL};
+    struct MyArgs args = { 0 };
 
     if (WBenchMsg) {
         olddir = CurrentDir(WBenchMsg->sm_ArgList[0].wa_Lock);

@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2010-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 2010-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -49,7 +49,7 @@ STATIC struct ColorSpec defaultcolor[MAXPENS * 4] =
     {5, 0x5555, 0xDDDD, 0x5555  },
     {6, 0x0000, 0x4444, 0xDDDD  },
     {7, 0xEEEE, 0x9999, 0x0000  },
-    {(WORD)65535                      }
+    {(WORD)65535, .Red = 0 }
 };
 
 /*********************************************************************************************/

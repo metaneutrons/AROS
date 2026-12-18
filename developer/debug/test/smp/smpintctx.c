@@ -162,7 +162,7 @@ static int CheckSuperState(void)
 int main(void)
 {
     struct IntCtx ic = { 0 };
-    struct Interrupt server = { { 0 } };
+    struct Interrupt server = { 0 };
     BYTE sigbit;
     int fail, super;
 

@@ -397,8 +397,8 @@ STATIC BOOL FOGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
 #if USE_SHARED_COOLIMAGES
     struct ButtonInfo   bi[NUMBUTS] =
     {
-        { ID_BUTOK      , GetIR(iforeq)->ir_PositiveText , MSG_FONTREQ_POSITIVE_GAD, COOL_USEIMAGE_ID    , &udata->OKBut          },
-        { ID_BUTCANCEL  , GetIR(iforeq)->ir_NegativeText , MSG_FONTREQ_NEGATIVE_GAD, COOL_CANCELIMAGE_ID , &udata->CancelBut  }
+        { ID_BUTOK      , GetIR(iforeq)->ir_PositiveText , MSG_FONTREQ_POSITIVE_GAD, COOL_USEIMAGE_ID    , &udata->OKBut, .coolimage = 0 },
+        { ID_BUTCANCEL  , GetIR(iforeq)->ir_NegativeText , MSG_FONTREQ_NEGATIVE_GAD, COOL_CANCELIMAGE_ID , &udata->CancelBut, .coolimage = 0 }
     };
 #else
     struct ButtonInfo   bi[NUMBUTS] =
@@ -533,7 +533,7 @@ STATIC BOOL FOGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
             {TAG_IGNORE         , 0                                             },
             {TAG_IGNORE         , (IPTR)&udata->SizeListviewRenderHook          },
             {ASLLV_Font         , (IPTR)ld->ld_Font                             },
-            {TAG_DONE                                                           }
+            { TAG_DONE, 0 }
         };
 
         udata->NameListview = gad = NewObjectA(AslBase->asllistviewclass, NULL, lv_tags);
@@ -579,7 +579,7 @@ STATIC BOOL FOGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
             {PGA_Total          , 20                },
             {PGA_Visible        , 1                 },
             {GA_Previous        , (IPTR)gad         },
-            {TAG_DONE                               }
+            { TAG_DONE, 0 }
         };
 
         if (!makescrollergadget(&udata->NameScrollGad, ld, scroller_tags, AslBase)) goto failure;
@@ -619,7 +619,7 @@ STATIC BOOL FOGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
             {ASLFP_SampleText   , (IPTR)iforeq->ifo_SampleText      },
             {ASLFP_APen         , iforeq->ifo_FrontPen              },
             {ASLFP_BPen         , iforeq->ifo_BackPen               },
-            {TAG_DONE                                               }
+            { TAG_DONE, 0 }
         };
 
         udata->Preview = gad = NewObjectA(AslBase->aslfontpreviewclass, NULL, preview_tags);
@@ -651,7 +651,7 @@ STATIC BOOL FOGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
             {GA_UserData        , (IPTR)ld                          },
             {GA_TabCycle        , TRUE                              },
             {STRINGA_Font       , (IPTR)ld->ld_Font                 },
-            {TAG_DONE                                               }
+            { TAG_DONE, 0 }
         };
 
         udata->NameString = gad = NewObjectA(AslBase->aslstringclass, NULL, string_tags);
@@ -694,7 +694,7 @@ STATIC BOOL FOGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
             {GA_Height          , udata->ButHeight      },
             {GA_RelVerify       , TRUE                  },
             {GA_Image           , 0                     }, /* means we want a frame */
-            {TAG_DONE                                   }
+            { TAG_DONE, 0 }
         };
 
         for(i = 0; i < NUMBUTS; i++)
@@ -750,7 +750,7 @@ STATIC BOOL FOGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
             {GA_Previous        , (IPTR)gad             },
             {GA_UserData        , (IPTR)ld              },
             {GA_Disabled        , TRUE                  },
-            {TAG_DONE                                   }
+            { TAG_DONE, 0 }
         };
         WORD i2;
 
@@ -831,7 +831,7 @@ STATIC BOOL FOGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
                 {GA_ID                  , ID_STYLE                        },
                 {ASLFS_LabelArray       , (IPTR)stylestrings              },
                 {ASLFS_Style            , iforeq->ifo_TextAttr.ta_Style   },
-                {TAG_DONE                                                 }
+                { TAG_DONE, 0 }
             };
 
             stylestrings[0] = GetString(MSG_FONTREQ_STYLE_BOLD, GetIR(iforeq)->ir_Catalog, AslBase);
@@ -872,7 +872,7 @@ STATIC BOOL FOGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
                 {ASLCP_Color            , iforeq->ifo_FrontPen            },
                 {ASLCP_ColorTable       , (IPTR)iforeq->ifo_FrontPens     },
                 {ASLCP_NumColors        , iforeq->ifo_MaxFrontPen         },
-                {TAG_DONE                                                 }
+                { TAG_DONE, 0 }
 
             };
 
@@ -899,7 +899,7 @@ STATIC BOOL FOGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
                 {ASLCP_Color            , iforeq->ifo_BackPen             },
                 {ASLCP_ColorTable       , (IPTR)iforeq->ifo_BackPens      },
                 {ASLCP_NumColors        , iforeq->ifo_MaxBackPen          },
-                {TAG_DONE                                                 }
+                { TAG_DONE, 0 }
 
             };
 
@@ -944,7 +944,7 @@ STATIC BOOL FOGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
                 {ASLCY_Labels           , 0                               },
                 {ASLCY_Active           , iforeq->ifo_DrawMode            },
                 {ASLCY_Font             , (IPTR)ld->ld_Font               },
-                {TAG_DONE                                                 }
+                { TAG_DONE, 0 }
 
             };
             static LONG labelids[] =
@@ -992,7 +992,7 @@ STATIC BOOL FOGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
         struct TagItem eraser_tags[] =
         {
             {GA_Previous, (IPTR)gad},
-            {TAG_DONE}
+            { TAG_DONE, 0 }
         };
 
         udata->EraserGadget = gad = NewObjectA(AslBase->asleraserclass, NULL, eraser_tags);
@@ -1009,13 +1009,13 @@ STATIC BOOL FOGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
     {
         struct NewMenu nm[] =
         {
-            {NM_TITLE, (STRPTR)MSG_FONTREQ_MEN_CONTROL                                                  },
+            { .nm_Type = NM_TITLE, .nm_Label = (STRPTR)MSG_FONTREQ_MEN_CONTROL },
              {NM_ITEM, (STRPTR)MSG_FONTREQ_MEN_CONTROL_LASTFONT , 0, 0, 0, (APTR)FOMEN_LASTFONT         },
              {NM_ITEM, (STRPTR)MSG_FONTREQ_MEN_CONTROL_NEXTFONT , 0, 0, 0, (APTR)FOMEN_NEXTFONT         },
-             {NM_ITEM, NM_BARLABEL                                                                      },
+             { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
              {NM_ITEM, (STRPTR)MSG_FONTREQ_MEN_CONTROL_RESTORE  , 0, 0, 0, (APTR)FOMEN_RESTORE          },
              {NM_ITEM, (STRPTR)MSG_FONTREQ_MEN_CONTROL_RESCAN   , 0, 0, 0, (APTR)FOMEN_RESCAN           },
-             {NM_ITEM, NM_BARLABEL                                                                      },
+             { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
              {NM_ITEM, (STRPTR)MSG_FONTREQ_MEN_CONTROL_OK       , 0, 0, 0, (APTR)FOMEN_OK               },
              {NM_ITEM, (STRPTR)MSG_FONTREQ_MEN_CONTROL_CANCEL   , 0, 0, 0, (APTR)FOMEN_CANCEL           },
             {NM_END                                                                                                                             }
@@ -1025,7 +1025,7 @@ STATIC BOOL FOGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
         {
             {GTMN_NewLookMenus  , TRUE                              },
             {GTMN_TextAttr      , (IPTR)GetIR(iforeq)->ir_TextAttr  },
-            {TAG_DONE                                               }
+            { TAG_DONE, 0 }
         };
 
         if (menu_tags[1].ti_Data == 0) menu_tags[1].ti_Tag = TAG_IGNORE;

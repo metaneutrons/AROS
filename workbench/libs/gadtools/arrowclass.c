@@ -56,13 +56,13 @@ Object *GTArrow__OM_NEW(Class * cl, Object * o, struct opSet *msg)
          {IA_Height       , 0                   },
          {SYSIA_WithBorder, FALSE               },
          {SYSIA_Style     , SYSISTYLE_GADTOOLS  },
-         {TAG_DONE                              }
+         { TAG_DONE, 0 }
     };
     struct TagItem      atags[] =
     {
          {GA_LabelImage , 0UL                   },
          {GA_Image      , 0UL                   },
-         {TAG_MORE                              }
+         { TAG_MORE, 0 }
     };
     WORD                arrowtype;
  

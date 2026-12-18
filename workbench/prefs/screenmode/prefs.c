@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2010-2017, The AROS Development Team. All rights reserved.
+    Copyright (C) 2010-2026, The AROS Development Team. All rights reserved.
 */
 
 #define DEBUG 0
@@ -53,7 +53,7 @@ static BOOL Prefs_Load(CONST_STRPTR from)
 BOOL Prefs_ImportFH(BPTR fh)
 {
     struct IFFHandle       *handle;
-    struct ScreenModePrefs  loadprefs = {{0},0};
+    struct ScreenModePrefs  loadprefs = { 0 };
     BOOL                    success = TRUE;
     LONG                    error;
 
