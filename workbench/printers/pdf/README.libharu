@@ -1,0 +1,7 @@
+The printer uses libharu 2.4.6 (https://github.com/libharu/libharu).
+The original sources and zlib-style licence are in the upstream v2.4.6
+archive, including the LICENSE file and copyright notices.
+
+libharu-2.4.6-aros.diff changes the default PDF/A conformance version
+selection to preserve the existing PDF version. The patched source is
+an altered version of libharu; its original licence remains applicable.
