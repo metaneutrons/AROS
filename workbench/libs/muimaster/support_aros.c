@@ -1,9 +1,10 @@
 /*
-    Copyright (C) 2003, The AROS Development Team.
+    Copyright (C) 2003-2026, The AROS Development Team.
     All rights reserved.
     
 */
 
+#include <aros/text.h>
 #include <stdlib.h>
 
 #include <exec/types.h>
@@ -18,14 +19,14 @@
 LONG HexToIPTR(CONST_STRPTR s, IPTR *val)
 {
     char *end;
-    *val = (IPTR)strtoull(s,&end,16);
+    *val = (IPTR)strtoull(AROS_CSTR(s),&end,16);
     if (end == (char*)s) return -1;
     return end - (char*)s;
 }
 LONG HexToLong(CONST_STRPTR s, ULONG *val)
 {
     char *end;
-    *val = (ULONG)strtoul(s,&end,16);
+    *val = (ULONG)strtoul(AROS_CSTR(s),&end,16);
     if (end == (char*)s) return -1;
     return end - (char*)s;
 }

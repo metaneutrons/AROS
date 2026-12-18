@@ -2,6 +2,7 @@
     Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
 #include <exec/semaphores.h>
 #include <clib/alib_protos.h>
 #include <proto/exec.h>
@@ -277,8 +278,8 @@ BOOPSI_DISPATCHER_END
  */
 const struct __MUIBuiltinClass _MUI_Semaphore_desc =
 {
-    MUIC_Semaphore,
-    ROOTCLASS,
+    AROS_CONST_STRPTR(MUIC_Semaphore),
+    AROS_CONST_STRPTR(ROOTCLASS),
     sizeof(struct MUI_SemaphoreData),
     (void *) Semaphore_Dispatcher
 };

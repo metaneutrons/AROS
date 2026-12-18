@@ -1,7 +1,8 @@
 /*
-    Copyright  2002-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
 #include <stdio.h>
 
 #include <intuition/imageclass.h>
@@ -357,7 +358,7 @@ IPTR Image__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
                     {
                         spec = (char*)tag->ti_Data;
                     }
-                    data->spec = StrDup(spec);
+                    data->spec = AROS_CHAR_BUFFER(StrDup(AROS_CONST_STRPTR(spec)));
                 }
                 break;
 
@@ -400,7 +401,7 @@ IPTR Image__OM_DISPOSE(struct IClass *cl, Object *obj, Msg msg)
     struct MUI_ImageData *data = INST_DATA(cl, obj);
 
     if (data->spec)
-        zune_image_spec_free(data->spec);
+        zune_image_spec_free(AROS_CONST_STRPTR(data->spec));
     DoSuperMethodA(cl,obj,(Msg)msg);
     return 0;
 }
@@ -440,8 +441,8 @@ IPTR Image__OM_SET(struct IClass *cl, Object *obj, struct opSet *msg)
             case MUIA_Image_Spec:
                 data->specnr = tag->ti_Data;
                 if (data->spec)
-                    zune_image_spec_free(data->spec);
-                data->spec = zune_image_spec_duplicate(tag->ti_Data);
+                    zune_image_spec_free(AROS_CONST_STRPTR(data->spec));
+                data->spec = AROS_CHAR_BUFFER(zune_image_spec_duplicate(tag->ti_Data));
 
                 if ((_flags(obj) & MADF_CANDRAW) && data->img)
                     zune_imspec_hide(data->img);
@@ -866,8 +867,8 @@ BOOPSI_DISPATCHER_END
  * Class descriptor.
  */
 const struct __MUIBuiltinClass _MUI_Image_desc = {
-    MUIC_Image,
-    MUIC_Area,
+    AROS_CONST_STRPTR(MUIC_Image),
+    AROS_CONST_STRPTR(MUIC_Area),
     sizeof(struct MUI_ImageData),
     (void*)Image_Dispatcher
 };
