@@ -96,7 +96,6 @@ static    CONST_STRPTR THEMES_ENVPATH = AROS_CONST_STRPTR("SYS/theme.var");
 static    CONST_STRPTR THEMES_SIZEFILE = AROS_CONST_STRPTR("themesize.var");
 static    CONST_STRPTR COMPOSITE_ENVPATH = AROS_CONST_STRPTR("SYS/compositor.prefs");
 static    CONST_STRPTR THEMES_DEFPATH = AROS_CONST_STRPTR("SYS:Prefs/Presets/theme.default");
-static    CONST_STRPTR THEMES_OPTZUNEPATH = AROS_CONST_STRPTR("Zune/usethemeprefs");
 
 /* NOPLANES is parsed so that a hand-edited variable still imports; the editor has no control for it */
 #define COMPOSITE_PEFSTEMPLATE  "ABOVE/S,BELOW/S,LEFT/S,RIGHT/S,ALPHA/S,SCALE/S,NATIVEMODE/S,NOPLANES/S"
@@ -647,7 +646,6 @@ Object *AppearanceEditor__OM_NEW(Class *CLASS, Object *self, struct opSet *messa
     Object              *_CompNative;
 
     struct List         _ThemesAvailable;
-    struct Node         *_ThemeEntry;
     IPTR                _ThemeArray = (IPTR)NULL;
 
     BPTR                _ThemeLock = BNULL;
@@ -904,7 +902,7 @@ Object *AppearanceEditor__OM_NEW(Class *CLASS, Object *self, struct opSet *messa
 
         data->ae_readBuff = AllocMem(1024, MEMF_ANY);
 
-        data->ae_PreviewHook.h_Entry = (HOOKFUNC)AppearanceEditor__PreviewHookFunc;
+        data->ae_PreviewHook.h_Entry = AppearanceEditor__PreviewHookFunc;
         data->ae_PreviewHook.h_Data = data;
 
         DoMethod
@@ -913,7 +911,7 @@ Object *AppearanceEditor__OM_NEW(Class *CLASS, Object *self, struct opSet *messa
             (IPTR) self, 3, MUIM_CallHook, (IPTR)&data->ae_PreviewHook, (IPTR)NULL
         );
 
-        data->ae_SelectHook.h_Entry = (HOOKFUNC)AppearanceEditor__SelectHookFunc;
+        data->ae_SelectHook.h_Entry = AppearanceEditor__SelectHookFunc;
         data->ae_SelectHook.h_Data = data;
 
         /* start out with the first theme, until the settings are read */
@@ -1074,7 +1072,7 @@ IPTR AppearanceEditor__MUIM_PrefsEditor_ImportFH (
 )
 {
     SETUP_INST_DATA;
-    BOOL success = TRUE, optzune = TRUE;
+    BOOL success = TRUE;
     TEXT importBuffer[1024];
     int index = 0;
     BOOL showDesc = FALSE;
@@ -1314,10 +1312,9 @@ static void AppearanceEditor_ReplacePrefs(char *sourcepath, char *destpath)
 
         NameFromLock(tgtLock, AROS_STRPTR_BUFFER(backuppath), 1024);
         UnLock(tgtLock);
-        tmpstr1 = &backuppath[-1];
+        tmpstr1 = strrchr(backuppath, '.');
 
-        D(bug("[AppearanceEditor] %s: finding suffix in 0x%p '%s'\n", __func__, &tmpstr1[1], &tmpstr1[1]);)
-        while((tmpstr1 = strstr(&tmpstr1[1], ".")) != NULL)
+        if (tmpstr1)
         {
             tmpstr2 = &tmpstr1[1];
             D(bug("[AppearanceEditor] %s: -> 0x%p\n", __func__, tmpstr2);)

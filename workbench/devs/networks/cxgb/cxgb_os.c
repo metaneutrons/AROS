@@ -217,7 +217,7 @@ AROS_UFH3(static void, cxgb_enumerate,
 
 BOOL CXGB_FindAdapter(struct CXGBBase *base)
 {
-    struct Hook hook = { .h_Entry = (IPTR (*)())cxgb_enumerate, .h_Data = base };
+    struct Hook hook = { .h_Entry = cxgb_enumerate, .h_Data = base };
     struct TagItem none[] = {{ TAG_DONE, 0 }};
     struct pHidd_PCI_EnumDevices msg;
     struct adapter *adap = &base->cxm_Adapter;

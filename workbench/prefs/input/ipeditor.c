@@ -1,5 +1,5 @@
 /*
-    Copyright  2003-2014, The AROS Development Team. All rights reserved.
+    Copyright (C) 2003-2026, The AROS Development Team. All rights reserved.
 */
 
 #define MUIMASTER_YES_INLINE_STDARG
@@ -152,7 +152,7 @@ Object *IPEditor__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
     struct ListviewEntry *entry;
 
     display_hook.h_Entry = HookEntry;
-    display_hook.h_SubEntry = (HOOKFUNC)keytypes_display_func;
+    display_hook.h_SubEntry = keytypes_display_func;
 
     InputTabs[0] = _(MSG_GAD_TAB_KEYBOARD);
     InputTabs[1] = _(MSG_GAD_TAB_MOUSE);
@@ -313,11 +313,11 @@ Object *IPEditor__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
         data->iped_DoubleClickDelay = DoubleClickDelay;
         data->iped_LeftHandedMouse = LeftHandedMouse;
 
-        data->iped_setHook.h_Entry = (HOOKFUNC)setFunction;
+        data->iped_setHook.h_Entry = setFunction;
         data->iped_setHook.h_Data = data;
-        data->iped_setEnableHook.h_Entry = (HOOKFUNC)setEnableFunction;
+        data->iped_setEnableHook.h_Entry = setEnableFunction;
         data->iped_setEnableHook.h_Data = data;
-        data->iped_switchEnableHook.h_Entry = (HOOKFUNC)switchEnableFunction;
+        data->iped_switchEnableHook.h_Entry = switchEnableFunction;
         data->iped_switchEnableHook.h_Data = data;
 
         IPTR root;

@@ -100,7 +100,7 @@ IPTR DispIDlist_New(struct IClass *cl,Object *obj,Msg msg)
     ConstructHook.h_SubEntry = DispIDlist_ConstructFunc;
     static struct Hook DestructHook;
     DestructHook.h_Entry = HookEntry;
-    DestructHook.h_SubEntry = (HOOKFUNC)DispIDlist_DestructFunc;
+    DestructHook.h_SubEntry = DispIDlist_DestructFunc;
     static struct Hook CompareHook;
     CompareHook.h_Entry = HookEntry;
     CompareHook.h_SubEntry = DispIDlist_CompareFunc;
