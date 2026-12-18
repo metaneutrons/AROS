@@ -61,3 +61,251 @@ diff -ruN glu-9.0.3/src/libnurbs/nurbtess/sampleCompTop.cc glu-9.0.3.aros/src/li
        sampleCompTopSimple(topVertex,
  			  leftChain,
  			  leftStartIndex,
+diff -ruN glu-9.0.3/src/libnurbs/interface/glcurveval.cc glu-9.0.3.aros/src/libnurbs/interface/glcurveval.cc
+--- glu-9.0.3/src/libnurbs/interface/glcurveval.cc
++++ glu-9.0.3.aros/src/libnurbs/interface/glcurveval.cc
+@@ -82,20 +82,13 @@
+-/* added nonsense to avoid the warning messages at compile time */
+-void
+-OpenGLCurveEvaluator::addMap(CurveMap *m)
+-{
+-	m = m;
+-}
+-
+-void
+-OpenGLCurveEvaluator::range1f(long type, REAL *from, REAL *to)
+-{
+-	type = type;
+-	from = from;
+-	to = to;
+-}
+-
+-void
+-OpenGLCurveEvaluator::domain1f(REAL ulo, REAL uhi)
+-{
+-	ulo = ulo;
+-	uhi = uhi;
++void
++OpenGLCurveEvaluator::addMap(CurveMap *)
++{
++}
++
++void
++OpenGLCurveEvaluator::range1f(long, REAL *, REAL *)
++{
++}
++
++void
++OpenGLCurveEvaluator::domain1f(REAL, REAL)
++{
+diff -ruN glu-9.0.3/src/libnurbs/internals/arc.cc glu-9.0.3.aros/src/libnurbs/internals/arc.cc
+--- glu-9.0.3/src/libnurbs/internals/arc.cc
++++ glu-9.0.3.aros/src/libnurbs/internals/arc.cc
+@@ -218 +218,3 @@
+- * neq_vert - assert that two 2D vertices are not equal
++ * check - verify consistency of a loop, including
++ *		1) the circular link pointers are valid
++ *		2) the geometric info at the head and tail are consistent
+@@ -222,14 +223,0 @@
+-inline static int
+-neq_vert( REAL	*v1, REAL *v2 )
+-{
+-     return ((v1[0] != v2[0]) || (v1[1] != v2[1] )) ? 1 : 0;
+-}
+-
+-/*-------------------------------------------------------------------------
+- * check - verify consistency of a loop, including
+- *		1) if pwl, no two consecutive vertices are identical
+- *		2) the circular link pointers are valid
+- *		3) the geometric info at the head and tail are consistent
+- *-------------------------------------------------------------------------
+- */
+-
+@@ -237,4 +225,4 @@
+-Arc::check( void )
+-{
+-    if( this == 0 ) return 1;
+-    Arc_ptr jarc = this;
++Arc::check( Arc_ptr first )
++{
++    if( first == 0 ) return 1;
++    Arc_ptr jarc = first;
+@@ -264,5 +251,0 @@
+-/*
+-	    for( int i=0; i < jarc->pwlArc->npts-1; i++ )
+-		assert( neq_vert( jarc->pwlArc->pts[i].param,
+-			     jarc->pwlArc->pts[i+1].param) );
+-*/
+@@ -316 +299 @@
+-    } while (jarc != this);
++    } while (jarc != first);
+diff -ruN glu-9.0.3/src/libnurbs/internals/arc.h glu-9.0.3.aros/src/libnurbs/internals/arc.h
+--- glu-9.0.3/src/libnurbs/internals/arc.h
++++ glu-9.0.3.aros/src/libnurbs/internals/arc.h
+@@ -73 +73 @@
+-    int			check( void );
++    static int          check( Arc_ptr first );
+diff -ruN glu-9.0.3/src/libnurbs/internals/backend.cc glu-9.0.3.aros/src/libnurbs/internals/backend.cc
+--- glu-9.0.3/src/libnurbs/internals/backend.cc
++++ glu-9.0.3.aros/src/libnurbs/internals/backend.cc
+@@ -50,2 +49,0 @@
+-#define NOWIREFRAME
+-
+diff -ruN glu-9.0.3/src/libnurbs/internals/backend.h glu-9.0.3.aros/src/libnurbs/internals/backend.h
+--- glu-9.0.3/src/libnurbs/internals/backend.h
++++ glu-9.0.3.aros/src/libnurbs/internals/backend.h
+@@ -41,0 +42,2 @@
++
++#define NOWIREFRAME
+@@ -104 +105,0 @@
+-#ifndef NOWIREFRAME
+@@ -107 +108,2 @@
+-    int			npts;
++#ifndef NOWIREFRAME
++    int                 npts;
+diff -ruN glu-9.0.3/src/libnurbs/internals/bin.h glu-9.0.3.aros/src/libnurbs/internals/bin.h
+--- glu-9.0.3/src/libnurbs/internals/bin.h
++++ glu-9.0.3.aros/src/libnurbs/internals/bin.h
+@@ -102 +102 @@
+-    assert( jarc->check() != 0 );
++    assert( Arc::check( jarc ) != 0 );
+diff -ruN glu-9.0.3/src/libnurbs/internals/bufpool.cc glu-9.0.3.aros/src/libnurbs/internals/bufpool.cc
+--- glu-9.0.3/src/libnurbs/internals/bufpool.cc
++++ glu-9.0.3.aros/src/libnurbs/internals/bufpool.cc
+@@ -75 +75 @@
+-    assert( (this != 0) && (magic == is_allocated) );
++    assert( magic == is_allocated );
+@@ -87 +87 @@
+-    assert( (this != 0) && (magic == is_allocated) );
++    assert( magic == is_allocated );
+@@ -102 +102 @@
+-    assert( (this != 0) && (magic == is_allocated) );
++    assert( magic == is_allocated );
+diff -ruN glu-9.0.3/src/libnurbs/internals/bufpool.h glu-9.0.3.aros/src/libnurbs/internals/bufpool.h
+--- glu-9.0.3/src/libnurbs/internals/bufpool.h
++++ glu-9.0.3.aros/src/libnurbs/internals/bufpool.h
+@@ -83 +83 @@
+-    assert( (this != 0) && (magic == is_allocated) );
++    assert( magic == is_allocated );
+@@ -102 +102 @@
+-    assert( (this != 0) && (magic == is_allocated) );
++    assert( magic == is_allocated );
+diff -ruN glu-9.0.3/src/libnurbs/internals/dataTransform.cc glu-9.0.3.aros/src/libnurbs/internals/dataTransform.cc
+--- glu-9.0.3/src/libnurbs/internals/dataTransform.cc
++++ glu-9.0.3.aros/src/libnurbs/internals/dataTransform.cc
+@@ -128 +128 @@
+-	  assert(jarc->check() != 0);
++	  assert(Arc::check( jarc ) != 0);
+@@ -151 +151 @@
+-      assert(jarc->check() != 0);
++      assert(Arc::check( jarc ) != 0);
+diff -ruN glu-9.0.3/src/libnurbs/internals/intersect.cc glu-9.0.3.aros/src/libnurbs/internals/intersect.cc
+--- glu-9.0.3/src/libnurbs/internals/intersect.cc
++++ glu-9.0.3.aros/src/libnurbs/internals/intersect.cc
+@@ -192 +192 @@
+-	    assert(jarc->check() != 0);
++	    assert(Arc::check( jarc ) != 0);
+@@ -255 +255 @@
+-	    assert(jarc->check() != 0);
++	    assert(Arc::check( jarc ) != 0);
+@@ -282 +282 @@
+-		assert(jarc->check() != 0);
++		assert(Arc::check( jarc ) != 0);
+@@ -297 +297 @@
+-		assert(jarc->check() != 0);
++		assert(Arc::check( jarc ) != 0);
+@@ -313 +313 @@
+-		assert(jarc->check() != 0);
++		assert(Arc::check( jarc ) != 0);
+@@ -330 +330 @@
+-		assert(jarc->check() != 0);
++		assert(Arc::check( jarc ) != 0);
+diff -ruN glu-9.0.3/src/libnurbs/internals/monotonizer.cc glu-9.0.3.aros/src/libnurbs/internals/monotonizer.cc
+--- glu-9.0.3/src/libnurbs/internals/monotonizer.cc
++++ glu-9.0.3.aros/src/libnurbs/internals/monotonizer.cc
+@@ -194,2 +194,2 @@
+-        assert( jarc->prev->check(  ) != 0 );
+-        assert( jarc->next->check(  ) != 0 );
++        assert( Arc::check( jarc->prev ) != 0 );
++        assert( Arc::check( jarc->next ) != 0 );
+diff -ruN glu-9.0.3/src/libnurbs/internals/splitarcs.cc glu-9.0.3.aros/src/libnurbs/internals/splitarcs.cc
+--- glu-9.0.3/src/libnurbs/internals/splitarcs.cc
++++ glu-9.0.3.aros/src/libnurbs/internals/splitarcs.cc
+@@ -124,4 +124,4 @@
+-    assert( jarc1->check( ) != 0 );
+-    assert( jarc2->check( ) != 0 );
+-    assert( jarc1->next->check( ) != 0 );
+-    assert( jarc2->next->check( ) != 0 );
++    assert( Arc::check( jarc1 ) != 0 );
++    assert( Arc::check( jarc2 ) != 0 );
++    assert( Arc::check( jarc1->next ) != 0 );
++    assert( Arc::check( jarc2->next ) != 0 );
+@@ -182,2 +182,2 @@
+-    assert( jarc1->check( ) != 0);
+-    assert( jarc2->check( ) != 0);
++    assert( Arc::check( jarc1 ) != 0);
++    assert( Arc::check( jarc2 ) != 0);
+@@ -214,4 +214,4 @@
+-    assert( jarc1->check( ) != 0 );
+-    assert( jarc2->check( ) != 0 );
+-    assert( jarc1->next->check( ) != 0);
+-    assert( jarc2->next->check( ) != 0);
++    assert( Arc::check( jarc1 ) != 0 );
++    assert( Arc::check( jarc2 ) != 0 );
++    assert( Arc::check( jarc1->next ) != 0);
++    assert( Arc::check( jarc2->next ) != 0);
+@@ -223,4 +223,4 @@
+-    assert( jarc1->check( ) != 0 );
+-    assert( jarc2->check( ) != 0 );
+-    assert( jarc1->next->check( ) != 0 );
+-    assert( jarc2->next->check( ) != 0 );
++    assert( Arc::check( jarc1 ) != 0 );
++    assert( Arc::check( jarc2 ) != 0 );
++    assert( Arc::check( jarc1->next ) != 0 );
++    assert( Arc::check( jarc2->next ) != 0 );
+@@ -254,4 +254,4 @@
+-    assert( jarc1->check( ) != 0 );
+-    assert( jarc2->check( ) != 0 );
+-    assert( jarc1->next->check( ) != 0 );
+-    assert( jarc2->next->check( ) != 0 );
++    assert( Arc::check( jarc1 ) != 0 );
++    assert( Arc::check( jarc2 ) != 0 );
++    assert( Arc::check( jarc1->next ) != 0 );
++    assert( Arc::check( jarc2->next ) != 0 );
+@@ -288,6 +288,6 @@
+-    assert( jarc1->check( ) != 0 );
+-    assert( jarc2->check( ) != 0 );
+-    assert( jarc1->next->check( ) != 0 );
+-    assert( jarc2->next->check( ) != 0 );
+-}
+-
++    assert( Arc::check( jarc1 ) != 0 );
++    assert( Arc::check( jarc2 ) != 0 );
++    assert( Arc::check( jarc1->next ) != 0 );
++    assert( Arc::check( jarc2->next ) != 0 );
++}
++
+diff -ruN glu-9.0.3/src/libnurbs/internals/subdivider.cc glu-9.0.3.aros/src/libnurbs/internals/subdivider.cc
+--- glu-9.0.3/src/libnurbs/internals/subdivider.cc
++++ glu-9.0.3.aros/src/libnurbs/internals/subdivider.cc
+@@ -103 +103 @@
+-    assert( jarc->check() != 0 );
++    assert( Arc::check( jarc ) != 0 );
+@@ -660 +660 @@
+-    assert( bin.firstarc()->check() != 0 );
++    assert( Arc::check( bin.firstarc() ) != 0 );
+@@ -724 +724 @@
+-    assert( bin.firstarc()->check() != 0 );
++    assert( Arc::check( bin.firstarc() ) != 0 );
+@@ -786 +786 @@
+-    assert( jarc->check() != 0 );
++    assert( Arc::check( jarc ) != 0 );
+@@ -807 +807 @@
+-	    assert( jarc->check( ) != 0 );
++	    assert( Arc::check( jarc ) != 0 );
+@@ -829 +829 @@
+-	    assert( jarc->check( ) != 0 );
++	    assert( Arc::check( jarc ) != 0 );
+@@ -909 +909 @@
+-    	    assert( jarc->check() != 0 );
++    	    assert( Arc::check( jarc ) != 0 );
