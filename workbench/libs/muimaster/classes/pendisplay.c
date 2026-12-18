@@ -4,6 +4,7 @@
 
 #define MUIMASTER_YES_INLINE_STDARG
 
+#include <aros/text.h>
 #include <stdio.h>
 
 #include <graphics/gfx.h>
@@ -286,10 +287,9 @@ IPTR Pendisplay__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
 
     data = INST_DATA(cl, obj);
 
-    /* Format identifiers need to be long enforced because of RawDoFmt()
-     * limits */
-    snprintf(data->penspec.buf, sizeof(data->penspec.buf), "%lc%d",
-        (int)PST_MUI, (int)MPEN_TEXT);
+    zune_pen_intern_to_spec(&(struct MUI_PenSpec_intern){
+        .p_type = PST_MUI, .p_mui = MPEN_TEXT
+    }, &data->penspec);
     data->pen = -1;
 
     /* parse initial taglist */
@@ -308,10 +308,9 @@ IPTR Pendisplay__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
             {
                 struct MUI_RGBcolor *rgb =
                     (struct MUI_RGBcolor *)tag->ti_Data;
-                snprintf(data->penspec.buf, sizeof(data->penspec.buf),
-                    "%lc%08x,%08x,%08x", (int)PST_RGB,
-                    (unsigned int)rgb->red, (unsigned int)rgb->green,
-                    (unsigned int)rgb->blue);
+                zune_pen_intern_to_spec(&(struct MUI_PenSpec_intern){
+                    .p_type = PST_RGB, .p_rgb = *rgb
+                }, &data->penspec);
             }
             break;
 
@@ -396,10 +395,9 @@ IPTR Pendisplay__OM_SET(struct IClass *cl, Object *obj,
                 struct MUI_RGBcolor *rgb =
                     (struct MUI_RGBcolor *)tag->ti_Data;
 
-                snprintf(data->penspec.buf, sizeof(data->penspec.buf),
-                    "%lc%08x,%08x,%08x", (int)PST_RGB,
-                    (unsigned int)rgb->red, (unsigned int)rgb->green,
-                    (unsigned int)rgb->blue);
+                zune_pen_intern_to_spec(&(struct MUI_PenSpec_intern){
+                    .p_type = PST_RGB, .p_rgb = *rgb
+                }, &data->penspec);
             }
             newcol = TRUE;
             extra_tags[0].ti_Tag = MUIA_Pendisplay_Pen;
@@ -645,8 +643,9 @@ IPTR Pendisplay__MUIM_Pendisplay_SetColormap(struct IClass *cl,
 {
     struct MUI_PenSpec penspec;
 
-    snprintf(penspec.buf, sizeof(penspec.buf), "%lc%d", (int)PST_CMAP,
-        (int)msg->colormap);
+    zune_pen_intern_to_spec(&(struct MUI_PenSpec_intern){
+        .p_type = PST_CMAP, .p_cmap = msg->colormap
+    }, &penspec);
     set(obj, MUIA_Pendisplay_Spec, (IPTR) &penspec);
 
     return 0;
@@ -663,9 +662,9 @@ IPTR Pendisplay__MUIM_Pendisplay_SetRGB(struct IClass *cl, Object *obj,
 {
     struct MUI_PenSpec penspec;
 
-    snprintf(penspec.buf, sizeof(penspec.buf), "%lc%08x,%08x,%08x",
-        (int)PST_RGB, (unsigned int)msg->r, (unsigned int)msg->g,
-        (unsigned int)msg->b);
+    zune_pen_intern_to_spec(&(struct MUI_PenSpec_intern){
+        .p_type = PST_RGB, .p_rgb = { msg->r, msg->g, msg->b }
+    }, &penspec);
     set(obj, MUIA_Pendisplay_Spec, (IPTR) &penspec);
 
     return 0;
@@ -682,8 +681,9 @@ IPTR Pendisplay__MUIM_Pendisplay_SetMUIPen(struct IClass *cl, Object *obj,
 {
     struct MUI_PenSpec penspec;
 
-    snprintf(penspec.buf, sizeof(penspec.buf), "%lc%d", (int)PST_MUI,
-        (int)msg->muipen);
+    zune_pen_intern_to_spec(&(struct MUI_PenSpec_intern){
+        .p_type = PST_MUI, .p_mui = msg->muipen
+    }, &penspec);
     set(obj, MUIA_Pendisplay_Spec, (IPTR) &penspec);
 
     return 0;
@@ -708,7 +708,7 @@ IPTR Pendisplay__MUIM_DragQuery(struct IClass *cl, Object *obj,
 
     if (get(msg->obj, MUIA_Imagedisplay_Spec, &spec))
     {
-        if ((NULL != spec) && (strlen(spec) > 2) && (spec[0] == '2')
+        if ((NULL != spec) && (strlen(AROS_CSTR(spec)) > 2) && (spec[0] == '2')
             && (spec[1] == ':'))
             return MUIV_DragQuery_Accept;
     }
@@ -786,8 +786,8 @@ BOOPSI_DISPATCHER_END
 
 const struct __MUIBuiltinClass _MUI_Pendisplay_desc =
 {
-    MUIC_Pendisplay,
-    MUIC_Area,
+    AROS_CONST_STRPTR(MUIC_Pendisplay),
+    AROS_CONST_STRPTR(MUIC_Area),
     sizeof(struct Pendisplay_DATA),
     (void *) Pendisplay_Dispatcher
 };

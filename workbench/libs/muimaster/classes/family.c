@@ -5,6 +5,7 @@
 
 */
 
+#include <aros/text.h>
 #include <exec/types.h>
 
 #include <clib/alib_protos.h>
@@ -818,8 +819,8 @@ BOOPSI_DISPATCHER_END
  */
 const struct __MUIBuiltinClass _MUI_Family_desc =
 {
-    MUIC_Family,
-    MUIC_Notify,
+    AROS_CONST_STRPTR(MUIC_Family),
+    AROS_CONST_STRPTR(MUIC_Notify),
     sizeof(struct MUI_FamilyData),
     (void *) Family_Dispatcher
 };

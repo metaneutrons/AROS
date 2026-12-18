@@ -2,6 +2,7 @@
     Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
 #include <string.h>
 #include <stdlib.h>
 
@@ -1578,7 +1579,7 @@ static BOOL ParseListFormat(struct MUI_ListData *data, STRPTR format,
     STRPTR format_sep;
     char c;
 
-    IPTR args[ARG_CNT];
+    SIPTR args[ARG_CNT];
     struct RDArgs *rdargs;
 
     if (!format)
@@ -1638,7 +1639,7 @@ static BOOL ParseListFormat(struct MUI_ListData *data, STRPTR format,
             do
             {
                 rdargs->RDA_Source.CS_Buffer = ptr;
-                rdargs->RDA_Source.CS_Length = strlen(ptr);
+                rdargs->RDA_Source.CS_Length = strlen(AROS_CSTR(ptr));
                 rdargs->RDA_Source.CS_CurChr = 0;
                 rdargs->RDA_DAList = 0;
                 rdargs->RDA_Buffer = NULL;
@@ -1677,7 +1678,7 @@ static BOOL ParseListFormat(struct MUI_ListData *data, STRPTR format,
 
                     FreeArgs(rdargs);
                 }
-                ptr += strlen(ptr) + 1;
+                ptr += strlen(AROS_CSTR(ptr)) + 1;
                 i++;
             }
             while (i < new_columns);
@@ -4100,14 +4101,18 @@ IPTR List__MUIM_Construct(struct IClass *cl, Object *obj,
         return (IPTR) msg->entry;
     if ((IPTR) data->construct_hook == MUIV_List_ConstructHook_String)
     {
-        int len = msg->entry ? strlen((STRPTR) msg->entry) : 0;
-        ULONG *mem = AllocPooled(msg->pool, len + 5);
+        size_t len = msg->entry ? strlen((const char *)msg->entry) : 0;
+        ULONG *mem;
+
+        if (len > (ULONG)-1 - sizeof(*mem) - 1)
+            return 0;
+        mem = AllocPooled(msg->pool, sizeof(*mem) + len + 1);
 
         if (NULL == mem)
             return 0;
-        mem[0] = len + 5;
+        mem[0] = sizeof(*mem) + len + 1;
         if (msg->entry != NULL)
-            strcpy((STRPTR) (mem + 1), (STRPTR) msg->entry);
+            CopyMem(msg->entry, mem + 1, len + 1);
         else
             *(STRPTR) (mem + 1) = 0;
         return (IPTR) (mem + 1);
@@ -4347,7 +4352,7 @@ static LONG CompareSortItems(Object *obj, const struct SortItem *a,
 static CONST_STRPTR SortText(CONST_STRPTR text)
 {
     if (!text)
-        return "";
+        return AROS_CONST_STRPTR("");
 
     while (text[0] == '\033' && text[1] != '\0')
     {
@@ -5483,8 +5488,8 @@ BOOPSI_DISPATCHER_END
  */
 const struct __MUIBuiltinClass _MUI_List_desc =
 {
-    MUIC_List,
-    MUIC_Group,
+    AROS_CONST_STRPTR(MUIC_List),
+    AROS_CONST_STRPTR(MUIC_Group),
     sizeof(struct MUI_ListData),
     (void *) List_Dispatcher
 };

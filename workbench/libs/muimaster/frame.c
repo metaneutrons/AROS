@@ -1,10 +1,11 @@
 /*
-    Copyright  2002-2026, The AROS Development Team.
+    Copyright (C) 2002-2026, The AROS Development Team.
     Copyright  1999, David Le Corfec.
     All rights reserved.
 
 */
 
+#include <aros/text.h>
 #include <cybergraphx/cybergraphics.h>
 #include <exec/types.h>
 
@@ -1390,7 +1391,7 @@ BOOL zune_frame_intern_to_spec(const struct MUI_FrameSpec_intern *intern,
 
     /* Must cast to LONG because on AmigaOS SNPrintf() is used which is like
      * RawDoFmt() 16 bit */
-    snprintf(&spec[0], 2, "%c", sp);
+    snprintf(AROS_CHAR_BUFFER(&spec[0]), 2, "%c", sp);
     snprintf(tmpSpec, 3, "%lx", (ULONG)intern->state);
     spec[1] = tmpSpec[0];
     snprintf(tmpSpec, 3, "%lx", (ULONG)intern->innerLeft);
@@ -1467,7 +1468,7 @@ BOOL zune_frame_spec_to_intern(CONST_STRPTR spec,
     if (!intern || !spec)
         return FALSE;
 
-    specLen = strlen(spec);
+    specLen = strlen(AROS_CSTR(spec));
     /* Validate spec string length - minimum 6 chars, maximum 8 chars */
     if (specLen < 6 || specLen > 8)
         return FALSE;
