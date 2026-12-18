@@ -425,9 +425,7 @@ bad:
  * just wake up so that he can collect error status.
  */
 static void
-udp_notify(inp, _errno)
-register struct inpcb *inp;
-int _errno;
+udp_notify(register struct inpcb *inp, int _errno)
 {
     inp->inp_socket->so_error = _errno;
     sorwakeup(inp->inp_socket);
@@ -574,10 +572,8 @@ release:
 
 /*ARGSUSED*/
 int
-udp_usrreq(so, req, m, addr, control)
-struct socket *so;
-int req;
-struct mbuf *m, *addr, *control;
+udp_usrreq(struct socket *so, int req, struct mbuf *m, struct mbuf *addr,
+    struct mbuf *control)
 {
     struct inpcb *inp = sotoinpcb(so);
     int error = 0;
@@ -719,8 +715,7 @@ release:
 }
 
 static void
-udp_detach(inp)
-struct inpcb *inp;
+udp_detach(struct inpcb *inp)
 {
     int s = splnet();
 

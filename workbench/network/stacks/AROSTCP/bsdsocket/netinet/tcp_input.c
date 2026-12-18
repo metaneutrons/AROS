@@ -340,11 +340,7 @@ tcp_reass_maxseg(void)
  * in th_qlen.
  */
 int
-tcp_reass(tp, th, tlen, m)
-struct tcpcb *tp;
-tcp_ahdr_t *th;
-int tlen;
-struct mbuf *m;
+tcp_reass(struct tcpcb *tp, tcp_ahdr_t *th, int tlen, struct mbuf *m)
 {
     struct mbuf *q;
     struct mbuf *p;
@@ -1590,7 +1586,6 @@ findpcb:
             }
         }
 
-trimthenstep6:
         /*
          * Advance th->th_seq to correspond to first data byte.
          * If data, trim to stay within window,
@@ -2608,12 +2603,8 @@ drop:
 #define SYNOPTS ((th->th_flags & TH_SYN) && tp->t_state <= TCPS_SYN_SENT)
 
 void
-tcp_dooptions(tp, cp, cnt, th, to)
-struct tcpcb *tp;
-u_char *cp;
-int cnt;
-struct tcphdr *th;
-struct tcpopt *to;
+tcp_dooptions(struct tcpcb *tp, u_char *cp, int cnt, struct tcphdr *th,
+    struct tcpopt *to)
 {
     u_short mss = 0;
     int optlen;
@@ -2767,10 +2758,7 @@ struct tcpopt *to;
  * sequencing purposes.
  */
 void
-tcp_pulloutofband(so, th, m)
-struct socket *so;
-tcp_ahdr_t *th;
-register struct mbuf *m;
+tcp_pulloutofband(struct socket *so, tcp_ahdr_t *th, register struct mbuf *m)
 {
     int cnt = th->th_urp - 1;
 
@@ -2916,9 +2904,7 @@ tcp_xmit_timer(struct tcpcb *tp, int rtt)
  * MSS of our peer.
  */
 void
-tcp_mss(tp, offer)
-struct tcpcb *tp;
-int offer;
+tcp_mss(struct tcpcb *tp, int offer)
 {
     register struct rtentry *rt;
     struct ifnet *ifp;
@@ -3112,8 +3098,7 @@ int offer;
  * Without a route or a link, the family's default.
  */
 int
-tcp_mssopt(tp)
-struct tcpcb *tp;
+tcp_mssopt(struct tcpcb *tp)
 {
     struct inpcb *inp = tp->t_inpcb;
     const struct inetfamily *inf = inp->inp_family;
