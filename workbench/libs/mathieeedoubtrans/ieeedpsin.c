@@ -54,7 +54,8 @@
     AROS_LIBFUNC_INIT
     QUAD y = dp_bits(input_y);
         
-    QUAD z,Res,ysquared,yabs, Qtmp;
+    QUAD Res, ysquared, yabs;
+    BOOL negate;
     AND64C
     (
         yabs, y,
@@ -69,15 +70,7 @@
         return dp_value(Res);
     }
     
-    z = dp_floor(dp_div(yabs, pi));
-    Qtmp  = dp_mul(z,pi);
-    OR64QC(Qtmp, IEEEDPSign_Mask_Hi, IEEEDPSign_Mask_Lo) /* Qtmp=-Qtmp */
-    yabs = dp_add(yabs, Qtmp);
-    if (is_greaterC(yabs, pio2_Hi, pio2_Lo))
-    {
-        OR64QC(Qtmp, IEEEDPSign_Mask_Hi, IEEEDPSign_Mask_Lo) /* Qtmp=-Qtmp */
-        yabs  =dp_add(pi, yabs);
-    }
+    negate = dp_reduce_angle(&yabs, FALSE);
     ysquared = dp_mul(yabs,yabs);
     static const QUAD coefficients[] = {
         sinf1, sinf2, sinf3, sinf4, sinf5, sinf6, sinf7, sinf8
@@ -89,7 +82,7 @@
         XOR64QC(Res, IEEEDPSign_Mask_Hi, IEEEDPSign_Mask_Lo);
     }
     
-    if (TRUE == intern_IEEEDPisodd(z))
+    if (negate)
     {
         XOR64QC(Res, IEEEDPSign_Mask_Hi, IEEEDPSign_Mask_Lo);
     }
