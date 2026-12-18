@@ -1000,7 +1000,7 @@ ssize_t receive_packet (interface, buf, len, from, hfrom)
 	struct hardware *hfrom;
 {
 #if !(defined(IP_PKTINFO) && defined(IP_RECVPKTINFO) && defined(USE_V4_PKTINFO))
-	SOCKLEN_T flen = sizeof *from;
+	socklen_t flen = sizeof *from;
 #endif
 	int result;
 
@@ -1220,7 +1220,7 @@ isc_result_t fallback_discard (object)
 {
 	char buf [1540];
 	struct sockaddr_in from;
-	SOCKLEN_T flen = sizeof from;
+	socklen_t flen = sizeof from;
 	int status;
 	struct interface_info *interface;
 

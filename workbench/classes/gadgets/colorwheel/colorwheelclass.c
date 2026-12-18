@@ -21,6 +21,11 @@
 #endif
 
 #include <proto/utility.h>
+#include <aros/text.h>
+#include <intuition/gadgetclass.h>
+#include <intuition/imageclass.h>
+#include <intuition/icclass.h>
+static UBYTE classFrameiclass[] = FRAMEICLASS;
 #include <proto/intuition.h>
 #include <proto/graphics.h>
 #include <proto/colorwheel.h>
@@ -196,7 +201,7 @@ IPTR ColorWheel__OM_SET(Class *cl, Object *o, struct opSet *msg)
                 break;
 
             case GA_Disabled:
-                if(disabled != tidata)
+                if((unsigned long)disabled != tidata)
                 {
                     retval += 1UL;
                 }
@@ -265,7 +270,7 @@ Object *ColorWheel__OM_NEW(Class *cl, Object *o, struct opSet *msg)
                {TAG_DONE                        }
             };
 
-            data->frame = NewObjectA(NULL, FRAMEICLASS, fitags);
+            data->frame = NewObjectA(NULL, classFrameiclass, fitags);
         }
         
         if (data->scr)

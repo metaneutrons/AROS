@@ -4,6 +4,13 @@
 
 #define DEBUG 1
 #include <exec/types.h>
+#include <aros/text.h>
+
+static UBYTE textModemmanager[] = "ModemManager";
+static UBYTE textPppControl[] = "ppp-control";
+static BYTE textIn[] = " In";
+static BYTE textOut[] = "Out";
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -62,7 +69,7 @@ Object *IN_Info,*OUT_Info;
 
 struct EasyBitmap *SignalBM=0;
 
-UBYTE *PortName = "ModemManager";
+UBYTE *PortName = textModemmanager;
 const TEXT version_string[] = "$VER: ModemManager 1.3 (30.9.2012)";
 
 ULONG exPhase,exstate;
@@ -171,7 +178,7 @@ void UpdateGraph(struct EasyGraph *egr,FLOAT value){
 			SetAPen(egr->ebm->rp,2);
 
 			if( egr->Max != 0.0 ){
-				for( i=0 ; i < egr->Xsize ; i++ ){
+				for( i=0 ; (unsigned int)i < egr->Xsize ; i++ ){
 					h = (LONG)( egr->value[i] / egr->Max * (FLOAT)( egr->Ysize - 2 ) );
 					if(i==0) Move(egr->ebm->rp , i , (egr->Ysize-2) - h );
 						else Draw(egr->ebm->rp , i , (egr->Ysize-2) - h );
@@ -218,7 +225,7 @@ BOOL SendCtrlMsg(ULONG command,IPTR Arg,struct Conf *c){
 			CtrlMsg->Command = command;
 			CtrlMsg->Arg = Arg;
 
-			CtrlMsg->DeviceName = c->DeviceName;
+			CtrlMsg->DeviceName = AROS_STRPTR_BUFFER(c->DeviceName);
 			CtrlMsg->UnitNum = c->SerUnitNum;
 			CtrlMsg->username = c->username;
 			CtrlMsg->password = c->password;
@@ -226,7 +233,7 @@ BOOL SendCtrlMsg(ULONG command,IPTR Arg,struct Conf *c){
 			CtrlMsg->Msg.mn_Node.ln_Type = NT_MESSAGE;
 			CtrlMsg->Msg.mn_Length = sizeof(struct PPPcontrolMsg);
 			CtrlMsg->Msg.mn_ReplyPort = CtrlPort;
-			if( SafePutToPort(CtrlMsg, "ppp-control") ){
+			if( SafePutToPort(CtrlMsg, textPppControl) ){
 				WaitPort(CtrlPort);
 				GetMsg(CtrlPort);
 				succes=TRUE;
@@ -249,7 +256,7 @@ BOOL SendRequest(void){
 		CtrlMsg->Msg.mn_Node.ln_Type = NT_MESSAGE;
 		CtrlMsg->Msg.mn_Length = sizeof(struct PPPcontrolMsg);
 		CtrlMsg->Msg.mn_ReplyPort = 0;
-		if( SafePutToPort(CtrlMsg, "ppp-control") ) result=TRUE;
+		if( SafePutToPort(CtrlMsg, textPppControl) ) result=TRUE;
 		FreeMem(CtrlMsg , sizeof(struct PPPcontrolMsg));
 	}
 	return result;
@@ -267,7 +274,7 @@ void speedstr(BYTE *buf,BYTE *label,LONG s){
 		 e = 'M';
 		 speed /= 1000.0;
 	}
-	snprintf( buf, STRSIZE , speed == (ULONG)speed ? "%s %.0f %c/s" :"%s %.2f %c/s" , label , speed , e );
+	snprintf( AROS_CHAR_BUFFER(buf), STRSIZE , speed == (ULONG)speed ? "%s %.0f %c/s" :"%s %.2f %c/s" , label , speed , e );
 }
 
 // draw triangular signal meter and show modem name etc..
@@ -480,7 +487,7 @@ void ConfNetWork(struct PPPcontrolMsg *msg,struct Conf *c){
             }
         }
 
-		sprintf(buff,"%s/c/ifconfig %s %d.%d.%d.%d %d.%d.%d.%d",
+		sprintf(AROS_CHAR_BUFFER(buff),"%s/c/ifconfig %s %d.%d.%d.%d %d.%d.%d.%d",
 				arostcppath,
 				c->InterfaceName,
 				msg->LocalIP[0],msg->LocalIP[1],
@@ -492,7 +499,7 @@ void ConfNetWork(struct PPPcontrolMsg *msg,struct Conf *c){
 		if( SystemTagList( buff , tags ) != 0 )
 			bug("command FAIL !!!!\n");
 
-		sprintf(buff,"%s/c/route add default %d.%d.%d.%d",
+		sprintf(AROS_CHAR_BUFFER(buff),"%s/c/route add default %d.%d.%d.%d",
 				arostcppath,
 				msg->RemoteIP[0],msg->RemoteIP[1],
 				msg->RemoteIP[2],msg->RemoteIP[3] );
@@ -755,7 +762,7 @@ int main(void)
 							}
 							else if( c->state == STATE_OPENDEV &&  ! InfoMsg->Ser){
 								set( IN_Info , MUIA_Text_Contents, (IPTR)"OpenDevice:");
-								snprintf( buf, STRSIZE , "%s unit %d",c->DeviceName,c->SerUnitNum);
+								snprintf( AROS_CHAR_BUFFER(buf), STRSIZE , "%s unit %d",c->DeviceName,c->SerUnitNum);
 								set( OUT_Info , MUIA_Text_Contents, (IPTR)buf);
 								set(DisConBut, MUIA_Disabled , FALSE );
 								set(   ConBut, MUIA_Disabled , TRUE );
@@ -788,9 +795,9 @@ int main(void)
 									SpeedIn = InfoMsg->SpeedIn;
 									SpeedOUT = InfoMsg->SpeedOut;
 
-									speedstr(buf," In",SpeedIn);
+									speedstr(buf,textIn,SpeedIn);
 									set( IN_Info , MUIA_Text_Contents, (IPTR)buf);
-									speedstr(buf,"Out",SpeedOUT);
+									speedstr(buf,textOut,SpeedOUT);
 									set( OUT_Info , MUIA_Text_Contents, (IPTR)buf);
 
 									set(DisConBut, MUIA_Disabled , FALSE );
@@ -809,9 +816,9 @@ int main(void)
 						if(GetMsg(timer->TimeMsg)){
 
 							if( c->state == STATE_NETWORK ){
-								speedstr(buf," In",SpeedIn);
+								speedstr(buf,textIn,SpeedIn);
 								set( IN_Info , MUIA_Text_Contents, (IPTR)buf);
-								speedstr(buf,"Out",SpeedOUT);
+								speedstr(buf,textOut,SpeedOUT);
 								set( OUT_Info , MUIA_Text_Contents, (IPTR)buf);
 								UpdateGraph(INegr,(FLOAT)SpeedIn);
 								UpdateGraph(OUTegr,(FLOAT)SpeedOUT);

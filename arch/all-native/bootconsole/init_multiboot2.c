@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2012, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Parse multiboot data and init console.
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <aros/macros.h>
 #include <aros/multiboot2.h>
 
@@ -30,7 +31,7 @@ void con_InitMultiboot2(void *mb)
         switch (tag->type)
         {
         case MB2_TAG_CMDLINE:
-            con_InitSerial(((struct mb2_tag_string *)tag)->string);
+            con_InitSerial(AROS_CHAR_BUFFER(((struct mb2_tag_string *)tag)->string));
             break;
 
         case MB2_TAG_FRAMEBUFFER:

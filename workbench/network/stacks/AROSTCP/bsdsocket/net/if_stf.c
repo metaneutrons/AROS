@@ -28,6 +28,7 @@
  */
 
 #include <conf.h>
+#include <aros/text.h>
 
 #include <exec/errors.h>
 #include <sys/param.h>
@@ -198,7 +199,7 @@ stf_make(struct ssconfig *ifc, const struct sockaddr *srcsa,
     sc->sc_dst = dst;
     sc->sc_ttl = ttl ? ttl : 64;
 
-    sc->sc_if.if_name = sc->sc_name;
+    sc->sc_if.if_name = AROS_CHAR_BUFFER(sc->sc_name);
     {
         size_t nlen = strnlen(ifc->name, IFNAMSIZ - 1);
         memcpy(sc->sc_name, ifc->name, nlen);
@@ -376,7 +377,7 @@ stf_output(struct ifnet *ifp, struct mbuf *m, struct sockaddr *dst,
     }
 
     /* Prepend the outer IPv4 header. */
-    M_PREPEND(m, sizeof(struct ip), M_DONTWAIT);
+    M_PREPEND(m, (int)(sizeof(struct ip)), M_DONTWAIT);
     if(m == NULL) {
         sc->sc_if.if_oerrors++;
         return ENOBUFS;

@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 1995-2008, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <exec/memory.h>
 
 #include <stdlib.h>
@@ -27,12 +28,12 @@ struct HDTBDevice *addDevice(struct ListNode *parent, STRPTR name)
 
     D(bug("[HDToolBox] addDevice('%s')\n", name));
 
-    seppoint = strstr(name, ":");
+    seppoint = AROS_STRPTR_BUFFER(strstr(AROS_CSTR(name), ":"));
 
     if (seppoint != NULL)
         devnamelen = (int)(seppoint - name);
     else
-        devnamelen = strlen(name);
+        devnamelen = strlen(AROS_CSTR(name));
     
     ln = AllocMem(sizeof(struct HDTBDevice), MEMF_PUBLIC | MEMF_CLEAR);
     if (ln)
@@ -48,7 +49,7 @@ struct HDTBDevice *addDevice(struct ListNode *parent, STRPTR name)
 
                 if (seppoint != NULL)
                 {
-                    ln->maxunits = atoi(name + devnamelen + 1);
+                    ln->maxunits = atoi(AROS_CSTR(name + devnamelen + 1));
                     D(bug("[HDToolBox] addDevice: maxunits %d\n", ln->maxunits));
                 }
 

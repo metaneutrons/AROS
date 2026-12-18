@@ -192,13 +192,13 @@ void do_percentm (obuf, obufsize, ibuf)
 				if (!m)
 					m = "<unknown error>";
 				len += strlen (m);
-				if (len > obufsize - 1)
+				if ((unsigned long)len > obufsize - 1)
 					goto out;
 				strcpy (p - 1, m);
 				p += strlen (p);
 				++s;
 			} else {
-				if (++len > obufsize - 1)
+				if ((unsigned long)(++len) > obufsize - 1)
 					goto out;
 				*p++ = *s++;
 			}
@@ -206,7 +206,7 @@ void do_percentm (obuf, obufsize, ibuf)
 		} else {
 			if (*s == '%')
 				infmt = 1;
-			if (++len > obufsize - 1)
+			if ((unsigned long)(++len) > obufsize - 1)
 				goto out;
 			*p++ = *s++;
 		}

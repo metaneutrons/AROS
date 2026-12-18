@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2018, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -7,6 +7,7 @@
 /*********************************************************************************************/
 
 #include <stdio.h>
+#include <aros/text.h>
 #include <string.h>
 #include <stdlib.h>
 
@@ -75,11 +76,11 @@ BOOL Printer_LoadPrefs(struct PrinterBase *PrinterBase, LONG unitnum, struct Pri
     AddPart(envarcpath, PREFS_PATH_ENVARC, PATHMAX - EXTMAX + 1);
     if (unitnum) {
         TEXT c[2] = { '0' + unitnum, 0 };
-        strcat(envpath, c);
-        strcat(envarcpath, c);
+        strcat(AROS_CHAR_BUFFER(envpath), AROS_CSTR(c));
+        strcat(AROS_CHAR_BUFFER(envarcpath), AROS_CSTR(c));
     }
-    strcat(envpath, ".prefs");
-    strcat(envarcpath, ".prefs");
+    strcat(AROS_CHAR_BUFFER(envpath), ".prefs");
+    strcat(AROS_CHAR_BUFFER(envarcpath), ".prefs");
 
     D(bug("%s: envpath \"%s\"\n", __func__, envpath));
     D(bug("%s: envarcpath \"%s\"\n", __func__, envarcpath));

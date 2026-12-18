@@ -193,7 +193,7 @@ icmp6_echo_copy(struct mbuf *m, int off)
     struct mbuf *n;
     int hlen = off + sizeof(struct icmp6_hdr);
 
-    if(hlen > MHLEN || m->m_pkthdr.len < hlen)
+    if(hlen > (int)(MHLEN) || m->m_pkthdr.len < hlen)
         return NULL;
     n = m_gethdr(M_DONTWAIT, MT_DATA);
     if(n == NULL)
@@ -304,7 +304,7 @@ icmp6_input(void *args, ...)
     ip6 = mtod(m, struct ip6_hdr *);
 
     /* pull up icmp6 header */
-    if(m->m_len < off + ICMPv6_HDRLEN &&
+    if((unsigned long)m->m_len < off + ICMPv6_HDRLEN &&
             (m = m_pullup(m, off + ICMPv6_HDRLEN)) == NULL) {
         icmp6stat.icp6s_tooshort++;
         return;
@@ -469,7 +469,7 @@ icmp6_error(struct mbuf *m, int type, int code, int param)
 
     icmp6stat.icp6s_error++;
 
-    if(m->m_len < sizeof(struct ip6_hdr) &&
+    if(m->m_len < (int)(sizeof(struct ip6_hdr)) &&
             (m = m_pullup(m, sizeof(struct ip6_hdr))) == NULL)
         return;
 
@@ -488,7 +488,7 @@ icmp6_error(struct mbuf *m, int type, int code, int param)
     /* never send ICMPv6 errors in response to ICMPv6 errors */
     if(oip6->ip6_nxt == IPPROTO_ICMPV6) {
         struct icmp6_hdr *oicmp6 = (struct icmp6_hdr *)(oip6 + 1);
-        if(m->m_len >= sizeof(*oip6) + sizeof(*oicmp6) &&
+        if(m->m_len >= (int)(sizeof(*oip6) + sizeof(*oicmp6)) &&
                 oicmp6->icmp6_type < ICMP6_ECHO_REQUEST) {
             m_freem(m);
             return;

@@ -518,7 +518,7 @@ sendit:
             m->m_data += max_linkhdr;
             mhip = mtod(m, struct ip *);
             *mhip = *ip;
-            if(hlen > sizeof(struct ip)) {
+            if(hlen > (int)(sizeof(struct ip))) {
                 mhlen = ip_optcopy(ip, mhip) + sizeof(struct ip);
                 mhip->ip_hl = mhlen >> 2;
             }
@@ -949,7 +949,7 @@ register struct mbuf *m;
              * A is first hop destination, which doesn't appear in
              * actual IP option, but is stored before the options.
              */
-            if(optlen < IPOPT_MINOFF - 1 + sizeof(struct in_addr))
+            if((unsigned long)optlen < IPOPT_MINOFF - 1 + sizeof(struct in_addr))
                 goto bad;
             m->m_len -= sizeof(struct in_addr);
             cnt -= sizeof(struct in_addr);
@@ -971,7 +971,7 @@ register struct mbuf *m;
             break;
         }
     }
-    if(m->m_len > MAX_IPOPTLEN + sizeof(struct in_addr))
+    if((unsigned long)m->m_len > MAX_IPOPTLEN + sizeof(struct in_addr))
         goto bad;
     *pcbopt = m;
     return (0);

@@ -167,7 +167,7 @@ struct in_addr dest;
     if(oip->ip_off & ~(IP_MF | IP_DF))
         goto freeit;
     if(oip->ip_p == IPPROTO_ICMP && type != ICMP_REDIRECT &&
-            n->m_len >= oiplen + ICMP_MINLEN &&
+            (unsigned int)n->m_len >= oiplen + ICMP_MINLEN &&
             !ICMP_INFOTYPE(((struct icmp *)((caddr_t)oip + oiplen))->icmp_type)) {
         icmpstat.icps_oldicmp++;
         goto freeit;
@@ -190,7 +190,7 @@ struct in_addr dest;
      * mbuf handed to us from ip_forward), so never quote more bytes
      * than it actually holds or the bcopy below would read past it.
      */
-    if(icmplen > n->m_len)
+    if(icmplen > (unsigned int)n->m_len)
         icmplen = n->m_len;
     m->m_len = icmplen + ICMP_MINLEN;
     MH_ALIGN(m, m->m_len);
@@ -328,7 +328,7 @@ void icmp_input(void *arg, ...)
         icmpstat.icps_tooshort++;
         goto freeit;
     }
-    i = hlen + MIN(icmplen, ICMP_ADVLENMIN);
+    i = hlen + MIN(icmplen, (int)ICMP_ADVLENMIN);
     if(m->m_len < i && (m = m_pullup(m, i)) == 0)  {
         icmpstat.icps_tooshort++;
         return;
@@ -387,7 +387,7 @@ deliver:
         /*
          * Problem with datagram; advise higher level routines.
          */
-        if(icmplen < ICMP_ADVLENMIN || icmplen < ICMP_ADVLEN(icp) ||
+        if(icmplen < (int)(ICMP_ADVLENMIN) || icmplen < ICMP_ADVLEN(icp) ||
                 icp->icmp_ip.ip_hl < (sizeof(struct ip) >> 2)) {
             icmpstat.icps_badlen++;
             goto freeit;
@@ -415,7 +415,7 @@ badcode:
         goto reflect;
 
     case ICMP_TSTAMP:
-        if(icmplen < ICMP_TSLEN) {
+        if((unsigned long)icmplen < ICMP_TSLEN) {
             icmpstat.icps_badlen++;
             break;
         }
@@ -453,7 +453,7 @@ reflect:
         return;
 
     case ICMP_REDIRECT:
-        if(icmplen < ICMP_ADVLENMIN || icmplen < ICMP_ADVLEN(icp)) {
+        if(icmplen < (int)(ICMP_ADVLENMIN) || icmplen < ICMP_ADVLEN(icp)) {
             icmpstat.icps_badlen++;
             break;
         }
@@ -579,7 +579,7 @@ struct mbuf *m;
                     len = 1;
                 else {
                     len = cp[IPOPT_OLEN];
-                    if(len <= 0 || len > cnt)
+                    if(len <= 0 || len > (unsigned int)cnt)
                         break;
                 }
                 /*

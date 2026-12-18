@@ -341,7 +341,7 @@ in_dgoutput(struct mbuf *m, struct inpcb *inp, const void *faddr,
     } else {
         int need = sizeof(struct ip) + (cksumoff < 0 ? 0 : cksumoff + (int)sizeof(u_int16_t));
 
-        M_PREPEND(m, sizeof(struct ip), M_DONTWAIT);
+        M_PREPEND(m, (int)(sizeof(struct ip)), M_DONTWAIT);
         if(m == NULL)
             return (ENOBUFS);
         /* no room in front: the header is in an mbuf of its own, and the

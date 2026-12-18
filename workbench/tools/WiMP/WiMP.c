@@ -40,6 +40,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <aros/isoascii.h>
+#include <aros/text.h>
 #include <libraries/mui.h>
 #include <libraries/gadtools.h>
 
@@ -143,9 +144,9 @@ static struct NewMenu nm[] =
   {NM_TITLE, NULL},
     {NM_ITEM, NULL, NULL, 0, 0, (APTR)MN_ABOUT},
     {NM_ITEM, NULL},
-    {NM_ITEM, NULL, "Q", 0, 0, (APTR)MN_QUIT},
+    {NM_ITEM, NULL, AROS_CONST_STRPTR("Q"), 0, 0, (APTR)MN_QUIT},
   {NM_TITLE, NULL},
-    {NM_ITEM, NULL, "U", 0, 0, (APTR)MN_UPDATE},
+    {NM_ITEM, NULL, AROS_CONST_STRPTR("U"), 0, 0, (APTR)MN_UPDATE},
     {NM_ITEM, NULL},
     {NM_ITEM, NULL, NULL, 0, 0, (APTR)MN_KILL},
     {NM_ITEM, NULL, NULL, 0, 0, (APTR)MN_FRONT},
@@ -217,26 +218,26 @@ AROS_UFH3(void, display_func,
     {
         if (msg->type == Window_type)
         {
-            array[0] = (STRPTR)__(MSG_ARRAY_WINDOW);
+            array[0] = AROS_CHAR_BUFFER((STRPTR)__(MSG_ARRAY_WINDOW));
         }
         else
         {
-            array[0] = (STRPTR)__(MSG_ARRAY_SCREEN);
+            array[0] = AROS_CHAR_BUFFER((STRPTR)__(MSG_ARRAY_SCREEN));
         }
-        array[1] = msg->address;
-        array[2] = msg->size;
-        array[3] = msg->pos;
-        array[4] = msg->status;
-        array[5] = msg->title;
+        array[1] = AROS_CHAR_BUFFER(msg->address);
+        array[2] = AROS_CHAR_BUFFER(msg->size);
+        array[3] = AROS_CHAR_BUFFER(msg->pos);
+        array[4] = AROS_CHAR_BUFFER(msg->status);
+        array[5] = AROS_CHAR_BUFFER(msg->title);
     }
     else
     {
-        array[0] = (STRPTR)__(MSG_ARRAY_0_TYPE);
-        array[1] = (STRPTR)__(MSG_ARRAY_1_ADDRESS);
-        array[2] = (STRPTR)__(MSG_ARRAY_2_SIZE);
-        array[3] = (STRPTR)__(MSG_ARRAY_3_POSITION);
-        array[4] = (STRPTR)__(MSG_ARRAY_4_STATUS);
-        array[5] = (STRPTR)__(MSG_ARRAY_5_TITLE);
+        array[0] = AROS_CHAR_BUFFER((STRPTR)__(MSG_ARRAY_0_TYPE));
+        array[1] = AROS_CHAR_BUFFER((STRPTR)__(MSG_ARRAY_1_ADDRESS));
+        array[2] = AROS_CHAR_BUFFER((STRPTR)__(MSG_ARRAY_2_SIZE));
+        array[3] = AROS_CHAR_BUFFER((STRPTR)__(MSG_ARRAY_3_POSITION));
+        array[4] = AROS_CHAR_BUFFER((STRPTR)__(MSG_ARRAY_4_STATUS));
+        array[5] = AROS_CHAR_BUFFER((STRPTR)__(MSG_ARRAY_5_TITLE));
     }
 
     AROS_USERFUNC_EXIT
@@ -300,11 +301,11 @@ AROS_UFH3(void, update_func,
     {
         entry.type = Screen_type;
         entry.aptr = scr;
-        sprintf(entry.address, "%p", scr);
-        sprintf(entry.size, "%d x %d", scr->Width, scr->Height);
-        sprintf(entry.pos, "%d x %d", scr->LeftEdge, scr->TopEdge);
+        sprintf(AROS_CHAR_BUFFER(entry.address), "%p", scr);
+        sprintf(AROS_CHAR_BUFFER(entry.size), "%d x %d", scr->Width, scr->Height);
+        sprintf(AROS_CHAR_BUFFER(entry.pos), "%d x %d", scr->LeftEdge, scr->TopEdge);
         entry.status[0] = '\0';
-        snprintf(entry.title, sizeof(entry.title) - 1, "%s", scr->Title ? (char *)scr->Title : "");
+        snprintf(AROS_CHAR_BUFFER(entry.title), sizeof(entry.title) - 1, "%s", scr->Title ? (char *)scr->Title : "");
         DoMethod(list_gad, MUIM_List_InsertSingle, &entry, MUIV_List_Insert_Bottom);
 
         /* Traverse through all Windows of current Screen */
@@ -313,14 +314,14 @@ AROS_UFH3(void, update_func,
         {
             entry.type = Window_type;
             entry.aptr = win;
-            sprintf(entry.address, "%p", win);
-            sprintf(entry.size, "%d x %d", win->Width, win->Height);
-            sprintf(entry.pos, "%d x %d", win->LeftEdge, win->TopEdge);
-            sprintf(entry.status, "%c%c%c",
+            sprintf(AROS_CHAR_BUFFER(entry.address), "%p", win);
+            sprintf(AROS_CHAR_BUFFER(entry.size), "%d x %d", win->Width, win->Height);
+            sprintf(AROS_CHAR_BUFFER(entry.pos), "%d x %d", win->LeftEdge, win->TopEdge);
+            sprintf(AROS_CHAR_BUFFER(entry.status), "%c%c%c",
                     (IsWindowVisible(win) ? ' ' : 'H'),
                     (IS_CHILD(win)        ? 'C' : ' '),
                     (HAS_CHILDREN(win)    ? 'P' : ' '));
-            snprintf(entry.title, sizeof(entry.title) - 1, "%s", win->Title ? (char *)win->Title : "");
+            snprintf(AROS_CHAR_BUFFER(entry.title), sizeof(entry.title) - 1, "%s", win->Title ? (char *)win->Title : "");
             DoMethod(list_gad, MUIM_List_InsertSingle, &entry, MUIV_List_Insert_Bottom);
 
             win = win->NextWindow;
@@ -721,28 +722,28 @@ AROS_UFH3(void, update_info_func,
                     scr = le->aptr;
                     set(page_gad, MUIA_Group_ActivePage, 0);
 
-                    sprintf(buffer, "%p", scr);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%p", scr);
                     set(info_scr_addr_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "%d", scr->LeftEdge);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%d", scr->LeftEdge);
                     set(info_scr_leftedge_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "%d", scr->TopEdge);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%d", scr->TopEdge);
                     set(info_scr_topedge_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "%d", scr->Width);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%d", scr->Width);
                     set(info_scr_width_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "%d", scr->Height);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%d", scr->Height);
                     set(info_scr_height_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "0x%08x", scr->Flags);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "0x%08x", scr->Flags);
                     set(info_scr_flags_gad, MUIA_Text_Contents, buffer);
 
                     set(info_scr_title_gad, MUIA_Text_Contents, scr->Title);
                     set(info_scr_deftitle_gad, MUIA_Text_Contents, scr->DefaultTitle);
 
-                    sprintf(buffer, "%p", scr->FirstWindow);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%p", scr->FirstWindow);
                     set(info_scr_firstwindow_gad, MUIA_Text_Contents, buffer);
 
                     break;
@@ -751,72 +752,72 @@ AROS_UFH3(void, update_info_func,
                     win = le->aptr;
                     set(page_gad, MUIA_Group_ActivePage, 1);
 
-                    sprintf(buffer, "%p", win);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%p", win);
                     set(info_win_addr_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "%p", win->NextWindow);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%p", win->NextWindow);
                     set(info_win_nextwin_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "%d", win->LeftEdge);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%d", win->LeftEdge);
                     set(info_win_leftedge_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "%d", win->TopEdge);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%d", win->TopEdge);
                     set(info_win_topedge_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "%d", win->Height);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%d", win->Height);
                     set(info_win_height_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "%d", win->Width);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%d", win->Width);
                     set(info_win_width_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "%d", win->MinWidth);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%d", win->MinWidth);
                     set(info_win_minwidth_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "%d", win->MinHeight);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%d", win->MinHeight);
                     set(info_win_minheight_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "%d", win->MaxWidth);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%d", win->MaxWidth);
                     set(info_win_maxwidth_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "%d", win->MaxHeight);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%d", win->MaxHeight);
                     set(info_win_maxheight_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "0x%08x", (unsigned int)win->Flags);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "0x%08x", (unsigned int)win->Flags);
                     set(info_win_flags_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "0x%08x", (unsigned int)win->IDCMPFlags);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "0x%08x", (unsigned int)win->IDCMPFlags);
                     set(info_win_idcmp_gad, MUIA_Text_Contents, buffer);
 
                     set(info_win_title_gad, MUIA_Text_Contents, win->Title);
 
-                    sprintf(buffer, "%d", win->ReqCount);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%d", win->ReqCount);
                     set(info_win_req_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "%p", win->WScreen);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%p", win->WScreen);
                     set(info_win_screen_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "%d", win->BorderLeft);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%d", win->BorderLeft);
                     set(info_win_borderleft_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "%d", win->BorderTop);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%d", win->BorderTop);
                     set(info_win_bordertop_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "%d", win->BorderRight);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%d", win->BorderRight);
                     set(info_win_borderright_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "%d", win->BorderBottom);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%d", win->BorderBottom);
                     set(info_win_borderbottom_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "%p", win->parent);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%p", win->parent);
                     set(info_win_parentwin_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "%p", win->firstchild);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%p", win->firstchild);
                     set(info_win_firstchild_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "%p", win->Parent);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%p", win->Parent);
                     set(info_win_parent_gad, MUIA_Text_Contents, buffer);
 
-                    sprintf(buffer, "%p", win->Descendant);
+                    sprintf(AROS_CHAR_BUFFER(buffer), "%p", win->Descendant);
                     set(info_win_descendant_gad, MUIA_Text_Contents, buffer);
 
                     break;

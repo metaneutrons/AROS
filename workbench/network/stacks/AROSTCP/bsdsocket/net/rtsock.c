@@ -172,14 +172,14 @@ struct socket *so;
     struct ifaddr *ifa = 0;
 
 #define senderr(e) { error = e; goto flush;}
-    if(m == 0 || m->m_len < sizeof(long))
+    if(m == 0 || m->m_len < (int)(sizeof(long)))
         return (ENOBUFS);
     if((m = m_pullup(m, sizeof(long))) == 0)
         return (ENOBUFS);
     if((m->m_flags & M_PKTHDR) == 0)
         panic("route_output");
     len = m->m_pkthdr.len;
-    if(len < sizeof(*rtm) ||
+    if(len < (int)(sizeof(*rtm)) ||
             len != mtod(m, struct rt_msghdr *)->rtm_msglen)
         senderr(EINVAL);
     R_Malloc(rtm, struct rt_msghdr *, len);
@@ -479,7 +479,7 @@ int error;
     m = m_gethdr(M_DONTWAIT, MT_DATA);
     if(m == 0)
         return;
-    m->m_pkthdr.len = m->m_len = MIN(len, MHLEN);
+    m->m_pkthdr.len = m->m_len = MIN(len, (int)MHLEN);
     m->m_pkthdr.rcvif = 0;
     rtm = mtod(m, struct rt_msghdr *);
     aligned_bzero_const((caddr_t)rtm, sizeof(*rtm)); /*XXX assumes sizeof(*rtm) < MHLEN*/
@@ -542,7 +542,7 @@ struct ifnet *ifp;
     m = m_gethdr(M_DONTWAIT, MT_DATA);
     if(m == 0)
         return;
-    if(len > MHLEN) {
+    if(len > (int)(MHLEN)) {
         MCLGET(m, M_DONTWAIT);
         if((m->m_flags & M_EXT) == 0) {
             m_freem(m);
@@ -614,7 +614,7 @@ struct rtentry *rt;
     m = m_gethdr(M_DONTWAIT, MT_DATA);
     if(m == 0)
         return;
-    if(len > MHLEN) {
+    if(len > (int)(MHLEN)) {
         MCLGET(m, M_DONTWAIT);
         if((m->m_flags & M_EXT) == 0) {
             m_freem(m);
@@ -658,7 +658,7 @@ struct rtentry *rt;
         m = m_gethdr(M_DONTWAIT, MT_DATA);
         if(m == 0)
             return;
-        if(len > MHLEN) {
+        if(len > (int)(MHLEN)) {
             MCLGET(m, M_DONTWAIT);
             if((m->m_flags & M_EXT) == 0) {
                 m_freem(m);
