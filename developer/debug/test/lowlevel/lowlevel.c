@@ -435,4 +435,5 @@ int main (int argc, char *argv[])
     CloseWindow(w) ;
   }
   closelibs() ;
+  return 0;
 }
