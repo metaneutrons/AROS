@@ -500,13 +500,13 @@ IPTR Coloradjust__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     }
 
     data->sliderhook.h_Entry = HookEntry;
-    data->sliderhook.h_SubEntry = (HOOKFUNC) SliderFunc;
+    data->sliderhook.h_SubEntry = SliderFunc;
 
     data->wheelhook.h_Entry = HookEntry;
-    data->wheelhook.h_SubEntry = (HOOKFUNC) WheelFunc;
+    data->wheelhook.h_SubEntry = WheelFunc;
 
     data->gradhook.h_Entry = HookEntry;
-    data->gradhook.h_SubEntry = (HOOKFUNC) GradFunc;
+    data->gradhook.h_SubEntry = GradFunc;
 
     data->rslider = rslider;
     data->gslider = gslider;

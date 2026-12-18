@@ -482,10 +482,10 @@ IPTR Popasl__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     }
 
     data->open_hook.h_Entry = HookEntry;
-    data->open_hook.h_SubEntry = (HOOKFUNC) Popasl_Open_Function;
+    data->open_hook.h_SubEntry = Popasl_Open_Function;
     data->open_hook.h_Data = data;
     data->close_hook.h_Entry = HookEntry;
-    data->close_hook.h_SubEntry = (HOOKFUNC) Popasl_Close_Function;
+    data->close_hook.h_SubEntry = Popasl_Close_Function;
     data->close_hook.h_Data = data;
     data->asl_req = asl_req;
     data->type = asl_type;
