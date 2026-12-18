@@ -194,7 +194,7 @@ nv50_disp_sv_release(struct nvif_device *device)
 				t0 = now;
 			logged++;
 			printk(KERN_NOTICE "[nouveau] sv: t=%llu us evt %08x main %08x head0 %08x\n",
-			       (now - t0) / 1000, e, m, h);
+			       (unsigned long long)((now - t0) / 1000), e, m, h);
 			le = e; lm = m; lh = h;
 		}
 	}

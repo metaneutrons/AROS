@@ -531,8 +531,8 @@ nv04_fifo = {
 	.runl = &nv04_runl,
 	.engn = &nv04_engn,
 	.engn_sw = &nv04_engn,
-	.cgrp = {{                        }, &nv04_cgrp },
-	.chan = {{ 0, 0, NV03_CHANNEL_DMA }, &nv04_chan },
+	.cgrp = {{                        }, &nv04_cgrp, .force = 0 },
+	.chan = {{ 0, 0, NV03_CHANNEL_DMA, .func = NULL }, &nv04_chan },
 };
 
 int

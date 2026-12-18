@@ -45,7 +45,7 @@ Sana2PrintFault(const char *banner, struct IOSana2Req *ios2)
 {
   register WORD err = ios2->ios2_Req.io_Error;
   register ULONG werr = ios2->ios2_WireError;
-  CONST_STRPTR serr;
+  const char *serr;
 
   if (err >= sana2io_nerr || -err > io_nerr) {
     serr = io_errlist[0];
@@ -57,12 +57,12 @@ Sana2PrintFault(const char *banner, struct IOSana2Req *ios2)
   }
 
   if (banner)
-      Printf("%s: ", banner);
+      Printf((CONST_STRPTR)"%s: ", banner);
 
-  if (werr == 0 || werr >= sana2wire_nerr) {
-      Printf("%s\n", serr);
+  if (werr == 0 || werr >= (ULONG)sana2wire_nerr) {
+      Printf((CONST_STRPTR)"%s\n", serr);
   } else {
-      Printf("%s (%s)\n", serr, sana2wire_errlist[werr]);
+      Printf((CONST_STRPTR)"%s (%s)\n", serr, sana2wire_errlist[werr]);
   }
 
 }

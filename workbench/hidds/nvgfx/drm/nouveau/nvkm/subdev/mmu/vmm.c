@@ -1003,7 +1003,7 @@ static void
 nvkm_vma_dump(struct nvkm_vma *vma)
 {
 	printk(KERN_ERR "%016llx %016llx %c%c%c%c%c%c%c%c %p\n",
-	       vma->addr, (u64)vma->size,
+	       (unsigned long long)vma->addr, (unsigned long long)((u64)vma->size),
 	       vma->used ? '-' : 'F',
 	       vma->mapref ? 'R' : '-',
 	       vma->sparse ? 'S' : '-',
@@ -1287,7 +1287,7 @@ nvkm_vmm_pfn_map(struct nvkm_vmm *vmm, u8 shift, u64 addr, u64 size, u64 *pfn)
 			    !IS_ALIGNED(size, 1ULL << shift) ||
 	    addr + size < addr || addr + size > vmm->limit) {
 		VMM_DEBUG(vmm, "paged map %d %d %016llx %016llx\n",
-			  shift, page->shift, addr, size);
+			  shift, page->shift, (unsigned long long)addr, (unsigned long long)size);
 		return -EINVAL;
 	}
 
@@ -1459,7 +1459,7 @@ nvkm_vmm_map_valid(struct nvkm_vmm *vmm, struct nvkm_vma *vma,
 	    !IS_ALIGNED(   map->offset, 1ULL << map->page->shift) ||
 	    nvkm_memory_page(map->memory) < map->page->shift) {
 		VMM_DEBUG(vmm, "alignment %016llx %016llx %016llx %d %d",
-		    vma->addr, (u64)vma->size, map->offset, map->page->shift,
+		    (unsigned long long)vma->addr, (unsigned long long)((u64)vma->size), (unsigned long long)map->offset, map->page->shift,
 		    nvkm_memory_page(map->memory));
 		return -EINVAL;
 	}
@@ -1491,8 +1491,8 @@ nvkm_vmm_map_locked(struct nvkm_vmm *vmm, struct nvkm_vma *vma,
 	/* Make sure we won't overrun the end of the memory object. */
 	if (unlikely(nvkm_memory_size(map->memory) < map->offset + vma->size)) {
 		VMM_DEBUG(vmm, "overrun %016llx %016llx %016llx",
-			  nvkm_memory_size(map->memory),
-			  map->offset, (u64)vma->size);
+			  (unsigned long long)nvkm_memory_size(map->memory),
+			  (unsigned long long)map->offset, (unsigned long long)((u64)vma->size));
 		return -EINVAL;
 	}
 
@@ -1709,12 +1709,12 @@ nvkm_vmm_get_locked(struct nvkm_vmm *vmm, bool getref, bool mapref, bool sparse,
 
 	VMM_TRACE(vmm, "getref %d mapref %d sparse %d "
 		       "shift: %d align: %d size: %016llx",
-		  getref, mapref, sparse, shift, align, size);
+		  getref, mapref, sparse, shift, align, (unsigned long long)size);
 
 	/* Zero-sized, or lazily-allocated sparse VMAs, make no sense. */
 	if (unlikely(!size || (!getref && !mapref && sparse))) {
 		VMM_DEBUG(vmm, "args %016llx %d %d %d",
-			  size, getref, mapref, sparse);
+			  (unsigned long long)size, getref, mapref, sparse);
 		return -EINVAL;
 	}
 
@@ -1726,7 +1726,7 @@ nvkm_vmm_get_locked(struct nvkm_vmm *vmm, bool getref, bool mapref, bool sparse,
 	 */
 	if (unlikely((getref || vmm->func->page_block) && !shift)) {
 		VMM_DEBUG(vmm, "page size required: %d %016llx",
-			  getref, vmm->func->page_block);
+			  getref, (unsigned long long)vmm->func->page_block);
 		return -EINVAL;
 	}
 
@@ -1740,7 +1740,7 @@ nvkm_vmm_get_locked(struct nvkm_vmm *vmm, bool getref, bool mapref, bool sparse,
 		}
 
 		if (!page->shift || !IS_ALIGNED(size, 1ULL << page->shift)) {
-			VMM_DEBUG(vmm, "page %d %016llx", shift, size);
+			VMM_DEBUG(vmm, "page %d %016llx", shift, (unsigned long long)size);
 			return -EINVAL;
 		}
 		align = max_t(u8, align, shift);

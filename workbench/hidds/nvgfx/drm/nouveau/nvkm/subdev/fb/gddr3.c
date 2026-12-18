@@ -48,14 +48,14 @@ ramgddr3_cl_lo[] = {
 	/* XXX: Per Samsung docs, are these used? They overlap with Qimonda */
 	/* { 4, 4 }, { 5, 5 }, { 6, 6 }, { 12, 8 }, { 13, 9 }, { 14, 10 },
 	 * { 15, 11 }, */
-	{ -1 }
+	{ -1, .enc = 0 }
 };
 
 static const struct ramxlat
 ramgddr3_cl_hi[] = {
 	{ 10, 2 }, { 11, 3 }, { 12, 4 }, { 13, 5 }, { 14, 6 }, { 15, 7 },
 	{ 16, 0 }, { 17, 1 },
-	{ -1 }
+	{ -1, .enc = 0 }
 };
 
 static const struct ramxlat
@@ -64,7 +64,7 @@ ramgddr3_wr_lo[] = {
 	{ 11, 0 }, { 13 , 1 },
 	/* the below are mentioned in some, but not all, gddr3 docs */
 	{ 4, 0 }, { 6, 3 }, { 12, 1 },
-	{ -1 }
+	{ -1, .enc = 0 }
 };
 
 int

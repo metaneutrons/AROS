@@ -26,18 +26,18 @@
 
 #define AFB_PRIVATE	15	/* Just what it says */
 
-#define AFF_68010	(1L<<0)
-#define AFF_68020	(1L<<1)
-#define AFF_68030	(1L<<2)
-#define AFF_68040	(1L<<3)
-#define AFF_68060	(1L<<7)
-#define AFF_68080	(1L<<10)                                /* Apollo 'AC68080' */
+#define AFF_68010	(1L<<AFB_68010)
+#define AFF_68020	(1L<<AFB_68020)
+#define AFF_68030	(1L<<AFB_68030)
+#define AFF_68040	(1L<<AFB_68040)
+#define AFF_68060	(1L<<AFB_68060)
+#define AFF_68080	(1L<<AFB_68080)                                /* Apollo 'AC68080' */
 
-#define AFF_68881	(1L<<4)
-#define AFF_68882	(1L<<5)
-#define	AFF_FPU40	(1L<<6)
+#define AFF_68881	(1L<<AFB_68881)
+#define AFF_68882	(1L<<AFB_68882)
+#define	AFF_FPU40	(1L<<AFB_FPU40)
 
-#define AFF_PRIVATE	(1L<<15)
+#define AFF_PRIVATE	(1L<<AFB_PRIVATE)
 
 /* #define AFB_RESERVED8   8 */
 /* #define AFB_RESERVED9   9 */

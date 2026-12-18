@@ -14,7 +14,9 @@ GRUB2_VERSION             := @target_grub2_version@
 GRUB2_SPLASHIMG           := @grub2_splash@
 GRUB2_USELZMA             := @host_has_lzma@
 GRUB2_USEEFISHIM          := @host_has_libelf@
-ifeq ($(GRUB2_USELZMA),yes)
+ifeq (@aros_target_bootloader@,uefi)
+AROS_PACKAGE_FMT          := xz
+else ifeq ($(GRUB2_USELZMA),yes)
 ifeq ($(AROS_TARGET_CPU),x86_64)
 AROS_PACKAGE_FMT          := xz
 else

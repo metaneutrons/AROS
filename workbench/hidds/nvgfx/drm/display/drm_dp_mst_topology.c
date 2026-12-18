@@ -588,7 +588,7 @@ drm_dp_decode_sideband_req(const struct drm_dp_sideband_msg_tx *raw,
 		break;
 	case DP_QUERY_STREAM_ENC_STATUS:
 		req->u.enc_status.stream_id = buf[idx++];
-		for (i = 0; i < sizeof(req->u.enc_status.client_id); i++)
+		for (i = 0; (size_t)i < sizeof(req->u.enc_status.client_id); i++)
 			req->u.enc_status.client_id[i] = buf[idx++];
 
 		req->u.enc_status.stream_event = FIELD_GET(GENMASK(1, 0),
@@ -4653,7 +4653,7 @@ void drm_dp_mst_atomic_wait_for_dependencies(struct drm_atomic_state *state)
 	int i, j, ret;
 
 	for_each_oldnew_mst_mgr_in_state(state, mgr, old_mst_state, new_mst_state, i) {
-		for (j = 0; j < old_mst_state->num_commit_deps; j++) {
+		for (j = 0; (size_t)j < old_mst_state->num_commit_deps; j++) {
 			ret = drm_crtc_commit_wait(old_mst_state->commit_deps[j]);
 			if (ret < 0)
 				drm_err(state->dev, "Failed to wait for %s: %d\n",
@@ -5000,7 +5000,7 @@ void drm_dp_mst_dump_topology(struct seq_file *m,
 			seq_putc(m, buf[i]);
 		seq_printf(m, " revision: hw: %x.%x sw: %x.%x\n",
 			   buf[0x9] >> 4, buf[0x9] & 0xf, buf[0xa], buf[0xb]);
-		if (dump_dp_payload_table(mgr, buf))
+		if (dump_dp_payload_table(mgr, (char *)buf))
 			seq_printf(m, "payload table: %*ph\n", DP_PAYLOAD_TABLE_SIZE, buf);
 	}
 
@@ -5181,7 +5181,7 @@ static void drm_dp_mst_destroy_state(struct drm_private_obj *obj,
 		kfree(pos);
 	}
 
-	for (i = 0; i < mst_state->num_commit_deps; i++)
+	for (i = 0; (size_t)i < mst_state->num_commit_deps; i++)
 		drm_crtc_commit_put(mst_state->commit_deps[i]);
 
 	kfree(mst_state->commit_deps);

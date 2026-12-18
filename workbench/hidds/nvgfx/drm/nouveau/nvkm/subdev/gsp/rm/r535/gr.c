@@ -130,8 +130,8 @@ r535_gr_promote_ctx(struct r535_gr *gr, bool golden, struct nvkm_vmm *vmm,
 
 		nvkm_debug(subdev,
 			   "promote %02d: pa %016llx/%08x sz %016llx va %016llx init:%d nm:%d\n",
-			   entry->bufferId, entry->gpuPhysAddr, entry->physAttr, entry->size,
-			   entry->gpuVirtAddr, entry->bInitialize, entry->bNonmapped);
+			   entry->bufferId, (unsigned long long)entry->gpuPhysAddr, entry->physAttr, (unsigned long long)entry->size,
+			   (unsigned long long)entry->gpuVirtAddr, entry->bInitialize, entry->bNonmapped);
 
 		ctrl->entryCount++;
 	}
@@ -203,7 +203,7 @@ r535_gr_get_ctxbuf_info(struct r535_gr *gr, int i,
 	u8 align, page;
 	int id;
 
-	for (id = 0; id < ARRAY_SIZE(map); id++) {
+	for (id = 0; (size_t)id < ARRAY_SIZE(map); id++) {
 		if (map[id].id0 == i)
 			break;
 	}
@@ -261,7 +261,7 @@ r535_gr_get_ctxbufs_info(struct r535_gr *gr)
 	if (WARN_ON(IS_ERR(info)))
 		return PTR_ERR(info);
 
-	for (int i = 0; i < ARRAY_SIZE(info->engineContextBuffersInfo[0].engine); i++)
+	for (size_t i = 0; i < ARRAY_SIZE(info->engineContextBuffersInfo[0].engine); i++)
 		r535_gr_get_ctxbuf_info(gr, i, &info->engineContextBuffersInfo[0].engine[i]);
 
 	nvkm_gsp_rm_ctrl_done(&gsp->internal.device.subdevice, info);

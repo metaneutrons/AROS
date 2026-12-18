@@ -29,7 +29,7 @@ static const struct nvkm_falcon_func
 gt215_msppp = {
 	.init = g98_msppp_init,
 	.sclass = {
-		{ -1, -1, GT212_MSPPP },
+		{ -1, -1, GT212_MSPPP, .func = NULL },
 		{}
 	}
 };

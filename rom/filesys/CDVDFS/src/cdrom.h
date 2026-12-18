@@ -57,6 +57,7 @@ typedef struct CDROM {
   unsigned short	split_cache;
   unsigned short	cache_reclaimed;
   unsigned short	cache_mem_handler_added;
+  BOOL            skip_toc;
   unsigned char		sense[20];
   short			lun;
   short			buffers_cnt;

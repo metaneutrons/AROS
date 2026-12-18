@@ -139,7 +139,7 @@ nouveau_exec_job_run(struct nouveau_job *job)
 		return ERR_PTR(ret);
 	}
 
-	for (i = 0; i < exec_job->push.count; i++) {
+	for (i = 0; (unsigned)i < exec_job->push.count; i++) {
 		struct drm_nouveau_exec_push *p = &exec_job->push.s[i];
 		bool no_prefetch = p->flags & DRM_NOUVEAU_EXEC_PUSH_NO_PREFETCH;
 
@@ -208,7 +208,7 @@ nouveau_exec_job_init(struct nouveau_exec_job **pjob,
 	struct nouveau_job_args args = {};
 	int i, ret;
 
-	for (i = 0; i < __args->push.count; i++) {
+	for (i = 0; (unsigned)i < __args->push.count; i++) {
 		struct drm_nouveau_exec_push *p = &__args->push.s[i];
 
 		if (unlikely(p->va_len > NV50_DMA_PUSH_MAX_LENGTH)) {

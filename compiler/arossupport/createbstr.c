@@ -11,7 +11,7 @@
 BSTR CreateBSTR(CONST_STRPTR src)
 {
     STRPTR dst;
-    ULONG len = strlen(src);
+    ULONG len = strlen((const char *)src);
     ULONG size = AROS_BSTR_MEMSIZE4LEN(len);
 
     dst = AllocVec(size, MEMF_ANY);

@@ -59,7 +59,7 @@
     struct MsgPort *port = NULL, *rexxport;
     LONG retval = ERR10_003;
     
-    RexxSysBase = OpenLibrary("rexxsyslib.library", 0);
+    RexxSysBase = OpenLibrary((CONST_STRPTR)"rexxsyslib.library", 0);
     if (RexxSysBase==NULL) goto cleanup;
     
     if (!IsRexxMsg(msg))
@@ -68,7 +68,7 @@
         goto cleanup;
     }
     
-    rexxport = FindPort("REXX");
+    rexxport = FindPort((CONST_STRPTR)"REXX");
     if (rexxport==NULL)
     {
         retval = ERR10_013;
@@ -82,7 +82,7 @@
     msg2->rm_Private1 = msg->rm_Private1;
     msg2->rm_Private2 = msg->rm_Private2;
     msg2->rm_Action = RXGETVAR | 1;
-    msg2->rm_Args[0] = (IPTR)CreateArgstring(varname, strlen(varname));
+    msg2->rm_Args[0] = (IPTR)CreateArgstring(varname, strlen((const char *)varname));
     if (msg2->rm_Args[0]==0) goto cleanup;
     
     PutMsg(rexxport, (struct Message *)msg2);

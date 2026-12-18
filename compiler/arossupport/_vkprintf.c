@@ -85,7 +85,7 @@ static inline int _vkprintf_strlen(const char *c)
 int _vkprintf (const char * format, va_list args)
 {
 #if defined(FULL_SPECIFIERS)
-        const unsigned char *const __arossupport_char_decimalpoint = ".";
+        const unsigned char *const __arossupport_char_decimalpoint = (const unsigned char *)".";
 #endif
 
 #include "fmtprintf.c"

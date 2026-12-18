@@ -1083,7 +1083,7 @@ gk104_ram_calc_xits(struct gk104_ram *ram, struct nvkm_ram_data *next)
 		}
 	}
 
-	for (i = 0; i < ARRAY_SIZE(fuc->r_mr); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(fuc->r_mr); i++) {
 		if (ram_have(fuc, mr[i]))
 			ram->base.mr[i] = ram_rd32(fuc, mr[i]);
 	}
@@ -1318,7 +1318,7 @@ gk104_ram_train_type(struct nvkm_ram *ram, int i, u8 ramcfg,
 					    remap)))
 			return -EINVAL;
 
-		for (i = 0; i < ARRAY_SIZE(value->data); i++)
+		for (i = 0; (size_t)i < ARRAY_SIZE(value->data); i++)
 			value->data[i] = remap->data[value->data[i]];
 	} else
 	if (M0209E.v02_07 != 1)

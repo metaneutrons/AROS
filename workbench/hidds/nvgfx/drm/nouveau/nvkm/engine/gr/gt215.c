@@ -33,12 +33,12 @@ gt215_gr = {
 	.tlb_flush = g84_gr_tlb_flush,
 	.units = nv50_gr_units,
 	.sclass = {
-		{ -1, -1, NV_NULL_CLASS, &nv50_gr_object },
-		{ -1, -1, NV50_TWOD, &nv50_gr_object },
-		{ -1, -1, NV50_MEMORY_TO_MEMORY_FORMAT, &nv50_gr_object },
-		{ -1, -1, NV50_COMPUTE, &nv50_gr_object },
-		{ -1, -1, GT214_TESLA, &nv50_gr_object },
-		{ -1, -1, GT214_COMPUTE, &nv50_gr_object },
+		{ -1, -1, NV_NULL_CLASS, &nv50_gr_object, .ctor = NULL },
+		{ -1, -1, NV50_TWOD, &nv50_gr_object, .ctor = NULL },
+		{ -1, -1, NV50_MEMORY_TO_MEMORY_FORMAT, &nv50_gr_object, .ctor = NULL },
+		{ -1, -1, NV50_COMPUTE, &nv50_gr_object, .ctor = NULL },
+		{ -1, -1, GT214_TESLA, &nv50_gr_object, .ctor = NULL },
+		{ -1, -1, GT214_COMPUTE, &nv50_gr_object, .ctor = NULL },
 		{}
 	}
 };

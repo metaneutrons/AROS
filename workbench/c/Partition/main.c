@@ -206,6 +206,10 @@ static struct PartitionHandle *CreateGPTPartition(struct PartitionHandle *root,
         PT_NAME, (IPTR)name, PT_BOOTABLE, bootable, PT_AUTOMOUNT, TRUE, TAG_DONE);
 }
 
+#ifndef BIOS_BOOT_MIB
+#define BIOS_BOOT_MIB 1
+#endif
+
 static LONG CreateGPTLayout(struct PartitionHandle *root, ULONG sysSize,
     ULONG workSize, const struct PartitionType *sysType, const struct PartitionType *workType)
 {
@@ -249,7 +253,7 @@ static LONG CreateGPTLayout(struct PartitionHandle *root, ULONG sysSize,
                 hasESP = TRUE;
         }
     }
-    biosblocks = hasBIOS ? 0 : align;
+    biosblocks = hasBIOS ? 0 : BIOS_BOOT_MIB * align;
 
     /* Find the largest aligned gap; handles need not be ordered by LBA. */
     candidate = first;

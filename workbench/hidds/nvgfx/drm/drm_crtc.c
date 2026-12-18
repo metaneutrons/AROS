@@ -733,7 +733,7 @@ int drm_mode_setcrtc(struct drm_device *dev, void *data,
 	if (crtc_req->mode_valid) {
 		/* If we have a mode we need a framebuffer. */
 		/* If we pass -1, set the mode with the currently bound fb */
-		if (crtc_req->fb_id == -1) {
+		if (crtc_req->fb_id == ~0U) {
 			struct drm_framebuffer *old_fb;
 
 			if (plane->state)
@@ -791,7 +791,7 @@ int drm_mode_setcrtc(struct drm_device *dev, void *data,
 		if (!plane->format_default) {
 			if (!drm_plane_has_format(plane, fb->format->format, fb->modifier)) {
 				drm_dbg_kms(dev, "Invalid pixel format %p4cc, modifier 0x%llx\n",
-					    &fb->format->format, fb->modifier);
+					    &fb->format->format, (unsigned long long)fb->modifier);
 				ret = -EINVAL;
 				goto out;
 			}
@@ -834,7 +834,7 @@ int drm_mode_setcrtc(struct drm_device *dev, void *data,
 			goto out;
 		}
 
-		for (i = 0; i < crtc_req->count_connectors; i++) {
+		for (i = 0; (unsigned)i < crtc_req->count_connectors; i++) {
 			connector_set[i] = NULL;
 			set_connectors_ptr = (uint32_t __user *)(unsigned long)crtc_req->set_connectors_ptr;
 			if (get_user(out_id, &set_connectors_ptr[i])) {

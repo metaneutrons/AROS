@@ -1179,7 +1179,7 @@ drm_sched_pick_best(struct drm_gpu_scheduler **sched_list,
 	int i;
 	unsigned int min_score = UINT_MAX, num_score;
 
-	for (i = 0; i < num_sched_list; ++i) {
+	for (i = 0; (unsigned)i < num_sched_list; ++i) {
 		sched = sched_list[i];
 
 		if (!sched->ready) {

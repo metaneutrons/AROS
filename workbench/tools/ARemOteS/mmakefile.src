@@ -1,0 +1,14 @@
+# Copyright (C) 2026, The AROS Development Team. All rights reserved.
+
+include $(SRCDIR)/config/aros.cfg
+
+FILES := main stream protocol service path files_aros screen_aros
+
+#MM- workbench-tools : workbench-tools-aremotes
+#MM  workbench-tools-aremotes : includes linklibs
+
+%build_prog mmake=workbench-tools-aremotes \
+    progname=ARemOteS targetdir=$(AROS_TOOLS) \
+    files=$(FILES)
+
+%common

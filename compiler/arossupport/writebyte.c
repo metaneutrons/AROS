@@ -50,6 +50,6 @@
 ******************************************************************************/
 {
     struct BEIOM_Write wr = {BEIO_WRITE, data};
-    return (CallHookA (hook, stream, &wr) != EOF);
+    return (CallHookA (hook, stream, &wr) != (IPTR)EOF);
 } /* WriteByte */
 

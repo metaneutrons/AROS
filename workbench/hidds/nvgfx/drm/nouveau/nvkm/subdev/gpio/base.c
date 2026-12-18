@@ -183,7 +183,7 @@ nvkm_gpio_init(struct nvkm_subdev *subdev)
 		nvkm_gpio_reset(gpio, DCB_GPIO_UNUSED);
 
 	if (nvkm_boolopt(subdev->device->cfgopt, "NvPowerChecks", true)) {
-		for (i = 0; i < ARRAY_SIZE(power_checks); ++i) {
+		for (i = 0; (size_t)i < ARRAY_SIZE(power_checks); ++i) {
 			ret = nvkm_gpio_find(gpio, 0, power_checks[i],
 					     DCB_GPIO_UNUSED, &func);
 			if (ret)

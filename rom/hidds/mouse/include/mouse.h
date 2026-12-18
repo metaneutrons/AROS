@@ -94,7 +94,7 @@ static inline OOP_MethodID HIDD_Mouse_GetMethodBase(OOP_Object *obj)
     {
         struct Library *OOPBase = (struct Library *)OOP_OOPBASE(obj);
 
-        MouseMethodBase = OOP_GetMethodID(IID_Hidd_Mouse, 0);
+        MouseMethodBase = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_Mouse, 0);
     }
 
     return MouseMethodBase;

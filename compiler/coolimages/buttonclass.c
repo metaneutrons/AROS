@@ -75,11 +75,12 @@ static void getgadgetcoords(struct Gadget *gad, struct GadgetInfo *gi,
 static IPTR coolbutton_new(Class * cl, Object * o, struct opSet * msg)
 {
     struct CoolButtonData *data;
+    static UBYTE frameClass[] = FRAMEICLASS;
     struct TagItem fitags[] =
     {
         { IA_FrameType , FRAME_BUTTON },
         { IA_EdgesOnly , FALSE        },
-        { TAG_DONE                    }
+        { TAG_DONE, 0                 }
     };
     
     o = (Object *)DoSuperMethodA(cl, o, (Msg)msg);
@@ -89,7 +90,7 @@ static IPTR coolbutton_new(Class * cl, Object * o, struct opSet * msg)
         data = INST_DATA(cl, o);
         
         data->image = (struct CoolImage *)GetTagData(COOLBT_CoolImage, 0, msg->ops_AttrList);
-        data->frame = NewObjectA(NULL, FRAMEICLASS, fitags);
+        data->frame = NewObjectA(NULL, frameClass, fitags);
 
         if (!data->frame)
         {
@@ -162,7 +163,7 @@ static IPTR coolbutton_render(Class *cl, Object *o, struct gpRender *msg)
     {
         {IA_Width   , 0 },
         {IA_Height  , 0 },
-        {TAG_DONE       }
+        {TAG_DONE, 0    }
     };
     WORD                    x, y, w, h;
 
@@ -189,7 +190,7 @@ static IPTR coolbutton_render(Class *cl, Object *o, struct gpRender *msg)
     
     if (text)
     {
-        WORD len = strlen(text);
+        WORD len = strlen((const char *)text);
         WORD tx = x, ty = y;
         
         SetFont(msg->gpr_RPort, msg->gpr_GInfo->gi_DrInfo->dri_Font);
@@ -326,7 +327,7 @@ BOOL InitCoolButtonClass(struct Library *CyberGfxBase)
     {
         if (!cool_buttonclass)
         {
-            cool_buttonclass = MakeClass(NULL, BUTTONGCLASS, NULL, sizeof(struct CoolButtonData), 0UL);
+            cool_buttonclass = MakeClass(NULL, (ClassID)BUTTONGCLASS, NULL, sizeof(struct CoolButtonData), 0UL);
         }
         
         if (cool_buttonclass)

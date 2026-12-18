@@ -603,9 +603,9 @@ gk20a_clk = {
 	.pstates = gk20a_pstates,
 	.nr_pstates = ARRAY_SIZE(gk20a_pstates),
 	.domains = {
-		{ nv_clk_src_crystal, 0xff },
+		{ nv_clk_src_crystal, 0xff, .flags = 0 },
 		{ nv_clk_src_gpc, 0xff, 0, "core", GK20A_CLK_GPC_MDIV },
-		{ nv_clk_src_max }
+		{ nv_clk_src_max, .bios = 0 }
 	}
 };
 
