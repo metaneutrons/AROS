@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2001, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -81,7 +81,7 @@
         }
         else
         {
-            DEBUG_BADFILTER(dprintf("SetFilterIX: ix_Version == %lu (should be %lu)!\n", ix->ix_Version, IX_VERSION));
+            DEBUG_BADFILTER(dprintf("SetFilterIX: ix_Version == %u (should be %d)!\n", ix->ix_Version, IX_VERSION));
             filter->co_Error |= COERR_BADFILTER;
         }
     }

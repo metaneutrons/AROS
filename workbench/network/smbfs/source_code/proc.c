@@ -2872,7 +2872,7 @@ smb_printerr (int class, int num)
 
 		if (!err_classes[i].err_msgs)
 		{
-			ReportError("%s - %ld.", err_classes[i].class, num);
+			ReportError("%s - %d.", err_classes[i].class, num);
 
 			LOG (("%s - %ld\n", err_classes[i].class, num));
 			return;
@@ -2892,7 +2892,7 @@ smb_printerr (int class, int num)
 		}
 	}
 
-	ReportError ("Unknown error - (%ld, %ld).", class, num);
+	ReportError ("Unknown error - (%d, %d).", class, num);
 
 	LOG (("Unknown error - (%ld, %ld)\n", class, num));
 }
