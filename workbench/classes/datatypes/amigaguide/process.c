@@ -168,7 +168,7 @@ ULONG agdtm_rexxcmd(Class *cl, Object *obj, struct RexxMsg *msg)
       {
          UBYTE numbuf[32];
          mysprintf(cb, numbuf, sizeof(numbuf), "%ld", data->ag_File->agf_NodeCount);
-	 msg->rm_Result2 = (IPTR) CreateArgstring(numbuf,strlen(numbuf));
+	 msg->rm_Result2 = (IPTR) CreateArgstring(numbuf,strlen(AROS_CSTR(numbuf)));
       } else if(!Stricmp(cmd, "BEEP"))
       {
          DisplayBeep(NULL);
@@ -233,7 +233,7 @@ RegCall GetA4 void asyncmethodfunc(void)
                    "%s.%ld", data->ag_ARexxPortName, ++i);
       } while(FindPort(data->ag_RexxName) != NULL);
 
-      rexxport->mp_Node.ln_Name = data->ag_RexxName;
+      rexxport->mp_Node.ln_Name = AROS_CHAR_BUFFER(data->ag_RexxName);
       AddPort(rexxport);
       Permit();
       DB(("arexx port is %s\n", data->ag_RexxName));
