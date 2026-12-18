@@ -8622,3 +8622,156 @@ diff -ruN mesa-26.3.0/src/nouveau/compiler/nak_nir_lower_image_addrs.c mesa-26.3
 @@ -535 +535 @@
 -   for (int i = 0; i < cdim; i++) {
 +   for (unsigned i = 0; i < cdim; i++) {
+diff -ruN mesa-26.3.0/src/nouveau/vulkan/nvk_cmd_copy.c mesa-26.3.0.aros/src/nouveau/vulkan/nvk_cmd_copy.c
+--- mesa-26.3.0/src/nouveau/vulkan/nvk_cmd_copy.c
++++ mesa-26.3.0.aros/src/nouveau/vulkan/nvk_cmd_copy.c
+@@ -143,0 +144 @@
++#ifndef NDEBUG
+@@ -149,0 +151 @@
++#endif
+@@ -159,0 +162 @@
++#ifndef NDEBUG
+@@ -165,0 +169 @@
++#endif
+diff -ruN mesa-26.3.0/src/nouveau/vulkan/nvk_cmd_draw.c mesa-26.3.0.aros/src/nouveau/vulkan/nvk_cmd_draw.c
+--- mesa-26.3.0/src/nouveau/vulkan/nvk_cmd_draw.c
++++ mesa-26.3.0.aros/src/nouveau/vulkan/nvk_cmd_draw.c
+@@ -1505,0 +1506 @@
++#ifndef NDEBUG
+@@ -1506,0 +1508 @@
++#endif
+@@ -1576 +1578 @@
+-      for (int i = 0; i < zcull_info.subregion_count; i++) {
++      for (uint32_t i = 0; i < zcull_info.subregion_count; i++) {
+@@ -1589,2 +1591 @@
+-      uint32_t end_count = nv_push_dw_count(p);
+-      assert(end_count - start_count <= zcull_count);
++      assert(nv_push_dw_count(p) - start_count <= zcull_count);
+@@ -1909 +1910 @@
+-   assert(stage < ARRAY_SIZE(cmd->state.gfx.shaders));
++   assert((size_t)stage < ARRAY_SIZE(cmd->state.gfx.shaders));
+@@ -2680 +2681 @@
+-   const uint32_t xmin = MIN2(sr_max, s->offset.x);
++   const uint32_t xmin = MIN2(sr_max, (uint32_t)s->offset.x);
+@@ -2682 +2683 @@
+-   const uint32_t ymin = MIN2(sr_max, s->offset.y);
++   const uint32_t ymin = MIN2(sr_max, (uint32_t)s->offset.y);
+@@ -2811 +2812 @@
+-            xmin = MIN2(sr_max, r->offset.x);
++            xmin = MIN2(sr_max, (uint32_t)r->offset.x);
+@@ -2813 +2814 @@
+-            ymin = MIN2(sr_max, r->offset.y);
++            ymin = MIN2(sr_max, (uint32_t)r->offset.y);
+@@ -3216,0 +3218 @@
++#ifndef NDEBUG
+@@ -3227,0 +3230 @@
++#endif
+@@ -3592,0 +3596 @@
++#ifndef NDEBUG
+@@ -3600 +3604 @@
+-   for (int i = 0; i < ARRAY_SIZE(expected_table); i++) {
++   for (unsigned i = 0; i < ARRAY_SIZE(expected_table); i++) {
+@@ -3635,0 +3640 @@
++#endif
+@@ -4571,0 +4577 @@
++#ifndef NDEBUG
+@@ -4604,0 +4611 @@
++#endif
+diff -ruN mesa-26.3.0/src/nouveau/vulkan/nvk_cmd_indirect.c mesa-26.3.0.aros/src/nouveau/vulkan/nvk_cmd_indirect.c
+--- mesa-26.3.0/src/nouveau/vulkan/nvk_cmd_indirect.c
++++ mesa-26.3.0.aros/src/nouveau/vulkan/nvk_cmd_indirect.c
+@@ -1327 +1327 @@
+-   const uint32_t num_buffers = DIV_ROUND_UP(info->copyCount, cmds_per_buffer);
++   const uint32_t num_buffers = DIV_ROUND_UP((uint64_t)info->copyCount, cmds_per_buffer);
+@@ -1347 +1347 @@
+-   for (int i = 0; i < info->copyCount; i += cmds_per_buffer) {
++   for (uint32_t i = 0; i < info->copyCount; ) {
+@@ -1362,0 +1363 @@
++      i += count;
+@@ -1374 +1375 @@
+-   for (int i = 0; i < info->copyCount; i += cmds_per_buffer) {
++   for (uint32_t i = 0; i < info->copyCount; ) {
+@@ -1381,0 +1383 @@
++      i += count;
+diff -ruN mesa-26.3.0/src/nouveau/vulkan/nvk_cmd_meta.c mesa-26.3.0.aros/src/nouveau/vulkan/nvk_cmd_meta.c
+--- mesa-26.3.0/src/nouveau/vulkan/nvk_cmd_meta.c
++++ mesa-26.3.0.aros/src/nouveau/vulkan/nvk_cmd_meta.c
+@@ -323 +323 @@
+-   for (int l = 0; l < nil_image->num_levels; l++) {
++   for (unsigned l = 0; l < nil_image->num_levels; l++) {
+diff -ruN mesa-26.3.0/src/nouveau/vulkan/nvk_device_memory.c mesa-26.3.0.aros/src/nouveau/vulkan/nvk_device_memory.c
+--- mesa-26.3.0/src/nouveau/vulkan/nvk_device_memory.c
++++ mesa-26.3.0.aros/src/nouveau/vulkan/nvk_device_memory.c
+@@ -437,0 +438 @@
++#ifndef NDEBUG
+@@ -440,0 +442 @@
++#endif
+@@ -484,0 +487 @@
++#ifndef NDEBUG
+@@ -487,0 +491 @@
++#endif
+diff -ruN mesa-26.3.0/src/nouveau/vulkan/nvk_host_copy.c mesa-26.3.0.aros/src/nouveau/vulkan/nvk_host_copy.c
+--- mesa-26.3.0/src/nouveau/vulkan/nvk_host_copy.c
++++ mesa-26.3.0.aros/src/nouveau/vulkan/nvk_host_copy.c
+@@ -574,0 +575 @@
++#ifndef NDEBUG
+@@ -580,0 +582 @@
++#endif
+diff -ruN mesa-26.3.0/src/nouveau/vulkan/nvk_instance.c mesa-26.3.0.aros/src/nouveau/vulkan/nvk_instance.c
+--- mesa-26.3.0/src/nouveau/vulkan/nvk_instance.c
++++ mesa-26.3.0.aros/src/nouveau/vulkan/nvk_instance.c
+@@ -236,0 +237 @@
++#ifndef __AROS__
+@@ -238,0 +240 @@
++#endif
+diff -ruN mesa-26.3.0/src/nouveau/vulkan/nvk_nir_lower_descriptors.c mesa-26.3.0.aros/src/nouveau/vulkan/nvk_nir_lower_descriptors.c
+--- mesa-26.3.0/src/nouveau/vulkan/nvk_nir_lower_descriptors.c
++++ mesa-26.3.0.aros/src/nouveau/vulkan/nvk_nir_lower_descriptors.c
+@@ -698 +698 @@
+-      int components32 = num_components * bit_size / 32;
++      unsigned components32 = num_components * bit_size / 32;
+diff -ruN mesa-26.3.0/src/nouveau/vulkan/nvk_query_pool.c mesa-26.3.0.aros/src/nouveau/vulkan/nvk_query_pool.c
+--- mesa-26.3.0/src/nouveau/vulkan/nvk_query_pool.c
++++ mesa-26.3.0.aros/src/nouveau/vulkan/nvk_query_pool.c
+@@ -901 +901 @@
+-   } while (os_time_get_nano() < abs_timeout_ns);
++   } while ((uint64_t)os_time_get_nano() < abs_timeout_ns);
+diff -ruN mesa-26.3.0/src/nouveau/vulkan/nvkmd/nouveau/nvkmd_nouveau_mem.c mesa-26.3.0.aros/src/nouveau/vulkan/nvkmd/nouveau/nvkmd_nouveau_mem.c
+--- mesa-26.3.0/src/nouveau/vulkan/nvkmd/nouveau/nvkmd_nouveau_mem.c
++++ mesa-26.3.0.aros/src/nouveau/vulkan/nvkmd/nouveau/nvkmd_nouveau_mem.c
+@@ -326 +325,0 @@
+-   struct nvkmd_nouveau_mem *mem = nvkmd_nouveau_mem(_mem);
+@@ -331,0 +331 @@
++   struct nvkmd_nouveau_mem *mem = nvkmd_nouveau_mem(_mem);
+diff -ruN mesa-26.3.0/src/nouveau/vulkan/nvkmd/nvkmd.c mesa-26.3.0.aros/src/nouveau/vulkan/nvkmd/nvkmd.c
+--- mesa-26.3.0/src/nouveau/vulkan/nvkmd/nvkmd.c
++++ mesa-26.3.0.aros/src/nouveau/vulkan/nvkmd/nvkmd.c
+@@ -460,0 +461 @@
++#ifndef NDEBUG
+@@ -463,0 +465 @@
++#endif
+@@ -479,0 +482 @@
++#ifndef NDEBUG
+@@ -482,0 +486 @@
++#endif
+diff -ruN mesa-26.3.0/src/util/xmlconfig.c mesa-26.3.0.aros/src/util/xmlconfig.c
+--- mesa-26.3.0/src/util/xmlconfig.c
++++ mesa-26.3.0.aros/src/util/xmlconfig.c
+@@ -373 +373 @@
+-   for (int o = 0; o < numOptions; o++) {
++   for (unsigned o = 0; o < numOptions; o++) {
+@@ -477 +477 @@
+-   for (int o = 0; o < numOptions; o++) {
++   for (unsigned o = 0; o < numOptions; o++) {
+@@ -574 +574 @@
+-         for (int i = 0; i < ARRAY_SIZE(opt->enums) && opt->enums[i].desc; i++) {
++         for (unsigned i = 0; i < ARRAY_SIZE(opt->enums) && opt->enums[i].desc; i++) {
+diff -ruN mesa-26.3.0/src/vulkan/runtime/vk_drm_syncobj.c mesa-26.3.0.aros/src/vulkan/runtime/vk_drm_syncobj.c
+--- mesa-26.3.0/src/vulkan/runtime/vk_drm_syncobj.c
++++ mesa-26.3.0.aros/src/vulkan/runtime/vk_drm_syncobj.c
+@@ -255 +255 @@
+-         if (os_time_get_nano() >= abs_timeout_ns)
++         if ((uint64_t)os_time_get_nano() >= abs_timeout_ns)
+@@ -270 +270 @@
+-            if (os_time_get_nano() >= abs_timeout_ns)
++            if ((uint64_t)os_time_get_nano() >= abs_timeout_ns)
