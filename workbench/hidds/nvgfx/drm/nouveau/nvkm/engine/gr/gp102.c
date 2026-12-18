@@ -49,7 +49,7 @@ gp102_gr_zbc_stencil_get(struct gf100_gr *gr, int format,
 
 	for (i = ltc->zbc_depth_min; i <= ltc->zbc_depth_max; i++) {
 		if (gr->zbc_stencil[i].format) {
-			if (gr->zbc_stencil[i].format != format)
+			if (gr->zbc_stencil[i].format != (unsigned int)format)
 				continue;
 			if (gr->zbc_stencil[i].ds != ds)
 				continue;

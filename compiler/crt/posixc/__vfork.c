@@ -42,7 +42,7 @@
  * whenever a program (e.g. git) called fork(). */
 #define _VFORK_COPYENV(a,b) \
 ({ \
-    int _i; \
+    size_t _i; \
     for (_i = 0; _i < sizeof(jmp_buf); _i++) \
         *((UBYTE *)((IPTR)(a) + _i)) = *((UBYTE *)((IPTR)(b) + _i)); \
 })

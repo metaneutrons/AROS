@@ -1075,7 +1075,7 @@ nv04_gr_channel(struct nv04_gr *gr)
 	struct nv04_gr_chan *chan = NULL;
 	if (nvkm_rd32(device, NV04_PGRAPH_CTX_CONTROL) & 0x00010000) {
 		int chid = nvkm_rd32(device, NV04_PGRAPH_CTX_USER) >> 24;
-		if (chid < ARRAY_SIZE(gr->chan))
+		if ((size_t)chid < ARRAY_SIZE(gr->chan))
 			chan = gr->chan[chid];
 	}
 	return chan;

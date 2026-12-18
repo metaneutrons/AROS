@@ -195,7 +195,7 @@ static int vmw_cotable_unscrub(struct vmw_resource *res)
 	if (!cmd)
 		return -ENOMEM;
 
-	WARN_ON(vcotbl->ctx->id == SVGA3D_INVALID_ID);
+	WARN_ON((unsigned int)vcotbl->ctx->id == SVGA3D_INVALID_ID);
 	WARN_ON(bo->resource->mem_type != VMW_PL_MOB);
 	cmd->header.id = SVGA_3D_CMD_DX_SET_COTABLE;
 	cmd->header.size = sizeof(cmd->body);
@@ -398,7 +398,7 @@ static int vmw_cotable_readback(struct vmw_resource *res)
  */
 static int vmw_cotable_resize(struct vmw_resource *res, size_t new_size)
 {
-	struct ttm_operation_ctx ctx = { false, false };
+	struct ttm_operation_ctx ctx = { 0 };
 	struct vmw_private *dev_priv = res->dev_priv;
 	struct vmw_cotable *vcotbl = vmw_cotable(res);
 	struct vmw_bo *buf, *old_buf = res->guest_memory_bo;

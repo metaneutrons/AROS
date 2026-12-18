@@ -308,7 +308,7 @@ nouveau_bo_alloc(struct nouveau_cli *cli, u64 *size, int *align, u32 domain,
 
 		/* Disable compression if suitable settings couldn't be found. */
 		if (nvbo->comp && !vmm->page[pi].comp) {
-			if (mmu->object.oclass >= NVIF_CLASS_MMU_GF100)
+			if ((unsigned int)(mmu->object.oclass) >= NVIF_CLASS_MMU_GF100)
 				nvbo->kind = mmu->kind[nvbo->kind];
 			nvbo->comp = 0;
 		}
@@ -714,11 +714,11 @@ nouveau_bo_sync_for_device(struct nouveau_bo *nvbo)
 		return;
 
 	i = 0;
-	while (i < ttm_dma->num_pages) {
+	while ((unsigned int)i < ttm_dma->num_pages) {
 		struct page *p = ttm_dma->pages[i];
 		size_t num_pages = 1;
 
-		for (j = i + 1; j < ttm_dma->num_pages; ++j) {
+		for (j = i + 1; (unsigned int)j < ttm_dma->num_pages; ++j) {
 			if (++p != ttm_dma->pages[j])
 				break;
 
@@ -750,11 +750,11 @@ nouveau_bo_sync_for_cpu(struct nouveau_bo *nvbo)
 		return;
 
 	i = 0;
-	while (i < ttm_dma->num_pages) {
+	while ((unsigned int)i < ttm_dma->num_pages) {
 		struct page *p = ttm_dma->pages[i];
 		size_t num_pages = 1;
 
-		for (j = i + 1; j < ttm_dma->num_pages; ++j) {
+		for (j = i + 1; (unsigned int)j < ttm_dma->num_pages; ++j) {
 			if (++p != ttm_dma->pages[j])
 				break;
 
@@ -1256,7 +1256,7 @@ nouveau_ttm_io_mem_free_locked(struct nouveau_drm *drm,
 {
 	struct nouveau_mem *mem = nouveau_mem(reg);
 
-	if (drm->client.mem->oclass >= NVIF_CLASS_MEM_NV50) {
+	if ((unsigned int)(drm->client.mem->oclass) >= NVIF_CLASS_MEM_NV50) {
 		switch (reg->mem_type) {
 		case TTM_PL_TT:
 			if (mem->kind)
@@ -1296,7 +1296,7 @@ retry:
 			reg->bus.caching = ttm_write_combined;
 		}
 #endif
-		if (drm->client.mem->oclass < NVIF_CLASS_MEM_NV50 ||
+		if ((unsigned int)(drm->client.mem->oclass) < NVIF_CLASS_MEM_NV50 ||
 		    !mem->kind) {
 			/* untiled */
 			ret = 0;
@@ -1315,7 +1315,7 @@ retry:
 		else
 			reg->bus.caching = ttm_write_combined;
 
-		if (drm->client.mem->oclass >= NVIF_CLASS_MEM_NV50) {
+		if ((unsigned int)(drm->client.mem->oclass) >= NVIF_CLASS_MEM_NV50) {
 			union {
 				struct nv50_mem_map_v0 nv50;
 				struct gf100_mem_map_v0 gf100;

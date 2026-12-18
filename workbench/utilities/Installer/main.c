@@ -5,6 +5,22 @@
 */
 
 #include "Installer.h"
+#include <aros/text.h>
+
+static UBYTE textScript[] = "SCRIPT";
+static UBYTE textLog[] = "LOG";
+static UBYTE textTrue[] = "TRUE";
+static UBYTE textNolog[] = "NOLOG";
+static UBYTE textLogfile[] = "LOGFILE";
+static UBYTE textInstallLogFile[] = "install_log_file";
+static UBYTE textAppbanner[] = "APPBANNER";
+static UBYTE textPretend[] = "PRETEND";
+static UBYTE textMinuser[] = "MINUSER";
+static UBYTE textNovice[] = "NOVICE";
+static UBYTE textAverage[] = "AVERAGE";
+static UBYTE textExpert[] = "EXPERT";
+static UBYTE textDefuser[] = "DEFUSER";
+
 #include "main.h"
 #include "cleanup.h"
 #include "locale.h"
@@ -57,7 +73,7 @@ int main(int argc, char *argv[])
         /* open script file */
         if (args[ARG_SCRIPT])
         {
-            filename = (STRPTR)args[ARG_SCRIPT];
+            filename = AROS_CHAR_BUFFER((STRPTR)args[ARG_SCRIPT]);
         }
         else
         {
@@ -82,7 +98,7 @@ int main(int argc, char *argv[])
         tooltypes = ArgArrayInit(argc, (UBYTE **)argv);
 
         /* open script file */
-        ttemp = ArgString(tooltypes, "SCRIPT", NULL);
+        ttemp = ArgString(tooltypes, textScript, NULL);
         if (ttemp == NULL)
         {
 #ifdef DEBUG
@@ -96,7 +112,7 @@ int main(int argc, char *argv[])
             exit(-1);
 #endif /* DEBUG */
         }
-        filename = ttemp;
+        filename = AROS_CHAR_BUFFER(ttemp);
     }
 
     inputfile = Open(filename, MODE_OLDFILE);
@@ -197,7 +213,7 @@ int main(int argc, char *argv[])
         preferences.debug = TRUE;
 
         /* Create a log file in Novice mode? (TRUE) */
-        if (strcmp("TRUE", ArgString(tooltypes, "LOG", "TRUE")) == 0)
+        if (strcmp("TRUE", AROS_CSTR(ArgString(tooltypes, textLog, textTrue))) == 0)
         {
             preferences.novicelog = TRUE;
         }
@@ -207,44 +223,44 @@ int main(int argc, char *argv[])
         }
 
         /* Write to which LOGFILE? NOLOG (the original's tooltype): none */
-        if (FindToolType(tooltypes, "NOLOG") != NULL)
+        if (FindToolType(tooltypes, textNolog) != NULL)
         {
             preferences.novicelog = FALSE;
             preferences.transcriptfile = NULL;
         }
         else
         {
-            preferences.transcriptfile = strdup(ArgString(tooltypes, "LOGFILE", "install_log_file"));
+            preferences.transcriptfile = strdup(AROS_CSTR(ArgString(tooltypes, textLogfile, textInstallLogFile)));
         }
         /* Picture above the pages? (APPBANNER=<file>) */
-        ttemp = ArgString(tooltypes, "APPBANNER", NULL);
+        ttemp = ArgString(tooltypes, textAppbanner, NULL);
         if (ttemp != NULL)
         {
-            preferences.bannerfile = strdup(ttemp);
+            preferences.bannerfile = strdup(AROS_CSTR(ttemp));
         }
         /* Is PRETEND possible? */
-        preferences.nopretend = (strcmp("TRUE", ArgString(tooltypes, "PRETEND", "TRUE")) != 0);
-        ttemp = ArgString(tooltypes, "MINUSER", "NOVICE");
-        tstring = "NOVICE";
+        preferences.nopretend = (strcmp("TRUE", AROS_CSTR(ArgString(tooltypes, textPretend, textTrue))) != 0);
+        ttemp = ArgString(tooltypes, textMinuser, textNovice);
+        tstring = textNovice;
         preferences.minusrlevel = _NOVICE;
-        if (strcasecmp("average", ttemp) == 0)
+        if (strcasecmp("average", AROS_CSTR(ttemp)) == 0)
         {
             preferences.minusrlevel = _AVERAGE;
-            tstring = "AVERAGE";
+            tstring = textAverage;
         }
-        else if (strcasecmp("expert", ttemp) == 0)
+        else if (strcasecmp("expert", AROS_CSTR(ttemp)) == 0)
         {
             preferences.minusrlevel = _EXPERT;
-            tstring = "EXPERT";
+            tstring = textExpert;
         }
 
-        ttemp = ArgString(tooltypes, "DEFUSER", tstring);
+        ttemp = ArgString(tooltypes, textDefuser, tstring);
         preferences.defusrlevel = preferences.minusrlevel;
-        if (strcasecmp("average", ttemp) == 0)
+        if (strcasecmp("average", AROS_CSTR(ttemp)) == 0)
         {
             preferences.defusrlevel = _AVERAGE;
         }
-        else if (strcasecmp("expert", ttemp) == 0)
+        else if (strcasecmp("expert", AROS_CSTR(ttemp)) == 0)
         {
             preferences.defusrlevel = _EXPERT;
         }

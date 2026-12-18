@@ -82,7 +82,7 @@ static inline bool sg_dma_is_swiotlb(struct scatterlist *sg)   { return false; }
 #define sg_zero_buffer(sgl, n, len, skip) do { } while (0)
 
 #define for_each_sg(sglist, sg, nr, __i) \
-    for (__i = 0, sg = (sglist); __i < (nr); __i++, sg = sg_next(sg))
+    for (__i = 0, sg = (sglist); (__typeof__(+(nr)))(__i) < (nr); __i++, sg = sg_next(sg))
 #define for_each_sgtable_sg(sgt, sg, i)     for_each_sg((sgt)->sgl, sg, (sgt)->orig_nents, i)
 #define for_each_sgtable_dma_sg(sgt, sg, i) for_each_sg((sgt)->sgl, sg, (sgt)->nents, i)
 

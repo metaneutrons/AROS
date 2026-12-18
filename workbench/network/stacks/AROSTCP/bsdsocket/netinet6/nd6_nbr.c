@@ -111,7 +111,7 @@ nd6_ns_output(struct ifnet *ifp, struct in6_addr *src,
     if(m == NULL)
         return;
 
-    if(pktlen > MHLEN) {
+    if(pktlen > (int)(MHLEN)) {
         MCLGET(m, M_DONTWAIT);
         if((m->m_flags & M_EXT) == 0) {
             m_freem(m);
@@ -341,7 +341,7 @@ nd6_na_output(struct ifnet *ifp, struct in6_addr *dst,
     if(m == NULL)
         return;
 
-    if(pktlen > MHLEN) {
+    if(pktlen > (int)(MHLEN)) {
         MCLGET(m, M_DONTWAIT);
         if((m->m_flags & M_EXT) == 0) {
             m_freem(m);

@@ -1,5 +1,5 @@
 /*
- *  Copyright © 2004-2026 The AROS Developmemt Team. All rights reserved.
+ *  Copyright (C) 2004-2026 The AROS Developmemt Team. All rights reserved.
  *  $Id$
  *
  *  C99 header file limits.h

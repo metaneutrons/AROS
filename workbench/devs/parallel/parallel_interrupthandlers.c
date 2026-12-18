@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 1995-2001, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <aros/asmcall.h>
+#include <aros/text.h>
 #include <aros/libcall.h>
 #include <stdio.h>
 #include <proto/exec.h>
@@ -65,7 +66,7 @@ ULONG RBF_InterruptHandler(UBYTE * data, ULONG length, ULONG unitnum, APTR userd
 
           D(bug("io_Length %d:  io_Actual: %d\n",ioreq->io_Length,indexDestBuf));
 
-          if ((-1 == ioreq->io_Length && 0 == destBuf[indexDestBuf-1]) ||
+          if (((unsigned int)(-1) == ioreq->io_Length && 0 == destBuf[indexDestBuf-1]) ||
               (indexDestBuf == ioreq->io_Length))
           {
             /*
@@ -126,7 +127,7 @@ ULONG WBE_InterruptHandler( ULONG unitnum, APTR userdata)
                         if (NULL != ioparreq) {
                                 ULONG writtenbytes;
                                 writtenbytes = HIDD_ParallelUnit_Write(PU->pu_Unit,
-                                                                      &((char *)ioparreq->IOPar.io_Data)[PU->pu_NextToWrite],
+                                                                      AROS_STRPTR_BUFFER(&((char *)ioparreq->IOPar.io_Data)[PU->pu_NextToWrite]),
                                                                       PU->pu_WriteLength);
                                 /*
                                  * Check whether this was written completely.
@@ -164,7 +165,7 @@ ULONG WBE_InterruptHandler( ULONG unitnum, APTR userdata)
                          * There is a new request.
                          */
                         PU->pu_NextToWrite = 0;
-                        if (-1 == ioparreq->IOPar.io_Length) {
+                        if ((unsigned int)(-1) == ioparreq->IOPar.io_Length) {
                                 PU->pu_WriteLength = strlen(ioparreq->IOPar.io_Data);
                         } else {
                                 PU->pu_WriteLength = ioparreq->IOPar.io_Length;

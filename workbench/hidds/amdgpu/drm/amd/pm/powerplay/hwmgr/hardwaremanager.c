@@ -305,7 +305,7 @@ int phm_store_dal_configuration_data(struct pp_hwmgr *hwmgr,
 	if (NULL != hwmgr->hwmgr_func->set_min_deep_sleep_dcefclk)
 		hwmgr->hwmgr_func->set_min_deep_sleep_dcefclk(hwmgr, display_config->min_dcef_deep_sleep_set_clk);
 
-	for (index = 0; index < display_config->num_path_including_non_display; index++) {
+	for (index = 0; (unsigned int)index < display_config->num_path_including_non_display; index++) {
 		if (display_config->displays[index].controller_id != 0)
 			number_of_active_display++;
 	}

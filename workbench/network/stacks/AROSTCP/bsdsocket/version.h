@@ -39,7 +39,7 @@
 
 #define VERSION         5
 #define REVISION        60
-#define DATE            "14.12.2026"
+#define DATE            "13.12.2026"
 #define VERS            SOCLIBNAME "5.60"
 #define VSTRING         SOCLIBNAME STR(VERSION) "." STR(REVISION) "(" DATE ")"
 #define VERSTAG         "\0$VER: " SOCLIBNAME " 5.60 (" DATE ")"
@@ -54,5 +54,5 @@
 #define ROADSHOWSTR     ""
 #endif
 
-#define STACK_RELEASE   "AROSTCP " ROADSHOWSTR "kernel v0.98 " CPU_TYPE " (" DATE ")"
+#define STACK_RELEASE   "AROSTCP " ROADSHOWSTR "kernel v0.99 " CPU_TYPE " (" DATE ")"
 

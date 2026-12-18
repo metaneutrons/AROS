@@ -169,7 +169,7 @@ uint32_t DIDTEDCConfig_P12[] = {
     0xFFFFFFFF // End of list
 };
 
-static const unsigned long PhwVIslands_Magic = (unsigned long)(PHM_VIslands_Magic);
+static const unsigned long PhwVIslands_Magic = (unsigned long)PHM_VIslands_Magic;
 static int smu7_force_clock_level(struct pp_hwmgr *hwmgr,
 		enum pp_clock_type type, uint32_t mask);
 static int smu7_notify_has_display(struct pp_hwmgr *hwmgr);
@@ -1524,7 +1524,7 @@ static void smu7_populate_umdpstate_clocks(struct pp_hwmgr *hwmgr)
 			hwmgr->dyn_state.vddc_dependency_on_sclk;
 
 		for (count = vddc_dependency_on_sclk->count - 1; count >= 0; count--) {
-			if (tmp_sclk >= vddc_dependency_on_sclk->entries[count].clk) {
+			if ((unsigned int)tmp_sclk >= vddc_dependency_on_sclk->entries[count].clk) {
 				hwmgr->pstate_sclk = vddc_dependency_on_sclk->entries[count].clk;
 				break;
 			}
@@ -1541,7 +1541,7 @@ static void smu7_populate_umdpstate_clocks(struct pp_hwmgr *hwmgr)
 			table_info->vdd_dep_on_sclk;
 
 		for (count = vdd_dep_on_sclk->count - 1; count >= 0; count--) {
-			if (tmp_sclk >= vdd_dep_on_sclk->entries[count].clk) {
+			if ((unsigned int)tmp_sclk >= vdd_dep_on_sclk->entries[count].clk) {
 				hwmgr->pstate_sclk = vdd_dep_on_sclk->entries[count].clk;
 				break;
 			}
@@ -2051,7 +2051,7 @@ static int smu7_get_evv_voltages(struct pp_hwmgr *hwmgr)
 	uint16_t vddc = 0;
 	uint16_t vddgfx = 0;
 	uint16_t i, j;
-	uint32_t sclk = 0;
+	int32_t sclk = 0;
 	struct phm_ppt_v1_information *table_info =
 			(struct phm_ppt_v1_information *)hwmgr->pptable;
 	struct phm_ppt_v1_clock_voltage_dependency_table *sclk_table = NULL;
@@ -2073,7 +2073,7 @@ static int smu7_get_evv_voltages(struct pp_hwmgr *hwmgr)
 					sclk_table = table_info->vdd_dep_on_sclk;
 
 					for (j = 1; j < sclk_table->count; j++) {
-						if (sclk_table->entries[j].clk == sclk &&
+						if (sclk_table->entries[j].clk == (uint32_t)sclk &&
 								sclk_table->entries[j].cks_enable == 0) {
 							sclk += 5000;
 							break;
@@ -2107,7 +2107,7 @@ static int smu7_get_evv_voltages(struct pp_hwmgr *hwmgr)
 					sclk_table = table_info->vdd_dep_on_sclk;
 
 					for (j = 1; j < sclk_table->count; j++) {
-						if (sclk_table->entries[j].clk == sclk &&
+						if (sclk_table->entries[j].clk == (uint32_t)sclk &&
 								sclk_table->entries[j].cks_enable == 0) {
 							sclk += 5000;
 							break;
@@ -3298,7 +3298,7 @@ static int smu7_get_profiling_clk(struct pp_hwmgr *hwmgr, enum amd_dpm_forced_le
 	if (hwmgr->pp_table_version == PP_TABLE_V0) {
 		for (count = hwmgr->dyn_state.vddc_dependency_on_sclk->count-1;
 			count >= 0; count--) {
-			if (tmp_sclk >= hwmgr->dyn_state.vddc_dependency_on_sclk->entries[count].clk) {
+			if ((unsigned int)tmp_sclk >= hwmgr->dyn_state.vddc_dependency_on_sclk->entries[count].clk) {
 				*sclk_mask = count;
 				break;
 			}
@@ -3313,7 +3313,7 @@ static int smu7_get_profiling_clk(struct pp_hwmgr *hwmgr, enum amd_dpm_forced_le
 				(struct phm_ppt_v1_information *)(hwmgr->pptable);
 
 		for (count = table_info->vdd_dep_on_sclk->count-1; count >= 0; count--) {
-			if (tmp_sclk >= table_info->vdd_dep_on_sclk->entries[count].clk) {
+			if ((unsigned int)tmp_sclk >= table_info->vdd_dep_on_sclk->entries[count].clk) {
 				*sclk_mask = count;
 				break;
 			}
@@ -3467,7 +3467,7 @@ static int smu7_apply_state_adjust_rules(struct pp_hwmgr *hwmgr,
 
 		for (count = table_info->vdd_dep_on_sclk->count - 1;
 				count >= 0; count--) {
-			if (stable_pstate_sclk >=
+			if ((unsigned int)stable_pstate_sclk >=
 					table_info->vdd_dep_on_sclk->entries[count].clk) {
 				stable_pstate_sclk =
 						table_info->vdd_dep_on_sclk->entries[count].clk;
@@ -5281,7 +5281,7 @@ static int smu7_get_sclks(struct pp_hwmgr *hwmgr, struct amd_pp_clocks *clocks)
 			(struct phm_ppt_v1_information *)hwmgr->pptable;
 	struct phm_ppt_v1_clock_voltage_dependency_table *dep_sclk_table = NULL;
 	struct phm_clock_voltage_dependency_table *sclk_table;
-	int i;
+	unsigned int i;
 
 	if (hwmgr->pp_table_version == PP_TABLE_V1) {
 		if (table_info == NULL || table_info->vdd_dep_on_sclk == NULL)
@@ -5317,7 +5317,7 @@ static int smu7_get_mclks(struct pp_hwmgr *hwmgr, struct amd_pp_clocks *clocks)
 	struct phm_ppt_v1_information *table_info =
 			(struct phm_ppt_v1_information *)hwmgr->pptable;
 	struct phm_ppt_v1_clock_voltage_dependency_table *dep_mclk_table;
-	int i;
+	unsigned int i;
 	struct phm_clock_voltage_dependency_table *mclk_table;
 
 	if (hwmgr->pp_table_version == PP_TABLE_V1) {
@@ -5363,7 +5363,7 @@ static int smu7_get_sclks_with_latency(struct pp_hwmgr *hwmgr,
 			(struct phm_ppt_v1_information *)hwmgr->pptable;
 	struct phm_ppt_v1_clock_voltage_dependency_table *dep_sclk_table =
 			table_info->vdd_dep_on_sclk;
-	int i;
+	unsigned int i;
 
 	clocks->num_levels = 0;
 	for (i = 0; i < dep_sclk_table->count; i++) {
@@ -5385,7 +5385,7 @@ static int smu7_get_mclks_with_latency(struct pp_hwmgr *hwmgr,
 	struct phm_ppt_v1_clock_voltage_dependency_table *dep_mclk_table =
 			table_info->vdd_dep_on_mclk;
 	struct smu7_hwmgr *data = (struct smu7_hwmgr *)(hwmgr->backend);
-	int i;
+	unsigned int i;
 
 	clocks->num_levels = 0;
 	data->mclk_latency_table.count = 0;
@@ -5662,7 +5662,8 @@ static int smu7_odn_edit_dpm_table(struct pp_hwmgr *hwmgr,
 static int smu7_get_power_profile_mode(struct pp_hwmgr *hwmgr, char *buf)
 {
 	struct smu7_hwmgr *data = (struct smu7_hwmgr *)(hwmgr->backend);
-	uint32_t i, size = 0;
+	uint32_t i;
+	int size = 0;
 	uint32_t len;
 
 	static const char *title[8] = {"NUM",
@@ -5782,7 +5783,7 @@ static int smu7_set_power_profile_mode(struct pp_hwmgr *hwmgr, long *input, uint
 	case PP_SMC_POWER_PROFILE_VIDEO:
 	case PP_SMC_POWER_PROFILE_VR:
 	case PP_SMC_POWER_PROFILE_COMPUTE:
-		if (mode == hwmgr->power_profile_mode)
+		if ((unsigned int)mode == hwmgr->power_profile_mode)
 			return 0;
 
 		memcpy(&tmp, &smu7_profiling[mode], sizeof(struct profile_mode_setting));

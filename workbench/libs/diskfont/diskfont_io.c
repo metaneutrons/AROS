@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Functions for reading disk font files.
 */
@@ -7,6 +7,7 @@
 /****************************************************************************************/
 
 #include <stdio.h>
+#include <aros/text.h>
 #include <exec/execbase.h>
 #include <exec/initializers.h>
 #include <dos/doshunks.h>
@@ -317,8 +318,8 @@ struct DiskFontHeader *ConvDiskFont(BPTR seglist, CONST_STRPTR fontname, BOOL do
     /* ----------------------- */
     /* Add fontname */
     filepart = FilePart(fontname);
-    i = strlen(filepart) + 1;
-    if (i >= sizeof(dfh->dfh_Name)) i = sizeof(dfh->dfh_Name) - 1;
+    i = strlen(AROS_CSTR(filepart)) + 1;
+    if ((unsigned long)i >= sizeof(dfh->dfh_Name)) i = sizeof(dfh->dfh_Name) - 1;
     
     CopyMem((STRPTR) filepart, dfh->dfh_Name, i);
     

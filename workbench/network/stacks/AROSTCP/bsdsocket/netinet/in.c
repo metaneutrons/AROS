@@ -336,7 +336,7 @@ in_control(struct socket *so, int cmd, caddr_t data, struct ifnet *ifp)
     u_char origin = IN_ORIGIN_MANUAL;
 
     /* SIOCAIFADDR saying where the address came from: its request first */
-    if(cmd == SIOCAIFADDR_ORIGIN) {
+    if((unsigned int)cmd == SIOCAIFADDR_ORIGIN) {
         u_int o = ((struct in_originreq *)data)->ifro_origin;
 
         if(o > IN_ORIGIN_LINKLOCAL)
@@ -386,7 +386,7 @@ u_char origin;
                         ifra->ifra_addr.sin_addr.s_addr)
                     break;
             }
-        if(cmd == SIOCDIFADDR && ia == 0)
+        if((unsigned int)cmd == SIOCDIFADDR && ia == 0)
             return (EADDRNOTAVAIL);
     /* FALLTHROUGH */
     case SIOCSIFADDR:

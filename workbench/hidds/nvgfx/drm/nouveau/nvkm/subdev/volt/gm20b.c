@@ -71,7 +71,7 @@ gm20b_volt_new(struct nvkm_device *device, enum nvkm_subdev_type type, int inst,
 	struct gk20a_volt *volt;
 	u32 vmin;
 
-	if (tdev->gpu_speedo_id >= ARRAY_SIZE(speedo_to_vmin)) {
+	if ((size_t)tdev->gpu_speedo_id >= ARRAY_SIZE(speedo_to_vmin)) {
 		nvdev_error(device, "unsupported speedo %d\n",
 			    tdev->gpu_speedo_id);
 		return -EINVAL;

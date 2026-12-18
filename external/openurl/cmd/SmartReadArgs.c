@@ -61,6 +61,7 @@
 /* ------------------------------ include's ------------------------------- */
 
 #include "debug.h"
+#include <aros/text.h>
 #include "SmartReadArgs.h"
 #include "SDI_compiler.h"
 
@@ -348,7 +349,7 @@ LONG SmartReadArgs(struct WBStartup * wb_startup, struct SmartArgs * args)
 
                   get_arg_name(args, temp, TEMPSIZE, &modes);
                   fstrcpy(args, temp);
-                  fstrcpy(args, " ");
+                  fstrcpy(args, AROS_CONST_STRPTR(" "));
 
                   /* no "/M" specifier in the ReadArgs() template, thus use only the first file */
                   if (modes != MODE_MULTI)
@@ -357,9 +358,9 @@ LONG SmartReadArgs(struct WBStartup * wb_startup, struct SmartArgs * args)
                   while (num > 1)
                   {
                      get_wbarg_name(wbarg, temp, TEMPSIZE);
-                     fstrcpy(args, "\"");
+                     fstrcpy(args, AROS_CONST_STRPTR("\""));
                      fstrcpy(args, temp);
-                     fstrcpy(args, "\" ");
+                     fstrcpy(args, AROS_CONST_STRPTR("\" "));
                      num--;
                      wbarg++;
                   }
@@ -390,9 +391,9 @@ LONG SmartReadArgs(struct WBStartup * wb_startup, struct SmartArgs * args)
                            if (!Stricmp(name, "WINDOW"))
                            {
                               STRPTR win;
-                              if ((win = AllocVecShared((ULONG) strlen(ptr + 1) + 1, MEMF_ANY)))
+                              if ((win = AllocVecShared((ULONG) strlen(AROS_CSTR(ptr + 1)) + 1, MEMF_ANY)))
                               {
-                                 strcpy(win, ptr + 1);
+                                 strcpy(AROS_CHAR_BUFFER(win), AROS_CSTR(ptr + 1));
                                  args->sa_Window = win;
                                  args->sa_Flags |= SAF_ALLOCWINDOW;
                               }
@@ -405,14 +406,14 @@ LONG SmartReadArgs(struct WBStartup * wb_startup, struct SmartArgs * args)
                               /* enclose the argument in "" */
                               if (*(ptr + 1) == '"')
                               {
-                                 fstrcpy(args, "=");
+                                 fstrcpy(args, AROS_CONST_STRPTR("="));
                                  fstrcpy(args, ptr + 1);
                               }
                               else
                               {
-                                 fstrcpy(args, "=\"");
+                                 fstrcpy(args, AROS_CONST_STRPTR("=\""));
                                  fstrcpy(args, ptr + 1);
-                                 fstrcpy(args, "\"");
+                                 fstrcpy(args, AROS_CONST_STRPTR("\""));
                               }
 
                               *ptr = '=';
@@ -421,12 +422,12 @@ LONG SmartReadArgs(struct WBStartup * wb_startup, struct SmartArgs * args)
                         else
                            fstrcpy(args, name);
 
-                        fstrcpy(args, " ");
+                        fstrcpy(args, AROS_CONST_STRPTR(" "));
                      }
                      tooltypes++;
                   }             /* while (*tooltypes) */
                }                /* if (tooltypes) */
-               fstrcpy(args, "\n");
+               fstrcpy(args, AROS_CONST_STRPTR("\n"));
 
                D(DBF_STARTUP, "final wb command line : '%s'", args->sa_Buffer);
             }
@@ -434,7 +435,7 @@ LONG SmartReadArgs(struct WBStartup * wb_startup, struct SmartArgs * args)
       }
 
       args->sa_RDArgs->RDA_Source.CS_Buffer = args->sa_Buffer;
-      args->sa_RDArgs->RDA_Source.CS_Length = strlen(args->sa_Buffer);
+      args->sa_RDArgs->RDA_Source.CS_Length = strlen(AROS_CSTR(args->sa_Buffer));
 
       args->sa_Flags |= SAF_WORKBENCH;
    }
@@ -518,7 +519,7 @@ static struct DiskObject *smart_get_icon(struct SmartArgs *args, struct WBStartu
    BPTR old_lock, new_lock;
 
    /* Copy the WBArg contents */
-   strncpy(work_name, wbarg->wa_Name, MAXIMUM_FILENAME_LENGTH - 1);
+   strncpy(AROS_CHAR_BUFFER(work_name), AROS_CHAR_BUFFER(wbarg->wa_Name), MAXIMUM_FILENAME_LENGTH - 1);
 
    new_lock = DupLock(wbarg->wa_Lock);
    if (new_lock != ZERO)
@@ -544,7 +545,7 @@ static struct DiskObject *smart_get_icon(struct SmartArgs *args, struct WBStartu
             UnLock(new_lock);
             new_lock = new_lock2;
 
-            strncpy(work_name, wbarg[1].wa_Name, MAXIMUM_FILENAME_LENGTH - 1);
+            strncpy(AROS_CHAR_BUFFER(work_name), AROS_CHAR_BUFFER(wbarg[1].wa_Name), MAXIMUM_FILENAME_LENGTH - 1);
             D(DBF_STARTUP, "work_name2 : '%s'", work_name);
 
             if ((prj = GetDiskObjectNew(work_name)))
@@ -651,7 +652,7 @@ static void get_wbarg_name(struct WBArg *wbarg, STRPTR buffer, ULONG size)
    {
       if (!NameFromLock(new, buffer, size))
          *buffer = EOS;
-      else if (!AddPart(buffer, wbarg->wa_Name, size))
+      else if (!AddPart(buffer, AROS_STRPTR_BUFFER(wbarg->wa_Name), size))
          *buffer = EOS;
 
       UnLock(new);
@@ -678,12 +679,12 @@ static BOOL is_in_template(STRPTR name, CONST_STRPTR template)
    D(DBF_TEMPLATE, "find '%s' in template '%s'\n", name, template);
    while ((current_word[0] != '\0') && (!found))
    {
-      STRPTR next_word = strpbrk(current_word, "/=,");
+      STRPTR next_word = AROS_STRPTR_BUFFER(strpbrk(AROS_CSTR(current_word), "/=,"));
       size_t current_word_length;
 
       if (next_word == NULL)
       {
-         next_word = (STRPTR)current_word + strlen(current_word);
+         next_word = (STRPTR)current_word + strlen(AROS_CSTR(current_word));
       }
       current_word_length = next_word - current_word;
 

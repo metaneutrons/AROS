@@ -165,7 +165,7 @@ static const char *drm_dp_mst_sideband_tx_state_str(int state)
 		DP_STR(TIMEOUT),
 	};
 
-	if (state >= ARRAY_SIZE(sideband_reason_str) ||
+	if ((size_t)state >= ARRAY_SIZE(sideband_reason_str) ||
 	    !sideband_reason_str[state])
 		return "unknown";
 
@@ -5838,7 +5838,7 @@ static int drm_dp_mst_i2c_read(struct drm_dp_mst_branch *mstb,
 	msg.req_type = DP_REMOTE_I2C_READ;
 	msg.u.i2c_read.num_transactions = num - 1;
 	msg.u.i2c_read.port_number = port->port_num;
-	for (i = 0; i < num - 1; i++) {
+	for (i = 0; i < (unsigned int)(num - 1); i++) {
 		msg.u.i2c_read.transactions[i].i2c_dev_id = msgs[i].addr;
 		msg.u.i2c_read.transactions[i].num_bytes = msgs[i].len;
 		msg.u.i2c_read.transactions[i].bytes = msgs[i].buf;
@@ -5892,7 +5892,7 @@ static int drm_dp_mst_i2c_write(struct drm_dp_mst_branch *mstb,
 		ret = -ENOMEM;
 		goto out;
 	}
-	for (i = 0; i < num; i++) {
+	for (i = 0; i < (unsigned int)num; i++) {
 		memset(&msg, 0, sizeof(msg));
 		msg.req_type = DP_REMOTE_I2C_WRITE;
 		msg.u.i2c_write.port_number = port->port_num;

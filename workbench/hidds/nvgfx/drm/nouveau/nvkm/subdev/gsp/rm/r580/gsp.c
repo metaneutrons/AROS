@@ -97,7 +97,7 @@ r580_gsp_get_static_info_fb(struct nvkm_gsp *gsp,
 
 		if (!reg->reserved && !reg->bProtected) {
 			if (reg->supportCompressed && reg->supportISO &&
-			    !WARN_ON_ONCE(gsp->fb.region_nr >= ARRAY_SIZE(gsp->fb.region))) {
+			    !WARN_ON_ONCE((size_t)(gsp->fb.region_nr) >= ARRAY_SIZE(gsp->fb.region))) {
 					const u64 size = (reg->limit + 1) - reg->base;
 
 					gsp->fb.region[gsp->fb.region_nr].addr = reg->base;

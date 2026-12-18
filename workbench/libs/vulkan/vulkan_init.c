@@ -16,6 +16,7 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 #include <aros/symbolsets.h>
 
 #include <proto/exec.h>
@@ -96,7 +97,7 @@ BOOL vkl_icds_init(void)
     vkl_icd_done = TRUE;
 
     mode[0] = 0;
-    if (GetVar("VK_DRIVER", mode, sizeof(mode), 0) > 0)
+    if (GetVar("VK_DRIVER", AROS_STRPTR_BUFFER(mode), sizeof(mode), 0) > 0)
     {
         if (!stricmp(mode, "software"))
         {

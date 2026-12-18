@@ -52,7 +52,7 @@ gv100_fault_buffer_process(struct work_struct *work)
 		const u32  info1 = nvkm_ro32(mem, base + 0x1c);
 		struct nvkm_fault_data info;
 
-		if (++get == buffer->entries)
+		if (++get == (unsigned int)buffer->entries)
 			get = 0;
 		nvkm_wr32(device, buffer->get, get);
 

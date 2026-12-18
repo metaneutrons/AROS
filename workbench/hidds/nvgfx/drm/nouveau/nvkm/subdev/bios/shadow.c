@@ -219,7 +219,7 @@ nvbios_shadow(struct nvkm_bios *bios)
 	/* scan all potential bios sources, looking for best image */
 	if (!best || !best->score) {
 		for (mthd = mthds, best = mthd; mthd->func; mthd++) {
-			if (!mthd->skip || best->score < mthd->skip) {
+			if (!mthd->skip || (unsigned int)best->score < mthd->skip) {
 				if (shadow_method(bios, mthd, NULL)) {
 					if (mthd->score > best->score)
 						best = mthd;

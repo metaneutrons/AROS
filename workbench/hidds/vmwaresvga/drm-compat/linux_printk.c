@@ -397,9 +397,9 @@ static void nlog_flusher(void)
         return;
     nlog.flusher = self;
 
-    if (GetVar("VMWGFX_LOGFILE", name, sizeof(name), GVF_GLOBAL_ONLY) <= 0)
+    if (GetVar("VMWGFX_LOGFILE", (STRPTR)name, sizeof(name), GVF_GLOBAL_ONLY) <= 0)
         name[0] = '\0';
-    if (GetVar("VMWGFX_SERIAL", var, sizeof(var), GVF_GLOBAL_ONLY) > 0 && var[0] == 'a')
+    if (GetVar("VMWGFX_SERIAL", (STRPTR)var, sizeof(var), GVF_GLOBAL_ONLY) > 0 && var[0] == 'a')
         nlog.serial_all = TRUE;
 #ifdef DRM_COMPAT_SERIAL_ALL
     nlog.serial_all = TRUE;
@@ -459,7 +459,7 @@ static void nlog_flusher(void)
         {
             char full[160];
 
-            if (!NameFromFH(fh, full, sizeof(full)))
+            if (!NameFromFH(fh, (STRPTR)full, sizeof(full)))
                 strcpy(full, "?");
             bug("[vmwgfx] logging to %s (%s)\n", name, full);
             created = TRUE;

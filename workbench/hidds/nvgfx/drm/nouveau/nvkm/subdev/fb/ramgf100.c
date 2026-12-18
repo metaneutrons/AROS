@@ -191,7 +191,7 @@ gf100_ram_calc(struct nvkm_ram *base, u32 freq)
 		ref = nvkm_clk_read(clk, nv_clk_src_sppll1);
 	div = max(min((ref * 2) / freq, (u32)65), (u32)2) - 2;
 	out = (ref * 2) / (div + 2);
-	mode = freq != out;
+	mode = freq != (unsigned int)out;
 
 	ram_mask(fuc, 0x137360, 0x00000002, 0x00000000);
 

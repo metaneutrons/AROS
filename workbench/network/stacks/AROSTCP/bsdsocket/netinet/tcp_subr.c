@@ -231,7 +231,7 @@ tcp_sc_mss_encode(u_int16_t mss)
 {
 	int i, best = 0;
 
-	for(i = 0; i < TCP_SC_MSS_ENTRIES; i++) {
+	for(i = 0; (unsigned long)i < TCP_SC_MSS_ENTRIES; i++) {
 		if(tcp_sc_msstab[i] <= mss)
 			best = i;
 	}
@@ -495,7 +495,7 @@ transport_ifevent(int event, struct ifnet *ifp)
     return (0);
 }
 
-static const struct netfamily_ifops transport_ifops = { AF_UNSPEC, 30, transport_ifevent, NULL };
+static const struct netfamily_ifops transport_ifops = { AF_UNSPEC, 30, transport_ifevent, NULL, .nfo_addrquery = 0 };
 
 /*
  * Tcp initialization
@@ -524,7 +524,7 @@ tcp_init()
     tcp_autobuf_init();
     tcp_rack_init();
     /* room for a TCP header behind the largest network header */
-    if(max_protohdr < TCP_NETHDR_MAX + sizeof(struct tcphdr))
+    if(max_protohdr < (int)(TCP_NETHDR_MAX + sizeof(struct tcphdr)))
         max_protohdr = TCP_NETHDR_MAX + sizeof(struct tcphdr);
     if(max_linkhdr + TCP_NETHDR_MAX + sizeof(struct tcphdr) + TCP_MAXOLEN > MHLEN)
         panic("tcp_init");
@@ -837,8 +837,6 @@ register struct tcpcb *tp;
 {
     struct inpcb *inp = tp->t_inpcb;
     struct socket *so = inp->inp_socket;
-    register struct mbuf *q;
-    register struct mbuf *nq;
 #ifdef RTV_RTT
     register struct rtentry *rt;
 
@@ -910,12 +908,7 @@ register struct tcpcb *tp;
     /* Drop any half-open syncache entries for a closing listen socket. */
     if(so->so_options & SO_ACCEPTCONN)
         syncache_purge(so);
-    /* free the reassembly queue, if any */
-    for(q = tp->t_segq; q; q = nq) {
-        nq = q->m_nextpkt;
-        tp->t_segq = nq;
-        m_freem(q);
-    }
+    tcp_reass_flush(tp);            /* the reassembly queue, if any */
     tcp_rack_detach(tp);                /* RACK's map, if any */
     if(tp->t_template)
         (void) m_free(dtom(tp->t_template));
@@ -928,10 +921,23 @@ register struct tcpcb *tp;
     return ((struct tcpcb *)0);
 }
 
+/*
+ * The pool is short (m_reclaim()): the reassembly queues are given back,
+ * as FreeBSD and NetBSD do. Their data has not been acknowledged, and the
+ * peers send it again. Net/2's was empty. Nothing that allocates holds a
+ * queue's segments, so a drain from inside an allocation is safe.
+ */
 void
 tcp_drain()
 {
+    struct inpcb *inp;
 
+    for(inp = tcb.lh_first; inp != NULL; inp = inp->inp_list.le_next) {
+        struct tcpcb *tp = intotcpcb(inp);
+
+        if(tp != NULL && tp->t_segq != NULL)
+            tcp_reass_flush(tp);
+    }
 }
 
 /*

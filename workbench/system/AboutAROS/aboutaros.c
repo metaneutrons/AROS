@@ -8,6 +8,11 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <aros/isoascii.h>
+#include <aros/text.h>
+
+static UBYTE textAbiV1[] = "ABI_V1";
+static UBYTE textHelpLicense[] = "HELP:LICENSE";
+
 #include <aros/debug.h>
 #include <aros/build.h>
 #include <aros/inquire.h>
@@ -63,7 +68,6 @@ struct AboutAROS_DATA
 
 static STRPTR pages[4] = { NULL };
 
-static const char *tpp_Plain = "\0333";
 static const char *tpp_Bold = "\0333\033b";
 
 /*** Utility Functions ******************************************************/
@@ -140,13 +144,13 @@ BOOL NamesToList
                               MUIV_List_Insert_Bottom
                           );
 
-                    length = strlen(MUIX_B) + strlen(sectionName) + 1;
+                    length = strlen(MUIX_B) + strlen(AROS_CSTR(sectionName)) + 1;
                     buffer = AllocPooled(data->aad_Pool, length);
                     if (buffer != NULL)
                     {
                         buffer[0] = '\0';
-                        strcat(buffer, MUIX_B);
-                        strcat(buffer, sectionName);
+                        strcat(AROS_CHAR_BUFFER(buffer), MUIX_B);
+                        strcat(AROS_CHAR_BUFFER(buffer), AROS_CSTR(sectionName));
 
                         DoMethod
                         (
@@ -166,15 +170,15 @@ BOOL NamesToList
             case NAME_STRING:
                 name   = (STRPTR) tag->ti_Data;
                 
-                length = strlen(name) + 1;
+                length = strlen(AROS_CSTR(name)) + 1;
                 if (sectionName != NULL) length += 4;
                 
                 buffer = AllocPooled(data->aad_Pool, length);
                 if (buffer != NULL)
                 {
                     buffer[0] = '\0';
-                    if (sectionName != NULL) strcat(buffer, "    ");
-                    strcat(buffer, name);
+                    if (sectionName != NULL) strcat(AROS_CHAR_BUFFER(buffer), "    ");
+                    strcat(AROS_CHAR_BUFFER(buffer), AROS_CSTR(name));
 
                     DoMethod
                     (
@@ -208,10 +212,10 @@ static BOOL AboutAROSWebsiteURL(CONST_STRPTR text, char *dst, ULONG capacity,
         CONST_STRPTR name;
         ULONG length;
     } hosts[] = {
-        { "http://www.aros.org", sizeof("http://www.aros.org") - 1 },
-        { "https://www.aros.org", sizeof("https://www.aros.org") - 1 },
-        { "http://aros.org", sizeof("http://aros.org") - 1 },
-        { "https://aros.org", sizeof("https://aros.org") - 1 }
+        { AROS_CONST_STRPTR("http://www.aros.org"), sizeof("http://www.aros.org") - 1 },
+        { AROS_CONST_STRPTR("https://www.aros.org"), sizeof("https://www.aros.org") - 1 },
+        { AROS_CONST_STRPTR("http://aros.org"), sizeof("http://aros.org") - 1 },
+        { AROS_CONST_STRPTR("https://aros.org"), sizeof("https://aros.org") - 1 }
     };
     const char *p;
     ULONG textLength = 0;
@@ -227,7 +231,7 @@ static BOOL AboutAROSWebsiteURL(CONST_STRPTR text, char *dst, ULONG capacity,
         textLength++;
     if (textLength == ABOUTAROS_CATALOG_TEXT_LIMIT)
         return FALSE;
-    for (p = text; *p != '\0'; p++)
+    for (p = AROS_CSTR(text); *p != '\0'; p++)
     {
         ULONG i;
 
@@ -237,7 +241,7 @@ static BOOL AboutAROSWebsiteURL(CONST_STRPTR text, char *dst, ULONG capacity,
             ULONG hostlen = hosts[i].length;
             ULONG length;
 
-            if (strncmp(p, hosts[i].name, hostlen) != 0)
+            if (strncmp(p, AROS_CSTR(hosts[i].name), hostlen) != 0)
                 continue;
             /* Do not treat a larger host as an AROS hostname. */
             end = p + hostlen;
@@ -418,15 +422,15 @@ Object *AboutAROS__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
                 AI_ArosABIMajor, (IPTR) &abiversion,
                 TAG_DONE);
 
-    str_buildtype = AllocPooled(pool, strlen(_(MSG_BUILD_TYPE)) + strlen(str_arosarch) + 1);
-    sprintf(str_buildtype, _(MSG_BUILD_TYPE), str_arosarch);
-    if (abiversion != -1)
+    str_buildtype = AllocPooled(pool, strlen(AROS_CSTR(_(MSG_BUILD_TYPE))) + strlen(AROS_CSTR(str_arosarch)) + 1);
+    sprintf(AROS_CHAR_BUFFER(str_buildtype), AROS_CSTR(_(MSG_BUILD_TYPE)), str_arosarch);
+    if (abiversion != (unsigned long)(-1))
     {
         str_abi = AllocPooled(pool, 7 + 1);
-        sprintf(str_abi, "ABI_V%d", (int)abiversion);
+        sprintf(AROS_CHAR_BUFFER(str_abi), "ABI_V%d", (int)abiversion);
     }
     else
-        str_abi = "ABI_V1";
+        str_abi = textAbiV1;
 
 #if defined(BUILDCPU)
     str_buildcpu = AllocPooled(pool, strlen(_(MSG_BUILD_CPU)) + strlen(str_aroscpu) + 1);
@@ -730,7 +734,7 @@ IPTR AboutAROS__MUIM_Application_Execute(Class *CLASS, Object *self, Msg message
  */
 IPTR AboutAROS__MUIM_AboutAROS_ShowLicense(Class *CLASS, Object *self, Msg message)
 {
-    OpenWorkbenchObject("HELP:LICENSE", TAG_DONE);
+    OpenWorkbenchObject(textHelpLicense, TAG_DONE);
 
     return 0;
 }

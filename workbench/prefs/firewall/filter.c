@@ -6,6 +6,7 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
 
@@ -294,7 +295,7 @@ ReadFilterConf(STRPTR path)
         return;
 
     numFilterRules = 0;
-    while (FGets(fh, line, sizeof(line) - 1) && numFilterRules < FW_MAX_FILTER_RULES)
+    while (FGets(fh, AROS_STRPTR_BUFFER(line), sizeof(line) - 1) && numFilterRules < FW_MAX_FILTER_RULES)
     {
         struct FilterRule rule;
         if (ParseFilterLine(line, &rule))

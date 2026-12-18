@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 2010-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 2010-2026, The AROS Development Team. All rights reserved.
 */
 
 /*********************************************************************************************/
 
 #include <stdio.h>
+#include <aros/text.h>
 #include <string.h>
 #include <stdlib.h>
 
@@ -87,11 +88,11 @@ BOOL Prefs_ImportFH(BPTR fh)
                     memset(&loadprefs, 0, sizeof(loadprefs));
                     cn = CurrentChunk(iff);
 
-                    if (cn->cn_Size >= sizeof(struct NewPointerPrefs))
+                    if (cn->cn_Size >= (long long)(sizeof(struct NewPointerPrefs)))
                     {
                         D(bug("Prefs_ImportFH: ID_NPTR chunk size okay.\n"));
 
-                        if (ReadChunkBytes(iff, &loadprefs, sizeof(struct ExtPointerPrefs)) >= sizeof(struct NewPointerPrefs))
+                        if (ReadChunkBytes(iff, &loadprefs, sizeof(struct ExtPointerPrefs)) >= (long long)(sizeof(struct NewPointerPrefs)))
                         {
                             D(bug("Prefs_ImportFH: Reading chunk successful.\n"));
 
@@ -184,14 +185,14 @@ BOOL Prefs_ExportFH(BPTR fh)
                             saveprefs.npp.npp_Y = AROS_WORD2BE(pointerprefs[i].npp.npp_Y);
                             Strlcpy(saveprefs.filename, pointerprefs[i].filename, NAMEBUFLEN);
 
-                            ULONG chunksize = sizeof(struct NewPointerPrefs) + strlen(saveprefs.filename) + 1;
+                            ULONG chunksize = sizeof(struct NewPointerPrefs) + strlen(AROS_CSTR(saveprefs.filename)) + 1;
                             D(bug("Prefs_ExportFH: size %d name %s\n", chunksize, saveprefs.filename));
 
                             if (!PushChunk(iff, ID_PREF, ID_NPTR, chunksize))
                             {
                                 D(bug("Prefs_ExportFH: PushChunk(NPTR) okay.\n"));
 
-                                if (WriteChunkBytes(iff, &saveprefs, chunksize) == chunksize)
+                                if (WriteChunkBytes(iff, &saveprefs, chunksize) == (long long)(chunksize))
                                 {
                                     D(bug("Prefs_ExportFH: WriteChunkBytes(NPTR) okay.\n"));
                                     D(bug("Prefs_ExportFH: Everything okay :-)\n"));
@@ -235,20 +236,20 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
     {
         if (!Prefs_Load(from))
         {
-            ShowMessage("Can't read from input file");
+            ShowMessage(AROS_CONST_STRPTR("Can't read from input file"));
             return FALSE;
         }
     }
     else
     {
-        if (!Prefs_Load(PREFS_PATH_ENV))
+        if (!Prefs_Load(AROS_STRPTR_BUFFER(PREFS_PATH_ENV)))
         {
-            if (!Prefs_Load(PREFS_PATH_ENVARC))
+            if (!Prefs_Load(AROS_STRPTR_BUFFER(PREFS_PATH_ENVARC)))
             {
                 ShowMessage
                 (
-                    "Can't read from file " PREFS_PATH_ENVARC
-                    ".\nUsing default values."
+                    AROS_CONST_STRPTR("Can't read from file " PREFS_PATH_ENVARC
+                    ".\nUsing default values.")
                 );
                 Prefs_Default();
             }
@@ -265,7 +266,7 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
         }
         else
         {
-            ShowMessage("Can't open " PREFS_PATH_ENV " for writing.");
+            ShowMessage(AROS_CONST_STRPTR("Can't open " PREFS_PATH_ENV " for writing."));
         }
     }
     if (save)
@@ -278,7 +279,7 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
         }
         else
         {
-            ShowMessage("Can't open " PREFS_PATH_ENVARC " for writing.");
+            ShowMessage(AROS_CONST_STRPTR("Can't open " PREFS_PATH_ENVARC " for writing."));
         }
     }
     return TRUE;

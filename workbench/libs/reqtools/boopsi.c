@@ -241,7 +241,7 @@ IPTR myBoopsiDispatch(REGPARAM(a0, Class *, cl),
             struct TagItem beveltags[] = {
                 { GT_VisualInfo    , (IPTR)data->lod_IData.idata_VisualInfo  },
                 { GTBB_Recessed      , TRUE                                  },
-                { TAG_DONE                                                   }
+                { TAG_DONE, 0 }
             };
 
             if (imsg->imp_State != IDS_SELECTED) beveltags[1].ti_Tag = TAG_IGNORE;

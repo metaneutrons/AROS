@@ -136,7 +136,7 @@ gf119_sor_dp_drive(struct nvkm_ior *sor, int ln, int pc, int dc, int pe, int pu)
 	data[0] = nvkm_rd32(device, 0x61c118 + loff) & ~(0x000000ff << shift);
 	data[1] = nvkm_rd32(device, 0x61c120 + loff) & ~(0x000000ff << shift);
 	data[2] = nvkm_rd32(device, 0x61c130 + loff);
-	if ((data[2] & 0x0000ff00) < (pu << 8) || ln == 0)
+	if ((data[2] & 0x0000ff00) < ((unsigned int)(pu << 8)) || ln == 0)
 		data[2] = (data[2] & ~0x0000ff00) | (pu << 8);
 
 	nvkm_wr32(device, 0x61c118 + loff, data[0] | (dc << shift));
@@ -1083,7 +1083,7 @@ gf119_disp_intr_error(struct nvkm_disp *disp, int chid)
 		   chid, stat, type, reason ? reason->name : "",
 		   mthd, data, code);
 
-	if (chid < ARRAY_SIZE(disp->chan)) {
+	if ((size_t)chid < ARRAY_SIZE(disp->chan)) {
 		switch (mthd) {
 		case 0x0080:
 			nv50_disp_chan_mthd(disp->chan[chid], NV_DBG_ERROR);

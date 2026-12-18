@@ -298,7 +298,7 @@ static void calculate_wm_set_for_vlevel(int vlevel,
 {
 	double dram_clock_change_latency_cached = dml->soc.dram_clock_change_latency_us;
 
-	ASSERT(vlevel < dml->soc.num_states);
+	ASSERT((unsigned int)vlevel < dml->soc.num_states);
 	/* only pipe 0 is read for voltage and dcf/soc clocks */
 	pipes[0].clks_cfg.voltage = vlevel;
 	pipes[0].clks_cfg.dcfclk_mhz = dml->soc.clock_limits[vlevel].dcfclk_mhz;
@@ -341,9 +341,9 @@ void dcn301_fpu_update_bw_bounding_box(struct dc *dc, struct clk_bw_params *bw_p
 
 	/* Prepass to find max clocks independent of voltage level. */
 	for (i = 0; i < clk_table->num_entries; ++i) {
-		if (clk_table->entries[i].dispclk_mhz > max_dispclk_mhz)
+		if (clk_table->entries[i].dispclk_mhz > (unsigned int)max_dispclk_mhz)
 			max_dispclk_mhz = clk_table->entries[i].dispclk_mhz;
-		if (clk_table->entries[i].dppclk_mhz > max_dppclk_mhz)
+		if (clk_table->entries[i].dppclk_mhz > (unsigned int)max_dppclk_mhz)
 			max_dppclk_mhz = clk_table->entries[i].dppclk_mhz;
 	}
 
@@ -464,7 +464,7 @@ void dcn301_fpu_calculate_wm_and_dlg(struct dc *dc,
 	calculate_wm_set_for_vlevel(vlevel, table_entry, &context->bw_ctx.bw.dcn.watermarks.a,
 						&context->bw_ctx.dml, pipes, pipe_cnt);
 
-	for (i = 0, pipe_idx = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0, pipe_idx = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		if (!context->res_ctx.pipe_ctx[i].stream)
 			continue;
 

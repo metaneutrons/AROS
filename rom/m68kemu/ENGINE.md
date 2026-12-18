@@ -824,7 +824,8 @@ For one program run:
    release calls `M68KEmu_DestroyContext`, which already frees every CPU and
    task state left: those CPUs are destroyed first, then `domain_destroy`
    is called and must return `M68KENG_OK`.
-5. The host frees guest memory after that, in the same function.
+5. The host frees the program's memory after engine cleanup only if neither
+   the engine nor a device request still holds the arena.
 6. The host closes the engine library after `domain_destroy` and after it
    drops its pointer to the ops table.
 
@@ -867,7 +868,7 @@ present and imports an all-zero register bank and controls.
   below, `STOP_EXCEPTION`, `STOP_UNSUPPORTED` and `STOP_PC_OUTSIDE` are
   handled the same way: the interpreter does what it does without an engine,
   which for an odd PC is to execute from it, not to raise vector 3. So
-  `Supervisor()`, ordinary RTE, MOVEC, CINV, CPUSH, MOVE16 and the
+  `Supervisor()`, ordinary RTE, MOVEC, CINV, CPUSH, MOVE16, PFLUSH, PTEST and the
   vertical blank and CIA interrupts are the interpreter's code, unchanged.
 - With the FPU profile, a `STOP_EXCEPTION` with vector 11 for a coprocessor
   1 opcode is an instruction the engine declined, and goes to the
@@ -935,7 +936,28 @@ as ranges read and written through the host, and the bitplane range as a
 range written through the host while a program draws into a screen's
 planes. `generation` is incremented when a thunk changes that last range.
 The host's `read` and `write` call the interpreter's own access functions
-on the CPU that makes the access.
+on the CPU that makes the access. When an instruction that performs a store
+overlapping a range with both `M68KENG_RANGE_READ_HOST` and
+`M68KENG_RANGE_WRITE_HOST` completes without a host abort, `run()` ends at
+that instruction's boundary. This range-overlap rule is conservative: ignored
+custom writes, CIA-page backing-RAM writes, and partial transfers that
+straddle memory's end while overlapping a read/write host range yield too;
+direct RAM writes, write-only host ranges (first page and bitplanes), and
+transfers wholly outside memory do not. Exit precedence depends on the
+boundary: for a mid-block store followed by another ordinary instruction, the
+generated slow stub exits with `STOP_BUDGET`; if the next decoded instruction
+in the same block is an A-line or fault, the stub skips its yield check and
+the block takes that exit (`STOP_ALINE`, `STOP_EXCEPTION`,
+`STOP_UNSUPPORTED`, or `STOP_PC_OUTSIDE`, or `STOP_BUDGET` for a cached
+Line-F FPU candidate) even when the store reaches the slice budget; for a
+block-end store or a non-trapping FPU store, C checks budget exhaustion first
+(`STOP_BUDGET`) and then yield (`STOP_ALINE` if PC holds an A-line opcode,
+otherwise `STOP_BUDGET`); a trapping FPU move-out reports its synchronous
+`STOP_EXCEPTION` (format 3) ahead of both budget and yield, and `m68kemu`
+delivers that synchronous FPU exception before returning to the outer loop's
+next chipset interrupt poll. In every other non-terminal outcome the outer
+loop polls pending chipset interrupts before the next 68k instruction
+executes.
 
 Selection. The environment variable `M68KEMU_CPU` is read once per
 `RunHunk`/`RunFile` call, before the program is loaded (local variable
@@ -978,8 +1000,11 @@ Limits of this host side:
 
 - The interpreter stays linked and needed.
 - The instruction ring of `M68KEMU_TRACE` has one entry per engine slice.
-- An interrupt can be late by one slice, or until a peer's engine call
-  returns if it released the program lock.
+- An asynchronous interrupt can be late by one slice, or until a peer's
+  engine call returns if it released the program lock; when an instruction
+  whose store overlaps the CIA or custom chip ranges completes without
+  aborting, the slice ends at that instruction's boundary (a synchronous FPU
+  move-out exception takes precedence over the next interrupt poll).
 - Code that a program stores into memory it already ran, without a cache
   call, is stale under the engine and fresh under the interpreter (section
   8).

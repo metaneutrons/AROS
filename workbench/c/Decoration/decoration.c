@@ -39,6 +39,11 @@
 
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE textDecorator[] = "Decorator";
+static UBYTE textTheme[] = "Theme:";
+
 
 #include <clib/alib_protos.h>
 
@@ -59,7 +64,7 @@
 
 const TEXT version_string[] = "$VER: Decoration 2.0 (21.07.2026)";
 
-STRPTR __detached_name = "Decorator";
+STRPTR __detached_name = textDecorator;
 
 struct Library *DecoratorBase = NULL;
 struct Library *DecorThemeBase = NULL;
@@ -99,7 +104,7 @@ struct DecorationDecorator *LoadDecoration(STRPTR path)
 
     STRPTR newpath;
 
-    if (path != NULL) newpath = path; else newpath = "Theme:";
+    newpath = path != NULL ? path : textTheme;
 
     dnd = AllocVec(sizeof(struct DecorationDecorator), MEMF_CLEAR | MEMF_ANY);
     
@@ -186,7 +191,7 @@ int main(void)
 
     if (newargs == NULL) return 0;
 
-    newargs->RDA_ExtHelp = usage;
+    newargs->RDA_ExtHelp = AROS_STRPTR_BUFFER(usage);
     newargs->RDA_Flags = 0;
     
     args = ReadArgs(ARGUMENT_TEMPLATE, rd_Args, newargs);
@@ -258,7 +263,7 @@ int main(void)
                     D(bug("Decoration: Classes made (screen @ 0x%p, menu @ 0x%p, win @ 0x%p)\n", basedecor->base.nd_ScreenClass, basedecor->base.nd_MenuClass, basedecor->base.nd_WindowClass));
 
                     ULONG  skinSignal = 1 << port->mp_SigBit;
-                    port->mp_Node.ln_Name=__detached_name;
+                    port->mp_Node.ln_Name=AROS_CHAR_BUFFER(__detached_name);
                     AddPort(port);
 
                     D(bug("Decoration: Port created and added\n"));

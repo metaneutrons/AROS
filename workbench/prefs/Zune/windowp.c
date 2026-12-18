@@ -3,6 +3,7 @@
 */
 
 #include <graphics/gfx.h>
+#include <aros/text.h>
 #include <graphics/view.h>
 #include <clib/alib_protos.h>
 #include <libraries/asl.h>
@@ -227,13 +228,13 @@ static IPTR WindowP_GadgetsToConfig(struct IClass *cl, Object *obj,
     STRPTR str;
 
 /* Fonts */
-    str = getstring(data->font_normal_string);
+    str = AROS_STRPTR_BUFFER(getstring(data->font_normal_string));
     DoMethod(msg->configdata, MUIM_Configdata_SetFont, MUICFG_Font_Normal, (IPTR)str);
 
-    str = getstring(data->font_tiny_string);
+    str = AROS_STRPTR_BUFFER(getstring(data->font_tiny_string));
     DoMethod(msg->configdata, MUIM_Configdata_SetFont, MUICFG_Font_Tiny, (IPTR)str);
 
-    str = getstring(data->font_big_string);
+    str = AROS_STRPTR_BUFFER(getstring(data->font_big_string));
     DoMethod(msg->configdata, MUIM_Configdata_SetFont, MUICFG_Font_Big, (IPTR)str);
 
 /* Backgrounds */
@@ -290,8 +291,8 @@ BOOPSI_DISPATCHER_END
  * Class descriptor.
  */
 const struct __MUIBuiltinClass _MUIP_Windows_desc = {
-    "Windows",
-    MUIC_Group,
+    AROS_CONST_STRPTR("Windows"),
+    AROS_CONST_STRPTR(MUIC_Group),
     sizeof(struct MUI_WindowPData),
     (void*)WindowP_Dispatcher
 };

@@ -3,6 +3,10 @@
 */
 
 #include <stdio.h>
+#include <aros/text.h>
+
+static UBYTE textFileAMSecsSecondsKNTicksKNLoopSFromKPrin[] = "FILE/A/M,SECS=SECONDS/K/N,TICKS/K/N,LOOP/S,FROM/K,PRINT/S";
+
 #include <stdarg.h>
 
 #include <exec/types.h>
@@ -149,13 +153,14 @@ struct RDArgs ra=
 {
    {NULL,0,0},
    0L,
-   trashBuf,
+   AROS_STRPTR_BUFFER(trashBuf),
    512,
-   "FILE/A/M,SECS=SECONDS/K/N,TICKS/K/N,LOOP/S,FROM/K,PRINT/S"
+   textFileAMSecsSecondsKNTicksKNLoopSFromKPrin,
+   .RDA_Flags = 0
 };
 
 /*Parse the argument list, using ReadArgs()*/
-void ParseArgs(IPTR *args)
+void ParseArgs(SIPTR *args)
 {
    ReadArgs("FILE/A/M,SECS=SECONDS/K/N,TICKS/K/N,LOOP/S,FROM/K,PRINT/S",
 	    args,&ra);
@@ -242,18 +247,18 @@ struct EasyStruct erError2Line =
 {
    sizeof(struct EasyStruct),
    0,
-   "Program error:  2View",
-   "%s\n%s\n%s",
-   "Ok"
+   AROS_CONST_STRPTR("Program error:  2View"),
+   AROS_CONST_STRPTR("%s\n%s\n%s"),
+   AROS_CONST_STRPTR("Ok")
 };
 
 struct EasyStruct erError1Line =
 {
    sizeof(struct EasyStruct),
    0,
-   "Program error:  2View",
-   "%s",
-   "Ok"
+   AROS_CONST_STRPTR("Program error:  2View"),
+   AROS_CONST_STRPTR("%s"),
+   AROS_CONST_STRPTR("Ok")
 };
 
 /*This prints an error to the console, if we were run from the CLI*/

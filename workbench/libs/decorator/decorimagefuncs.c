@@ -5,6 +5,7 @@
 */
 
 #include <datatypes/pictureclass.h>
+#include <aros/text.h>
 #include <libraries/cybergraphics.h>
 
 #include <proto/alib.h>
@@ -91,7 +92,7 @@ ULONG *ScaleBuffer(ULONG *srcdata, LONG widthBuffer, LONG widthSrc, LONG heightS
     ULONG * lastscaledlineptr = scaleddata + ((heightDest - 1) * widthDest);
 
     count = 0;
-    while (count < widthDest) {
+    while ((long long)(count) < widthDest) {
         accuxd += dxs;
         while (accuxd > accuxs) {
             xs++;
@@ -104,7 +105,7 @@ ULONG *ScaleBuffer(ULONG *srcdata, LONG widthBuffer, LONG widthSrc, LONG heightS
     }
 
     count = 0;
-    while (count < heightDest) {
+    while ((long long)(count) < heightDest) {
         accuyd += dys;
         while (accuyd > accuys) {
             ys++;
@@ -121,7 +122,7 @@ ULONG *ScaleBuffer(ULONG *srcdata, LONG widthBuffer, LONG widthSrc, LONG heightS
                 CopyMem(srcptr, lastscaledlineptr, widthDest * sizeof(ULONG));
             else
             {
-                for (x = 0; x < widthDest; x++)
+                for (x = 0; (long long)(x) < widthDest; x++)
                     lastscaledlineptr[x] = srcptr[linepattern[x]];
             }
         }
@@ -519,9 +520,9 @@ struct DecorImage *GetImageFromFile(STRPTR path, STRPTR name, ULONG expectedsubi
     ULONG                      *dst;
     LONG                        len;
     
-    len = strlen(path) + strlen(name) + 2;
+    len = strlen(AROS_CSTR(path)) + strlen(AROS_CSTR(name)) + 2;
     buffer = AllocVec(len, MEMF_CLEAR | MEMF_ANY);
-    strncpy(buffer, path, len);
+    strncpy(AROS_CHAR_BUFFER(buffer), AROS_CSTR(path), len);
     AddPart(buffer, name, len);
 
     pic = NewDTObject(buffer,  DTA_SourceType,  DTST_FILE,
@@ -542,7 +543,7 @@ struct DecorImage *GetImageFromFile(STRPTR path, STRPTR name, ULONG expectedsubi
             if (di)
             {
                 di->filename = AllocVec(len, MEMF_CLEAR | MEMF_ANY);
-                strncpy(di->filename, buffer, len);
+                strncpy(AROS_CHAR_BUFFER(di->filename), AROS_CSTR(buffer), len);
                 di->subimagescols = expectedsubimagescols;
                 di->subimagesrows = expectedsubimagesrows;
                 pa.MethodID = PDTM_READPIXELARRAY;
@@ -680,16 +681,16 @@ struct DecorImage *CreateDecorImageContainerMatchingScreen(struct DecorImage *in
            have no single backing file, so there is nothing to reload. */
         if (in->filename != NULL)
         {
-            out->filename = AllocVec(strlen(in->filename) + 5, MEMF_ANY | MEMF_CLEAR); /* size + 5 -> covers all */
+            out->filename = AllocVec(strlen(AROS_CSTR(in->filename)) + 5, MEMF_ANY | MEMF_CLEAR); /* size + 5 -> covers all */
             if (out->filename != NULL)
-                strcpy(out->filename, in->filename);
+                strcpy(AROS_CHAR_BUFFER(out->filename), AROS_CSTR(in->filename));
         }
 
         if (!truecolor && (out->filename != NULL))
         {
             /* If this is LUT screen, try to load LUT version of image */
             out->ok = FALSE;
-            strcat(out->filename, "_LUT");
+            strcat(AROS_CHAR_BUFFER(out->filename), "_LUT");
         
             out->o = LoadPicture(out->filename, scr);
             if (out->o == NULL)
@@ -697,7 +698,7 @@ struct DecorImage *CreateDecorImageContainerMatchingScreen(struct DecorImage *in
                 /* Load the original image with conversion */
                 out->o = LoadPicture(in->filename, scr);
                 if (out->o != NULL)
-                    strcpy(out->filename, in->filename);
+                    strcpy(AROS_CHAR_BUFFER(out->filename), AROS_CSTR(in->filename));
             }
             
             if (out->o)

@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -73,7 +73,7 @@
                 }
             }
 
-            if(method != ~0)
+            if(method != (unsigned int)(~0))
             {
                 if(methods->dtm_Method == method)
                 {

@@ -396,7 +396,7 @@ void vmw_kms_cursor_snoop(struct vmw_surface *srf,
 		       VMW_CURSOR_SNOOP_HEIGHT * image_pitch);
 	} else {
 		/* Image is unsigned pointer. */
-		for (i = 0; i < box->h; i++)
+		for (i = 0; (unsigned int)i < box->h; i++)
 			memcpy(srf->snooper.image + i * image_pitch,
 			       virtual + i * cmd->dma.guest.pitch,
 			       box->w * desc->pitchBytesPerBlock);
@@ -639,7 +639,7 @@ int vmw_cursor_plane_prepare_fb(struct drm_plane *plane,
 	case VMW_CURSOR_UPDATE_MOB: {
 		bo = vmw_user_object_buffer(&vps->uo);
 		if (bo) {
-			struct ttm_operation_ctx ctx = { false, false };
+			struct ttm_operation_ctx ctx = { 0 };
 
 			ret = ttm_bo_reserve(&bo->tbo, true, false, NULL);
 			if (ret != 0)

@@ -511,7 +511,7 @@ void dcn31_calculate_wm_and_dlg_fp(
 		get_wm_z8_stutter_enter_exit(&context->bw_ctx.dml, pipes, pipe_cnt) * 1000;
 
 	if (get_stutter_period(&context->bw_ctx.dml, pipes, pipe_cnt) < dc->debug.minimum_z8_residency_time &&
-			cstate_enter_plus_exit_z8_ns < dc->debug.minimum_z8_residency_time * 1000)
+			cstate_enter_plus_exit_z8_ns < (unsigned int)(dc->debug.minimum_z8_residency_time * 1000))
 		cstate_enter_plus_exit_z8_ns = dc->debug.minimum_z8_residency_time * 1000;
 
 	/* Set A:
@@ -534,7 +534,7 @@ void dcn31_calculate_wm_and_dlg_fp(
 	context->bw_ctx.bw.dcn.watermarks.c = context->bw_ctx.bw.dcn.watermarks.a;
 	context->bw_ctx.bw.dcn.watermarks.d = context->bw_ctx.bw.dcn.watermarks.a;
 
-	for (i = 0, pipe_idx = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0, pipe_idx = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		if (!context->res_ctx.pipe_ctx[i].stream)
 			continue;
 
@@ -569,11 +569,11 @@ void dcn31_calculate_wm_and_dlg_fp(
 		context->bw_ctx.bw.dcn.clk.dramclk_khz = 0;
 		context->bw_ctx.bw.dcn.clk.fclk_khz = 0;
 		context->bw_ctx.bw.dcn.clk.p_state_change_support = true;
-		for (i = 0; i < dc->res_pool->pipe_count; i++)
+		for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++)
 			if (context->res_ctx.pipe_ctx[i].stream)
 				context->res_ctx.pipe_ctx[i].plane_res.bw.dppclk_khz = 0;
 	}
-	for (i = 0, pipe_idx = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0, pipe_idx = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		if (!context->res_ctx.pipe_ctx[i].stream)
 			continue;
 
@@ -608,9 +608,9 @@ void dcn31_update_bw_bounding_box(struct dc *dc, struct clk_bw_params *bw_params
 
 	/* Prepass to find max clocks independent of voltage level. */
 	for (i = 0; i < clk_table->num_entries; ++i) {
-		if (clk_table->entries[i].dispclk_mhz > max_dispclk_mhz)
+		if (clk_table->entries[i].dispclk_mhz > (unsigned int)max_dispclk_mhz)
 			max_dispclk_mhz = clk_table->entries[i].dispclk_mhz;
-		if (clk_table->entries[i].dppclk_mhz > max_dppclk_mhz)
+		if (clk_table->entries[i].dppclk_mhz > (unsigned int)max_dppclk_mhz)
 			max_dppclk_mhz = clk_table->entries[i].dppclk_mhz;
 	}
 
@@ -683,14 +683,14 @@ void dcn315_update_bw_bounding_box(struct dc *dc, struct clk_bw_params *bw_param
 	ASSERT(clk_table->num_entries);
 
 	/* Setup soc to always use max dispclk/dppclk to avoid odm-to-lower-voltage */
-	for (i = 0; i < clk_table->num_entries; ++i) {
-		if (clk_table->entries[i].dispclk_mhz > max_dispclk_mhz)
+	for (i = 0; (unsigned int)i < clk_table->num_entries; ++i) {
+		if (clk_table->entries[i].dispclk_mhz > (unsigned int)max_dispclk_mhz)
 			max_dispclk_mhz = clk_table->entries[i].dispclk_mhz;
-		if (clk_table->entries[i].dppclk_mhz > max_dppclk_mhz)
+		if (clk_table->entries[i].dppclk_mhz > (unsigned int)max_dppclk_mhz)
 			max_dppclk_mhz = clk_table->entries[i].dppclk_mhz;
 	}
 
-	for (i = 0; i < clk_table->num_entries; i++) {
+	for (i = 0; (unsigned int)i < clk_table->num_entries; i++) {
 		dcn3_15_soc.clock_limits[i].state = i;
 
 		/* Clocks dependent on voltage level. */
@@ -747,9 +747,9 @@ void dcn316_update_bw_bounding_box(struct dc *dc, struct clk_bw_params *bw_param
 
 	/* Prepass to find max clocks independent of voltage level. */
 	for (i = 0; i < clk_table->num_entries; ++i) {
-		if (clk_table->entries[i].dispclk_mhz > max_dispclk_mhz)
+		if (clk_table->entries[i].dispclk_mhz > (unsigned int)max_dispclk_mhz)
 			max_dispclk_mhz = clk_table->entries[i].dispclk_mhz;
-		if (clk_table->entries[i].dppclk_mhz > max_dppclk_mhz)
+		if (clk_table->entries[i].dppclk_mhz > (unsigned int)max_dppclk_mhz)
 			max_dppclk_mhz = clk_table->entries[i].dppclk_mhz;
 	}
 

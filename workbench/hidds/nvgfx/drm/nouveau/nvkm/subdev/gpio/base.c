@@ -136,7 +136,7 @@ nvkm_gpio_intr(struct nvkm_subdev *subdev)
 
 	gpio->func->intr_stat(gpio, &hi, &lo);
 
-	for (i = 0; (hi | lo) && i < gpio->func->lines; i++) {
+	for (i = 0; (hi | lo) && i < (unsigned int)gpio->func->lines; i++) {
 		u32 mask = (NVKM_GPIO_HI * !!(hi & (1 << i))) |
 			   (NVKM_GPIO_LO * !!(lo & (1 << i)));
 		nvkm_event_ntfy(&gpio->event, i, mask);

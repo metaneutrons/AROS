@@ -6,6 +6,10 @@
 #define DEBUG 0
 
 #include <proto/exec.h>
+#include <aros/text.h>
+
+static UBYTE textSelectFont[] = "Select Font";
+
 #include <proto/intuition.h>
 #include <proto/utility.h>
 #include <proto/graphics.h>
@@ -84,7 +88,7 @@ IPTR GetFont__OM_NEW(Class *cl, Object *o, struct opSet *msg)
         memset(data, 0, sizeof(struct GetFontData));
 
         /* Default values */
-        data->gfd_TitleText = "Select Font";
+        data->gfd_TitleText = textSelectFont;
 
         getfont_set(cl, (Object *)retval, msg);
     }

@@ -291,7 +291,7 @@ void dcn401_init_clocks(struct clk_mgr *clk_mgr_base)
 	if (clk_mgr_base->ctx->dc->debug.min_disp_clk_khz) {
 		for (i = 0; i < num_entries_per_clk->num_dispclk_levels; i++)
 			if (clk_mgr_base->bw_params->clk_table.entries[i].dispclk_mhz
-					< khz_to_mhz_ceil(clk_mgr_base->ctx->dc->debug.min_disp_clk_khz))
+					< (unsigned int)(khz_to_mhz_ceil(clk_mgr_base->ctx->dc->debug.min_disp_clk_khz)))
 				clk_mgr_base->bw_params->clk_table.entries[i].dispclk_mhz
 					= khz_to_mhz_ceil(clk_mgr_base->ctx->dc->debug.min_disp_clk_khz);
 	}
@@ -299,7 +299,7 @@ void dcn401_init_clocks(struct clk_mgr *clk_mgr_base)
 	if (clk_mgr_base->ctx->dc->debug.min_dpp_clk_khz) {
 		for (i = 0; i < num_entries_per_clk->num_dppclk_levels; i++)
 			if (clk_mgr_base->bw_params->clk_table.entries[i].dppclk_mhz
-					< khz_to_mhz_ceil(clk_mgr_base->ctx->dc->debug.min_dpp_clk_khz))
+					< (unsigned int)(khz_to_mhz_ceil(clk_mgr_base->ctx->dc->debug.min_dpp_clk_khz)))
 				clk_mgr_base->bw_params->clk_table.entries[i].dppclk_mhz
 					= khz_to_mhz_ceil(clk_mgr_base->ctx->dc->debug.min_dpp_clk_khz);
 	}
@@ -398,8 +398,8 @@ static bool dcn401_check_native_scaling(struct pipe_ctx *pipe)
 	int width = pipe->plane_state->src_rect.width;
 	int height = pipe->plane_state->src_rect.height;
 
-	if (pipe->stream->timing.h_addressable == width &&
-			pipe->stream->timing.v_addressable == height &&
+	if (pipe->stream->timing.h_addressable == (unsigned int)width &&
+			pipe->stream->timing.v_addressable == (unsigned int)height &&
 			pipe->plane_state->dst_rect.width == width &&
 			pipe->plane_state->dst_rect.height == height)
 		is_native_scaling = true;
@@ -559,7 +559,7 @@ static void dcn401_update_clocks_update_dpp_dto(struct clk_mgr_internal *clk_mgr
 	int i;
 
 	clk_mgr->dccg->ref_dppclk = ref_dppclk_khz;
-	for (i = 0; i < clk_mgr->base.ctx->dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < clk_mgr->base.ctx->dc->res_pool->pipe_count; i++) {
 		int dpp_inst = 0, dppclk_khz, prev_dppclk_khz;
 
 		dppclk_khz = context->res_ctx.pipe_ctx[i].plane_res.bw.dppclk_khz;
@@ -839,7 +839,7 @@ static unsigned int dcn401_build_update_bandwidth_clocks_sequence(
 
 	/* UPDATE DCFCLK */
 	if (dc->debug.force_min_dcfclk_mhz > 0)
-		new_clocks->dcfclk_khz = (new_clocks->dcfclk_khz > (dc->debug.force_min_dcfclk_mhz * 1000)) ?
+		new_clocks->dcfclk_khz = ((unsigned int)new_clocks->dcfclk_khz > (dc->debug.force_min_dcfclk_mhz * 1000)) ?
 				new_clocks->dcfclk_khz : (dc->debug.force_min_dcfclk_mhz * 1000);
 
 	if (should_set_clock(safe_to_lower, new_clocks->dcfclk_khz, clk_mgr_base->clks.dcfclk_khz)) {
@@ -1156,9 +1156,10 @@ static unsigned int dcn401_build_update_display_clocks_sequence(
 
 	if (dc->config.forced_clocks == false || (force_reset && safe_to_lower)) {
 		if (dppclk_lowered) {
-			/* if clock is being lowered, increase DTO before lowering refclk */
+			/* Before the hard-min step, actual_dppclk_khz still holds the
+			 * requested rate assigned above. Use it for the first DTO update. */
 			block_sequence[num_steps].params.update_dppclk_dto_params.context = context;
-			block_sequence[num_steps].params.update_dppclk_dto_params.ref_dppclk_khz = &clk_mgr_base->clks.dppclk_khz;
+			block_sequence[num_steps].params.update_dppclk_dto_params.ref_dppclk_khz = &clk_mgr_base->clks.actual_dppclk_khz;
 			block_sequence[num_steps].params.update_dppclk_dto_params.safe_to_lower = safe_to_lower;
 			block_sequence[num_steps].func = CLK_MGR401_UPDATE_DPPCLK_DTO;
 			num_steps++;
@@ -1275,7 +1276,7 @@ static void dcn401_clock_read_ss_info(struct clk_mgr_internal *clk_mgr)
 			bp, AS_SIGNAL_TYPE_GPU_PLL);
 
 	if (ss_info_num) {
-		struct spread_spectrum_info info = { { 0 } };
+		struct spread_spectrum_info info = { 0 };
 		enum bp_result result = bp->funcs->get_spread_spectrum_info(
 				bp, AS_SIGNAL_TYPE_GPU_PLL, 0, &info);
 
@@ -1586,7 +1587,7 @@ struct clk_mgr_internal *dcn401_clk_mgr_construct(
 	dcn401_dump_clk_registers(&clk_mgr->base.boot_snapshot, &clk_mgr->base, &log_info);
 
 	if (ctx->dc->debug.disable_dtb_ref_clk_switch &&
-			clk_mgr->base.clks.ref_dtbclk_khz != clk_mgr->base.boot_snapshot.dtbclk) {
+			(unsigned int)(clk_mgr->base.clks.ref_dtbclk_khz) != clk_mgr->base.boot_snapshot.dtbclk) {
 		clk_mgr->base.clks.ref_dtbclk_khz = clk_mgr->base.boot_snapshot.dtbclk;
 	}
 

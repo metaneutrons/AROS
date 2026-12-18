@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2003-2017, The AROS Development Team. All rights reserved.
+    Copyright (C) 2003-2026, The AROS Development Team. All rights reserved.
 */
 
 #define DEBUG 0
@@ -376,7 +376,7 @@ IPTR mh_Avail(struct MemHeaderExt *mhe, ULONG flags)
 
 		ptr = bmffz(sd->CardMemBmp, sd->CardMemSize, 0);
 
-	    while (ptr < (sd->CardMemSize << 5))
+	    while ((long long)(ptr) < (sd->CardMemSize << 5))
 	    {
 	        ULONG tmpptr = bmffo(sd->CardMemBmp, sd->CardMemSize, ptr);
 
