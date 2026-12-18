@@ -263,7 +263,7 @@ static int jpeg_v4_0_3_start_sriov(struct amdgpu_device *adev)
 	int i, j, jpeg_inst;
 
 	struct mmsch_v4_0_cmd_direct_write
-		direct_wt = { {0} };
+		direct_wt = { 0 };
 	struct mmsch_v4_0_cmd_end end = { {0} };
 	struct mmsch_v4_0_3_init_header header;
 

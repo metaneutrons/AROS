@@ -1541,8 +1541,8 @@ static int smu_v14_0_2_update_pcie_parameters(struct smu_context *smu,
 }
 
 static const struct smu_temperature_range smu14_thermal_policy[] = {
-	{-273150,  99000, 99000, -273150, 99000, 99000, -273150, 99000, 99000},
-	{ 120000, 120000, 120000, 120000, 120000, 120000, 120000, 120000, 120000},
+	{-273150,  99000, 99000, -273150, 99000, 99000, -273150, 99000, 99000, .software_shutdown_temp = 0 },
+	{ 120000, 120000, 120000, 120000, 120000, 120000, 120000, 120000, 120000, .software_shutdown_temp = 0 },
 };
 
 static int smu_v14_0_2_get_thermal_temperature_range(struct smu_context *smu,

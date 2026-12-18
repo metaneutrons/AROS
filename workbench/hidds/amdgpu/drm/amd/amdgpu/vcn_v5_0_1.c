@@ -798,9 +798,9 @@ static int vcn_v5_0_1_start_sriov(struct amdgpu_device *adev)
 	uint32_t enabled_vcn;
 
 	struct mmsch_v5_0_cmd_direct_write
-		direct_wt = { {0} };
+		direct_wt = { 0 };
 	struct mmsch_v5_0_cmd_direct_read_modify_write
-		direct_rd_mod_wt = { {0} };
+		direct_rd_mod_wt = { 0 };
 	struct mmsch_v5_0_cmd_end end = { {0} };
 	struct mmsch_v5_0_init_header header;
 

@@ -2084,8 +2084,8 @@ static int smu_v13_0_7_force_clk_levels(struct smu_context *smu,
 }
 
 static const struct smu_temperature_range smu13_thermal_policy[] = {
-	{-273150,  99000, 99000, -273150, 99000, 99000, -273150, 99000, 99000},
-	{ 120000, 120000, 120000, 120000, 120000, 120000, 120000, 120000, 120000},
+	{-273150,  99000, 99000, -273150, 99000, 99000, -273150, 99000, 99000, .software_shutdown_temp = 0 },
+	{ 120000, 120000, 120000, 120000, 120000, 120000, 120000, 120000, 120000, .software_shutdown_temp = 0 },
 };
 
 static int smu_v13_0_7_get_thermal_temperature_range(struct smu_context *smu,

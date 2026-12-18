@@ -2051,7 +2051,7 @@ static int vcn_v1_0_validate_bo(struct amdgpu_cs_parser *parser,
 				struct amdgpu_job *job,
 				uint64_t addr)
 {
-	struct ttm_operation_ctx ctx = { false, false };
+	struct ttm_operation_ctx ctx = { 0 };
 	struct amdgpu_fpriv *fpriv = parser->filp->driver_priv;
 	struct amdgpu_vm *vm = &fpriv->vm;
 	struct amdgpu_bo_va_mapping *mapping;

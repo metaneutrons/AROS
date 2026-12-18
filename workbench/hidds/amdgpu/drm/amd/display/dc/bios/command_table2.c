@@ -268,7 +268,7 @@ static enum bp_result transmitter_control_v1_6(
 {
 	enum bp_result result = BP_RESULT_FAILURE;
 	const struct command_table_helper *cmd = bp->cmd_helper;
-	struct dig_transmitter_control_ps_allocation_v1_6 ps = { { 0 } };
+	struct dig_transmitter_control_ps_allocation_v1_6 ps = { 0 };
 
 	ps.param.phyid = cmd->phy_id_to_atom(cntl->transmitter);
 	ps.param.action = (uint8_t)cntl->action;
@@ -848,7 +848,7 @@ static enum bp_result enable_disp_power_gating_v2_1(
 	enum bp_result result = BP_RESULT_FAILURE;
 
 
-	struct enable_disp_power_gating_ps_allocation ps = { { 0 } };
+	struct enable_disp_power_gating_ps_allocation ps = { 0 };
 	uint8_t atom_crtc_id;
 
 	if (bp->cmd_helper->controller_id_to_atom(crtc_id, &atom_crtc_id))

@@ -1077,7 +1077,7 @@ static int smu8_apply_state_adjust_rules(struct pp_hwmgr *hwmgr,
 	struct smu8_power_state *smu8_ps;
 	const struct smu8_power_state *smu8_current_ps;
 	struct smu8_hwmgr *data = hwmgr->backend;
-	struct PP_Clocks clocks = {0, 0, 0, 0};
+	struct PP_Clocks clocks = { 0 };
 	bool force_high;
 
 	smu8_ps = cast_smu8_power_state(&prequest_ps->hardware);
