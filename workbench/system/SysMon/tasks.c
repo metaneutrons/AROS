@@ -1,8 +1,16 @@
 /*
-    Copyright �2010-2025, The AROS Development Team. All rights reserved.
+    Copyright �2010-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <aros/config.h>
+#include <aros/text.h>
+
+static UBYTE textDash[] = "---";
+static UBYTE textDashTime[] = "---.--.--";
+static UBYTE textCpu[] = "CPU";
+static UBYTE textCpuAlt[] = "CPU %";
+static UBYTE textCpuTime[] = "CPU Time";
+
 
 #define DEBUG 0
 #include <aros/debug.h>
@@ -107,8 +115,8 @@ struct Tasklist_DATA
 #define SETUP_TASKLIST_INST_DATA       struct Tasklist_DATA *data = INST_DATA(CLASS, self)
 #define TaskResBase data->tld_taskresBase
 
-CONST_STRPTR badstr_tmpl = " " MUIX_PH MUIX_B "%s";
-CONST_STRPTR badval_tmpl = MUIX_PH MUIX_B "%d ";
+CONST_STRPTR badstr_tmpl = AROS_CONST_STRPTR(" " MUIX_PH MUIX_B "%s");
+CONST_STRPTR badval_tmpl = AROS_CONST_STRPTR(MUIX_PH MUIX_B "%d ");
 
 static inline int refreshRetVal(int val, int a, int b)
 {
@@ -238,7 +246,7 @@ AROS_UFH3(struct TaskInfo *, TasksListConstructFunction,
         switch (curTask->tc_State)
         {
         case TS_REMOVED:
-            ti->ti_Node.ln_Name = StrDup(data->msg_task_tombstoned);
+            ti->ti_Node.ln_Name = AROS_CHAR_BUFFER(StrDup(data->msg_task_tombstoned));
             break;
         case TS_RUN:
         case TS_READY:
@@ -247,11 +255,11 @@ AROS_UFH3(struct TaskInfo *, TasksListConstructFunction,
             ti->ti_Flags |= TIF_VALID;
             if (curTask->tc_Node.ln_Name)
             {
-                ti->ti_Node.ln_Name = StrDup(curTask->tc_Node.ln_Name);
+                ti->ti_Node.ln_Name = AROS_CHAR_BUFFER(StrDup(AROS_CONST_STRPTR(curTask->tc_Node.ln_Name)));
                 break;
             }
         default:
-            ti->ti_Node.ln_Name = StrDup(data->msg_task_unknown);
+            ti->ti_Node.ln_Name = AROS_CHAR_BUFFER(StrDup(data->msg_task_unknown));
             break;
         }
 
@@ -585,13 +593,13 @@ AROS_UFH3(APTR, TasksListDisplayFunction,
         0
     };
     char *type;
-    int col= 0;
+    ULONG col = 0;
 
     DLIST(bug("[SysMon:TaskList] %s()\n", __func__));
 
     if (ti)
     {
-        type = (ti->ti_Node.ln_Type == NT_TASK) ? data->msg_task : data->msg_process;
+        type = AROS_CHAR_BUFFER((ti->ti_Node.ln_Type == NT_TASK) ? data->msg_task : data->msg_process);
 
         if (!(ti->ti_Flags & TIF_VALID))
         {
@@ -603,8 +611,8 @@ AROS_UFH3(APTR, TasksListDisplayFunction,
             RawDoFmt(badstr_tmpl, (RAWARG)&fmtdata, RAWFMTFUNC_STRING, data->tld_BufType);
             strings[col++] = data->tld_BufName;
 #if defined(__AROSPLATFORM_SMP__)
-            strings[col++] = "---";
-            strings[col++] = "---.--.--";
+            strings[col++] = textDash;
+            strings[col++] = textDashTime;
 #endif
             strings[col++] = data->tld_BufPrio;
             strings[col++] = data->tld_BufType;
@@ -613,7 +621,7 @@ AROS_UFH3(APTR, TasksListDisplayFunction,
         {
             fmtdata[0] = (IPTR)ti->ti_Node.ln_Pri;
             RawDoFmt("%id ", (RAWARG)&fmtdata, RAWFMTFUNC_STRING, data->tld_BufPrio);
-            strings[col++] = ti->ti_Node.ln_Name;
+            strings[col++] = AROS_STRPTR_BUFFER(ti->ti_Node.ln_Name);
 #if defined(__AROSPLATFORM_SMP__)
             fmtdata[0] = (IPTR)ti->ti_CPU;
             RawDoFmt("%03iu ", (RAWARG)&fmtdata, RAWFMTFUNC_STRING, data->tld_BufCPU);
@@ -631,7 +639,7 @@ AROS_UFH3(APTR, TasksListDisplayFunction,
             RawDoFmt("%3id:%02id:%02id.%02id", (RAWARG)&fmtdata, RAWFMTFUNC_STRING, data->tld_BufTime);
             strings[col++] = data->tld_BufTime;
             strings[col++] = data->tld_BufPrio;
-            strings[col++] = type;
+            strings[col++] = AROS_STRPTR_BUFFER(type);
         }
     }
     else
@@ -661,7 +669,7 @@ AROS_UFH3(APTR, TasksListDisplayFunction,
             strings[col++] = data->tld_BufSortCol;
         }
         else
-            strings[col++] = "CPU";
+            strings[col++] = textCpu;
 #endif
 
         if (data->tasklistSortColumn == col)
@@ -671,7 +679,7 @@ AROS_UFH3(APTR, TasksListDisplayFunction,
             strings[col++] = data->tld_BufSortCol;
         }
         else
-            strings[col++] = "CPU %";
+            strings[col++] = textCpuAlt;
 
         if (data->tasklistSortColumn == col)
         {
@@ -680,7 +688,7 @@ AROS_UFH3(APTR, TasksListDisplayFunction,
             strings[col++] = data->tld_BufSortCol;
         }
         else
-            strings[col++] = "CPU Time";
+            strings[col++] = textCpuTime;
 
         if (data->tasklistSortColumn == col)
         {
@@ -905,21 +913,21 @@ IPTR Tasklist__MUIM_HandleEvent(Class *CLASS, Object *self, struct MUIP_HandleEv
 
     D(bug("[SysMon:TaskList] %s()\n", __func__));
 
-    if ((message->imsg->MouseX > _mleft(self)) &&
+    if (message->imsg &&
+        (message->imsg->MouseX > _mleft(self)) &&
          (message->imsg->MouseY > _mtop(self)) &&
          (message->imsg->MouseX < _mright(self)) &&
          (message->imsg->MouseY < _mbottom(self)))
     {
-        if (message->imsg)
             if (message->imsg->Class == IDCMP_MOUSEBUTTONS)
             {
                 if (message->imsg->Code == SELECTUP)
                 {
                     D(bug("[SysMon:TaskList] %s: Click @ %d, %d\n", __func__, message->imsg->MouseX, message->imsg->MouseY));
                     DoMethod(self, MUIM_List_TestPos, message->imsg->MouseX, message->imsg->MouseY, &selectres);
-                    if ((selectres.entry == -1) && (selectres.column != -1) && (message->imsg->MouseY < (_mtop(self) + _font(self)->tf_YSize + 4)))
+                    if ((selectres.entry == -1) && (selectres.column >= 0) && (message->imsg->MouseY < (_mtop(self) + _font(self)->tf_YSize + 4)))
                     {
-                        if (data->tasklistSortColumn == selectres.column)
+                        if (data->tasklistSortColumn == (ULONG)selectres.column)
                             data->tasklistSortMode = ~data->tasklistSortMode;
                         else
                             data->tasklistSortMode = 0;

@@ -4,6 +4,7 @@
 
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <clib/alib_protos.h>
 
@@ -371,7 +372,7 @@ static IPTR scrdecor_draw_screenbar(Class *cl, Object *obj, struct sdpDrawScreen
     {
         struct TextExtent te;
 
-        len = strlen(scr->Title);
+        len = strlen(AROS_CSTR(scr->Title));
 
         if ((len = TextFit(rp, scr->Title, len, &te, NULL, 1, right - data->dc->STitleOffset, scr->BarHeight)) != 0)
         {
@@ -385,9 +386,9 @@ static IPTR scrdecor_draw_screenbar(Class *cl, Object *obj, struct sdpDrawScreen
 
             if (!(sd->truecolor) || ((data->dc->STitleOutline == FALSE) && (data->dc->STitleShadow == FALSE)))
             {
-                if ((data->dc->STitleColorText != 0xFFFFFFFF) && !beeping) {
+                if ((data->dc->STitleColorText != -1) && !beeping) {
                     SetRPAttrs(rp, RPTAG_PenMode, FALSE, RPTAG_FgColor, data->dc->STitleColorText, TAG_DONE);
-                } else if ((data->dc->STitleColorShadow != 0xFFFFFFFF) && beeping) {
+                } else if ((data->dc->STitleColorShadow != -1) && beeping) {
                     SetRPAttrs(rp, RPTAG_PenMode, FALSE, RPTAG_FgColor, data->dc->STitleColorShadow, TAG_DONE);
                 } else {
                     SetAPen(rp, pens[beeping ? BARBLOCKPEN : BARDETAILPEN]);
@@ -400,7 +401,7 @@ static IPTR scrdecor_draw_screenbar(Class *cl, Object *obj, struct sdpDrawScreen
                 SetSoftStyle(rp, FSF_BOLD, AskSoftStyle(rp));
                 SetRPAttrs(rp,
                             RPTAG_PenMode, FALSE,
-                            RPTAG_FgColor, (data->dc->STitleColorShadow != 0xFFFFFFFF) ? data->dc->STitleColorShadow : TITLE_DEFCOLORSHADOW,
+                            RPTAG_FgColor, (data->dc->STitleColorShadow != -1) ? data->dc->STitleColorShadow : TITLE_DEFCOLORSHADOW,
                             TAG_DONE);
 
                 Move(rp, tx + 1, ty ); Text(rp, scr->Title, len);
@@ -414,7 +415,7 @@ static IPTR scrdecor_draw_screenbar(Class *cl, Object *obj, struct sdpDrawScreen
 
                 SetRPAttrs(rp,
                             RPTAG_PenMode, FALSE,
-                            RPTAG_FgColor, (data->dc->STitleColorText != 0xFFFFFFFF) ? data->dc->STitleColorText : TITLE_DEFCOLORTEXT,
+                            RPTAG_FgColor, (data->dc->STitleColorText != -1) ? data->dc->STitleColorText : TITLE_DEFCOLORTEXT,
                             TAG_DONE);
                 Move(rp, tx + 1, ty + 1);
                 Text(rp, scr->Title, len);
@@ -562,13 +563,13 @@ static IPTR scrdecor_initscreen(Class *cl, Object *obj, struct sdpInitScreen *ms
      * This depends on openwindow.c adding font height to w->BorderTop.
      * It allows the window title bar to grow when font is bigger than decoration defined height
      */
-    if ((msg->sdp_FontHeight + 2) > data->dc->BarHeight)
+    if (((QUAD)msg->sdp_FontHeight + 2) > data->dc->BarHeight)
         msg->sdp_WBorTop = 1;
     else
         msg->sdp_WBorTop = data->dc->BarHeight - 1 - msg->sdp_FontHeight;
 
     /* Allow scaling title bar above decoration defined height */
-    msg->sdp_BarHeight = msg->sdp_FontHeight > (data->dc->SBarHeight - 1) ? msg->sdp_FontHeight : (data->dc->SBarHeight - 1);
+    msg->sdp_BarHeight = (QUAD)msg->sdp_FontHeight > (data->dc->SBarHeight - 1) ? msg->sdp_FontHeight : (data->dc->SBarHeight - 1);
 
     msg->sdp_BarHBorder = 1;
     msg->sdp_WBorLeft = data->dc->LeftBorder;

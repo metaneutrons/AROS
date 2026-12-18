@@ -61,6 +61,7 @@
 ******************************************************************************/
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <dos/dos.h>
 #include <dos/rdargs.h>
 #include <devices/timer.h>
@@ -126,18 +127,18 @@ static void showInfo(struct Printer *p)
     if (!p->p_HaveInfo)
         return;
     if (pi->pi_Model[0])
-        Printf("   model: %s\n", pi->pi_Model);
+        Printf(AROS_CONST_STRPTR("   model: %s\n"), pi->pi_Model);
     if (pi->pi_State[0])
-        Printf("   state: %s\n", pi->pi_State);
+        Printf(AROS_CONST_STRPTR("   state: %s\n"), pi->pi_State);
     if (pi->pi_Reasons[0] && strcmp(pi->pi_Reasons, "none") != 0)
-        Printf("   attention: %s\n", pi->pi_Reasons);
+        Printf(AROS_CONST_STRPTR("   attention: %s\n"), pi->pi_Reasons);
     if (pi->pi_Message[0])
-        Printf("   message: %s\n", pi->pi_Message);
+        Printf(AROS_CONST_STRPTR("   message: %s\n"), pi->pi_Message);
     if (pi->pi_Paper[0])
-        Printf("   paper: %s\n", pi->pi_Paper);
+        Printf(AROS_CONST_STRPTR("   paper: %s\n"), pi->pi_Paper);
     for (i = 0; i < pi->pi_NumSupplies; i++)
         if (pi->pi_Level[i] >= 0)
-            Printf("   %s: %ld%%\n", pi->pi_Supply[i], (long)pi->pi_Level[i]);
+            Printf(AROS_CONST_STRPTR("   %s: %ld%%\n"), pi->pi_Supply[i], (long)pi->pi_Level[i]);
 }
 
 /* The TO file: a block of Key=value lines per printer, a blank line between. */
@@ -154,25 +155,25 @@ static BOOL writeList(const char *to)
 
         if (i)
             FPuts(fh, "\n");
-        FPrintf(fh, "Printer=%s\nURI=%s\n", p->p_Name, p->p_URI);
+        FPrintf(fh, AROS_CONST_STRPTR("Printer=%s\nURI=%s\n"), p->p_Name, p->p_URI);
         if (p->p_Formats[0])
-            FPrintf(fh, "Formats=%s\n", p->p_Formats);
+            FPrintf(fh, AROS_CONST_STRPTR("Formats=%s\n"), p->p_Formats);
         if (p->p_UUID[0])
-            FPrintf(fh, "UUID=%s\n", p->p_UUID);
+            FPrintf(fh, AROS_CONST_STRPTR("UUID=%s\n"), p->p_UUID);
         if (!p->p_HaveInfo)
             continue;
         if (pi->pi_Model[0])
-            FPrintf(fh, "Model=%s\n", pi->pi_Model);
+            FPrintf(fh, AROS_CONST_STRPTR("Model=%s\n"), pi->pi_Model);
         if (pi->pi_State[0])
-            FPrintf(fh, "State=%s\n", pi->pi_State);
+            FPrintf(fh, AROS_CONST_STRPTR("State=%s\n"), pi->pi_State);
         if (pi->pi_Reasons[0])
-            FPrintf(fh, "Reasons=%s\n", pi->pi_Reasons);
+            FPrintf(fh, AROS_CONST_STRPTR("Reasons=%s\n"), pi->pi_Reasons);
         if (pi->pi_Message[0])
-            FPrintf(fh, "Message=%s\n", pi->pi_Message);
+            FPrintf(fh, AROS_CONST_STRPTR("Message=%s\n"), pi->pi_Message);
         if (pi->pi_Paper[0])
-            FPrintf(fh, "Paper=%s\n", pi->pi_Paper);
+            FPrintf(fh, AROS_CONST_STRPTR("Paper=%s\n"), pi->pi_Paper);
         for (j = 0; j < pi->pi_NumSupplies; j++)
-            FPrintf(fh, "Supply=%ld;%s;%s\n", (long)pi->pi_Level[j], pi->pi_Colour[j], pi->pi_Supply[j]);
+            FPrintf(fh, AROS_CONST_STRPTR("Supply=%ld;%s;%s\n"), (long)pi->pi_Level[j], pi->pi_Colour[j], pi->pi_Supply[j]);
     }
     Close(fh);
     return TRUE;
@@ -190,7 +191,7 @@ static BOOL contains(const char *hay, const char *needle)
 
 int main(void)
 {
-    IPTR args[ARG_COUNT] = { 0 };
+    SIPTR args[ARG_COUNT] = { 0 };
     struct RDArgs *rda;
     struct MsgPort *port;
     struct timerequest *tr = NULL;
@@ -242,7 +243,7 @@ int main(void)
         LONG n, error;
 
         if ((n = DNSSD_FindPrinters(SocketBase, TimerBase, wait * 1000, found, MAX_PRINTERS, &error)) < 0) {
-            Printf("FindPrinters: cannot send to the multicast group (error %ld): is an interface up?\n", (long)error);
+            Printf(AROS_CONST_STRPTR("FindPrinters: cannot send to the multicast group (error %ld): is an interface up?\n"), (long)error);
             rc = RETURN_FAIL;
         }
         for (i = 0; i < n; i++) {
@@ -271,12 +272,12 @@ int main(void)
             if (args[ARG_URI] && p->p_HaveInfo && p->p_Info.pi_Model[0])
                 strncpy(p->p_Name, p->p_Info.pi_Model, sizeof(p->p_Name) - 1);
             if (args[ARG_URI] && !p->p_HaveInfo) {
-                Printf("FindPrinters: %s does not answer\n", p->p_URI);
+                Printf(AROS_CONST_STRPTR("FindPrinters: %s does not answer\n"), p->p_URI);
                 rc = RETURN_WARN;
             }
-            Printf("%ld  %s\n   %s\n", (long)i + 1, p->p_Name, p->p_URI);
+            Printf(AROS_CONST_STRPTR("%ld  %s\n   %s\n"), (long)i + 1, p->p_Name, p->p_URI);
             if (p->p_Formats[0])
-                Printf("   formats: %s\n", p->p_Formats);
+                Printf(AROS_CONST_STRPTR("   formats: %s\n"), p->p_Formats);
             showInfo(p);
         }
         if (args[ARG_TO] && !writeList((const char *)args[ARG_TO])) {
@@ -311,18 +312,18 @@ int main(void)
                 if (IoErr() != 0)
                     PrintFault(IoErr(), "FindPrinters: ipp.device");
                 else
-                    Printf("FindPrinters: ipp.device unit %ld refused the printer (error %ld)\n", (long)unit, (long)error);
+                    Printf(AROS_CONST_STRPTR("FindPrinters: ipp.device unit %ld refused the printer (error %ld)\n"), (long)unit, (long)error);
                 rc = RETURN_ERROR;
             } else {
                 char driver[DRIVERNAMESIZE + 1];
 
-                Printf("ipp.device unit %ld: %s\n", (long)unit, pick->p_Name);
+                Printf(AROS_CONST_STRPTR("ipp.device unit %ld: %s\n"), (long)unit, pick->p_Name);
                 if (args[ARG_PREFS]) {
                     if (!Prefs_UseIPP(unit, args[ARG_SAVE] != 0, driver, sizeof(driver))) {
                         PrintFault(IoErr(), "FindPrinters");
                         rc = RETURN_ERROR;
                     } else {
-                        Printf("printer.device: prints with the %s driver through printspool.device unit %ld to ipp.device unit %ld\n",
+                        Printf(AROS_CONST_STRPTR("printer.device: prints with the %s driver through printspool.device unit %ld to ipp.device unit %ld\n"),
                             driver, (long)unit, (long)unit);
                         if (strcasecmp(driver, "PostScript") == 0 && pick->p_Formats[0]
                             && !contains(pick->p_Formats, "postscript"))

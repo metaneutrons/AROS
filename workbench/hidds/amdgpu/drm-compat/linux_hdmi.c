@@ -22,6 +22,7 @@
  */
 
 #include <drm/display/drm_dp.h>
+#include <aros/text.h>
 #include <linux/bitops.h>
 #include <linux/bug.h>
 #include <linux/errno.h>
@@ -1643,7 +1644,7 @@ static int hdmi_spd_infoframe_unpack(struct hdmi_spd_infoframe *frame,
 
 	ptr += HDMI_INFOFRAME_HEADER_SIZE;
 
-	ret = hdmi_spd_infoframe_init(frame, ptr, ptr + 8);
+	ret = hdmi_spd_infoframe_init(frame, AROS_CSTR(ptr), AROS_CSTR(ptr + 8));
 	if (ret)
 		return ret;
 

@@ -3,6 +3,7 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <string.h>
 #include <errno.h>
@@ -107,8 +108,8 @@ short getnixfilesystemtype(LONG id_DiskType)
             break;
         }
         
-        strcpy(name, AROS_BSTR_ADDR(dlist->dol_Name));
-        strcat(name, ":");
+        strcpy(AROS_CHAR_BUFFER(name), AROS_CSTR(AROS_BSTR_ADDR(dlist->dol_Name)));
+        strcat(AROS_CHAR_BUFFER(name), ":");
 
         /* Get filesystem data from lock */
         if((lock = Lock(name, SHARED_LOCK)))
@@ -130,7 +131,7 @@ short getnixfilesystemtype(LONG id_DiskType)
                 buf[fscount - 1].f_ffree = 0;
                 buf[fscount - 1].f_fsid.val[0] = 0;
                 buf[fscount - 1].f_fsid.val[1] = 0;
-                        CopyMem(__path_a2u(name), buf[fscount - 1].f_mntonname,
+                        CopyMem(__path_a2u(AROS_CSTR(name)), buf[fscount - 1].f_mntonname,
                     MNAMELEN);
                 buf[fscount - 1].f_mntfromname[MNAMELEN - 1] = '\0';
                 buf[fscount - 1].f_mntfromname[0] = '\0';

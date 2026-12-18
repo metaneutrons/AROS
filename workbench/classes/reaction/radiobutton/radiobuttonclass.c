@@ -6,6 +6,7 @@
 #define DEBUG 0
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/intuition.h>
 #include <proto/utility.h>
 #include <proto/graphics.h>
@@ -70,7 +71,7 @@ static void radiobutton_set(Class *cl, Object *o, struct opSet *msg)
                     {
                         struct Node *n = (struct Node *)AllocVec(sizeof(struct Node), MEMF_CLEAR);
                         if (!n) break;
-                        n->ln_Name = (STRPTR)*arr;
+                        n->ln_Name = AROS_CHAR_BUFFER((STRPTR)*arr);
                         AddTail(&data->rd_AutoList, n);
                         arr++;
                     }

@@ -27,6 +27,7 @@
 */
 
 #include <clib/alib_protos.h>
+#include <aros/text.h>
 #include <exec/types.h>
 #include <exec/memory.h>
 #include <intuition/intuition.h>
@@ -721,7 +722,7 @@ static struct Screen *open_truecolour_screen(void)
         ULONG id = BestCModeIDTagList(modetags);
         struct Screen *s;
 
-        if (id == INVALID_ID)
+        if (id == (unsigned int)(INVALID_ID))
             continue;
         s = OpenScreenTags(NULL,
             SA_DisplayID, id, SA_Depth, depths[i], SA_Width, 640, SA_Height, 480,
@@ -930,7 +931,7 @@ int main(void)
 {
     struct BitMap *bm = NULL, *testbm = NULL;
     struct Window *win = NULL;
-    IPTR args[3] = { 0, 0, 0 };
+    SIPTR args[3] = { 0, 0, 0 };
     struct RDArgs *rda;
     BOOL check = FALSE, ownscreen = FALSE;
 
@@ -946,7 +947,7 @@ int main(void)
         return run_checks(ownscreen);
 
     /* Load the bitmap from file */
-    bm = LoadPictureAsBitMap("SYS:Developer/Debug/Tests/Datatypes/png/SamplePNGImage_1mb.png", &testbm);
+    bm = LoadPictureAsBitMap(AROS_CONST_STRPTR("SYS:Developer/Debug/Tests/Datatypes/png/SamplePNGImage_1mb.png"), &testbm);
     if (!bm)
     {
         printf("Failed to load image\n");
@@ -1081,7 +1082,7 @@ int main(void)
 
         rp_src.BitMap = bm;
 		printf("\nTesting Tint\n");
-		for (t = 0; t < tiles; t++) {
+		for (t = 0; (unsigned int)(t) < tiles; t++) {
 			Delay(3 * 50);
 			ULONG tintval = 0xFFFF2020;
 			ProcessPixelArray(&rp_src, 10 + (t * 138), 296, 128, 128, POP_TINT, (LONG)tintval, NULL);

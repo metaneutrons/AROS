@@ -22,6 +22,7 @@
  */
 
 #include "amdgpu_ras_eeprom.h"
+#include <aros/text.h>
 #include "amdgpu.h"
 #include "amdgpu_ras.h"
 #include <linux/bits.h>
@@ -198,7 +199,7 @@ static bool __get_eeprom_i2c_addr(struct amdgpu_device *adev,
 		/* VEGA20 and ARCTURUS */
 		if (adev->asic_type == CHIP_VEGA20)
 			control->i2c_address = EEPROM_I2C_MADDR_0;
-		else if (strnstr(atom_ctx->vbios_pn,
+		else if (strnstr(AROS_CSTR(atom_ctx->vbios_pn),
 				 "D342",
 				 sizeof(atom_ctx->vbios_pn)))
 			control->i2c_address = EEPROM_I2C_MADDR_0;
@@ -209,14 +210,14 @@ static bool __get_eeprom_i2c_addr(struct amdgpu_device *adev,
 		control->i2c_address = EEPROM_I2C_MADDR_0;
 		return true;
 	case IP_VERSION(13, 0, 2):
-		if (strnstr(atom_ctx->vbios_pn, "D673",
+		if (strnstr(AROS_CSTR(atom_ctx->vbios_pn), "D673",
 			    sizeof(atom_ctx->vbios_pn)))
 			control->i2c_address = EEPROM_I2C_MADDR_4;
 		else
 			control->i2c_address = EEPROM_I2C_MADDR_0;
 		return true;
 	case IP_VERSION(13, 0, 0):
-		if (strnstr(atom_ctx->vbios_pn, "D707",
+		if (strnstr(AROS_CSTR(atom_ctx->vbios_pn), "D707",
 			    sizeof(atom_ctx->vbios_pn)))
 			control->i2c_address = EEPROM_I2C_MADDR_0;
 		else
@@ -357,7 +358,7 @@ static int __write_table_ras_info(struct amdgpu_ras_eeprom_control *control)
 
 static u8 __calc_hdr_byte_sum(const struct amdgpu_ras_eeprom_control *control)
 {
-	int ii;
+        size_t ii;
 	u8  *pp, csum;
 	size_t sz;
 
@@ -373,7 +374,7 @@ static u8 __calc_hdr_byte_sum(const struct amdgpu_ras_eeprom_control *control)
 
 static u8 __calc_ras_info_byte_sum(const struct amdgpu_ras_eeprom_control *control)
 {
-	int ii;
+        size_t ii;
 	u8  *pp, csum;
 	size_t sz;
 
@@ -614,7 +615,7 @@ static int __amdgpu_ras_eeprom_write(struct amdgpu_ras_eeprom_control *control,
 	if (res < 0) {
 		dev_err(adev->dev, "Writing %d EEPROM table records error:%d",
 			num, res);
-	} else if (res < buf_size) {
+        } else if ((u32)res < buf_size) {
 		/* Short write, return error.
 		 */
 		dev_err(adev->dev, "Wrote %d records out of %d",
@@ -811,7 +812,7 @@ amdgpu_ras_eeprom_update_header(struct amdgpu_ras_eeprom_control *control)
 	if (res < 0) {
 		dev_err(adev->dev, "EEPROM failed reading records:%d\n", res);
 		goto Out;
-	} else if (res < buf_size) {
+        } else if ((u32)res < buf_size) {
 		dev_err(adev->dev, "EEPROM read %d out of %d bytes\n", res,
 			buf_size);
 		res = -EIO;
@@ -867,7 +868,8 @@ int amdgpu_ras_eeprom_append(struct amdgpu_ras_eeprom_control *control,
 			     const u32 num)
 {
 	struct amdgpu_device *adev = to_amdgpu_device(control);
-	int res, i;
+        int res;
+        u32 i;
 	uint64_t nps = AMDGPU_NPS1_PARTITION_MODE;
 
 	if (!__is_ras_eeprom_supported(adev))
@@ -935,7 +937,7 @@ static int __amdgpu_ras_eeprom_read(struct amdgpu_ras_eeprom_control *control,
 	if (res < 0) {
 		dev_err(adev->dev, "Reading %d EEPROM table records error:%d",
 			num, res);
-	} else if (res < buf_size) {
+        } else if ((u32)res < buf_size) {
 		/* Short read, return error.
 		 */
 		dev_err(adev->dev, "Read %d records out of %d",
@@ -965,7 +967,8 @@ int amdgpu_ras_eeprom_read(struct amdgpu_ras_eeprom_control *control,
 {
 	struct amdgpu_device *adev = to_amdgpu_device(control);
 	struct amdgpu_ras *con = amdgpu_ras_get_context(adev);
-	int i, res;
+        u32 i;
+        int res;
 	u8 *buf, *pp;
 	u32 g0, g1;
 
@@ -1074,9 +1077,9 @@ amdgpu_ras_debugfs_eeprom_size_read(struct file *f, char __user *buf,
 		return size;
 
 	if (!ras || !control) {
-		res = snprintf(data, sizeof(data), "Not supported\n");
+		res = snprintf(AROS_CHAR_BUFFER(data), sizeof(data), "Not supported\n");
 	} else {
-		res = snprintf(data, sizeof(data), "%d bytes or %d records\n",
+		res = snprintf(AROS_CHAR_BUFFER(data), sizeof(data), "%d bytes or %d records\n",
 			       RAS_TBL_SIZE_BYTES, control->ras_max_record_count);
 	}
 
@@ -1140,13 +1143,16 @@ static ssize_t amdgpu_ras_debugfs_table_read(struct file *f, char __user *buf,
 	int res = -EFAULT;
 	size_t data_len;
 
+        if (*pos < 0)
+                return -EINVAL;
+
 	mutex_lock(&control->ras_tbl_mutex);
 
 	/* We want *pos - data_len > 0, which means there's
 	 * bytes to be printed from data.
 	 */
 	data_len = strlen(tbl_hdr_str);
-	if (*pos < data_len) {
+        if ((u64)*pos < data_len) {
 		data_len -= *pos;
 		data_len = min_t(size_t, data_len, size);
 		if (copy_to_user(buf, &tbl_hdr_str[*pos], data_len))
@@ -1157,11 +1163,11 @@ static ssize_t amdgpu_ras_debugfs_table_read(struct file *f, char __user *buf,
 	}
 
 	data_len = strlen(tbl_hdr_str) + tbl_hdr_fmt_size;
-	if (*pos < data_len && size > 0) {
+        if ((u64)*pos < data_len && size > 0) {
 		u8 data[tbl_hdr_fmt_size + 1];
 		loff_t lpos;
 
-		snprintf(data, sizeof(data), tbl_hdr_fmt,
+		snprintf(AROS_CHAR_BUFFER(data), sizeof(data), tbl_hdr_fmt,
 			 control->tbl_hdr.header,
 			 control->tbl_hdr.version,
 			 control->tbl_hdr.first_rec_offset,
@@ -1179,7 +1185,7 @@ static ssize_t amdgpu_ras_debugfs_table_read(struct file *f, char __user *buf,
 	}
 
 	data_len = strlen(tbl_hdr_str) + tbl_hdr_fmt_size + strlen(rec_hdr_str);
-	if (*pos < data_len && size > 0) {
+        if ((u64)*pos < data_len && size > 0) {
 		loff_t lpos;
 
 		data_len -= *pos;
@@ -1193,11 +1199,12 @@ static ssize_t amdgpu_ras_debugfs_table_read(struct file *f, char __user *buf,
 	}
 
 	data_len = amdgpu_ras_debugfs_table_size(control);
-	if (*pos < data_len && size > 0) {
+        if ((u64)*pos < data_len && size > 0) {
 		u8 dare[RAS_TABLE_RECORD_SIZE];
 		u8 data[rec_hdr_fmt_size + 1];
 		struct eeprom_table_record record;
-		int s, r;
+                u64 s;
+                int r;
 
 		/* Find the starting record index
 		 */
@@ -1216,7 +1223,7 @@ static ssize_t amdgpu_ras_debugfs_table_read(struct file *f, char __user *buf,
 			if (res)
 				goto Out;
 			__decode_table_record_from_buf(control, &record, dare);
-			snprintf(data, sizeof(data), rec_hdr_fmt,
+			snprintf(AROS_CHAR_BUFFER(data), sizeof(data), rec_hdr_fmt,
 				 s,
 				 RAS_INDEX_TO_OFFSET(control, ai),
 				 record_err_type_str[record.err_type],
@@ -1258,7 +1265,7 @@ amdgpu_ras_debugfs_eeprom_table_read(struct file *f, char __user *buf,
 		return size;
 
 	if (!ras || !control) {
-		res = snprintf(data, sizeof(data), "Not supported\n");
+		res = snprintf(AROS_CHAR_BUFFER(data), sizeof(data), "Not supported\n");
 		if (*pos >= res)
 			return 0;
 

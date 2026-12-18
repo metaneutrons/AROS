@@ -1,5 +1,5 @@
 /*
-   Copyright (C) 1995-2011, The AROS Development Team. All rights reserved.
+   Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
 Desc:
  */
@@ -9,6 +9,7 @@ Desc:
 // #define MUIMASTER_YES_INLINE_STDARG
 
 #include <cybergraphx/cybergraphics.h>
+#include <aros/text.h>
 
 //#define DEBUG 1
 #include <zune/customclasses.h>
@@ -595,7 +596,7 @@ static Object *handle_New_error(Object *obj, struct IClass *cl, char *error)
     struct Timezone_DATA *data;
 
     D(bug("[Timezone class] %s\n",error));
-    ShowMessage(error);
+    ShowMessage(AROS_CONST_STRPTR(error));
 
     if(!obj)
         return NULL;
@@ -664,7 +665,7 @@ Object *Timezone__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     }
 
     /* Layout Hook */
-    data->h.h_Entry = (HOOKFUNC) LayoutHook;
+    data->h.h_Entry = LayoutHook;
     data->h.h_Data = data;
     SET(obj, MUIA_Group_LayoutHook, &data->h);
 
@@ -733,7 +734,7 @@ Object *Timezone__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     DoMethod(obj, OM_ADDMEMBER, data->gmt_switch);
     DoMethod(obj, OM_ADDMEMBER, data->gmt_label);
 
-    data->Timezone_list_hook.h_Entry = (HOOKFUNC) &Timezone_list_hook_func;
+    data->Timezone_list_hook.h_Entry = &Timezone_list_hook_func;
     data->Timezone_list_hook.h_Data  = data ;
     DoMethod(data->city_name,
             MUIM_Notify, MUIA_List_Active,

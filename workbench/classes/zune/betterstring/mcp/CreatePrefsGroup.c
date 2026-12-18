@@ -88,11 +88,12 @@ Object *TxtLLabel(const char *text)
  * slots; this hook has no title-row or NULL-item branch. Allocate and free
  * nothing.
  */
-HOOKPROTONH(DisplayCode, VOID, STRPTR* place, STRPTR *item)
+HOOKPROTONH(DisplayCode, IPTR, STRPTR* place, STRPTR *item)
 {
   *place++ = *item++;
   *place++ = (STRPTR)"=";
   *place   = *item;
+  return 0;
 }
 MakeStaticHook(DisplayHook, DisplayCode);
 

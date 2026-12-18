@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 1995-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <proto/alib.h>
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
@@ -63,7 +64,7 @@ IPTR AslProp__OM_NEW(Class * cl, Object * o, struct opSet * msg)
         eg->Height   -= BORDERPROPSPACINGY * 2;
 
         data->deltafactor = 1;
-        data->frame = NewObjectA(NULL, FRAMEICLASS, fitags);
+        data->frame = NewObjectA(NULL, AROS_STRPTR_BUFFER(FRAMEICLASS), fitags);
         if (!data->frame)
         {
             CoerceMethod(cl, (Object *)eg, OM_DISPOSE);
@@ -123,7 +124,7 @@ IPTR AslProp__OM_SET(Class * cl, Object * o, struct opSet * msg)
                     newtop = top;
                     if (ti->ti_Data == ID_ARROWDEC)
                     {
-                        if (newtop < data->deltafactor)
+                        if (data->deltafactor > 0 && newtop < (IPTR)data->deltafactor)
                         {
                            newtop = 0;
                         }

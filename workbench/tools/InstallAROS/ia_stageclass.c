@@ -92,7 +92,7 @@ struct List     SKIPLIST;
 
 BOOL BackUpFile(CONST_STRPTR filepath,CONST_STRPTR backuppath, APTR buffer, ULONG buffsize,
     struct InstallC_UndoRecord * undorecord);
-BOOL FormatPartition(CONST_STRPTR device, CONST_STRPTR name, ULONG dostype);
+
 LONG InternalCopyFiles(Class * CLASS, Object * self, CONST_STRPTR srcDir, CONST_STRPTR dstDir, struct List *SkipList,
     CONST_STRPTR fileMask, BOOL recursive, LONG totalFiles, LONG totalFilesCopied);
 LONG CountFiles(CONST_STRPTR directory, struct List *SkipList, CONST_STRPTR fileMask, BOOL recursive);
@@ -103,6 +103,16 @@ char * GetDevNameForVolume(char *volumeName);
 BOOL isUSBDevice(const char *devStr);
 
 void create_environment_variable(CONST_STRPTR envarchiveDisk, CONST_STRPTR name, CONST_STRPTR value);
+
+static CONST_STRPTR FilesystemName(IPTR index)
+{
+    switch (index)
+    {
+        case IA_FS_BFS: return "BFS";
+        case IA_FS_SFS: return "SFS";
+        default:        return "FFSIntl";
+    }
+}
 
 /* An existing partition may have been created by hand larger than its
    filesystem supports, and formatting it would leave a broken volume.
@@ -115,7 +125,7 @@ static BOOL FormatSizeOK(struct InstallStage_DATA *data, CONST_STRPTR devname,
     ULONG maxMB = 0;
     CONST_STRPTR fsname = NULL;
 
-    if (devname == NULL || !GetPartitionLimit(devname, &sizeMB, &maxMB, &fsname)
+    if (devname == NULL || !GetPartitionLimit(devname, &sizeMB, &maxMB, &fsname, NULL)
         || maxMB == 0 || sizeMB <= maxMB)
         return TRUE;
 
@@ -713,6 +723,9 @@ IPTR InstallStage__MUIM_IC_NextStep(Class * CLASS, Object * self, Msg message)
                         /* A failed mount may be damaged or temporarily
                          * unreadable, not blank. Formatting is always opt-in. */
                         OPTOSET(optObjCheckFormatESP, MUIA_Selected, FALSE);
+#ifdef INSTALL_NATIVE_EFI
+                        OPTOSET(optObjCheckFormatESP, MUIA_Disabled, formatted);
+#endif
                     }
                     else
                     {
@@ -828,8 +841,19 @@ IPTR InstallStage__MUIM_IC_NextStep(Class * CLASS, Object * self, Msg message)
             syssize = GetPartitionSize(FALSE);
             worksize = GetPartitionSize(TRUE);
 
-            get(optObjCycleFSTypeSys, MUIA_Cycle_Active, &systype);
-            get(optObjCycleFSTypeWork, MUIA_Cycle_Active, &worktype);
+            OPTOGET(optObjCycleFSTypeSys, MUIA_Cycle_Active, &systype);
+            OPTOGET(optObjCycleFSTypeWork, MUIA_Cycle_Active, &worktype);
+
+            if (systype == IA_FS_BFS ||
+                (worktype == IA_FS_BFS && XOPTOGET(optObjCheckCreateWork, MUIA_Selected)))
+            {
+                if (XOPTOGET(optObjCyclePartScheme, MUIA_Cycle_Active) != 2)
+                {
+                    MUI_RequestA(data->installer, data->window, 0, _(MSG_ERROR),
+                        _(MSG_OK), "BFS: %s = GPT", (IPTR[]){ (IPTR)_(MSG_PARTSCHEME) });
+                    return 0;
+                }
+            }
 
             if (syssize > (systype ? MAX_SFS_SIZE : MAX_FFS_SIZE) ||
                 worksize > (worktype ? MAX_SFS_SIZE : MAX_FFS_SIZE))
@@ -1260,14 +1284,23 @@ IPTR InstallStage__MUIM_Partition(Class * CLASS, Object * self, Msg message)
 
         char *tmpcmd, tmparg[100];
         IPTR sysname, workname;
+        size_t cmdsize;
 
         GET(optObjDestDevice, MUIA_InstallOption_Value, &tmp);
         OPTOGET(optObjDestVolumeName, MUIA_String_Contents, &sysname);
         GET(work_devname, MUIA_String_Contents, &workname);
-        /* All variable strings plus room for option names and four signed
-         * numeric arguments (including 64-bit IPTR values). */
-        tmpcmd = malloc(strlen((char *)tmp) + strlen((char *)sysname)
-            + strlen((char *)workname) + 384);
+        /* Bound the three input fields before adding the option names
+         * and four signed numeric arguments (including 64-bit IPTRs). */
+        cmdsize = strnlen((char *)tmp, 1024) + strnlen((char *)sysname, 1024)
+            + strnlen((char *)workname, 1024);
+        if (cmdsize >= 1024)
+        {
+            SET(data->proceed, MUIA_Disabled, FALSE);
+            SetIoErr(ERROR_LINE_TOO_LONG);
+            return RETURN_FAIL;
+        }
+        cmdsize += 384;
+        tmpcmd = malloc(cmdsize);
         if (tmpcmd == NULL)
         {
             SET(data->proceed, MUIA_Disabled, FALSE);
@@ -1298,7 +1331,7 @@ IPTR InstallStage__MUIM_Partition(Class * CLASS, Object * self, Msg message)
                     bootMB = minimum;
                 CloseRootPartition(root);
             }
-            sprintf(tmparg, " BOOTSIZE=%lu BOOTTYPE=fat32", bootMB);
+            SNPrintf(tmparg, sizeof(tmparg), " BOOTSIZE=%lu BOOTTYPE=fat32", bootMB);
             strcat(tmpcmd, tmparg);
         }
         /* Partition scheme to use? */
@@ -1320,12 +1353,10 @@ IPTR InstallStage__MUIM_Partition(Class * CLASS, Object * self, Msg message)
         /* Specify SYS name */
         sprintf(tmpcmd + strlen(tmpcmd), " SYSNAME=\"%s\"", (char *)sysname);
 
-        /* Specify SYS filesystem (defaults to FFSIntl) */
-        get(optObjCycleFSTypeSys, MUIA_Cycle_Active, &tmp);
-        if ((int)tmp == 1)
-            strcat(tmpcmd, " SYSTYPE=SFS");
-        else
-            strcat(tmpcmd, " SYSTYPE=FFSIntl");
+        /* Read the selected filesystem from the cycle inside the option. */
+        OPTOGET(optObjCycleFSTypeSys, MUIA_Cycle_Active, &tmp);
+        Strlcat(tmpcmd, " SYSTYPE=", cmdsize);
+        Strlcat(tmpcmd, FilesystemName(tmp), cmdsize);
 
         /* Specify Work size */
         OPTOGET(optObjCheckCreateWork, MUIA_Selected, &option);
@@ -1344,11 +1375,9 @@ IPTR InstallStage__MUIM_Partition(Class * CLASS, Object * self, Msg message)
             }
 
             /* Specify WORK filesystem (defaults to SFS) */
-            get(optObjCycleFSTypeWork, MUIA_Cycle_Active, &tmp);
-            if ((int)tmp == 0)
-                strcat(tmpcmd, " WORKTYPE=FFSIntl");
-            else
-                strcat(tmpcmd, " WORKTYPE=SFS");
+            OPTOGET(optObjCycleFSTypeWork, MUIA_Cycle_Active, &tmp);
+            Strlcat(tmpcmd, " WORKTYPE=", cmdsize);
+            Strlcat(tmpcmd, FilesystemName(tmp), cmdsize);
 
             /* Specify WORK name */
             sprintf(tmpcmd + strlen(tmpcmd), " WORKNAME=\"%s\"", (char *)workname);
@@ -1998,15 +2027,9 @@ IPTR InstallStage__MUIM_Format(Class * CLASS, Object * self, Msg message)
         OPTOGET(optObjDestVolLabel, MUIA_String_Contents, (IPTR *)&name_tmp);
         strcpy(vol_nametmp, name_tmp);
 
-        /* XXX HACK
-         * If partition is FFS -> it will format it for FFS
-         * If partition is SFS -> it will format it for SFS
-         * Correct way of doing things: read type for DH0 and DH1, apply correct
-         * type when formatting
-         */
         D(bug("[InstallAROS:Stage] (info) Using FormatPartition\n");)
         success =
-            FormatPartition(dev_nametmp, vol_nametmp, ID_INTER_FFS_DISK);
+            FormatPartition(dev_nametmp, vol_nametmp);
         LOG_Printf("format %s as '%s': %s", dev_nametmp, vol_nametmp,
             success ? "ok" : "FAILED");
         if (!success)
@@ -2033,15 +2056,9 @@ IPTR InstallStage__MUIM_Format(Class * CLASS, Object * self, Msg message)
         OPTOGET(optObjWorkDestLabel, MUIA_String_Contents, (IPTR *)&name_tmp);
         strcpy(vol_nametmp, name_tmp);
 
-        /* XXX HACK
-         * If partition is FFS -> it will format it for FFS
-         * If partition is SFS -> it will format it for SFS
-         * Correct way of doing things: read type for DH0 and DH1, apply
-         * correct type when formatting (ID_INTER_FFS_DISK or ID_SFS_BE_DISK)
-         */
         D(bug("[InstallAROS:Stage] (info) Using FormatPartition\n");)
         success =
-            FormatPartition(dev_nametmp, vol_nametmp, ID_INTER_FFS_DISK);
+            FormatPartition(dev_nametmp, vol_nametmp);
         LOG_Printf("format %s as '%s': %s", dev_nametmp, vol_nametmp,
             success ? "ok" : "FAILED");
         if (!success)

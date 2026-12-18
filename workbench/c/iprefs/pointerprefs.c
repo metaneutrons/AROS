@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -7,6 +7,7 @@
 /*********************************************************************************************/
 
 #include "global.h"
+#include <aros/text.h>
 
 #include <aros/debug.h>
 #include <aros/macros.h>
@@ -168,7 +169,7 @@ static void LoadPointerPrefs(STRPTR filename, WORD which, WORD installas, LONG n
                     D(bug("[PointerPrefs] Got new pointer chunk\n"));
                     D(bug("[PointerPrefs] Which %u, alpha: 0x%04X\n", AROS_BE2WORD(npp->npp_Which), alpha));
                     SetIPrefs(&alpha, sizeof(alpha), IPREFS_TYPE_POINTER_ALPHA);
-                    LoadPointerFile(npp->npp_File, npp->npp_WhichInFile, npp->npp_Which, x, y);
+                    LoadPointerFile(AROS_STRPTR_BUFFER(npp->npp_File), npp->npp_WhichInFile, npp->npp_Which, x, y);
                     FreeVec(npp);
                 }
                 break;

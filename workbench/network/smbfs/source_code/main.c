@@ -6,7 +6,7 @@
  * SMB file system wrapper for AmigaOS, using the AmiTCP V3 API
  *
  * Copyright (C) 2000-2016 by Olaf `Olsen' Barthel <obarthel -at- gmx -dot- net>
- * Copyright (C) 2011-2014,2016-2020, The AROS Development Team
+ * Copyright (C) 2011-2014,2016-2026, The AROS Development Team
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -31,6 +31,37 @@
  */
 
 #include "smbfs.h"
+#include <aros/text.h>
+
+static UBYTE textCouldNotReadTranslationFile[] = "Could not read translation file";
+static UBYTE textCouldNotOpenTranslationFile[] = "Could not open translation file";
+static UBYTE textWorkgroup[] = "WORKGROUP";
+static UBYTE textGuest[] = "GUEST";
+static UBYTE textSmbfs[] = "SMBFS";
+static UBYTE textValue[] = "/";
+static UBYTE textEmpty[] = "";
+static UBYTE textLine351[] = "DOMAIN=WORKGROUP/K,"
+	"USER=USERNAME/K,"
+	"PASSWORD/K,"
+	"CHANGECASE/S,"
+	"CASE=CASESENSITIVE/S,"
+	"OMITHIDDEN/S,"
+	"QUIET/S,"
+	"CLIENT=CLIENTNAME/K,"
+	"SERVER=SERVERNAME/K,"
+	"DEVICE=DEVICENAME/K,"
+	"VOLUME=VOLUMENAME/K,"
+	"CACHE=CACHESIZE/N/K,"
+	"MAXTRANSMIT/N/K,"
+	"DEBUGLEVEL=DEBUG/N/K,"
+	"TZ=TIMEZONEOFFSET/N/K,"
+	"DST=DSTOFFSET/N/K,"
+	"NETBIOS/S,"
+	"DUMPSMB/S,"
+	"UTF8/S,"
+	"TRANSLATE=TRANSLATIONFILE/K,"
+	"SERVICE/A";
+
 
 /****************************************************************************/
 
@@ -349,27 +380,7 @@ struct
 } args;
 
 STRPTR cmd_template =
-	"DOMAIN=WORKGROUP/K,"
-	"USER=USERNAME/K,"
-	"PASSWORD/K,"
-	"CHANGECASE/S,"
-	"CASE=CASESENSITIVE/S,"
-	"OMITHIDDEN/S,"
-	"QUIET/S,"
-	"CLIENT=CLIENTNAME/K,"
-	"SERVER=SERVERNAME/K,"
-	"DEVICE=DEVICENAME/K,"
-	"VOLUME=VOLUMENAME/K,"
-	"CACHE=CACHESIZE/N/K,"
-	"MAXTRANSMIT/N/K,"
-	"DEBUGLEVEL=DEBUG/N/K,"
-	"TZ=TIMEZONEOFFSET/N/K,"
-	"DST=DSTOFFSET/N/K,"
-	"NETBIOS/S,"
-	"DUMPSMB/S,"
-	"UTF8/S,"
-	"TRANSLATE=TRANSLATIONFILE/K,"
-	"SERVICE/A";
+	textLine351;
 
 /****************************************************************************/
 
@@ -538,7 +549,7 @@ CompareNames(STRPTR a,STRPTR b)
 	LONG result;
 
 	if(CaseSensitive)
-		result = strcmp(a,b);
+		result = strcmp(AROS_CSTR(a),AROS_CSTR(b));
 	else
 		result = Stricmp(a,b);
 
@@ -585,7 +596,7 @@ DisplayErrorList(VOID)
 
 		msg = (STRPTR)(mn + 1);
 
-		len += strlen(msg)+1;
+		len += strlen(AROS_CSTR(msg))+1;
 	}
 
 	/* Allocate the memory for the messages, then
@@ -604,9 +615,9 @@ DisplayErrorList(VOID)
 			{
 				msg = (STRPTR)(mn + 1);
 
-				strcat(str,msg);
+				strcat(AROS_CHAR_BUFFER(str),AROS_CSTR(msg));
 				if(mn != last)
-					strcat(str,"\n");
+					strcat(AROS_CHAR_BUFFER(str),"\n");
 			}
 		}
 	}
@@ -641,9 +652,9 @@ DisplayErrorList(VOID)
 			memset(&es,0,sizeof(es));
 
 			es.es_StructSize	= sizeof(es);
-			es.es_Title			= "SMB";
+			es.es_Title			= AROS_CONST_STRPTR("SMB");
 			es.es_TextFormat	= str;
-			es.es_GadgetFormat	= "Ok";
+			es.es_GadgetFormat	= AROS_CONST_STRPTR("Ok");
 
 			EasyRequestArgs(NULL,&es,NULL,NULL);
 		}
@@ -1116,7 +1127,7 @@ BroadcastNameQuery(char *name, char *scope, UBYTE *address)
 
 	memcpy(buffer, header, (total_len = sizeof(header)));
 
-	n = L2_Encode(&buffer[total_len], name, ' ', '\0', scope);
+	n = L2_Encode(&buffer[total_len], AROS_CONST_STRPTR(name), ' ', '\0', AROS_CONST_STRPTR(scope));
 	if(n < 0)
 	{
 		SHOWMSG("name encoding failed");
@@ -1176,7 +1187,7 @@ BroadcastNameQuery(char *name, char *scope, UBYTE *address)
 			/* Find the NB/IP fields which directly follow
 			 * the name.
 			 */
-			for(i = sizeof(header) + strlen(&buffer[sizeof(header)])+1 ; i < n - (int)sizeof(query_tail) ; i++)
+			for(i = sizeof(header) + strlen(AROS_CSTR(&buffer[sizeof(header)]))+1 ; i < n - (int)sizeof(query_tail) ; i++)
 			{
 				if(memcmp(&buffer[i], query_tail, sizeof(query_tail)) == SAME)
 				{
@@ -1875,7 +1886,7 @@ Setup(
 
 	if(opt_changecase)
 	{
-		for(i = 0 ; i < (LONG)strlen(opt_password) ; i++)
+		for(i = 0 ; i < (LONG)strlen(AROS_CSTR(opt_password)) ; i++)
 			opt_password[i] = ToUpper(opt_password[i]);
 	}
 
@@ -1895,7 +1906,7 @@ Setup(
 			if(Read(file,A2M,256) != 256 ||
 			   Read(file,M2A,256) != 256)
 			{
-				msg = "Could not read translation file";
+				msg = textCouldNotReadTranslationFile;
 				error = IoErr();
 			}
 
@@ -1903,7 +1914,7 @@ Setup(
 		}
 		else
 		{
-			msg = "Could not open translation file";
+			msg = textCouldNotOpenTranslationFile;
 			error = IoErr();
 		}
 
@@ -1916,7 +1927,7 @@ Setup(
 			UBYTE description[100];
 
 			Fault(error,NULL,description,sizeof(description));
-			for(i = ((int)strlen(description)) - 1 ; i >= 0 ; i--)
+			for(i = ((int)strlen(AROS_CSTR(description))) - 1 ; i >= 0 ; i--)
 			{
 				if(description[i] == '\n')
 					description[i] = '\0';
@@ -1964,7 +1975,7 @@ AddVolume(
 
 	ENTER();
 
-	error = smba_start(service,workgroup,username,opt_password,opt_clientname,opt_servername,opt_cachesize,opt_max_transmit,opt_raw_smb,&ServerData);
+	error = smba_start(AROS_CHAR_BUFFER(service),AROS_CHAR_BUFFER(workgroup),AROS_CHAR_BUFFER(username),AROS_CHAR_BUFFER(opt_password),AROS_CHAR_BUFFER(opt_clientname),AROS_CHAR_BUFFER(opt_servername),opt_cachesize,opt_max_transmit,opt_raw_smb,&ServerData);
 	if(error < 0)
 		goto out;
 
@@ -1973,7 +1984,7 @@ AddVolume(
 	 */
 	if(device_name != NULL)
 	{
-		len = strlen(device_name);
+		len = strlen(AROS_CSTR(device_name));
 		if(len > 255)
 			len = 255;
 
@@ -2014,7 +2025,7 @@ AddVolume(
 		/* Find a unique device name. */
 		for(i = 0 ; i < 100 ; i++)
 		{
-			SPrintf(name,"SMBFS%ld",(long)i);
+			SPrintf(AROS_CHAR_BUFFER(name),"SMBFS%ld",(long)i);
 
 			device_exists = (BOOL)(FindDosEntry(dl,name,LDF_DEVICES) != NULL);
 			if(NOT device_exists)
@@ -2053,7 +2064,7 @@ AddVolume(
 	else
 		actual_volume_name = volume_name;
 
-	actual_volume_name_len = strlen(actual_volume_name);
+	actual_volume_name_len = strlen(AROS_CSTR(actual_volume_name));
 	if(actual_volume_name_len > 255)
 		actual_volume_name_len = 255;
 
@@ -2084,7 +2095,7 @@ AddVolume(
 	}
 
 	/* DOS reconstructs volume paths from the root FileInfoBlock name. */
-	if(actual_volume_name_len >= FIB_NAME_SIZE)
+	if(actual_volume_name_len >= (long long)(FIB_NAME_SIZE))
 	{
 		UnLockDosList(LDF_WRITE|LDF_VOLUMES|LDF_DEVICES);
 		ReportError("Volume name must be at most %ld characters.",
@@ -2215,7 +2226,7 @@ BuildFullName(
 	/* Throw everything left of the colon away. */
 	if(name != NULL)
 	{
-		for(i = 0 ; i < (LONG)strlen(name) ; i++)
+		for(i = 0 ; i < (LONG)strlen(AROS_CSTR(name)) ; i++)
 		{
 			if(name[i] == ':')
 			{
@@ -2231,10 +2242,10 @@ BuildFullName(
 	len = 2;
 
 	if(parent_name != NULL)
-		len += strlen(parent_name) + 1;
+		len += strlen(AROS_CSTR(parent_name)) + 1;
 
 	if(name != NULL)
-		len += strlen(name) + 1;
+		len += strlen(AROS_CSTR(name)) + 1;
 
 	if(len < SMB_MAXNAMELEN)
 		len = SMB_MAXNAMELEN;
@@ -2256,11 +2267,11 @@ BuildFullName(
 			parent_name++;
 
 		buffer[0] = SMB_PATH_SEPARATOR;
-		strcpy(&buffer[1],parent_name);
+		strcpy(AROS_CHAR_BUFFER(&buffer[1]),AROS_CSTR(parent_name));
 	}
 	else
 	{
-		strcpy(buffer,SMB_ROOT_DIR_NAME);
+		strcpy(AROS_CHAR_BUFFER(buffer),SMB_ROOT_DIR_NAME);
 	}
 
 	/* If there's a name to add, do just that. */
@@ -2271,8 +2282,8 @@ BuildFullName(
 		LONG buffer_len;
 		LONG name_len;
 
-		buffer_len = strlen(buffer);
-		name_len = strlen(name);
+		buffer_len = strlen(AROS_CSTR(buffer));
+		name_len = strlen(AROS_CSTR(name));
 
 		segment_start = 0;
 
@@ -2415,8 +2426,8 @@ Action_Startup(
 	control = (UBYTE *)
 		((struct DosEnvec *)BADDR(fssm->fssm_Environ))->de_Control;
 	Parameters->RDA_Source.CS_Buffer = control;
-	Parameters->RDA_Source.CS_Length = strlen(control);
-	Parameters = ReadArgs(cmd_template,(IPTR *)&args,Parameters);
+	Parameters->RDA_Source.CS_Length = strlen(AROS_CSTR(control));
+	Parameters = ReadArgs(cmd_template,(SIPTR *)&args,Parameters);
 	if(Parameters == NULL)
 	{
 		goto out;
@@ -2424,38 +2435,38 @@ Action_Startup(
 
 	if(args.Workgroup == NULL)
 	{
-		if(GetVar("smbfs_domain",env_workgroup_name,sizeof(env_workgroup_name),0) > 0 ||
-		   GetVar("smbfs_workgroup",env_workgroup_name,sizeof(env_workgroup_name),0) > 0)
+		if(GetVar("smbfs_domain",AROS_STRPTR_BUFFER(env_workgroup_name),sizeof(env_workgroup_name),0) > 0 ||
+		   GetVar("smbfs_workgroup",AROS_STRPTR_BUFFER(env_workgroup_name),sizeof(env_workgroup_name),0) > 0)
 		{
-			args.Workgroup = env_workgroup_name;
+			args.Workgroup = AROS_STRPTR_BUFFER(env_workgroup_name);
 		}
 		else
 		{
-			args.Workgroup = "WORKGROUP";
+			args.Workgroup = textWorkgroup;
 		}
 	}
 
 	if(args.UserName == NULL)
 	{
-		if(GetVar("smbfs_user",env_user_name,sizeof(env_user_name),0) > 0 ||
-		   GetVar("smbfs_username",env_user_name,sizeof(env_user_name),0) > 0)
+		if(GetVar("smbfs_user",AROS_STRPTR_BUFFER(env_user_name),sizeof(env_user_name),0) > 0 ||
+		   GetVar("smbfs_username",AROS_STRPTR_BUFFER(env_user_name),sizeof(env_user_name),0) > 0)
 		{
-			args.UserName = env_user_name;
+			args.UserName = AROS_STRPTR_BUFFER(env_user_name);
 		}
 	}
 
 	if(args.Password == NULL)
 	{
-		if(GetVar("smbfs_password",env_password,sizeof(env_password),0) > 0)
-			args.Password = env_password;
+		if(GetVar("smbfs_password",AROS_STRPTR_BUFFER(env_password),sizeof(env_password),0) > 0)
+			args.Password = AROS_STRPTR_BUFFER(env_password);
 	}
 
 	if(args.Service == NULL)
 		{
-		if(GetVar("smbfs_service",env_service_name,sizeof(env_service_name),0) > 0 ||
-		   GetVar("smbfs_share",env_service_name,sizeof(env_service_name),0) > 0)
+		if(GetVar("smbfs_service",AROS_STRPTR_BUFFER(env_service_name),sizeof(env_service_name),0) > 0 ||
+		   GetVar("smbfs_share",AROS_STRPTR_BUFFER(env_service_name),sizeof(env_service_name),0) > 0)
 		{
-			args.Service = env_service_name;
+			args.Service = AROS_STRPTR_BUFFER(env_service_name);
 		}
 		else
 		{
@@ -2472,7 +2483,7 @@ Action_Startup(
 
 	/* Use the default if no user name is given. */
 	if(args.UserName == NULL)
-		args.UserName = "GUEST";
+		args.UserName = textGuest;
 
 	/* Volume name defaults to share name. */
 	if(args.VolumeName == NULL)
@@ -2480,7 +2491,7 @@ Action_Startup(
 
 	/* Use the default if no device or volume name is given. */
 	if(args.DeviceName == NULL && args.VolumeName == NULL)
-		args.DeviceName = "SMBFS";
+		args.DeviceName = textSmbfs;
 
 	/* UTF8 file name translation disables code-page based translation. */
 	if(args.UTF8)
@@ -2570,7 +2581,7 @@ Action_Parent(
 		parent_name = NULL;
 	}
 
-	error = BuildFullName(parent_name,"/",&full_name,&full_name_size);
+	error = BuildFullName(parent_name,textValue,&full_name,&full_name_size);
 	if(error != OK)
 		goto out;
 
@@ -2598,7 +2609,7 @@ Action_Parent(
 
 	SHOWSTRING(full_name);
 
-	error = smba_open(ServerData,full_name,full_name_size,&ln->ln_File);
+	error = smba_open(ServerData,AROS_CHAR_BUFFER(full_name),full_name_size,&ln->ln_File);
 	if(error < 0)
 	{
 		error = MapErrnoToIoErr(error);
@@ -2710,13 +2721,13 @@ Action_DeleteObject(
 	{
 		UBYTE encoded_name[MAX_FILENAME_LEN];
 		int encoded_name_len;
-		LONG name_len = strlen(name);
+		LONG name_len = strlen(AROS_CSTR(name));
 
 		/* Figure out how long the UTF-8 version will become. */
 		encoded_name_len = encode_iso8859_1_as_utf8_string(name,name_len,NULL,0);
 		
 		/* Encoding error occured, or the resulting name is longer than the buffer will hold? */
-		if(encoded_name_len < 0 || encoded_name_len >= sizeof(name))
+		if(encoded_name_len < 0 || encoded_name_len >= (long long)(sizeof(name)))
 		{
 			error = ERROR_INVALID_COMPONENT_NAME;
 			goto out;
@@ -2728,7 +2739,7 @@ Action_DeleteObject(
 		encode_iso8859_1_as_utf8_string(name,name_len,encoded_name,sizeof(encoded_name));
 
 		/* Copy it back to the conversion buffer (which is not terribly efficient, though). */
-		strlcpy(name,encoded_name,sizeof(name));
+		strlcpy(AROS_CHAR_BUFFER(name),AROS_CSTR(encoded_name),sizeof(name));
 	}
 	/* Translate the Amiga file name using a translation table? */
 	else if (TranslateNames)
@@ -2751,21 +2762,21 @@ Action_DeleteObject(
 	 * in case the directory contents are currently being
 	 * examined, that process is restarted.
 	 */
-	full_parent_name = AllocateMemory(strlen(full_name)+3);
+	full_parent_name = AllocateMemory(strlen(AROS_CSTR(full_name))+3);
 	if(full_parent_name == NULL)
 	{
 		error = ERROR_NO_FREE_STORE;
 		goto out;
 	}
 
-	strcpy(full_parent_name,full_name);
+	strcpy(AROS_CHAR_BUFFER(full_parent_name),AROS_CSTR(full_name));
 
 	/* Build the parent object name - Piru */
 	if (full_parent_name[0] != '\0')
 	{
 		int i;
 
-		i = strlen(full_parent_name) - 1;
+		i = strlen(AROS_CSTR(full_parent_name)) - 1;
 		if (full_parent_name[i] == SMB_PATH_SEPARATOR)
 			i--;
 
@@ -2794,7 +2805,7 @@ Action_DeleteObject(
 
 	SHOWSTRING(full_name);
 
-	error = smba_open(ServerData,full_name,full_name_size,&file);
+	error = smba_open(ServerData,AROS_CHAR_BUFFER(full_name),full_name_size,&file);
 	if(error < 0)
 	{
 		error = MapErrnoToIoErr(error);
@@ -2815,7 +2826,7 @@ Action_DeleteObject(
 	{
 		SHOWMSG("removing a directory");
 
-		error = smba_rmdir(ServerData,full_name);
+		error = smba_rmdir(ServerData,AROS_CHAR_BUFFER(full_name));
 		if(error < 0)
 		{
 			SHOWVALUE(error);
@@ -2837,7 +2848,7 @@ Action_DeleteObject(
 	{
 		SHOWMSG("removing a file");
 
-		error = smba_remove(ServerData,full_name);
+		error = smba_remove(ServerData,AROS_CHAR_BUFFER(full_name));
 		if(error < 0)
 		{
 			SHOWVALUE(error);
@@ -2916,10 +2927,10 @@ Action_CreateDir(
 	{
 		UBYTE encoded_name[MAX_FILENAME_LEN];
 		int encoded_name_len;
-		LONG name_len = strlen(name);
+		LONG name_len = strlen(AROS_CSTR(name));
 
 		encoded_name_len = encode_iso8859_1_as_utf8_string(name,name_len,NULL,0);
-		if(encoded_name_len < 0 || encoded_name_len >= sizeof(name))
+		if(encoded_name_len < 0 || encoded_name_len >= (long long)(sizeof(name)))
 		{
 			error = ERROR_INVALID_COMPONENT_NAME;
 			goto out;
@@ -2927,7 +2938,7 @@ Action_CreateDir(
 
 		encode_iso8859_1_as_utf8_string(name,name_len,encoded_name,sizeof(encoded_name));
 
-		strlcpy(name,encoded_name,sizeof(name));
+		strlcpy(AROS_CHAR_BUFFER(name),AROS_CSTR(encoded_name),sizeof(name));
 	}
 	else if (TranslateNames)
 	{
@@ -2945,22 +2956,22 @@ Action_CreateDir(
 		goto out;
 	}
 
-	dir_name = AllocateMemory(strlen(full_name)+3);
+	dir_name = AllocateMemory(strlen(AROS_CSTR(full_name))+3);
 	if(dir_name == NULL)
 	{
 		error = ERROR_NO_FREE_STORE;
 		goto out;
 	}
 
-	strcpy(dir_name,full_name);
+	strcpy(AROS_CHAR_BUFFER(dir_name),AROS_CSTR(full_name));
 	base_name = NULL;
-	for(i = strlen(dir_name)-1 ; i >= 0 ; i--)
+	for(i = strlen(AROS_CSTR(dir_name))-1 ; i >= 0 ; i--)
 	{
 		if(dir_name[i] == SMB_PATH_SEPARATOR)
 		{
 			if(i == 0)
 			{
-				memmove(&dir_name[1],&dir_name[0],strlen(dir_name)+1);
+				memmove(&dir_name[1],&dir_name[0],strlen(AROS_CSTR(dir_name))+1);
 				i++;
 			}
 
@@ -2986,14 +2997,14 @@ Action_CreateDir(
 	ln->ln_FileLock.fl_Volume	= MKBADDR(VolumeNode);
 	ln->ln_FullName				= full_name;
 
-	error = smba_open(ServerData,dir_name,strlen(full_name)+3,&dir);
+	error = smba_open(ServerData,AROS_CHAR_BUFFER(dir_name),strlen(AROS_CSTR(full_name))+3,&dir);
 	if(error < 0)
 	{
 		error = MapErrnoToIoErr(error);
 		goto out;
 	}
 
-	error = smba_mkdir(dir,base_name);
+	error = smba_mkdir(dir,AROS_CSTR(base_name));
 	if(error < 0)
 	{
 		error = MapErrnoToIoErr(error);
@@ -3005,7 +3016,7 @@ Action_CreateDir(
 
 	SHOWSTRING(full_name);
 
-	error = smba_open(ServerData,full_name,full_name_size,&ln->ln_File);
+	error = smba_open(ServerData,AROS_CHAR_BUFFER(full_name),full_name_size,&ln->ln_File);
 	if(error < 0)
 	{
 		error = MapErrnoToIoErr(error);
@@ -3077,10 +3088,10 @@ Action_LocateObject(
 	{
 		UBYTE encoded_name[MAX_FILENAME_LEN];
 		int encoded_name_len;
-		LONG name_len = strlen(name);
+		LONG name_len = strlen(AROS_CSTR(name));
 
 		encoded_name_len = encode_iso8859_1_as_utf8_string(name,name_len,NULL,0);
-		if(encoded_name_len < 0 || encoded_name_len >= sizeof(name))
+		if(encoded_name_len < 0 || encoded_name_len >= (long long)(sizeof(name)))
 		{
 			error = ERROR_INVALID_COMPONENT_NAME;
 			goto out;
@@ -3088,7 +3099,7 @@ Action_LocateObject(
 
 		encode_iso8859_1_as_utf8_string(name,name_len,encoded_name,sizeof(encoded_name));
 
-		strlcpy(name,encoded_name,sizeof(name));
+		strlcpy(AROS_CHAR_BUFFER(name),AROS_CSTR(encoded_name),sizeof(name));
 	}
 	else if (TranslateNames)
 	{
@@ -3132,7 +3143,7 @@ Action_LocateObject(
 
 	SHOWSTRING(full_name);
 
-	error = smba_open(ServerData,full_name,full_name_size,&ln->ln_File);
+	error = smba_open(ServerData,AROS_CHAR_BUFFER(full_name),full_name_size,&ln->ln_File);
 	if(error < 0)
 	{
 		error = MapErrnoToIoErr(error);
@@ -3201,11 +3212,11 @@ Action_CopyDir(
 	}
 	else
 	{
-		source_name = SMB_ROOT_DIR_NAME;
+		source_name = AROS_STRPTR_BUFFER(SMB_ROOT_DIR_NAME);
 		source_mode = SHARED_LOCK;
 	}
 
-	full_name_size = strlen(source_name)+3;
+	full_name_size = strlen(AROS_CSTR(source_name))+3;
 	if(full_name_size < SMB_MAXNAMELEN+1)
 		full_name_size = SMB_MAXNAMELEN+1;
 
@@ -3216,7 +3227,7 @@ Action_CopyDir(
 		goto out;
 	}
 
-	strcpy(full_name,source_name);
+	strcpy(AROS_CHAR_BUFFER(full_name),AROS_CSTR(source_name));
 
 	ln->ln_FileLock.fl_Key		= (IPTR)ln;
 	ln->ln_FileLock.fl_Access	= source_mode;
@@ -3226,7 +3237,7 @@ Action_CopyDir(
 
 	SHOWSTRING(full_name);
 
-	error = smba_open(ServerData,full_name,full_name_size,&ln->ln_File);
+	error = smba_open(ServerData,AROS_CHAR_BUFFER(full_name),full_name_size,&ln->ln_File);
 	if(error < 0)
 	{
 		error = MapErrnoToIoErr(error);
@@ -3311,7 +3322,7 @@ Action_SameLock(
 	}
 	else
 	{
-		name1 = SMB_ROOT_DIR_NAME;
+		name1 = AROS_STRPTR_BUFFER(SMB_ROOT_DIR_NAME);
 	}
 
 	if(lock2 != NULL)
@@ -3322,7 +3333,7 @@ Action_SameLock(
 	}
 	else
 	{
-		name2 = SMB_ROOT_DIR_NAME;
+		name2 = AROS_STRPTR_BUFFER(SMB_ROOT_DIR_NAME);
 	}
 
 	SHOWSTRING(name1);
@@ -3386,10 +3397,10 @@ Action_SetProtect(
 	{
 		UBYTE encoded_name[MAX_FILENAME_LEN];
 		int encoded_name_len;
-		LONG name_len = strlen(name);
+		LONG name_len = strlen(AROS_CSTR(name));
 
 		encoded_name_len = encode_iso8859_1_as_utf8_string(name,name_len,NULL,0);
-		if(encoded_name_len < 0 || encoded_name_len >= sizeof(name))
+		if(encoded_name_len < 0 || encoded_name_len >= (long long)(sizeof(name)))
 		{
 			error = ERROR_INVALID_COMPONENT_NAME;
 			goto out;
@@ -3397,7 +3408,7 @@ Action_SetProtect(
 
 		encode_iso8859_1_as_utf8_string(name,name_len,encoded_name,sizeof(encoded_name));
 
-		strlcpy(name,encoded_name,sizeof(name));
+		strlcpy(AROS_CHAR_BUFFER(name),AROS_CSTR(encoded_name),sizeof(name));
 	}
 	else if (TranslateNames)
 	{
@@ -3419,7 +3430,7 @@ Action_SetProtect(
 
 	SHOWSTRING(full_name);
 
-	error = smba_open(ServerData,full_name,full_name_size,&file);
+	error = smba_open(ServerData,AROS_CHAR_BUFFER(full_name),full_name_size,&file);
 	if(error < 0)
 	{
 		error = MapErrnoToIoErr(error);
@@ -3527,10 +3538,10 @@ Action_RenameObject(
 	{
 		UBYTE encoded_name[MAX_FILENAME_LEN];
 		int encoded_name_len;
-		LONG name_len = strlen(name);
+		LONG name_len = strlen(AROS_CSTR(name));
 
 		encoded_name_len = encode_iso8859_1_as_utf8_string(name,name_len,NULL,0);
-		if(encoded_name_len < 0 || encoded_name_len >= sizeof(name))
+		if(encoded_name_len < 0 || encoded_name_len >= (long long)(sizeof(name)))
 		{
 			error = ERROR_INVALID_COMPONENT_NAME;
 			goto out;
@@ -3538,7 +3549,7 @@ Action_RenameObject(
 
 		encode_iso8859_1_as_utf8_string(name,name_len,encoded_name,sizeof(encoded_name));
 
-		strlcpy(name,encoded_name,sizeof(name));
+		strlcpy(AROS_CHAR_BUFFER(name),AROS_CSTR(encoded_name),sizeof(name));
 	}
 	else if (TranslateNames)
 	{
@@ -3577,10 +3588,10 @@ Action_RenameObject(
 	{
 		UBYTE encoded_name[MAX_FILENAME_LEN];
 		int encoded_name_len;
-		LONG name_len = strlen(name);
+		LONG name_len = strlen(AROS_CSTR(name));
 
 		encoded_name_len = encode_iso8859_1_as_utf8_string(name,name_len,NULL,0);
-		if(encoded_name_len < 0 || encoded_name_len >= sizeof(name))
+		if(encoded_name_len < 0 || encoded_name_len >= (long long)(sizeof(name)))
 		{
 			error = ERROR_INVALID_COMPONENT_NAME;
 			goto out;
@@ -3588,7 +3599,7 @@ Action_RenameObject(
 
 		encode_iso8859_1_as_utf8_string(name,name_len,encoded_name,sizeof(encoded_name));
 
-		strlcpy(name,encoded_name,sizeof(name));
+		strlcpy(AROS_CHAR_BUFFER(name),AROS_CSTR(encoded_name),sizeof(name));
 	}
 	else if (TranslateNames)
 	{
@@ -3617,7 +3628,7 @@ Action_RenameObject(
 	SHOWSTRING(full_source_name);
 	SHOWSTRING(full_destination_name);
 
-	error = smba_rename(ServerData,full_source_name,full_destination_name);
+	error = smba_rename(ServerData,AROS_CHAR_BUFFER(full_source_name),AROS_CHAR_BUFFER(full_destination_name));
 	if(error < 0)
 	{
 		error = MapErrnoToIoErr(error);
@@ -3769,7 +3780,7 @@ SetRootFileName(struct FileInfoBlock *fib)
 #endif
 
 	/* Keep the full mounted label, but fit its examination result in the FIB. */
-	if(len > sizeof(fib->fib_FileName)-1)
+	if(len > (long long)(sizeof(fib->fib_FileName)-1))
 		len = sizeof(fib->fib_FileName)-1;
 
 	fib->fib_FileName[0] = len;
@@ -3831,7 +3842,7 @@ Action_ExamineObject(
 
 		SHOWSTRING(ln->ln_FullName);
 
-		if(strcmp(ln->ln_FullName,SMB_ROOT_DIR_NAME) == SAME)
+		if(strcmp(AROS_CSTR(ln->ln_FullName),SMB_ROOT_DIR_NAME) == SAME)
 		{
 			SetRootFileName(fib);
 			SHOWMSG("root lock");
@@ -3849,7 +3860,7 @@ Action_ExamineObject(
 			LONG i;
 
 			name = ln->ln_FullName;
-			name_len = strlen(name);
+			name_len = strlen(AROS_CSTR(name));
 
 			for(i = name_len-1 ; i >= 0 ; i--)
 			{
@@ -3860,10 +3871,10 @@ Action_ExamineObject(
 				}
 			}
 
-			name_len = strlen(name);
+			name_len = strlen(AROS_CSTR(name));
 
 			/* Just checking: will the name fit? */
-			if(name_len >= sizeof(fib->fib_FileName))
+			if(name_len >= (long long)(sizeof(fib->fib_FileName)))
 			{
 				error = ERROR_INVALID_COMPONENT_NAME;
 				goto out;
@@ -4017,18 +4028,18 @@ dir_scan_callback_func_exnext(
 		UBYTE decoded_name[MAX_FILENAME_LEN];
 		int decoded_name_len;
 
-		decoded_name_len = decode_utf8_as_iso8859_1_string(name,name_len,NULL,0);
+		decoded_name_len = decode_utf8_as_iso8859_1_string(AROS_CONST_STRPTR(name),name_len,NULL,0);
 		if(decoded_name_len < 0 || decoded_name_len >= MAX_FILENAME_LEN)
 			goto out;
 
-		decoded_name_len = decode_utf8_as_iso8859_1_string(name,name_len,decoded_name,sizeof(decoded_name));
+		decoded_name_len = decode_utf8_as_iso8859_1_string(AROS_CONST_STRPTR(name),name_len,decoded_name,sizeof(decoded_name));
 
 		fib->fib_FileName[0] = decoded_name_len;
 		memcpy(&fib->fib_FileName[1],decoded_name,decoded_name_len);
 	}
 	else
 	{
-		ConvertCString(fib->fib_FileName,sizeof(fib->fib_FileName),name,name_len);
+		ConvertCString(fib->fib_FileName,sizeof(fib->fib_FileName),AROS_STRPTR_BUFFER(name),name_len);
 
 		if(TranslateNames)
 			TranslateBName(fib->fib_FileName,M2A);
@@ -4088,7 +4099,7 @@ Action_ExamineNext(
 
 	SHOWVALUE(lock);
 
-	if(fib->fib_DiskKey == -1)
+	if(fib->fib_DiskKey == (unsigned long)(-1))
 	{
 		SHOWMSG("scanning finished.");
 		error = ERROR_NO_MORE_ENTRIES;
@@ -4207,17 +4218,17 @@ dir_scan_callback_func_exall(
 		LONG name_len = strlen(name);
 		int decoded_name_len;
 
-		decoded_name_len = decode_utf8_as_iso8859_1_string(name,name_len,NULL,0);
+		decoded_name_len = decode_utf8_as_iso8859_1_string(AROS_CONST_STRPTR(name),name_len,NULL,0);
 		if(decoded_name_len < 0 || decoded_name_len >= MAX_FILENAME_LEN)
 		{
 			ignore_this_entry = TRUE;
 		}
 		else
 		{
-			decode_utf8_as_iso8859_1_string(name,name_len,decoded_name,sizeof(decoded_name));
+			decode_utf8_as_iso8859_1_string(AROS_CONST_STRPTR(name),name_len,decoded_name,sizeof(decoded_name));
 
 			/* Use the decoded replacement name. */
-			name = decoded_name;
+			name = AROS_CHAR_BUFFER(decoded_name);
 		}	
 	}
 
@@ -4261,7 +4272,7 @@ dir_scan_callback_func_exall(
 
 		ed->ed_Next = NULL;
 		ed->ed_Name = (STRPTR)(((IPTR)ed) + ec->ec_MinSize);
-		strcpy(ed->ed_Name,name);
+		strcpy(AROS_CHAR_BUFFER(ed->ed_Name),name);
 
 		if(!TranslateUTF8 && TranslateNames)
 			TranslateCName(ed->ed_Name,M2A);
@@ -4305,7 +4316,7 @@ dir_scan_callback_func_exall(
 		}
 
 		if(type >= ED_COMMENT)
-			ed->ed_Comment = "";
+			ed->ed_Comment = textEmpty;
 
 		if(type >= ED_OWNER)
 			ed->ed_OwnerUID = ed->ed_OwnerGID = 0;
@@ -4636,10 +4647,10 @@ Action_Find(
 	{
 		UBYTE encoded_name[MAX_FILENAME_LEN];
 		int encoded_name_len;
-		LONG name_len = strlen(name);
+		LONG name_len = strlen(AROS_CSTR(name));
 
 		encoded_name_len = encode_iso8859_1_as_utf8_string(name,name_len,NULL,0);
-		if(encoded_name_len < 0 || encoded_name_len >= sizeof(name))
+		if(encoded_name_len < 0 || encoded_name_len >= (long long)(sizeof(name)))
 		{
 			error = ERROR_INVALID_COMPONENT_NAME;
 			goto out;
@@ -4647,7 +4658,7 @@ Action_Find(
 
 		encode_iso8859_1_as_utf8_string(name,name_len,encoded_name,sizeof(encoded_name));
 
-		strlcpy(name,encoded_name,sizeof(name));
+		strlcpy(AROS_CHAR_BUFFER(name),AROS_CSTR(encoded_name),sizeof(name));
 	}
 	else if (TranslateNames)
 	{
@@ -4705,7 +4716,7 @@ Action_Find(
 		smba_file_t * file = NULL;
 		smba_stat_t st;
 
-		if(smba_open(ServerData,full_name,full_name_size,&file) == OK &&
+		if(smba_open(ServerData,AROS_CHAR_BUFFER(full_name),full_name_size,&file) == OK &&
 		   smba_getattr(file,&st) == OK)
 		{
 			/* File apparently opens Ok and information on it
@@ -4748,22 +4759,22 @@ Action_Find(
 			goto out;
 		}
 
-		parent_path = AllocateMemory(strlen(full_name)+3);
+		parent_path = AllocateMemory(strlen(AROS_CSTR(full_name))+3);
 		if(parent_path == NULL)
 		{
 			error = ERROR_NO_FREE_STORE;
 			goto out;
 		}
 
-		strcpy(parent_path,full_name);
+		strcpy(AROS_CHAR_BUFFER(parent_path),AROS_CSTR(full_name));
 		base_name = NULL;
-		for(i = strlen(parent_path)-1 ; i >= 0 ; i--)
+		for(i = strlen(AROS_CSTR(parent_path))-1 ; i >= 0 ; i--)
 		{
 			if(parent_path[i] == SMB_PATH_SEPARATOR)
 			{
 				if(i == 0)
 				{
-					memmove(&parent_path[1],&parent_path[0],strlen(parent_path)+1);
+					memmove(&parent_path[1],&parent_path[0],strlen(AROS_CSTR(parent_path))+1);
 					i++;
 				}
 
@@ -4777,7 +4788,7 @@ Action_Find(
 		SHOWMSG("creating a file; finding parent path first");
 		SHOWSTRING(parent_path);
 
-		error = smba_open(ServerData,parent_path,strlen(full_name)+3,&dir);
+		error = smba_open(ServerData,AROS_CHAR_BUFFER(parent_path),strlen(AROS_CSTR(full_name))+3,&dir);
 		if(error < 0)
 		{
 			error = MapErrnoToIoErr(error);
@@ -4790,7 +4801,7 @@ Action_Find(
 		SHOWMSG("now trying to create the file");
 		SHOWSTRING(base_name);
 
-		error = smba_create(dir,base_name,&st);
+		error = smba_create(dir,AROS_CSTR(base_name),&st);
 		if(error < 0)
 		{
 			SHOWMSG("didn't work.");
@@ -4810,7 +4821,7 @@ Action_Find(
 	}
 
 	/* Now for the remainder... */
-	error = smba_open(ServerData,full_name,full_name_size,&fn->fn_File);
+	error = smba_open(ServerData,AROS_CHAR_BUFFER(full_name),full_name_size,&fn->fn_File);
 	if(error < 0)
 	{
 		error = MapErrnoToIoErr(error);
@@ -5231,10 +5242,10 @@ Action_SetDate(
 	{
 		UBYTE encoded_name[MAX_FILENAME_LEN];
 		int encoded_name_len;
-		LONG name_len = strlen(name);
+		LONG name_len = strlen(AROS_CSTR(name));
 
 		encoded_name_len = encode_iso8859_1_as_utf8_string(name,name_len,NULL,0);
-		if(encoded_name_len < 0 || encoded_name_len >= sizeof(name))
+		if(encoded_name_len < 0 || encoded_name_len >= (long long)(sizeof(name)))
 		{
 			error = ERROR_INVALID_COMPONENT_NAME;
 			goto out;
@@ -5242,7 +5253,7 @@ Action_SetDate(
 
 		encode_iso8859_1_as_utf8_string(name,name_len,encoded_name,sizeof(encoded_name));
 
-		strlcpy(name,encoded_name,sizeof(name));
+		strlcpy(AROS_CHAR_BUFFER(name),AROS_CSTR(encoded_name),sizeof(name));
 	}
 	else if (TranslateNames)
 	{
@@ -5262,7 +5273,7 @@ Action_SetDate(
 
 	SHOWSTRING(full_name);
 
-	error = smba_open(ServerData,full_name,full_name_size,&file);
+	error = smba_open(ServerData,AROS_CHAR_BUFFER(full_name),full_name_size,&file);
 	if(error < 0)
 	{
 		error = MapErrnoToIoErr(error);
@@ -5331,7 +5342,7 @@ Action_ExamineFH(
 	}
 
 	name = fn->fn_FullName;
-	name_len = strlen(name);
+	name_len = strlen(AROS_CSTR(name));
 
 	for(i = name_len ; i >= 0 ; i--)
 	{
@@ -5342,10 +5353,10 @@ Action_ExamineFH(
 		}
 	}
 
-	name_len = strlen(name);
+	name_len = strlen(AROS_CSTR(name));
 
 	/* Just checking: will the name fit? */
-	if(name_len >= sizeof(fib->fib_FileName))
+	if(name_len >= (long long)(sizeof(fib->fib_FileName)))
 	{
 		error = ERROR_INVALID_COMPONENT_NAME;
 		goto out;
@@ -5434,7 +5445,7 @@ Action_ParentFH(
 
 	ENTER();
 
-	full_name_size = strlen(fn->fn_FullName)+3;
+	full_name_size = strlen(AROS_CSTR(fn->fn_FullName))+3;
 	if(full_name_size < SMB_MAXNAMELEN+1)
 		full_name_size = SMB_MAXNAMELEN+1;
 
@@ -5445,13 +5456,13 @@ Action_ParentFH(
 		goto out;
 	}
 
-	strcpy(full_name,fn->fn_FullName);
+	strcpy(AROS_CHAR_BUFFER(full_name),AROS_CSTR(fn->fn_FullName));
 
-	for(i = strlen(full_name)-1 ; i >= 0 ; i--)
+	for(i = strlen(AROS_CSTR(full_name))-1 ; i >= 0 ; i--)
 	{
 		if(i == 0)
 		{
-			strcpy(full_name,SMB_ROOT_DIR_NAME);
+			strcpy(AROS_CHAR_BUFFER(full_name),SMB_ROOT_DIR_NAME);
 			break;
 		}
 		else if (full_name[i] == SMB_PATH_SEPARATOR)
@@ -5478,7 +5489,7 @@ Action_ParentFH(
 
 	SHOWSTRING(full_name);
 
-	error = smba_open(ServerData,full_name,full_name_size,&ln->ln_File);
+	error = smba_open(ServerData,AROS_CHAR_BUFFER(full_name),full_name_size,&ln->ln_File);
 	if(error < 0)
 	{
 		error = MapErrnoToIoErr(error);
@@ -5524,7 +5535,7 @@ Action_CopyDirFH(
 		goto out;
 	}
 
-	full_name_size = strlen(fn->fn_FullName)+3;
+	full_name_size = strlen(AROS_CSTR(fn->fn_FullName))+3;
 	if(full_name_size < SMB_MAXNAMELEN+1)
 		full_name_size = SMB_MAXNAMELEN+1;
 
@@ -5535,7 +5546,7 @@ Action_CopyDirFH(
 		goto out;
 	}
 
-	strcpy(full_name,fn->fn_FullName);
+	strcpy(AROS_CHAR_BUFFER(full_name),AROS_CSTR(fn->fn_FullName));
 
 	ln = AllocateMemory(sizeof(*ln));
 	if(ln == NULL)
@@ -5554,7 +5565,7 @@ Action_CopyDirFH(
 
 	SHOWSTRING(full_name);
 
-	error = smba_open(ServerData,full_name,full_name_size,&ln->ln_File);
+	error = smba_open(ServerData,AROS_CHAR_BUFFER(full_name),full_name_size,&ln->ln_File);
 	if(error < 0)
 	{
 		error = MapErrnoToIoErr(error);
@@ -5665,7 +5676,7 @@ Action_RenameDisk(
 		goto out;
 	}
 
-	len = strlen(name);
+	len = strlen(AROS_CSTR(name));
 
 	/* Match the DosList name representation: a C string on fast-BSTR
 	 * systems, a NUL terminated counted string elsewhere.
@@ -5957,10 +5968,10 @@ Action_SetComment(
 	{
 		UBYTE encoded_name[MAX_FILENAME_LEN];
 		int encoded_name_len;
-		LONG name_len = strlen(name);
+		LONG name_len = strlen(AROS_CSTR(name));
 
 		encoded_name_len = encode_iso8859_1_as_utf8_string(name,name_len,NULL,0);
-		if(encoded_name_len < 0 || encoded_name_len >= sizeof(name))
+		if(encoded_name_len < 0 || encoded_name_len >= (long long)(sizeof(name)))
 		{
 			error = ERROR_INVALID_COMPONENT_NAME;
 			goto out;
@@ -5968,7 +5979,7 @@ Action_SetComment(
 
 		encode_iso8859_1_as_utf8_string(name,name_len,encoded_name,sizeof(encoded_name));
 
-		strlcpy(name,encoded_name,sizeof(name));
+		strlcpy(AROS_CHAR_BUFFER(name),AROS_CSTR(encoded_name),sizeof(name));
 	}
 	else if (TranslateNames)
 	{
@@ -5988,7 +5999,7 @@ Action_SetComment(
 
 	SHOWSTRING(full_name);
 
-	error = smba_open(ServerData,full_name,full_name_size,&file);
+	error = smba_open(ServerData,AROS_CHAR_BUFFER(full_name),full_name_size,&file);
 	if(error < 0)
 	{
 		error = MapErrnoToIoErr(error);
@@ -6004,7 +6015,7 @@ Action_SetComment(
 	SHOWSTRING(comment);
 
 	/* All this work and we're only doing something very silly... */
-	if(strlen(comment) > 0)
+	if(strlen(AROS_CSTR(comment)) > 0)
 	{
 		error = ERROR_COMMENT_TOO_BIG;
 		goto out;
@@ -6550,7 +6561,7 @@ HandleFileSystem(VOID)
 	Permit();
 
 	if(sign_off)
-		LocalPrintf("stopped.\n");
+		LocalPrintf(AROS_CONST_STRPTR("stopped.\n"));
 
 	LEAVE();
 }

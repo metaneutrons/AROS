@@ -7,6 +7,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <stdio.h>
+#include <aros/text.h>
 #include <stdlib.h>
 
 #include <graphics/gfx.h>
@@ -845,7 +846,7 @@ IPTR Dtpic__OM_SET(struct IClass *cl, Object *obj, struct opSet *msg)
         {
         case MUIA_Dtpic_Name:
             /* If no filename or different filenames */
-            if (!data->name || strcmp(data->name, (char *)tag->ti_Data))
+            if (!data->name || strcmp(AROS_CSTR(data->name), (char *)tag->ti_Data))
             {
                 data->name = (STRPTR)tag->ti_Data;
 

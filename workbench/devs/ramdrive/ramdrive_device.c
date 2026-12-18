@@ -14,6 +14,7 @@
 /****************************************************************************************/
 
 #include <devices/trackdisk.h>
+#include <aros/text.h>
 #include <devices/newstyle.h>
 #include <exec/resident.h>
 #include <exec/errors.h>
@@ -794,7 +795,7 @@ VOID RootBlockCheckSum(UBYTE *buf)
     LONG checksum, *long_ptr;
     LONG  i;
     
-    long_ptr = (ULONG *)buf;
+    long_ptr = (LONG *)buf;
     checksum = 0;
     
     for(i = 0; i < TD_SECTOR / 4; i++)
@@ -844,9 +845,9 @@ VOID InstallRootBlock(UBYTE *buf, STRPTR diskname, ULONG bitmap,
     long_ptr[106] = AROS_LONG2BE(ds.ds_Minute);
     long_ptr[107] = AROS_LONG2BE(ds.ds_Tick);
     
-    buf[432] = (UBYTE)strlen(diskname);
+    buf[432] = (UBYTE)strlen(AROS_CSTR(diskname));
     
-    for(i = 0; i < strlen(diskname); i++)
+    for(i = 0; (unsigned long)(i) < strlen(AROS_CSTR(diskname)); i++)
     {
         buf[433+i] = diskname[i];
     }
@@ -908,7 +909,7 @@ static void FormatOFS(UBYTE *mem, ULONG number, struct unit *unit)
     b = CalcBitMap(unit);
 
     cmem = mem + (a * TD_SECTOR);
-    strcpy(Name, "RAM_#");
+    strcpy(AROS_CHAR_BUFFER(Name), "RAM_#");
     Name[4] = '0' + number;
 
     InstallRootBlock(cmem, Name, b, unit);

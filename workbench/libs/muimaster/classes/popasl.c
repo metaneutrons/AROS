@@ -5,6 +5,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <string.h>
+#include <aros/text.h>
 #include <stdio.h>
 
 #include <graphics/gfx.h>
@@ -261,7 +262,7 @@ static ULONG Popasl_Open_Function(struct Hook *hook, Object *obj,
 
             get(string, MUIA_String_Contents, &str);
 
-            path_end = PathPart(str);
+            path_end = AROS_CHAR_BUFFER(PathPart(str));
             buf = (char *)AllocVec(path_end - str + 10, MEMF_PUBLIC);
             if (!buf)
                 return 0;
@@ -287,7 +288,7 @@ static ULONG Popasl_Open_Function(struct Hook *hook, Object *obj,
 
             if (str)
             {
-                name_end = PathPart(str);
+                name_end = AROS_CHAR_BUFFER(PathPart(str));
                 buf = (char *)AllocVec(name_end - str + 10, MEMF_PUBLIC);
                 if (!buf)
                     return 0;
@@ -336,7 +337,7 @@ static ULONG Popasl_Open_Function(struct Hook *hook, Object *obj,
     startup->app = _app(obj);
     startup->asl_req = data->asl_req;
     startup->pop = obj;
-    startup->buf = buf;
+    startup->buf = AROS_STRPTR_BUFFER(buf);
     PutMsg(&data->asl_proc->pr_MsgPort, &startup->msg);
     WaitPort(msg_port);
 
@@ -386,14 +387,14 @@ static ULONG Popasl_Close_Function(struct Hook *hook, Object *obj,
                 if (buf)
                 {
                     strcpy(buf, drawer);
-                    AddPart(buf, file, len);
+                    AddPart(AROS_STRPTR_BUFFER(buf), file, len);
                 }
             }
             else if (data->type == ASL_FontRequest)
             {
                 struct FontRequester *font_req =
                     (struct FontRequester *)data->asl_req;
-                char *name = font_req->fo_Attr.ta_Name;
+                const char *name = AROS_CSTR(font_req->fo_Attr.ta_Name);
 
                 if (name)
                 {
@@ -413,7 +414,7 @@ static ULONG Popasl_Close_Function(struct Hook *hook, Object *obj,
                             *font_ext = 0;
 
                         snprintf(num_buf, 20, "%ld", (long)size);
-                        AddPart(buf, num_buf, len);
+                        AddPart(AROS_STRPTR_BUFFER(buf), num_buf, len);
                     }
                 }
             }

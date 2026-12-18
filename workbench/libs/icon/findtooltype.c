@@ -1,9 +1,10 @@
 /*
-    Copyright (C) 1995-2007, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Find a tooltype entry from an array of tool types.
 */
 #include "icon_intern.h"
+#include <aros/text.h>
 
 /*****************************************************************************
 
@@ -53,7 +54,7 @@
     /* Make sure we have sane input parameters */
     if (toolTypeArray == NULL || typeName == NULL) return NULL;
     
-    typenamelen = strlen(typeName);
+    typenamelen = strlen(AROS_CSTR(typeName));
 
     while (*toolTypeArray)
     {
