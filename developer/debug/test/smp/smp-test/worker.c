@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2017, The AROS Development Team. All rights reserved.
+    Copyright (C) 2017-2026, The AROS Development Team. All rights reserved.
 */
 
 #define DEBUG 0
@@ -106,7 +106,7 @@ void processWork(struct WorkersWork *workload, ULONG *workBuffer, ULONG workWidt
                 ULONG pos;
                 int i;
                 ObtainSemaphore(workload->lock);
-                for(i = 0; i < trajectoryLength; i++)
+                for(i = 0; (unsigned int)(i) < trajectoryLength; i++)
                 {
                     IPTR px = (workload->workTrajectories[i].r + 2.0) / diff_sr;
                     IPTR py = (workload->workTrajectories[i].i + y_base) / diff_sr;

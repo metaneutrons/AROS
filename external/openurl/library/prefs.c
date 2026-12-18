@@ -19,6 +19,7 @@
 ***************************************************************************/
 
 #include "lib.h"
+#include <aros/text.h>
 
 #include <prefs/prefhdr.h>
 
@@ -362,7 +363,7 @@ BOOL loadPrefs(struct URL_Prefs *p,ULONG mode)
         CONST_STRPTR fileName;
         BPTR  file;
 
-        fileName = (mode==LOADPREFS_ENV) ? DEF_ENV : DEF_ENVARC;
+        fileName = AROS_CONST_STRPTR((mode==LOADPREFS_ENV) ? DEF_ENV : DEF_ENVARC);
 
         if (!(file = Open(fileName,MODE_OLDFILE)))
             if (mode==LOADPREFS_ENV) file = Open(DEF_ENVARC,MODE_OLDFILE);

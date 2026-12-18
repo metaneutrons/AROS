@@ -19,6 +19,7 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/resident.h>
 #include <exec/io.h>
 #include <exec/ports.h>
@@ -382,11 +383,11 @@ AROS_INTH1(e1000func_IntHandler,struct e1000Unit *,unit)
 
     for (i = 0; i < E1000_MAX_INTR; i++) {
         rx_cleaned = 0;
-        for (j = 0; j < unit->e1ku_rxRing_QueueSize; j++)
+        for (j = 0; (unsigned int)j < unit->e1ku_rxRing_QueueSize; j++)
             rx_cleaned |= e1000func_clean_rx_irq(unit, &unit->e1ku_rxRing[j]);
 
         tx_cleaned = 0;
-        for (j = 0 ; j < unit->e1ku_txRing_QueueSize ; j++)
+        for (j = 0 ; (unsigned int)j < unit->e1ku_txRing_QueueSize ; j++)
             tx_cleaned |= e1000func_clean_tx_irq(unit, &unit->e1ku_txRing[j]);
 
         if (!rx_cleaned && !tx_cleaned)
@@ -573,7 +574,7 @@ AROS_UFH3(void, e1000func_Schedular,
 
         if (unit->e1ku_TimerSlowReq)
         {
-            if (!OpenDevice("timer.device", UNIT_VBLANK,
+            if (!OpenDevice(AROS_CONST_STRPTR("timer.device"), UNIT_VBLANK,
                 (struct IORequest *)unit->e1ku_TimerSlowReq, 0))
             {
                 struct Message *msg = AllocVec(sizeof(struct Message), MEMF_PUBLIC|MEMF_CLEAR);
@@ -727,15 +728,15 @@ static void e1000_unit_config_mtu(struct e1000Unit *unit)
     ULONG mtu = ETH_MTU;
     struct Library *DOSBase;
 
-    if ((DOSBase = OpenLibrary("dos.library", 36)) != NULL)
+    if ((DOSBase = OpenLibrary(AROS_CONST_STRPTR("dos.library"), 36)) != NULL)
     {
         char varname[64], value[16];
 
         sprintf(varname, "SYS/Net/e1000/unit%u/MTU", (unsigned)unit->e1ku_UnitNum);
-        if (GetVar(varname, value, sizeof(value), LV_VAR) > 0)
+        if (GetVar(AROS_CONST_STRPTR(varname), AROS_STRPTR_BUFFER(value), sizeof(value), LV_VAR) > 0)
         {
             LONG v = 0;
-            if (StrToLong(value, &v) > 0 && v >= 576)
+            if (StrToLong(AROS_CONST_STRPTR(value), &v) > 0 && v >= 576)
                 mtu = (ULONG)v;
             else
             {
@@ -1066,7 +1067,7 @@ struct e1000Unit *CreateUnit(struct e1000Base *e1KBase, OOP_Object *pciDevice)
                 unit->e1ku_touthandler.is_Data = unit;
 
                 unit->e1ku_tx_int.is_Node.ln_Type = NT_INTERRUPT;
-                unit->e1ku_tx_int.is_Node.ln_Name = unit->e1ku_name;
+                unit->e1ku_tx_int.is_Node.ln_Name = AROS_CHAR_BUFFER(unit->e1ku_name);
                 unit->e1ku_tx_int.is_Code = (VOID_FUNC)e1000func_TX_Int;
                 unit->e1ku_tx_int.is_Data = unit;
 

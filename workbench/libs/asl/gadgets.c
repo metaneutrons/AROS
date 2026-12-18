@@ -6,6 +6,11 @@
 
 
 #include <proto/exec.h>
+#include <aros/text.h>
+#include <intuition/gadgetclass.h>
+#include <intuition/imageclass.h>
+#include <intuition/icclass.h>
+static UBYTE classIcclass[] = ICCLASS;
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <proto/intuition.h>
@@ -198,14 +203,14 @@ BOOL makescrollergadget(struct ScrollerGadget *scrollergad, struct LayoutData *l
                 };
                 struct Image *im;
 
-                if ((im = NewObjectA(NULL, SYSICLASS, image_tags)))
+                if ((im = NewObjectA(NULL, AROS_STRPTR_BUFFER(SYSICLASS), image_tags)))
                 {
                     SetAttrs(scrollergad->arrow1, GA_Image, (IPTR)im,
                                                   TAG_DONE);
 
                     image_tags[0].ti_Data = (freehoriz ? RIGHTIMAGE : DOWNIMAGE);
 
-                    if ((im = NewObjectA(NULL, SYSICLASS, image_tags)))
+                    if ((im = NewObjectA(NULL, AROS_STRPTR_BUFFER(SYSICLASS), image_tags)))
                     {
                     #if USE_SAFE_NOTIFYING
                         struct TagItem ic_tags [] =
@@ -214,11 +219,11 @@ BOOL makescrollergadget(struct ScrollerGadget *scrollergad, struct LayoutData *l
                             {TAG_DONE                    }
                         };
 
-                        if ((scrollergad->prop_ic = NewObjectA(NULL, ICCLASS, ic_tags)))
+                        if ((scrollergad->prop_ic = NewObjectA(NULL, classIcclass, ic_tags)))
                         {
                             ic_tags[0].ti_Data = (IPTR)lv_to_prop;
 
-                            if ((scrollergad->listview_ic = NewObjectA(NULL, ICCLASS, ic_tags)))
+                            if ((scrollergad->listview_ic = NewObjectA(NULL, classIcclass, ic_tags)))
                             {
                     #endif
                                 struct TagItem set_tags [] =

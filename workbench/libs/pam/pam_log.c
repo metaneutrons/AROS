@@ -12,6 +12,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/log.h>
 #include <resources/log.h>
 #include <string.h>
@@ -68,7 +69,7 @@ static void PostLine(struct PamBase *PamBase, struct PamHandle *h, ULONG type, S
     ObtainSemaphore(&PamBase->LogSem);
     if (!PamBase->LogHandle)
     {
-        PamBase->LogNode.ln_Name = (STRPTR)PAMNAME;
+        PamBase->LogNode.ln_Name = AROS_CHAR_BUFFER((STRPTR)PAMNAME);
         PamBase->LogHandle = logInitialise(&PamBase->LogNode);
     }
     if (PamBase->LogHandle)
@@ -84,11 +85,11 @@ static void PostLine(struct PamBase *PamBase, struct PamHandle *h, ULONG type, S
 void PamLogA(struct PamBase *PamBase, struct PamHandle *h, ULONG type, CONST_STRPTR fmt, IPTR *args)
 {
     char text[256];
-    struct LogBuf out = { text, sizeof(text) };
+    struct LogBuf out = { AROS_STRPTR_BUFFER(text), sizeof(text) };
 
     RawDoFmt(fmt, (RAWARG)args, (VOID_FUNC)LogPutCh, &out);
     text[sizeof(text) - 1] = '\0';
-    PostLine(PamBase, h, type, text);
+    PostLine(PamBase, h, type, AROS_STRPTR_BUFFER(text));
 }
 
 /*****************************************************************************
@@ -128,15 +129,15 @@ void PamLogA(struct PamBase *PamBase, struct PamHandle *h, ULONG type, CONST_STR
     n = 0;
     if (h && h->User)
     {
-        strncpy(line, h->User, 64);
+        strncpy(line, AROS_CSTR(h->User), 64);
         line[64] = '\0';
         n = strlen(line);
         line[n++] = ':';
         line[n++] = ' ';
     }
-    strncpy(line + n, text, sizeof(line) - n - 1);
+    strncpy(line + n, AROS_CSTR(text), sizeof(line) - n - 1);
     line[sizeof(line) - 1] = '\0';
-    PostLine(PamBase, h, types[(level >= 0 && level <= 3) ? level : 3], line);
+    PostLine(PamBase, h, types[(level >= 0 && level <= 3) ? level : 3], AROS_STRPTR_BUFFER(line));
 
     AROS_LIBFUNC_EXIT
 }

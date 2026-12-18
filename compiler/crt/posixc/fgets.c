@@ -5,6 +5,7 @@
 */
 
 #include <errno.h>
+#include <aros/text.h>
 #include <string.h>
 #include <dos/dos.h>
 #include <dos/dosextens.h>
@@ -74,7 +75,7 @@
     FLUSHONREADCHECK
 
     __fcb_lock(fdesc->fcb);
-    buffer = FGets (fdesc->fcb->handle, buffer, size);
+    buffer = AROS_CHAR_BUFFER(FGets (fdesc->fcb->handle, AROS_STRPTR_BUFFER(buffer), size));
     __fcb_unlock(fdesc->fcb);
 
     if (!buffer)

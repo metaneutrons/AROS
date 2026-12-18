@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2012, The AROS Development Team.  All rights reserved.
+ * Copyright (C) 2012-2026, The AROS Development Team.  All rights reserved.
  *
  * Licensed under the AROS PUBLIC LICENSE (APL) Version 1.1
  *
@@ -7,6 +7,7 @@
  */
 
 #include <string.h>
+#include <aros/text.h>
 
 #include <aros/debug.h>
 
@@ -342,7 +343,7 @@ LONG Printer_Text_Write(struct PrinterData *pd, UBYTE *text, LONG length)
                 CONST_STRPTR str = Char8Bit[*text-0xa0];
                 /* after the text before it, not ahead of it */
                 FLUSH_BUFFER();
-                pd->pd_PWrite((APTR)str, strlen(str));
+                pd->pd_PWrite((APTR)str, strlen(AROS_CSTR(str)));
                 continue;
             }
             err = ConvFunc(&buffer[blen], *text, txt->pt_CRLF);

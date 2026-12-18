@@ -10,6 +10,10 @@
  */
 
 #include <aros/macros.h>
+#include <aros/text.h>
+
+static UBYTE textFile[] = "FILE";
+
 #include <exec/errors.h>
 #include <exec/types.h>
 #include <dos/dos.h>
@@ -178,7 +182,7 @@ ULONG PostProcessMFTRecord(struct FSData *fs_data, struct MFTRecordEntry *record
         return  ERROR_NOT_IMPLEMENTED;
     }
 
-    seqarray = (char *)record + AROS_LE2WORD(record->header.usa_offset);
+    seqarray = AROS_STRPTR_BUFFER((char *)record + AROS_LE2WORD(record->header.usa_offset));
     seqnum = AROS_LE2WORD(*((UWORD*)seqarray));
 
     D(bug("[NTFS] %s: update sequence = %u (usa_offset %u)\n", __func__, seqnum, AROS_LE2WORD(record->header.usa_offset)));
@@ -611,7 +615,7 @@ static IPTR ReadMFTRecord(struct NTFSMFTEntry *mft, UBYTE *buf, ULONG mft_id)
     bug("\n");
     )
 #endif
-    err = PostProcessMFTRecord (mft->data, (struct MFTRecordEntry *)buf, mft->data->mft_size, "FILE");
+    err = PostProcessMFTRecord (mft->data, (struct MFTRecordEntry *)buf, mft->data->mft_size, textFile);
 
     if (err == 0) {
         if (!ValidateMFTRecord((struct MFTRecordEntry *)buf, mft->data->mft_size << SECTORSIZE_SHIFT)) {
@@ -728,7 +732,7 @@ struct MFTAttr *FindMFTAttrib(struct NTFSMFTAttr *at, UBYTE attr)
             }
             FreeMFTAttrib(&base_at);
             if (PostProcessMFTRecord(at->mft->data,
-                (struct MFTRecordEntry *)at->emft_buf, at->mft->data->mft_size, "FILE"))
+                (struct MFTRecordEntry *)at->emft_buf, at->mft->data->mft_size, textFile))
                 return NULL;
         } else if (ReadMFTRecord(at->mft, (UBYTE *)at->emft_buf, (ULONG)reference))
             return NULL;
@@ -1138,7 +1142,7 @@ LONG ReadBootSector(struct FSData *fs_data )
         goto cleanup;
     }
 
-    if (AROS_LE2QUAD(boot->mft_lcn) >= fs_data->total_sectors / fs_data->cluster_sectors) {
+    if ((unsigned long long)(AROS_LE2QUAD(boot->mft_lcn)) >= fs_data->total_sectors / fs_data->cluster_sectors) {
         err = IOERR_BADADDRESS;
         goto cleanup;
     }
@@ -1171,7 +1175,7 @@ LONG ReadBootSector(struct FSData *fs_data )
         bug("[NTFS] %s:\tVolumeSerial = %s\n", __func__, uuid_str);
     )
 
-    for (i = 0; i < fs_data->mft_size; i++) {
+    for (i = 0; (unsigned int)(i) < fs_data->mft_size; i++) {
         if ((fs_data->mft.cblock = Cache_GetBlock(fs_data->cache, fs_data->first_device_sector + fs_data->mft_start + i, &fs_data->mft.cbuf)) == NULL) {
             err = IoErr();
             D(bug("[NTFS] %s: failed to read MFT (error:%ld)\n", __func__, err));
@@ -1200,7 +1204,7 @@ LONG ReadBootSector(struct FSData *fs_data )
 #endif
 
     fs_data->mft.data = fs_data;
-    if ((err = PostProcessMFTRecord (fs_data, (struct MFTRecordEntry *)fs_data->mft.buf, fs_data->mft_size, "FILE")) != 0) {
+    if ((err = PostProcessMFTRecord (fs_data, (struct MFTRecordEntry *)fs_data->mft.buf, fs_data->mft_size, textFile)) != 0) {
         goto cleanup;
     }
 
@@ -1301,7 +1305,7 @@ LONG ReadBootSector(struct FSData *fs_data )
             if (MapMFTAttrib (&bitmapatrr, dir_entry.entry, AT_DATA)) {
                 if (ReadMFTAttrib(&bitmapatrr, MFTBitmap, 0, dir_entry.entry->size, 0) == 0) {
                     D(bug("[NTFS] %s: read $Bitmap into buffer @ 0x%p\n", __func__, MFTBitmap));
-                    for (i = 0; i < (dir_entry.entry->size / 4); i++) {
+                    for (i = 0; (unsigned long)(i) < (dir_entry.entry->size / 4); i++) {
                         allocated += bitcount(*(ULONG *)(MFTBitmap + (i * 4)));
                     }
                     D(bug("[NTFS] %s: allocated = %u\n", __func__, allocated));

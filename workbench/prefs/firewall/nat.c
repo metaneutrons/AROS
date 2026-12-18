@@ -6,6 +6,7 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
 
@@ -225,7 +226,7 @@ ReadNATConf(STRPTR path)
         return;
 
     numNatRules = 0;
-    while (FGets(fh, line, sizeof(line) - 1) && numNatRules < FW_MAX_NAT_RULES)
+    while (FGets(fh, AROS_STRPTR_BUFFER(line), sizeof(line) - 1) && numNatRules < FW_MAX_NAT_RULES)
     {
         struct NATRule rule;
         if (ParseNATLine(line, &rule))

@@ -21,6 +21,7 @@ struct Library *__libssh_SocketBase(void);
 #define SocketBase (__libssh_SocketBase())
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/socket.h>
 #include <proto/netservice.h>
@@ -130,7 +131,7 @@ static BOOL send_to_admission_port(CONST_STRPTR name, struct AdmissionNotice *no
     struct MsgPort *port;
 
 #if defined(__AROSPLATFORM_SMP__)
-    void *ExecLockBase = OpenResource("execlock.resource");
+    struct Library *const ExecLockBase = OpenResource(AROS_CONST_STRPTR("execlock.resource"));
     if (ExecLockBase == NULL)
         return FALSE;
     ObtainSystemLock(&SysBase->PortList, SPINLOCK_MODE_READ, LOCKF_FORBID);
@@ -207,7 +208,7 @@ static BOOL create_admission_port(void)
     ULONG daemon_id = GetETaskID(DaemonTask);
 
 #if defined(__AROSPLATFORM_SMP__)
-    if (OpenResource("execlock.resource") == NULL)
+    if (OpenResource(AROS_CONST_STRPTR("execlock.resource")) == NULL)
         return FALSE;
 #endif
     snprintf(AdmissionPortName, sizeof(AdmissionPortName),
@@ -216,7 +217,7 @@ static BOOL create_admission_port(void)
     if (AdmissionPort == NULL)
         return FALSE;
 
-    AdmissionPort->mp_Node.ln_Name = (STRPTR)AdmissionPortName;
+    AdmissionPort->mp_Node.ln_Name = AdmissionPortName;
     AddPort(AdmissionPort);
     return TRUE;
 }
@@ -233,7 +234,7 @@ static LONG worker_notice(BOOL ready)
     notice.ready = ready;
     notice.obtained = WorkerObtained;
     notice.socket_id = -1;
-    if (send_to_admission_port(AdmissionPortName, &notice))
+    if (send_to_admission_port(AROS_CONST_STRPTR(AdmissionPortName), &notice))
     {
         WaitPort(WorkerReply);
         GetMsg(WorkerReply);
@@ -346,8 +347,8 @@ static BOOL start_libssh(void)
     if (ssh_init() < 0)
     {
         ssh_finalize();
-        Printf("sshd: cannot initialise libssh; "
-               "is a random source (entropy.resource) present?\n");
+        Printf(AROS_CONST_STRPTR("sshd: cannot initialise libssh; "
+               "is a random source (entropy.resource) present?\n"));
         return FALSE;
     }
     return TRUE;
@@ -365,7 +366,7 @@ static BOOL generate_host_key(void)
     BPTR fh;
     size_t pem_len;
 
-    Printf("sshd: Generating RSA %ld-bit host key...\n", (long)RSA_KEY_BITS);
+    Printf(AROS_CONST_STRPTR("sshd: Generating RSA %ld-bit host key...\n"), (long)RSA_KEY_BITS);
 
     mbedtls_pk_init(&pk);
     mbedtls_entropy_init(&entropy);
@@ -388,9 +389,9 @@ static BOOL generate_host_key(void)
     if (ret != 0) goto fail;
 
     /* Ensure config directory exists */
-    BPTR lock = CreateDir(SSHD_CONFIG_DIR);
+    BPTR lock = CreateDir(AROS_CONST_STRPTR(SSHD_CONFIG_DIR));
     if (lock) UnLock(lock);
-    lock = Lock(SSHD_CONFIG_DIR, SHARED_LOCK);
+    lock = Lock(AROS_CONST_STRPTR(SSHD_CONFIG_DIR), SHARED_LOCK);
     if (!lock)
     {
         ret = -1;
@@ -399,7 +400,7 @@ static BOOL generate_host_key(void)
     UnLock(lock);
 
     /* Save to file */
-    fh = Open(SSHD_HOST_KEY, MODE_NEWFILE);
+    fh = Open(AROS_CONST_STRPTR(SSHD_HOST_KEY), MODE_NEWFILE);
     if (!fh)
     {
         ret = -1;
@@ -410,18 +411,18 @@ static BOOL generate_host_key(void)
     if (!pem_len || Write(fh, buf, pem_len) != (LONG)pem_len)
     {
         Close(fh);
-        DeleteFile(SSHD_HOST_KEY);
+        DeleteFile(AROS_CONST_STRPTR(SSHD_HOST_KEY));
         ret = -1;
         goto fail;
     }
     if (!Close(fh))
     {
-        DeleteFile(SSHD_HOST_KEY);
+        DeleteFile(AROS_CONST_STRPTR(SSHD_HOST_KEY));
         ret = -1;
         goto fail;
     }
 
-    Printf("sshd: Host key saved to %s\n", (IPTR)SSHD_HOST_KEY);
+    Printf(AROS_CONST_STRPTR("sshd: Host key saved to %s\n"), (IPTR)SSHD_HOST_KEY);
 
     mbedtls_pk_free(&pk);
     mbedtls_ctr_drbg_free(&ctr_drbg);
@@ -429,7 +430,7 @@ static BOOL generate_host_key(void)
     return TRUE;
 
 fail:
-    Printf("sshd: Failed to create host key (error %ld)\n", (long)ret);
+    Printf(AROS_CONST_STRPTR("sshd: Failed to create host key (error %ld)\n"), (long)ret);
     mbedtls_pk_free(&pk);
     mbedtls_ctr_drbg_free(&ctr_drbg);
     mbedtls_entropy_free(&entropy);
@@ -439,7 +440,7 @@ fail:
 /* --- Ensure host key exists --- */
 static BOOL ensure_host_key(void)
 {
-    BPTR lock = Lock(SSHD_HOST_KEY, SHARED_LOCK);
+    BPTR lock = Lock(AROS_CONST_STRPTR(SSHD_HOST_KEY), SHARED_LOCK);
     if (lock)
     {
         UnLock(lock);
@@ -498,14 +499,14 @@ static int auth_pubkey_cb(ssh_session session, const char *user,
         return SSH_AUTH_DENIED;
 
     /* Verify key against authorized_keys */
-    BPTR fh = Open(SSHD_AUTH_KEYS, MODE_OLDFILE);
+    BPTR fh = Open(AROS_CONST_STRPTR(SSHD_AUTH_KEYS), MODE_OLDFILE);
     if (!fh)
         return SSH_AUTH_DENIED;
 
     char line[MAX_LINE];
     BOOL found = FALSE;
 
-    while (FGets(fh, line, sizeof(line)))
+    while (FGets(fh, AROS_STRPTR_BUFFER(line), sizeof(line)))
     {
         /* Strip newline */
         int len = strnlen(line, sizeof(line));
@@ -560,7 +561,7 @@ static int auth_password_cb(ssh_session session, const char *user,
         return SSH_AUTH_DENIED;
 
     /* Password auth only if password file exists */
-    BPTR fh = Open(SSHD_PASSWORD_FILE, MODE_OLDFILE);
+    BPTR fh = Open(AROS_CONST_STRPTR(SSHD_PASSWORD_FILE), MODE_OLDFILE);
     if (!fh)
         return SSH_AUTH_DENIED;
 
@@ -1039,7 +1040,7 @@ static void shell_starter_entry(void)
         /* One command, run to its end here while the session task serves
          * its console. A synchronous SystemTags() leaves the handles open,
          * so they are closed here, which is what ends the session's loop. */
-        ss->rc = SystemTags(ss->cmd,
+        ss->rc = SystemTags(AROS_CONST_STRPTR(ss->cmd),
             SYS_Input,      (IPTR)ss->in,
             SYS_Output,     (IPTR)ss->out,
             SYS_Error,      (IPTR)ss->err,
@@ -1056,7 +1057,7 @@ static void shell_starter_entry(void)
     /* A new interactive CLI (CLI_NEWCLI) that takes its commands from its
      * input until that ends - a SYSTEM one would run one line and stop.
      * The handles are its, and it closes them when it ends. */
-    ss->rc = SystemTags("",
+    ss->rc = SystemTags(AROS_CONST_STRPTR(""),
         SYS_Input,      (IPTR)ss->in,
         SYS_Output,     (IPTR)ss->out,
         SYS_Error,      (IPTR)ss->err,
@@ -1290,7 +1291,7 @@ static void handle_session(ssh_session session)
 
     if (ssh_handle_key_exchange(session) != SSH_OK)
     {
-        Printf("sshd: key exchange failed: %s\n", (IPTR)ssh_get_error(session));
+        Printf(AROS_CONST_STRPTR("sshd: key exchange failed: %s\n"), (IPTR)ssh_get_error(session));
         goto done;
     }
 
@@ -1333,7 +1334,7 @@ static void handle_session(ssh_session session)
 
     if (!ctx.authenticated)
     {
-        Printf("sshd: authentication failed\n");
+        Printf(AROS_CONST_STRPTR("sshd: authentication failed\n"));
         goto cleanup_channel;
     }
 
@@ -1391,7 +1392,7 @@ static void serve_socket(ssh_bind sshbind, LONG fd)
 
     if (ssh_bind_accept_fd(sshbind, session, fd) != SSH_OK)
     {
-        Printf("sshd: accept failed: %s\n", (IPTR)ssh_get_error(sshbind));
+        Printf(AROS_CONST_STRPTR("sshd: accept failed: %s\n"), (IPTR)ssh_get_error(sshbind));
         CloseSocket(fd);
         ssh_free(session);
         return;
@@ -1410,10 +1411,10 @@ static void enter_home(void)
     char home[256];
     BPTR lock = BNULL;
 
-    if (GetVar(SSHD_HOME_VAR, home, sizeof(home), GVF_GLOBAL_ONLY) > 0)
-        lock = Lock(home, SHARED_LOCK);
+    if (GetVar(AROS_CONST_STRPTR(SSHD_HOME_VAR), AROS_STRPTR_BUFFER(home), sizeof(home), GVF_GLOBAL_ONLY) > 0)
+        lock = Lock(AROS_CONST_STRPTR(home), SHARED_LOCK);
     if (lock == BNULL)
-        lock = Lock(SSHD_HOME_DEFAULT, SHARED_LOCK);
+        lock = Lock(AROS_CONST_STRPTR(SSHD_HOME_DEFAULT), SHARED_LOCK);
     if (lock != BNULL)
         UnLock(CurrentDir(lock));
 }
@@ -1443,7 +1444,7 @@ static int run_session(LONG socket_id)
         serve_socket(sshbind, fd);      /* imports the host key itself */
     }
     else
-        Printf("sshd: ObtainSocket failed (%ld)\n", (long)Errno());
+        Printf(AROS_CONST_STRPTR("sshd: ObtainSocket failed (%ld)\n"), (long)Errno());
 
     ssh_bind_free(sshbind);
     ssh_finalize();
@@ -1461,7 +1462,7 @@ static BOOL try_self(const char *path, size_t capacity)
 
     if (end == NULL || end == path || (size_t)(end - path) >= sizeof(self_path))
         return FALSE;
-    lock = Lock(path, SHARED_LOCK);
+    lock = Lock(AROS_CONST_STRPTR(path), SHARED_LOCK);
     if (lock == BNULL)
         return FALSE;
     UnLock(lock);
@@ -1478,14 +1479,14 @@ static BOOL find_self(void)
     char name[256];
 
     self_path[0] = 0;
-    if (GetProgramName(name, sizeof(name)))
+    if (GetProgramName(AROS_STRPTR_BUFFER(name), sizeof(name)))
     {
         char path[512];
 
         if (strchr(name, ':') && try_self(name, sizeof(name)))
             return TRUE;
-        if (NameFromLock(GetProgramDir(), path, sizeof(path)) &&
-            AddPart(path, FilePart(name), sizeof(path)) && try_self(path, sizeof(path)))
+        if (NameFromLock(GetProgramDir(), AROS_STRPTR_BUFFER(path), sizeof(path)) &&
+            AddPart(AROS_STRPTR_BUFFER(path), FilePart(AROS_CONST_STRPTR(name)), sizeof(path)) && try_self(path, sizeof(path)))
             return TRUE;
     }
     return try_self(SSHD_SELF_DEFAULT, sizeof(SSHD_SELF_DEFAULT));
@@ -1525,10 +1526,10 @@ static void spawn_session(ssh_bind sshbind, LONG fd)
     snprintf(cmd, sizeof(cmd), "\"%s\" -session-worker %lu %lu",
              self_path, (unsigned long)GetETaskID(DaemonTask),
              (unsigned long)slot->token);
-    in = Open("NIL:", MODE_OLDFILE);
-    out = Open("NIL:", MODE_NEWFILE);
+    in = Open(AROS_CONST_STRPTR("NIL:"), MODE_OLDFILE);
+    out = Open(AROS_CONST_STRPTR("NIL:"), MODE_NEWFILE);
     if (in && out)
-        rc = SystemTags(cmd, SYS_Input, (IPTR)in, SYS_Output, (IPTR)out,
+        rc = SystemTags(AROS_CONST_STRPTR(cmd), SYS_Input, (IPTR)in, SYS_Output, (IPTR)out,
                         SYS_Asynch, TRUE, NP_Name, (IPTR)"sshd_session", TAG_DONE);
     if (rc == -1)
     {
@@ -1564,23 +1565,23 @@ int main(int argc, char **argv)
             session_id = atol(argv[++i]);
         else if (strcmp(argv[i], "-V") == 0 || strcmp(argv[i], "--version") == 0)
         {
-            Printf(SSHD_BANNER " (libssh %s, mbedTLS %s)\n",
+            Printf(AROS_CONST_STRPTR(SSHD_BANNER " (libssh %s, mbedTLS %s)\n"),
                    (IPTR)ssh_version(0), (IPTR)MBEDTLS_VERSION_STRING);
             return RETURN_OK;
         }
         else if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "?") == 0)
         {
-            Printf(SSHD_BANNER "\n");
-            Printf("Usage: sshd [-p port] [-V]\n");
+            Printf(AROS_CONST_STRPTR(SSHD_BANNER "\n"));
+            Printf(AROS_CONST_STRPTR("Usage: sshd [-p port] [-V]\n"));
             return RETURN_OK;
         }
     }
 
     DaemonTask = FindTask(NULL);
-    DaemonSocketBase = OpenLibrary("bsdsocket.library", 4);
+    DaemonSocketBase = OpenLibrary(AROS_CONST_STRPTR("bsdsocket.library"), 4);
     if (!DaemonSocketBase)
     {
-        Printf("sshd: Cannot open bsdsocket.library v4\n");
+        Printf(AROS_CONST_STRPTR("sshd: Cannot open bsdsocket.library v4\n"));
         return RETURN_FAIL;
     }
 
@@ -1601,7 +1602,7 @@ int main(int argc, char **argv)
         return rc;
     }
     if (!find_self())
-        Printf("sshd: cannot find its own file; sessions run inline\n");
+        Printf(AROS_CONST_STRPTR("sshd: cannot find its own file; sessions run inline\n"));
 
     /* Ensure host key exists */
     if (!ensure_host_key())
@@ -1619,7 +1620,7 @@ int main(int argc, char **argv)
     ssh_bind sshbind = ssh_bind_new();
     if (!sshbind)
     {
-        Printf("sshd: Cannot create SSH bind\n");
+        Printf(AROS_CONST_STRPTR("sshd: Cannot create SSH bind\n"));
         ssh_finalize();
         CloseLibrary(DaemonSocketBase);
         return RETURN_FAIL;
@@ -1634,7 +1635,7 @@ int main(int argc, char **argv)
 
     if (ssh_bind_listen(sshbind) < 0)
     {
-        Printf("sshd: Listen failed: %s\n", (IPTR)ssh_get_error(sshbind));
+        Printf(AROS_CONST_STRPTR("sshd: Listen failed: %s\n"), (IPTR)ssh_get_error(sshbind));
         ssh_bind_free(sshbind);
         ssh_finalize();
         CloseLibrary(DaemonSocketBase);
@@ -1645,7 +1646,7 @@ int main(int argc, char **argv)
     if (AdmissionMemoryFloor < SSHD_MIN_MEMORY_FLOOR)
         AdmissionMemoryFloor = SSHD_MIN_MEMORY_FLOOR;
 
-    if (self_path[0] && OpenDevice(TIMERNAME, UNIT_MICROHZ,
+    if (self_path[0] && OpenDevice(AROS_CONST_STRPTR(TIMERNAME), UNIT_MICROHZ,
                                    (struct IORequest *)&AdmissionTimerReq, 0) == 0)
     {
         TimerBase = AdmissionTimerReq.tr_node.io_Device;
@@ -1653,9 +1654,9 @@ int main(int argc, char **argv)
             CloseDevice((struct IORequest *)&AdmissionTimerReq);
     }
     if (!AdmissionPort)
-        Printf("sshd: serving one connection at a time\n");
+        Printf(AROS_CONST_STRPTR("sshd: serving one connection at a time\n"));
 
-    Printf("sshd: " SSHD_BANNER " listening on port %ld\n", (long)port);
+    Printf(AROS_CONST_STRPTR("sshd: " SSHD_BANNER " listening on port %ld\n"), (long)port);
 
     /*
      * Register with netservices.library when it is present, so the stack's
@@ -1676,7 +1677,7 @@ int main(int argc, char **argv)
     APTR  nshandle = NULL;
     BOOL  paused = FALSE;
 
-    NetServicesBase = OpenLibrary(NETSERVICESNAME, 0);
+    NetServicesBase = OpenLibrary(AROS_CONST_STRPTR(NETSERVICESNAME), 0);
     if (NetServicesBase)
     {
         struct TagItem nstags[] = {
@@ -1690,9 +1691,9 @@ int main(int argc, char **argv)
         nshandle = RegisterNetService(nstags);
     }
     if (nshandle)
-        Printf("sshd: registered as a network service\n");
+        Printf(AROS_CONST_STRPTR("sshd: registered as a network service\n"));
     else
-        Printf("sshd: Press CTRL-C to shutdown\n");
+        Printf(AROS_CONST_STRPTR("sshd: Press CTRL-C to shutdown\n"));
 
     /* Accept loop.  Existing sessions run in their own processes, unaffected. */
     while (!g_shutdown)
@@ -1754,6 +1755,6 @@ int main(int argc, char **argv)
     ssh_finalize();
     CloseLibrary(DaemonSocketBase);
 
-    Printf("sshd: Stopped\n");
+    Printf(AROS_CONST_STRPTR("sshd: Stopped\n"));
     return RETURN_OK;
 }

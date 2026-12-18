@@ -8,6 +8,10 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE textTopazFont[] = "topaz.font";
+
 #include <exec/memory.h>
 #include <exec/interrupts.h>
 #include <dos/dos.h>
@@ -172,7 +176,7 @@ static struct TileInfo menutile, *menutilep;
 static ULONG menutint;
 static UWORD menupadl = POPUP_PAD, menupadt = POPUP_PAD, menupadr = POPUP_PAD, menupadb = POPUP_PAD;
 static TEXT themepath[256];
-static struct TextAttr topaz8 = { "topaz.font", 8, FS_NORMAL, FPF_ROMFONT };
+static struct TextAttr topaz8 = { textTopazFont, 8, FS_NORMAL, FPF_ROMFONT };
 static struct MsgPort *idcmpport, *rexxport;
 static struct Settings set;
 static PrefsObject *prefs;          /* the server's own application prefs */
@@ -190,8 +194,8 @@ static ULONG lastinputcount, tickssinceinput;
 static void CopyStr(STRPTR dst, CONST_STRPTR src, ULONG size)
 {
     if (!src)
-        src = "";
-    strncpy(dst, src, size - 1);
+        src = AROS_CONST_STRPTR("");
+    strncpy(AROS_CHAR_BUFFER(dst), AROS_CSTR(src), size - 1);
     dst[size - 1] = '\0';
 }
 
@@ -265,7 +269,7 @@ static void LogRequest(struct Request *rq)
     if (!(fh = Open(NPREFS_LOGFILE, MODE_READWRITE)))
         return;
     Seek(fh, 0, OFFSET_END);
-    FPrintf(fh, "%s %s [%s] %s: %s", (IPTR)date, (IPTR)time, (IPTR)rq->rq_AppName,
+    FPrintf(fh, AROS_CONST_STRPTR("%s %s [%s] %s: %s"), (IPTR)date, (IPTR)time, (IPTR)rq->rq_AppName,
             (IPTR)rq->rq_Title, (IPTR)rq->rq_Text);
     if (rq->rq_Gauges[0])
     {
@@ -282,16 +286,16 @@ static void LogRequest(struct Request *rq)
                 g++;
             n = g - level;
             label = g;
-            if (*label == ';' && (label = strchr(label + 1, ';')))
+            if (*label == ';' && (label = AROS_CONST_STRPTR(strchr(AROS_CSTR(label + 1), ';'))))
                 label++;
             else
-                label = "";
+                label = AROS_CONST_STRPTR("");
             while (*label && *label != '\n')
                 FPutC(fh, *label++);
             FPutC(fh, ' ');
             FWrite(fh, (STRPTR)level, 1, n);
             FPutC(fh, '%');
-            g = strchr(g, '\n');
+            g = AROS_CONST_STRPTR(strchr(AROS_CSTR(g), '\n'));
             if (!g)
                 break;
             g++;
@@ -353,7 +357,7 @@ static struct Screen *LockTargetScreen(CONST_STRPTR name)
         {
             if (psn->psn_Screen == front)
             {
-                CopyStr(pubname, psn->psn_Node.ln_Name, sizeof(pubname));
+                CopyStr(pubname, AROS_CONST_STRPTR(psn->psn_Node.ln_Name), sizeof(pubname));
                 break;
             }
         }
@@ -441,7 +445,7 @@ static BOOL LoadIcon(struct Popup *p, CONST_STRPTR file)
     if (!file || !*file || !IconBase)
         return FALSE;
     CopyStr(name, file, sizeof(name));
-    len = strlen(name);
+    len = strlen(AROS_CSTR(name));
     if (len > 5 && Stricmp(name + len - 5, ".info") == 0)
         name[len - 5] = '\0';
 
@@ -491,7 +495,7 @@ static BOOL LoadIcon(struct Popup *p, CONST_STRPTR file)
 static void WrapText(struct Popup *p, struct RastPort *rp, UWORD width)
 {
     STRPTR t = p->p_Req.rq_Text;
-    UWORD start = 0, len = strlen(t);
+    UWORD start = 0, len = strlen(AROS_CSTR(t));
 
     p->p_NumLines = 0;
     while (start < len && p->p_NumLines < MAX_LINES)
@@ -534,10 +538,10 @@ static void ParseGauges(struct Popup *p, CONST_STRPTR g)
         UWORD n = p->p_NumGauges;
         LONG level = 0, i;
         ULONG rgb = 0;
-        CONST_STRPTR end = strchr(g, '\n');
+        CONST_STRPTR end = AROS_CONST_STRPTR(strchr(AROS_CSTR(g), '\n'));
 
         if (!end)
-            end = g + strlen(g);
+            end = g + strlen(AROS_CSTR(g));
         while (g < end && *g >= '0' && *g <= '9')
             level = level * 10 + (*g++ - '0');
         if (g < end && *g == ';')
@@ -588,10 +592,10 @@ static void LoadMenuTheme(void)
         return;
     if (GetVar(THEME_VAR, path, sizeof(path), GVF_GLOBAL_ONLY) <= 0)
         path[0] = '\0';
-    if (strcmp(path, themepath) == 0)
+    if (strcmp(AROS_CSTR(path), AROS_CSTR(themepath)) == 0)
         return;
     FreeMenuTheme();
-    strcpy(themepath, path);
+    strcpy(AROS_CHAR_BUFFER(themepath), AROS_CSTR(path));
     if (!path[0])
         return;
 
@@ -755,8 +759,8 @@ static void DrawGauge(struct Popup *p, struct RastPort *rp, struct DrawInfo *dri
         }
     }
 
-    strcpy(text, p->p_GaugeLabel[i]);
-    if (strlen(text) < sizeof(text) - 8)
+    strcpy(AROS_CHAR_BUFFER(text), AROS_CSTR(p->p_GaugeLabel[i]));
+    if (strlen(AROS_CSTR(text)) < sizeof(text) - 8)
     {
         TEXT num[8], *q = num + sizeof(num) - 1;
         UBYTE v = p->p_GaugeLevel[i];
@@ -767,10 +771,10 @@ static void DrawGauge(struct Popup *p, struct RastPort *rp, struct DrawInfo *dri
             *--q = '0' + v % 10;
         while (v /= 10);
         if (text[0])
-            strcat(text, ": ");
-        strcat(text, q);
+            strcat(AROS_CHAR_BUFFER(text), ": ");
+        strcat(AROS_CHAR_BUFFER(text), AROS_CSTR(q));
     }
-    len = strlen(text);
+    len = strlen(AROS_CSTR(text));
     while (len && (tw = TextLength(rp, text, len)) > w - 4)
         len--;
     tw = TextLength(rp, text, len);
@@ -866,7 +870,7 @@ static void DrawPopup(struct Popup *p)
     {
         SetSoftStyle(rp, FSF_BOLD, AskSoftStyle(rp));
         Move(rp, tx, ty);
-        Text(rp, p->p_Req.rq_Title, strlen(p->p_Req.rq_Title));
+        Text(rp, p->p_Req.rq_Title, strlen(AROS_CSTR(p->p_Req.rq_Title)));
         SetSoftStyle(rp, FS_NORMAL, AskSoftStyle(rp));
         ty += p->p_Font->tf_YSize + 4;
     }
@@ -1120,7 +1124,7 @@ static ULONG OpenPopup(struct Request *rq)
         else
         {
             /* Long texts stay up longer: 4 s, plus 1 s per 20 characters, up to 10 s. */
-            len = strlen(rq->rq_Text) + strlen(rq->rq_Title);
+            len = strlen(AROS_CSTR(rq->rq_Text)) + strlen(AROS_CSTR(rq->rq_Title));
             p->p_TicksLeft = (4 + len / 20) * TICKS_PER_SEC;
             if (p->p_TicksLeft > 10 * TICKS_PER_SEC)
                 p->p_TicksLeft = 10 * TICKS_PER_SEC;
@@ -1166,7 +1170,7 @@ static void DropAppNotifications(ULONG appID, CONST_STRPTR backmsg)
 
     ForeachNodeSafe(&waiting, w, wn)
     {
-        if (w->w_Req.rq_AppID == appID && (!backmsg || strcmp(w->w_Req.rq_BackMsg, backmsg) == 0))
+        if (w->w_Req.rq_AppID == appID && (!backmsg || strcmp(AROS_CSTR(w->w_Req.rq_BackMsg), AROS_CSTR(backmsg)) == 0))
         {
             REMOVE(w);
             Confirm(&w->w_Req);
@@ -1180,7 +1184,7 @@ static void DropAppNotifications(ULONG appID, CONST_STRPTR backmsg)
         pn = NULL;
         ForeachNode(&popups, p)
         {
-            if (p->p_Req.rq_AppID == appID && (!backmsg || strcmp(p->p_Req.rq_BackMsg, backmsg) == 0))
+            if (p->p_Req.rq_AppID == appID && (!backmsg || strcmp(AROS_CSTR(p->p_Req.rq_BackMsg), AROS_CSTR(backmsg)) == 0))
             {
                 pn = p;
                 break;
@@ -1237,7 +1241,7 @@ static void SendRexxBack(CONST_STRPTR portname, CONST_STRPTR command)
 
     if (!RexxSysBase || !rexxport || !(rm = CreateRexxMsg(rexxport, NULL, NULL)))
         return;
-    if (!(rm->rm_Args[0] = (IPTR)CreateArgstring((STRPTR)command, strlen(command))))
+    if (!(rm->rm_Args[0] = (IPTR)CreateArgstring((STRPTR)command, strlen(AROS_CSTR(command)))))
     {
         DeleteRexxMsg(rm);
         return;
@@ -1478,7 +1482,7 @@ static ULONG RexxCommand(STRPTR line)
     TEXT cmd[16];
     UWORD i = 0;
     ULONG alen, res = APPNOTIFY_ERROR_TAGS;
-    IPTR a[13];
+    SIPTR a[13];
 
     while (*line == ' ' || *line == '\t')
         line++;
@@ -1494,7 +1498,7 @@ static ULONG RexxCommand(STRPTR line)
         return APPNOTIFY_ERROR_OUTOFMEM;
 
     /* ReadArgs() wants the line to end in a newline. */
-    alen = strlen(args);
+    alen = strlen(AROS_CSTR(args));
     if (!(buf = AllocVec(alen + 2, MEMF_ANY)))
     {
         FreeDosObject(DOS_RDARGS, rda);
@@ -1511,7 +1515,7 @@ static ULONG RexxCommand(STRPTR line)
 
     if (Stricmp(cmd, "REGISTERAPP") == 0)
     {
-        if (ReadArgs("APP/K/A,UPDATE/S,IMG/K,ICON/K,TITLE/K,TEXT/F", a, rda))
+        if (ReadArgs(AROS_CONST_STRPTR("APP/K/A,UPDATE/S,IMG/K,ICON/K,TITLE/K,TEXT/F"), a, rda))
         {
             ULONG id = RexxAppID((STRPTR)a[0], TRUE);
 
@@ -1531,7 +1535,7 @@ static ULONG RexxCommand(STRPTR line)
     }
     else if (Stricmp(cmd, "UNREGISTERAPP") == 0)
     {
-        if (ReadArgs("APP/K/A", a, rda))
+        if (ReadArgs(AROS_CONST_STRPTR("APP/K/A"), a, rda))
         {
             struct RexxApp *ra = FindRexxApp((STRPTR)a[0]);
 
@@ -1550,8 +1554,8 @@ static ULONG RexxCommand(STRPTR line)
     }
     else if (Stricmp(cmd, "NOTIFY") == 0)
     {
-        if (ReadArgs("APP/K/A,UPDATE/S,CLOSEONDC/S,PRI/K/N,SCREEN/K,IMG/K,ICON/K,IMGVALIGN/K/N,"
-                     "LOGONLY/S,TITLE/K,AREXXPORT/K,BACKRXMSG/K,TEXT/F", a, rda))
+        if (ReadArgs(AROS_CONST_STRPTR("APP/K/A,UPDATE/S,CLOSEONDC/S,PRI/K/N,SCREEN/K,IMG/K,ICON/K,IMGVALIGN/K/N,"
+                     "LOGONLY/S,TITLE/K,AREXXPORT/K,BACKRXMSG/K,TEXT/F"), a, rda))
         {
             ULONG id = RexxAppID((STRPTR)a[0], FALSE);
 
@@ -1578,7 +1582,7 @@ static ULONG RexxCommand(STRPTR line)
     }
     else if (Stricmp(cmd, "RINGHIO") == 0)
     {
-        if (ReadArgs("APP/K/A,SCREEN/K,TITLE/K,IMG/K,IMGVALIGN/K/N,CLOSEONDC/S,BACKMSG/K,TEXT/K/F",
+        if (ReadArgs(AROS_CONST_STRPTR("APP/K/A,SCREEN/K,TITLE/K,IMG/K,IMGVALIGN/K/N,CLOSEONDC/S,BACKMSG/K,TEXT/K/F"),
                      a, rda))
         {
             ULONG id = RexxAppID((STRPTR)a[0], TRUE);
@@ -1713,7 +1717,7 @@ static struct MsgPort *MakePublicPort(CONST_STRPTR name)
 
     if (!(port = CreateMsgPort()))
         return NULL;
-    port->mp_Node.ln_Name = (STRPTR)name;
+    port->mp_Node.ln_Name = AROS_CHAR_BUFFER((STRPTR)name);
     port->mp_Node.ln_Pri = 0;
     Forbid();
     if (FindPort(name))
@@ -1827,14 +1831,14 @@ int main(void)
     RexxSysBase = (struct RxsLib *)OpenLibrary("rexxsyslib.library", 0);
     OpenURLBase = OpenLibrary("openurl.library", 0);
 
-    if (!(reqport = MakePublicPort(NOTIFYSERVER_PORTNAME)))
+    if (!(reqport = MakePublicPort(AROS_CONST_STRPTR(NOTIFYSERVER_PORTNAME))))
     {
         /* Already running. */
         ret = RETURN_WARN;
         goto out;
     }
     if (RexxSysBase)
-        rexxport = MakePublicPort(REXX_PORTNAME);
+        rexxport = MakePublicPort(AROS_CONST_STRPTR(REXX_PORTNAME));
 
     myappid = RegisterApplication(NPREFS_APPNAME,
                                   REGAPP_URLIdentifier,       (IPTR)NPREFS_URL,
@@ -1865,7 +1869,7 @@ int main(void)
         memset(&inputint, 0, sizeof(inputint));
         inputint.is_Code = (VOID_FUNC)AROS_ASMSYMNAME(InputWatch);
         inputint.is_Node.ln_Pri = 60;
-        inputint.is_Node.ln_Name = (STRPTR)NPREFS_APPNAME;
+        inputint.is_Node.ln_Name = AROS_CHAR_BUFFER((STRPTR)NPREFS_APPNAME);
         inputreq->io_Command = IND_ADDHANDLER;
         inputreq->io_Data = &inputint;
         inputon = (DoIO((struct IORequest *)inputreq) == 0);
@@ -1875,7 +1879,8 @@ int main(void)
     if ((notifysig = AllocSignal(-1)) >= 0)
     {
         memset(&nr, 0, sizeof(nr));
-        nr.nr_Name = "ENV:" NPREFS_FILE;
+        static UBYTE prefsName[] = "ENV:" NPREFS_FILE;
+    nr.nr_Name = prefsName;
         nr.nr_Flags = NRF_SEND_SIGNAL;
         nr.nr_stuff.nr_Signal.nr_Task = FindTask(NULL);
         nr.nr_stuff.nr_Signal.nr_SignalNum = notifysig;

@@ -20,6 +20,7 @@
 #define __OOP_NOMETHODBASES__
 
 #include "debug.h"
+#include <aros/text.h>
 #include "bthid.h"
 #include "bthidcontroller.h"
 
@@ -57,25 +58,26 @@ struct BtHidCtrlDev
     the device class (a subclass of CLID_Hidd_Controller created by hand)
 *****************************************************************************************/
 
-static OOP_Object *BtHidCtrl__Root__New(OOP_Class *cl, OOP_Object *o, struct pRoot_New *msg)
+static IPTR BtHidCtrl__Root__New(OOP_Class *cl, OOP_Object *o, OOP_Msg raw)
 {
+    struct pRoot_New *msg = (struct pRoot_New *)raw;
     struct BTHidBase *nh = (struct BTHidBase *)cl->UserData;
     struct BTHidBinding *nhb = (struct BTHidBinding *)GetTagData(aHidd_DriverData, 0, msg->attrList);
 
     if (!nhb)
-        return NULL;
+        return 0;
     o = (OOP_Object *)OOP_DoSuperMethod(cl, o, (OOP_Msg)msg);
     if (o)
     {
         struct BtHidCtrlDev *data = OOP_INST_DATA(cl, o);
         data->hcd_Binding = nhb;
     }
-    return o;
+    return (IPTR)o;
 }
 
-static VOID BtHidCtrl__Root__Dispose(OOP_Class *cl, OOP_Object *o, OOP_Msg msg)
+static IPTR BtHidCtrl__Root__Dispose(OOP_Class *cl, OOP_Object *o, OOP_Msg msg)
 {
-    OOP_DoSuperMethod(cl, o, msg);
+    return OOP_DoSuperMethod(cl, o, msg);
 }
 
 /* Scale a 0..65535 request into a motor item's logical range */
@@ -88,8 +90,9 @@ static LONG bCtrlMotorValue(struct BtHidItem *nhi, UWORD level)
     return nhi->nhi_LogicalMin + (LONG)(((QUAD)level * (QUAD)range) / 65535);
 }
 
-static BOOL BtHidCtrl__Hidd_Controller__SetRumble(OOP_Class *cl, OOP_Object *o, struct pHidd_Controller_SetRumble *msg)
+static IPTR BtHidCtrl__Hidd_Controller__SetRumble(OOP_Class *cl, OOP_Object *o, OOP_Msg raw)
 {
+    struct pHidd_Controller_SetRumble *msg = (struct pHidd_Controller_SetRumble *)raw;
     struct BtHidCtrlDev *data = OOP_INST_DATA(cl, o);
     struct BTHidBinding *nhb = data->hcd_Binding;
     BOOL sigit = FALSE;
@@ -143,9 +146,9 @@ BOOL bCtrlInit(struct BTHidBase *nh)
     {
         struct OOP_ABDescr attrbases[] =
         {
-            { IID_Hidd,            (OOP_AttrBase *)&nh->nh_CtrlAB[0] },
-            { IID_Hidd_Controller, (OOP_AttrBase *)&nh->nh_CtrlAB[1] },
-            { IID_HW,              (OOP_AttrBase *)&nh->nh_CtrlAB[2] },
+            { AROS_CONST_STRPTR(IID_Hidd),            (OOP_AttrBase *)&nh->nh_CtrlAB[0] },
+            { AROS_CONST_STRPTR(IID_Hidd_Controller), (OOP_AttrBase *)&nh->nh_CtrlAB[1] },
+            { AROS_CONST_STRPTR(IID_HW),              (OOP_AttrBase *)&nh->nh_CtrlAB[2] },
             { NULL,                NULL                                }
         };
 
@@ -162,19 +165,19 @@ BOOL bCtrlInit(struct BTHidBase *nh)
             {
                 struct OOP_MethodDescr root_descr[] =
                 {
-                    { (OOP_MethodFunc)BtHidCtrl__Root__New,     moRoot_New     },
-                    { (OOP_MethodFunc)BtHidCtrl__Root__Dispose, moRoot_Dispose },
+                    { BtHidCtrl__Root__New,     moRoot_New     },
+                    { BtHidCtrl__Root__Dispose, moRoot_Dispose },
                     { NULL, 0 }
                 };
                 struct OOP_MethodDescr ctrl_descr[] =
                 {
-                    { (OOP_MethodFunc)BtHidCtrl__Hidd_Controller__SetRumble, moHidd_Controller_SetRumble },
+                    { BtHidCtrl__Hidd_Controller__SetRumble, moHidd_Controller_SetRumble },
                     { NULL, 0 }
                 };
                 struct OOP_InterfaceDescr ifdescr[] =
                 {
-                    { root_descr, IID_Root,            2 },
-                    { ctrl_descr, IID_Hidd_Controller, 1 },
+                    { root_descr, AROS_CONST_STRPTR(IID_Root),            2 },
+                    { ctrl_descr, AROS_CONST_STRPTR(IID_Hidd_Controller), 1 },
                     { NULL, NULL, 0 }
                 };
                 struct TagItem tags[] =
@@ -215,9 +218,9 @@ void bCtrlExit(struct BTHidBase *nh)
     {
         struct OOP_ABDescr attrbases[] =
         {
-            { IID_Hidd,            (OOP_AttrBase *)&nh->nh_CtrlAB[0] },
-            { IID_Hidd_Controller, (OOP_AttrBase *)&nh->nh_CtrlAB[1] },
-            { IID_HW,              (OOP_AttrBase *)&nh->nh_CtrlAB[2] },
+            { AROS_CONST_STRPTR(IID_Hidd),            (OOP_AttrBase *)&nh->nh_CtrlAB[0] },
+            { AROS_CONST_STRPTR(IID_Hidd_Controller), (OOP_AttrBase *)&nh->nh_CtrlAB[1] },
+            { AROS_CONST_STRPTR(IID_HW),              (OOP_AttrBase *)&nh->nh_CtrlAB[2] },
             { NULL,                NULL                                }
         };
 
@@ -348,7 +351,7 @@ void bCtrlAttach(struct BTHidBinding *nhb)
     if (!bCtrlInit(nh))
     {
         btAddErrorMsg(RETURN_WARN, (STRPTR)"bthid.class",
-                      "controller.hidd not available, game controller '%s' runs without it.", nhb->nhb_DevIDString);
+                      ((UBYTE[]){"controller.hidd not available, game controller '%s' runs without it."}), nhb->nhb_DevIDString);
         return;
     }
 
@@ -451,7 +454,7 @@ void bCtrlAttach(struct BTHidBinding *nhb)
 
     nhb->nhb_Ctrl = ctrl;
     btAddErrorMsg(RETURN_OK, (STRPTR)"bthid.class",
-                  "Registered game controller (%ld buttons, %ld axes, %ld hats).",
+                  ((UBYTE[]){"Registered game controller (%ld buttons, %ld axes, %ld hats)."}),
                   (LONG)ctrl->hc_Table->bhct_Buttons, (LONG)ctrl->hc_Table->bhct_Axes, (LONG)ctrl->hc_Table->bhct_Hats);
 }
 

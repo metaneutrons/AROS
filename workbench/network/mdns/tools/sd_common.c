@@ -11,6 +11,7 @@
  */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/memory.h>
 #include <exec/rawfmt.h>
 #include <dos/dos.h>
@@ -64,7 +65,7 @@ SDErrorName(LONG code)
 void
 SDAppPrintError(CONST_STRPTR where, LONG code)
 {
-    SDPrintf("%s: %s (%ld)\n", where, SDErrorName(code), code);
+    SDPrintf(AROS_CONST_STRPTR("%s: %s (%ld)\n"), where, SDErrorName(code), code);
 }
 
 /*------------------------------------------------------------------------*/
@@ -76,6 +77,12 @@ struct SDOutput
     UBYTE bo_Buffer[128];
     LONG  bo_Length;
 };
+
+/* VNewRawDoFmt stores a putch callback in its legacy VOID_FUNC slot. */
+static inline VOID_FUNC SDPutCharCode(APTR (*putch)(APTR, UBYTE))
+{
+    return (void (*)(void))putch;
+}
 
 static APTR
 SDPutChar(APTR data, UBYTE c)
@@ -108,7 +115,7 @@ SDPrintf(CONST_STRPTR fmt, ...)
     out.bo_File = Output();
     out.bo_Length = 0;
     va_start(args, fmt);
-    VNewRawDoFmt(fmt, (VOID_FUNC)SDPutChar, &out, args);
+    VNewRawDoFmt(fmt, SDPutCharCode(SDPutChar), &out, args);
     va_end(args);
 }
 

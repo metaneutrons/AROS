@@ -1,11 +1,15 @@
 /*
-    Copyright (C) 1995-2015, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     File requester specific code.
 */
 
 
 #include <aros/atomic.h>
+#include <aros/text.h>
+
+static UBYTE textEmpty[] = "";
+
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
@@ -265,7 +269,7 @@ AROS_UFH3(VOID, FRTagHook,
             case ASLFR_InitialDrawer:
             /* case ASL_Dir:  Obsolete */
                 new = (STRPTR) (tidata ? tidata : (IPTR) "");
-                new = VecPooledCloneString(new, NULL, GetIR(ifreq)->ir_MemPool, AslBase);
+                new = AROS_STRPTR_BUFFER(VecPooledCloneString(AROS_CSTR(new), NULL, GetIR(ifreq)->ir_MemPool, AslBase));
                 if (new)
                 {
                     MyFreeVecPooled(req->fr_Drawer, AslBase);
@@ -276,7 +280,7 @@ AROS_UFH3(VOID, FRTagHook,
             case ASLFR_InitialFile:
             /* case ASL_File:  Obsolete */
                 new = (STRPTR) (tidata ? tidata : (IPTR) "");
-                new = VecPooledCloneString(new, NULL, GetIR(ifreq)->ir_MemPool, AslBase);
+                new = AROS_STRPTR_BUFFER(VecPooledCloneString(AROS_CSTR(new), NULL, GetIR(ifreq)->ir_MemPool, AslBase));
                 if (new)
                 {
                     MyFreeVecPooled(req->fr_File, AslBase);
@@ -287,7 +291,7 @@ AROS_UFH3(VOID, FRTagHook,
             case ASLFR_InitialPattern:
             /*        case ASL_Pattern:  Obsolete */
                 new = (STRPTR) (tidata ? tidata : (IPTR) "");
-                new = VecPooledCloneString(new, NULL, GetIR(ifreq)->ir_MemPool, AslBase);
+                new = AROS_STRPTR_BUFFER(VecPooledCloneString(AROS_CSTR(new), NULL, GetIR(ifreq)->ir_MemPool, AslBase));
                 if (new)
                 {
                     MyFreeVecPooled(req->fr_Pattern, AslBase);
@@ -528,10 +532,10 @@ STATIC BOOL FRGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
                                                                            COOL_LOADIMAGE_ID);
     struct ButtonInfo  bi[NUMBUTS] =
     {
-        { ID_BUTOK      , GetIR(ifreq)->ir_PositiveText , okid                , &udata->OKBut      },
+        { ID_BUTOK      , AROS_CHAR_BUFFER(GetIR(ifreq)->ir_PositiveText) , okid                , &udata->OKBut      },
         { ID_BUTVOLUMES , NULL                          , COOL_DOTIMAGE_ID    , &udata->VolumesBut },
         { ID_BUTPARENT  , NULL                          , COOL_DOTIMAGE_ID    , &udata->ParentBut  },
-        { ID_BUTCANCEL  , GetIR(ifreq)->ir_NegativeText , COOL_CANCELIMAGE_ID , &udata->CancelBut  }
+        { ID_BUTCANCEL  , AROS_CHAR_BUFFER(GetIR(ifreq)->ir_NegativeText) , COOL_CANCELIMAGE_ID , &udata->CancelBut  }
     };
 #else
     const struct CoolImage *okimage = (GetIR(ifreq)->ir_Flags & IF_USER_POSTEXT) ? &cool_useimage :
@@ -567,11 +571,11 @@ STATIC BOOL FRGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
     /* calc. min. size */
 
     if (!bi[0].text)
-        bi[0].text = GetString(MSG_FILEREQ_POSITIVE_GAD, GetIR(ifreq)->ir_Catalog, AslBase);
-    bi[1].text = GetString(MSG_FILEREQ_VOLUMES_GAD, GetIR(ifreq)->ir_Catalog, AslBase);
-    bi[2].text = GetString(MSG_FILEREQ_PARENT_GAD, GetIR(ifreq)->ir_Catalog, AslBase);
+        bi[0].text = AROS_CHAR_BUFFER(GetString(MSG_FILEREQ_POSITIVE_GAD, GetIR(ifreq)->ir_Catalog, AslBase));
+    bi[1].text = AROS_CHAR_BUFFER(GetString(MSG_FILEREQ_VOLUMES_GAD, GetIR(ifreq)->ir_Catalog, AslBase));
+    bi[2].text = AROS_CHAR_BUFFER(GetString(MSG_FILEREQ_PARENT_GAD, GetIR(ifreq)->ir_Catalog, AslBase));
     if (!bi[3].text)
-        bi[3].text = GetString(MSG_FILEREQ_NEGATIVE_GAD, GetIR(ifreq)->ir_Catalog, AslBase);
+        bi[3].text = AROS_CHAR_BUFFER(GetString(MSG_FILEREQ_NEGATIVE_GAD, GetIR(ifreq)->ir_Catalog, AslBase));
 
 
     w = 0;
@@ -783,7 +787,7 @@ STATIC BOOL FRGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
 
         /* Drawer label is always there */
 
-        w = TextLength(&ld->ld_DummyRP, li[1].text, strlen(li[1].text)) +
+        w = TextLength(&ld->ld_DummyRP, li[1].text, strlen(AROS_CSTR(li[1].text))) +
             LABELSPACINGX +
             ld->ld_Font->tf_XSize * 2; /* Frame symbol showing directory scan activity */
 
@@ -824,7 +828,7 @@ STATIC BOOL FRGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
 
             if (i == 1) y2 = y;
 
-            label_tags[2].ti_Data = TextLength(&ld->ld_DummyRP, li[i].text, strlen(li[i].text));
+            label_tags[2].ti_Data = TextLength(&ld->ld_DummyRP, li[i].text, strlen(AROS_CSTR(li[i].text)));
             label_tags[0].ti_Data = x + w - label_tags[2].ti_Data;
             label_tags[4].ti_Data = (IPTR)li[i].text;
             label_tags[5].ti_Data = (IPTR)gad;
@@ -875,9 +879,9 @@ STATIC BOOL FRGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
             Object         **objvar;
         } si [] =
         {
-            {ID_STRPATTERN, ifreq->ifr_Pattern, MAX_PATTERN_LEN, &udata->PatternGad },
-            {ID_STRDRAWER , ifreq->ifr_Drawer , MAX_PATH_LEN   , &udata->PathGad    },
-            {ID_STRFILE   , ifreq->ifr_File   , MAX_FILE_LEN   , &udata->FileGad    },
+            {ID_STRPATTERN, AROS_CHAR_BUFFER(ifreq->ifr_Pattern), MAX_PATTERN_LEN, &udata->PatternGad },
+            {ID_STRDRAWER , AROS_CHAR_BUFFER(ifreq->ifr_Drawer) , MAX_PATH_LEN   , &udata->PathGad    },
+            {ID_STRFILE   , AROS_CHAR_BUFFER(ifreq->ifr_File)   , MAX_FILE_LEN   , &udata->FileGad    },
         };
 
         struct TagItem string_tags[] =
@@ -1088,8 +1092,8 @@ STATIC ULONG FRHandleAppWindow(struct LayoutData *ld, struct AslBase_intern *Asl
         {
             if (ld->ld_AppMsg->am_ArgList->wa_Lock)
             {
-                NameFromLock(ld->ld_AppMsg->am_ArgList->wa_Lock, firsticonpath, MAX_PATH_LEN);
-                FRNewPath(firsticonpath, ld, AslBase);
+                NameFromLock(ld->ld_AppMsg->am_ArgList->wa_Lock, AROS_STRPTR_BUFFER(firsticonpath), MAX_PATH_LEN);
+                FRNewPath(AROS_STRPTR_BUFFER(firsticonpath), ld, AslBase);
             }
 
             /*
@@ -1099,11 +1103,11 @@ STATIC ULONG FRHandleAppWindow(struct LayoutData *ld, struct AslBase_intern *Asl
             do
             {
                 if (    (ld->ld_AppMsg->am_ArgList[i].wa_Name)
-                     && (iconname = VecPooledCloneString(ld->ld_AppMsg->am_ArgList[i].wa_Name, NULL, ld->ld_IntReq->ir_MemPool, AslBase))
+                     && (iconname = AROS_STRPTR_BUFFER(VecPooledCloneString(AROS_CHAR_BUFFER(ld->ld_AppMsg->am_ArgList[i].wa_Name), NULL, ld->ld_IntReq->ir_MemPool, AslBase)))
                    )
                 {
                     /* Case of a single volume icon */
-                    if (    (strcmp(iconname, "") == 0)
+                    if (    (strcmp(AROS_CSTR(iconname), "") == 0)
                          && (ld->ld_AppMsg->am_NumArgs == 1)
                        )
                     {
@@ -1111,17 +1115,17 @@ STATIC ULONG FRHandleAppWindow(struct LayoutData *ld, struct AslBase_intern *Asl
                     }
                     else
                     {
-                        NameFromLock(ld->ld_AppMsg->am_ArgList[i].wa_Lock, iconpath, MAX_PATH_LEN);
+                        NameFromLock(ld->ld_AppMsg->am_ArgList[i].wa_Lock, AROS_STRPTR_BUFFER(iconpath), MAX_PATH_LEN);
                         found = FALSE;
                         ForeachNode(&udata->ListviewList, node)
                         {
                             if (    (IS_MULTISEL(node) || (ld->ld_AppMsg->am_NumArgs == 1))
                                  && node->node.ln_Name
-                                 && (strcmp((CONST_STRPTR)node->node.ln_Name, (CONST_STRPTR)iconname) == 0)
+                                 && (strcmp(AROS_CSTR((CONST_STRPTR)node->node.ln_Name), AROS_CSTR((CONST_STRPTR)iconname)) == 0)
                                )
                             {
                                 /* Avoid to select homonyms of files dropped from other drawers */
-                                if (strcmp((CONST_STRPTR)iconpath, (CONST_STRPTR)firsticonpath) == 0)
+                                if (strcmp(AROS_CSTR((CONST_STRPTR)iconpath), AROS_CSTR((CONST_STRPTR)firsticonpath)) == 0)
                                 {
                                     MARK_SELECTED(node);
                                     found = TRUE;
@@ -1135,9 +1139,9 @@ STATIC ULONG FRHandleAppWindow(struct LayoutData *ld, struct AslBase_intern *Asl
                     if (!found)
                     {
                         fullpath[0] = '\0';
-                        AddPart(fullpath, iconpath, MAX_PATH_LEN);
-                        AddPart(fullpath, iconname, MAX_PATH_LEN);
-                        temp = VecPooledCloneString("\n", fullpath, ld->ld_IntReq->ir_MemPool, AslBase);
+                        AddPart(AROS_STRPTR_BUFFER(fullpath), iconpath, MAX_PATH_LEN);
+                        AddPart(AROS_STRPTR_BUFFER(fullpath), iconname, MAX_PATH_LEN);
+                        temp = AROS_STRPTR_BUFFER(VecPooledCloneString("\n", fullpath, ld->ld_IntReq->ir_MemPool, AslBase));
 
                         MyFreeVecPooled(iconname, AslBase);
                         iconname = NULL;
@@ -1145,7 +1149,7 @@ STATIC ULONG FRHandleAppWindow(struct LayoutData *ld, struct AslBase_intern *Asl
                         if (ld->ld_ForeignerFiles)
                         {
                             iconname = temp;
-                            temp = VecPooledCloneString(ld->ld_ForeignerFiles, iconname, ld->ld_IntReq->ir_MemPool, AslBase);
+                            temp = AROS_STRPTR_BUFFER(VecPooledCloneString(AROS_CSTR(ld->ld_ForeignerFiles), AROS_CSTR(iconname), ld->ld_IntReq->ir_MemPool, AslBase));
                             MyFreeVecPooled(ld->ld_ForeignerFiles, AslBase);
                         }
 
@@ -1156,11 +1160,11 @@ STATIC ULONG FRHandleAppWindow(struct LayoutData *ld, struct AslBase_intern *Asl
                         MyFreeVecPooled(iconname, AslBase);
                 } /* if (iconname = ld->ld_AppMsg->am_ArgList[i].wa_Name) */
             } while (    (((struct IntFileReq *)ld->ld_IntReq)->ifr_Flags1 & FRF_DOMULTISELECT)
-                      && (++i < ld->ld_AppMsg->am_NumArgs)
+                      && ((long long)(++i) < ld->ld_AppMsg->am_NumArgs)
                     );
 
             if (ld->ld_AppMsg->am_ArgList->wa_Name)
-                FRSetFile(ld->ld_AppMsg->am_ArgList->wa_Name, ld, AslBase);
+                FRSetFile(AROS_STRPTR_BUFFER(ld->ld_AppMsg->am_ArgList->wa_Name), ld, AslBase);
 
             retval = GHRET_OK;
         }
@@ -1202,10 +1206,10 @@ STATIC ULONG FRHandleEvents(struct LayoutData *ld, struct AslBase_intern *AslBas
                                                                         GA_RelHeight, &bottom,
                                                                         TAG_DONE);
 
-                    if (    (ld->ld_Window->MouseY < bottom + ld->ld_Window->Height + top)
-                         && (ld->ld_Window->MouseX < right  + ld->ld_Window->Width + left)
-                         && (ld->ld_Window->MouseY >= top)
-                         && (ld->ld_Window->MouseX >= left)
+                    if (    (ld->ld_Window->MouseY < (SIPTR)bottom + ld->ld_Window->Height + (SIPTR)top)
+                         && (ld->ld_Window->MouseX < (SIPTR)right  + ld->ld_Window->Width + (SIPTR)left)
+                         && (ld->ld_Window->MouseY >= (SIPTR)top)
+                         && (ld->ld_Window->MouseX >= (SIPTR)left)
                        )
                     {
                         AROS_ATOMIC_OR(ld->ld_Window->Flags, WFLG_RMBTRAP);
@@ -1336,13 +1340,13 @@ STATIC ULONG FRHandleEvents(struct LayoutData *ld, struct AslBase_intern *AslBas
 
                                 if (strcmp(filestring, ":") == 0)
                                 {
-                                    FRNewPath(filestring, ld, AslBase);
-                                    FRSetFile("", ld, AslBase);
+                                    FRNewPath(AROS_STRPTR_BUFFER(filestring), ld, AslBase);
+                                    FRSetFile(textEmpty, ld, AslBase);
                                 }
                                 else if (strcmp(filestring,  "/") == 0)
                                 {
                                     FRParentPath(ld, AslBase);
-                                    FRSetFile("", ld, AslBase);
+                                    FRSetFile(textEmpty, ld, AslBase);
                                 }
                                 else
                                 {
@@ -1360,7 +1364,7 @@ STATIC ULONG FRHandleEvents(struct LayoutData *ld, struct AslBase_intern *AslBas
                                         GetAttr(STRINGA_TextVal, udata->PathGad, (IPTR *)&dir);
 
                                         strcpy(checkstring, dir);
-                                        AddPart(checkstring, filestring, MAX_FILE_LEN);
+                                        AddPart(AROS_STRPTR_BUFFER(checkstring), filestring, MAX_FILE_LEN);
                                     }
 
                                     if ((lock = Lock(checkstring, ACCESS_READ)))
@@ -1381,19 +1385,19 @@ STATIC ULONG FRHandleEvents(struct LayoutData *ld, struct AslBase_intern *AslBas
 
                                     if (isfile)
                                     {
-                                        char *fp = FilePart(checkstring);
+                                        char *fp = AROS_CHAR_BUFFER(FilePart(checkstring));
                                         char fpc = *fp;
 
                                         *fp = '\0';
-                                        FRNewPath(checkstring, ld, AslBase);
+                                        FRNewPath(AROS_STRPTR_BUFFER(checkstring), ld, AslBase);
 
                                         *fp = fpc;
-                                        FRSetFile(fp, ld, AslBase);
+                                        FRSetFile(AROS_STRPTR_BUFFER(fp), ld, AslBase);
 
                                     }
                                     else
                                     {
-                                        FRAddPath(filestring, ld, AslBase);
+                                        FRAddPath(AROS_STRPTR_BUFFER(filestring), ld, AslBase);
                                         FRSetFile(ifreq->ifr_File, ld, AslBase);
                                     }
                                 }
@@ -1772,7 +1776,8 @@ STATIC ULONG FRGetSelectedFiles(struct LayoutData *ld, struct AslBase_intern *As
     /* Save drawer string gadget text in fr_Drawer */
 
     GetAttr(STRINGA_TextVal, udata->PathGad, (IPTR *)&name);
-    if (!(req->fr_Drawer = VecPooledCloneString(name, NULL, intreq->ir_MemPool, AslBase))) goto bye;
+    if (!(req->fr_Drawer = AROS_STRPTR_BUFFER(VecPooledCloneString(name, NULL, intreq->ir_MemPool, AslBase))))
+        goto bye;
     D(bug("FRGetSelectedFiles: fr_Drawer 0x%lx <%s>\n",req->fr_Drawer,req->fr_Drawer));
     ifreq->ifr_Drawer = req->fr_Drawer;
 
@@ -1783,7 +1788,7 @@ STATIC ULONG FRGetSelectedFiles(struct LayoutData *ld, struct AslBase_intern *As
     else
         GetAttr(STRINGA_TextVal, udata->FileGad, (IPTR *)&name);
 
-    if (!(req->fr_File = VecPooledCloneString(name, NULL, intreq->ir_MemPool, AslBase)))
+    if (!(req->fr_File = AROS_STRPTR_BUFFER(VecPooledCloneString(name, NULL, intreq->ir_MemPool, AslBase))))
         goto bye;
 
     D(bug("FRGetSelectedFiles: fr_File 0x%lx <%s>\n",req->fr_File,req->fr_File));
@@ -1795,7 +1800,8 @@ STATIC ULONG FRGetSelectedFiles(struct LayoutData *ld, struct AslBase_intern *As
     {
         GetAttr(STRINGA_TextVal, udata->PatternGad, (IPTR *)&name);
 
-        if (!(req->fr_Pattern = VecPooledCloneString(name, NULL, intreq->ir_MemPool, AslBase))) goto bye;
+        if (!(req->fr_Pattern = AROS_STRPTR_BUFFER(VecPooledCloneString(name, NULL, intreq->ir_MemPool, AslBase))))
+            goto bye;
         ifreq->ifr_Pattern = req->fr_Pattern;
     }
 
@@ -1846,7 +1852,7 @@ STATIC ULONG FRGetSelectedFiles(struct LayoutData *ld, struct AslBase_intern *As
                     {
                         char *filename = node->text[0] ? node->text[0] : "";
 
-                        if ((wbarg->wa_Name = VecPooledCloneString(filename, NULL, intreq->ir_MemPool, AslBase)))
+                        if ((wbarg->wa_Name = AROS_BYTE_BUFFER(VecPooledCloneString(filename, NULL, intreq->ir_MemPool, AslBase))))
                         {
                             wbarg->wa_Lock = lock;
                             wbarg++;
@@ -1859,7 +1865,7 @@ STATIC ULONG FRGetSelectedFiles(struct LayoutData *ld, struct AslBase_intern *As
 
                 if (i == 0 && req->fr_File[0])
                 {
-                    if ((wbarg->wa_Name = VecPooledCloneString(req->fr_File, NULL, intreq->ir_MemPool, AslBase)))
+                    if ((wbarg->wa_Name = AROS_BYTE_BUFFER(VecPooledCloneString(AROS_CSTR(req->fr_File), NULL, intreq->ir_MemPool, AslBase))))
                     {
                         wbarg->wa_Lock = lock;
                         i++;

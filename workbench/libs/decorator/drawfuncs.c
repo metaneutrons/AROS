@@ -827,7 +827,7 @@ void HorizRepeatBuffer(UBYTE * buf, LONG offy, LONG pen, BOOL tc, struct RastPor
     /* Copy one column buffer into blit buffer; each row is a single RGB
        value repeated, so write the first pixel and then double the filled
        region until the row is full */
-    for (yi = 0; yi < h; yi++)
+    for (yi = 0; (long long)(yi) < h; yi++)
     {
         UBYTE *row = bufblit + ((ULONG)yi * w * 3);
         LONG rowlen = w * 3;

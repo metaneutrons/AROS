@@ -19,6 +19,7 @@
 ***************************************************************************/
 
 #include "openurl.h"
+#include <aros/text.h>
 
 #define CATCOMP_NUMBERS
 #include "locale.h"
@@ -74,7 +75,7 @@ static struct NewMenu menu[] =
 
 static CONST_STRPTR usedClasses[] =
 {
-    "Urltext.mcc",
+    AROS_CONST_STRPTR("Urltext.mcc"),
     NULL
 };
 

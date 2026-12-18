@@ -80,7 +80,7 @@ static void xaui_serdes_reset(struct cmac *mac)
 	(void)t3_read_reg(adap, ctrl);
 	udelay(15);
 
-	for (i = 0; i < ARRAY_SIZE(clear); i++) {
+	for (i = 0; i < (long long)(ARRAY_SIZE(clear)); i++) {
 		t3_set_reg_field(adap, ctrl, clear[i], 0);
 		udelay(15);
 	}

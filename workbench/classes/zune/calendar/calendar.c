@@ -3,6 +3,16 @@
 */
 
 #include <utility/date.h>
+#include <aros/text.h>
+
+static UBYTE textSun[] = "Sun";
+static UBYTE textMon[] = "Mon";
+static UBYTE textTue[] = "Tue";
+static UBYTE textWed[] = "Wed";
+static UBYTE textThu[] = "Thu";
+static UBYTE textFri[] = "Fri";
+static UBYTE textSat[] = "Sat";
+
 #include <libraries/mui.h>
 
 #include <proto/alib.h>
@@ -27,13 +37,13 @@
 
 static STRPTR def_daylabels[] =
 {
-    "Sun",
-    "Mon",
-    "Tue",
-    "Wed",
-    "Thu",
-    "Fri",
-    "Sat"
+    textSun,
+    textMon,
+    textTue,
+    textWed,
+    textThu,
+    textFri,
+    textSat
 };
 
 /****** Calendar.mcc/MUIC_Calendar ************
@@ -544,7 +554,7 @@ IPTR Calendar__MUIM_Setup(Class *cl, Object *obj, struct MUIP_Setup *msg)
     
     for(i = 0; i < 7; i++)
     {
-        w = TextLength(&rp, data->daylabels[i], strlen(data->daylabels[i]));
+        w = TextLength(&rp, data->daylabels[i], strlen(AROS_CSTR(data->daylabels[i])));
         if (w > data->cellwidth) data->cellwidth = w;
     }
     
@@ -759,7 +769,7 @@ IPTR Calendar__MUIM_Draw(Class *cl, Object *obj, struct MUIP_Draw *msg)
             {
                 if ((day >= 1) && (day <= mdays))
                 {
-                    sprintf(buf, "%d", day);
+                    sprintf(AROS_CHAR_BUFFER(buf), "%d", day);
                     SetSoftStyle(_rp(obj), FS_NORMAL, AskSoftStyle(_rp(obj)));
                     SetAPen(_rp(obj), _dri(obj)->dri_Pens[day == data->clockdata.mday ? SHADOWPEN : FILLTEXTPEN]);
                     text = buf;
@@ -777,12 +787,12 @@ IPTR Calendar__MUIM_Draw(Class *cl, Object *obj, struct MUIP_Draw *msg)
             {
                 WORD tx, ty, tw;
                 
-                tw = TextLength(_rp(obj), text, strlen(text));
+                tw = TextLength(_rp(obj), text, strlen(AROS_CSTR(text)));
                 tx = offx + x * data->cellwidth + (data->cellwidth - tw) / 2;
                 ty = offy + y * data->cellheight + (data->cellheight - _font(obj)->tf_YSize) / 2;
                 
                 Move(_rp(obj), tx, ty + _font(obj)->tf_Baseline);
-                Text(_rp(obj), text, strlen(text));
+                Text(_rp(obj), text, strlen(AROS_CSTR(text)));
             }
             
             day++;

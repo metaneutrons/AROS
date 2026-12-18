@@ -1,11 +1,12 @@
 /*
-    Copyright (C) 1995-2003, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Font requester specific code.
 */
 
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <proto/intuition.h>
@@ -124,11 +125,11 @@ AROS_UFH3(IPTR, SizeListviewRenderFunc,
 
                 if (node)
                 {
-                    sprintf(s, "%ld", (long)node->ln_Name);
+                    sprintf(AROS_CHAR_BUFFER(s), "%ld", (long)node->ln_Name);
 
                     numfit = TextFit(rp,
                                      s,
-                                     strlen(s),
+                                     strlen(AROS_CSTR(s)),
                                      &te,
                                      NULL,
                                      1,
@@ -194,7 +195,7 @@ AROS_UFH3(VOID, FOTagHook,
                 STRPTR new;
 
                 new = (STRPTR) (tidata ? tidata : (IPTR) "");
-                new = VecPooledCloneString(new, NULL, GetIR(iforeq)->ir_MemPool, AslBase);
+                new = AROS_STRPTR_BUFFER(VecPooledCloneString(AROS_CSTR(new), NULL, GetIR(iforeq)->ir_MemPool, AslBase));
                 if (new)
                 {
                     MyFreeVecPooled(req->fo_TAttr.tta_Name, AslBase);
@@ -435,7 +436,7 @@ STATIC BOOL FOGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
     {
         if(!bi[i].text) bi[i].text = GetString(bi[i].deftextid, GetIR(iforeq)->ir_Catalog, AslBase);
 
-        x = TextLength(&ld->ld_DummyRP, bi[i].text, strlen(bi[i].text));
+        x = TextLength(&ld->ld_DummyRP, bi[i].text, strlen(AROS_CSTR(bi[i].text)));
 
 #if FOREQ_COOL_BUTTONS
 #if USE_SHARED_COOLIMAGES
@@ -732,9 +733,9 @@ STATIC BOOL FOGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
             Object **objvar;
         } li [] =
         {
-            {FSET(FOF_DOSTYLE)      , (STRPTR)MSG_FONTREQ_STYLE_LABEL   , &udata->StyleLabel     },
-            {FALSE                  , (STRPTR)MSG_FONTREQ_COLOR_LABEL_FG, &udata->ColorLabel     },
-            {FSET(FOF_DODRAWMODE)   , (STRPTR)MSG_FONTREQ_MODE_LABEL    , &udata->DrawModeLabel  }
+            {FSET(FOF_DOSTYLE)      , AROS_CHAR_BUFFER((STRPTR)MSG_FONTREQ_STYLE_LABEL)   , &udata->StyleLabel     },
+            {FALSE                  , AROS_CHAR_BUFFER((STRPTR)MSG_FONTREQ_COLOR_LABEL_FG), &udata->ColorLabel     },
+            {FSET(FOF_DODRAWMODE)   , AROS_CHAR_BUFFER((STRPTR)MSG_FONTREQ_MODE_LABEL)    , &udata->DrawModeLabel  }
         };
 
         #undef FSET
@@ -763,11 +764,11 @@ STATIC BOOL FOGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
                     break;
 
                 case FOF_DOBACKPEN:
-                    li[1].text = (STRPTR)MSG_FONTREQ_COLOR_LABEL_BG;
+                    li[1].text = AROS_CHAR_BUFFER((STRPTR)MSG_FONTREQ_COLOR_LABEL_BG);
                     break;
 
                 case FOF_DOFRONTPEN | FOF_DOBACKPEN:
-                    li[1].text = (STRPTR)MSG_FONTREQ_COLOR_LABEL_FGBG;
+                    li[1].text = AROS_CHAR_BUFFER((STRPTR)MSG_FONTREQ_COLOR_LABEL_FGBG);
                     break;
             }
 
@@ -778,13 +779,13 @@ STATIC BOOL FOGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
             {
                 if ((i == 2) && (iforeq->ifo_ModeList))
                 {
-                    li[i].text = iforeq->ifo_ModeList[0];
+                    li[i].text = AROS_CHAR_BUFFER(iforeq->ifo_ModeList[0]);
                 }
                 else
                 {
-                    li[i].text = GetString((IPTR)li[i].text, GetIR(iforeq)->ir_Catalog, AslBase);
+                    li[i].text = AROS_CHAR_BUFFER(GetString((IPTR)li[i].text, GetIR(iforeq)->ir_Catalog, AslBase));
                 }
-                str[i2++] = li[i].text;
+                str[i2++] = AROS_STRPTR_BUFFER(li[i].text);
             }
         }
 
@@ -1370,7 +1371,8 @@ STATIC ULONG FOGetSelectedFont(struct LayoutData *ld, struct AslBase_intern *Asl
     ULONG                   retval = GHRET_OK;
 
     GetAttr(STRINGA_TextVal, udata->NameString, (IPTR *)&name);
-    if (!(req->fo_TAttr.tta_Name = VecPooledCloneString(name, ".font", intreq->ir_MemPool, AslBase))) goto bye;
+    if (!(req->fo_TAttr.tta_Name = AROS_STRPTR_BUFFER(VecPooledCloneString(AROS_CSTR(name), ".font", intreq->ir_MemPool, AslBase))))
+        goto bye;
     iforeq->ifo_TextAttr.ta_Name = req->fo_TAttr.tta_Name;
 
     GetAttr(STRINGA_LongVal, udata->SizeString, &val);

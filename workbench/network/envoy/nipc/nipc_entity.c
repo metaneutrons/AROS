@@ -5,6 +5,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <string.h>
@@ -19,10 +20,10 @@ void LocalHostName(struct NIPCBase *NIPCBase, STRPTR buf, ULONG size)
     buf[0] = '\0';
     if (RealmServerInEffect(NIPCBase) && NIPCBase->Config.RealmName[0])
     {
-        strncat(buf, NIPCBase->Config.RealmName, size - 1);
-        strncat(buf, ":", size - 1 - strlen(buf));
+        strncat(AROS_CHAR_BUFFER(buf), NIPCBase->Config.RealmName, size - 1);
+        strncat(AROS_CHAR_BUFFER(buf), ":", size - 1 - strlen(AROS_CSTR(buf)));
     }
-    strncat(buf, NIPCBase->Config.HostName, size - 1 - strlen(buf));
+    strncat(AROS_CHAR_BUFFER(buf), NIPCBase->Config.HostName, size - 1 - strlen(AROS_CSTR(buf)));
 }
 
 struct Entity *AllocEntity(struct NIPCBase *NIPCBase, CONST_STRPTR name, ULONG flags)
@@ -44,7 +45,7 @@ struct Entity *AllocEntity(struct NIPCBase *NIPCBase, CONST_STRPTR name, ULONG f
     NEWLIST(&e->RxQueue);
     if (name)
     {
-        strncpy(e->Name, name, NIPC_NAMESIZE - 1);
+        strncpy(e->Name, AROS_CSTR(name), NIPC_NAMESIZE - 1);
         e->Name[NIPC_NAMESIZE - 1] = '\0';
     }
     ObtainSemaphore(&NIPCBase->Sem);
@@ -165,7 +166,7 @@ static BOOL SetSignal_(struct NIPCBase *NIPCBase, struct Entity *e, LONG bit, BO
 
     if (pub && (!name || !name[0]))
         return NULL;
-    if (name && strlen(name) >= NIPC_NAMESIZE)
+    if (name && strlen(AROS_CSTR(name)) >= NIPC_NAMESIZE)
         return NULL;
 
     ObtainSemaphore(&NIPCBase->Sem);
@@ -416,7 +417,7 @@ static BOOL SetSignal_(struct NIPCBase *NIPCBase, struct Entity *e, LONG bit, BO
     if (!entity || !string || !maxlen)
         return FALSE;
     n = entity->Name[0] ? (CONST_STRPTR)entity->Name : (CONST_STRPTR)"UNNAMED ENTITY";
-    strncpy(string, n, maxlen - 1);
+    strncpy(AROS_CHAR_BUFFER(string), AROS_CSTR(n), maxlen - 1);
     string[maxlen - 1] = '\0';
     return TRUE;
 
@@ -453,11 +454,11 @@ static BOOL SetSignal_(struct NIPCBase *NIPCBase, struct Entity *e, LONG bit, BO
 
     if (!string || !maxlen)
         return FALSE;
-    LocalHostName(NIPCBase, local, sizeof(local));
+    LocalHostName(NIPCBase, AROS_STRPTR_BUFFER(local), sizeof(local));
     n = (entity && (entity->Flags & ENTF_LINK)) ? (CONST_STRPTR)entity->HostName : (CONST_STRPTR)local;
-    if (strlen(n) + 1 > maxlen)
+    if (strlen(AROS_CSTR(n)) + 1 > maxlen)
         return FALSE;
-    strcpy(string, n);
+    strcpy(AROS_CHAR_BUFFER(string), AROS_CSTR(n));
     return TRUE;
 
     AROS_LIBFUNC_EXIT
@@ -498,7 +499,7 @@ static BOOL SetSignal_(struct NIPCBase *NIPCBase, struct Entity *e, LONG bit, BO
         case ENT_Name:
             if (namelen && tag->ti_Data)
             {
-                strncpy((STRPTR)tag->ti_Data, entity->Name, namelen - 1);
+                strncpy(AROS_CHAR_BUFFER((STRPTR)tag->ti_Data), entity->Name, namelen - 1);
                 ((STRPTR)tag->ti_Data)[namelen - 1] = '\0';
                 n++;
             }
@@ -547,7 +548,7 @@ static BOOL SetSignal_(struct NIPCBase *NIPCBase, struct Entity *e, LONG bit, BO
         case ENT_Public:
             ObtainSemaphore(&NIPCBase->Sem);
             if (tag->ti_Data && entity->Name[0] && !(entity->Flags & ENTF_DELETED) &&
-                !FindPublicEntity(NIPCBase, entity->Name))
+                !FindPublicEntity(NIPCBase, AROS_CONST_STRPTR(entity->Name)))
                 entity->Flags |= ENTF_PUBLIC;
             else if (!tag->ti_Data)
                 entity->Flags &= ~ENTF_PUBLIC;

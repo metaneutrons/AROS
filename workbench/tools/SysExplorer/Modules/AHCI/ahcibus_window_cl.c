@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2018-2019, The AROS Development Team.
+    Copyright (C) 2018-2026, The AROS Development Team.
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #define MUIMASTER_YES_INLINE_STDARG
 
@@ -86,14 +87,14 @@ BOOPSI_DISPATCHER_END
 
 int AHCIBusWindow_Initialize(struct SysexpBase *SysexpBase)
 {
-    struct SysexpAHCIBase *AhciBase = GetBase("AHCI.Module");
+    struct SysexpAHCIBase *AhciBase = GetBase(AROS_CONST_STRPTR("AHCI.Module"));
     struct MUI_CustomClass *SBWClass;
 
     D(bug("[ahci.sysexp] %s: AhciBase @ %p\n", __func__, AhciBase));
 
     if (AhciBase)
     {
-        SBWClass = GetBase("StorageBusWindow.Class");
+        SBWClass = GetBase(AROS_CONST_STRPTR("StorageBusWindow.Class"));
         D(bug("[ahci.sysexp] %s: StorageBusWindow.Class @ %p\n", __func__, SBWClass));
         AhciBase->seab_AHCIBusWindowCLASS = MUI_CreateCustomClass
         (
@@ -121,6 +122,6 @@ int AHCIBusWindow_Initialize(struct SysexpBase *SysexpBase)
 
 void AHCIBusWindow_Deinitialize(struct SysexpBase *SysexpBase)
 {
-    struct SysexpAHCIBase *AhciBase = GetBase("AHCI.Module");
+    struct SysexpAHCIBase *AhciBase = GetBase(AROS_CONST_STRPTR("AHCI.Module"));
     MUI_DeleteCustomClass(AhciBase->seab_AHCIBusWindowCLASS);
 }

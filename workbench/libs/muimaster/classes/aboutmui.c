@@ -5,6 +5,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <graphics/gfx.h>
+#include <aros/text.h>
 #include <graphics/view.h>
 #include <clib/alib_protos.h>
 #include <proto/exec.h>
@@ -980,7 +981,7 @@ IPTR Aboutmui__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     struct TagItem *tag, *tags;
     static char about_text[100];
 
-    snprintf(about_text, sizeof (about_text), _(MSG_ABOUTMUI_STRING), __DATE__);
+    snprintf(about_text, sizeof (about_text), AROS_CSTR(_(MSG_ABOUTMUI_STRING)), __DATE__);
 
     obj = (Object *) DoSuperNewTags
     (

@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 1995-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <proto/alib.h>
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
@@ -159,7 +160,7 @@ IPTR AslColorPicker__OM_NEW(Class * cl, Object * o, struct opSet *msg)
            RELWIDTH/RELHEIGHT or not */
         g->Flags |= GFLG_RELSPECIAL;
 
-        data->frame = NewObjectA(NULL, FRAMEICLASS, fitags);
+        data->frame = NewObjectA(NULL, AROS_STRPTR_BUFFER(FRAMEICLASS), fitags);
         if (data->frame)
         {
             AslColorPicker__OM_SET(cl, g, msg);

@@ -1,9 +1,10 @@
 /*
-    Copyright (C) 1995-2013, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     C99 function fgets().
 */
 #include <proto/dos.h>
+#include <aros/text.h>
 #include <errno.h>
 
 #include "__stdio.h"
@@ -64,7 +65,7 @@
         return NULL;
     }
 
-    buffer = FGets (stream->fh, buffer, size);
+    buffer = AROS_CHAR_BUFFER(FGets (stream->fh, AROS_STRPTR_BUFFER(buffer), size));
 
     if (!buffer)
     {

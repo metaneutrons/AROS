@@ -51,7 +51,7 @@ struct iaddr subnet_number (addr, mask)
 		return rv;
 
 	rv.len = addr.len;
-	for (i = 0; i < rv.len; i++)
+	for (i = 0; (unsigned int)i < rv.len; i++)
 		rv.iabuf [i] = addr.iabuf [i] & mask.iabuf [i];
 	return rv;
 }
@@ -127,7 +127,7 @@ struct iaddr broadcast_addr (subnet, mask)
 		return rv;
 	}
 
-	for (i = 0; i < subnet.len; i++) {
+	for (i = 0; (unsigned int)i < subnet.len; i++) {
 		rv.iabuf [i] = subnet.iabuf [i] | (~mask.iabuf [i] & 255);
 	}
 	rv.len = subnet.len;
@@ -153,7 +153,7 @@ u_int32_t host_addr (addr, mask)
 
 	/* Mask out the network bits... */
 	rv.len = addr.len;
-	for (i = 0; i < rv.len; i++)
+	for (i = 0; (unsigned int)i < rv.len; i++)
 		rv.iabuf [i] = addr.iabuf [i] & ~mask.iabuf [i];
 
 	/* Copy out up to 32 bits... */
@@ -185,7 +185,7 @@ addr_match(addr, match)
 	struct iaddr *addr;
 	struct iaddrmatch *match;
 {
-        int i;
+        unsigned int i;
 
 	if (addr->len != match->addr.len)
 		return 0;
@@ -215,7 +215,7 @@ addr_cmp(const struct iaddr *a1, const struct iaddr *a2) {
 		return 0;
 	}
 
-	for (i=0; i<a1->len; i++) {
+	for (i=0; (unsigned int)i<a1->len; i++) {
 		if (a1->iabuf[i] < a2->iabuf[i]) {
 			return -1;
 		}
@@ -246,7 +246,7 @@ addr_or(struct iaddr *result, const struct iaddr *a1, const struct iaddr *a2) {
 	all_zero = 1;
 
 	result->len = a1->len;
-	for (i=0; i<a1->len; i++) {
+	for (i=0; (unsigned int)i<a1->len; i++) {
 		result->iabuf[i] = a1->iabuf[i] | a2->iabuf[i];
 		if (result->iabuf[i] != 0) {
 			all_zero = 0;
@@ -275,7 +275,7 @@ addr_and(struct iaddr *result, const struct iaddr *a1, const struct iaddr *a2) {
 	all_zero = 1;
 
 	result->len = a1->len;
-	for (i=0; i<a1->len; i++) {
+	for (i=0; (unsigned int)i<a1->len; i++) {
 		result->iabuf[i] = a1->iabuf[i] & a2->iabuf[i];
 		if (result->iabuf[i] != 0) {
 			all_zero = 0;
@@ -313,7 +313,7 @@ is_cidr_mask_valid(const struct iaddr *addr, int bits) {
 	if (bits < 0) {
 		return ISC_FALSE;
 	}
-	if (bits > (addr->len * 8)) {
+	if ((unsigned int)bits > (addr->len * 8)) {
 		return ISC_FALSE;
 	}
 

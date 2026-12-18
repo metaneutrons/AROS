@@ -19,6 +19,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/bsdsocket.h>
 #include <libraries/bsdsocket.h>
@@ -281,17 +282,17 @@ static void stop_clients(void)
 
 int main(void)
 {
-    IPTR args[ARG_COUNT] = { 0 };
+    SIPTR args[ARG_COUNT] = { 0 };
     struct RDArgs *rda;
     const char *address = ARDA_DEFAULT_ADDRESS;
     LONG port = ARDA_DEFAULT_PORT;
     LONG idle = ARDA_DEFAULT_IDLE;
     int rc = RETURN_OK;
 
-    rda = ReadArgs(arg_template, args, NULL);
+    rda = ReadArgs(AROS_CONST_STRPTR(arg_template), args, NULL);
     if (!rda)
     {
-        PrintFault(IoErr(), "ARDA");
+        PrintFault(IoErr(), AROS_CONST_STRPTR("ARDA"));
         return RETURN_ERROR;
     }
     if (args[ARG_PORT])
@@ -322,7 +323,7 @@ int main(void)
     arda.resp.cap   = ARDA_MAX_RESP;
     strcpy(arda.client.peer, "-");
 
-    SocketBase = OpenLibrary("bsdsocket.library", 4);
+    SocketBase = OpenLibrary(AROS_CONST_STRPTR("bsdsocket.library"), 4);
     if (!SocketBase)
     {
         printf("ARDA: bsdsocket.library v4 not available (is the TCP/IP stack running?)\n");

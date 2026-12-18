@@ -4,6 +4,7 @@
 
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <intuition/preferences.h>
 #include <prefs/screenmode.h>
@@ -33,7 +34,7 @@ struct ScreenModePrefs screenmodeprefs;
 
 /*********************************************************************************************/
 
-static BOOL Prefs_Load(STRPTR from)
+static BOOL Prefs_Load(CONST_STRPTR from)
 {
     BOOL retval = FALSE;
 
@@ -175,7 +176,7 @@ BOOL Prefs_ExportFH(BPTR fh)
             {
                 char buf[256];
 
-                NameFromFH(fh, buf, sizeof(buf));
+                NameFromFH(fh, AROS_STRPTR_BUFFER(buf), sizeof(buf));
                 printf("Error saving prefs file %s!\n", buf);
             }
         }
@@ -208,20 +209,20 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
     {
         if (!Prefs_Load(from))
         {
-            ShowMessage("Can't read from input file");
+            ShowMessage(AROS_CONST_STRPTR("Can't read from input file"));
             return FALSE;
         }
     }
     else
     {
-        if (!Prefs_Load(PREFS_PATH_ENV))
+        if (!Prefs_Load(AROS_CONST_STRPTR(PREFS_PATH_ENV)))
         {
-            if (!Prefs_Load(PREFS_PATH_ENVARC))
+            if (!Prefs_Load(AROS_CONST_STRPTR(PREFS_PATH_ENVARC)))
             {
                 ShowMessage
                 (
-                    "Can't read from file " PREFS_PATH_ENVARC
-                    ".\nUsing default values."
+                    AROS_CONST_STRPTR("Can't read from file " PREFS_PATH_ENVARC
+                    ".\nUsing default values.")
                 );
                 Prefs_Default();
             }
@@ -238,7 +239,7 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
         }
         else
         {
-            ShowMessage("Can't open " PREFS_PATH_ENV " for writing.");
+            ShowMessage(AROS_CONST_STRPTR("Can't open " PREFS_PATH_ENV " for writing."));
         }
     }
     if (save)
@@ -251,7 +252,7 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
         }
         else
         {
-            ShowMessage("Can't open " PREFS_PATH_ENVARC " for writing.");
+            ShowMessage(AROS_CONST_STRPTR("Can't open " PREFS_PATH_ENVARC " for writing."));
         }
     }
     return TRUE;

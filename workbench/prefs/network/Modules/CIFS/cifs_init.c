@@ -6,6 +6,7 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/netprefs.h>
 
@@ -34,12 +35,12 @@ extern void CIFS_InitShare(struct MountedShare *ms, CONST_STRPTR domain);
 static void CIFSStartup(struct NetPrefsBase *NetPrefsBase)
 {
     struct NetPrefsCIFSBase *CIFSBase =
-        (struct NetPrefsCIFSBase *)GetBase("CIFS.Module");
+        (struct NetPrefsCIFSBase *)GetBase(AROS_CONST_STRPTR("CIFS.Module"));
 
     D(bug("[cifs.netprefs] %s: CIFSBase @ %p\n", __func__, CIFSBase));
 
     struct MUI_CustomClass *PAWinCl =
-        (struct MUI_CustomClass *)GetBase("PAWin.Class");
+        (struct MUI_CustomClass *)GetBase(AROS_CONST_STRPTR("PAWin.Class"));
 
     if (PAWinCl && CIFSWin_InitClass(PAWinCl))
         CIFSBase->npc_WinClass = CIFSWinClass;

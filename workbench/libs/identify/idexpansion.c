@@ -23,6 +23,7 @@
  */
 
 #include <proto/utility.h>
+#include <aros/text.h>
 #include <clib/alib_protos.h>
 
 #include <string.h>
@@ -236,15 +237,15 @@
     // return something to avoid crashes when function is called
     if (manufstr)
     {
-        strlcpy(manufstr, "Unknown", strlength);
+        strlcpy(AROS_CHAR_BUFFER(manufstr), "Unknown", strlength);
     }
     if (prodstr)
     {
-        strlcpy(prodstr, "Unknown", strlength);
+        strlcpy(AROS_CHAR_BUFFER(prodstr), "Unknown", strlength);
     }
     if (classstr)
     {
-        strlcpy(classstr, "Unknown", strlength);
+        strlcpy(AROS_CHAR_BUFFER(classstr), "Unknown", strlength);
     }
     if (expansion)
     {

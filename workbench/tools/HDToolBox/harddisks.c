@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 1995-2013, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/partition.h>
 
 #include <devices/scsidisk.h>
@@ -23,7 +24,7 @@ extern struct GUIGadgets gadgets;
 
 static void strcatlen(STRPTR dst, UBYTE *src, UBYTE maxlen)
 {
-    dst += strlen(dst);
+    dst += strlen(AROS_CSTR(dst));
     memcpy(dst, src, maxlen);
     while (maxlen-- > 0) {
         if (dst[maxlen] != ' ')
@@ -58,11 +59,11 @@ static BOOL identify(struct IOStdReq *ioreq, STRPTR name)
     if (i >= 16)
         strcatlen(name, &data[8], 8);
     if (i >= 32) {
-        strcat(name, " ");
+        strcat(AROS_CHAR_BUFFER(name), " ");
         strcatlen(name, &data[16], 16);
     }
     if (i >= 36) {
-        strcat(name, " ");
+        strcat(AROS_CHAR_BUFFER(name), " ");
         strcatlen(name, &data[32], 4);
     }
     return TRUE;
@@ -102,7 +103,7 @@ void findHDs(struct HDTBDevice *parent)
                             if (OpenDevice(parent->listnode.ln.ln_Name, i, (struct IORequest *)ioreq, 0) == 0)
                             {
                                 D(bug("[HDToolBox] findHDs: Opened %s:%d\n",parent->listnode.ln.ln_Name, i));
-                                if (!identify(ioreq, node->root_partition.listnode.ln.ln_Name))
+                                if (!identify(ioreq, AROS_STRPTR_BUFFER(node->root_partition.listnode.ln.ln_Name)))
                                     sprintf(node->root_partition.listnode.ln.ln_Name, "Unit %d", i);
                                 CloseDevice((struct IORequest *)ioreq);
                                 node->root_partition.ph = OpenRootPartition(parent->listnode.ln.ln_Name, node->unit);

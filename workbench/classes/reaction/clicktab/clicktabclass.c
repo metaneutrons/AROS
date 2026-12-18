@@ -6,6 +6,7 @@
 #define DEBUG 0
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/intuition.h>
 #include <proto/utility.h>
 #include <proto/graphics.h>
@@ -203,7 +204,7 @@ static UWORD clicktab_label_width(struct RastPort *rp, STRPTR text)
     if (us < 0)
     {
         struct TextExtent te;
-        TextExtent(rp, text, strlen(text), &te);
+        TextExtent(rp, text, strlen(AROS_CSTR(text)), &te);
         w = te.te_Width;
     }
     else
@@ -214,7 +215,7 @@ static UWORD clicktab_label_width(struct RastPort *rp, STRPTR text)
             TextExtent(rp, text, us, &te);
             w += te.te_Width;
         }
-        TextExtent(rp, text + us + 1, strlen(text + us + 1), &te);
+        TextExtent(rp, text + us + 1, strlen(AROS_CSTR(text + us + 1)), &te);
         w += te.te_Width;
     }
     return w;
@@ -232,7 +233,7 @@ static void clicktab_draw_label(struct RastPort *rp, WORD x, WORD y,
         return;
 
     us  = clicktab_find_underscore(text);
-    len = (LONG)strlen(text);
+    len = (LONG)strlen(AROS_CSTR(text));
 
     if (us < 0)
     {

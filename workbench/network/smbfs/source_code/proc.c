@@ -14,6 +14,7 @@
  */
 
 #include "smbfs.h"
+#include <aros/text.h>
 #if !defined(__AROS__)
 #include "quad_math.h"
 #endif
@@ -108,7 +109,7 @@ static byte *
 smb_encode_dialect (byte * p, const byte * name, int len)
 {
 	(*p++) = 2;
-	strcpy (p, name);
+	strcpy (AROS_CHAR_BUFFER(p), AROS_CSTR(name));
 
 	return p + len + 1;
 }
@@ -117,7 +118,7 @@ static byte *
 smb_encode_ascii (byte * p, const byte * name, int len)
 {
 	(*p++) = 4;
-	strcpy (p, name);
+	strcpy (AROS_CHAR_BUFFER(p), AROS_CSTR(name));
 
 	return p + len + 1;
 }
@@ -153,7 +154,7 @@ smb_name_mangle (byte * p, const byte * name)
 {
 	int len, pad = 0;
 
-	len = strlen (name);
+	len = strlen (AROS_CSTR(name));
 
 	if (len < 16)
 		pad = 16 - len;
@@ -615,17 +616,17 @@ smb_proc_open (struct smb_server *server, const char *pathname, int len, struct 
 {
 	int error;
 	char *p;
-	char *buf = server->packet;
+	char *buf = AROS_CHAR_BUFFER(server->packet);
 	const word o_attr = aSYSTEM | aHIDDEN | aDIR;
 
 	LOG (("path=%s\n", pathname));
 
  retry:
 
-	p = smb_setup_header (server, SMBopen, 2, 2 + len);
+	p = AROS_CHAR_BUFFER(smb_setup_header (server, SMBopen, 2, 2 + len));
 	WSET (buf, smb_vwv0, 0x42); /* read/write */
 	WSET (buf, smb_vwv1, o_attr);
-	smb_encode_ascii (p, pathname, len);
+	smb_encode_ascii (AROS_STRPTR_BUFFER(p), AROS_CONST_STRPTR(pathname), len);
 
 	if ((error = smb_request_ok (server, SMBopen, 7, 0)) < 0)
 	{
@@ -635,10 +636,10 @@ smb_proc_open (struct smb_server *server, const char *pathname, int len, struct 
 		if (error != -EACCES)
 			goto out;
 
-		p = smb_setup_header (server, SMBopen, 2, 2 + len);
+		p = AROS_CHAR_BUFFER(smb_setup_header (server, SMBopen, 2, 2 + len));
 		WSET (buf, smb_vwv0, 0x40); /* read only */
 		WSET (buf, smb_vwv1, o_attr);
-		smb_encode_ascii (p, pathname, len);
+		smb_encode_ascii (AROS_STRPTR_BUFFER(p), AROS_CONST_STRPTR(pathname), len);
 
 		if ((error = smb_request_ok (server, SMBopen, 7, 0)) < 0)
 		{
@@ -684,7 +685,7 @@ smb_proc_open (struct smb_server *server, const char *pathname, int len, struct 
 int
 smb_proc_close (struct smb_server *server, word fileid, dword mtime)
 {
-	char *buf = server->packet;
+	char *buf = AROS_CHAR_BUFFER(server->packet);
 	int local_time;
 	int result;
 
@@ -716,7 +717,7 @@ int
 smb_proc_read (struct smb_server *server, struct smb_dirent *finfo, off_t offset, long count, char *data, int fs)
 {
 	word returned_count, data_len;
-	char *buf = server->packet;
+	char *buf = AROS_CHAR_BUFFER(server->packet);
 	int result;
 	int error;
 
@@ -735,7 +736,7 @@ smb_proc_read (struct smb_server *server, struct smb_dirent *finfo, off_t offset
 
 	returned_count = WVAL (buf, smb_vwv0);
 
-	smb_decode_data (SMB_BUF (server->packet), data, &data_len, fs);
+	smb_decode_data (SMB_BUF (server->packet), AROS_STRPTR_BUFFER(data), &data_len, fs);
 
 	if (returned_count != data_len)
 	{
@@ -760,7 +761,7 @@ smb_proc_read (struct smb_server *server, struct smb_dirent *finfo, off_t offset
 int
 smb_proc_read_raw (struct smb_server *server, struct smb_dirent *finfo, off_t offset, long count, char *data)
 {
-	char *buf = server->packet;
+	char *buf = AROS_CHAR_BUFFER(server->packet);
 	int result;
 
 	smb_setup_header_exclusive (server, SMBreadbraw, 8, 0);
@@ -772,7 +773,7 @@ smb_proc_read_raw (struct smb_server *server, struct smb_dirent *finfo, off_t of
 	DSET (buf, smb_vwv5, 0); /* timeout */
 	WSET (buf, smb_vwv7, 0); /* reserved */
 
-	result = smb_request_read_raw (server, data, count);
+	result = smb_request_read_raw (server, AROS_STRPTR_BUFFER(data), count);
 
 	return result;
 }
@@ -781,7 +782,7 @@ int
 smb_proc_write (struct smb_server *server, struct smb_dirent *finfo, off_t offset, long count, const char *data)
 {
 	int res;
-	char *buf = server->packet;
+	char *buf = AROS_CHAR_BUFFER(server->packet);
 	byte *p;
 
 	p = smb_setup_header_exclusive (server, SMBwrite, 5, count + 3);
@@ -804,7 +805,7 @@ smb_proc_write (struct smb_server *server, struct smb_dirent *finfo, off_t offse
 int
 smb_proc_write_raw (struct smb_server *server, struct smb_dirent *finfo, off_t offset, long count, const char *data)
 {
-	char *buf = server->packet;
+	char *buf = AROS_CHAR_BUFFER(server->packet);
 	int result;
 	long len = server->max_buffer_size - 4;
 	byte *p;
@@ -843,7 +844,7 @@ smb_proc_write_raw (struct smb_server *server, struct smb_dirent *finfo, off_t o
 	if (result < 0)
 		goto out;
 
-	result = smb_request_write_raw (server, data + len, count - len);
+	result = smb_request_write_raw (server, AROS_CONST_STRPTR(data + len), count - len);
 
 	LOG(("raw request returned %ld\n", result));
 
@@ -920,7 +921,7 @@ smb_proc_write_raw (struct smb_server *server, struct smb_dirent *finfo, off_t o
 int
 smb_proc_lseek (struct smb_server *server, struct smb_dirent *finfo, off_t offset, int mode, off_t * new_position_ptr)
 {
-	char *buf = server->packet;
+	char *buf = AROS_CHAR_BUFFER(server->packet);
 	int error;
 
  retry:
@@ -950,7 +951,7 @@ smb_proc_lockingX (struct smb_server *server, struct smb_dirent *finfo, struct s
 {
 	int result;
 	int num_locks, num_unlocks;
-	char *buf = server->packet;
+	char *buf = AROS_CHAR_BUFFER(server->packet);
 	char *data;
 	struct smb_lkrng *p;
 	int i;
@@ -964,7 +965,7 @@ smb_proc_lockingX (struct smb_server *server, struct smb_dirent *finfo, struct s
 
  retry:
 
-	data = smb_setup_header(server, SMBlockingX, 8, num_entries * 10);
+	data = AROS_CHAR_BUFFER(smb_setup_header(server, SMBlockingX, 8, num_entries * 10));
 
 	BSET (buf, smb_vwv0, 0xFF);
 	WSET (buf, smb_vwv1, 0);
@@ -996,16 +997,16 @@ smb_proc_do_create (struct smb_server *server, const char *path, int len, struct
 {
 	int error;
 	char *p;
-	char *buf = server->packet;
+	char *buf = AROS_CHAR_BUFFER(server->packet);
 	int local_time;
 
  retry:
 
-	p = smb_setup_header (server, command, 3, len + 2);
+	p = AROS_CHAR_BUFFER(smb_setup_header (server, command, 3, len + 2));
 	WSET (buf, smb_vwv0, entry->attr);
 	local_time = utc2local (entry->ctime);
 	DSET (buf, smb_vwv1, local_time);
-	smb_encode_ascii (p, path, len);
+	smb_encode_ascii (AROS_STRPTR_BUFFER(p), AROS_CONST_STRPTR(path), len);
 
 	if ((error = smb_request_ok (server, command, 1, 0)) < 0)
 	{
@@ -1035,17 +1036,17 @@ int
 smb_proc_mv (struct smb_server *server, const char *opath, const int olen, const char *npath, const int nlen)
 {
 	char *p;
-	char *buf = server->packet;
+	char *buf = AROS_CHAR_BUFFER(server->packet);
 	int result;
 
  retry:
 
-	p = smb_setup_header (server, SMBmv, 1, olen + nlen + 4);
+	p = AROS_CHAR_BUFFER(smb_setup_header (server, SMBmv, 1, olen + nlen + 4));
 
 	WSET (buf, smb_vwv0, 0);
 
-	p = smb_encode_ascii (p, opath, olen);
-	smb_encode_ascii (p, npath, olen);
+	p = AROS_CHAR_BUFFER(smb_encode_ascii (AROS_STRPTR_BUFFER(p), AROS_CONST_STRPTR(opath), olen));
+	smb_encode_ascii (AROS_STRPTR_BUFFER(p), AROS_CONST_STRPTR(npath), olen);
 
 	if ((result = smb_request_ok (server, SMBmv, 0, 0)) < 0)
 	{
@@ -1064,9 +1065,9 @@ smb_proc_mkdir (struct smb_server *server, const char *path, const int len)
 
  retry:
 
-	p = smb_setup_header (server, SMBmkdir, 0, 2 + len);
+	p = AROS_CHAR_BUFFER(smb_setup_header (server, SMBmkdir, 0, 2 + len));
 
-	smb_encode_ascii (p, path, len);
+	smb_encode_ascii (AROS_STRPTR_BUFFER(p), AROS_CONST_STRPTR(path), len);
 
 	if ((result = smb_request_ok (server, SMBmkdir, 0, 0)) < 0)
 	{
@@ -1085,9 +1086,9 @@ smb_proc_rmdir (struct smb_server *server, const char *path, const int len)
 
  retry:
 
-	p = smb_setup_header (server, SMBrmdir, 0, 2 + len);
+	p = AROS_CHAR_BUFFER(smb_setup_header (server, SMBrmdir, 0, 2 + len));
 
-	smb_encode_ascii (p, path, len);
+	smb_encode_ascii (AROS_STRPTR_BUFFER(p), AROS_CONST_STRPTR(path), len);
 
 	if ((result = smb_request_ok (server, SMBrmdir, 0, 0)) < 0)
 	{
@@ -1102,16 +1103,16 @@ int
 smb_proc_unlink (struct smb_server *server, const char *path, const int len)
 {
 	char *p;
-	char *buf = server->packet;
+	char *buf = AROS_CHAR_BUFFER(server->packet);
 	int result;
 
  retry:
 
-	p = smb_setup_header (server, SMBunlink, 1, 2 + len);
+	p = AROS_CHAR_BUFFER(smb_setup_header (server, SMBunlink, 1, 2 + len));
 
 	WSET (buf, smb_vwv0, 0);
 
-	smb_encode_ascii (p, path, len);
+	smb_encode_ascii (AROS_STRPTR_BUFFER(p), AROS_CONST_STRPTR(path), len);
 
 	if ((result = smb_request_ok (server, SMBunlink, 0, 0)) < 0)
 	{
@@ -1126,15 +1127,15 @@ int
 smb_proc_trunc (struct smb_server *server, word fid, dword length)
 {
 	char *p;
-	char *buf = server->packet;
+	char *buf = AROS_CHAR_BUFFER(server->packet);
 	int result;
 
-	p = smb_setup_header (server, SMBwrite, 5, 3);
+	p = AROS_CHAR_BUFFER(smb_setup_header (server, SMBwrite, 5, 3));
 	WSET (buf, smb_vwv0, fid);
 	WSET (buf, smb_vwv1, 0);
 	DSET (buf, smb_vwv2, length);
 	WSET (buf, smb_vwv4, 0);
-	smb_encode_ascii (p, "", 0);
+	smb_encode_ascii (AROS_STRPTR_BUFFER(p), AROS_CONST_STRPTR(""), 0);
 
 	result = smb_request_ok (server, SMBwrite, 1, 0);
 	if (result >= 0)
@@ -1218,7 +1219,7 @@ smb_proc_readdir_short (struct smb_server *server, char *path, int fpos, int cac
 	LOG (("SMB call readdir %ld @ %ld\n", cache_size, fpos));
 	LOG (("                 mask = %s\n", mask));
 
-	buf = server->packet;
+	buf = AROS_CHAR_BUFFER(server->packet);
 
  retry:
 
@@ -1230,20 +1231,20 @@ smb_proc_readdir_short (struct smb_server *server, char *path, int fpos, int cac
 	{
 		if (first == 1)
 		{
-			p = smb_setup_header (server, SMBsearch, 2, 5 + strlen (mask));
+			p = AROS_CHAR_BUFFER(smb_setup_header (server, SMBsearch, 2, 5 + strlen (mask)));
 			WSET (buf, smb_vwv0, entries_asked);
 			WSET (buf, smb_vwv1, aDIR);
-			p = smb_encode_ascii (p, mask, strlen (mask));
+			p = AROS_CHAR_BUFFER(smb_encode_ascii (AROS_STRPTR_BUFFER(p), AROS_CONST_STRPTR(mask), strlen (mask)));
 			(*p++) = 5;
-			(void) smb_encode_word (p, 0);
+			(void) smb_encode_word (AROS_STRPTR_BUFFER(p), 0);
 		}
 		else
 		{
-			p = smb_setup_header (server, SMBsearch, 2, 5 + SMB_STATUS_SIZE);
+			p = AROS_CHAR_BUFFER(smb_setup_header (server, SMBsearch, 2, 5 + SMB_STATUS_SIZE));
 			WSET (buf, smb_vwv0, entries_asked);
 			WSET (buf, smb_vwv1, aDIR);
-			p = smb_encode_ascii (p, "", 0);
-			(void) smb_encode_vblock (p, status, SMB_STATUS_SIZE, 0);
+			p = AROS_CHAR_BUFFER(smb_encode_ascii (AROS_STRPTR_BUFFER(p), AROS_CONST_STRPTR(""), 0));
+			(void) smb_encode_vblock (AROS_STRPTR_BUFFER(p), AROS_CONST_STRPTR(status), SMB_STATUS_SIZE, 0);
 		}
 
 		if ((error = smb_request_ok (server, SMBsearch, 1, -1)) < 0)
@@ -1264,9 +1265,9 @@ smb_proc_readdir_short (struct smb_server *server, char *path, int fpos, int cac
 			}
 		}
 
-		p = SMB_VWV (server->packet);
-		p = smb_decode_word (p, &count); /* vwv[0] = count-returned */
-		p = smb_decode_word (p, &bcc);
+		p = AROS_CHAR_BUFFER(SMB_VWV (server->packet));
+		p = AROS_CHAR_BUFFER(smb_decode_word (AROS_STRPTR_BUFFER(p), &count)); /* vwv[0] = count-returned */
+		p = AROS_CHAR_BUFFER(smb_decode_word (AROS_STRPTR_BUFFER(p), &bcc));
 
 		first = 0;
 
@@ -1771,7 +1772,7 @@ smb_proc_readdir_long (struct smb_server *server, char *path, int fpos, int cach
 		WSET (outbuf, smb_suwcnt, 1);
 		WSET (outbuf, smb_setup0, first == 1 ? TRANSACT2_FINDFIRST : TRANSACT2_FINDNEXT);
 
-		p = SMB_BUF (outbuf);
+		p = AROS_CHAR_BUFFER(SMB_BUF (outbuf));
 		(*p++) = 0; /* put in a null smb_name */
 		(*p++) = 'D';
 		(*p++) = ' '; /* this was added because OS/2 does it */
@@ -2027,14 +2028,14 @@ smb_proc_getattr_core (struct smb_server *server, const char *path, int len, str
 {
 	int result;
 	char *p;
-	char *buf = server->packet;
+	char *buf = AROS_CHAR_BUFFER(server->packet);
 
 	LOG (("smb_proc_getattr: %s\n", path));
 
  retry:
 
-	p = smb_setup_header (server, SMBgetatr, 0, 2 + len);
-	smb_encode_ascii (p, path, len);
+	p = AROS_CHAR_BUFFER(smb_setup_header (server, SMBgetatr, 0, 2 + len));
+	smb_encode_ascii (AROS_STRPTR_BUFFER(p), AROS_CONST_STRPTR(path), len);
 
 	if ((result = smb_request_ok (server, SMBgetatr, 10, 0)) < 0)
 	{
@@ -2078,7 +2079,7 @@ smb_proc_getattr_core (struct smb_server *server, const char *path, int len, str
 int
 smb_proc_getattrE (struct smb_server *server, struct smb_dirent *entry)
 {
-	char *buf = server->packet;
+	char *buf = AROS_CHAR_BUFFER(server->packet);
 	int result;
 
 	smb_setup_header_exclusive (server, SMBgetattrE, 1, 0);
@@ -2123,7 +2124,7 @@ int
 smb_proc_setattr_core (struct smb_server *server, const char *path, int len, struct smb_dirent *new_finfo)
 {
 	char *p;
-	char *buf = server->packet;
+	char *buf = AROS_CHAR_BUFFER(server->packet);
 	int result;
 	int local_time;
 
@@ -2131,12 +2132,12 @@ smb_proc_setattr_core (struct smb_server *server, const char *path, int len, str
 
 	LOG (("smb_proc_setattr_core\n"));
 
-	p = smb_setup_header (server, SMBsetatr, 8, 4 + len);
+	p = AROS_CHAR_BUFFER(smb_setup_header (server, SMBsetatr, 8, 4 + len));
 	WSET (buf, smb_vwv0, new_finfo->attr);
 	local_time = utc2local (new_finfo->mtime);
 	DSET (buf, smb_vwv1, local_time);
-	p = smb_encode_ascii (p, path, len);
-	(void) smb_encode_ascii (p, "", 0);
+	p = AROS_CHAR_BUFFER(smb_encode_ascii (AROS_STRPTR_BUFFER(p), AROS_CONST_STRPTR(path), len));
+	(void) smb_encode_ascii (AROS_STRPTR_BUFFER(p), AROS_CONST_STRPTR(""), 0);
 
 	if ((result = smb_request_ok (server, SMBsetatr, 0, 0)) < 0)
 	{
@@ -2152,7 +2153,7 @@ smb_proc_setattr_core (struct smb_server *server, const char *path, int len, str
 int
 smb_proc_setattrE (struct smb_server *server, word fid, struct smb_dirent *new_entry)
 {
-	char *buf = server->packet;
+	char *buf = AROS_CHAR_BUFFER(server->packet);
 	word date, time_value;
 	int result;
 
@@ -2197,11 +2198,11 @@ smb_proc_dskattr (struct smb_server *server, struct smb_dskattr *attr)
 		goto out;
 	}
 
-	p = SMB_VWV (server->packet);
-	p = smb_decode_word (p, &attr->total);
-	p = smb_decode_word (p, &attr->allocblocks);
-	p = smb_decode_word (p, &attr->blocksize);
-	(void) smb_decode_word (p, &attr->free);
+	p = AROS_CHAR_BUFFER(SMB_VWV (server->packet));
+	p = AROS_CHAR_BUFFER(smb_decode_word (AROS_STRPTR_BUFFER(p), &attr->total));
+	p = AROS_CHAR_BUFFER(smb_decode_word (AROS_STRPTR_BUFFER(p), &attr->allocblocks));
+	p = AROS_CHAR_BUFFER(smb_decode_word (AROS_STRPTR_BUFFER(p), &attr->blocksize));
+	(void) smb_decode_word (AROS_STRPTR_BUFFER(p), &attr->free);
 
  out:
 
@@ -2291,8 +2292,8 @@ smb_proc_reconnect (struct smb_server *server)
 		/* Start with an RFC1002 session request packet. */
 		p = packet + 4;
 
-		p = smb_name_mangle (p, server->mount_data.server_name);
-		p = smb_name_mangle (p, server->mount_data.client_name);
+		p = smb_name_mangle (p, AROS_CONST_STRPTR(server->mount_data.server_name));
+		p = smb_name_mangle (p, AROS_CONST_STRPTR(server->mount_data.client_name));
 
 		smb_encode_smb_length (packet, (byte *) p - (packet + 4));
 
@@ -2317,7 +2318,7 @@ smb_proc_reconnect (struct smb_server *server)
 	p = SMB_BUF (packet);
 
 	for (i = 0; i < num_prots ; i++)
-		p = smb_encode_dialect (p, prots[i].name, strlen (prots[i].name));
+		p = smb_encode_dialect (p, AROS_CONST_STRPTR(prots[i].name), strlen (prots[i].name));
 
 	LOG (("smb_proc_connect: Request SMBnegprot...\n"));
 	if ((result = smb_request_ok (server, SMBnegprot, 1, -1)) < 0)
@@ -2408,7 +2409,7 @@ smb_proc_reconnect (struct smb_server *server)
 		 * encrypted with it, see below. Check both the destination and the
 		 * received data before copying.
 		 */
-		if (server->crypt_key_length > sizeof(server->crypt_key) ||
+		if (server->crypt_key_length > (long long)(sizeof(server->crypt_key)) ||
 		    server->crypt_key_length > SMB_BCC (packet) ||
 		    (server->crypt_key_length != 0 &&
 		     server->crypt_key_length != sizeof(server->crypt_key)))
@@ -2438,7 +2439,7 @@ smb_proc_reconnect (struct smb_server *server)
 			}
 
 			memset(password,0,sizeof(password));
-			strlcpy(password,server->mount_data.password,sizeof(password));
+			strlcpy(AROS_CHAR_BUFFER(password),server->mount_data.password,sizeof(password));
 
 			smb_encrypt(password,server->crypt_key,password);
 			password_len = 24;
@@ -2450,7 +2451,7 @@ smb_proc_reconnect (struct smb_server *server)
 			PRINTF(("\n"));
 
 			memset(nt_password,0,sizeof(nt_password));
-			strlcpy(nt_password,server->mount_data.password,sizeof(nt_password));
+			strlcpy(AROS_CHAR_BUFFER(nt_password),server->mount_data.password,sizeof(nt_password));
 
 			smb_nt_encrypt(nt_password,server->crypt_key,nt_password);
 			nt_password_len = 24;
@@ -2479,10 +2480,10 @@ smb_proc_reconnect (struct smb_server *server)
 		if((server->security_mode & NEGOTIATE_USER_SECURITY) == 0)
 		{
 			SHOWMSG("share level security; zapping passwords");
-			strcpy(password,"");
+			strcpy(AROS_CHAR_BUFFER(password),"");
 			password_len = 0;
 
-			strcpy(nt_password,"");
+			strcpy(AROS_CHAR_BUFFER(nt_password),"");
 			nt_password_len = 0;
 		}
 
@@ -2538,13 +2539,13 @@ smb_proc_reconnect (struct smb_server *server)
 			memcpy (p, server->mount_data.username, user_len);
 			p += user_len;
 
-			strcpy (p, server->mount_data.workgroup_name);
-			p += strlen (p) + 1;
+			strcpy (AROS_CHAR_BUFFER(p), server->mount_data.workgroup_name);
+			p += strlen (AROS_CSTR(p)) + 1;
 
-			strcpy (p, OS_id);
-			p += strlen (p) + 1;
+			strcpy (AROS_CHAR_BUFFER(p), OS_id);
+			p += strlen (AROS_CSTR(p)) + 1;
 
-			strcpy (p, client_id);
+			strcpy (AROS_CHAR_BUFFER(p), client_id);
 		}
 		/* LAN Manager 2.0 or older */
 		else
@@ -2588,12 +2589,12 @@ smb_proc_reconnect (struct smb_server *server)
 
 	if(nt_password_len > 0)
 	{
-		strlcpy(full_share,"//",sizeof(full_share));
-		strlcat(full_share,server->mount_data.server_name,sizeof(full_share));
-		strlcat(full_share,"/",sizeof(full_share));
-		strlcat(full_share,server->mount_data.service,sizeof(full_share));
+		strlcpy(AROS_CHAR_BUFFER(full_share),"//",sizeof(full_share));
+		strlcat(AROS_CHAR_BUFFER(full_share),server->mount_data.server_name,sizeof(full_share));
+		strlcat(AROS_CHAR_BUFFER(full_share),"/",sizeof(full_share));
+		strlcat(AROS_CHAR_BUFFER(full_share),server->mount_data.service,sizeof(full_share));
 
-		full_share_len = strlen(full_share);
+		full_share_len = strlen(AROS_CSTR(full_share));
 
 		for(i = 0 ; i < full_share_len ; i++)
 		{
@@ -2622,7 +2623,7 @@ smb_proc_reconnect (struct smb_server *server)
 		memcpy(p,full_share,full_share_len+1);
 		p += full_share_len+1;
 
-		strcpy(p,dev);
+		strcpy(AROS_CHAR_BUFFER(p),dev);
 
 		if ((result = smb_request_ok (server, SMBtconX, 3, 0)) < 0)
 		{
@@ -2648,9 +2649,9 @@ smb_proc_reconnect (struct smb_server *server)
 		smb_setup_header (server, SMBtcon, 0, 6 + strlen (server->mount_data.service) + strlen (server->mount_data.password) + strlen (dev));
 
 		p = SMB_BUF (packet);
-		p = smb_encode_ascii (p, server->mount_data.service, strlen (server->mount_data.service));
-		p = smb_encode_ascii (p, server->mount_data.password, strlen (server->mount_data.password));
-		(void) smb_encode_ascii (p, dev, strlen (dev));
+		p = smb_encode_ascii (p, AROS_CONST_STRPTR(server->mount_data.service), strlen (server->mount_data.service));
+		p = smb_encode_ascii (p, AROS_CONST_STRPTR(server->mount_data.password), strlen (server->mount_data.password));
+		(void) smb_encode_ascii (p, AROS_CONST_STRPTR(dev), strlen (dev));
 
 		if ((result = smb_request_ok (server, SMBtcon, 2, 0)) < 0)
 		{
@@ -2683,7 +2684,7 @@ smb_proc_reconnect (struct smb_server *server)
 		server->max_buffer_size += 4;
 
 	/* Changed, max_buffer_size hasn't been updated if a tconX message was send instead of tcon. */
-	if (server->max_buffer_size > given_max_xmit)
+	if (given_max_xmit > 0 && server->max_buffer_size > (size_t)given_max_xmit)
 		server->max_buffer_size = given_max_xmit;
 
 	LOG (("max_buffer_size = %ld, tid = %ld\n", server->max_buffer_size, server->tid));
