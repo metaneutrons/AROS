@@ -383,8 +383,8 @@ int ttm_tt_populate(struct ttm_device *bdev,
 					&ttm_dma32_pages_allocated);
 	}
 
-	while (atomic_long_read(&ttm_pages_allocated) > ttm_pages_limit ||
-	       atomic_long_read(&ttm_dma32_pages_allocated) >
+	while ((unsigned long)(atomic_long_read(&ttm_pages_allocated)) > ttm_pages_limit ||
+	       (unsigned long)(atomic_long_read(&ttm_dma32_pages_allocated)) >
 	       ttm_dma32_pages_limit) {
 
 		ret = ttm_global_swapout(ctx, GFP_KERNEL);

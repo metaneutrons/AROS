@@ -215,7 +215,7 @@ vmw_simple_resource_lookup(struct ttm_object_file *tfile,
 		return ERR_PTR(-ESRCH);
 	}
 
-	if (ttm_base_object_type(base) != func->ttm_res_type) {
+	if (ttm_base_object_type(base) != (unsigned int)func->ttm_res_type) {
 		ttm_base_object_unref(&base);
 		VMW_DEBUG_USER("Invalid type of %s handle 0x%08lx.\n",
 			       func->res_func.type_name,

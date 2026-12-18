@@ -1381,7 +1381,7 @@ got_one_v6(omapi_object_t *h) {
 
 		/* Seek forward to find the matching source interface. */
 		ip = interfaces;
-		while ((ip != NULL) && (if_nametoindex(ip->name) != if_idx))
+		while ((ip != NULL) && ((unsigned int)(if_nametoindex(ip->name)) != if_idx))
 			ip = ip->next;
 
 		if (ip == NULL) {

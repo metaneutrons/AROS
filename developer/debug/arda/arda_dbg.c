@@ -23,6 +23,7 @@
 */
 
 #include "arda.h"
+#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/task.h>
@@ -268,7 +269,7 @@ static BOOL dbg_find_task(const char *who, dbg_taskfn fn, void *data)
         {
             struct CommandLineInterface *cli = BADDR(((struct Process *)task)->pr_CLI);
             if (cli->cli_CommandName && AROS_BSTR_strlen(cli->cli_CommandName))
-                cmd = AROS_BSTR_ADDR(cli->cli_CommandName);
+                cmd = AROS_CSTR(AROS_BSTR_ADDR(cli->cli_CommandName));
         }
         if (addr ? (IPTR)task == addr : (strcmp(name, who) == 0 || (cmd && strcmp(cmd, who) == 0)))
         {

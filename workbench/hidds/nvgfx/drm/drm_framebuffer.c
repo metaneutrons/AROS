@@ -678,7 +678,7 @@ out:
 			/* Zero out any handles identical to the one we just
 			 * deleted.
 			 */
-			for (j = i + 1; j < ARRAY_SIZE(r->handles); j++) {
+			for (j = i + 1; (size_t)j < ARRAY_SIZE(r->handles); j++) {
 				if (r->handles[j] == r->handles[i])
 					r->handles[j] = 0;
 			}

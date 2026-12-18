@@ -9,6 +9,7 @@
 #define USE_BOOPSI_STUBS
 
 #include <string.h>
+#include <aros/text.h>
 
 #include <exec/libraries.h>
 #include <proto/dos.h>
@@ -139,7 +140,7 @@ Object *AROSMX__OM_NEW(Class * cl, Class * rootcl, struct opSet *msg)
     tags[0].ti_Data = G(obj)->Width;
     tags[1].ti_Data = GetTagData(AROSMX_TickHeight, MX_HEIGHT, msg->ops_AttrList);
     tags[2].ti_Data = (IPTR) data->dri;
-    data->mximage = (struct Image *) NewObjectA(NULL, SYSICLASS, tags);
+    data->mximage = (struct Image *) NewObjectA(NULL, AROS_STRPTR_BUFFER(SYSICLASS), tags);
 
     if ((!data->dri) || (!data->labels) || (!data->mximage) || (!data->numlabels)) {
         CoerceMethod(cl, obj, OM_DISPOSE);
@@ -225,11 +226,11 @@ IPTR AROSMX__GM_RENDER(Class * cl, Object * obj, struct gpRender * msg)
             SetFont(msg->gpr_RPort, msg->gpr_GInfo->gi_DrInfo->dri_Font);
         
         /* Draw ticks */
-        for (y=0; y<data->numlabels; y++)
+        for (y=0; (unsigned int)(y)<data->numlabels; y++)
         {
             ULONG state;
 
-            if (y == data->active)
+            if (y == (long long)(data->active))
                 state = IDS_SELECTED;
             else
                 state = IDS_NORMAL;
@@ -262,7 +263,7 @@ IPTR AROSMX__GM_RENDER(Class * cl, Object * obj, struct gpRender * msg)
             x = G(obj)->LeftEdge;
             y = ypos;
 
-            len = strlen(*labels);
+            len = strlen(AROS_CSTR(*labels));
             TextExtent(msg->gpr_RPort, *labels, len, &te);
             width  = te.te_Width;
             height = te.te_Height;
@@ -353,12 +354,12 @@ IPTR AROSMX__GM_GOACTIVE(Class * cl, Object * obj, struct gpInput * msg)
 
     D(bug("blobheight: %d\n", blobheight));
 
-    for (y = 0; y < data->numlabels; y++)
+    for (y = 0; (unsigned int)(y) < data->numlabels; y++)
     {
         D(bug("Mouse.Y: %d, y: %d\n", msg->gpi_Mouse.Y, y));
         if (msg->gpi_Mouse.Y < blobheight * (y+1))
         {
-            if (y != data->active)
+            if (y != (long long)(data->active))
             {
                 struct RastPort *rport;
 

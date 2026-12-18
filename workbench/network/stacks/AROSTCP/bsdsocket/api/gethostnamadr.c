@@ -66,6 +66,7 @@ static char sccsid[] = "@(#)gethostnamadr.c	6.45 (Berkeley) 2/24/91";
  */
 
 #include <conf.h>
+#include <aros/text.h>
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -451,7 +452,7 @@ reverse_name(const UBYTE *addr, int len, int type, char *qbuf)
         }
         memcpy(p, "ip6.arpa", 9);
     } else {
-        cs.CS_Buffer = qbuf;
+        cs.CS_Buffer = AROS_STRPTR_BUFFER(qbuf);
         cs.CS_Length = MAXDNAME + 1;
         cs.CS_CurChr = 0;
         (void)csprintf(&cs, "%lu.%lu.%lu.%lu.in-addr.arpa",
@@ -714,7 +715,7 @@ struct hostent *res_gethostbyaddr(UBYTE *addr, int len, int type, struct SocketB
      * Search local database (first) is usens not FIRST
      */
     if(usens != 1)
-        if((anshost = _gethtbyaddr(libPtr, addr, len, type)) != NULL || usens == 0)
+        if((anshost = _gethtbyaddr(libPtr, AROS_CSTR(addr), len, type)) != NULL || usens == 0)
             return anshost;
 
     /*
@@ -763,7 +764,7 @@ struct hostent *res_gethostbyaddr(UBYTE *addr, int len, int type, struct SocketB
         }
     }
 
-    n = res_query(libPtr, qbuf, C_IN, T_PTR, (char *)buf, sizeof(querybuf));
+    n = res_query(libPtr, qbuf, C_IN, T_PTR, AROS_STRPTR_BUFFER((char *)buf), sizeof(querybuf));
 
     if(n >= 0) {
         dns_cache_insert(qbuf, T_PTR, buf->buf, n);
@@ -791,7 +792,7 @@ struct hostent *res_gethostbyaddr(UBYTE *addr, int len, int type, struct SocketB
          * If usens is FIRST and host not found using resolver.
          */
         if(usens != 2)
-            anshost = _gethtbyaddr(libPtr, addr, len, type);
+            anshost = _gethtbyaddr(libPtr, AROS_CSTR(addr), len, type);
     }
     if(HS)
         bsd_free(HS, M_TEMP);
@@ -1233,7 +1234,7 @@ res_gethostbyaddr_r(const char *addr, LONG len, LONG type,
 
     reverse_name((const UBYTE *)addr, len, type, revname);
 
-    n = res_query(libPtr, revname, C_IN, T_PTR, (char *)qb, sizeof(querybuf));
+    n = res_query(libPtr, revname, C_IN, T_PTR, AROS_STRPTR_BUFFER((char *)qb), sizeof(querybuf));
     if (n >= 0) {
         ptr = getanswer(libPtr, qb, n, 1, T_PTR, HS);
         if (ptr != NULL) {

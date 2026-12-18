@@ -351,7 +351,7 @@ gm107_gr_init_bios(struct gf100_gr *gr)
 	u8 ver, hdr;
 
 	while (nvbios_P0260Ep(bios, ++E, &ver, &hdr, &infoE)) {
-		if (X = -1, E < ARRAY_SIZE(regs)) {
+		if (X = -1, (size_t)E < ARRAY_SIZE(regs)) {
 			nvkm_wr32(device, regs[E].ctrl, infoE.data);
 			while (nvbios_P0260Xp(bios, ++X, &ver, &hdr, &infoX))
 				nvkm_wr32(device, regs[E].data, infoX.data);

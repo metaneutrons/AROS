@@ -685,8 +685,8 @@ static int drm_atomic_plane_check(const struct drm_plane_state *old_plane_state,
 		    clips->y1 >= clips->y2 ||
 		    clips->x1 < 0 ||
 		    clips->y1 < 0 ||
-		    clips->x2 > fb_width ||
-		    clips->y2 > fb_height) {
+		    (unsigned int)clips->x2 > fb_width ||
+		    (unsigned int)clips->y2 > fb_height) {
 			drm_dbg_atomic(plane->dev,
 				       "[PLANE:%d:%s] invalid damage clip %d %d %d %d\n",
 				       plane->base.id, plane->name, clips->x1,

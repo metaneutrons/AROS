@@ -2,7 +2,7 @@
 #define _AROS_TYPES_UCONTEXT_T_H
 
 /*
-    Copyright © 2010-2012, The AROS Development Team. All rights reserved.
+    Copyright (C) 2010-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     Desc: POSIX.1-2004 mcontext_t and ucontext_t type definition

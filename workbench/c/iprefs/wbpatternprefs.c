@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2004-2021, The AROS Development Team. All rights reserved.
+    Copyright (C) 2004-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -79,7 +79,7 @@ void WBPatternPrefs_Handler(STRPTR filename)
                   cn->cn_ID >> 8,
                   cn->cn_ID));
 
-            if ((cn->cn_ID == ID_PTRN) && (cn->cn_Size > sizeof(wbpatternprefs)))
+            if ((cn->cn_ID == ID_PTRN) && (cn->cn_Size > (long long)(sizeof(wbpatternprefs))))
             {
                 D(bug("WBPatternPrefs_Handler: ID_FONT chunk with correct size found.\n"));
 
@@ -210,7 +210,7 @@ static struct Hook *installbackfillhook(struct Screen *scr, struct Hook *backfil
         {WA_Borderless  ,TRUE                           },
         {WA_Backdrop    ,TRUE                           },
         {WA_BackFill    ,(IPTR)LAYERS_NOBACKFILL        },
-        {TAG_DONE                                       }
+        { TAG_DONE, 0 }
     };
 
     backfillhook->h_Entry    = HookEntry;
@@ -237,7 +237,7 @@ static void removebackfillhook(struct Screen *scr, struct Hook *oldhook)
         { WA_Borderless, TRUE                    },
         { WA_Backdrop  , TRUE                    },
         { WA_BackFill  , (IPTR)LAYERS_NOBACKFILL },
-        { TAG_DONE                               }
+        { TAG_DONE, 0 }
     };
     struct Window *tempwin;
     

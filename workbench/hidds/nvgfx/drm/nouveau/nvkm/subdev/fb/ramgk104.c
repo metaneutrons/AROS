@@ -1548,7 +1548,7 @@ gk104_ram_new_(const struct nvkm_ram_func *func, struct nvkm_fb *fb,
 	ram->parts = nvkm_rd32(device, 0x022438);
 	ram->pmask = nvkm_rd32(device, 0x022554);
 	ram->pnuts = 0;
-	for (i = 0, tmp = 0; i < ram->parts; i++) {
+	for (i = 0, tmp = 0; (unsigned int)i < ram->parts; i++) {
 		if (!(ram->pmask & (1 << i))) {
 			u32 cfg1 = nvkm_rd32(device, 0x110204 + (i * 0x1000));
 			if (tmp && tmp != cfg1) {

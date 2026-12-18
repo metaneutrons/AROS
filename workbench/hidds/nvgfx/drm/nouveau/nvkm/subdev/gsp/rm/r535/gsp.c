@@ -194,7 +194,7 @@ r535_gsp_get_static_info_fb(struct nvkm_gsp *gsp,
 
 		if (!reg->reserved && !reg->bProtected) {
 			if (reg->supportCompressed && reg->supportISO &&
-			    !WARN_ON_ONCE(gsp->fb.region_nr >= ARRAY_SIZE(gsp->fb.region))) {
+			    !WARN_ON_ONCE((size_t)(gsp->fb.region_nr) >= ARRAY_SIZE(gsp->fb.region))) {
 					const u64 size = (reg->limit + 1) - reg->base;
 
 					gsp->fb.region[gsp->fb.region_nr].addr = reg->base;
@@ -1021,7 +1021,7 @@ r535_gsp_msg_run_cpu_sequencer(void *priv, u32 fn, void *repv, u32 repc)
 
 	nvkm_debug(subdev, "seq: %08x %08x\n", seq->bufferSizeDWord, seq->cmdIndex);
 
-	while (ptr < seq->cmdIndex) {
+	while ((unsigned int)ptr < seq->cmdIndex) {
 		GSP_SEQUENCER_BUFFER_CMD *cmd = (void *)&seq->commandBuffer[ptr];
 
 		ptr += 1;
@@ -1937,7 +1937,7 @@ r535_gsp_verify_image(struct nvkm_gsp *gsp)
 		gsp->fws.rm = fresh[r];
 		ret = r535_gsp_elf_section(gsp, ".fwimage", &data[r], &sz);
 		gsp->fws.rm = keep;
-		if (!ret && sz != gsp->fw.len)
+		if (!ret && sz != (u64)(gsp->fw.len))
 			ret = -EINVAL;
 		size = sz;
 	}

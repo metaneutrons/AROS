@@ -1,7 +1,7 @@
 #ifndef _POSIXC_WCTYPE_H_
 #define _POSIXC_WCTYPE_H_
 /*
-    Copyright © 2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 2025-2026, The AROS Development Team. All rights reserved.
     $Id$
 
    POSIX.1-2008 header file wctype.h

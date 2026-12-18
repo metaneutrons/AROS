@@ -5,6 +5,7 @@
 **************************************************************/
 
 #include <dos/dos.h>
+#include <aros/text.h>
 #include <dos/exall.h>
 #include <graphics/rastport.h>
 #include <exec/memory.h>
@@ -167,9 +168,9 @@ Project load_and_activate_fr(Project ins, APTR name, BYTE use_prj)
 		{
 			inv_curs(ins, FALSE);
 			/* We have a correct path, try to load file */
-			if( RETURN_OK == load_in_project(new, fr->fr_ArgList[0].wa_Name) )
+			if( RETURN_OK == load_in_project(new, AROS_STRPTR_BUFFER(fr->fr_ArgList[0].wa_Name)) )
 			{
-				set_project_name(new, fr->fr_ArgList[0].wa_Name);
+				set_project_name(new, AROS_STRPTR_BUFFER(fr->fr_ArgList[0].wa_Name));
 				/* Add a panel tab and show content of file */
 				if(use_prj) update_panel_name(ins);
 				else        refresh:reshape_panel(new);
@@ -250,7 +251,7 @@ void set_project_name( Project p, STRPTR path )
 	else
 		p->path = NULL,
 		p->name = ErrMsg(ERR_NONAME);
-	p->labsize = strlen(p->name);
+	p->labsize = strlen(AROS_CSTR(p->name));
 }
 
 /*** Print one project ***/
@@ -355,7 +356,7 @@ char active_project(Project p, char InitCurs)
 /*** Test if a string represent an AmigaDOS pattern ***/
 STRPTR IsPat( STRPTR name )
 {
-	int    len = strlen( name ) * 2 + 2;
+	int    len = strlen( AROS_CSTR(name) ) * 2 + 2;
 	STRPTR tok;
 	/* 512 bytes is used for ExAll buffer scan */
 	if((tok = (STRPTR) AllocVec(len + 512, MEMF_CLEAR)))
@@ -404,15 +405,15 @@ Project create_projects(Project ins_after, APTR args, ULONG nb)
 		{
 			CurrentDir(arg->wa_Lock);
 			/* Directory scan is required with pattern */
-			if( ( pattern = IsPat( (STRPTR) FilePart(arg->wa_Name) ) ) )
+			if( ( pattern = IsPat( (STRPTR) FilePart(AROS_STRPTR_BUFFER(arg->wa_Name)) ) ) )
 			{
 				struct ExAllControl *eac;
 				struct ExAllData    *ead;
 				struct FileLock     *lock;
 				char   more;
-				((STRPTR)PathPart(arg->wa_Name))[0] = 0;
+				((STRPTR)PathPart(AROS_STRPTR_BUFFER(arg->wa_Name)))[0] = 0;
 
-				if((lock = (void *) Lock(arg->wa_Name, SHARED_LOCK)))
+				if((lock = (void *) Lock(AROS_STRPTR_BUFFER(arg->wa_Name), SHARED_LOCK)))
 				{
 					CurrentDir((BPTR) lock );
 					if ((eac = (void *) AllocDosObject(DOS_EXALLCONTROL,NULL)))
@@ -435,7 +436,7 @@ Project create_projects(Project ins_after, APTR args, ULONG nb)
 				FreeVec( pattern );
 			}
 			/* Given file contains no pattern */
-			else if( !new_file(&new, arg->wa_Name) )
+			else if( !new_file(&new, AROS_STRPTR_BUFFER(arg->wa_Name)) )
 				break;
 		}
 		CurrentDir((BPTR)cwd );
@@ -608,7 +609,7 @@ void update_panel_name( Project active )
 {
 	/* Assuming that active is the currently selected */
 	active->labwid = TextLength(&RPT, active->name,
-		active->labsize=strlen(active->name));
+		active->labsize=strlen(AROS_CSTR(active->name)));
 	if(active->state & MODIFIED)
 		active->labwid +=
 			(active->modwid=TextLength(&RPT, STR_MODIF, 1));

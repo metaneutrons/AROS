@@ -55,6 +55,14 @@
 
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE textDevsDatatypes[] = "DEVS:DataTypes";
+static UBYTE textBinary[] = "binary";
+static UBYTE textAscii[] = "ascii";
+static UBYTE textIff[] = "iff";
+static UBYTE textDirectory[] = "directory";
+
 
 #include <aros/macros.h>
 #include <aros/bigendianio.h>
@@ -276,7 +284,7 @@ int main(void)
             for(num = 1; num<WBenchMsg->sm_NumArgs; wa++)
             {
                 BPTR olddir = CurrentDir(wa->wa_Lock);
-                LoadDataType(sv, wa->wa_Name);
+                LoadDataType(sv, AROS_STRPTR_BUFFER(wa->wa_Name));
                 CurrentDir(olddir);
             }
 
@@ -300,7 +308,7 @@ int main(void)
                 {
                     if(DateScan(sv))
                     {
-                        currentResult = ScanDirectory(sv, "DEVS:DataTypes");
+                        currentResult = ScanDirectory(sv, textDevsDatatypes);
                         if(currentResult > result)
                         {
                             result = currentResult;
@@ -358,7 +366,7 @@ int main(void)
                                 cdt=(struct CompoundDataType *)(node-1);
                                 dth=cdt->DT.dtn_Header;
 
-                                Printf("%s, \"%s\"\n", dth->dth_BaseName, dth->dth_Name);
+                                Printf(AROS_CONST_STRPTR("%s, \"%s\"\n"), dth->dth_BaseName, dth->dth_Name);
                                 node = node->ln_Succ;
                             }
                         }
@@ -373,8 +381,6 @@ int main(void)
 
     return result;
 }
-
-
 
 /****** AddDataTypes/DateScan *************************************************
 *
@@ -427,8 +433,6 @@ BOOL DateScan(struct StackVars *sv)
     
     return result;
 }
-
-
 
 /****** AddDataTypes/ScanDirectory ********************************************
 *
@@ -573,39 +577,39 @@ struct DataTypesList *CreateDTList(struct StackVars *sv)
     
     if(dtl)
     {
-        if(!__FindNameNoCase(sv, &dtl->dtl_BinaryList, "binary"))
+        if(!__FindNameNoCase(sv, &dtl->dtl_BinaryList, textBinary))
         {
             CreateBasicType
             (
                 sv, &dtl->dtl_BinaryList, &dtl->dtl_SortedList,
-                "binary", DTF_BINARY, ID_BINARY, GID_SYSTEM
+                textBinary, DTF_BINARY, ID_BINARY, GID_SYSTEM
             );
         }
 
-        if(!__FindNameNoCase(sv, &dtl->dtl_ASCIIList, "ascii"))
+        if(!__FindNameNoCase(sv, &dtl->dtl_ASCIIList, textAscii))
         {
             CreateBasicType
             (
                 sv, &dtl->dtl_ASCIIList,  &dtl->dtl_SortedList,
-                "ascii", DTF_ASCII, ID_ASCII, GID_TEXT
+                textAscii, DTF_ASCII, ID_ASCII, GID_TEXT
             );
         }
 
-        if(!__FindNameNoCase(sv, &dtl->dtl_IFFList, "iff"))
+        if(!__FindNameNoCase(sv, &dtl->dtl_IFFList, textIff))
         {
             CreateBasicType
             (
                 sv, &dtl->dtl_IFFList, &dtl->dtl_SortedList,
-                "iff", DTF_IFF, ID_IFF, GID_SYSTEM
+                textIff, DTF_IFF, ID_IFF, GID_SYSTEM
             );
         }
 
-        if(!__FindNameNoCase(sv, &dtl->dtl_MiscList, "directory"))
+        if(!__FindNameNoCase(sv, &dtl->dtl_MiscList, textDirectory))
         {
             CreateBasicType
             (
                 sv, &dtl->dtl_MiscList, &dtl->dtl_SortedList,
-                "directory", DTF_MISC, ID_DIRECTORY, GID_SYSTEM
+                textDirectory, DTF_MISC, ID_DIRECTORY, GID_SYSTEM
             );
         }
     }
@@ -618,8 +622,6 @@ struct DataTypesList *CreateDTList(struct StackVars *sv)
     
     return dtl;
 }
-
-
 
 /****** AddDataTypes/CreateBasicType ******************************************
 *
@@ -648,18 +650,18 @@ struct CompoundDataType *CreateBasicType(struct StackVars *sv,
                                          UWORD Flags, ULONG ID, ULONG GroupID)
 {
     struct CompoundDataType *cdt;
-    ULONG AllocLen = sizeof(struct CompoundDataType) + strlen(name) + 1;
+    ULONG AllocLen = sizeof(struct CompoundDataType) + strlen(AROS_CSTR(name)) + 1;
     
     if((cdt = AllocVec(AllocLen, MEMF_PUBLIC | MEMF_CLEAR)))
     {
         cdt->DT.dtn_Header = &cdt->DTH;
         
-        strcpy((UBYTE*)(cdt + 1), name);
+        strcpy(AROS_CHAR_BUFFER((UBYTE*)(cdt + 1)), AROS_CSTR(name));
         
         cdt->DTH.dth_Name=
             cdt->DTH.dth_BaseName=
-            cdt->DT.dtn_Node1.ln_Name=
-            cdt->DT.dtn_Node2.ln_Name=(UBYTE*)(cdt + 1);
+            AROS_STRPTR_BUFFER(cdt->DT.dtn_Node1.ln_Name=
+            cdt->DT.dtn_Node2.ln_Name=AROS_CHAR_BUFFER((UBYTE*)(cdt + 1)));
 
         cdt->DTH.dth_GroupID = GroupID;
         cdt->DTH.dth_ID = ID;
@@ -678,8 +680,6 @@ struct CompoundDataType *CreateBasicType(struct StackVars *sv,
 
     return cdt;
 }
-
-
 
 /****** AddDataTypes/LoadDataType *********************************************
 *
@@ -878,7 +878,7 @@ struct CompoundDataType *CreateDataType(struct StackVars *sv,
                     bug("[AddDataTypes] pattern  = %s\n",        cdt->DTH.dth_Pattern);
                     bug("[AddDataTypes] masklen  = %d\n",        cdt->DTH.dth_MaskLen);
                 )
-                for(i = 0; i < cdt->DTH.dth_MaskLen; i++)
+                for(i = 0; i < (unsigned int)cdt->DTH.dth_MaskLen; i++)
                 {
                     cdt->DTH.dth_Mask[i] = AROS_BE2WORD(cdt->DTH.dth_Mask[i]);
                     D(bug("[AddDataTypes] mask[%d] = %04x (%c %c)\n", i,
@@ -927,7 +927,7 @@ struct CompoundDataType *CreateDataType(struct StackVars *sv,
 #else
                 TEXT CDname[256];
 
-                __sprintf(CDname,".%s.%s", name, TARGETCPU);
+                __sprintf(CDname,AROS_CONST_STRPTR(".%s.%s"), name, TARGETCPU);
                 D(bug("[AddDataTypes] Checking for '%s'\n", CDname);)
 
                 if((SegList = LoadSeg(CDname)))
@@ -950,8 +950,6 @@ struct CompoundDataType *CreateDataType(struct StackVars *sv,
     
     return cdt;
 }
-
-
 
 /****** AddDataTypes/AddDataType **********************************************
 *
@@ -1006,12 +1004,12 @@ struct CompoundDataType *AddDataType(struct StackVars *sv,
     
     if(typelist)
     {
-        cdt->DT.dtn_Node1.ln_Name = cdt->DT.dtn_Node2.ln_Name = cdt->DTH.dth_Name;
+        cdt->DT.dtn_Node1.ln_Name = cdt->DT.dtn_Node2.ln_Name = AROS_CHAR_BUFFER(cdt->DTH.dth_Name);
         
         Success = TRUE;
         
         if((!Stricmp(cdt->DTH.dth_Pattern, "#?")) ||
-           (!strlen(cdt->DTH.dth_Pattern)) )
+           (!strlen(AROS_CSTR(cdt->DTH.dth_Pattern))) )
         {
             cdt->FlagLong |= CFLGF_PATTERN_UNUSED;
         }
@@ -1019,7 +1017,7 @@ struct CompoundDataType *AddDataType(struct StackVars *sv,
         {
             cdt->FlagLong &= ~(CFLGF_PATTERN_UNUSED);
             
-            AllocSize = 2*strlen(cdt->DTH.dth_Pattern) + 2;
+            AllocSize = 2*strlen(AROS_CSTR(cdt->DTH.dth_Pattern)) + 2;
 
             if(!(cdt->ParsePatMem = AllocVec(AllocSize,
                                              MEMF_PUBLIC | MEMF_CLEAR)))
@@ -1059,7 +1057,7 @@ struct CompoundDataType *AddDataType(struct StackVars *sv,
         {
             if((oldcdt = (struct CompoundDataType*)__FindNameNoCase(sv,
                                                                     typelist,
-                                                                    cdt->DT.dtn_Node1.ln_Name)))
+                                                                    AROS_STRPTR_BUFFER(cdt->DT.dtn_Node1.ln_Name))))
             {
                 if (oldcdt->OpenCount)
                 {
@@ -1100,7 +1098,7 @@ struct CompoundDataType *AddDataType(struct StackVars *sv,
                     {
                         LONG DefaultStack = 4096;
                         BPTR file;
-                        ULONG AllocLen;
+                        LONG AllocLen;
                         BPTR SegList;
 
                         D(bug("[AddDataTypes] Attempting to open '%s'\n", cdt->Function);)
@@ -1146,7 +1144,7 @@ struct CompoundDataType *AddDataType(struct StackVars *sv,
                         cdt->DT.dtn_FunctionName=NULL;
                     }
                     
-                    if(cdt->DTH.dth_MaskLen > DTList->dtl_LongestMask)
+                    if((unsigned int)cdt->DTH.dth_MaskLen > DTList->dtl_LongestMask)
                     {
                         DTList->dtl_LongestMask = cdt->DTH.dth_MaskLen;
                     }
@@ -1168,8 +1166,6 @@ struct CompoundDataType *AddDataType(struct StackVars *sv,
     
     return cdt;
 }
-
-
 
 /****** AddDataTypes/DeleteDataType *******************************************
 *
@@ -1229,8 +1225,6 @@ void DeleteDataType(struct StackVars *sv, struct CompoundDataType *cdt)
     }
 }
 
-
-
 /****** AddDataTypes/AlphaInsert **********************************************
 *
 *   NAME
@@ -1264,8 +1258,6 @@ void AlphaInsert(struct StackVars *sv, struct List *list, struct Node *node)
 
     Insert(list, node, prev);
 }
-
-
 
 /****** AddDataTypes/__FindNameNoCase *****************************************
 *
@@ -1305,8 +1297,6 @@ struct Node *__FindNameNoCase(struct StackVars *sv, struct List *list,
 
     return result;
 }
-
-
 
 /****** AddDataTypes/ReadFunc *************************************************
 *
@@ -1389,7 +1379,7 @@ AROS_UFH4(LONG, AROS_SLIB_ENTRY(SeekFunc, AddDataTypes, 0),
     default: return -1;
     }
    
-    if (pos < 0 || pos >= HookBufSize)
+    if (pos < 0 || (unsigned int)pos >= HookBufSize)
         return -1;
 
     HookPosition = pos;
@@ -1432,8 +1422,6 @@ AROS_UFH3(UBYTE *, AROS_SLIB_ENTRY(AllocFunc, AddDataTypes, 0),
     AROS_USERFUNC_EXIT
 }
 
-
-
 /****** AddDataTypes/FreeFunc *************************************************
 *
 *   NAME
@@ -1466,8 +1454,6 @@ AROS_UFH3(void, AROS_SLIB_ENTRY(FreeFunc, AddDataTypes, 0),
 
     AROS_USERFUNC_EXIT
 }
-
-
 
 /******************************* STUB ROUTINES ********************************/
 

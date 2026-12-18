@@ -119,7 +119,7 @@ in6_control_locked(struct socket *so, int cmd, caddr_t data, struct ifnet *ifp)
                     break;
             }
         }
-        if(cmd == SIOCDIFADDR_IN6 && ia == NULL)
+        if((unsigned int)cmd == SIOCDIFADDR_IN6 && ia == NULL)
             return EADDRNOTAVAIL;
     /* FALLTHROUGH */
     case SIOCSIFADDR:
@@ -1280,7 +1280,7 @@ in6_ifevent(int event, struct ifnet *ifp)
 static int
 in6_ifcontrol(struct socket *so, int cmd, caddr_t data, struct ifnet *ifp)
 {
-    if(cmd == SIOCGLIFADDR)
+    if((unsigned int)cmd == SIOCGLIFADDR)
         return (in6_ifconf(cmd, data));
     if(cmd == NFC_LLINFO_RTMSG)
         return (nd6_llinfo_rtmsg((struct nfc_llinfo_rtmsg *)data));

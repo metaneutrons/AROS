@@ -724,7 +724,7 @@ drm_plane_from_index(struct drm_device *dev, int idx)
 	struct drm_plane *plane;
 
 	drm_for_each_plane(plane, dev)
-		if (idx == plane->index)
+		if ((unsigned int)idx == plane->index)
 			return plane;
 
 	return NULL;
@@ -839,7 +839,7 @@ int drm_mode_getplane_res(struct drm_device *dev, void *data,
 			continue;
 
 		if (drm_lease_held(file_priv, plane->base.id)) {
-			if (count < plane_resp->count_planes &&
+			if ((unsigned int)count < plane_resp->count_planes &&
 			    put_user(plane->base.id, plane_ptr + count))
 				return -EFAULT;
 			count++;

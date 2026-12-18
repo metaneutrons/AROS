@@ -97,6 +97,7 @@ tcp_input_defaults(void)
 #endif /* TUBA_INCLUDE */
 
 #include <kern/uipc_socket2_protos.h>
+#include <aros/text.h>
 #include <protos/kern/uipc_socket_protos.h>
 #include <net/netcore_map.h>        /* always the last include */
 //#include <netinet/tcp_subr_protos.h>
@@ -316,6 +317,23 @@ tcp_sack_rcvblocks(struct tcpcb *tp, int have, tcp_seq s)
 #define TCP_REASS_MAXQLEN 100
 
 /*
+ * All the connections' reassembly queues together hold at most a
+ * sixteenth of the clusters the pool may have, as FreeBSD's
+ * net.inet.tcp.reass.maxsegments (nmbclusters / 16): the bound above is
+ * one connection's, and many connections with a hole each would otherwise
+ * hold the whole pool between them - the interfaces' receive buffers
+ * included - with data the stack cannot give to anyone. The pool may grow
+ * (mb_autosize()), so the bound is worked out when it is used.
+ */
+int tcp_reass_qsize;            /* segments on all reassembly queues */
+
+static int
+tcp_reass_maxseg(void)
+{
+    return (int)((u_long)mbconfig.maxmem * 1024 / mbconfig.mclbytes / 16);
+}
+
+/*
  * th: the segment's TCP header, tlen: the length of its data, which is
  * what m holds. A segment in the queue is found by its header
  * (m_pkthdr.header), which carries the length of what is left of its data
@@ -364,10 +382,15 @@ struct mbuf *m;
      * stall for good.
      */
     if(th->th_seq != tp->rcv_nxt) {
+        /* one entry is kept for the segment at rcv_nxt (FreeBSD) */
+        if(tcp_reass_qsize + 1 >= tcp_reass_maxseg()) {
+            m_freem(m);
+            return (0);
+        }
         qlen = 0;
         for(q = tp->t_segq; q; q = q->m_nextpkt)
             qlen++;
-        if(qlen >= MAX(TCP_REASS_MAXQLEN,
+        if((unsigned long)qlen >= MAX(TCP_REASS_MAXQLEN,
                        so->so_rcv.sb_hiwat / MAX(tp->t_maxseg, *tp->t_inpcb->inp_family->inf_mssdflt))) {
             m_freem(m);
             return (0);
@@ -432,6 +455,7 @@ struct mbuf *m;
         else
             tp->t_segq = nq;
         m_freem(q);
+        tcp_reass_qsize--;
         q = nq;
     }
 
@@ -445,6 +469,7 @@ struct mbuf *m;
 
     queued = 1;
     qseq = th->th_seq;
+    tcp_reass_qsize++;
 
 present:
     /*
@@ -461,6 +486,7 @@ present:
         flags = GETTCP(q)->th_flags & TH_FIN;
         nq = q->m_nextpkt;
         tp->t_segq = nq;
+        tcp_reass_qsize--;
         q->m_nextpkt = NULL;
         if(so->so_state & SS_CANTRCVMORE)
             m_freem(q);
@@ -475,6 +501,26 @@ out:
     return (flags);
 
 #undef GETTCP
+}
+
+/*
+ * Free a connection's reassembly queue. The SACK blocks sent for it would
+ * report data no longer held: they go too, as FreeBSD's
+ * tcp_clean_sackreport() and OpenBSD do (RFC 2018 section 8 lets the
+ * receiver discard what it has not acknowledged).
+ */
+void
+tcp_reass_flush(struct tcpcb *tp)
+{
+    struct mbuf *q;
+
+    while((q = tp->t_segq) != NULL) {
+        tp->t_segq = q->m_nextpkt;
+        m_freem(q);
+        tcp_reass_qsize--;
+    }
+    tp->t_num_dsack_blks = 0;
+    tp->t_flagsext &= ~TF_SACK_GENERATE;
 }
 
 /*
@@ -971,7 +1017,7 @@ tcp_input(struct mbuf *m, int nhlen, const struct inetfamily *inf)
      * Get network and TCP header together in first mbuf.
      * Note: the family leaves its header in first mbuf.
      */
-    if(m->m_len < nhlen + sizeof(struct tcphdr)) {
+    if((unsigned long)m->m_len < nhlen + sizeof(struct tcphdr)) {
         if((m = m_pullup(m, nhlen + sizeof(struct tcphdr))) == 0) {
             tcpstat.tcps_rcvshort++;
             return;
@@ -1007,7 +1053,7 @@ tcp_input(struct mbuf *m, int nhlen, const struct inetfamily *inf)
      * pull out TCP options and adjust length.		XXX
      */
     off = th->th_off << 2;
-    if(off < sizeof(struct tcphdr) || off > tlen) {
+    if(off < (int)(sizeof(struct tcphdr)) || off > tlen) {
         tcpstat.tcps_rcvbadoff++;
         goto drop;
     }
@@ -1022,7 +1068,7 @@ tcp_input(struct mbuf *m, int nhlen, const struct inetfamily *inf)
         tcpstat.tcps_rcvbadoff++;
         goto drop;
     }
-    if(off > sizeof(struct tcphdr)) {
+    if(off > (int)(sizeof(struct tcphdr))) {
         /* the network header stays in front of the TCP header: an answer
          * built from this segment puts its own there (tcp_respond()) */
         if(m->m_len < nhlen + off) {
@@ -1146,7 +1192,7 @@ findpcb:
                 /* A SYN|ACK to a listening socket is invalid. */
                 if(tiflags & TH_ACK)
                     goto dropwithreset;
-                syncache_add(so, inf, &src, &dst, th, optp, optlen, m,
+                syncache_add(so, inf, &src, &dst, th, AROS_STRPTR_BUFFER(optp), optlen, m,
                              reuse ? &reuse_seq : NULL);
                 goto drop;
             }
@@ -1164,7 +1210,7 @@ findpcb:
                  * learns at once rather than by retransmitting until it
                  * times out.
                  */
-                switch(syncache_expand(so, inf, &src, &dst, th, optp, optlen,
+                switch(syncache_expand(so, inf, &src, &dst, th, AROS_STRPTR_BUFFER(optp), optlen,
                                        m, &nso)) {
                 case 1:
                     so = nso;
@@ -1175,7 +1221,7 @@ findpcb:
                      * carried (as FreeBSD's tcp_input()): else the
                      * connection has none until it sends data */
                     if(optp)
-                        tcp_dooptions(tp, optp, optlen, th, &to);
+                        tcp_dooptions(tp, AROS_STRPTR_BUFFER(optp), optlen, th, &to);
                     tcp_ack_rtt(tp, &to, th->th_ack);
                     goto step6;
                 case 0:
@@ -1201,7 +1247,7 @@ findpcb:
      * else do it below (after getting remote address).
      */
     if(optp && tp->t_state != TCPS_LISTEN)
-        tcp_dooptions(tp, optp, optlen, th,
+        tcp_dooptions(tp, AROS_STRPTR_BUFFER(optp), optlen, th,
                       &to);
 
     /*
@@ -1551,7 +1597,7 @@ trimthenstep6:
          * dropping FIN if necessary.
          */
         th->th_seq++;
-        if(tlen > tp->rcv_wnd) {
+        if((unsigned long)tlen > tp->rcv_wnd) {
             todrop = tlen - tp->rcv_wnd;
             m_adj(m, -todrop);
             tlen = tp->rcv_wnd;
@@ -2206,7 +2252,7 @@ process_ACK:
                 tp->snd_cwnd < 2 * (tp->snd_max - tp->snd_una)) {
             CC_ON_ACK(tp, acked);
         }
-        if(acked > so->so_snd.sb_cc) {
+        if((unsigned long)acked > so->so_snd.sb_cc) {
             tp->snd_wnd -= so->so_snd.sb_cc;
             sbdrop(&so->so_snd, (int)so->so_snd.sb_cc);
             ourfinisacked = 1;
@@ -3014,7 +3060,7 @@ int offer;
     if((bufsize = rt->rt_rmx.rmx_sendpipe) == 0)
 #endif
         bufsize = so->so_snd.sb_hiwat;
-    if(bufsize < mss)
+    if(bufsize < (unsigned long)mss)
         mss = bufsize;
     else {
         bufsize = roundup(bufsize, mss);
@@ -3028,7 +3074,7 @@ int offer;
     if((bufsize = rt->rt_rmx.rmx_recvpipe) == 0)
 #endif
         bufsize = so->so_rcv.sb_hiwat;
-    if(bufsize > mss) {
+    if(bufsize > (unsigned long)mss) {
         bufsize = roundup(bufsize, mss);
         if(bufsize > sb_max)
             bufsize = sb_max;
@@ -3051,7 +3097,7 @@ int offer;
          * the slow start threshhold, but set the
          * threshold to no less than 2*mss.
          */
-        tp->snd_ssthresh = MAX(2 * mss, rt->rt_rmx.rmx_ssthresh);
+        tp->snd_ssthresh = MAX(2UL * mss, rt->rt_rmx.rmx_ssthresh);
     }
 #endif
     if(inf->inf_flags & INF_RTREF)

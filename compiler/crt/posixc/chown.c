@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2013, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     POSIX.1-2008 chown() function
 */
@@ -70,7 +70,7 @@
         goto out;
 
     /* should some id not be changed */
-    if (owner == -1 || group == -1)
+    if (owner == (unsigned int)(-1) || group == (unsigned int)(-1))
     {
         if (!(fib = AllocDosObject(DOS_FIB, NULL)))
         {
@@ -85,10 +85,10 @@
         }
 
         /* set to previous id */
-        if (owner == -1)
+        if (owner == (unsigned int)(-1))
             owner = fib->fib_OwnerUID;
 
-        if (group == -1)
+        if (group == (unsigned int)(-1))
             group = fib->fib_OwnerGID;
 
         if (owner == fib->fib_OwnerUID && group == fib->fib_OwnerGID)

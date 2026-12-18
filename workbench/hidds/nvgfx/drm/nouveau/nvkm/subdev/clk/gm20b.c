@@ -203,7 +203,7 @@ gm20b_dvfs_calc_det_coeff(struct gm20b_clk *clk, s32 uv,
 	dvfs->dfs_ext_cal = DIV_ROUND_CLOSEST(uv - clk->uvdet_offs,
 					     clk->uvdet_slope);
 	/* should never happen */
-	if (abs(dvfs->dfs_ext_cal) >= BIT(DFS_DET_RANGE))
+	if ((unsigned long)(abs(dvfs->dfs_ext_cal)) >= BIT(DFS_DET_RANGE))
 		nvkm_error(subdev, "dfs_ext_cal overflow!\n");
 
 	dvfs->dfs_det_max = 0;
@@ -986,7 +986,7 @@ gm20b_clk_init_safe_fmax(struct gm20b_clk *clk)
 	/* find lowest voltage we can use */
 	vmin = volt->vid[0].uv;
 	for (i = 1; i < volt->vid_nr; i++) {
-		if (volt->vid[i].uv <= vmin) {
+		if (volt->vid[i].uv <= (unsigned int)vmin) {
 			vmin = volt->vid[i].uv;
 			id = volt->vid[i].vid;
 		}

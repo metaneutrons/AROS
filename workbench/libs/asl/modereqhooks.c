@@ -1,11 +1,12 @@
 /*
-    Copyright (C) 1995-2010, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     File requester specific code.
 */
 
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <proto/intuition.h>
@@ -311,8 +312,8 @@ STATIC BOOL SMGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
 #if USE_SHARED_COOLIMAGES
     struct ButtonInfo   bi[NUMBUTS] =
     {
-        { ID_BUTOK      , GetIR(ismreq)->ir_PositiveText , MSG_MODEREQ_POSITIVE_GAD, COOL_MONITORIMAGE_ID, &udata->OKBut         },
-        { ID_BUTCANCEL  , GetIR(ismreq)->ir_NegativeText , MSG_MODEREQ_NEGATIVE_GAD, COOL_CANCELIMAGE_ID , &udata->CancelBut  }
+        { ID_BUTOK      , GetIR(ismreq)->ir_PositiveText , MSG_MODEREQ_POSITIVE_GAD, COOL_MONITORIMAGE_ID, &udata->OKBut, .coolimage = 0 },
+        { ID_BUTCANCEL  , GetIR(ismreq)->ir_NegativeText , MSG_MODEREQ_NEGATIVE_GAD, COOL_CANCELIMAGE_ID , &udata->CancelBut, .coolimage = 0 }
     };
 #else
     struct ButtonInfo   bi[NUMBUTS] =
@@ -344,7 +345,7 @@ STATIC BOOL SMGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
     {
         if(!bi[i].text) bi[i].text = GetString(bi[i].deftextid, GetIR(ismreq)->ir_Catalog, AslBase);
 
-        x = TextLength(&ld->ld_DummyRP, bi[i].text, strlen(bi[i].text));
+        x = TextLength(&ld->ld_DummyRP, bi[i].text, strlen(AROS_CSTR(bi[i].text)));
 
 #if SREQ_COOL_BUTTONS
 #if USE_SHARED_COOLIMAGES
@@ -432,7 +433,7 @@ STATIC BOOL SMGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
             {GA_RelVerify       , TRUE                          },
             {ASLLV_Labels       , (IPTR)&udata->ListviewList    },
             {ASLLV_Font         , (IPTR)ld->ld_Font             },
-            {TAG_DONE                                           }
+            { TAG_DONE, 0 }
         };
 
         udata->Listview = gad = NewObjectA(AslBase->asllistviewclass, NULL, lv_tags);
@@ -463,7 +464,7 @@ STATIC BOOL SMGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
             {PGA_Total          , 20            },
             {PGA_Visible        , 1             },
             {GA_Previous        , (IPTR)gad     },
-            {TAG_DONE                           }
+            { TAG_DONE, 0 }
         };
 
         if (!makescrollergadget(&udata->ScrollGad, ld, scroller_tags, AslBase)) goto failure;
@@ -494,7 +495,7 @@ STATIC BOOL SMGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
             {GA_Height          , udata->ButHeight      },
             {GA_RelVerify       , TRUE                  },
             {GA_Image           , 0                     }, /* means we want a frame */
-            {TAG_DONE                                   }
+            { TAG_DONE, 0 }
         };
 
         for(i = 0; i < NUMBUTS; i++)
@@ -546,7 +547,7 @@ STATIC BOOL SMGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
             {GA_Previous        , (IPTR)gad             },
             {GA_UserData        , (IPTR)ld              },
             {GA_Disabled        , TRUE                  },
-            {TAG_DONE                                   }
+            { TAG_DONE, 0 }
         };
         WORD i2;
 
@@ -572,7 +573,7 @@ STATIC BOOL SMGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
         {
             if (!li[i].doit) continue;
 
-            label_tags[2].ti_Data = TextLength(&ld->ld_DummyRP, li[i].text, strlen(li[i].text));
+            label_tags[2].ti_Data = TextLength(&ld->ld_DummyRP, li[i].text, strlen(AROS_CSTR(li[i].text)));
             label_tags[0].ti_Data = x + w - label_tags[2].ti_Data;
             label_tags[4].ti_Data = (IPTR)li[i].text;
             label_tags[5].ti_Data = (IPTR)gad;
@@ -608,7 +609,7 @@ STATIC BOOL SMGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
                 {ASLCY_Labels           , (IPTR)&ismreq->ism_Overscan1Text},
                 {ASLCY_Active           , ismreq->ism_OverscanType - 1    },
                 {ASLCY_Font             , (IPTR)ld->ld_Font               },
-                {TAG_DONE                                                 }
+                { TAG_DONE, 0 }
 
             };
             static LONG labelids[] =
@@ -654,7 +655,7 @@ STATIC BOOL SMGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
                 {GA_TabCycle            , TRUE                           },
                 {STRINGA_MaxChars       , 8                              },
                 {STRINGA_Font           , (IPTR)ld->ld_Font              },
-                {TAG_DONE                                                }
+                { TAG_DONE, 0 }
             };
 
             /* Make width gadget */
@@ -697,7 +698,7 @@ STATIC BOOL SMGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
                 {GA_RelVerify           , TRUE                  },
                 {GA_UserData            , (IPTR)ld              },
                 {ASLCY_Font             , (IPTR)ld->ld_Font     },
-                {TAG_DONE                                       }
+                { TAG_DONE, 0 }
 
             };
 
@@ -748,7 +749,7 @@ STATIC BOOL SMGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
         struct TagItem eraser_tags[] =
         {
             {GA_Previous, (IPTR)gad},
-            {TAG_DONE}
+            { TAG_DONE, 0 }
         };
 
         udata->EraserGadget = gad = NewObjectA(AslBase->asleraserclass, NULL, eraser_tags);
@@ -765,13 +766,13 @@ STATIC BOOL SMGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
     {
         struct NewMenu nm[] =
         {
-            {NM_TITLE, (STRPTR)MSG_MODEREQ_MEN_CONTROL                                                  },
+            { .nm_Type = NM_TITLE, .nm_Label = (STRPTR)MSG_MODEREQ_MEN_CONTROL },
              {NM_ITEM, (STRPTR)MSG_MODEREQ_MEN_CONTROL_LASTMODE     , 0, 0, 0, (APTR)SMMEN_LASTMODE     },
              {NM_ITEM, (STRPTR)MSG_MODEREQ_MEN_CONTROL_NEXTMODE     , 0, 0, 0, (APTR)SMMEN_NEXTMODE     },
-             {NM_ITEM, NM_BARLABEL                                                                      },
+             { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
              {NM_ITEM, (STRPTR)MSG_MODEREQ_MEN_CONTROL_PROPERTIES   , 0, 0, 0, (APTR)SMMEN_PROPERTYLIST },
              {NM_ITEM, (STRPTR)MSG_MODEREQ_MEN_CONTROL_RESTORE      , 0, 0, 0, (APTR)SMMEN_RESTORE      },
-             {NM_ITEM, NM_BARLABEL                                                                      },
+             { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
              {NM_ITEM, (STRPTR)MSG_MODEREQ_MEN_CONTROL_OK           , 0, 0, 0, (APTR)SMMEN_OK           },
              {NM_ITEM, (STRPTR)MSG_MODEREQ_MEN_CONTROL_CANCEL       , 0, 0, 0, (APTR)SMMEN_CANCEL       },
             {NM_END                                                                                     }
@@ -781,7 +782,7 @@ STATIC BOOL SMGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
         {
             {GTMN_NewLookMenus  , TRUE                              },
             {GTMN_TextAttr      , (IPTR)GetIR(ismreq)->ir_TextAttr  },
-            {TAG_DONE                                               }
+            { TAG_DONE, 0 }
         };
 
         if (menu_tags[1].ti_Data == 0) menu_tags[1].ti_Tag = TAG_IGNORE;

@@ -312,7 +312,7 @@ The following 17 libraries are natively thunked (m68k calls → native AROS):
 | gadtools.library | 18 | — | 18 | GadTools gadget toolkit |
 | asl.library | 8 | 8 | 8 | File/font/screenmode requesters (the manual thunks take over all eight calls) |
 | commodities.library | 29 | — | 29 | Input event handling |
-| cybergraphics.library | 24 | — | 24 | RTG (retargetable graphics) |
+| cybergraphics.library | 23 | 15 | 24 | RTG (retargetable graphics) |
 | datatypes.library | 30 | — | 30 | Multimedia data type system |
 | diskfont.library | 3 | — | 3 | Disk-based font loading |
 | expansion.library | 22 | — | 22 | Expansion board management |
@@ -360,10 +360,20 @@ within the emulator.
 - A commodities broker stays registered when its program ends. Object deletion
   can leave stale handles, a deleted parent can leave its children linked to
   freed storage, and a live object can still name a deleted port.
+- `LockBitMapTagList` with `LBMI_BASEADDRESS` returns NULL when the bitmap's
+  pixels are not in the program's memory.
 
 ### Device I/O
 
 - Endianness issues for structured (non-byte) io_Data buffers
+- `CloseDevice()`, task exit and context teardown poll eligible in-flight
+  requests for a bounded time before closing or deferring; a close that
+  defers stays deferred until a later `CloseDevice()` retry or context
+  teardown. A request retained on a departed Process port cannot be closed
+  by a surviving task. Requests a child leaves outstanding hold only that
+  child's storage until those slots are collected, released or resubmitted
+  after completion, or until teardown, and outstanding I/O at teardown can
+  keep the program's memory allocated.
 
 ### Shadow System
 

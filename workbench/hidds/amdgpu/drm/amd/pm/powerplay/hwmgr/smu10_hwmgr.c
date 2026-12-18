@@ -1448,7 +1448,8 @@ static int conv_power_profile_to_pplib_workload(int power_profile)
 
 static int smu10_get_power_profile_mode(struct pp_hwmgr *hwmgr, char *buf)
 {
-	uint32_t i, size = 0;
+	uint32_t i;
+	int size = 0;
 	static const uint8_t
 		profile_mode_setting[6][4] = {{70, 60, 0, 0,},
 						{70, 60, 1, 3,},

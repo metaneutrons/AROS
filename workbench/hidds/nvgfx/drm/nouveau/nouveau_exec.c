@@ -367,7 +367,7 @@ nouveau_exec_ioctl_exec(struct drm_device *dev,
 		return nouveau_abi16_put(abi16, -ENOSYS);
 
 	list_for_each_entry(chan16, &abi16->channels, head) {
-		if (chan16->chan->chid == req->channel) {
+		if ((unsigned int)chan16->chan->chid == req->channel) {
 			chan = chan16->chan;
 			break;
 		}
@@ -383,7 +383,7 @@ nouveau_exec_ioctl_exec(struct drm_device *dev,
 		return nouveau_abi16_put(abi16, -ENOSYS);
 
 	push_max = nouveau_exec_push_max_from_ib_max(chan->chan.gpfifo.max);
-	if (unlikely(req->push_count > push_max)) {
+	if (unlikely(req->push_count > (unsigned int)push_max)) {
 		NV_PRINTK(err, cli, "pushbuf push count exceeds limit: %d max %d\n",
 			  req->push_count, push_max);
 		return nouveau_abi16_put(abi16, -EINVAL);

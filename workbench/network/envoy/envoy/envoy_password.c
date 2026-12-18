@@ -6,6 +6,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/utility.h>
 #include <proto/intuition.h>
 #include <libraries/mui.h>
@@ -33,11 +34,11 @@ static const struct ReqTagMap pwmap[] =
 
 static BOOL Acceptable(struct Req *req, struct PwReq *pw)
 {
-    ReqGetString(req, 0, pw->TypedOld, sizeof(pw->TypedOld));
-    ReqGetString(req, 1, pw->New, sizeof(pw->New));
-    ReqGetString(req, 2, pw->Repeat, sizeof(pw->Repeat));
+    ReqGetString(req, 0, AROS_STRPTR_BUFFER(pw->TypedOld), sizeof(pw->TypedOld));
+    ReqGetString(req, 1, AROS_STRPTR_BUFFER(pw->New), sizeof(pw->New));
+    ReqGetString(req, 2, AROS_STRPTR_BUFFER(pw->Repeat), sizeof(pw->Repeat));
 
-    if (pw->HasOld && !pw->OldLen && strcmp(pw->TypedOld, pw->Old))
+    if (pw->HasOld && !pw->OldLen && strcmp(pw->TypedOld, AROS_CSTR(pw->Old)))
         return FALSE;
     if (strcmp(pw->New, pw->Repeat))
         return FALSE;
@@ -46,7 +47,7 @@ static BOOL Acceptable(struct Req *req, struct PwReq *pw)
         CONST_STRPTR old = pw->HasOld ? (CONST_STRPTR)(pw->OldLen ? (STRPTR)pw->TypedOld : pw->Old) : NULL;
         if (strlen(pw->New) < 6)
             return FALSE;
-        if (old && !strcmp(pw->New, old))
+        if (old && !strcmp(pw->New, AROS_CSTR(old)))
             return FALSE;
     }
     return TRUE;
@@ -107,8 +108,8 @@ static BOOL PwEvent(struct Req *req, ULONG id)
         if (!Acceptable(req, pw))
             return TRUE;
         if (pw->HasOld && pw->OldLen)
-            ReqCopyOut(pw->Old, pw->OldLen, pw->TypedOld);
-        ReqCopyOut(pw->NewBuff, pw->NewLen, pw->New);
+            ReqCopyOut(pw->Old, pw->OldLen, AROS_CONST_STRPTR(pw->TypedOld));
+        ReqCopyOut(pw->NewBuff, pw->NewLen, AROS_CONST_STRPTR(pw->New));
         req->Result = TRUE;
         return FALSE;
     }

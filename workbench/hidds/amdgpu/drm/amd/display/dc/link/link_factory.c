@@ -403,7 +403,7 @@ static void link_destruct(struct dc_link *link)
 	if (link->local_sink)
 		dc_sink_release(link->local_sink);
 
-	for (i = 0; i < link->sink_count; ++i)
+	for (i = 0; (unsigned int)i < link->sink_count; ++i)
 		dc_sink_release(link->remote_sinks[i]);
 }
 

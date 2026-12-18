@@ -183,7 +183,7 @@ void dcn201_init_blank(
 
 	/* get the OPTC source */
 	tg->funcs->get_optc_source(tg, &num_opps, &opp_id_src0, &opp_id_src1);
-	ASSERT(opp_id_src0 < dc->res_pool->res_cap->num_opp);
+	ASSERT(opp_id_src0 < (unsigned int)dc->res_pool->res_cap->num_opp);
 	opp = dc->res_pool->opps[opp_id_src0];
 
 	opp->funcs->opp_set_disp_pattern_generator(
@@ -269,7 +269,7 @@ void dcn201_init_hw(struct dc *dc)
 		read_mmhub_vm_setup(hws);
 
 	/* Blank pixel data with OPP DPG */
-	for (i = 0; i < res_pool->timing_generator_count; i++) {
+	for (i = 0; (unsigned int)i < res_pool->timing_generator_count; i++) {
 		struct timing_generator *tg = res_pool->timing_generators[i];
 
 		if (tg->funcs->is_tg_enabled(tg)) {
@@ -277,14 +277,14 @@ void dcn201_init_hw(struct dc *dc)
 		}
 	}
 
-	for (i = 0; i < res_pool->timing_generator_count; i++) {
+	for (i = 0; (unsigned int)i < res_pool->timing_generator_count; i++) {
 		struct timing_generator *tg = res_pool->timing_generators[i];
 
 		if (tg->funcs->is_tg_enabled(tg))
 			tg->funcs->lock(tg);
 	}
 
-	for (i = 0; i < res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < res_pool->pipe_count; i++) {
 		struct dpp *dpp = res_pool->dpps[i];
 
 		dpp->funcs->dpp_reset(dpp);
@@ -301,7 +301,7 @@ void dcn201_init_hw(struct dc *dc)
 			res_pool->opps[i]->mpcc_disconnect_pending[j] = false;
 	}
 
-	for (i = 0; i < res_pool->timing_generator_count; i++) {
+	for (i = 0; (unsigned int)i < res_pool->timing_generator_count; i++) {
 		struct timing_generator *tg = res_pool->timing_generators[i];
 		struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[i];
 		struct hubp *hubp = res_pool->hubps[i];
@@ -330,14 +330,14 @@ void dcn201_init_hw(struct dc *dc)
 	for (i = 0; i < res_pool->res_cap->num_dwb; i++)
 		res_pool->dwbc[i]->mcif = res_pool->mcif_wb[i];
 
-	for (i = 0; i < res_pool->timing_generator_count; i++) {
+	for (i = 0; (unsigned int)i < res_pool->timing_generator_count; i++) {
 		struct timing_generator *tg = res_pool->timing_generators[i];
 
 		if (tg->funcs->is_tg_enabled(tg))
 			tg->funcs->unlock(tg);
 	}
 
-	for (i = 0; i < res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[i];
 
 		dc->hwss.disable_plane(dc, context, pipe_ctx);
@@ -346,13 +346,13 @@ void dcn201_init_hw(struct dc *dc)
 		pipe_ctx->plane_res.hubp = NULL;
 	}
 
-	for (i = 0; i < res_pool->timing_generator_count; i++) {
+	for (i = 0; (unsigned int)i < res_pool->timing_generator_count; i++) {
 		struct timing_generator *tg = res_pool->timing_generators[i];
 
 		tg->funcs->tg_init(tg);
 	}
 
-	for (i = 0; i < res_pool->audio_count; i++) {
+	for (i = 0; (unsigned int)i < res_pool->audio_count; i++) {
 		struct audio *audio = res_pool->audios[i];
 
 		audio->funcs->hw_init(audio);
@@ -591,7 +591,7 @@ void dcn201_set_dmdata_attributes(struct pipe_ctx *pipe_ctx)
 void dcn201_unblank_stream(struct pipe_ctx *pipe_ctx,
 		struct dc_link_settings *link_settings)
 {
-	struct encoder_unblank_param params = { { 0 } };
+	struct encoder_unblank_param params = { 0 };
 	struct dc_stream_state *stream = pipe_ctx->stream;
 	struct dc_link *link = stream->link;
 	struct dce_hwseq *hws = link->dc->hwseq;

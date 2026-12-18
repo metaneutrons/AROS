@@ -2,7 +2,7 @@
 #define _AROS_TYPES_LOCALE_T_H
 
 /*
-    Copyright © 2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 2025-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     Desc: locale_t type definition

@@ -2,7 +2,7 @@
 #define _AROS_TYPES_WCTYPE_T_H
 
 /*
-    Copyright © 2020-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 2020-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     wctype_t definition for AROS

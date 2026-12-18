@@ -1,4 +1,5 @@
 #include <dos/dos.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <exec/exec.h>
 #include <proto/exec.h>
@@ -82,5 +83,5 @@ void PM_Prefs_Load(STRPTR file)
 *****************************************************************************/
 void __saveds __asm PM_ReloadPrefs(void)
 {
-	PM_Prefs_Load(PMP_PATH);
+	PM_Prefs_Load(AROS_STRPTR_BUFFER(PMP_PATH));
 }

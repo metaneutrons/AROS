@@ -766,7 +766,7 @@ amdgpu_userq_restore_all(struct amdgpu_userq_mgr *uq_mgr)
 
 static int amdgpu_userq_validate_vm(void *param, struct amdgpu_bo *bo)
 {
-	struct ttm_operation_ctx ctx = { false, false };
+	struct ttm_operation_ctx ctx = { 0 };
 
 	amdgpu_bo_placement_from_domain(bo, bo->allowed_domains);
 	return ttm_bo_validate(&bo->tbo, &bo->placement, &ctx);
@@ -777,7 +777,7 @@ static int
 amdgpu_userq_bo_validate(struct amdgpu_device *adev, struct drm_exec *exec,
 			 struct amdgpu_vm *vm)
 {
-	struct ttm_operation_ctx ctx = { false, false };
+	struct ttm_operation_ctx ctx = { 0 };
 	struct amdgpu_bo_va *bo_va;
 	struct amdgpu_bo *bo;
 	int ret;
@@ -995,7 +995,7 @@ void amdgpu_userq_mgr_fini(struct amdgpu_userq_mgr *userq_mgr)
 	struct amdgpu_device *adev = userq_mgr->adev;
 	struct amdgpu_usermode_queue *queue;
 	struct amdgpu_userq_mgr *uqm, *tmp;
-	uint32_t queue_id;
+	int queue_id;
 
 	cancel_delayed_work_sync(&userq_mgr->resume_work);
 

@@ -14,6 +14,75 @@
  */
 
 #include "debug.h"
+#include <aros/text.h>
+
+static UBYTE textSClassBase08lxLdBytesBindingsListDamaged[] = "%s: class base %08lx (%ld bytes) bindings list damaged (%08lx/%08lx/%08lx) - reinitialised.";
+static UBYTE textHidInputFromSConnectedToInputDevice[] = "HID input from '%s' connected to input.device.";
+static UBYTE textBindingToSFailedS[] = "Binding to '%s' failed: %s.";
+static UBYTE textHidInputFromSReleased[] = "HID input from '%s' released.";
+static UBYTE textHidKeyboardsMiceJoypadsAndOtherHumanInte[] = "HID keyboards, mice, joypads and other human interface devices";
+static UBYTE textSendingSReportLdLdBytesFailedSLd[] = "Sending %s report %ld (%ld bytes) failed: %s (%ld).";
+static UBYTE textOpeningTheHidControlChannelFailedSLd[] = "Opening the HID control channel failed: %s (%ld).";
+static UBYTE textReadingInputReportsFailedSLd[] = "Reading input reports failed: %s (%ld).";
+static UBYTE textHidDeviceHasNoInputItemsInputDisabled[] = "HID device has no input items, input disabled.";
+static UBYTE textReloadingConfiguration[] = "Reloading configuration...";
+static UBYTE textErrorParsingTheHidReportMap[] = "Error parsing the HID report map!";
+static UBYTE textNoInputReportEndpointFound[] = "No input report endpoint found.";
+static UBYTE textFailedToCreateMessagePort[] = "failed to create message port";
+static UBYTE textFailedToOpenInputDevice[] = "failed to open input.device";
+static UBYTE textFailedToAllocateIoRequest[] = "failed to allocate IO request";
+static UBYTE textDevice[] = "device";
+static UBYTE textTheHidSdpRecordOfSCarriesNoReportDescrip[] = "The HID SDP record of '%s' carries no report descriptor.";
+static UBYTE textTheHidServiceOfSHasNoReportMapCharacteri[] = "The HID service of '%s' has no Report Map characteristic (0x2a4b) - characteristics not enumerated?";
+static UBYTE textCannotReadTheHidReportMapOfSErrorLdAtt0x[] = "Cannot read the HID report map of '%s' (error %ld, ATT 0x%02lx)%s.";
+static UBYTE textTheHidReportMapOfSLdBytesCouldNotBeParse[] = "The HID report map of '%s' (%ld bytes) could not be parsed.";
+static UBYTE textMap03ldS[] = "map[%03ld]: %s";
+static UBYTE textCanTDebugHidReportNhrNullN[] = "Can't debug HID Report: nhr=NULL!\n";
+static UBYTE textCanTDebugHidReportReportbufNullN[] = "Can't debug HID Report: ReportBuf=NULL!\n";
+static UBYTE textHidReport02lxDebugLdBytes[] = "HID Report %02lx Debug (%ld bytes):";
+static UBYTE textHidErrorAt04lxLongItemsLxLenLdAreNotSpec[] = "HID Error at %04lx: Long items (%lx, len=%ld) are not specified in the spec!";
+static UBYTE textHidErrorAt04lxNoCollectionOpen[] = "HID Error at %04lx: No collection open!";
+static UBYTE textHidErrorAt04lxLogicalminAndMaxForItemMis[] = "HID Error at %04lx: LogicalMin and Max for item missing, assuming %ld-%ld (%ld)!";
+static UBYTE textHidErrorAt04lxLogicalminForItemMissingAs[] = "HID Error at %04lx: LogicalMin for item missing, assuming 0!";
+static UBYTE textHidErrorAt04lxLogicalmaxForItemMissingAs[] = "HID Error at %04lx: LogicalMax for item missing, assuming %ld!";
+static UBYTE textHidErrorAt04lxMandatoryItemMissing[] = "HID Error at %04lx: Mandatory item missing!";
+static UBYTE textHidReportMapReservedMainItem02lxLxAt04lx[] = "HID report map: reserved Main item %02lx(%lx) at %04lx skipped.";
+static UBYTE textHidErrorAt04lxPopFromHidStackWithoutPush[] = "HID Error at %04lx: Pop from HID stack without push!";
+static UBYTE textHidErrorAt04lxReservedGlobal02lxLx[] = "HID Error at %04lx: Reserved_GLOBAL_%02lx(%lx)";
+static UBYTE textHidStringIndexLd[] = "HID String Index %ld";
+static UBYTE textHidStringIndexRangeLdLd[] = "HID String Index Range %ld - %ld";
+static UBYTE textHidReportDelimitersNotReallySupported[] = "HID Report Delimiters not really supported!";
+static UBYTE textHidErrorAt04lxReservedLocal02lxLx[] = "HID Error at %04lx: Reserved_LOCAL_%02lx(%lx)";
+static UBYTE textHidErrorAt04lxReserved02lx[] = "HID Error at %04lx: Reserved_%02lx";
+static UBYTE textGeneratingSpecialAiptekUsbTabletInitSequ[] = "Generating special AipTek USB Tablet init sequence.";
+static UBYTE textAiptekNoCommandLdOrDataLdFeature[] = "AipTek: No command (%ld) or data (%ld) feature!";
+static UBYTE textGeneratingSpecialWacomUsbTabletInitSeque[] = "Generating special Wacom USB Tablet init sequence.";
+static UBYTE textAddingSpecialHid2hciLogitechBluetoothIni[] = "Adding special HID2HCI Logitech Bluetooth init sequence, but deactivated!";
+static UBYTE textThisInitSequenceWouldDisableHidUsageAndE[] = "This init sequence would disable HID usage and enable pure Bluetooth use!";
+static UBYTE textIfYouWantToUseThisDongleForBluetoothSwit[] = "If you want to use this dongle for Bluetooth, switch the NOP-Startup-Actions to type Output!";
+static UBYTE textUnknown[] = "unknown";
+static UBYTE textParseErrorEmptyArrayValueStringNotAllowe[] = "Parse error: Empty array value string not allowed.";
+static UBYTE textParseErrorTargetArrayHasNoSpace[] = "Parse error: Target array has no space!";
+static UBYTE textParseErrorSyntaxErrorInS0[] = "Parse error: Syntax error in S0!";
+static UBYTE textParseErrorSyntaxErrorInS1[] = "Parse error: Syntax error in S1!";
+static UBYTE textParseErrorSyntaxErrorInS2[] = "Parse error: Syntax error in S2!";
+static UBYTE textParseErrorSyntaxErrorInS3[] = "Parse error: Syntax error in S3!";
+static UBYTE textParseErrorSyntaxErrorInS5[] = "Parse error: Syntax error in S5!";
+static UBYTE textParseErrorExcessiveElementsIgnored[] = "Parse error: Excessive elements ignored!";
+static UBYTE textLastActionHero[] = "Last Action Hero";
+static UBYTE textItSYourFaultIMSureCouldnTCreateSubtaskFo[] = "It's your fault! I'm sure! Couldn't create subtask for launching!";
+static UBYTE textLastActionHeroSuccessfullyLaunched[] = "Last Action Hero successfully launched!";
+static UBYTE textSIsNoGoodReally[] = "'%s' is no good. Really.";
+static UBYTE textArgl[] = "Argl!";
+static UBYTE textDonTYouEverSayNSNtoMeAgain[] = "Don't you ever say\n'%s'\nto me again!";
+static UBYTE textTerriblySorry[] = "Terribly sorry!";
+static UBYTE textOffenderSurvivedExecutionOfNSNwithErrorC[] = "Offender survived execution of\n'%s'\nwith error code %ld.";
+static UBYTE textGetMeAShotgunThen[] = "Get me a shotgun then!";
+static UBYTE textDoYouReallyThinkNSNisANiceAndWittyNconso[] = "Do you really think\n'%s'\nis a nice and witty\nconsole window? Well, it's not!";
+static UBYTE textILlUseThatStringToHangMyself[] = "I'll use that string to hang myself!";
+static UBYTE textDoesSMakeASoundNinTheWoodsWhenItWasChopp[] = "Does '%s' make a sound\nin the woods, when it was chopped\nbut nobody was looking at it?";
+static UBYTE textNoCouldnTLoadIt[] = "No! Couldn't load it!";
+
 
 #include "numtostr.h"
 #include "bthid.h"
@@ -29,7 +98,7 @@ static LONG _rand(struct BTHidBase *nh)
 }
 
 /* /// "Lib Stuff" */
-const STRPTR GM_UNIQUENAME(libname) = MOD_NAME_STRING;
+const STRPTR GM_UNIQUENAME(libname) = AROS_STRPTR_BUFFER(MOD_NAME_STRING);
 
 /* The bindings list lives in the library base; it has been found zeroed
    at the first class method call on riscv64 - report and repair rather
@@ -45,7 +114,7 @@ static void bCheckBase(LIBBASETYPEPTR nh, CONST_STRPTR where)
     if((BluetoothBase = OpenLibrary("bluetooth.library", 1)))
     {
         btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname),
-                       "%s: class base %08lx (%ld bytes) bindings list damaged (%08lx/%08lx/%08lx) - reinitialised.",
+                       textSClassBase08lxLdBytesBindingsListDamaged,
                        where, (IPTR) nh, (ULONG) sizeof(struct BTHidBase),
                        (IPTR) nh->nh_Interfaces.lh_Head, (IPTR) nh->nh_Interfaces.lh_Tail,
                        (IPTR) nh->nh_Interfaces.lh_TailPred);
@@ -88,7 +157,7 @@ static int GM_UNIQUENAME(libInit)(LIBBASETYPEPTR nh)
 static int GM_UNIQUENAME(libOpen)(LIBBASETYPEPTR nh)
 {
     KPRINTF(10, ("libOpen nh: 0x%08lx\n", nh));
-    bCheckBase(nh, "libOpen");
+    bCheckBase(nh, AROS_CONST_STRPTR("libOpen"));
     GM_UNIQUENAME(bLoadClassConfig)(nh);
     return(TRUE);
 }
@@ -259,7 +328,7 @@ struct BTHidBinding * GM_UNIQUENAME(bForceServiceBinding)(struct BTHidBase *nh, 
 
         GM_UNIQUENAME(bLoadBindingConfig)(nhb, FALSE);
 
-        btSafeRawDoFmt(buf, 64, "bthid.class<%08lx>", (IPTR) nhb);
+        btSafeRawDoFmt(buf, 64, AROS_CONST_STRPTR("bthid.class<%08lx>"), (IPTR) nhb);
         nhb->nhb_ReadySignal = SIGB_SINGLE;
         nhb->nhb_ReadySigTask = FindTask(NULL);
         SetSignal(0, SIGF_SINGLE);
@@ -271,7 +340,7 @@ struct BTHidBinding * GM_UNIQUENAME(bForceServiceBinding)(struct BTHidBase *nh, 
             {
                 nhb->nhb_ReadySigTask = NULL;
                 btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                               "HID input from '%s' connected to input.device.",
+                               textHidInputFromSConnectedToInputDevice,
                                devname ? devname : (STRPTR) "device");
                 Forbid();
                 AddTail(&nh->nh_Interfaces, &nhb->nhb_Node);
@@ -281,7 +350,7 @@ struct BTHidBinding * GM_UNIQUENAME(bForceServiceBinding)(struct BTHidBase *nh, 
             }
         }
         btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname),
-                       "Binding to '%s' failed: %s.",
+                       textBindingToSFailedS,
                        devname ? devname : (STRPTR) "device",
                        tmptask ? (STRPTR) "task died during init"
                                : (STRPTR) "btSpawnSubTask failed");
@@ -341,7 +410,7 @@ void GM_UNIQUENAME(bReleaseServiceBinding)(struct BTHidBase *nh, struct BTHidBin
     }
     btGetAttrs(BGA_DEVICE, nhb->nhb_Device, BDA_Name, &devname, TAG_END);
     btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                   "HID input from '%s' released.",
+                   textHidInputFromSReleased,
                    devname ? devname : (STRPTR) "device");
     Forbid();
     Remove(&nhb->nhb_Node);
@@ -429,7 +498,7 @@ AROS_LH3(LONG, btcGetAttrsA,
              }
              if((ti = FindTagItem(BCCA_Description, tags)))
              {
-                 *((STRPTR *) ti->ti_Data) = "HID keyboards, mice, joypads and other human interface devices";
+                 *((STRPTR *) ti->ti_Data) = textHidKeyboardsMiceJoypadsAndOtherHumanInte;
                  count++;
              }
              if((ti = FindTagItem(BCCA_HasClassCfgGUI, tags)))
@@ -601,7 +670,7 @@ AROS_LH2(SIPTR, btcDoMethodA,
     struct BTHidBinding *nhb;
 
     KPRINTF(10, ("Do Method %ld\n", methodid));
-    bCheckBase(nh, "btcDoMethodA");
+    bCheckBase(nh, AROS_CONST_STRPTR("btcDoMethodA"));
     switch(methodid)
     {
         case BCM_AttemptServiceBinding:
@@ -818,7 +887,7 @@ BOOL GM_UNIQUENAME(bLoadBindingConfig)(struct BTHidBinding *nhb, BOOL gui)
     }
     if(gui && !nhb->nhb_HCGUITask)
     {
-        btSpawnSubTask(MOD_NAME_STRING " Control GUI", GM_UNIQUENAME(bHIDCtrlGUITask), nhb);
+        btSpawnSubTask(AROS_STRPTR_BUFFER(MOD_NAME_STRING " Control GUI"), GM_UNIQUENAME(bHIDCtrlGUITask), nhb);
     }
     Permit();
     CloseLibrary(BluetoothBase);
@@ -838,7 +907,7 @@ LONG GM_UNIQUENAME(bOpenBindingCfgWindow)(struct BTHidBase *nh, struct BTHidBind
     Forbid();
     if(!nhb->nhb_GUITask)
     {
-        if((nhb->nhb_GUITask = btSpawnSubTask(MOD_NAME_STRING " GUI", GM_UNIQUENAME(bGUITask), nhb)))
+        if((nhb->nhb_GUITask = btSpawnSubTask(AROS_STRPTR_BUFFER(MOD_NAME_STRING " GUI"), GM_UNIQUENAME(bGUITask), nhb)))
         {
             Permit();
             CloseLibrary(BluetoothBase);
@@ -1015,9 +1084,9 @@ static void bSendReport(struct BTHidBinding *nhb, UWORD reportid, UBYTE type, UB
     if(ioerr)
     {
         btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname),
-                       "Sending %s report %ld (%ld bytes) failed: %s (%ld).",
+                       textSendingSReportLdLdBytesFailedSLd,
                        (type == 2) ? "output" : "feature", (ULONG) reportid, len,
-                       btNumToStr(BNTS_IOERR, ioerr, "unknown"), ioerr);
+                       btNumToStr(BNTS_IOERR, ioerr, ((UBYTE[]){"unknown"})), ioerr);
     }
 }
 /* \\\ */
@@ -1079,8 +1148,8 @@ static void bCtrlDone(struct BTHidBinding *nhb)
         if(!nhb->nhb_CtrlRetryMS)
         {
             btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                           "Opening the HID control channel failed: %s (%ld).",
-                           btNumToStr(BNTS_IOERR, ioerr, "unknown"), ioerr);
+                           textOpeningTheHidControlChannelFailedSLd,
+                           btNumToStr(BNTS_IOERR, ioerr, ((UBYTE[]){"unknown"})), ioerr);
         }
         ms = nhb->nhb_CtrlRetryMS = nhb->nhb_CtrlRetryMS ?
              ((nhb->nhb_CtrlRetryMS < 16000) ? nhb->nhb_CtrlRetryMS * 2 : 16000) : 1000;
@@ -1211,8 +1280,8 @@ static void bHandleReport(struct BTHidBinding *nhb, UWORD n)
         if(ioerr != nhb->nhb_LastErr)
         {
             btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                           "Reading input reports failed: %s (%ld).",
-                           btNumToStr(BNTS_IOERR, ioerr, "unknown"), ioerr);
+                           textReadingInputReportsFailedSLd,
+                           btNumToStr(BNTS_IOERR, ioerr, ((UBYTE[]){"unknown"})), ioerr);
             nhb->nhb_LastErr = ioerr;
         }
         btDelayMS(250);
@@ -1265,13 +1334,13 @@ AROS_UFH0(void, GM_UNIQUENAME(bHidTask))
         Forbid();
         if(!nhb->nhb_HCGUITask)
         {
-            btSpawnSubTask(MOD_NAME_STRING " Control GUI", (APTR) GM_UNIQUENAME(bHIDCtrlGUITask), nhb);
+            btSpawnSubTask(AROS_STRPTR_BUFFER(MOD_NAME_STRING " Control GUI"), (APTR) GM_UNIQUENAME(bHIDCtrlGUITask), nhb);
         }
         Permit();
 
         if(!nhb->nhb_HasInItems)
         {
-            btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname), "HID device has no input items, input disabled.");
+            btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname), textHidDeviceHasNoInputItemsInputDisabled);
         }
         nhb->nhb_ReloadCfg = FALSE;
         nhb->nhb_Running = TRUE;
@@ -1324,7 +1393,7 @@ AROS_UFH0(void, GM_UNIQUENAME(bHidTask))
             if(nhb->nhb_ReloadCfg)
             {
                 bCtrlDetach(nhb);
-                btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), "Reloading configuration...");
+                btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), textReloadingConfiguration);
                 Forbid();
                 nhb->nhb_ReadySignal = SIGB_SINGLE;
                 nhb->nhb_ReadySigTask = FindTask(NULL);
@@ -1363,7 +1432,7 @@ AROS_UFH0(void, GM_UNIQUENAME(bHidTask))
                     bAddExtraReport(nhb);
                     bCtrlAttach(nhb);
                 } else {
-                    btAddErrorMsg(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname), "Error parsing the HID report map!");
+                    btAddErrorMsg(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname), textErrorParsingTheHidReportMap);
                     sigs |= SIGBREAKF_CTRL_C;
                 }
                 nhb->nhb_ReloadCfg = FALSE;
@@ -1474,7 +1543,7 @@ static BOOL bOpenReportChannels(struct BTHidBinding *nhb)
     }
     if(!nhb->nhb_NumCh && nhb->nhb_HasInItems)
     {
-        btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname), "No input report endpoint found.");
+        btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname), textNoInputReportEndpointFound);
         return(FALSE);
     }
     return(TRUE);
@@ -1575,7 +1644,7 @@ struct BTHidBinding * GM_UNIQUENAME(bAllocHid)(void)
                             }
                             bCloseReportChannels(nhb);
                         } else {
-                            btAddErrorMsg(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname), "Error parsing the HID report map!");
+                            btAddErrorMsg(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname), textErrorParsingTheHidReportMap);
                         }
                         {
                             struct BtHidReport *nhr;
@@ -1594,21 +1663,21 @@ struct BTHidBinding * GM_UNIQUENAME(bAllocHid)(void)
                     else
                     {
                         btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                                       "failed to create message port");
+                                       textFailedToCreateMessagePort);
                     }
                     CloseDevice((struct IORequest *) nhb->nhb_InpIOReq);
                 }
                 else
                 {
                     btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                                   "failed to open input.device");
+                                   textFailedToOpenInputDevice);
                 }
                 DeleteIORequest((struct IORequest *) nhb->nhb_InpIOReq);
             }
             else
             {
                 btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                                   "failed to allocate IO request");
+                                   textFailedToAllocateIoRequest);
             }
             DeleteMsgPort(nhb->nhb_InpMsgPort);
         }
@@ -1887,7 +1956,7 @@ BOOL bReadReports(struct BTHidBinding *nhb)
     btGetAttrs(BGA_DEVICE, nhb->nhb_Device, BDA_Name, &devname, TAG_END);
     if(!devname)
     {
-        devname = "device";
+        devname = textDevice;
     }
     if(nhb->nhb_Classic)
     {
@@ -1903,7 +1972,7 @@ BOOL bReadReports(struct BTHidBinding *nhb)
             ioerr = 0;
         } else {
             btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                           "The HID SDP record of '%s' carries no report descriptor.", devname);
+                           textTheHidSdpRecordOfSCarriesNoReportDescrip, devname);
         }
     } else {
         struct BtEndpoint *bep = btFindEndpoint(nhb->nhb_Service, NULL, BEA_UUID16, 0x2a4b, TAG_END);
@@ -1912,7 +1981,7 @@ BOOL bReadReports(struct BTHidBinding *nhb)
         if(!bep)
         {
             btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                           "The HID service of '%s' has no Report Map characteristic (0x2a4b) - characteristics not enumerated?",
+                           textTheHidServiceOfSHasNoReportMapCharacteri,
                            devname);
         }
         else if((ch = btAllocChannel(nhb->nhb_Device, nhb->nhb_TaskMsgPort, NULL)))
@@ -1929,7 +1998,7 @@ BOOL bReadReports(struct BTHidBinding *nhb)
                    authorization, 0x0f insufficient encryption: HID report maps
                    are only readable on an encrypted link, i.e. pair first. */
                 btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                               "Cannot read the HID report map of '%s' (error %ld, ATT 0x%02lx)%s.",
+                               textCannotReadTheHidReportMapOfSErrorLdAtt0x,
                                devname, (LONG) ioerr, (ULONG) maplen,
                                ((maplen == 0x05) || (maplen == 0x08) || (maplen == 0x0f)) ? (STRPTR) " - the link is not encrypted, pair the device first" : (STRPTR) "");
             }
@@ -1950,7 +2019,7 @@ BOOL bReadReports(struct BTHidBinding *nhb)
                 {
                     ULONG o;
                     btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                                   "The HID report map of '%s' (%ld bytes) could not be parsed.", devname, maplen);
+                                   textTheHidReportMapOfSLdBytesCouldNotBeParse, devname, maplen);
                     for(o = 0; o < maplen; o += 24)
                     {
                         char hex[3 * 24 + 1];
@@ -1959,7 +2028,7 @@ BOOL bReadReports(struct BTHidBinding *nhb)
                         {
                             p += snprintf(hex + p, sizeof(hex) - p, "%02lx ", (ULONG) map[o + n]);
                         }
-                        btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), "map[%03ld]: %s", o, hex);
+                        btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), textMap03ldS, o, hex);
                     }
                 }
             }
@@ -2252,7 +2321,7 @@ void bDebugMem(struct BTHidBinding *nhb, UBYTE *rptr, ULONG rptlen)
 
     while(rptlen)
     {
-        fmtptr = fmtstr;
+        fmtptr = AROS_STRPTR_BUFFER(fmtstr);
         cnt = 16;
         *fmtptr++ = '%';
         *fmtptr++ = '0';
@@ -2275,7 +2344,7 @@ void bDebugMem(struct BTHidBinding *nhb, UBYTE *rptr, ULONG rptlen)
             --rptlen;
         } while(cnt && rptlen);
         *fmtptr = 0;
-        btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname), fmtstr, pos,
+        btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname), AROS_STRPTR_BUFFER(fmtstr), pos,
                        rptr[0], rptr[1], rptr[2], rptr[3], rptr[4], rptr[5], rptr[6], rptr[7],
                        rptr[8], rptr[9], rptr[10], rptr[11], rptr[12], rptr[13], rptr[14], rptr[15]);
         rptr += 16;
@@ -2291,19 +2360,19 @@ void bDebugReport(struct BTHidBinding *nhb, struct BtHidReport *nhr)
     ULONG rptlen;
     if(!nhr)
     {
-        btAddErrorMsg(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname), "Can't debug HID Report: nhr=NULL!\n");
+        btAddErrorMsg(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname), textCanTDebugHidReportNhrNullN);
         return;
     }
     rptr = nhr->nhr_ReportBuf;
     rptlen = nhr->nhr_ReportLength;
     if(!rptr)
     {
-        btAddErrorMsg(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname), "Can't debug HID Report: ReportBuf=NULL!\n");
+        btAddErrorMsg(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname), textCanTDebugHidReportReportbufNullN);
         return;
     }
 
     btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                   "HID Report %02lx Debug (%ld bytes):", nhr->nhr_ReportID, rptlen);
+                   textHidReport02lxDebugLdBytes, nhr->nhr_ReportID, rptlen);
     bDebugMem(nhb, rptr, rptlen);
 }
 /* \\\ */
@@ -2367,7 +2436,7 @@ BOOL bParseReport(struct BTHidBinding *nhb, struct BtHidReport *nhr)
             itag = *rptr++;
             rptr += len;
             btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                           "HID Error at %04lx: Long items (%lx, len=%ld) are not specified in the spec!", reportpos, itag, len);
+                           textHidErrorAt04lxLongItemsLxLenLdAreNotSpec, reportpos, itag, len);
         } else {
             switch(isize)
             {
@@ -2506,16 +2575,16 @@ BOOL bParseReport(struct BTHidBinding *nhb, struct BtHidReport *nhr)
                                 {
                                     KPRINTF(10, ("No collection open!\n"));
                                     btAddErrorMsg(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname),
-                                                   "HID Error at %04lx: No collection open!", reportpos);
+                                                   textHidErrorAt04lxNoCollectionOpen, reportpos);
                                     bDebugReport(nhb, nhr);
                                     rptr = NULL;
                                     break;
                                 }
-                                if(nhb->nhb_HidGlobal.nhg_LogicalMin == HID_PARAM_UNDEF)
+                                if((unsigned int)(nhb->nhb_HidGlobal.nhg_LogicalMin) == HID_PARAM_UNDEF)
                                 {
                                     nhb->nhb_HidGlobal.nhg_LogicalMin = 0;
                                     fakelogmin = TRUE;
-                                    if(nhb->nhb_HidGlobal.nhg_LogicalMax == HID_PARAM_UNDEF)
+                                    if((unsigned int)(nhb->nhb_HidGlobal.nhg_LogicalMax) == HID_PARAM_UNDEF)
                                     {
                                         fakelogmax = TRUE;
                                         if(nhb->nhb_HidGlobal.nhg_ReportSize < 32)
@@ -2526,21 +2595,21 @@ BOOL bParseReport(struct BTHidBinding *nhb, struct BtHidReport *nhr)
                                             nhb->nhb_HidGlobal.nhg_LogicalMax = 0x7fffffff;
                                         }
                                         btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname),
-                                                       "HID Error at %04lx: LogicalMin and Max for item missing, assuming %ld-%ld (%ld)!",
+                                                       textHidErrorAt04lxLogicalminAndMaxForItemMis,
                                                        reportpos,
                                                        nhb->nhb_HidGlobal.nhg_LogicalMin,
                                                        nhb->nhb_HidGlobal.nhg_LogicalMax);
                                     } else {
                                         btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname),
-                                                       "HID Error at %04lx: LogicalMin for item missing, assuming 0!", reportpos);
+                                                       textHidErrorAt04lxLogicalminForItemMissingAs, reportpos);
                                     }
                                 }
-                                else if(nhb->nhb_HidGlobal.nhg_LogicalMax == HID_PARAM_UNDEF)
+                                else if((unsigned int)(nhb->nhb_HidGlobal.nhg_LogicalMax) == HID_PARAM_UNDEF)
                                 {
                                     fakelogmax = TRUE;
                                     nhb->nhb_HidGlobal.nhg_LogicalMax = (1UL<<nhb->nhb_HidGlobal.nhg_ReportSize)-1;
                                     btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname),
-                                                   "HID Error at %04lx: LogicalMax for item missing, assuming %ld!", reportpos, nhb->nhb_HidGlobal.nhg_LogicalMax);
+                                                   textHidErrorAt04lxLogicalmaxForItemMissingAs, reportpos, nhb->nhb_HidGlobal.nhg_LogicalMax);
 
                                 }
                                 if((nhb->nhb_HidGlobal.nhg_UsagePage == HID_PARAM_UNDEF) ||
@@ -2551,7 +2620,7 @@ BOOL bParseReport(struct BTHidBinding *nhb, struct BtHidReport *nhr)
                                    )
                                 {
                                     btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname),
-                                                   "HID Error at %04lx: Mandatory item missing!", reportpos);
+                                                   textHidErrorAt04lxMandatoryItemMissing, reportpos);
                                     bDebugReport(nhb, nhr);
                                     KPRINTF(10, ("Mandatory item missing!\n"));
                                     rptr = NULL;
@@ -2561,7 +2630,7 @@ BOOL bParseReport(struct BTHidBinding *nhb, struct BtHidReport *nhr)
                                     usageid = designid = stringid = HID_PARAM_UNDEF;
                                     if(udata & RPF_MAIN_VARIABLE)
                                     {
-                                        for(count = 0; count < nhb->nhb_HidGlobal.nhg_ReportCount; count++)
+                                        for(count = 0; (unsigned int)(count) < nhb->nhb_HidGlobal.nhg_ReportCount; count++)
                                         {
                                             nhu = (struct BtHidUsage *) nhb->nhb_HidDesigns.lh_Head;
                                             if(nhu->nhu_Node.ln_Succ)
@@ -2713,7 +2782,7 @@ BOOL bParseReport(struct BTHidBinding *nhb, struct BtHidReport *nhr)
                                                     }
 
                                                     // check if usages are all the same
-                                                    if(count < nhi->nhi_MapSize)
+                                                    if(count < (long long)(nhi->nhi_MapSize))
                                                     {
                                                         if(usageid != usageptr[-1])
                                                         {
@@ -2815,7 +2884,7 @@ BOOL bParseReport(struct BTHidBinding *nhb, struct BtHidReport *nhr)
                            a stray 00 between two collections). */
                         KPRINTF(1, ("Reserved_%02lx(%lx)\n", itag, data));
                         btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                                       "HID report map: reserved Main item %02lx(%lx) at %04lx skipped.", itag, data, reportpos);
+                                       textHidReportMapReservedMainItem02lxLxAt04lx, itag, data, reportpos);
                         break;
                 }
                 /* Remove remaining usages */
@@ -2946,7 +3015,7 @@ BOOL bParseReport(struct BTHidBinding *nhb, struct BtHidReport *nhr)
                         } else {
                             KPRINTF(10, ("Pop from HID stack without push!\n"));
                             btAddErrorMsg(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname),
-                                           "HID Error at %04lx: Pop from HID stack without push!", reportpos);
+                                           textHidErrorAt04lxPopFromHidStackWithoutPush, reportpos);
                             bDebugReport(nhb, nhr);
                             rptr = NULL;
                         }
@@ -2956,7 +3025,7 @@ BOOL bParseReport(struct BTHidBinding *nhb, struct BtHidReport *nhr)
                     default:
                         KPRINTF(1, ("Reserved_%02lx(%lx)\n", itag, data));
                         btAddErrorMsg(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname),
-                                       "HID Error at %04lx: Reserved_GLOBAL_%02lx(%lx)", reportpos, itag, data);
+                                       textHidErrorAt04lxReservedGlobal02lxLx, reportpos, itag, data);
                         bDebugReport(nhb, nhr);
                         rptr = NULL;
                         break;
@@ -3054,7 +3123,7 @@ BOOL bParseReport(struct BTHidBinding *nhb, struct BtHidReport *nhr)
                             rptr = NULL;
                         }
                         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                                       "HID String Index %ld", udata);
+                                       textHidStringIndexLd, udata);
                         break;
 
                     case REPORT_LOCL_STRMIN:
@@ -3063,7 +3132,7 @@ BOOL bParseReport(struct BTHidBinding *nhb, struct BtHidReport *nhr)
                         if(stringmax != HID_PARAM_UNDEF)
                         {
                             btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                                           "HID String Index Range %ld - %ld", stringmin, stringmax);
+                                           textHidStringIndexRangeLdLd, stringmin, stringmax);
                             if(!bAddUsage(nhb, &nhb->nhb_HidStrings, stringmin, stringmax))
                             {
                                 rptr = NULL;
@@ -3078,7 +3147,7 @@ BOOL bParseReport(struct BTHidBinding *nhb, struct BtHidReport *nhr)
                         if(stringmin != HID_PARAM_UNDEF)
                         {
                             btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                                           "HID String Index Range %ld - %ld", stringmin, stringmax);
+                                           textHidStringIndexRangeLdLd, stringmin, stringmax);
                             if(!bAddUsage(nhb, &nhb->nhb_HidStrings, stringmin, stringmax))
                             {
                                 rptr = NULL;
@@ -3095,13 +3164,13 @@ BOOL bParseReport(struct BTHidBinding *nhb, struct BtHidReport *nhr)
                         } else {
                             delim--;
                         }
-                        btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname), "HID Report Delimiters not really supported!");
+                        btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname), textHidReportDelimitersNotReallySupported);
                         break;
 
                     default:
                         KPRINTF(1, ("Reserved_%02lx(%lx)\n", itag, udata));
                         btAddErrorMsg(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname),
-                                       "HID Error at %04lx: Reserved_LOCAL_%02lx(%lx)", reportpos, itag, udata);
+                                       textHidErrorAt04lxReservedLocal02lxLx, reportpos, itag, udata);
                         bDebugReport(nhb, nhr);
                         rptr = NULL;
                         break;
@@ -3111,7 +3180,7 @@ BOOL bParseReport(struct BTHidBinding *nhb, struct BtHidReport *nhr)
             default:
                 KPRINTF(1, ("Reserved!\n"));
                 btAddErrorMsg(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname),
-                               "HID Error at %04lx: Reserved_%02lx", reportpos, itag);
+                               textHidErrorAt04lxReserved02lx, reportpos, itag);
                 bDebugReport(nhb, nhr);
                 rptr = NULL;
                 break;
@@ -3445,7 +3514,7 @@ BOOL bDetectDefaultAction(struct BTHidBinding *nhb,  struct BtHidItem *nhi, stru
                    (!nhi->nhi_ActionList.lh_Head->ln_Succ))
                 {
                     btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                                   "Generating special AipTek USB Tablet init sequence.");
+                                   textGeneratingSpecialAiptekUsbTabletInitSequ);
                     command = bFindItemUsage(nhb, 0x0D003F, REPORT_MAIN_FEATURE);
                     data = bFindItemUsage(nhb, 0x0D0040, REPORT_MAIN_FEATURE);
                     if(command && data)
@@ -3539,14 +3608,14 @@ BOOL bDetectDefaultAction(struct BTHidBinding *nhb,  struct BtHidItem *nhi, stru
                         }*/
                     } else {
                         btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname),
-                                       "AipTek: No command (%ld) or data (%ld) feature!", command, data);
+                                       textAiptekNoCommandLdOrDataLdFeature, command, data);
                     }
                 }
                 wc = NULL; /* USB tablets only */
                 if(wc)
                 {
                     btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                                   "Generating special Wacom USB Tablet init sequence.");
+                                   textGeneratingSpecialWacomUsbTabletInitSeque);
                     command = bFindItemUsage(nhb, 0xff000001, REPORT_MAIN_FEATURE);
                     if(command)
                     {
@@ -3581,11 +3650,11 @@ BOOL bDetectDefaultAction(struct BTHidBinding *nhb,  struct BtHidItem *nhi, stru
                     if(command)
                     {
                         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                                       "Adding special HID2HCI Logitech Bluetooth init sequence, but deactivated!");
+                                       textAddingSpecialHid2hciLogitechBluetoothIni);
                         btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                                       "This init sequence would disable HID usage and enable pure Bluetooth use!");
+                                       textThisInitSequenceWouldDisableHidUsageAndE);
                         btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                                       "If you want to use this dongle for Bluetooth, switch the NOP-Startup-Actions to type Output!");
+                                       textIfYouWantToUseThisDongleForBluetoothSwit);
                         // send three commands to output report 0x10
                         if((nha = bAllocAction(nhb, lst, HUA_NOP|HUA_ANY)))
                         {
@@ -4257,8 +4326,8 @@ STRPTR bGetUsageName(struct BTHidBinding *nhb, ULONG uid)
     {
         return(btCopyStr(uname));
     }
-    uname = bNumToStr(nhb, NTS_USAGEPAGE, uid>>16, "unknown");
-    return(btCopyStrFmt("%s (0x%lx)", uname, uid));
+    uname = bNumToStr(nhb, NTS_USAGEPAGE, uid>>16, textUnknown);
+    return(btCopyStrFmt(AROS_CONST_STRPTR("%s (0x%lx)"), uname, uid));
 }
 /* \\\ */
 
@@ -4396,13 +4465,13 @@ void bParseArrayString(struct BTHidBinding *nhb, struct BtHidItem *nhi, STRPTR s
 
     if(!*str)
     {
-        btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname), "Parse error: Empty array value string not allowed.");
+        btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname), textParseErrorEmptyArrayValueStringNotAllowe);
         return;
     }
     acount = nhi->nhi_Count;
     if(!acount)
     {
-        btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname), "Parse error: Target array has no space!");
+        btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname), textParseErrorTargetArrayHasNoSpace);
     }
 
     // mode == 0 -> start
@@ -4452,7 +4521,7 @@ void bParseArrayString(struct BTHidBinding *nhb, struct BtHidItem *nhi, STRPTR s
                 {
                     break;
                 }
-                btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname), "Parse error: Syntax error in S0!");
+                btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname), textParseErrorSyntaxErrorInS0);
                 return;
 
             case 1: // decimal value
@@ -4479,7 +4548,7 @@ void bParseArrayString(struct BTHidBinding *nhb, struct BtHidItem *nhi, STRPTR s
                     acount--;
                     break;
                 }
-                btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname), "Parse error: Syntax error in S1!");
+                btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname), textParseErrorSyntaxErrorInS1);
                 return;
 
             case 2: // hex value
@@ -4508,7 +4577,7 @@ void bParseArrayString(struct BTHidBinding *nhb, struct BtHidItem *nhi, STRPTR s
                     acount--;
                     break;
                 }
-                btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname), "Parse error: Syntax error in S2!");
+                btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname), textParseErrorSyntaxErrorInS2);
                 return;
 
             case 3: // ascii character
@@ -4519,7 +4588,7 @@ void bParseArrayString(struct BTHidBinding *nhb, struct BtHidItem *nhi, STRPTR s
                     mode = 5;
                     break;
                 }
-                btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname), "Parse error: Syntax error in S3!");
+                btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname), textParseErrorSyntaxErrorInS3);
                 return;
 
             case 4: // string
@@ -4544,7 +4613,7 @@ void bParseArrayString(struct BTHidBinding *nhb, struct BtHidItem *nhi, STRPTR s
                     mode = 0;
                     break;
                 }
-                btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname), "Parse error: Syntax error in S5!");
+                btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname), textParseErrorSyntaxErrorInS5);
                 return;
         }
     }
@@ -4552,7 +4621,7 @@ void bParseArrayString(struct BTHidBinding *nhb, struct BtHidItem *nhi, STRPTR s
     {
         if(mode == 3)
         {
-            btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname), "Parse error: Syntax error in S3!");
+            btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname), textParseErrorSyntaxErrorInS3);
             return;
         }
         if(mode == 4)
@@ -4565,7 +4634,7 @@ void bParseArrayString(struct BTHidBinding *nhb, struct BtHidItem *nhi, STRPTR s
     }
     if(acount == 0)
     {
-        btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname), "Parse error: Excessive elements ignored!");
+        btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname), textParseErrorExcessiveElementsIgnored);
     }
 }
 /* \\\ */
@@ -5835,7 +5904,7 @@ BOOL bDoAction(struct BTHidBinding *nhb, struct BtHidAction *nha, struct BtHidIt
                             break;
                     }
                 } else {
-                    bParseArrayString(nhb, nhi, nha->nha_OutArray);
+                    bParseArrayString(nhb, nhi, AROS_STRPTR_BUFFER(nha->nha_OutArray));
                 }
                 nhi->nhi_Collection->nhc_Report->nhr_OutTouched = TRUE;
                 nhb->nhb_OutFeatTouched = TRUE;
@@ -5872,7 +5941,7 @@ BOOL bDoAction(struct BTHidBinding *nhb, struct BtHidAction *nha, struct BtHidIt
                             break;
                     }
                 } else {
-                    bParseArrayString(nhb, nhi, nha->nha_OutArray);
+                    bParseArrayString(nhb, nhi, AROS_STRPTR_BUFFER(nha->nha_OutArray));
                 }
                 nhi->nhi_Collection->nhc_Report->nhr_FeatTouched = TRUE;
                 nhb->nhb_OutFeatTouched = TRUE;
@@ -5941,6 +6010,8 @@ BOOL bDoAction(struct BTHidBinding *nhb, struct BtHidAction *nha, struct BtHidIt
         case HUA_VARIABLES:
         {
             LONG *tarvarptr = NULL;
+            LONG localValue;
+            ULONG *localSlot = NULL;
 
             switch(nha->nha_TarVar)
             {
@@ -5952,7 +6023,9 @@ BOOL bDoAction(struct BTHidBinding *nhb, struct BtHidAction *nha, struct BtHidIt
                 case HUAT_LOCALVAR6:
                 case HUAT_LOCALVAR7:
                 case HUAT_LOCALVAR8:
-                    tarvarptr = &nhb->nhb_LocalVars[nha->nha_TarVar - HUAT_LOCALVAR1];
+                    localSlot = &nhb->nhb_LocalVars[nha->nha_TarVar - HUAT_LOCALVAR1];
+                    localValue = (LONG)*localSlot;
+                    tarvarptr = &localValue;
                     break;
 
                 case HUAT_GLOBVARA:
@@ -6050,6 +6123,8 @@ BOOL bDoAction(struct BTHidBinding *nhb, struct BtHidAction *nha, struct BtHidIt
                     *tarvarptr >>= value;
                     break;
             }
+            if (localSlot)
+                *localSlot = (ULONG)localValue;
             return(TRUE);
         }
 
@@ -6302,7 +6377,7 @@ BOOL bLoadItem(struct BTHidBinding *nhb, struct BtIFFContext *rppic, struct List
     struct BtHidActionChunk *nhac;
     STRPTR tmpstr;
 
-    btSafeRawDoFmt((STRPTR) buf, 8, "I%03lx", GET_WTYPE(lst) - idbase + 1);
+    btSafeRawDoFmt((STRPTR) buf, 8, AROS_CONST_STRPTR("I%03lx"), GET_WTYPE(lst) - idbase + 1);
     newform[0] = AROS_LONG2BE(ID_FORM);
     newform[1] = AROS_LONG2BE(4);
     newform[2] = *buf;
@@ -6321,27 +6396,27 @@ BOOL bLoadItem(struct BTHidBinding *nhb, struct BtIFFContext *rppic, struct List
                 CopyMem(&nhac->nhac_Type, &nha->nha_Type, min(AROS_LONG2BE(nhac->nhac_Length), sizeof(struct BtHidActionChunk) - 8));
                 if((tmpstr = btGetStringChunk(actpic, MAKE_ID('S','N','D','F'))))
                 {
-                    strncpy(nha->nha_SoundFile, tmpstr, 255);
+                    strncpy(nha->nha_SoundFile, AROS_CSTR(tmpstr), 255);
                     btFreeVec(tmpstr);
                 }
                 if((tmpstr = btGetStringChunk(actpic, MAKE_ID('V','A','N','S'))))
                 {
-                    strncpy(nha->nha_VanillaString, tmpstr, 79);
+                    strncpy(nha->nha_VanillaString, AROS_CSTR(tmpstr), 79);
                     btFreeVec(tmpstr);
                 }
                 if((tmpstr = btGetStringChunk(actpic, MAKE_ID('K','E','Y','S'))))
                 {
-                    strncpy(nha->nha_KeyString, tmpstr, 79);
+                    strncpy(nha->nha_KeyString, AROS_CSTR(tmpstr), 79);
                     btFreeVec(tmpstr);
                 }
                 if((tmpstr = btGetStringChunk(actpic, MAKE_ID('E','X','E','S'))))
                 {
-                    strncpy(nha->nha_ExeString, tmpstr, 79);
+                    strncpy(nha->nha_ExeString, AROS_CSTR(tmpstr), 79);
                     btFreeVec(tmpstr);
                 }
                 if((tmpstr = btGetStringChunk(actpic, MAKE_ID('O','A','R','R'))))
                 {
-                    strncpy(nha->nha_OutArray, tmpstr, 255);
+                    strncpy(nha->nha_OutArray, AROS_CSTR(tmpstr), 255);
                     btFreeVec(tmpstr);
                 }
             }
@@ -6381,7 +6456,7 @@ struct BtIFFContext * bSaveItem(struct BTHidBinding *nhb, struct BtIFFContext *r
     {
         return(NULL);
     }
-    btSafeRawDoFmt((STRPTR) buf, 8, "I%03lx", GET_WTYPE(lst) - idbase + 1);
+    btSafeRawDoFmt((STRPTR) buf, 8, AROS_CONST_STRPTR("I%03lx"), GET_WTYPE(lst) - idbase + 1);
     newform[0] = AROS_LONG2BE(ID_FORM);
     newform[1] = AROS_LONG2BE(4);
     newform[2] = *buf;
@@ -6601,7 +6676,7 @@ AROS_LH2(ULONG, bSetJoyPortAttrsA,
                     {
                         if(motortags[cnt] && ((nhi = nhb->nhb_RumbleMotors[cnt])))
                         {
-                            if(nhi->nhi_OldValue != motortags[cnt]->ti_Data)
+                            if((unsigned long)(nhi->nhi_OldValue) != motortags[cnt]->ti_Data)
                             {
                                 nhi->nhi_OldValue = motortags[cnt]->ti_Data;
                                 nhi->nhi_Collection->nhc_Report->nhr_OutTouched = TRUE;
@@ -6640,20 +6715,20 @@ void bInstallLastActionHero(struct BTHidBinding *nhb)
         nh->nh_ReadySignal = SIGB_SINGLE;
         nh->nh_ReadySigTask = FindTask(NULL);
         SetSignal(0, SIGF_SINGLE);
-        if(btSpawnSubTask("Last Action Hero", GM_UNIQUENAME(bDispatcherTask), nh))
+        if(btSpawnSubTask(textLastActionHero, GM_UNIQUENAME(bDispatcherTask), nh))
         {
             Wait(1L<<nh->nh_ReadySignal);
             if(!nh->nh_DispatcherTask)
             {
                 btAddErrorMsg(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname),
-                               "It's your fault! I'm sure! Couldn't create subtask for launching!");
+                               textItSYourFaultIMSureCouldnTCreateSubtaskFo);
             } else {
                 btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                               "Last Action Hero successfully launched!");
+                               textLastActionHeroSuccessfullyLaunched);
             }
         } else {
             btAddErrorMsg(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname),
-                           "It's your fault! I'm sure! Couldn't create subtask for launching!");
+                           textItSYourFaultIMSureCouldnTCreateSubtaskFo);
         }
         nh->nh_ReadySigTask = NULL;
         //FreeSignal(nh->nh_ReadySignal);
@@ -6790,16 +6865,16 @@ void bLastActionHero(struct BTHidBase *nh)
                     buf[0] = '<';
                     strcpy(&buf[1], nha->nha_VanillaString);
                     strcat(buf, ">");
-                    if(!bSendKeyString(nh, buf))
+                    if(!bSendKeyString(nh, AROS_STRPTR_BUFFER(buf)))
                     {
-                        bEasyRequest(nh, "'%s' is no good. Really.", "Argl!", nha->nha_VanillaString);
+                        bEasyRequest(nh, textSIsNoGoodReally, textArgl, nha->nha_VanillaString);
                     }
                     break;
 
                 case HUA_KEYSTRING:
-                    if(!bSendKeyString(nh, nha->nha_KeyString))
+                    if(!bSendKeyString(nh, AROS_STRPTR_BUFFER(nha->nha_KeyString)))
                     {
-                        bEasyRequest(nh, "Don't you ever say\n'%s'\nto me again!", "Terribly sorry!", nha->nha_KeyString);
+                        bEasyRequest(nh, textDonTYouEverSayNSNtoMeAgain, textTerriblySorry, nha->nha_KeyString);
                     }
                     break;
 
@@ -6821,14 +6896,14 @@ void bLastActionHero(struct BTHidBase *nh)
                                            TAG_END);
                         if(ioerr)
                         {
-                            bEasyRequest(nh, "Offender survived execution of\n'%s'\nwith error code %ld.", "Get me a shotgun then!", nha->nha_ExeString, ioerr);
+                            bEasyRequest(nh, textOffenderSurvivedExecutionOfNSNwithErrorC, textGetMeAShotgunThen, nha->nha_ExeString, ioerr);
                         }
                         if((!nha->nha_ShellAsync) || ioerr)
                         {
                             Close(fhandle);
                         }
                     } else {
-                        bEasyRequest(nh, "Do you really think\n'%s'\nis a nice and witty\nconsole window? Well, it's not!", "I'll use that string to hang myself!", nhb->nhb_CDC->cdc_ShellCon);
+                        bEasyRequest(nh, textDoYouReallyThinkNSNisANiceAndWittyNconso, textILlUseThatStringToHangMyself, nhb->nhb_CDC->cdc_ShellCon);
                     }
                     break;
                 }
@@ -6925,9 +7000,9 @@ struct BtHidSound * bLoadSound(struct BTHidBase *nh, STRPTR name)
     struct BtHidSound *nhs;
     if((nhs = AllocVec(sizeof(struct BtHidSound), MEMF_PUBLIC|MEMF_CLEAR)))
     {
-        if((nhs->nhs_Node.ln_Name = AllocVec((ULONG) strlen(name)+1, MEMF_PUBLIC)))
+        if((nhs->nhs_Node.ln_Name = AllocVec((ULONG) strlen(AROS_CSTR(name))+1, MEMF_PUBLIC)))
         {
-            strcpy(nhs->nhs_Node.ln_Name, name);
+            strcpy(nhs->nhs_Node.ln_Name, AROS_CSTR(name));
             AddTail(&nh->nh_Sounds, &nhs->nhs_Node);
             nhs->nhs_DTHandle = NewDTObject(name,
                                             DTA_SourceType, DTST_FILE,
@@ -6936,7 +7011,7 @@ struct BtHidSound * bLoadSound(struct BTHidBase *nh, STRPTR name)
                                             TAG_END);
             if(!nhs->nhs_DTHandle)
             {
-                bEasyRequest(nh, "Does '%s' make a sound\nin the woods, when it was chopped\nbut nobody was looking at it?", "No! Couldn't load it!", name);
+                bEasyRequest(nh, textDoesSMakeASoundNinTheWoodsWhenItWasChopp, textNoCouldnTLoadIt, name);
             }
             return(nhs);
         }
@@ -6954,7 +7029,7 @@ BOOL bPlaySound(struct BTHidBase *nh, struct BtHidAction *nha)
     nhs = (struct BtHidSound *) FindName(&nh->nh_Sounds, nha->nha_SoundFile);
     if(!nhs)
     {
-        nhs = bLoadSound(nh, nha->nha_SoundFile);
+        nhs = bLoadSound(nh, AROS_STRPTR_BUFFER(nha->nha_SoundFile));
     }
     if(!nhs)
     {
@@ -7013,7 +7088,7 @@ struct InputEvent *bInvertString(struct BTHidBase *nh, STRPTR str, struct KeyMap
             switch(cc)
             {
                 case '<': /* do angles */
-                    oldsptr = str;
+                    oldsptr = AROS_CHAR_BUFFER(str);
                     freeevents = TRUE;
                     while((cc = *str))
                     {

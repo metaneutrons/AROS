@@ -1,7 +1,7 @@
 diff -ruN libheif-1.23.7/libheif/color-conversion/colorconversion.cc libheif-1.23.7.aros/libheif/color-conversion/colorconversion.cc
 --- libheif-1.23.7/libheif/color-conversion/colorconversion.cc	2026-06-26 08:21:07.000000000 +0000
 +++ libheif-1.23.7.aros/libheif/color-conversion/colorconversion.cc	2026-07-28 08:14:27.156300150 +0000
-@@ -176,11 +176,11 @@
+@@ -434,11 +434,11 @@
  }
  
  
@@ -16,7 +16,7 @@ diff -ruN libheif-1.23.7/libheif/color-conversion/colorconversion.cc libheif-1.2
         const std::shared_ptr<ColorConversionOperation>& _op,
        //const ColorState& _input_state,
         const ColorState& _output_state,
-@@ -301,8 +301,8 @@
+@@ -581,8 +581,8 @@
  
    // --- Dijkstra search for the minimum-cost conversion pipeline
  
@@ -40,3 +40,218 @@ diff -ruN libheif-1.23.7/libheif/file.cc libheif-1.23.7.aros/libheif/file.cc
  
  #if defined(__MINGW32__) || defined(__MINGW64__) || defined(_MSC_VER)
  
+diff -ruN libheif-1.23.7/libheif/plugins/decoder_aom.cc libheif-1.23.7.aros/libheif/plugins/decoder_aom.cc
+--- libheif-1.23.7/libheif/plugins/decoder_aom.cc
++++ libheif-1.23.7.aros/libheif/plugins/decoder_aom.cc
+@@ -444,3 +444,4 @@
+   heif_plugin_type_decoder,
+-  &decoder_aom
++  &decoder_aom,
++  nullptr // internal_handle
+ };
+diff -ruN libheif-1.23.7/libheif/plugins/decoder_uncompressed.cc libheif-1.23.7.aros/libheif/plugins/decoder_uncompressed.cc
+--- libheif-1.23.7/libheif/plugins/decoder_uncompressed.cc
++++ libheif-1.23.7.aros/libheif/plugins/decoder_uncompressed.cc
+@@ -65,3 +65,7 @@
+         /* minimum_required_libheif_version */ LIBHEIF_MAKE_VERSION(1,0,0),
+-        nullptr
++        nullptr,
++        /* new_decoder2 */ nullptr,
++        /* push_data2 */ nullptr,
++        /* flush_data */ nullptr,
++        /* decode_next_image2 */ nullptr
+     };
+diff -ruN libheif-1.23.7/libheif/plugins/encoder_mask.cc libheif-1.23.7.aros/libheif/plugins/encoder_mask.cc
+--- libheif-1.23.7/libheif/plugins/encoder_mask.cc
++++ libheif-1.23.7.aros/libheif/plugins/encoder_mask.cc
+@@ -288,3 +288,9 @@
+         /* query_input_colorspace (v2) */ mask_query_input_colorspace2,
+-        /* query_encoded_size (v3) */ nullptr
++        /* query_encoded_size (v3) */ nullptr,
++        /* minimum_required_libheif_version */ 0,
++        /* start_sequence_encoding */ nullptr,
++        /* encode_sequence_frame */ nullptr,
++        /* end_sequence_encoding */ nullptr,
++        /* get_compressed_data2 */ nullptr,
++        /* does_indicate_keyframes */ 0
+     };
+diff -ruN libheif-1.23.7/libheif/codecs/uncompressed/unc_boxes.cc libheif-1.23.7.aros/libheif/codecs/uncompressed/unc_boxes.cc
+--- libheif-1.23.7/libheif/codecs/uncompressed/unc_boxes.cc
++++ libheif-1.23.7.aros/libheif/codecs/uncompressed/unc_boxes.cc
+@@ -489,5 +489,5 @@
+     uncC->add_component({2, 8, component_format_unsigned, 0});
+-    cmpd->add_component({heif_cmpd_component_type_red});
+-    cmpd->add_component({heif_cmpd_component_type_green});
+-    cmpd->add_component({heif_cmpd_component_type_blue});
++    cmpd->add_component({heif_cmpd_component_type_red, {}});
++    cmpd->add_component({heif_cmpd_component_type_green, {}});
++    cmpd->add_component({heif_cmpd_component_type_blue, {}});
+     uncC->set_sampling_type(sampling_mode_no_subsampling);
+@@ -501,6 +501,6 @@
+     uncC->add_component({3, 8, component_format_unsigned, 0});
+-    cmpd->add_component({heif_cmpd_component_type_red});
+-    cmpd->add_component({heif_cmpd_component_type_green});
+-    cmpd->add_component({heif_cmpd_component_type_blue});
+-    cmpd->add_component({heif_cmpd_component_type_alpha});
++    cmpd->add_component({heif_cmpd_component_type_red, {}});
++    cmpd->add_component({heif_cmpd_component_type_green, {}});
++    cmpd->add_component({heif_cmpd_component_type_blue, {}});
++    cmpd->add_component({heif_cmpd_component_type_alpha, {}});
+     uncC->set_sampling_type(sampling_mode_no_subsampling);
+@@ -514,6 +514,6 @@
+     uncC->add_component({3, 8, component_format_unsigned, 0});
+-    cmpd->add_component({heif_cmpd_component_type_alpha});
+-    cmpd->add_component({heif_cmpd_component_type_blue});
+-    cmpd->add_component({heif_cmpd_component_type_green});
+-    cmpd->add_component({heif_cmpd_component_type_red});
++    cmpd->add_component({heif_cmpd_component_type_alpha, {}});
++    cmpd->add_component({heif_cmpd_component_type_blue, {}});
++    cmpd->add_component({heif_cmpd_component_type_green, {}});
++    cmpd->add_component({heif_cmpd_component_type_red, {}});
+     uncC->set_sampling_type(sampling_mode_no_subsampling);
+@@ -528,5 +528,5 @@
+     uncC->add_component({1, 8, component_format_unsigned, 0});
+-    cmpd->add_component({heif_cmpd_component_type_Cb});
+-    cmpd->add_component({heif_cmpd_component_type_Y});
+-    cmpd->add_component({heif_cmpd_component_type_Cr});
++    cmpd->add_component({heif_cmpd_component_type_Cb, {}});
++    cmpd->add_component({heif_cmpd_component_type_Y, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cr, {}});
+     uncC->set_sampling_type(sampling_mode_422);
+@@ -541,5 +541,5 @@
+     uncC->add_component({2, 8, component_format_unsigned, 0});
+-    cmpd->add_component({heif_cmpd_component_type_Y});
+-    cmpd->add_component({heif_cmpd_component_type_Cb});
+-    cmpd->add_component({heif_cmpd_component_type_Cr});
++    cmpd->add_component({heif_cmpd_component_type_Y, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cb, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cr, {}});
+     uncC->set_sampling_type(sampling_mode_422);
+@@ -554,5 +554,5 @@
+     uncC->add_component({2, 8, component_format_unsigned, 0});
+-    cmpd->add_component({heif_cmpd_component_type_Y});
+-    cmpd->add_component({heif_cmpd_component_type_Cr});
+-    cmpd->add_component({heif_cmpd_component_type_Cb});
++    cmpd->add_component({heif_cmpd_component_type_Y, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cr, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cb, {}});
+     uncC->set_sampling_type(sampling_mode_422);
+@@ -567,5 +567,5 @@
+     uncC->add_component({1, 8, component_format_unsigned, 0});
+-    cmpd->add_component({heif_cmpd_component_type_Cr});
+-    cmpd->add_component({heif_cmpd_component_type_Y});
+-    cmpd->add_component({heif_cmpd_component_type_Cb});
++    cmpd->add_component({heif_cmpd_component_type_Cr, {}});
++    cmpd->add_component({heif_cmpd_component_type_Y, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cb, {}});
+     uncC->set_sampling_type(sampling_mode_422);
+@@ -582,5 +582,5 @@
+     uncC->add_component({2, 8, component_format_unsigned, 0});
+-    cmpd->add_component({heif_cmpd_component_type_Y});
+-    cmpd->add_component({heif_cmpd_component_type_Cb});
+-    cmpd->add_component({heif_cmpd_component_type_Cr});
++    cmpd->add_component({heif_cmpd_component_type_Y, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cb, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cr, {}});
+     uncC->set_sampling_type(sampling_mode_411);
+@@ -594,5 +594,5 @@
+     uncC->add_component({2, 8, component_format_unsigned, 0});
+-    cmpd->add_component({heif_cmpd_component_type_Cr});
+-    cmpd->add_component({heif_cmpd_component_type_Y});
+-    cmpd->add_component({heif_cmpd_component_type_Cb});
++    cmpd->add_component({heif_cmpd_component_type_Cr, {}});
++    cmpd->add_component({heif_cmpd_component_type_Y, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cb, {}});
+     uncC->set_sampling_type(sampling_mode_no_subsampling);
+@@ -607,6 +607,6 @@
+     uncC->add_component({3, 8, component_format_unsigned, 0});
+-    cmpd->add_component({heif_cmpd_component_type_Cb});
+-    cmpd->add_component({heif_cmpd_component_type_Y});
+-    cmpd->add_component({heif_cmpd_component_type_Cr});
+-    cmpd->add_component({heif_cmpd_component_type_alpha});
++    cmpd->add_component({heif_cmpd_component_type_Cb, {}});
++    cmpd->add_component({heif_cmpd_component_type_Y, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cr, {}});
++    cmpd->add_component({heif_cmpd_component_type_alpha, {}});
+     uncC->set_sampling_type(sampling_mode_no_subsampling);
+@@ -622,5 +622,5 @@
+     uncC->add_component({2, 10, component_format_unsigned, 0});
+-    cmpd->add_component({heif_cmpd_component_type_Y});
+-    cmpd->add_component({heif_cmpd_component_type_Cb});
+-    cmpd->add_component({heif_cmpd_component_type_Cr});
++    cmpd->add_component({heif_cmpd_component_type_Y, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cb, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cr, {}});
+     uncC->set_sampling_type(sampling_mode_422);
+@@ -638,5 +638,5 @@
+     uncC->add_component({2, 10, component_format_unsigned, 0});
+-    cmpd->add_component({heif_cmpd_component_type_Cb});
+-    cmpd->add_component({heif_cmpd_component_type_Y});
+-    cmpd->add_component({heif_cmpd_component_type_Cr});
++    cmpd->add_component({heif_cmpd_component_type_Cb, {}});
++    cmpd->add_component({heif_cmpd_component_type_Y, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cr, {}});
+     uncC->set_sampling_type(sampling_mode_no_subsampling);
+@@ -656,5 +656,5 @@
+     uncC->add_component({1, 10, component_format_unsigned, 0});
+-    cmpd->add_component({heif_cmpd_component_type_Cb});
+-    cmpd->add_component({heif_cmpd_component_type_Y});
+-    cmpd->add_component({heif_cmpd_component_type_Cr});
++    cmpd->add_component({heif_cmpd_component_type_Cb, {}});
++    cmpd->add_component({heif_cmpd_component_type_Y, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cr, {}});
+     uncC->set_sampling_type(sampling_mode_422);
+@@ -671,5 +671,5 @@
+     uncC->add_component({2, 8, component_format_unsigned, 0});
+-    cmpd->add_component({heif_cmpd_component_type_Y});
+-    cmpd->add_component({heif_cmpd_component_type_Cb});
+-    cmpd->add_component({heif_cmpd_component_type_Cr});
++    cmpd->add_component({heif_cmpd_component_type_Y, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cb, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cr, {}});
+     uncC->set_sampling_type(sampling_mode_420);
+@@ -683,5 +683,5 @@
+     uncC->add_component({2, 8, component_format_unsigned, 0});
+-    cmpd->add_component({heif_cmpd_component_type_Y});
+-    cmpd->add_component({heif_cmpd_component_type_Cb});
+-    cmpd->add_component({heif_cmpd_component_type_Cr});
++    cmpd->add_component({heif_cmpd_component_type_Y, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cb, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cr, {}});
+     uncC->set_sampling_type(sampling_mode_420);
+@@ -695,5 +695,5 @@
+     uncC->add_component({2, 8, component_format_unsigned, 0});
+-    cmpd->add_component({heif_cmpd_component_type_Y});
+-    cmpd->add_component({heif_cmpd_component_type_Cr});
+-    cmpd->add_component({heif_cmpd_component_type_Cb});
++    cmpd->add_component({heif_cmpd_component_type_Y, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cr, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cb, {}});
+     uncC->set_sampling_type(sampling_mode_420);
+@@ -707,5 +707,5 @@
+     uncC->add_component({2, 8, component_format_unsigned, 0});
+-    cmpd->add_component({heif_cmpd_component_type_Y});
+-    cmpd->add_component({heif_cmpd_component_type_Cb});
+-    cmpd->add_component({heif_cmpd_component_type_Cr});
++    cmpd->add_component({heif_cmpd_component_type_Y, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cb, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cr, {}});
+     uncC->set_sampling_type(sampling_mode_422);
+@@ -719,5 +719,5 @@
+     uncC->add_component({2, 8, component_format_unsigned, 0});
+-    cmpd->add_component({heif_cmpd_component_type_Y});
+-    cmpd->add_component({heif_cmpd_component_type_Cr});
+-    cmpd->add_component({heif_cmpd_component_type_Cb});
++    cmpd->add_component({heif_cmpd_component_type_Y, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cr, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cb, {}});
+     uncC->set_sampling_type(sampling_mode_422);
+@@ -731,5 +731,5 @@
+     uncC->add_component({2, 8, component_format_unsigned, 0});
+-    cmpd->add_component({heif_cmpd_component_type_Y});
+-    cmpd->add_component({heif_cmpd_component_type_Cr});
+-    cmpd->add_component({heif_cmpd_component_type_Cb});
++    cmpd->add_component({heif_cmpd_component_type_Y, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cr, {}});
++    cmpd->add_component({heif_cmpd_component_type_Cb, {}});
+     uncC->set_sampling_type(sampling_mode_420);

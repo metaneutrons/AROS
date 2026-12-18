@@ -89,7 +89,7 @@ static int vmw_bo_pin_in_placement(struct vmw_private *dev_priv,
 				   struct ttm_placement *placement,
 				   bool interruptible)
 {
-	struct ttm_operation_ctx ctx = {interruptible, false };
+	struct ttm_operation_ctx ctx = { .interruptible = interruptible, .no_wait_gpu = false };
 	struct ttm_buffer_object *bo = &buf->tbo;
 	int ret;
 
@@ -125,7 +125,7 @@ int vmw_bo_pin_in_vram_or_gmr(struct vmw_private *dev_priv,
 			      struct vmw_bo *buf,
 			      bool interruptible)
 {
-	struct ttm_operation_ctx ctx = {interruptible, false };
+	struct ttm_operation_ctx ctx = { .interruptible = interruptible, .no_wait_gpu = false };
 	struct ttm_buffer_object *bo = &buf->tbo;
 	int ret;
 
@@ -194,7 +194,7 @@ int vmw_bo_pin_in_start_of_vram(struct vmw_private *dev_priv,
 				struct vmw_bo *buf,
 				bool interruptible)
 {
-	struct ttm_operation_ctx ctx = {interruptible, false };
+	struct ttm_operation_ctx ctx = { .interruptible = interruptible, .no_wait_gpu = false };
 	struct ttm_buffer_object *bo = &buf->tbo;
 	int ret = 0;
 
@@ -301,7 +301,7 @@ void vmw_bo_get_guest_ptr(const struct ttm_buffer_object *bo,
  */
 void vmw_bo_pin_reserved(struct vmw_bo *vbo, bool pin)
 {
-	struct ttm_operation_ctx ctx = { false, true };
+	struct ttm_operation_ctx ctx = { .interruptible = false, .no_wait_gpu = true };
 	struct ttm_place pl;
 	struct ttm_placement placement;
 	struct ttm_buffer_object *bo = &vbo->tbo;

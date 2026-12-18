@@ -615,7 +615,7 @@ static int Read_Chunk_Internal(CDROM *p_cd, long p_sector, int file_data)
             ((p_sector - start) << 11);
         p_cd->buffer_bytes = (count - (p_sector - start)) * SCSI_BUFSIZE;
         /* A probe may have filled this slot before the volume was assigned. */
-        if (read_end && read_end - p_sector < count - (p_sector - start))
+        if (read_end && read_end - p_sector < (unsigned long)(count - (p_sector - start)))
             p_cd->buffer_bytes = (read_end - p_sector) * SCSI_BUFSIZE;
 
         /*
@@ -660,7 +660,7 @@ static int Read_Chunk_Internal(CDROM *p_cd, long p_sector, int file_data)
      */
     count = p_cd->cache_slots[loc].sector_count;
     start = p_sector & ~(count - 1);
-    if (read_end && read_end - start < count)
+    if (read_end && read_end - start < (unsigned long)count)
         count = read_end - start;
     p_cd->cache_slots[loc].current_sector = -1;
     p_cd->cache_slots[loc].valid_sectors = 0;

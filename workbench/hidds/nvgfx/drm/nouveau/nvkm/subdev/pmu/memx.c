@@ -176,7 +176,7 @@ nvkm_memx_train_result(struct nvkm_pmu *pmu, u32 *res, int rsize)
 
 	base = reply[0];
 	size = reply[1] >> 2;
-	if (size > rsize)
+	if (size > (unsigned int)rsize)
 		return -ENOMEM;
 
 	/* read the packet */

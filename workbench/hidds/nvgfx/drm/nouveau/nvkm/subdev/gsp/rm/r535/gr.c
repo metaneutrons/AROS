@@ -204,13 +204,13 @@ r535_gr_get_ctxbuf_info(struct r535_gr *gr, int i,
 	int id;
 
 	for (id = 0; (size_t)id < ARRAY_SIZE(map); id++) {
-		if (map[id].id0 == i)
+		if (map[id].id0 == (unsigned int)i)
 			break;
 	}
 
 	nvkm_debug(subdev, "%02x: size:0x%08x %s\n", i,
-		   size, (id < ARRAY_SIZE(map)) ? "*" : "");
-	if (id >= ARRAY_SIZE(map))
+		   size, ((size_t)id < ARRAY_SIZE(map)) ? "*" : "");
+	if ((size_t)id >= ARRAY_SIZE(map))
 		return;
 
 	if (map[id].id1 == NV2080_CTRL_GPU_PROMOTE_CTX_BUFFER_ID_MAIN)

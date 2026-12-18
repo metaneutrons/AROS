@@ -2331,7 +2331,7 @@ static void amdgpu_dm_fini(struct amdgpu_device *adev)
 				      &adev->dm.dmub_bo_cpu_addr);
 
 	if (adev->dm.hpd_rx_offload_wq && adev->dm.dc) {
-		for (i = 0; i < adev->dm.dc->caps.max_links; i++) {
+		for (i = 0; (unsigned int)i < adev->dm.dc->caps.max_links; i++) {
 			if (adev->dm.hpd_rx_offload_wq[i].wq) {
 				destroy_workqueue(adev->dm.hpd_rx_offload_wq[i].wq);
 				adev->dm.hpd_rx_offload_wq[i].wq = NULL;
@@ -3172,7 +3172,7 @@ static void hpd_rx_irq_work_suspend(struct amdgpu_display_manager *dm)
 	int i;
 
 	if (dm->hpd_rx_offload_wq) {
-		for (i = 0; i < dm->dc->caps.max_links; i++)
+		for (i = 0; (unsigned int)i < dm->dc->caps.max_links; i++)
 			flush_workqueue(dm->hpd_rx_offload_wq[i].wq);
 	}
 }
@@ -5205,7 +5205,7 @@ amdgpu_dm_register_backlight_device(struct amdgpu_dm_connector *aconnector)
 	struct backlight_properties props = { 0 };
 	struct amdgpu_dm_backlight_caps *caps;
 	char bl_name[16];
-	int min, max;
+	unsigned int min, max;
 	int real_brightness;
 	int init_brightness;
 
@@ -5227,7 +5227,7 @@ amdgpu_dm_register_backlight_device(struct amdgpu_dm_connector *aconnector)
 			props.brightness = DIV_ROUND_CLOSEST(max * caps->dc_level, 100);
 		/* min is zero, so max needs to be adjusted */
 		props.max_brightness = max;
-		drm_dbg(drm, "Backlight caps: min: %d, max: %d, ac %d, dc %d\n", min, max,
+		drm_dbg(drm, "Backlight caps: min: %u, max: %u, ac %d, dc %d\n", min, max,
 			caps->ac_level, caps->dc_level);
 	} else
 		props.brightness = props.max_brightness = MAX_BACKLIGHT_LEVEL;
@@ -5291,7 +5291,7 @@ static int initialize_plane(struct amdgpu_display_manager *dm,
 	 * for a CRTC - like overlay or underlay planes.
 	 */
 	possible_crtcs = 1 << plane_id;
-	if (plane_id >= dm->dc->caps.max_streams)
+	if ((unsigned int)plane_id >= dm->dc->caps.max_streams)
 		possible_crtcs = 0xff;
 
 	ret = amdgpu_dm_plane_init(dm, plane, possible_crtcs, plane_cap);
@@ -5400,7 +5400,7 @@ static int amdgpu_dm_initialize_drm_device(struct amdgpu_device *adev)
 	 * Only support DCN for now, and only expose one so we don't encourage
 	 * userspace to use up all the pipes.
 	 */
-	for (i = 0; i < dm->dc->caps.max_planes; ++i) {
+	for (i = 0; (unsigned int)i < dm->dc->caps.max_planes; ++i) {
 		struct dc_plane_cap *plane = &dm->dc->caps.planes[i];
 
 		/* Do not create overlay if MPO disabled */
@@ -5423,7 +5423,7 @@ static int amdgpu_dm_initialize_drm_device(struct amdgpu_device *adev)
 		}
 	}
 
-	for (i = 0; i < dm->dc->caps.max_streams; i++)
+	for (i = 0; (unsigned int)i < dm->dc->caps.max_streams; i++)
 		if (amdgpu_dm_crtc_init(dm, mode_info->planes[i], i)) {
 			drm_err(adev_to_drm(adev), "KMS: Failed to initialize crtc\n");
 			goto fail;
@@ -5502,7 +5502,7 @@ static int amdgpu_dm_initialize_drm_device(struct amdgpu_device *adev)
 	}
 
 	/* loops over all connectors on the board */
-	for (i = 0; i < link_cnt; i++) {
+	for (i = 0; (unsigned int)i < link_cnt; i++) {
 		struct dc_link *link = NULL;
 
 		link = dc_get_link_at_index(dm->dc, i);
@@ -6185,7 +6185,7 @@ static int fill_dc_plane_attributes(struct amdgpu_device *adev,
 static inline void fill_dc_dirty_rect(struct drm_plane *plane,
 				      struct rect *dirty_rect, int32_t x,
 				      s32 y, s32 width, s32 height,
-				      int *i, bool ffu)
+				      u32 *i, bool ffu)
 {
 	WARN_ON(*i >= DC_MAX_DIRTY_RECTS);
 
@@ -6722,7 +6722,7 @@ static void fill_audio_info(struct audio_info *audio_info,
 	if (cea_revision >= 3) {
 		audio_info->mode_count = edid_caps->audio_mode_count;
 
-		for (i = 0; i < audio_info->mode_count; ++i) {
+		for (i = 0; (unsigned int)i < audio_info->mode_count; ++i) {
 			audio_info->modes[i].format_code =
 					(enum audio_format_code)
 					(edid_caps->audio_modes[i].format_code);
@@ -7021,7 +7021,7 @@ static void apply_dsc_policy_for_edp(struct amdgpu_dm_connector *aconnector,
 	edp_min_bpp_x16 = 8 * 16;
 	edp_max_bpp_x16 = 8 * 16;
 
-	if (edp_max_bpp_x16 > dsc_caps->edp_max_bits_per_pixel)
+	if (edp_max_bpp_x16 > (unsigned int)dsc_caps->edp_max_bits_per_pixel)
 		edp_max_bpp_x16 = dsc_caps->edp_max_bits_per_pixel;
 
 	if (edp_max_bpp_x16 < edp_min_bpp_x16)
@@ -8615,11 +8615,11 @@ static uint add_fs_modes(struct amdgpu_dm_connector *aconnector)
 		u64 target_vtotal, target_vtotal_diff;
 		u64 num, den;
 
-		if (drm_mode_vrefresh(m) * 1000 < common_rates[i])
+		if ((unsigned int)(drm_mode_vrefresh(m) * 1000) < common_rates[i])
 			continue;
 
-		if (common_rates[i] < aconnector->min_vfreq * 1000 ||
-		    common_rates[i] > aconnector->max_vfreq * 1000)
+		if (common_rates[i] < (unsigned int)(aconnector->min_vfreq * 1000) ||
+		    common_rates[i] > (unsigned int)(aconnector->max_vfreq * 1000))
 			continue;
 
 		num = (unsigned long long)m->clock * 1000 * 1000;
@@ -10331,7 +10331,7 @@ static void amdgpu_dm_commit_streams(struct drm_atomic_state *state,
 	struct drm_connector *connector;
 	bool mode_set_reset_required = false;
 	u32 i;
-	struct dc_commit_streams_params params = {dc_state->streams, dc_state->stream_count};
+	struct dc_commit_streams_params params = {dc_state->streams, dc_state->stream_count, .power_source = 0 };
 	bool set_backlight_level = false;
 
 	/* Disable writeback */
@@ -10890,7 +10890,7 @@ static void amdgpu_dm_atomic_commit_tail(struct drm_atomic_state *state)
 			drm_err(adev_to_drm(adev), "Failed to allocate memory for dummy_updates.\n");
 			continue;
 		}
-		for (j = 0; j < status->plane_count; j++)
+		for (j = 0; j < (unsigned int)status->plane_count; j++)
 			dummy_updates[j].surface = status->plane_states[j];
 
 		sort(dummy_updates, status->plane_count,
@@ -11068,7 +11068,7 @@ static void amdgpu_dm_atomic_commit_tail(struct drm_atomic_state *state)
 	 * so we can put the GPU into runtime suspend if we're not driving any
 	 * displays anymore
 	 */
-	for (i = 0; i < crtc_disable_count; i++)
+	for (i = 0; i < (unsigned int)crtc_disable_count; i++)
 		pm_runtime_put_autosuspend(dev->dev);
 	pm_runtime_mark_last_busy(dev->dev);
 
@@ -11768,8 +11768,8 @@ static int dm_check_cursor_fb(struct amdgpu_crtc *new_acrtc,
 	unsigned int pitch;
 	bool linear;
 
-	if (fb->width > new_acrtc->max_cursor_width ||
-	    fb->height > new_acrtc->max_cursor_height) {
+	if (fb->width > (unsigned int)new_acrtc->max_cursor_width ||
+	    fb->height > (unsigned int)new_acrtc->max_cursor_height) {
 		DRM_DEBUG_ATOMIC("Bad cursor FB size %dx%d\n",
 				 new_plane_state->fb->width,
 				 new_plane_state->fb->height);
@@ -12738,7 +12738,7 @@ static int amdgpu_dm_atomic_check(struct drm_device *dev,
 
 		drm_connector_list_iter_begin(dev, &iter);
 		drm_for_each_connector_iter(connector, &iter) {
-			if (connector->index == mst_state->mgr->conn_base_id) {
+			if (connector->index == (unsigned int)mst_state->mgr->conn_base_id) {
 				aconnector = to_amdgpu_dm_connector(connector);
 				link_coding_cap = dc_link_dp_mst_decide_link_encoding_format(aconnector->dc_link);
 				drm_dp_mst_update_slots(mst_state, link_coding_cap);
@@ -13086,7 +13086,7 @@ static int parse_amd_vsdb(struct amdgpu_dm_connector *aconnector,
 			break;
 	}
 
-	while (j < EDID_LENGTH - sizeof(struct amd_vsdb_block)) {
+	while ((size_t)j < EDID_LENGTH - sizeof(struct amd_vsdb_block)) {
 		struct amd_vsdb_block *amd_vsdb = (struct amd_vsdb_block *)&edid_ext[j];
 		unsigned int ieeeId = (amd_vsdb->ieee_id[2] << 16) | (amd_vsdb->ieee_id[1] << 8) | (amd_vsdb->ieee_id[0]);
 

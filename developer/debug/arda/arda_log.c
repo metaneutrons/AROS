@@ -17,6 +17,7 @@
 */
 
 #include "arda.h"
+#include <aros/text.h>
 #include "ardatrace.h"
 
 #include <proto/exec.h>
@@ -45,7 +46,7 @@ static ULONG                 syslog_received;
 void arda_logsrc_init(struct Arda *a)
 {
     ring = ArdaTraceOpen();
-    LogResBase = OpenResource("log.resource");
+    LogResBase = OpenResource(AROS_CONST_STRPTR("log.resource"));
     if (LogResBase)
     {
         logport = CreateMsgPort();

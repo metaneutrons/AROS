@@ -214,7 +214,7 @@ static void dcn314_disable_otg_wa(struct clk_mgr *clk_mgr_base, struct dc_state 
 	struct dc *dc = clk_mgr_base->ctx->dc;
 	int i;
 
-	for (i = 0; i < dc->res_pool->pipe_count; ++i) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; ++i) {
 		struct pipe_ctx *pipe = safe_to_lower
 			? &context->res_ctx.pipe_ctx[i]
 			: &dc->current_state->res_ctx.pipe_ctx[i];
@@ -369,7 +369,7 @@ void dcn314_update_clocks(struct clk_mgr *clk_mgr_base,
 		dcn314_disable_otg_wa(clk_mgr_base, context, safe_to_lower, true);
 
 		/* Clamp the requested clock to PMFW based on their limit. */
-		if (dc->debug.min_disp_clk_khz > 0 && requested_dispclk_khz < dc->debug.min_disp_clk_khz)
+		if (dc->debug.min_disp_clk_khz > 0 && (unsigned int)requested_dispclk_khz < dc->debug.min_disp_clk_khz)
 			requested_dispclk_khz = dc->debug.min_disp_clk_khz;
 
 		dcn314_smu_set_dispclk(clk_mgr, requested_dispclk_khz);
@@ -738,7 +738,7 @@ static uint32_t find_max_clk_value(const uint32_t clocks[], uint32_t num_clocks)
 	uint32_t max = 0;
 	int i;
 
-	for (i = 0; i < num_clocks; ++i) {
+	for (i = 0; (unsigned int)i < num_clocks; ++i) {
 		if (clocks[i] > max)
 			max = clocks[i];
 	}
@@ -843,7 +843,7 @@ static void dcn314_clk_mgr_helper_populate_bw_params(struct clk_mgr_internal *cl
 	 * Set any 0 clocks to max default setting. Not an issue for
 	 * power since we aren't doing switching in such case anyway
 	 */
-	for (i = 0; i < bw_params->clk_table.num_entries; i++) {
+	for (i = 0; (unsigned int)i < bw_params->clk_table.num_entries; i++) {
 		if (!bw_params->clk_table.entries[i].fclk_mhz) {
 			bw_params->clk_table.entries[i].fclk_mhz = def_max.fclk_mhz;
 			bw_params->clk_table.entries[i].memclk_mhz = def_max.memclk_mhz;
@@ -873,7 +873,7 @@ static void dcn314_clk_mgr_helper_populate_bw_params(struct clk_mgr_internal *cl
 	for (i = 0; i < WM_SET_COUNT; i++) {
 		bw_params->wm_table.entries[i].wm_inst = i;
 
-		if (i >= bw_params->clk_table.num_entries) {
+		if ((unsigned int)i >= bw_params->clk_table.num_entries) {
 			bw_params->wm_table.entries[i].valid = false;
 			continue;
 		}

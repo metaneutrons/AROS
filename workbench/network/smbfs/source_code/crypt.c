@@ -35,6 +35,7 @@
  */
 
 #include "smbfs.h"
+#include <aros/text.h>
 
 /****************************************************************************/
 
@@ -446,7 +447,7 @@ smb_encrypt (unsigned char *passwd, unsigned char *c8, unsigned char *p24)
 
 	memcpy (p14, passwd, len);
 
-	StringToUpper ((char *) p14);
+	StringToUpper (AROS_STRPTR_BUFFER((char *) p14));
 	E_P16 (p14, p21);
 
 	smb_owf_encrypt (p21, c8, p24);

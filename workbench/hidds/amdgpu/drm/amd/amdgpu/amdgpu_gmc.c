@@ -442,7 +442,7 @@ bool amdgpu_gmc_filter_faults(struct amdgpu_device *adev,
 	while (fault->timestamp >= stamp) {
 		uint64_t tmp;
 
-		if (atomic64_read(&fault->key) == key) {
+		if ((unsigned long)(atomic64_read(&fault->key)) == key) {
 			/*
 			 * if we get a fault which is already present in
 			 * the fault_ring and the timestamp of
@@ -518,7 +518,7 @@ void amdgpu_gmc_filter_faults_remove(struct amdgpu_device *adev, uint64_t addr,
 	hash = hash_64(key, AMDGPU_GMC_FAULT_HASH_ORDER);
 	fault = &gmc->fault_ring[gmc->fault_hash[hash].idx];
 	do {
-		if (atomic64_read(&fault->key) == key) {
+		if ((unsigned long)(atomic64_read(&fault->key)) == key) {
 			/*
 			 * Update the timestamp when this fault
 			 * expired.

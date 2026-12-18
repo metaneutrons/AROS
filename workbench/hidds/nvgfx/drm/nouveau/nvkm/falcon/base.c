@@ -157,7 +157,7 @@ nvkm_falcon_pio_rd(struct nvkm_falcon *falcon, u8 port, enum nvkm_falcon_mem mem
 		pio->rd(falcon, port, img, xfer_len);
 
 		if (nvkm_printk_ok(falcon->owner, falcon->user, NV_DBG_TRACE)) {
-			for (img_base = 0; img_base < xfer_len; img_base += 4, mem_base += 4) {
+			for (img_base = 0; img_base < (unsigned int)xfer_len; img_base += 4, mem_base += 4) {
 				if (((img_base / 4) % 8) == 0)
 					printk(KERN_INFO "%s %08x ->", type, mem_base);
 				printk(KERN_CONT " %08x", *(u32 *)(img + img_base));
@@ -192,7 +192,7 @@ nvkm_falcon_pio_wr(struct nvkm_falcon *falcon, const u8 *img, u32 img_base, u8 p
 		pio->wr(falcon, port, img, xfer_len, tag++);
 
 		if (nvkm_printk_ok(falcon->owner, falcon->user, NV_DBG_TRACE)) {
-			for (img_base = 0; img_base < xfer_len; img_base += 4, mem_base += 4) {
+			for (img_base = 0; img_base < (unsigned int)xfer_len; img_base += 4, mem_base += 4) {
 				if (((img_base / 4) % 8) == 0)
 					printk(KERN_INFO "%s %08x <-", type, mem_base);
 				printk(KERN_CONT " %08x", *(u32 *)(img + img_base));

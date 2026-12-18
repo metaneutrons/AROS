@@ -9,6 +9,7 @@
 **  History:    05-Jan-87       Original Version (1.0)
 */
 #include   <string.h>	// For strlen
+#include <aros/text.h>
 #include   <stdio.h>	// For snprintf
 
 #include   <libraries/dos.h>
@@ -270,7 +271,7 @@ char  *str;
 BPTR  fh;
 
 {
-  DebugWrite (fh, str, strlen (str));
+  DebugWrite (fh, AROS_BYTE_BUFFER(str), strlen (str));
 }
 
 

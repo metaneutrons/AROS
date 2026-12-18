@@ -188,7 +188,7 @@ void dcn30_fpu_populate_dml_writeback_from_context(
 
 	dc_assert_fp_enabled();
 
-	for (i = 0, pipe_cnt = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0, pipe_cnt = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct dc_stream_state *stream = res_ctx->pipe_ctx[i].stream;
 
 		if (!stream)
@@ -198,7 +198,7 @@ void dcn30_fpu_populate_dml_writeback_from_context(
 		/* Set writeback information */
 		pipes[pipe_cnt].dout.wb_enable = 0;
 		pipes[pipe_cnt].dout.num_active_wb = 0;
-		for (j = 0; j < stream->num_wb_info; j++) {
+		for (j = 0; (unsigned int)j < stream->num_wb_info; j++) {
 			struct dc_writeback_info *wb_info = &stream->writeback_info[j];
 
 			if (wb_info->wb_enabled && wb_info->writeback_source_plane &&
@@ -278,7 +278,7 @@ void dcn30_fpu_set_mcif_arb_params(struct mcif_arb_params *wb_arb_params,
 
 	dc_assert_fp_enabled();
 
-	for (i = 0; i < ARRAY_SIZE(wb_arb_params->cli_watermark); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(wb_arb_params->cli_watermark); i++) {
 		wb_arb_params->cli_watermark[i] = get_wm_writeback_urgent(dml, pipes, pipe_cnt) * 1000;
 		wb_arb_params->pstate_watermark[i] = get_wm_writeback_dram_clock_change(dml, pipes, pipe_cnt) * 1000;
 	}
@@ -475,7 +475,7 @@ void dcn30_fpu_calculate_wm_and_dlg(
 	/* Make set D = set A until set D is enabled */
 	context->bw_ctx.bw.dcn.watermarks.d = context->bw_ctx.bw.dcn.watermarks.a;
 
-	for (i = 0, pipe_idx = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0, pipe_idx = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		if (!context->res_ctx.pipe_ctx[i].stream)
 			continue;
 
@@ -500,7 +500,7 @@ void dcn30_fpu_calculate_wm_and_dlg(
 			context->bw_ctx.dml.vba.DRAMSpeed <= 1700 &&
 			context->bw_ctx.dml.vba.DRAMSpeed >= 1500) {
 
-		for (i = 0; i < dc->dml.soc.num_states; i++) {
+		for (i = 0; (unsigned int)i < dc->dml.soc.num_states; i++) {
 			if (dc->dml.soc.clock_limits[i].dram_speed_mts > 1700) {
 				context->bw_ctx.dml.vba.DRAMSpeed = dc->dml.soc.clock_limits[i].dram_speed_mts;
 				break;

@@ -2,7 +2,7 @@
 #define _STDC__STRINGS_H_
 
 /*
-    Copyright © 1995-2013, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     Desc: POSIX.1-2008 header file <strings.h>, with some extensions

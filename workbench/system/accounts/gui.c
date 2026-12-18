@@ -5,6 +5,10 @@
 */
 
 #include <libraries/mui.h>
+#include <aros/text.h>
+
+static UBYTE textValue[] = "?";
+
 #include <libraries/asl.h>
 #include <proto/alib.h>
 #include <proto/dos.h>
@@ -74,11 +78,11 @@ AROS_UFH3(static LONG, DisplayFunc,
     }
     snprintf(uid, sizeof(uid), "%ld", (long)a->uid);
     g = Acc_GroupName(st, a->gid);
-    array[0] = a->Name;
-    array[1] = uid;
+    array[0] = AROS_STRPTR_BUFFER(a->Name);
+    array[1] = AROS_STRPTR_BUFFER(uid);
     array[2] = (STRPTR)(g ? g : (CONST_STRPTR)"?");
-    array[3] = a->RealName;
-    array[4] = a->Home;
+    array[3] = AROS_STRPTR_BUFFER(a->RealName);
+    array[4] = AROS_STRPTR_BUFFER(a->Home);
     array[5] = (STRPTR)(a->Locked ? MSG(MSG_STATUS_LOCKED) : (a->NoPassword ? MSG(MSG_STATUS_NOPASSWORD) : (CONST_STRPTR)""));
     return 0;
 
@@ -102,15 +106,15 @@ static void MemberText(struct GroupEntry *g, STRPTR buf, ULONG size)
             continue;
         if (len + n + 6 >= size)
         {
-            strcpy(buf + len, len ? ", ..." : "...");
+            strcpy(AROS_CHAR_BUFFER(buf + len), len ? ", ..." : "...");
             return;
         }
         if (len)
         {
-            strcpy(buf + len, ", ");
+            strcpy(AROS_CHAR_BUFFER(buf + len), ", ");
             len += 2;
         }
-        strcpy(buf + len, a->Name);
+        strcpy(AROS_CHAR_BUFFER(buf + len), a->Name);
         len += n;
     }
 }
@@ -133,11 +137,11 @@ AROS_UFH3(static LONG, GroupDisplayFunc,
         return 0;
     }
     snprintf(gid, sizeof(gid), "%ld", (long)g->gid);
-    MemberText(g, members, sizeof(members));
-    array[0] = g->Name;
-    array[1] = gid;
-    array[2] = members;
-    array[3] = g->Description;
+    MemberText(g, AROS_STRPTR_BUFFER(members), sizeof(members));
+    array[0] = AROS_STRPTR_BUFFER(g->Name);
+    array[1] = AROS_STRPTR_BUFFER(gid);
+    array[2] = AROS_STRPTR_BUFFER(members);
+    array[3] = AROS_STRPTR_BUFFER(g->Description);
     return 0;
 
     AROS_USERFUNC_EXIT
@@ -166,8 +170,8 @@ static void ErrorMessage(LONG err, BOOL group)
     case EBUSY:     id = MSG_ERR_BUSY;  break;
     case ENOSYS:    id = MSG_ERR_NOSYS; break;
     default:
-        snprintf(buf, sizeof(buf), MSG(MSG_ERR_OTHER), (long)err);
-        Message(buf);
+        snprintf(buf, sizeof(buf), AROS_CSTR(MSG(MSG_ERR_OTHER)), (long)err);
+        Message(AROS_CONST_STRPTR(buf));
         return;
     }
     Message(MSG(id));
@@ -270,9 +274,9 @@ static BOOL MakeGroupNames(void)
     if (!(names = AllocVec((st->NumGroups + 2) * sizeof(STRPTR), MEMF_CLEAR)))
         return FALSE;
     for (i = 0; i < st->NumGroups; i++)
-        names[i] = st->Groups[i].Name;
+        names[i] = AROS_STRPTR_BUFFER(st->Groups[i].Name);
     if (!st->NumGroups)
-        names[0] = "?";
+        names[0] = textValue;
     if (e_group)
         set(e_group, MUIA_Cycle_Entries, (IPTR)names);
     if (groupnames)
@@ -290,9 +294,9 @@ static void Refresh(CONST_STRPTR select, CONST_STRPTR gselect)
 
     keep[0] = gkeep[0] = '\0';
     if (select)
-        strncpy(keep, select, sizeof(keep) - 1), keep[sizeof(keep) - 1] = '\0';
+        strncpy(keep, AROS_CSTR(select), sizeof(keep) - 1), keep[sizeof(keep) - 1] = '\0';
     if (gselect || g)
-        strncpy(gkeep, gselect ? gselect : (CONST_STRPTR)g->Name, sizeof(gkeep) - 1), gkeep[sizeof(gkeep) - 1] = '\0';
+        strncpy(gkeep, AROS_CSTR(gselect ? gselect : (CONST_STRPTR)g->Name), sizeof(gkeep) - 1), gkeep[sizeof(gkeep) - 1] = '\0';
 
     set(list, MUIA_List_Quiet, TRUE);
     set(glist, MUIA_List_Quiet, TRUE);
@@ -404,7 +408,7 @@ static void SaveEdit(void)
         Message(MSG(MSG_ERR_UID));
         return;
     }
-    if (strcmp(pw, pw2))
+    if (strcmp(AROS_CSTR(pw), AROS_CSTR(pw2)))
     {
         Message(MSG(MSG_ERR_MISMATCH));
         return;
@@ -414,7 +418,7 @@ static void SaveEdit(void)
 
     if (editing)
     {
-        BOOL rename = strcmp(name, editing->Name) != 0;
+        BOOL rename = strcmp(AROS_CSTR(name), editing->Name) != 0;
 
         /* the stored hash depends on the name on a multi-user system */
         if (rename && st->Multi && !editing->NoPassword && !pw[0])
@@ -422,7 +426,7 @@ static void SaveEdit(void)
             Message(MSG(MSG_ERR_RENAME_PASSWORD));
             return;
         }
-        err = Acc_Modify(st, editing->Name, rename ? name : NULL, uid, gid, real, home, shell, pw[0] ? pw : NULL);
+        err = Acc_Modify(st, AROS_CONST_STRPTR(editing->Name), rename ? name : NULL, uid, gid, real, home, shell, pw[0] ? pw : NULL);
     }
     else
         err = Acc_Add(st, name, uid, gid, real, home, shell, pw);
@@ -434,10 +438,10 @@ static void SaveEdit(void)
         ErrorMessage(err, FALSE);
         return;
     }
-    strncpy(keep, name, sizeof(keep) - 1);
+    strncpy(keep, AROS_CSTR(name), sizeof(keep) - 1);
     keep[sizeof(keep) - 1] = '\0';
     set(ewin, MUIA_Window_Open, FALSE);
-    Refresh(keep, NULL);
+    Refresh(AROS_CONST_STRPTR(keep), NULL);
 }
 
 static void OpenPassword(struct Account *a)
@@ -446,7 +450,7 @@ static void OpenPassword(struct Account *a)
 
     strncpy(pwname, a->Name, sizeof(pwname) - 1);
     pwname[sizeof(pwname) - 1] = '\0';
-    snprintf(text, sizeof(text), MSG(MSG_PASSWORD_FOR), a->Name);
+    snprintf(text, sizeof(text), AROS_CSTR(MSG(MSG_PASSWORD_FOR)), a->Name);
     set(p_who, MUIA_Text_Contents, (IPTR)text);
     set(p_remove, MUIA_Disabled, a->NoPassword && !a->Locked);
     set(pwin, MUIA_Window_Open, TRUE);
@@ -472,12 +476,12 @@ static void SavePassword(void)
         Message(MSG(MSG_ERR_EMPTY_PASSWORD));
         return;
     }
-    if (strcmp(pw, pw2))
+    if (strcmp(AROS_CSTR(pw), AROS_CSTR(pw2)))
     {
         Message(MSG(MSG_ERR_MISMATCH));
         return;
     }
-    err = Acc_SetPassword(st, pwname, pw);
+    err = Acc_SetPassword(st, AROS_CONST_STRPTR(pwname), pw);
     set(p_pw, MUIA_String_Contents, (IPTR)"");
     set(p_pw2, MUIA_String_Contents, (IPTR)"");
     if (err)
@@ -487,7 +491,7 @@ static void SavePassword(void)
     }
     ClosePassword();
     Message(MSG(MSG_DONE_PASSWORD));
-    Refresh(pwname, NULL);
+    Refresh(AROS_CONST_STRPTR(pwname), NULL);
 }
 
 static void RemovePassword(void)
@@ -495,17 +499,17 @@ static void RemovePassword(void)
     char text[ACC_NAMESIZE + 256];
     LONG err;
 
-    snprintf(text, sizeof(text), MSG(MSG_REQ_REMOVE_PASSWORD), pwname);
+    snprintf(text, sizeof(text), AROS_CSTR(MSG(MSG_REQ_REMOVE_PASSWORD)), pwname);
     if (MUI_RequestA(app, pwin, 0, (STRPTR)MSG(MSG_TITLE), (STRPTR)MSG(MSG_REQ_REMOVE_BUTTONS), text, NULL) != 1)
         return;
-    if ((err = Acc_SetPassword(st, pwname, "")))
+    if ((err = Acc_SetPassword(st, AROS_CONST_STRPTR(pwname), AROS_CONST_STRPTR(""))))
     {
         ErrorMessage(err, FALSE);
         return;
     }
     ClosePassword();
     Message(MSG(MSG_DONE_REMOVED));
-    Refresh(pwname, NULL);
+    Refresh(AROS_CONST_STRPTR(pwname), NULL);
 }
 
 static void SaveMyPassword(void)
@@ -516,24 +520,24 @@ static void SaveMyPassword(void)
     char why[128], text[256];
     BOOL ok;
 
-    if (strcmp(pw, pw2))
+    if (strcmp(AROS_CSTR(pw), AROS_CSTR(pw2)))
     {
         Message(MSG(MSG_ERR_MISMATCH));
         return;
     }
-    ok = Acc_ChangeMyPassword(st, old, pw, why, sizeof(why));
+    ok = Acc_ChangeMyPassword(st, old, pw, AROS_STRPTR_BUFFER(why), sizeof(why));
     set(m_old, MUIA_String_Contents, (IPTR)"");
     set(m_pw, MUIA_String_Contents, (IPTR)"");
     set(m_pw2, MUIA_String_Contents, (IPTR)"");
     if (!ok)
     {
-        snprintf(text, sizeof(text), MSG(MSG_ERR_PAM), why[0] ? why : "-");
-        Message(text);
+        snprintf(text, sizeof(text), AROS_CSTR(MSG(MSG_ERR_PAM)), why[0] ? why : "-");
+        Message(AROS_CONST_STRPTR(text));
         return;
     }
     set(mwin, MUIA_Window_Open, FALSE);
     Message(MSG(MSG_DONE_PASSWORD));
-    Refresh(st->Me, NULL);
+    Refresh(AROS_CONST_STRPTR(st->Me), NULL);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -592,14 +596,14 @@ static void OpenGroupEdit(struct GroupEntry *g)
             continue;
         }
         DoMethod(g_members, MUIM_List_InsertSingle, (IPTR)a->Name, MUIV_List_Insert_Bottom);
-        if (g && Acc_Listed(g, a->Name))
+        if (g && Acc_Listed(g, AROS_CONST_STRPTR(a->Name)))
             DoMethod(g_members, MUIM_List_Select, n, MUIV_List_Select_On, NULL);
         n++;
     }
     set(g_members, MUIA_List_Quiet, FALSE);
     {
         char text[ACC_TEXTSIZE + 128];
-        snprintf(text, sizeof(text), MSG(MSG_GROUP_PRIMARY), primary[0] ? primary : "-");
+        snprintf(text, sizeof(text), AROS_CSTR(MSG(MSG_GROUP_PRIMARY)), primary[0] ? primary : "-");
         set(g_primary, MUIA_Text_Contents, (IPTR)text);
     }
     set(gwin, MUIA_Window_Open, TRUE);
@@ -656,7 +660,7 @@ static void SaveGroupEdit(void)
         return;
     }
     if (geditname[0])
-        err = Acc_GroupModify(st, geditname, strcmp(name, geditname) ? name : NULL, gid, desc, members);
+        err = Acc_GroupModify(st, AROS_CONST_STRPTR(geditname), strcmp(AROS_CSTR(name), geditname) ? name : NULL, gid, desc, members);
     else
         err = Acc_GroupAdd(st, name, gid, desc, members);
     FreeVec(members);
@@ -665,12 +669,12 @@ static void SaveGroupEdit(void)
         ErrorMessage(err, TRUE);
         return;
     }
-    strncpy(keep, name, sizeof(keep) - 1);
+    strncpy(keep, AROS_CSTR(name), sizeof(keep) - 1);
     keep[sizeof(keep) - 1] = '\0';
     set(gwin, MUIA_Window_Open, FALSE);
     {
         struct Account *a = Selected();
-        Refresh(a ? a->Name : NULL, keep);
+        Refresh(AROS_CONST_STRPTR(a ? a->Name : NULL), AROS_CONST_STRPTR(keep));
     }
 }
 
@@ -1002,9 +1006,9 @@ BOOL Gui_Run(struct AccountsState *state)
 
                 strncpy(keep, a->Name, sizeof(keep) - 1);
                 keep[sizeof(keep) - 1] = '\0';
-                if ((err = Acc_Lock(st, a->Name, !a->Locked)))
+                if ((err = Acc_Lock(st, AROS_CONST_STRPTR(a->Name), !a->Locked)))
                     ErrorMessage(err, FALSE);
-                Refresh(keep, NULL);
+                Refresh(AROS_CONST_STRPTR(keep), NULL);
             }
             break;
         case ID_DELETE:
@@ -1013,10 +1017,10 @@ BOOL Gui_Run(struct AccountsState *state)
                 char text[256];
                 LONG err;
 
-                snprintf(text, sizeof(text), MSG(MSG_REQ_DELETE), a->Name);
+                snprintf(text, sizeof(text), AROS_CSTR(MSG(MSG_REQ_DELETE)), a->Name);
                 if (MUI_RequestA(app, win, 0, (STRPTR)MSG(MSG_TITLE), (STRPTR)MSG(MSG_REQ_YESNO), text, NULL) == 1)
                 {
-                    if ((err = Acc_Delete(st, a->Name)))
+                    if ((err = Acc_Delete(st, AROS_CONST_STRPTR(a->Name))))
                         ErrorMessage(err, FALSE);
                     Refresh(NULL, NULL);
                 }
@@ -1028,10 +1032,10 @@ BOOL Gui_Run(struct AccountsState *state)
             break;
         case ID_LOGIN:
             if (Acc_LoginRoot(st))
-                Refresh(a ? a->Name : NULL, NULL);
+                Refresh(AROS_CONST_STRPTR(a ? a->Name : NULL), NULL);
             break;
         case ID_REFRESH:
-            Refresh(a ? a->Name : NULL, NULL);
+            Refresh(AROS_CONST_STRPTR(a ? a->Name : NULL), NULL);
             break;
         case ID_GSELECT:
             UpdateButtons();
@@ -1050,12 +1054,12 @@ BOOL Gui_Run(struct AccountsState *state)
                 char text[256];
                 LONG err;
 
-                snprintf(text, sizeof(text), MSG(MSG_REQ_DELETE_GROUP), g->Name);
+                snprintf(text, sizeof(text), AROS_CSTR(MSG(MSG_REQ_DELETE_GROUP)), g->Name);
                 if (MUI_RequestA(app, win, 0, (STRPTR)MSG(MSG_TITLE), (STRPTR)MSG(MSG_REQ_YESNO), text, NULL) == 1)
                 {
-                    if ((err = Acc_GroupDelete(st, g->Name)))
+                    if ((err = Acc_GroupDelete(st, AROS_CONST_STRPTR(g->Name))))
                         ErrorMessage(err, TRUE);
-                    Refresh(a ? a->Name : NULL, NULL);
+                    Refresh(AROS_CONST_STRPTR(a ? a->Name : NULL), NULL);
                 }
             }
             break;

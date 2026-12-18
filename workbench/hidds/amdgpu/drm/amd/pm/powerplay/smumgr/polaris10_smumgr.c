@@ -822,7 +822,7 @@ static int polaris10_populate_smc_link_level(struct pp_hwmgr *hwmgr,
 
 	/* Index (dpm_table->pcie_speed_table.count)
 	 * is reserved for PCIE boot level. */
-	for (i = 0; i <= dpm_table->pcie_speed_table.count; i++) {
+	for (i = 0; (unsigned int)i <= dpm_table->pcie_speed_table.count; i++) {
 		table->LinkLevel[i].PcieGenSpeed  =
 				(uint8_t)dpm_table->pcie_speed_table.dpm_levels[i].value;
 		table->LinkLevel[i].PcieLaneCount = (uint8_t)encode_pcie_lane_width(
@@ -1775,7 +1775,7 @@ static int polaris10_populate_avfs_parameters(struct pp_hwmgr *hwmgr)
 	SMU74_Discrete_DpmTable  *table = &(smu_data->smc_state_table);
 	int result = 0;
 	struct pp_atom_ctrl__avfs_parameters avfs_params = {0};
-	AVFS_meanNsigma_t AVFS_meanNsigma = { {0} };
+	AVFS_meanNsigma_t AVFS_meanNsigma = { 0 };
 	AVFS_Sclk_Offset_t AVFS_SclkOffset = { {0} };
 	uint32_t tmp, i;
 

@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2003, The AROS Development Team. All rights reserved.
+    Copyright (C) 2003-2026, The AROS Development Team. All rights reserved.
 */
 
 #include "support_messages.h"
@@ -51,7 +51,7 @@ VOID __DestroyWBS_WB
         struct WBArg *args = message->sm_ArgList;
         ULONG         i;
         
-        for (i = 0; i < message->sm_NumArgs; i++)
+        for (i = 0; (long long)(i) < message->sm_NumArgs; i++)
         {
             if (args[i].wa_Lock != BNULL) UnLock(args[i].wa_Lock);
             if (args[i].wa_Name != NULL) FreeVec(args[i].wa_Name);

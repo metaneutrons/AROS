@@ -413,7 +413,7 @@ struct nv10_gr_chan {
 
 #define PIPE_SAVE(gr, state, addr)					\
 	do {								\
-		int __i;						\
+		size_t __i;						\
 		nvkm_wr32(device, NV10_PGRAPH_PIPE_ADDRESS, addr);		\
 		for (__i = 0; __i < ARRAY_SIZE(state); __i++)		\
 			state[__i] = nvkm_rd32(device, NV10_PGRAPH_PIPE_DATA); \
@@ -421,7 +421,7 @@ struct nv10_gr_chan {
 
 #define PIPE_RESTORE(gr, state, addr)					\
 	do {								\
-		int __i;						\
+		size_t __i;						\
 		nvkm_wr32(device, NV10_PGRAPH_PIPE_ADDRESS, addr);		\
 		for (__i = 0; __i < ARRAY_SIZE(state); __i++)		\
 			nvkm_wr32(device, NV10_PGRAPH_PIPE_DATA, state[__i]); \
@@ -550,7 +550,7 @@ nv10_gr_channel(struct nv10_gr *gr)
 	struct nv10_gr_chan *chan = NULL;
 	if (nvkm_rd32(device, 0x400144) & 0x00010000) {
 		int chid = nvkm_rd32(device, 0x400148) >> 24;
-		if (chid < ARRAY_SIZE(gr->chan))
+		if ((size_t)chid < ARRAY_SIZE(gr->chan))
 			chan = gr->chan[chid];
 	}
 	return chan;

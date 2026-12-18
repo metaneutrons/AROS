@@ -220,7 +220,7 @@ int call_lvds_script(struct drm_device *dev, struct dcb_output *dcbent, int head
 	uint32_t sel_clk_binding, sel_clk;
 	int ret;
 
-	if (bios->fp.last_script_invoc == (script << 1 | head) || !lvds_ver ||
+	if ((unsigned int)(bios->fp.last_script_invoc) == (script << 1 | head) || !lvds_ver ||
 	    (lvds_ver >= 0x30 && script == LVDS_INIT))
 		return 0;
 

@@ -1316,7 +1316,7 @@ static void mmhub_v1_7_query_ras_error_status(struct amdgpu_device *adev)
 	if (!amdgpu_ras_is_supported(adev, AMDGPU_RAS_BLOCK__MMHUB))
 		return;
 
-	for (i = 0; i < ARRAY_SIZE(mmhub_v1_7_ea_err_status_regs); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(mmhub_v1_7_ea_err_status_regs); i++) {
 		reg_value =
 			RREG32(SOC15_REG_ENTRY_OFFSET(mmhub_v1_7_ea_err_status_regs[i]));
 		if (REG_GET_FIELD(reg_value, MMEA0_ERR_STATUS, SDP_RDRSP_STATUS) ||
@@ -1336,7 +1336,7 @@ static void mmhub_v1_7_reset_ras_error_status(struct amdgpu_device *adev)
 	if (!amdgpu_ras_is_supported(adev, AMDGPU_RAS_BLOCK__MMHUB))
 		return;
 
-	for (i = 0; i < ARRAY_SIZE(mmhub_v1_7_ea_err_status_regs); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(mmhub_v1_7_ea_err_status_regs); i++) {
 		reg_value = RREG32(SOC15_REG_ENTRY_OFFSET(
 			mmhub_v1_7_ea_err_status_regs[i]));
 		reg_value = REG_SET_FIELD(reg_value, MMEA0_ERR_STATUS,

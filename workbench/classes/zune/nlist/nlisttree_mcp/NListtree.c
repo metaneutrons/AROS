@@ -28,6 +28,7 @@
 **  Includes
 */
 #include <stdlib.h>
+#include <aros/text.h>
 #include <string.h>
 #include <stdio.h>
 
@@ -223,7 +224,7 @@ HOOKPROTONHNO(dspfunc, LONG, struct MUIP_NListtree_DisplayMessage *msg)
 
     *msg->Array++  = (STRPTR)a->name;
     *msg->Array++  = (STRPTR)((a->flags & 0x8000) ? t3 : t4);
-    *msg->Array++  = buf;
+    *msg->Array++  = AROS_STRPTR_BUFFER(buf);
   }
   else
   {
@@ -822,7 +823,7 @@ static IPTR _ConfigToGadgets( struct IClass *cl, Object *obj, struct MUIP_Settin
   */
   if((d = DoMethod(msg->configdata, MUIM_Dataspace_Find, MUICFG_NListtree_LineType)))
   {
-    set( data->CY_LineType, MUIA_Cycle_Active, atoi( (STRPTR)d ) );
+    set( data->CY_LineType, MUIA_Cycle_Active, atoi( AROS_CSTR((STRPTR)d) ) );
     ValuesChanged(data);
 
     D(DBF_ALWAYS, "LineType: %ld", atoi( (STRPTR)d ));
@@ -837,7 +838,7 @@ static IPTR _ConfigToGadgets( struct IClass *cl, Object *obj, struct MUIP_Settin
 
   if((d = DoMethod(msg->configdata, MUIM_Dataspace_Find, MUICFG_NListtree_IndentWidth)))
   {
-    set( data->SL_IndentWidth, MUIA_Slider_Level, atoi( (STRPTR)d ) );
+    set( data->SL_IndentWidth, MUIA_Slider_Level, atoi( AROS_CSTR((STRPTR)d) ) );
 
     D(DBF_ALWAYS, "IndentWidth: %ld", atoi( (STRPTR)d ));
   }
@@ -850,7 +851,7 @@ static IPTR _ConfigToGadgets( struct IClass *cl, Object *obj, struct MUIP_Settin
 
   if((d = DoMethod(msg->configdata, MUIM_Dataspace_Find, MUICFG_NListtree_RememberStatus)))
   {
-    set( data->CH_RememberStatus, MUIA_Selected, atoi( (STRPTR)d ) );
+    set( data->CH_RememberStatus, MUIA_Selected, atoi( AROS_CSTR((STRPTR)d) ) );
 
     D(DBF_ALWAYS, "RememberStatus: %ld", atoi( (STRPTR)d ));
   }
@@ -863,7 +864,7 @@ static IPTR _ConfigToGadgets( struct IClass *cl, Object *obj, struct MUIP_Settin
 
   if((d = DoMethod(msg->configdata, MUIM_Dataspace_Find, MUICFG_NListtree_OpenAutoScroll)))
   {
-    set( data->CH_OpenAutoScroll, MUIA_Selected, atoi( (STRPTR)d ) );
+    set( data->CH_OpenAutoScroll, MUIA_Selected, atoi( AROS_CSTR((STRPTR)d) ) );
 
     D(DBF_ALWAYS, "OpenAutoScroll: %ld", atoi( (STRPTR)d ));
   }
@@ -876,7 +877,7 @@ static IPTR _ConfigToGadgets( struct IClass *cl, Object *obj, struct MUIP_Settin
 
   if((d = DoMethod(msg->configdata, MUIM_Dataspace_Find, MUICFG_NListtree_UseFolderImage)))
   {
-    set( data->CH_UseFolderImage, MUIA_Selected, atoi( (STRPTR)d ) );
+    set( data->CH_UseFolderImage, MUIA_Selected, atoi( AROS_CSTR((STRPTR)d) ) );
 
     D(DBF_ALWAYS, "UseFolderImage: %ld", atoi( (STRPTR)d ));
   }
