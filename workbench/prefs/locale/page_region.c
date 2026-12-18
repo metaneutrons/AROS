@@ -61,7 +61,7 @@ Object *Region__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     D(bug("[LocalePrefs-RegionClass] Region Class New\n"));
 
     display_hook.h_Entry = HookEntry;
-    display_hook.h_SubEntry = (HOOKFUNC)region_display_func;
+    display_hook.h_SubEntry = region_display_func;
 
     /*
      * region flags are at the moment 17 pixels high

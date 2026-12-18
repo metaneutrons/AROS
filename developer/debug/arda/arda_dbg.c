@@ -707,7 +707,7 @@ void arda_cmd_address(struct Arda *a, char *args)
     d->name = name;
     d->module = module;
 
-    hook.h_Entry = (HOOKFUNC)address_hook;
+    hook.h_Entry = address_hook;
     hook.h_Data = d;
     EnumerateSymbolsA(&hook, NULL);
 
@@ -799,7 +799,7 @@ void arda_cmd_modules(struct Arda *a, char *args)
         return;
     }
     d->filter = *args ? args : NULL;
-    hook.h_Entry = (HOOKFUNC)module_hook;
+    hook.h_Entry = module_hook;
     hook.h_Data = d;
     EnumerateSymbolsA(&hook, NULL);
 
