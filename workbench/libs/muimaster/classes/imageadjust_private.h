@@ -22,11 +22,11 @@ struct Imageadjust_DATA
     char gradient_imagespec[128];
 
     Object *pattern_image[18];
-    ULONG last_pattern_selected;
+    LONG last_pattern_selected;
     struct Hook pattern_select_hook;
 
     Object *vector_image[24];
-    ULONG last_vector_selected;
+    LONG last_vector_selected;
     struct Hook vector_select_hook;
 
     Object *color_group;
