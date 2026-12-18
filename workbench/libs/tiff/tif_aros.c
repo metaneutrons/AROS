@@ -1,6 +1,6 @@
 /*
- * Copyright (c) 1988-1997 Sam Leffler
- * Copyright (c) 1991-1997 Silicon Graphics, Inc.
+ * Copyright (C) 1988-1997 Sam Leffler
+ * Copyright (C) 1991-1997 Silicon Graphics, Inc.
  *
  * Permission to use, copy, modify, distribute, and sell this software and
  * its documentation for any purpose is hereby granted without fee, provided
@@ -72,67 +72,43 @@ TIFF *TIFFBPTROpenExt(BPTR fhandle, const char *name, const char *mode,
                     TIFFOpenOptions *opts);
 
 static tmsize_t
-_tiffReadProc(thandle_t fd, void* buf, tmsize_t size)
+_tiffTransfer(thandle_t fd, void *buf, tmsize_t size, BOOL writing)
 {
-	bptr_as_handle_union_t fdh;
-	const size_t bytes_total = (size_t) size;
-        size_t bytes_read;
-        tmsize_t count = -1;
+    bptr_as_handle_union_t fdh;
+    tmsize_t done = 0;
 
-    D(bug("[TIFF] %s(0x%p, 0x%p, %u)\n", __func__, fd, buf, size);)
+    if (size < 0)
+        return -1;
 
-	if ((tmsize_t) bytes_total != size)
-	{
-		return (tmsize_t) -1;
-	}
-	fdh.h = fd;
-	for (bytes_read=0; bytes_read < bytes_total; bytes_read+=count)
-	{
-		char *buf_offset = (char *) buf+bytes_read;
-		size_t io_size = bytes_total-bytes_read;
-		if (io_size > TIFF_IO_MAX)
-			io_size = TIFF_IO_MAX;
-		count=Read(fdh.doshandle, buf_offset, (TIFFIOSize_t) io_size);
-                if (count <= 0)
-                        break;
-        }
-        if (count < 0)
-                return (tmsize_t)-1;
-        return (tmsize_t) bytes_read;
+    fdh.h = fd;
+    while (done < size) {
+        char *pos = (char *)buf + done;
+        tmsize_t left = size - done;
+        LONG chunk = left > (tmsize_t)TIFF_IO_MAX ? (LONG)TIFF_IO_MAX : (LONG)left;
+        LONG count = writing ? Write(fdh.doshandle, pos, chunk)
+                             : Read(fdh.doshandle, pos, chunk);
+
+        if (count < 0 || count > chunk)
+            return -1;
+        if (count == 0)
+            break;
+        done += count;
+    }
+    return done;
 }
 
 static tmsize_t
-_tiffWriteProc(thandle_t fd, void* buf, tmsize_t size)
+_tiffReadProc(thandle_t fd, void *buf, tmsize_t size)
 {
-	bptr_as_handle_union_t fdh;
-	const size_t bytes_total = (size_t) size;
-        size_t bytes_written;
-        tmsize_t count = -1;
-
     D(bug("[TIFF] %s(0x%p, 0x%p, %u)\n", __func__, fd, buf, size);)
-	
-#if (0)
-	if ((tmsize_t) bytes_total != size)
-	{
-		errno=EINVAL;
-		return (tmsize_t) -1;
-	}
-	fdh.h = fd;
-        for (bytes_written=0; bytes_written < bytes_total; bytes_written+=count)
-        {
-                const char *buf_offset = (char *) buf+bytes_written;
-                size_t io_size = bytes_total-bytes_written;
-                if (io_size > TIFF_IO_MAX)
-                        io_size = TIFF_IO_MAX;
-                count=write(fdh.doshandle, buf_offset, (TIFFIOSize_t) io_size);
-                if (count <= 0)
-                        break;
-        }
-        if (count < 0)
-                return (tmsize_t)-1;
-#endif
-        return (tmsize_t) bytes_written;
-	/* return ((tmsize_t) write(fdh.doshandle, buf, bytes_total)); */
+    return _tiffTransfer(fd, buf, size, FALSE);
+}
+
+static tmsize_t
+_tiffWriteProc(thandle_t fd, void *buf, tmsize_t size)
+{
+    D(bug("[TIFF] %s(0x%p, 0x%p, %u)\n", __func__, fd, buf, size);)
+    return _tiffTransfer(fd, buf, size, TRUE);
 }
 
 static uint64_t
@@ -143,14 +119,14 @@ _tiffSeekProc(thandle_t fd, uint64_t off, int whence)
 	LONG mode, oldpos;
 
     D(bug("[TIFF] %s(0x%p, %u, %u)\n", __func__, fd, off, whence);)
-	
+
 	if ((uint64_t) off_io != off)
 	{
 		errno=EINVAL;
 		return (uint64_t) -1; /* this is really gross */
 	}
 	fdh.h = fd;
-	
+
 	switch(whence)
 	{
 		case SEEK_SET:
@@ -166,7 +142,7 @@ _tiffSeekProc(thandle_t fd, uint64_t off, int whence)
 			mode = OFFSET_BEGINNING;
 			break;
 	}
-	
+
 	oldpos = Seek(fdh.doshandle, (LONG)off_io, mode);
 	if (oldpos != -1)
 		return(off_io);
@@ -207,7 +183,9 @@ _tiffSizeProc(thandle_t fd)
 static int
 _tiffMapProc(thandle_t fd, void** pbase, toff_t* psize)
 {
-	(void) fd; (void) pbase; (void) psize;
+	(void) fd;
+	(void) pbase;
+	(void) psize;
 
     D(bug("[TIFF] %s(0x%p)\n", __func__, fd);)
 
@@ -217,7 +195,9 @@ _tiffMapProc(thandle_t fd, void** pbase, toff_t* psize)
 static void
 _tiffUnmapProc(thandle_t fd, void* base, toff_t size)
 {
-	(void) fd; (void) base; (void) size;
+	(void) fd;
+	(void) base;
+	(void) size;
 
     D(bug("[TIFF] %s(0x%p)\n", __func__, fd);)
 }
@@ -331,7 +311,7 @@ void
 _TIFFmemcpy(void* d, const void* s, tmsize_t c)
 {
     D(bug("[TIFF] %s(0x%p, 0x%p, %u)\n", __func__, d, s, c);)
-	
+
 	memcpy(d, s, (size_t) c);
 }
 
