@@ -1,7 +1,7 @@
 diff -ruN --strip-trailing-cr ft2demos-2.14.3/graph/aros/graros.c ft2demos-2.14.3.aros/graph/aros/graros.c
 --- ft2demos-2.14.3/graph/aros/graros.c	1970-01-01 01:00:00.000000000 +0100
 +++ ft2demos-2.14.3.aros/graph/aros/graros.c	2026-07-28 11:04:52.231953592 +0100
-@@ -0,0 +1,293 @@
+@@ -0,0 +1,300 @@
 +#include "graros.h"
 +
 +#include <intuition/intuition.h>
@@ -32,8 +32,9 @@ diff -ruN --strip-trailing-cr ft2demos-2.14.3/graph/aros/graros.c ft2demos-2.14.
 +  
 +  /* close a given window */
 +  static
-+  void  done_surface( grArosSurface*  surface )
++  void  done_surface( grSurface*  base )
 +  {
++    grArosSurface* surface = (grArosSurface*)base;
 +     if (surface->win) CloseWindow(surface->win);
 +     grDoneBitmap(&surface->root.bitmap);
 +  }
@@ -82,12 +83,13 @@ diff -ruN --strip-trailing-cr ft2demos-2.14.3/graph/aros/graros.c ft2demos-2.14.
 +
 +
 +  static
-+  void  refresh_rectangle( grArosSurface*  surface,
++  void  refresh_rectangle( grSurface*  base,
 +                           int          x,
 +                           int          y,
 +                           int          w,
 +                           int          h )
 +  {
++    grArosSurface* surface = (grArosSurface*)base;
 +     SetAPen(surface->win->RPort, 1);
 +     SetDrMd(surface->win->RPort, JAM2);
 +
@@ -128,9 +130,10 @@ diff -ruN --strip-trailing-cr ft2demos-2.14.3/graph/aros/graros.c ft2demos-2.14.
 +
 +  
 +  static
-+  void  set_title( grArosSurface*  surface,
++  void  set_title( grSurface*  base,
 +                   const char*  title )
 +  {
++    grArosSurface* surface = (grArosSurface*)base;
 +    if (surface->win)
 +    {
 +      SetWindowTitles(surface->win, (STRPTR)title, (STRPTR)~0);
@@ -168,10 +171,11 @@ diff -ruN --strip-trailing-cr ft2demos-2.14.3/graph/aros/graros.c ft2demos-2.14.
 +  };
 +
 +  static  
-+  void  listen_event( grArosSurface*  surface,
++  int  listen_event( grSurface*  base,
 +                      int          event_mask,
 +                      grEvent*     grevent )
 +  {
++    grArosSurface* surface = (grArosSurface*)base;
 +    struct IntuiMessage *msg;
 +    WORD code, i;
 +    
@@ -201,15 +205,18 @@ diff -ruN --strip-trailing-cr ft2demos-2.14.3/graph/aros/graros.c ft2demos-2.14.
 +	  break;
 +      }
 +      ReplyMsg((struct Message *)msg);
++      return 1;
 +    }
++    return 0;
 +  }
 +
 +
 +
 +
-+  grArosSurface*  init_surface( grArosSurface*  surface,
++  int  init_surface( grSurface*  base,
 +                             grBitmap*    bitmap )
 +  {
++    grArosSurface* surface = (grArosSurface*)base;
 +    printf("init_surface: width = %d  height = %d\n",
 +    		bitmap->width,
 +		bitmap->rows);
@@ -269,12 +276,12 @@ diff -ruN --strip-trailing-cr ft2demos-2.14.3/graph/aros/graros.c ft2demos-2.14.
 +      }
 +    }	          
 +    surface->root.bitmap       = *bitmap;
-+    surface->root.done         = (grDoneSurfaceFunc) done_surface;
-+    surface->root.refresh_rect = (grRefreshRectFunc) refresh_rectangle;
-+    surface->root.set_title    = (grSetTitleFunc)    set_title;
-+    surface->root.listen_event = (grListenEventFunc) listen_event;
++    surface->root.done         = done_surface;
++    surface->root.refresh_rect = refresh_rectangle;
++    surface->root.set_title    = set_title;
++    surface->root.listen_event = listen_event;
 +    
-+    return surface;
++    return 1;
 +  }
 +  
 +
@@ -288,7 +295,7 @@ diff -ruN --strip-trailing-cr ft2demos-2.14.3/graph/aros/graros.c ft2demos-2.14.
 +    init_device,
 +    done_device,
 +    
-+    (grDeviceInitSurfaceFunc) init_surface,
++    init_surface,
 +    
 +    0,
 +    0
