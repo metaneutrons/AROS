@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2003, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include "mathieeedoubtrans_intern.h"
@@ -11,7 +11,7 @@
         AROS_LHDOUBLE1(double, IEEEDPSin,
 
 /*  SYNOPSIS */
-        AROS_LHA2(double, y, D0, D1),
+        AROS_LHA2(double, input_y, D0, D1),
 
 /*  LOCATION */
         struct MathIeeeDoubTransBase *, MathIeeeDoubTransBase, 6, MathIeeeDoubTrans)
@@ -52,6 +52,7 @@
 *****************************************************************************/
 {
     AROS_LIBFUNC_INIT
+    QUAD y = dp_bits(input_y);
         
     QUAD z,Res,ysquared,yabs, Qtmp;
     AND64C
@@ -65,34 +66,23 @@
     {
         SetSR(Overflow_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
         Set_Value64C(Res, IEEEDPNAN_Hi, IEEEDPNAN_Lo);
-        return Res;
+        return dp_value(Res);
     }
     
-    z = IEEEDPFloor(IEEEDPDiv(yabs, pi));
-    Qtmp  = IEEEDPMul(z,pi);
+    z = dp_floor(dp_div(yabs, pi));
+    Qtmp  = dp_mul(z,pi);
     OR64QC(Qtmp, IEEEDPSign_Mask_Hi, IEEEDPSign_Mask_Lo) /* Qtmp=-Qtmp */
-    yabs = IEEEDPAdd(yabs, Qtmp);
+    yabs = dp_add(yabs, Qtmp);
     if (is_greaterC(yabs, pio2_Hi, pio2_Lo))
     {
         OR64QC(Qtmp, IEEEDPSign_Mask_Hi, IEEEDPSign_Mask_Lo) /* Qtmp=-Qtmp */
-        yabs  =IEEEDPAdd(pi, yabs);
+        yabs  =dp_add(pi, yabs);
     }
-    ysquared = IEEEDPMul(yabs,yabs);
-    Res = IEEEDPMul(yabs,
-          IEEEDPAdd(sinf1,
-          IEEEDPMul(ysquared,
-          IEEEDPAdd(sinf2,
-          IEEEDPMul(ysquared,
-          IEEEDPAdd(sinf3,
-          IEEEDPMul(ysquared,
-          IEEEDPAdd(sinf4,
-          IEEEDPMul(ysquared,
-          IEEEDPAdd(sinf5,
-          IEEEDPMul(ysquared,
-          IEEEDPAdd(sinf6,
-          IEEEDPMul(ysquared,
-          IEEEDPAdd(sinf7,
-          IEEEDPMul(ysquared, sinf8)))))))))))))));
+    ysquared = dp_mul(yabs,yabs);
+    static const QUAD coefficients[] = {
+        sinf1, sinf2, sinf3, sinf4, sinf5, sinf6, sinf7, sinf8
+    };
+    Res = dp_mul(yabs, DP_POLYNOMIAL(ysquared, coefficients));
     
     if (is_lessSC(y, 0x0, 0x0) )
     {
@@ -107,7 +97,7 @@
     if (is_eqC(Res, 0x0, 0x0))
     {
         SetSR(Zero_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
-        return Res;
+        return dp_value(Res);
     }
     
     if (is_lessSC(Res, 0x0 ,0x0))
@@ -115,7 +105,7 @@
         SetSR(Negative_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
     }
     
-    return Res;
+    return dp_value(Res);
 
     AROS_LIBFUNC_EXIT
 }

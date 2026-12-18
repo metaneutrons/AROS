@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2003, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include "mathieeedoubtrans_intern.h"
@@ -11,7 +11,7 @@
         AROS_LHDOUBLE1(double, IEEEDPExp,
 
 /*  SYNOPSIS */
-        AROS_LHA2(double, y, D0, D1),
+        AROS_LHA2(double, input_y, D0, D1),
 
 /*  LOCATION */
         struct MathIeeeDoubTransBase *, MathIeeeDoubTransBase, 13, MathIeeeDoubTrans)
@@ -39,6 +39,7 @@
 *****************************************************************************/
 {
     AROS_LIBFUNC_INIT
+    QUAD y = dp_bits(input_y);
     
     const QUAD ExpTable[] =
     {
@@ -179,7 +180,7 @@
     if (is_eqC(y, 0x0, 0x0) || is_eqC(y, 0x80000000, 0x0) || Exponent < -52 )
     {
         Set_Value64C(Res, 0x3ff00000, 0x0);
-        return Res;
+        return dp_value(Res);
     }
     
     if ( is_lessSC(y, 0x0, 0x0)) /* y < 0 */
@@ -188,7 +189,7 @@
         {
             SetSR(Overflow_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
             Set_Value64C(Res , 0x0, 0x0);
-            return Res;
+            return dp_value(Res);
         }
         Offset = 62;
     }
@@ -198,7 +199,7 @@
         {
             SetSR(Overflow_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
             Set_Value64C(Res , IEEEDPPInfty_Hi, IEEEDPPInfty_Lo);
-            return Res;
+            return dp_value(Res);
         }
         Offset = 0;
     }
@@ -219,26 +220,26 @@
         /* is the highest bit set? */
         if ( is_lessSC(Mantisse, 0x0, 0x0) /* Mantisse < 0 */ )
         {
-            Res = IEEEDPMul(Res, ExpTable[i]);
+            Res = dp_mul(Res, ExpTable[i]);
             
             
             if (is_eqC(Res, 0x0, 0x0) /* 0 == Res */ )
             {
                 SetSR(Zero_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
-                return Res;
+                return dp_value(Res);
             }
             
             if (is_eqC(Res, IEEEDPPInfty_Hi, IEEEDPPInfty_Lo))
             {
                 SetSR(Overflow_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
-                return Res;
+                return dp_value(Res);
             }
         }
         i++;
         SHL64(Mantisse, Mantisse, 1);
     }
     
-    return Res;
+    return dp_value(Res);
 
     AROS_LIBFUNC_EXIT
 }
