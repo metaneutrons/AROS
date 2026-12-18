@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2021, The AROS Development Team.  All rights reserved.
+ * Copyright (C) 2021-2026, The AROS Development Team.  All rights reserved.
  *
  * Licensed under the AROS PUBLIC LICENSE (APL) Version 1.1
  */
@@ -132,7 +132,7 @@ LONG debug_handler(struct ExecBase *SysBase)
                 }
                 ULONG len = dp->dp_Arg3 > OUTBUF_SIZE - 1 ? OUTBUF_SIZE - 1 : dp->dp_Arg3;
                 pa->outbuf[0] = '\0';
-                if (is_ascii((char *)dp->dp_Arg2, len))
+                if (is_ascii((const signed char *)dp->dp_Arg2, len))
                 {
                     CopyMem((APTR)dp->dp_Arg2, pa->outbuf, len);
                     pa->outbuf[len] = '\0';
@@ -140,7 +140,7 @@ LONG debug_handler(struct ExecBase *SysBase)
                 else
                 {
                     int i;
-                    for (i = 0; i < (len >> 1); i ++)
+                    for (i = 0; (unsigned int)(i) < (len >> 1); i ++)
                         pa->outbuf[i] = *(UBYTE *)(dp->dp_Arg2 + (i << 1) + 1);
                     pa->outbuf[i] = '\0';
                 }

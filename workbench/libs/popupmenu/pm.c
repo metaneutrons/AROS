@@ -7,6 +7,11 @@
 //
 
 #include "pmpriv.h"
+#include <aros/text.h>
+
+static UBYTE textNgraphicsCardEnvironmentFoundAndUtilized[] = "\nGraphics card environment found and utilized.";
+static UBYTE textNos31GraphicsLibraryFoundAndUtilized[] = "\nOS3.1 graphics.library found and utilized.";
+
 
 #include "pminput.h"
 
@@ -294,17 +299,17 @@ struct PopupMenu *PM_InsideItemBox(struct PM_Window *c, struct PopupMenu *pm, UL
             if(tmppm) return tmppm;
         } else if(!(pm->Flags&NPM_NOSELECT)) {
             if(c->p->PullDown && c->FirstTime) {
-                if(my>=c->Wnd->TopEdge &&
-                   my<=c->Wnd->TopEdge+pm->Top+pm->Height &&
-                   mx>=c->Wnd->LeftEdge+pm->Left &&
-                   mx<=c->Wnd->LeftEdge+pm->Left+pm->Width) {
+                if((long long)(my)>=c->Wnd->TopEdge &&
+                   (long long)(my)<=c->Wnd->TopEdge+pm->Top+pm->Height &&
+                   (long long)(mx)>=c->Wnd->LeftEdge+pm->Left &&
+                   (long long)(mx)<=c->Wnd->LeftEdge+pm->Left+pm->Width) {
                     return pm;
                 }
             } else {
-                if(my>=c->Wnd->TopEdge+pm->Top &&
-                   my<=c->Wnd->TopEdge+pm->Top+pm->Height &&
-                   mx>=c->Wnd->LeftEdge+pm->Left &&
-                   mx<=c->Wnd->LeftEdge+pm->Left+pm->Width) {
+                if((long long)(my)>=c->Wnd->TopEdge+pm->Top &&
+                   (long long)(my)<=c->Wnd->TopEdge+pm->Top+pm->Height &&
+                   (long long)(mx)>=c->Wnd->LeftEdge+pm->Left &&
+                   (long long)(mx)<=c->Wnd->LeftEdge+pm->Left+pm->Width) {
                     return pm;
                 }
             }
@@ -335,7 +340,7 @@ void PM_RedrawPrevSel(struct PM_Window *c)
 BOOL PM_MMove(struct PM_Window *c, struct PM_InpMsg *msg,
         ULONG wleft, ULONG wtop, ULONG mx, ULONG my, BOOL MenuDisable)
 {
-        if(c->Running && my>=c->Wnd->TopEdge && my<=c->Wnd->TopEdge+c->Height && mx>=c->Wnd->LeftEdge && mx<=c->Wnd->LeftEdge+c->Width) {
+        if(c->Running && (long long)(my)>=c->Wnd->TopEdge && (long long)(my)<=c->Wnd->TopEdge+c->Height && (long long)(mx)>=c->Wnd->LeftEdge && (long long)(mx)<=c->Wnd->LeftEdge+c->Width) {
                 c->PrevSel=c->Selected;
 
 	        c->Selected=PM_InsideItemBox(c, &c->PM, mx, my);
@@ -1092,7 +1097,7 @@ APTR __saveds ASM PM_OpenPopupMenuA(register __a1 struct Window *prevwnd GNUCREG
 
                 if(p->pmh) {
 
-			PM_Prefs_Load(PMP_PATH);
+			PM_Prefs_Load(AROS_STRPTR_BUFFER(PMP_PATH));
 
 			p->RootMenu = PM_SetupSubWindow(NULL, p, NULL);
             		p->RButton=TRUE; // default
@@ -1558,10 +1563,10 @@ STRPTR ASM __saveds PM_GetVersion(void)
 {
     strcpy(version, _LibID);
 
-    if(CyberGfx) PM_StrCat(version, "\nGraphics card environment found and utilized.");
-    if(V40Gfx) PM_StrCat(version, "\nOS3.1 graphics.library found and utilized.");
+    if(CyberGfx) PM_StrCat(AROS_STRPTR_BUFFER(version), textNgraphicsCardEnvironmentFoundAndUtilized);
+    if(V40Gfx) PM_StrCat(AROS_STRPTR_BUFFER(version), textNos31GraphicsLibraryFoundAndUtilized);
 
-    return version;
+    return AROS_STRPTR_BUFFER(version);
 }
 ///
 

@@ -7,6 +7,7 @@
 /* #define DEBUG */
 
 #include <aros/kernel.h>
+#include <aros/text.h>
 #include <aros/multiboot.h>
 #include <aros/multiboot2.h>
 
@@ -86,7 +87,7 @@ static struct mb_mmap *mmap_convert(struct mb2_tag_mmap *tag, unsigned long *mma
 
     DMMAP(kprintf("[%s] Memory map at 0x%p, total size %u, entry size %u\n", str_BSMultiboot2, mmap2, mmap2_len, tag->entry_size);)
 
-    while (mmap2_len >= sizeof(struct mb2_mmap))
+    while (mmap2_len >= (long long)(sizeof(struct mb2_mmap)))
     {
         mmap->size = sizeof(struct mb_mmap) - 4;
 
@@ -141,7 +142,7 @@ unsigned long mb2_parse(void *mb, struct mb_mmap **mmap_addr, unsigned long *mma
         switch (mbtag->type)
         {
         case MB2_TAG_CMDLINE:
-            cmdline = ((struct mb2_tag_string *)mbtag)->string;
+            cmdline = AROS_CHAR_BUFFER(((struct mb2_tag_string *)mbtag)->string);
             D(kprintf("[%s] Command line @ 0x%p : '%s'\n", str_BSMultiboot2, cmdline, cmdline);)
             break;
 

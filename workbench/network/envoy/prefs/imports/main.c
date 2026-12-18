@@ -15,6 +15,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <exec/memory.h>
@@ -54,11 +55,11 @@ static int CliList(CONST_STRPTR host, CONST_STRPTR user, CONST_STRPTR password)
     NEWLIST(&list);
     if ((err = Imp_ListExports(host, user ? user : (CONST_STRPTR)"", password ? password : (CONST_STRPTR)"", &list)))
     {
-        Printf("FilesystemImports: %s: %s\n", host, Imp_ErrorText(err, buf, sizeof(buf)));
+        Printf(AROS_CONST_STRPTR("FilesystemImports: %s: %s\n"), host, Imp_ErrorText(err, AROS_STRPTR_BUFFER(buf), sizeof(buf)));
         return RETURN_ERROR;
     }
     for (n = list.lh_Head; n->ln_Succ; n = n->ln_Succ, count++)
-        Printf("%s\n", n->ln_Name);
+        Printf(AROS_CONST_STRPTR("%s\n"), n->ln_Name);
     Imp_FreeList(&list);
     return count ? RETURN_OK : RETURN_WARN;
 }
@@ -75,8 +76,8 @@ static int CliMount(CONST_STRPTR host, CONST_STRPTR export, CONST_STRPTR user, C
         PutStr("\n");
         return RETURN_FAIL;
     }
-    Imp_DeviceName(dev, sizeof(dev), host, export);
-    err = Imp_Mount(host, export, &login, location, path, sizeof(path), vol, sizeof(vol));
+    Imp_DeviceName(AROS_STRPTR_BUFFER(dev), sizeof(dev), host, export);
+    err = Imp_Mount(host, export, &login, location, AROS_STRPTR_BUFFER(path), sizeof(path), AROS_STRPTR_BUFFER(vol), sizeof(vol));
     memset(&login, 0, sizeof(login));
     if (err == ERROR_OBJECT_EXISTS)
     {
@@ -90,11 +91,11 @@ static int CliMount(CONST_STRPTR host, CONST_STRPTR export, CONST_STRPTR user, C
         if (err == IMP_ERR_REFUSED)
         {
             char tmp[64];
-            strncpy(reason, Imp_ErrorText(err, tmp, sizeof(tmp)), sizeof(reason) - 1);
+            strncpy(reason, AROS_CSTR(Imp_ErrorText(err, AROS_STRPTR_BUFFER(tmp), sizeof(tmp))), sizeof(reason) - 1);
             reason[sizeof(reason) - 1] = '\0';
         }
         else
-            Fault(err, NULL, reason, sizeof(reason));
+            Fault(err, NULL, AROS_STRPTR_BUFFER(reason), sizeof(reason));
         Printf(_(MSG_STATUS_MOUNTFAIL), dev, reason);
         PutStr("\n");
         return RETURN_ERROR;
@@ -158,7 +159,7 @@ int main(void)
         rc = Gui_Run((CONST_STRPTR)args[ARG_HOST], (CONST_STRPTR)args[ARG_USER], (CONST_STRPTR)args[ARG_PUBSCREEN]);
 
     if (args[ARG_PASSWORD])
-        memset((APTR)args[ARG_PASSWORD], 0, strlen((CONST_STRPTR)args[ARG_PASSWORD]));
+        memset((APTR)args[ARG_PASSWORD], 0, strlen(AROS_CSTR((CONST_STRPTR)args[ARG_PASSWORD])));
     FreeArgs(rda);
     if (IconBase) CloseLibrary(IconBase);
     if (EnvoyBase) CloseLibrary(EnvoyBase);

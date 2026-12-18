@@ -1,10 +1,14 @@
 /*
-    Copyright (C) 1995-2012, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Add a menuitem to Workbench's list of AppMenuItems.
 */
 
 #include <exec/ports.h>
+#include <aros/text.h>
+
+static UBYTE textEmpty[] = "";
+
 #include <utility/tagitem.h>
 #include <workbench/workbench.h>
 #include <proto/utility.h>
@@ -108,7 +112,7 @@ BOOL keyUsed(STRPTR key, struct WorkbenchBase *WorkbenchBase);
 
                 if (keyUsed(key, WorkbenchBase))
                 {
-                    appMenuItem->ami_CommandKey = "";
+                    appMenuItem->ami_CommandKey = textEmpty;
                 }
                 else
                 {
@@ -138,7 +142,7 @@ BOOL keyUsed(STRPTR key, struct WorkbenchBase *WorkbenchBase)
     struct AppMenuItem *ami;
     BOOL                found = FALSE;
 
-    if (strlen(key) == 0)
+    if (strlen(AROS_CSTR(key)) == 0)
     {
         return FALSE;
     }
@@ -147,7 +151,7 @@ BOOL keyUsed(STRPTR key, struct WorkbenchBase *WorkbenchBase)
 
     ForeachNode(&WorkbenchBase->wb_AppMenuItems, ami)
     {
-        if (strlen(ami->ami_CommandKey) != 0 &&
+        if (strlen(AROS_CSTR(ami->ami_CommandKey)) != 0 &&
             ami->ami_CommandKey[0] == key[0])
         {
             found = TRUE;

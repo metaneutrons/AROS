@@ -36,7 +36,7 @@ struct shcommand
 /* We only need to override __AROS_SH_ARGS */
 #undef __AROS_SH_ARGS
 #define __AROS_SH_ARGS(name, version, numargs, defl, templ, help)       \
-static ULONG name##_main(CONST_STRPTR , IPTR *,                \
+static ULONG name##_main(CONST_STRPTR , SIPTR *,                \
                          struct ExecBase *_SysBase,            \
                          struct DosLibrary *_DOSBase);         \
 AROS_UFP2S(LONG, name##_entry,                                 \
@@ -63,7 +63,7 @@ AROS_UFH2S(LONG, name##_entry,                                 \
     APTR DOSBase;                                              \
                                                                \
     LONG __retcode = RETURN_FAIL;                              \
-    IPTR __shargs[numargs] = defl;                             \
+    SIPTR __shargs[numargs] = defl;                             \
     struct RDArgs *__rda  = NULL;                              \
     struct RDArgs *__rda2 = NULL;                              \
 							       \
@@ -85,7 +85,7 @@ AROS_UFH2S(LONG, name##_entry,                                 \
             PrintFault(IoErr(), stringify(name));              \
 	    goto __exit;                                       \
 	}                                                      \
-	__rda2->RDA_ExtHelp = help;                            \
+	__rda2->RDA_ExtHelp = (UBYTE *)(help);                            \
     }                                                          \
 							       \
     __rda = ReadArgs(templ, __shargs, __rda2);                 \
@@ -96,7 +96,7 @@ AROS_UFH2S(LONG, name##_entry,                                 \
 	goto __exit;                                           \
     }                                                          \
 							       \
-    __retcode = name##_main(argstr, __shargs, SysBase, DOSBase); \
+    __retcode = name##_main(AROS_CONST_STRPTR(argstr), __shargs, SysBase, DOSBase); \
     							       \
 __exit:                                                        \
     if (__rda) FreeArgs(__rda);                                \
@@ -110,7 +110,7 @@ __exit:                                                        \
 DEFINE_SysBase_global                                          \
 DEFINE_DOSBase_global                                          \
 static ULONG name##_main(CONST_STRPTR __argstr,                \
-                         IPTR *__shargs,                       \
+                         SIPTR *__shargs,                       \
                          struct ExecBase *_SysBase,            \
                          struct DosLibrary *_DOSBase)          \
 {                                                              \

@@ -3,6 +3,11 @@
  */
 
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE textSpace[] = " ";
+static UBYTE textN[] = "\n";
+
 
 #include <exec/lists.h>
 #include <proto/alib.h>
@@ -22,7 +27,7 @@ static LONG convertLoop(LONG (*convertItem)(ShellState *, Buffer *, Buffer *, BO
 
     bufferReset(out);
 
-    for (; in->cur < n; p = c)
+    for (; (long long)(in->cur) < n; p = c)
     {
         c = in->buf[in->cur];
 
@@ -65,7 +70,7 @@ static LONG convertLoopRedir(ShellState *ss, Buffer *in, Buffer *out,
 
     bufferReset(out);
 
-    for (; in->cur < n; p = c)
+    for (; (long long)(in->cur) < n; p = c)
     {
         BOOL errorRedir;
 
@@ -76,8 +81,8 @@ static LONG convertLoopRedir(ShellState *ss, Buffer *in, Buffer *out,
             !quoted &&
             p != '*' &&
             c == '*' &&
-            ((in->cur + 1 < n && in->buf[in->cur + 1] == '>') ||
-             (in->cur + 2 < n &&
+            (((long long)(in->cur + 1) < n && in->buf[in->cur + 1] == '>') ||
+             ((long long)(in->cur + 2) < n &&
               in->buf[in->cur + 1] == '<' &&
               in->buf[in->cur + 2] == '>'));
 
@@ -88,7 +93,7 @@ static LONG convertLoopRedir(ShellState *ss, Buffer *in, Buffer *out,
             c != '\r' && c != '\n' && c != '<' && c != '>' && !errorRedir)
         {
             if (!quietSwitch && n - in->cur >= 5 &&
-                strncasecmp(in->buf + in->cur, "QUIET", 5) == 0 &&
+                strncasecmp(AROS_CSTR(in->buf + in->cur), "QUIET", 5) == 0 &&
                 (n - in->cur == 5 ||
                  strchr(" \t\r\n", in->buf[in->cur + 5]) != NULL))
             {
@@ -189,12 +194,12 @@ static LONG readCommandR(ShellState *ss, Buffer *in, Buffer *out,
 
         ForeachNode(aliased, n)
         {
-            if (strcmp(cmd, n->ln_Name) == 0)
+            if (strcmp(AROS_CSTR(cmd), n->ln_Name) == 0)
                 return ERROR_LINE_TOO_LONG; /* alias loop */
         }
 
         D(bug("[Shell] found alias: '%s'\n", buf));
-        anode.ln_Name = cmd;
+        anode.ln_Name = AROS_CHAR_BUFFER(cmd);
         AddTail(aliased, &anode);
         a.cur = 0;
 
@@ -203,7 +208,7 @@ static LONG readCommandR(ShellState *ss, Buffer *in, Buffer *out,
             goto endReadAlias;
 
         /* alias foo bar1 [] bar2 */
-        for (i = 0; i < b.len; ++i)
+        for (i = 0; (unsigned int)(i) < b.len; ++i)
             if (b.buf[i] == '[' && b.buf[i + 1] == ']')
                 break;
 
@@ -211,14 +216,14 @@ static LONG readCommandR(ShellState *ss, Buffer *in, Buffer *out,
         if ((error = bufferCopy(&b, &a, i, ss)))
             goto endReadAlias;
 
-        if ((TEXT *)strrchr(buf, ' ') != buf + strlen(buf) - 1
-            && in->len > in->cur && i == b.len)
+        if ((TEXT *)strrchr(AROS_CSTR(buf), ' ') != buf + strlen(AROS_CSTR(buf)) - 1
+            && in->len > in->cur && i == (long long)(b.len))
         {
             /*
              * We need a separator here, between the command
              * and its first argument
              */
-            if ((error = bufferAppend(" ", 1, &a, ss)))
+            if ((error = bufferAppend(textSpace, 1, &a, ss)))
                 goto endReadAlias;
         }
 
@@ -228,14 +233,14 @@ static LONG readCommandR(ShellState *ss, Buffer *in, Buffer *out,
                 goto endReadAlias;
         }
 
-        if (i < b.len)
+        if (i < (long long)(b.len))
         {
             b.cur += 2; /* skip [] */
             if ((error = bufferCopy(&b, &a, b.len - b.cur, ss)))
                 goto endReadAlias;
         }
 
-        if ((error = bufferAppend("\n", 1, &a, ss)))
+        if ((error = bufferAppend(textN, 1, &a, ss)))
             goto endReadAlias;
 
         error = readCommandR(ss, &a, out, aliased);
@@ -336,7 +341,7 @@ LONG convertLine(ShellState *ss, Buffer *in, Buffer *out, BOOL *haveCommand)
     /* PASS 5: redirections */
     D(bug("[convertLine] Pass 5: cur %d len %d (%s)\n", in->cur, in->len, in->buf));
     error = convertLoopRedir(ss, in, out,
-                            strcasecmp(FilePart(ss->command + 2), "Run") == 0);
+                            strcasecmp(AROS_CSTR(FilePart(ss->command + 2)), "Run") == 0);
     if (error)
     {
         D(bug("[convertLine] Pass 5: Error %lu parsing redirect\n", error));
@@ -352,7 +357,7 @@ LONG convertLine(ShellState *ss, Buffer *in, Buffer *out, BOOL *haveCommand)
          * ReadArgs() will halt, waiting for it.
          */
         D(bug("[convertLine] Appending a newline\n"));
-        error = bufferAppend("\n", 1, out, ss);
+        error = bufferAppend(textN, 1, out, ss);
         if (error)
             return error;
     }

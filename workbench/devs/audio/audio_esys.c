@@ -12,6 +12,10 @@
  */
 
 #include "audio_intern.h"
+#include <aros/text.h>
+
+static UBYTE textAudioDeviceSlave[] = "audio.device slave";
+
 #include <proto/dos.h>
 #include <resources/task.h>
 #include <proto/task.h>
@@ -31,7 +35,7 @@ ESYS *emasys;
  *
  */
 
-STRPTR PROCESS_NAME = "audio.device slave";
+STRPTR PROCESS_NAME = textAudioDeviceSlave;
 
 APTR TaskResBase;
 static struct Hook exitHook;

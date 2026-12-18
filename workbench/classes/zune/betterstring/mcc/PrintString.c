@@ -21,6 +21,7 @@
 ***************************************************************************/
 
 #include <stdlib.h>
+#include <aros/text.h>
 #include <string.h>
 
 #include <clib/alib_protos.h>
@@ -162,8 +163,8 @@ VOID PrintString(struct IClass *cl, Object *obj)
 
   ENTER();
 
-  contents = data->Contents;
-  StrLength = strlen(contents);
+  contents = AROS_STRPTR_BUFFER(data->Contents);
+  StrLength = strlen(AROS_CSTR(contents));
 
   if(isFlagSet(data->Flags, FLG_Secret) && (fake_contents = (STRPTR)SharedPoolAlloc(StrLength+1)))
   {
@@ -176,8 +177,8 @@ VOID PrintString(struct IClass *cl, Object *obj)
 
   if(StrLength == 0 && isFlagClear(data->Flags, FLG_Active) && data->InactiveContents != NULL)
   {
-    contents = data->InactiveContents;
-    StrLength = strlen(contents);
+    contents = AROS_STRPTR_BUFFER(data->InactiveContents);
+    StrLength = strlen(AROS_CSTR(contents));
     showInactiveContents = TRUE;
   }
 
@@ -189,7 +190,7 @@ VOID PrintString(struct IClass *cl, Object *obj)
     // use the character at the current position or 'n' as a standard
     // character to calculate the current cursor width
     if(contents[data->BufferPos] != '\0')
-      c = &contents[data->BufferPos];
+      c = AROS_CHAR_BUFFER(&contents[data->BufferPos]);
     else
       c = (char *)"n";
 

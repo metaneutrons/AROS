@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2004, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include "mathieeesingbas_intern.h"
@@ -48,7 +48,7 @@
     Shift = ((y & IEEESPExponent_Mask) -
            (z & IEEESPExponent_Mask)) >> 23;
     
-    if (y != 0 && y != IEEESPSign_Mask )
+    if (y != 0 && (unsigned int)(y) != IEEESPSign_Mask )
     {
         Mant1 = (y & IEEESPMantisse_Mask) | 0x00800000;
     }
@@ -57,7 +57,7 @@
         Mant1 = 0;
     }
     
-    if (z != 0 && z != IEEESPSign_Mask )
+    if (z != 0 && (unsigned int)(z) != IEEESPSign_Mask )
     {
         Mant2 = (z & IEEESPMantisse_Mask) | 0x00800000;
     }

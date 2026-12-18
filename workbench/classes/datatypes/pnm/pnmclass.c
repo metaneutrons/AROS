@@ -1,11 +1,12 @@
 /*
-        Copyright (C) 1995-2021, The AROS Development Team. All rights reserved.
+        Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
         $Id$
 */
 
 /**********************************************************************/
 
 #include <stdio.h>
+#include <aros/text.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -116,7 +117,7 @@ static BOOL LoadPNM(struct IClass *cl, Object *o)
         Seek(FileHandle, 0, OFFSET_BEGINNING);
         D(bug("pnm.datatype/LoadPNM(): Seek successful\n"));
 
-        if(!FGets(FileHandle, LineBuffer, 128))
+        if(!FGets(FileHandle, AROS_STRPTR_BUFFER(LineBuffer), 128))
         {
                 D(bug("pnm.datatype/LoadPNM(): FGets line 1 failed\n"));
 
@@ -162,7 +163,7 @@ static BOOL LoadPNM(struct IClass *cl, Object *o)
 
         D(bug("pnm.datatype/LoadPNM(): It's a P%d PNM\n",PNMTYPE));
 
-        if(!FGets(FileHandle, LineBuffer, 128))
+        if(!FGets(FileHandle, AROS_STRPTR_BUFFER(LineBuffer), 128))
         {
                 D(bug("pnm.datatype/LoadPNM(): FGets line 2 failed\n"));
 
@@ -174,7 +175,7 @@ static BOOL LoadPNM(struct IClass *cl, Object *o)
         {
                 D(bug("pnm.datatype/LoadPNM(): current line is a comment\n"));
 
-                if(!FGets(FileHandle, LineBuffer, 128))
+                if(!FGets(FileHandle, AROS_STRPTR_BUFFER(LineBuffer), 128))
                 {
                         D(bug("pnm.datatype/LoadPNM(): FGets line 3 after comment failed\n"));
 
@@ -211,7 +212,7 @@ static BOOL LoadPNM(struct IClass *cl, Object *o)
 
         if (PNMTYPE!=1 && PNMTYPE!=4)
         {
-                if(!FGets(FileHandle, LineBuffer, 128))
+                if(!FGets(FileHandle, AROS_STRPTR_BUFFER(LineBuffer), 128))
                 {
                         D(bug("pnm.datatype/LoadPNM(): FGets line 3 (4) failed\n"));
 
@@ -377,7 +378,7 @@ static BOOL LoadPNM(struct IClass *cl, Object *o)
                         }
                         
                         curbit = 0;
-                        curbyte = ReadBuffer;
+                        curbyte = AROS_CHAR_BUFFER(ReadBuffer);
                         for (j=0; j<Width; j++)
                         {
                                 currentgray = *curbyte & (0x80 >> curbit++) ? 0 : 255;
@@ -569,7 +570,7 @@ static BOOL SavePNM(struct IClass *cl, Object *o, struct dtWrite *dtw )
         D(bug("ppm.datatype/SavePNM() --- Picture size %d x %d (x %d bit)\n", width, height, numplanes));
 
         /* Write header to file */
-        if( FPrintf( filehandle, "P6\n#Created by AROS ppm.datatype aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n%ld %ld\n255\n",
+        if( FPrintf( filehandle, AROS_CONST_STRPTR("P6\n#Created by AROS ppm.datatype aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n%ld %ld\n255\n"),
                                 (long)width, (long)height ) == -1 )
         {
                 D(bug("ppm.datatype/SavePNM() --- writing header failed\n"));

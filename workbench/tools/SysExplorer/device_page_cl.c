@@ -5,6 +5,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <exec/memory.h>
+#include <aros/text.h>
 #include <hidd/hidd.h>
 #include <resources/hpet.h>
 #include <libraries/mui.h>
@@ -98,14 +99,14 @@ AROS_UFH3S(BOOL, relationFunc,
     }
 
     if (name && rel->hr_Path)
-        snprintf(buffer, sizeof(buffer), "%s (%s)", name, rel->hr_Path);
+        snprintf(AROS_CHAR_BUFFER(buffer), sizeof(buffer), "%s (%s)", name, rel->hr_Path);
     else
-        snprintf(buffer, sizeof(buffer), "%s", name ? name : rel->hr_Path ? rel->hr_Path : (CONST_STRPTR)"?");
+        snprintf(AROS_CHAR_BUFFER(buffer), sizeof(buffer), "%s", name ? name : rel->hr_Path ? rel->hr_Path : (CONST_STRPTR)"?");
     if (rel->hr_Label)
     {
-        size_t len = strlen(buffer);
+        size_t len = strlen(AROS_CSTR(buffer));
 
-        snprintf(buffer + len, sizeof(buffer) - len, " - %s", rel->hr_Label);
+        snprintf(AROS_CHAR_BUFFER(buffer + len), sizeof(buffer) - len, " - %s", rel->hr_Label);
     }
 
     if (!*group)
@@ -157,9 +158,9 @@ static Object *DevicePage__OM_NEW(Class *cl, Object *self, struct opSet *msg)
     OOP_GetAttr(device_obj, aHidd_HardwareName, &hwName);
     OOP_GetAttr(device_obj, aHidd_ProducerName, &vendorStr);
     OOP_GetAttr(device_obj, aHidd_Product, &prodVal);
-    sprintf(productId, "0x%04lX", prodVal);
+    sprintf(AROS_CHAR_BUFFER(productId), "0x%04lX", prodVal);
     OOP_GetAttr(device_obj, aHidd_Producer, &vendVal);
-    sprintf(vendorId, "0x%04lX", vendVal);
+    sprintf(AROS_CHAR_BUFFER(vendorId), "0x%04lX", vendVal);
     OOP_GetAttr(device_obj, aHidd_DevicePath, &devicePath);
 
     self = (Object *) DoSuperNewTags
