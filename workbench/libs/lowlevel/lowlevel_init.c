@@ -94,7 +94,10 @@ BOOL LowLevelInputInit(LIBBASETYPEPTR LowLevelBase)
                 LowLevelBase->ll_InputHandler = AllocMem(sizeof (struct Interrupt), MEMF_PUBLIC | MEMF_CLEAR);
                 if (LowLevelBase->ll_InputHandler)
                 {
-                    LowLevelBase->ll_InputHandler->is_Code = (VOID_FUNC)AROS_ASMSYMNAME(LowLevelInputHandler);
+                    {
+                        struct InputEvent *(*entry)(struct InputEvent *, struct LowLevelBase *) = AROS_ASMSYMNAME(LowLevelInputHandler);
+                        LowLevelBase->ll_InputHandler->is_Code = (void (*)(void))entry;
+                    }
                     LowLevelBase->ll_InputHandler->is_Data = LowLevelBase;
                     LowLevelBase->ll_InputHandler->is_Node.ln_Pri   = 50;
                     LowLevelBase->ll_InputHandler->is_Node.ln_Name  = "lowlevel input handler";

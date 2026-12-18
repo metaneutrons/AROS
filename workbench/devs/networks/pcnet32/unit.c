@@ -1114,28 +1114,28 @@ D(bug("[pcnet32] CreateUnit()\n"));
                     unit->pcnu_irqhandler.is_Node.ln_Type = NT_INTERRUPT;
                     unit->pcnu_irqhandler.is_Node.ln_Pri = 100;
                     unit->pcnu_irqhandler.is_Node.ln_Name = LIBBASE->pcnb_Device.dd_Library.lib_Node.ln_Name;
-                    unit->pcnu_irqhandler.is_Code = (VOID_FUNC)PCN32_IntHandler;
+                    unit->pcnu_irqhandler.is_Code = AROS_INT_SERVER(PCN32_IntHandler);
                     unit->pcnu_irqhandler.is_Data = unit;
 
                     unit->pcnu_touthandler.is_Node.ln_Type = NT_INTERRUPT;
                     unit->pcnu_touthandler.is_Node.ln_Pri = 100;
                     unit->pcnu_touthandler.is_Node.ln_Name = LIBBASE->pcnb_Device.dd_Library.lib_Node.ln_Name;
-                    unit->pcnu_touthandler.is_Code = (VOID_FUNC)PCN32_TimeoutHandler;
+                    unit->pcnu_touthandler.is_Code = AROS_INT_SERVER(PCN32_TimeoutHandler);
                     unit->pcnu_touthandler.is_Data = unit;
 
                     unit->pcnu_rx_int.is_Node.ln_Type = NT_INTERRUPT;
                     unit->pcnu_rx_int.is_Node.ln_Name = AROS_CHAR_BUFFER(unit->pcnu_name);
-                    unit->pcnu_rx_int.is_Code = (VOID_FUNC)PCN32_RX_Int;
+                    unit->pcnu_rx_int.is_Code = AROS_INT_SERVER(PCN32_RX_Int);
                     unit->pcnu_rx_int.is_Data = unit;
 
                     unit->pcnu_tx_int.is_Node.ln_Type = NT_INTERRUPT;
                     unit->pcnu_tx_int.is_Node.ln_Name = AROS_CHAR_BUFFER(unit->pcnu_name);
-                    unit->pcnu_tx_int.is_Code = (VOID_FUNC)PCN32_TX_Int;
+                    unit->pcnu_tx_int.is_Code = AROS_INT_SERVER(PCN32_TX_Int);
                     unit->pcnu_tx_int.is_Data = unit;
                     unit->pcnu_tx_ring_full   = 0;
 
                     unit->pcnu_tx_end_int.is_Node.ln_Name = AROS_CHAR_BUFFER(unit->pcnu_name);
-                    unit->pcnu_tx_end_int.is_Code = (VOID_FUNC)PCN32_TX_End_Int;
+                    unit->pcnu_tx_end_int.is_Code = AROS_INT_SERVER(PCN32_TX_End_Int);
                     unit->pcnu_tx_end_int.is_Data = unit;
 
                     for (i=0; i < REQUEST_QUEUE_COUNT; i++)
