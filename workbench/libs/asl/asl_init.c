@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2018, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     ASL initialization code.
 */
@@ -62,7 +62,8 @@ const struct IntFileReq def_filereq =
         NULL,                   /* NegativeText         */
         -1, -1,                 /* --> center on screen */
         DEF_WIDTH, DEF_HEIGHT,  /* Width/Height         */
-        IF_POPTOFRONT
+        IF_POPTOFRONT,
+        .ir_BasePtr = NULL
     },
 
     textEmpty,                         /* File                 */
@@ -105,7 +106,8 @@ const struct IntSMReq def_smreq =
         NULL,                           /* NegativeText         */
         -1, -1,                         /* --> center on screen */
         DEF_WIDTH, DEF_HEIGHT,          /* Width/Height         */
-        IF_POPTOFRONT
+        IF_POPTOFRONT,
+        .ir_BasePtr = NULL
     },
 
     NULL,                               /* CustomSMList         */
@@ -129,7 +131,8 @@ const struct IntSMReq def_smreq =
     16384,                              /* MaxHeight            */
     20,                                 /* InfoLeftEdge         */
     20,                                 /* InfoTopEdge          */
-    FALSE                               /* InfoOpened           */
+    FALSE,                               /* InfoOpened           */
+    .ism_Overscan1Text = NULL
 };
 
 /*****************************************************************************************/
@@ -154,7 +157,8 @@ const struct IntFontReq def_fontreq =
         NULL,                           /* NegativeText         */
         -1, -1,                         /* --> center on screen */
         DEF_WIDTH, DEF_HEIGHT,          /* Width/Height         */
-        IF_POPTOFRONT
+        IF_POPTOFRONT,
+        .ir_BasePtr = NULL
     },
     {textTopaz, 8, FS_NORMAL,FPF_ROMFONT},/* Default textattr     */
     1,                                  /* FrontPen             */
@@ -173,6 +177,7 @@ const struct IntFontReq def_fontreq =
     NULL,                               /* FrontPens            */
     NULL,                               /* BackPens             */
 
+    .ifo_BackPens = NULL
 };
 
 /* coolimages may fail to open */

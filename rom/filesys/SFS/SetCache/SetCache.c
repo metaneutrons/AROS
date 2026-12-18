@@ -18,7 +18,8 @@ int main()
     struct {char *name;
           ULONG *lines;
           ULONG *readahead;
-          IPTR nocopyback;} arglist={NULL};
+          IPTR nocopyback;
+  } arglist={ 0 };
 
     if((DOSBase=(struct DosLibrary *)OpenLibrary("dos.library",37))!=0) {
         if((readarg=ReadArgs(template,(SIPTR *)&arglist,0))!=0) {

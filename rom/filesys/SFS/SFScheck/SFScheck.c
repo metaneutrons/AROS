@@ -104,7 +104,8 @@ LONG main() {
   struct {char *device;
           ULONG lock;
           ULONG *lines;
-          ULONG *readaheadsize;} arglist={NULL};
+          ULONG *readaheadsize;
+  } arglist={ 0 };
 
   globals = AllocMem(sizeof(struct SFSBase), MEMF_PUBLIC | MEMF_CLEAR);
   if(globals==NULL)

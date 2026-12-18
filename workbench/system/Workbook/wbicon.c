@@ -41,7 +41,7 @@ const struct TagItem wbIcon_DrawTags[] = {
     { ICONDRAWA_Frameless, TRUE, },
     { ICONDRAWA_Borderless, TRUE, },
     { ICONDRAWA_EraseBackground, FALSE, },
-    { TAG_DONE },
+    { TAG_DONE, 0 },
 };
 
 void wbIcon_Update(Class *cl, Object *obj)

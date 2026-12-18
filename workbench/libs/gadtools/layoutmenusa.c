@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2010, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 #include "gadtools_intern.h"
 #include <aros/text.h>
@@ -70,7 +70,7 @@
         {GTMN_Checkmark         , (IPTR) NULL       },
         {GTMN_AmigaKey          , (IPTR) NULL       },
         {GTMN_FrontPen          ,        0L             },
-        {TAG_DONE                                   }
+        { TAG_DONE, 0 }
     };
 
     if (NULL == textfont)

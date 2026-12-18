@@ -986,7 +986,7 @@ static const struct netvar tcp_netvars[] = {
     { "tcpstat", &tcpstat, sizeof(tcpstat), NVT_STATS, PF_INET, IPPROTO_TCP, TCPCTL_STATS },
     /* the list of TCP's PCBs, which netstat walks: a block read from
      * outside, as the statistics are */
-    { "tcb",     &tcb,     sizeof(tcb),     NVT_STATS },
+    { "tcb",     &tcb,     sizeof(tcb),     NVT_STATS, .nv_family = 0 },
     /* (the two buffer sizes are u_long; what is read and set is an int's
      * worth of them, as it always was) */
     TCPVAR("tcp_sendspace",          tcp_sendspace,          TCPCTL_SENDSPACE),

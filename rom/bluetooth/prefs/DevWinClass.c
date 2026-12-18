@@ -56,7 +56,7 @@ AROS_UFH3(LONG, SvcDisplay, AROS_UFHA(struct Hook *, h, A0), AROS_UFHA(char **, 
     return 0;
     AROS_USERFUNC_EXIT
 }
-static struct Hook svchook = { { NULL, NULL }, (APTR)SvcDisplay };
+static struct Hook svchook = { .h_Entry = (APTR)SvcDisplay };
 
 /* /// "Populate()" */
 static void Populate(struct DevWinData *data)
