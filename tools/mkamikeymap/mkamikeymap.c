@@ -18,7 +18,7 @@ int main(int argc, char **argv)
 
     if (cfg->verbose)
     {
-        CONSOUT("mkamikeymap 0.6 © 2020, The AROS Development Team.\n");
+        CONSOUT("mkamikeymap 0.6 (C) 2020, The AROS Development Team.\n");
 
         CONSOUT("parsing descriptor: %s\n", cfg->descriptor);
     }

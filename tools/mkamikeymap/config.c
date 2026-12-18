@@ -18,7 +18,7 @@
 #include "config.h"
 #include "debug.h"
 
-const static char usage[] =
+static const char usage[] =
     "\n"
     "Usage: mkkeymap [-d descriptor] [-k keymap] [-v]\n"
 ;
@@ -34,7 +34,7 @@ struct config *initconfig(int argc, char **argv)
     cfg = malloc(sizeof(struct config));
     if (cfg == NULL)
     {
-        CONSERR(AROS_CONST_STRPTR("Out of memory\n"));
+        CONSERR("Out of memory\n");
         exit(20);
     }
 
@@ -59,11 +59,11 @@ struct config *initconfig(int argc, char **argv)
 
         case '?':
             if ((optopt == 'd') || (optopt == 'k'))
-                CONSERR(AROS_CONST_STRPTR("Option -%c requires an argument.\n"), optopt);
+                CONSERR("Option -%c requires an argument.\n", optopt);
             else if (isprint (optopt))
-                CONSERR(AROS_CONST_STRPTR("Unknown option `-%c'.\n"), optopt);
+                CONSERR("Unknown option `-%c'.\n", optopt);
             else
-                CONSERR(AROS_CONST_STRPTR("Unknown option character `\\x%x'.\n"), optopt);
+                CONSERR("Unknown option character `\\x%x'.\n", optopt);
             exit(20);
 
         default:
@@ -73,7 +73,7 @@ struct config *initconfig(int argc, char **argv)
 
     if (((!cfg->descriptor) && (!cfg->keymap)) || (optind < 3)  || (optind != argc))
     {
-        CONSERR(AROS_CONST_STRPTR("Wrong number of arguments.\n%s"), usage);
+        CONSERR("Wrong number of arguments.\n%s", usage);
         exit(20);
     }
 
