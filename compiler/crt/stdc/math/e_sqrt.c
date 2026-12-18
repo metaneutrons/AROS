@@ -95,7 +95,7 @@ double
 __ieee754_sqrt(double x)
 {
 	double z;
-	int32_t sign = (int)0x80000000;
+	const uint32_t sign = 0x80000000U;
 	int32_t ix0,s0,q,m,t,i;
 	uint32_t r,t1,s1,ix1,q1;
 

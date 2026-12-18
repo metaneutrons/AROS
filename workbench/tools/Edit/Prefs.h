@@ -125,5 +125,7 @@ UBYTE load_prefs( PREFS *, STRPTR );
 /** Set preference to default settings **/
 void set_default_prefs( PREFS *, struct Screen * );
 
+UBYTE changed_pens(const struct pens *before, const struct pens *after);
+
 #endif /* PREFS_H */
 

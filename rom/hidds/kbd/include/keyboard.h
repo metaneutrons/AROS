@@ -54,7 +54,7 @@ static inline OOP_MethodID HIDD_Kbd_GetMethodBase(OOP_Object *obj)
     {
         struct Library *OOPBase = (struct Library *)OOP_OOPBASE(obj);
 
-        KbdMethodBase = OOP_GetMethodID(IID_Hidd_Kbd, 0);
+        KbdMethodBase = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_Kbd, 0);
     }
 
     return KbdMethodBase;

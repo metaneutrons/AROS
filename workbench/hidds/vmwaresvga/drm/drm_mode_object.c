@@ -399,7 +399,7 @@ int drm_mode_object_get_properties(struct drm_mode_object *obj, bool atomic,
 		if ((prop->flags & DRM_MODE_PROP_ATOMIC) && !atomic)
 			continue;
 
-		if (*arg_count_props > count) {
+		if (*arg_count_props > (unsigned int)count) {
 			ret = __drm_object_property_get_value(obj, prop, &val);
 			if (ret)
 				return ret;

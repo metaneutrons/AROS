@@ -29,8 +29,8 @@ static const struct nvkm_engine_func
 gm107_ce = {
 	.intr = gk104_ce_intr,
 	.sclass = {
-		{ -1, -1, KEPLER_DMA_COPY_A },
-		{ -1, -1, MAXWELL_DMA_COPY_A },
+		{ -1, -1, KEPLER_DMA_COPY_A, .func = NULL },
+		{ -1, -1, MAXWELL_DMA_COPY_A, .func = NULL },
 		{}
 	}
 };

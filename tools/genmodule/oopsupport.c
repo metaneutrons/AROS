@@ -110,14 +110,14 @@ void writeoopinit(FILE *out, struct classinfo *cl)
     for (interface = cl->interfaces; interface != NULL; interface = interface->next)
     {
         fprintf(out,
-                "        {%s_%s_descr, IID_%s, NUM_%s_%s_METHODS},\n",
+                "        {%s_%s_descr, (CONST_STRPTR)IID_%s, NUM_%s_%s_METHODS},\n",
                 cl->basename, interface->s,
                 interface->s,
                 cl->basename, interface->s
         );
     }
     fprintf(out,
-            "        {NULL, NULL}\n"
+            "        {NULL, NULL, 0}\n"
             "    };\n"
             "\n"
     );
@@ -132,7 +132,7 @@ void writeoopinit(FILE *out, struct classinfo *cl)
             cl->basename
     );
     if (cl->superclass != NULL)
-        fprintf(out, "        %s,\n", cl->superclass);
+        fprintf(out, "        (CONST_STRPTR)%s,\n", cl->superclass);
     else if (cl->superclass_field != NULL)
         fprintf(out, "        NULL,\n");
     else
@@ -141,7 +141,7 @@ void writeoopinit(FILE *out, struct classinfo *cl)
         exit(20);
     }
     fprintf(out,
-            "        %s,\n"
+            "        (CONST_STRPTR)%s,\n"
             "        %s_DATA_SIZE\n"
             "    };\n"
             "\n",

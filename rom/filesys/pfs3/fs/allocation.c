@@ -259,7 +259,7 @@ BOOL AllocateBlocksAC (struct anodechain *achain, ULONG size,
 		chnode = chnode->next;
 
 	extra = min (256, i*8);
-	if (chnode->an.blocknr && (chnode->an.blocknr != -1))
+	if (chnode->an.blocknr && (chnode->an.blocknr != (ULONG)-1))
 	{
 		i = chnode->an.blocknr + chnode->an.clustersize - alloc_data.bitmapstart;
 		nr = i/32;
@@ -327,7 +327,7 @@ BOOL AllocateBlocksAC (struct anodechain *achain, ULONG size,
 						else
 						{
 							/* uninitialized anode */
-							if (chnode->an.blocknr == -1)
+							if (chnode->an.blocknr == (ULONG)-1)
 							{
 								chnode->an.blocknr = blocknr;
 								chnode->an.clustersize = 0;
@@ -694,7 +694,8 @@ ULONG AllocReservedBlock (globaldata *g)
   ULONG *bitmap = alloc_data.res_bitmap->bitmap;
   ULONG *free = &g->rootblock->reserved_free;
   ULONG blocknr;
-  LONG i, j;
+  ULONG i;
+  LONG j;
 
   ENTER("AllocReservedBlock");
 
@@ -712,12 +713,12 @@ ULONG AllocReservedBlock (globaldata *g)
 		  ULONG field = bitmap[i];
 		  for ( ;j >= 0; j--)
 		  {
-				if (field & (1 << j))
+				if (field & (1U << j))
 				{
 				  blocknr = g->rootblock->firstreserved + (i*32+(31-j))*vol->rescluster;
 				  if (blocknr <= g->rootblock->lastreserved) 
 				  {
-						bitmap[i] &= ~(1 << j);
+						bitmap[i] &= ~(1U << j);
 						g->currentvolume->rootblockchangeflag = TRUE;
 						g->dirty = TRUE;
 						(*free)--;

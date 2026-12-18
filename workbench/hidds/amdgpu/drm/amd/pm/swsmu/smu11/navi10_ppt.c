@@ -1334,7 +1334,7 @@ static int navi10_emit_clk_levels(struct smu_context *smu,
 				*offset += sysfs_emit_at(buf, *offset,
 						"%d: %uMhz %s\n",
 						i, freq_values[i],
-						i == mark_index ? "*" : "");
+						(unsigned int)i == mark_index ? "*" : "");
 			}
 		}
 		break;
@@ -1508,7 +1508,7 @@ static int navi10_print_clk_levels(struct smu_context *smu,
 			return ret;
 
 		if (!ret) {
-			for (i = 0; i < count; i++) {
+			for (i = 0; (unsigned int)i < count; i++) {
 				ret = smu_v11_0_get_dpm_freq_by_index(smu, clk_type, i, &value);
 				if (ret)
 					return size;
@@ -1536,7 +1536,7 @@ static int navi10_print_clk_levels(struct smu_context *smu,
 
 			for (i = 0; i < levels; i++) {
 				size += sysfs_emit_at(buf, size, "%d: %uMhz %s\n", i, freq_values[i],
-						i == mark_index ? "*" : "");
+						(unsigned int)i == mark_index ? "*" : "");
 			}
 		}
 		break;
@@ -1817,7 +1817,7 @@ static int navi10_get_clock_by_type_with_latency(struct smu_context *smu,
 		level_count = min(level_count, (uint32_t)MAX_NUM_CLOCKS);
 		clocks->num_levels = level_count;
 
-		for (i = 0; i < level_count; i++) {
+		for (i = 0; (unsigned int)i < level_count; i++) {
 			ret = smu_v11_0_get_dpm_freq_by_index(smu, clk_type, i, &freq);
 			if (ret)
 				return ret;
@@ -2099,7 +2099,7 @@ static int navi10_set_power_profile_mode(struct smu_context *smu,
 				return -EINVAL;
 			idx = custom_params[0] * NAVI10_CUSTOM_PARAMS_COUNT;
 			smu->custom_profile_params[idx] = 1;
-			for (i = 1; i < custom_params_max_idx; i++)
+			for (i = 1; (unsigned int)i < custom_params_max_idx; i++)
 				smu->custom_profile_params[idx + i] = custom_params[i];
 		}
 		ret = navi10_set_power_profile_mode_coeff(smu,
@@ -2173,14 +2173,13 @@ static int navi10_set_watermarks_table(struct smu_context *smu,
 {
 	Watermarks_t *table = smu->smu_table.watermarks_table;
 	int ret = 0;
-	int i;
 
 	if (clock_ranges) {
 		if (clock_ranges->num_reader_wm_sets > NUM_WM_RANGES ||
 		    clock_ranges->num_writer_wm_sets > NUM_WM_RANGES)
 			return -EINVAL;
 
-		for (i = 0; i < clock_ranges->num_reader_wm_sets; i++) {
+		for (unsigned int i = 0; i < clock_ranges->num_reader_wm_sets; i++) {
 			table->WatermarkRow[WM_DCEFCLK][i].MinClock =
 				clock_ranges->reader_wm_sets[i].min_drain_clk_mhz;
 			table->WatermarkRow[WM_DCEFCLK][i].MaxClock =
@@ -2194,7 +2193,7 @@ static int navi10_set_watermarks_table(struct smu_context *smu,
 				clock_ranges->reader_wm_sets[i].wm_inst;
 		}
 
-		for (i = 0; i < clock_ranges->num_writer_wm_sets; i++) {
+		for (unsigned int i = 0; i < clock_ranges->num_writer_wm_sets; i++) {
 			table->WatermarkRow[WM_SOCCLK][i].MinClock =
 				clock_ranges->writer_wm_sets[i].min_fill_clk_mhz;
 			table->WatermarkRow[WM_SOCCLK][i].MaxClock =
@@ -2655,8 +2654,8 @@ static int navi10_od_edit_dpm_table(struct smu_context *smu, enum PP_OD_DPM_TABL
 			dev_err(smu->adev->dev, "Overdrive is not initialized\n");
 			return -EINVAL;
 		}
-		for (i = 0; i < size; i += 2) {
-			if (i + 2 > size) {
+		for (i = 0; (unsigned int)i < size; i += 2) {
+			if ((unsigned int)(i + 2) > size) {
 				dev_info(smu->adev->dev, "invalid number of input parameters %d\n", size);
 				return -EINVAL;
 			}

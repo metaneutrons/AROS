@@ -470,7 +470,7 @@ void amdgpu_cper_ring_write(struct amdgpu_ring *ring, void *src, int count)
 	u32 chunk, ent_sz;
 	u8 *s = (u8 *)src;
 
-	if (count >= ring->ring_size - 4) {
+	if ((unsigned int)count >= ring->ring_size - 4) {
 		dev_err(ring->adev->dev,
 			"CPER data size(%d) is larger than ring size(%d)\n",
 			count, ring->ring_size - 4);

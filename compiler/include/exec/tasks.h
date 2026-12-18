@@ -25,6 +25,7 @@
 #endif
 
 struct ETask;
+struct ExecBase;
 
 /* You must use Exec functions to modify task structure fields. */
 struct Task
@@ -54,8 +55,8 @@ struct Task
     APTR            tc_SPReg;                               /* Stack pointer */
     APTR            tc_SPLower;                             /* Stack lower bound */
     APTR            tc_SPUpper;                             /* Stack upper bound */
-    VOID            (* tc_Switch)();                        /* Task loses CPU */
-    VOID            (* tc_Launch)();                        /* Task gets CPU */
+    VOID            (* tc_Switch)(struct ExecBase *);      /* Task loses CPU */
+    VOID            (* tc_Launch)(struct ExecBase *);      /* Task gets CPU */
     struct List     tc_MemEntry;                            /* Allocated memory. Freed by RemTask(). */
     APTR            tc_UserData;                            /* For use by the task; no restrictions! */
 };

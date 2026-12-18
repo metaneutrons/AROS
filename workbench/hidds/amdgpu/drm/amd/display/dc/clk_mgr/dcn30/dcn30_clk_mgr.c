@@ -229,7 +229,7 @@ static void dcn3_update_clocks(struct clk_mgr *clk_mgr_base,
 		dcn30_smu_set_num_of_displays(clk_mgr, display_count);
 
 	if (dc->debug.force_min_dcfclk_mhz > 0)
-		new_clocks->dcfclk_khz = (new_clocks->dcfclk_khz > (dc->debug.force_min_dcfclk_mhz * 1000)) ?
+		new_clocks->dcfclk_khz = ((unsigned int)new_clocks->dcfclk_khz > (dc->debug.force_min_dcfclk_mhz * 1000)) ?
 				new_clocks->dcfclk_khz : (dc->debug.force_min_dcfclk_mhz * 1000);
 
 	if (should_set_clock(safe_to_lower, new_clocks->dcfclk_khz, clk_mgr_base->clks.dcfclk_khz)) {
@@ -251,8 +251,8 @@ static void dcn3_update_clocks(struct clk_mgr *clk_mgr_base,
 
 	// invalidate the current P-State forced min in certain dc_mode_softmax situations
 	if (dc->clk_mgr->dc_mode_softmax_enabled && safe_to_lower && !p_state_change_support) {
-		if ((new_clocks->dramclk_khz <= dc->clk_mgr->bw_params->dc_mode_softmax_memclk * 1000) !=
-				(clk_mgr_base->clks.dramclk_khz <= dc->clk_mgr->bw_params->dc_mode_softmax_memclk * 1000))
+		if (((unsigned int)new_clocks->dramclk_khz <= dc->clk_mgr->bw_params->dc_mode_softmax_memclk * 1000) !=
+				((unsigned int)(clk_mgr_base->clks.dramclk_khz) <= dc->clk_mgr->bw_params->dc_mode_softmax_memclk * 1000))
 			update_pstate_unsupported_clk = true;
 	}
 
@@ -263,7 +263,7 @@ static void dcn3_update_clocks(struct clk_mgr *clk_mgr_base,
 		/* to disable P-State switching, set UCLK min = max */
 		if (!clk_mgr_base->clks.p_state_change_support) {
 			if (dc->clk_mgr->dc_mode_softmax_enabled &&
-				new_clocks->dramclk_khz <= dc->clk_mgr->bw_params->dc_mode_softmax_memclk * 1000)
+				(unsigned int)new_clocks->dramclk_khz <= dc->clk_mgr->bw_params->dc_mode_softmax_memclk * 1000)
 				dcn30_smu_set_hard_min_by_freq(clk_mgr, PPCLK_UCLK,
 					dc->clk_mgr->bw_params->dc_mode_softmax_memclk);
 			else
@@ -480,7 +480,7 @@ static void dcn30_notify_link_rate_change(struct clk_mgr *clk_mgr_base, struct d
 			max_phyclk_req = clk_mgr->cur_phyclk_req_table[i];
 	}
 
-	if (max_phyclk_req != clk_mgr_base->clks.phyclk_khz) {
+	if (max_phyclk_req != (unsigned int)(clk_mgr_base->clks.phyclk_khz)) {
 		clk_mgr_base->clks.phyclk_khz = max_phyclk_req;
 		dcn30_smu_set_hard_min_by_freq(clk_mgr, PPCLK_PHYCLK, khz_to_mhz_ceil(clk_mgr_base->clks.phyclk_khz));
 	}

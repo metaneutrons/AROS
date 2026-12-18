@@ -2,7 +2,7 @@
 
 struct kbd_data
 {
-    VOID (*callback)(APTR, UWORD);
+    InputIrqCallBack_t callback;
     APTR   callbackdata;
 };
 

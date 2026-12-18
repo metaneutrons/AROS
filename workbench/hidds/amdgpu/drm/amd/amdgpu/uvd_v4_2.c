@@ -523,14 +523,14 @@ static int uvd_v4_2_ring_test_ring(struct amdgpu_ring *ring)
 	amdgpu_ring_write(ring, PACKET0(mmUVD_CONTEXT_ID, 0));
 	amdgpu_ring_write(ring, 0xDEADBEEF);
 	amdgpu_ring_commit(ring);
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		tmp = RREG32(mmUVD_CONTEXT_ID);
 		if (tmp == 0xDEADBEEF)
 			break;
 		udelay(1);
 	}
 
-	if (i >= adev->usec_timeout)
+	if (i >= (unsigned int)adev->usec_timeout)
 		r = -ETIMEDOUT;
 
 	return r;
@@ -563,7 +563,7 @@ static void uvd_v4_2_ring_insert_nop(struct amdgpu_ring *ring, uint32_t count)
 
 	WARN_ON(ring->wptr % 2 || count % 2);
 
-	for (i = 0; i < count / 2; i++) {
+	for (i = 0; (unsigned int)i < count / 2; i++) {
 		amdgpu_ring_write(ring, PACKET0(mmUVD_NO_OP, 0));
 		amdgpu_ring_write(ring, 0);
 	}
@@ -676,7 +676,7 @@ static int uvd_v4_2_wait_for_idle(struct amdgpu_ip_block *ip_block)
 	unsigned i;
 	struct amdgpu_device *adev = ip_block->adev;
 
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		if (!(RREG32(mmSRBM_STATUS) & SRBM_STATUS__UVD_BUSY_MASK))
 			return 0;
 	}

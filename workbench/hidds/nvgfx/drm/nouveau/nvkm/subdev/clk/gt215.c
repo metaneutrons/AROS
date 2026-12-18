@@ -257,7 +257,7 @@ gt215_pll_info(struct nvkm_clk *base, int idx, u32 pll, u32 khz,
 		return ret;
 
 	ret = gt215_clk_info(&clk->base, idx - 0x10, limits.refclk, info);
-	if (ret != limits.refclk)
+	if ((unsigned int)ret != limits.refclk)
 		return -EINVAL;
 
 	ret = gt215_pll_calc(subdev, &limits, khz, &N, NULL, &M, &P);
@@ -524,15 +524,15 @@ gt215_clk = {
 	.prog = gt215_clk_prog,
 	.tidy = gt215_clk_tidy,
 	.domains = {
-		{ nv_clk_src_crystal  , 0xff },
+		{ nv_clk_src_crystal  , 0xff, .flags = 0 },
 		{ nv_clk_src_core     , 0x00, 0, "core", 1000 },
 		{ nv_clk_src_shader   , 0x01, 0, "shader", 1000 },
 		{ nv_clk_src_mem      , 0x02, 0, "memory", 1000 },
-		{ nv_clk_src_vdec     , 0x03 },
-		{ nv_clk_src_disp     , 0x04 },
-		{ nv_clk_src_host     , 0x05 },
-		{ nv_clk_src_core_intm, 0x06 },
-		{ nv_clk_src_max }
+		{ nv_clk_src_vdec     , 0x03, .flags = 0 },
+		{ nv_clk_src_disp     , 0x04, .flags = 0 },
+		{ nv_clk_src_host     , 0x05, .flags = 0 },
+		{ nv_clk_src_core_intm, 0x06, .flags = 0 },
+		{ nv_clk_src_max, .bios = 0 }
 	}
 };
 

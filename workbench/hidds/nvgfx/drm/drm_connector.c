@@ -91,34 +91,34 @@ struct drm_conn_prop_enum_list {
  * Connector and encoder types.
  */
 static struct drm_conn_prop_enum_list drm_connector_enum_list[] = {
-	{ DRM_MODE_CONNECTOR_Unknown, "Unknown" },
-	{ DRM_MODE_CONNECTOR_VGA, "VGA" },
-	{ DRM_MODE_CONNECTOR_DVII, "DVI-I" },
-	{ DRM_MODE_CONNECTOR_DVID, "DVI-D" },
-	{ DRM_MODE_CONNECTOR_DVIA, "DVI-A" },
-	{ DRM_MODE_CONNECTOR_Composite, "Composite" },
-	{ DRM_MODE_CONNECTOR_SVIDEO, "SVIDEO" },
-	{ DRM_MODE_CONNECTOR_LVDS, "LVDS" },
-	{ DRM_MODE_CONNECTOR_Component, "Component" },
-	{ DRM_MODE_CONNECTOR_9PinDIN, "DIN" },
-	{ DRM_MODE_CONNECTOR_DisplayPort, "DP" },
-	{ DRM_MODE_CONNECTOR_HDMIA, "HDMI-A" },
-	{ DRM_MODE_CONNECTOR_HDMIB, "HDMI-B" },
-	{ DRM_MODE_CONNECTOR_TV, "TV" },
-	{ DRM_MODE_CONNECTOR_eDP, "eDP" },
-	{ DRM_MODE_CONNECTOR_VIRTUAL, "Virtual" },
-	{ DRM_MODE_CONNECTOR_DSI, "DSI" },
-	{ DRM_MODE_CONNECTOR_DPI, "DPI" },
-	{ DRM_MODE_CONNECTOR_WRITEBACK, "Writeback" },
-	{ DRM_MODE_CONNECTOR_SPI, "SPI" },
-	{ DRM_MODE_CONNECTOR_USB, "USB" },
+	{ DRM_MODE_CONNECTOR_Unknown, "Unknown", .ida = { 0 } },
+	{ DRM_MODE_CONNECTOR_VGA, "VGA", .ida = { 0 } },
+	{ DRM_MODE_CONNECTOR_DVII, "DVI-I", .ida = { 0 } },
+	{ DRM_MODE_CONNECTOR_DVID, "DVI-D", .ida = { 0 } },
+	{ DRM_MODE_CONNECTOR_DVIA, "DVI-A", .ida = { 0 } },
+	{ DRM_MODE_CONNECTOR_Composite, "Composite", .ida = { 0 } },
+	{ DRM_MODE_CONNECTOR_SVIDEO, "SVIDEO", .ida = { 0 } },
+	{ DRM_MODE_CONNECTOR_LVDS, "LVDS", .ida = { 0 } },
+	{ DRM_MODE_CONNECTOR_Component, "Component", .ida = { 0 } },
+	{ DRM_MODE_CONNECTOR_9PinDIN, "DIN", .ida = { 0 } },
+	{ DRM_MODE_CONNECTOR_DisplayPort, "DP", .ida = { 0 } },
+	{ DRM_MODE_CONNECTOR_HDMIA, "HDMI-A", .ida = { 0 } },
+	{ DRM_MODE_CONNECTOR_HDMIB, "HDMI-B", .ida = { 0 } },
+	{ DRM_MODE_CONNECTOR_TV, "TV", .ida = { 0 } },
+	{ DRM_MODE_CONNECTOR_eDP, "eDP", .ida = { 0 } },
+	{ DRM_MODE_CONNECTOR_VIRTUAL, "Virtual", .ida = { 0 } },
+	{ DRM_MODE_CONNECTOR_DSI, "DSI", .ida = { 0 } },
+	{ DRM_MODE_CONNECTOR_DPI, "DPI", .ida = { 0 } },
+	{ DRM_MODE_CONNECTOR_WRITEBACK, "Writeback", .ida = { 0 } },
+	{ DRM_MODE_CONNECTOR_SPI, "SPI", .ida = { 0 } },
+	{ DRM_MODE_CONNECTOR_USB, "USB", .ida = { 0 } },
 };
 
 void drm_connector_ida_init(void)
 {
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(drm_connector_enum_list); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(drm_connector_enum_list); i++)
 		ida_init(&drm_connector_enum_list[i].ida);
 }
 
@@ -126,7 +126,7 @@ void drm_connector_ida_destroy(void)
 {
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(drm_connector_enum_list); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(drm_connector_enum_list); i++)
 		ida_destroy(&drm_connector_enum_list[i].ida);
 }
 
@@ -2431,7 +2431,7 @@ int drm_connector_attach_scaling_mode_property(struct drm_connector *connector,
 	if (!scaling_mode_property)
 		return -ENOMEM;
 
-	for (i = 0; i < ARRAY_SIZE(drm_scaling_mode_enum_list); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(drm_scaling_mode_enum_list); i++) {
 		int ret;
 
 		if (!(BIT(i) & scaling_mode_mask))
@@ -3334,7 +3334,7 @@ int drm_mode_getconnector(struct drm_device *dev, void *data,
 
 	encoders_count = hweight32(connector->possible_encoders);
 
-	if ((out_resp->count_encoders >= encoders_count) && encoders_count) {
+	if ((out_resp->count_encoders >= (unsigned int)encoders_count) && encoders_count) {
 		copied = 0;
 		encoder_ptr = (uint32_t __user *)(unsigned long)(out_resp->encoders_ptr);
 
@@ -3385,7 +3385,7 @@ int drm_mode_getconnector(struct drm_device *dev, void *data,
 	 * This ioctl is called twice, once to determine how much space is
 	 * needed, and the 2nd time to fill it.
 	 */
-	if ((out_resp->count_modes >= mode_count) && mode_count) {
+	if ((out_resp->count_modes >= (unsigned int)mode_count) && mode_count) {
 		copied = 0;
 		mode_ptr = (struct drm_mode_modeinfo __user *)(unsigned long)out_resp->modes_ptr;
 		list_for_each_entry(mode, &connector->modes, head) {

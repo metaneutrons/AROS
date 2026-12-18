@@ -38,7 +38,7 @@ static const struct nvkm_vfn_func
 ga100_vfn = {
 	.intr = &tu102_vfn_intr,
 	.intrs = ga100_vfn_intrs,
-	.user = { 0x030000, 0x010000, { -1, -1, AMPERE_USERMODE_A } },
+	.user = { 0x030000, 0x010000, { -1, -1, AMPERE_USERMODE_A, .func = NULL } },
 };
 
 int

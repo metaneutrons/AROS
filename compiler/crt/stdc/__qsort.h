@@ -33,11 +33,12 @@
 #define _STDC___QSORT_HELPERS_H
 
 #include <stddef.h>
+#include <stdint.h>
 
 #define __QSORT_MIN(a, b)       ((a) < (b) ? (a) : (b))
 
 #define __QSORT_SWAPCODE(TYPE, parmi, parmj, n) {       \
-        long i = (n) / sizeof(TYPE);                    \
+        size_t i = (n) / sizeof(TYPE);                  \
         register TYPE *pi = (TYPE *)(parmi);            \
         register TYPE *pj = (TYPE *)(parmj);            \
         do {                                            \
@@ -48,10 +49,10 @@
 }
 
 #define __QSORT_SWAPINIT(a, es)                                         \
-        swaptype = ((char *)(a) - (char *)0) % sizeof(long) ||          \
+        swaptype = (uintptr_t)(a) % sizeof(long) ||                     \
                    (es) % sizeof(long) ? 2 : (es) == sizeof(long) ? 0 : 1;
 
-static inline void __qsort_swapfunc(char *a, char *b, int n, int swaptype)
+static inline void __qsort_swapfunc(char *a, char *b, size_t n, int swaptype)
 {
         if (swaptype <= 1)
                 __QSORT_SWAPCODE(long, a, b, n)
@@ -82,7 +83,8 @@ static inline void __qsort_swapfunc(char *a, char *b, int n, int swaptype)
           : (QSORT_CMP((b), (c)) > 0 ? (b) : (QSORT_CMP((a), (c)) < 0 ? (a) : (c))))
 {
         char *pa, *pb, *pc, *pd, *pl, *pm, *pn;
-        int d, r, swaptype, swap_cnt;
+        size_t d, r;
+        int order, swaptype, swap_cnt;
 
 loop:   __QSORT_SWAPINIT(a, es);
         swap_cnt = 0;
@@ -110,16 +112,16 @@ loop:   __QSORT_SWAPINIT(a, es);
 
         pc = pd = (char *)a + (n - 1) * es;
         for (;;) {
-                while (pb <= pc && (r = QSORT_CMP(pb, a)) <= 0) {
-                        if (r == 0) {
+                while (pb <= pc && (order = QSORT_CMP(pb, a)) <= 0) {
+                        if (order == 0) {
                                 swap_cnt = 1;
                                 __QSORT_SWAP(pa, pb);
                                 pa += es;
                         }
                         pb += es;
                 }
-                while (pb <= pc && (r = QSORT_CMP(pc, a)) >= 0) {
-                        if (r == 0) {
+                while (pb <= pc && (order = QSORT_CMP(pc, a)) >= 0) {
+                        if (order == 0) {
                                 swap_cnt = 1;
                                 __QSORT_SWAP(pc, pd);
                                 pd -= es;
@@ -144,7 +146,7 @@ loop:   __QSORT_SWAPINIT(a, es);
         pn = (char *)a + n * es;
         r = __QSORT_MIN(pa - (char *)a, pb - pa);
         __QSORT_VECSWAP(a, pb - r, r);
-        r = __QSORT_MIN(pd - pc, pn - pd - es);
+        r = __QSORT_MIN((size_t)(pd - pc), (size_t)(pn - pd) - es);
         __QSORT_VECSWAP(pb, pn - r, r);
         if ((r = pb - pa) > es)
                 QSORT_RECURSE(a, r / es);

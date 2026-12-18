@@ -173,7 +173,7 @@ void amdgpu_userq_fence_driver_process(struct amdgpu_userq_fence_driver *fence_d
 
 		dma_fence_signal(fence);
 
-		for (i = 0; i < userq_fence->fence_drv_array_count; i++)
+		for (i = 0; (unsigned long)i < userq_fence->fence_drv_array_count; i++)
 			amdgpu_userq_fence_driver_put(userq_fence->fence_drv_array[i]);
 
 		list_del(&userq_fence->link);
@@ -495,7 +495,7 @@ int amdgpu_userq_signal_ioctl(struct drm_device *dev, void *data,
 		goto free_syncobj_handles;
 	}
 
-	for (entry = 0; entry < num_syncobj_handles; entry++) {
+	for (entry = 0; (unsigned int)entry < num_syncobj_handles; entry++) {
 		syncobj[entry] = drm_syncobj_find(filp, syncobj_handles[entry]);
 		if (!syncobj[entry]) {
 			r = -ENOENT;
@@ -518,7 +518,7 @@ int amdgpu_userq_signal_ioctl(struct drm_device *dev, void *data,
 		goto free_bo_handles_read;
 	}
 
-	for (rentry = 0; rentry < num_read_bo_handles; rentry++) {
+	for (rentry = 0; (unsigned int)rentry < num_read_bo_handles; rentry++) {
 		gobj_read[rentry] = drm_gem_object_lookup(filp, bo_handles_read[rentry]);
 		if (!gobj_read[rentry]) {
 			r = -ENOENT;
@@ -541,7 +541,7 @@ int amdgpu_userq_signal_ioctl(struct drm_device *dev, void *data,
 		goto free_bo_handles_write;
 	}
 
-	for (wentry = 0; wentry < num_write_bo_handles; wentry++) {
+	for (wentry = 0; (unsigned int)wentry < num_write_bo_handles; wentry++) {
 		gobj_write[wentry] = drm_gem_object_lookup(filp, bo_handles_write[wentry]);
 		if (!gobj_write[wentry]) {
 			r = -ENOENT;
@@ -599,7 +599,7 @@ int amdgpu_userq_signal_ioctl(struct drm_device *dev, void *data,
 		}
 	}
 
-	for (i = 0; i < num_read_bo_handles; i++) {
+	for (i = 0; (unsigned int)i < num_read_bo_handles; i++) {
 		if (!gobj_read || !gobj_read[i]->resv)
 			continue;
 
@@ -607,7 +607,7 @@ int amdgpu_userq_signal_ioctl(struct drm_device *dev, void *data,
 				   DMA_RESV_USAGE_READ);
 	}
 
-	for (i = 0; i < num_write_bo_handles; i++) {
+	for (i = 0; (unsigned int)i < num_write_bo_handles; i++) {
 		if (!gobj_write || !gobj_write[i]->resv)
 			continue;
 
@@ -616,7 +616,7 @@ int amdgpu_userq_signal_ioctl(struct drm_device *dev, void *data,
 	}
 
 	/* Add the created fence to syncobj/BO's */
-	for (i = 0; i < num_syncobj_handles; i++)
+	for (i = 0; (unsigned int)i < num_syncobj_handles; i++)
 		drm_syncobj_replace_fence(syncobj[i], fence);
 
 	/* drop the reference acquired in fence creation function */
@@ -715,7 +715,7 @@ int amdgpu_userq_wait_ioctl(struct drm_device *dev, void *data,
 		goto free_timeline_points;
 	}
 
-	for (rentry = 0; rentry < num_read_bo_handles; rentry++) {
+	for (rentry = 0; (unsigned int)rentry < num_read_bo_handles; rentry++) {
 		gobj_read[rentry] = drm_gem_object_lookup(filp, bo_handles_read[rentry]);
 		if (!gobj_read[rentry]) {
 			r = -ENOENT;
@@ -729,7 +729,7 @@ int amdgpu_userq_wait_ioctl(struct drm_device *dev, void *data,
 		goto put_gobj_read;
 	}
 
-	for (wentry = 0; wentry < num_write_bo_handles; wentry++) {
+	for (wentry = 0; (unsigned int)wentry < num_write_bo_handles; wentry++) {
 		gobj_write[wentry] = drm_gem_object_lookup(filp, bo_handles_write[wentry]);
 		if (!gobj_write[wentry]) {
 			r = -ENOENT;
@@ -779,7 +779,7 @@ int amdgpu_userq_wait_ioctl(struct drm_device *dev, void *data,
 		}
 
 		/* Count syncobj's fence */
-		for (i = 0; i < num_syncobj; i++) {
+		for (i = 0; (unsigned int)i < num_syncobj; i++) {
 			struct dma_fence *fence;
 
 			r = drm_syncobj_find_fence(filp, syncobj_handles[i],
@@ -794,7 +794,7 @@ int amdgpu_userq_wait_ioctl(struct drm_device *dev, void *data,
 		}
 
 		/* Count GEM objects fence */
-		for (i = 0; i < num_read_bo_handles; i++) {
+		for (i = 0; (unsigned int)i < num_read_bo_handles; i++) {
 			struct dma_resv_iter resv_cursor;
 			struct dma_fence *fence;
 
@@ -803,7 +803,7 @@ int amdgpu_userq_wait_ioctl(struct drm_device *dev, void *data,
 				num_fences++;
 		}
 
-		for (i = 0; i < num_write_bo_handles; i++) {
+		for (i = 0; (unsigned int)i < num_write_bo_handles; i++) {
 			struct dma_resv_iter resv_cursor;
 			struct dma_fence *fence;
 
@@ -835,7 +835,7 @@ int amdgpu_userq_wait_ioctl(struct drm_device *dev, void *data,
 		}
 
 		/* Retrieve GEM read objects fence */
-		for (i = 0; i < num_read_bo_handles; i++) {
+		for (i = 0; (unsigned int)i < num_read_bo_handles; i++) {
 			struct dma_resv_iter resv_cursor;
 			struct dma_fence *fence;
 
@@ -852,7 +852,7 @@ int amdgpu_userq_wait_ioctl(struct drm_device *dev, void *data,
 		}
 
 		/* Retrieve GEM write objects fence */
-		for (i = 0; i < num_write_bo_handles; i++) {
+		for (i = 0; (unsigned int)i < num_write_bo_handles; i++) {
 			struct dma_resv_iter resv_cursor;
 			struct dma_fence *fence;
 
@@ -897,7 +897,7 @@ int amdgpu_userq_wait_ioctl(struct drm_device *dev, void *data,
 		}
 
 		/* Retrieve syncobj's fence */
-		for (i = 0; i < num_syncobj; i++) {
+		for (i = 0; (unsigned int)i < num_syncobj; i++) {
 			struct dma_fence *fence;
 
 			r = drm_syncobj_find_fence(filp, syncobj_handles[i],
@@ -985,11 +985,11 @@ int amdgpu_userq_wait_ioctl(struct drm_device *dev, void *data,
 	}
 
 	drm_exec_fini(&exec);
-	for (i = 0; i < num_read_bo_handles; i++)
+	for (i = 0; (unsigned int)i < num_read_bo_handles; i++)
 		drm_gem_object_put(gobj_read[i]);
 	kfree(gobj_read);
 
-	for (i = 0; i < num_write_bo_handles; i++)
+	for (i = 0; (unsigned int)i < num_write_bo_handles; i++)
 		drm_gem_object_put(gobj_write[i]);
 	kfree(gobj_write);
 

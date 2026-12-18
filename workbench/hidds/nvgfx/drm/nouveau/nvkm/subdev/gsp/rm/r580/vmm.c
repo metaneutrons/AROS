@@ -92,7 +92,7 @@ r580_mmu_vaspace_new(struct nvkm_vmm *vmm, u32 handle, bool external)
 		}
 		desc--;
 
-		for (int i = 0; i < ctrl->numLevelsToCopy; i++, desc--) {
+		for (unsigned i = 0; i < ctrl->numLevelsToCopy; i++, desc--) {
 			page_shift -= desc->bits;
 
 			ctrl->levels[i].physAddress = pd->pt[0]->addr;

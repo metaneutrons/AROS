@@ -59,7 +59,7 @@ static void writeincinterface(struct config *cfg, struct interfaceinfo *in)
             "    static OOP_MethodID %s_mid;\n"
             "    if (!%s_mid) {\n"
             "        struct Library *OOPBase = (struct Library *)OOP_OCLASS(obj)->OOPBasePtr;\n"
-            "        %s_mid = OOP_GetMethodID(IID_%s, 0);\n"
+            "        %s_mid = OOP_GetMethodID((CONST_STRPTR)IID_%s, 0);\n"
             "    }\n"
             "    return %s_mid;\n"
             "}\n"

@@ -44,7 +44,7 @@ OOP_Object *AKbd__Root__New(OOP_Class *cl, OOP_Object *o, struct pRoot_New *msg)
                 switch (idx)
                 {
                 case aoHidd_Input_IrqHandler:
-                    data->callback = (APTR)tag->ti_Data;
+                    data->callback = (InputIrqCallBack_t)tag->ti_Data;
                     D(bug("Got callback %p\n", tag->ti_Data));
                     break;
                 }
@@ -205,7 +205,8 @@ static const UWORD KeyTable[] =
 static inline void PostRawKey(struct kbd_data *data, UWORD code)
 {
     struct pHidd_Kbd_Event kEvt;
-    kEvt.kbdevt = code;
+    kEvt.flags = 0;
+    kEvt.code = code;
     data->callback(data->callbackdata, &kEvt);
 }
 
@@ -214,7 +215,7 @@ void AKbd_ReportKey(struct kbd_data *data, struct KeyEvent *e)
     UWORD code;
 
     /* Skip unknown codes */
-    if (e->code > AKEYCODE_BUTTON_MODE)
+    if (e->code >= sizeof(KeyTable) / sizeof(KeyTable[0]))
         return;
 
     switch (e->code)
@@ -239,7 +240,7 @@ void AKbd_ReportKey(struct kbd_data *data, struct KeyEvent *e)
         code = KeyTable[e->code];
 
         /* Ignore the key if there's no assignment */
-        if (code != -1)
+        if (code != (UWORD)-1)
             PostRawKey(data, code | e->flags);
     }
 }

@@ -450,7 +450,7 @@ vmw_surface_get_loc(const struct vmw_surface_cache *cache,
 
 	layer = offset / cache->mip_chain_bytes;
 	offset -= layer * cache->mip_chain_bytes;
-	for (i = 0; i < cache->num_mip_levels; ++i, ++mip) {
+	for (i = 0; (unsigned int)i < cache->num_mip_levels; ++i, ++mip) {
 		if (mip->bytes > offset)
 			break;
 		offset -= mip->bytes;

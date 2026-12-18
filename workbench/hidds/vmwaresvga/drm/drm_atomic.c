@@ -685,8 +685,8 @@ static int drm_atomic_plane_check(const struct drm_plane_state *old_plane_state,
 		    clips->y1 >= clips->y2 ||
 		    clips->x1 < 0 ||
 		    clips->y1 < 0 ||
-		    clips->x2 > fb_width ||
-		    clips->y2 > fb_height) {
+		    (unsigned int)clips->x2 > fb_width ||
+		    (unsigned int)clips->y2 > fb_height) {
 			drm_dbg_atomic(plane->dev,
 				       "[PLANE:%d:%s] invalid damage clip %d %d %d %d\n",
 				       plane->base.id, plane->name, clips->x1,
@@ -945,7 +945,7 @@ drm_atomic_get_old_connector_for_encoder(const struct drm_atomic_state *state,
 {
 	struct drm_connector_state *conn_state;
 	struct drm_connector *connector;
-	unsigned int i;
+	int i;
 
 	for_each_old_connector_in_state(state, connector, conn_state, i) {
 		if (conn_state->best_encoder == encoder)
@@ -982,7 +982,7 @@ drm_atomic_get_new_connector_for_encoder(const struct drm_atomic_state *state,
 {
 	struct drm_connector_state *conn_state;
 	struct drm_connector *connector;
-	unsigned int i;
+	int i;
 
 	for_each_new_connector_in_state(state, connector, conn_state, i) {
 		if (conn_state->best_encoder == encoder)
@@ -1664,9 +1664,9 @@ static int update_output_state(struct drm_atomic_state *state,
 	}
 
 	/* Then set all connectors from set->connectors on the target crtc */
-	for (i = 0; i < set->num_connectors; i++) {
+	for (size_t index = 0; index < set->num_connectors; index++) {
 		new_conn_state = drm_atomic_get_connector_state(state,
-								set->connectors[i]);
+								set->connectors[index]);
 		if (IS_ERR(new_conn_state))
 			return PTR_ERR(new_conn_state);
 

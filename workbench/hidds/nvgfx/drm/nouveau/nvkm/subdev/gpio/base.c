@@ -136,7 +136,7 @@ nvkm_gpio_intr(struct nvkm_subdev *subdev)
 
 	gpio->func->intr_stat(gpio, &hi, &lo);
 
-	for (i = 0; (hi | lo) && i < gpio->func->lines; i++) {
+	for (i = 0; (hi | lo) && i < (unsigned int)gpio->func->lines; i++) {
 		u32 mask = (NVKM_GPIO_HI * !!(hi & (1 << i))) |
 			   (NVKM_GPIO_LO * !!(lo & (1 << i)));
 		nvkm_event_ntfy(&gpio->event, i, mask);
@@ -183,7 +183,7 @@ nvkm_gpio_init(struct nvkm_subdev *subdev)
 		nvkm_gpio_reset(gpio, DCB_GPIO_UNUSED);
 
 	if (nvkm_boolopt(subdev->device->cfgopt, "NvPowerChecks", true)) {
-		for (i = 0; i < ARRAY_SIZE(power_checks); ++i) {
+		for (i = 0; (size_t)i < ARRAY_SIZE(power_checks); ++i) {
 			ret = nvkm_gpio_find(gpio, 0, power_checks[i],
 					     DCB_GPIO_UNUSED, &func);
 			if (ret)
