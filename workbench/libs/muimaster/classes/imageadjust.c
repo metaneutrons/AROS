@@ -733,7 +733,7 @@ STATIC VOID Imageadjust_SetImagespec(Object *obj,
         {
             struct ExternalListEntry *entry = NULL;
             IPTR entries = 0;
-            int i;
+            IPTR i;
 
             set(obj, MUIA_Group_ActivePage, 3);
 

@@ -647,8 +647,6 @@ IPTR DragHandle__OM_GET(struct IClass *cl, Object *obj, struct opGet *msg)
  */
 IPTR DragHandle__MUIM_CreateDragImage(struct IClass *cl, Object *obj, struct MUIP_CreateDragImage *msg)
 {
-    struct DragHandle_DATA *data = INST_DATA(cl, obj);
-
     Object *parent = _parent(obj);
 
     if (parent) {
@@ -666,8 +664,6 @@ IPTR DragHandle__MUIM_CreateDragImage(struct IClass *cl, Object *obj, struct MUI
  */
 IPTR DragHandle__MUIM_DeleteDragImage(struct IClass *cl, Object *obj, struct MUIP_DeleteDragImage *msg)
 {
-    struct DragHandle_DATA *data = INST_DATA(cl, obj);
-
     Object *parent = _parent(obj);
 
     if (parent) {
@@ -833,8 +829,6 @@ const struct __MUIBuiltinClass _MUI_DragHandle_desc = { AROS_CONST_STRPTR(MUIC_D
  */
 Object *Panel_CreateDragHandle(struct IClass *cl, Object *panel, ULONG title_position)
 {
-    struct Panel_DATA *data = INST_DATA(cl, panel);
-
     Object *drag_handle = MUI_NewObject(MUIC_DragHandle,
                                         MUIA_DragHandle_Vertical,
                                         title_position == MUIV_PanelTitle_Position_Left,
@@ -1370,10 +1364,9 @@ IPTR PanelTitle__MUIM_Draw(struct IClass *cl, Object *obj, struct MUIP_Draw *msg
     if (data->vertical && data->position == MUIV_PanelTitle_Position_Left) {
         /* Render text vertically */
         LONG char_x, char_y;
-        WORD char_height, char_width;
+        WORD char_height;
 
         char_height = data->text_height / strlen(AROS_CSTR(data->text));
-        char_width = data->text_width;
 
         /* Calculate starting position based on text position */
         switch (data->text_position) {
@@ -1961,8 +1954,6 @@ IPTR Panel__MUIM_Group_InitChange(struct IClass *cl, Object *obj, Msg msg)
  */
 IPTR Panel__MUIM_Group_ExitChange(struct IClass *cl, Object *obj, Msg msg)
 {
-
-    struct Panel_DATA *data = INST_DATA(cl, obj);
 
     IPTR result = DoSuperMethodA(cl, obj, msg);
 
