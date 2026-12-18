@@ -13,9 +13,11 @@ HARUVERSION      := 2.4.6
 HARUREPOSITORIES := https://github.com/libharu/libharu/archive/refs/tags
 HARUARCHBASE     := v$(HARUVERSION)
 HARUSRCDIR       := $(PORTSDIR)/libharu/libharu-$(HARUVERSION)
+HARUPATCHSPEC    := libharu-$(HARUVERSION)-aros.diff:libharu-$(HARUVERSION):-p1
 
 %fetch mmake=workbench-printers-pdf-fetch archive=$(HARUARCHBASE) destination=$(PORTSDIR)/libharu \
-    location=$(PORTSSOURCEDIR)/libharu archive_origins=$(HARUREPOSITORIES) suffixes="tar.gz"
+    location=$(PORTSSOURCEDIR)/libharu archive_origins=$(HARUREPOSITORIES) suffixes="tar.gz" \
+    patches_specs=$(HARUPATCHSPEC)
 
 # The CJK encodings and fonts are left out: PDFRender never selects them
 HARUFILES := \
