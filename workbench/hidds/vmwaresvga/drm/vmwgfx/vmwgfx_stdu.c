@@ -626,7 +626,7 @@ static void vmw_kms_stdu_surface_clip(struct vmw_kms_dirty *dirty)
 	struct vmw_screen_target_display_unit *stdu =
 		container_of(dirty->unit, typeof(*stdu), base);
 
-	if (sdirty->sid != stdu->display_srf->res.id) {
+	if (sdirty->sid != (unsigned int)(stdu->display_srf->res.id)) {
 		struct SVGA3dCopyBox *blit = (struct SVGA3dCopyBox *) &cmd[1];
 
 		blit += dirty->num_hits;
@@ -673,7 +673,7 @@ static void vmw_kms_stdu_surface_fifo_commit(struct vmw_kms_dirty *dirty)
 		return;
 	}
 
-	if (sdirty->sid != stdu->display_srf->res.id) {
+	if (sdirty->sid != (unsigned int)(stdu->display_srf->res.id)) {
 		struct SVGA3dCopyBox *blit = (struct SVGA3dCopyBox *) &cmd[1];
 
 		cmd->header.id = SVGA_3D_CMD_SURFACE_COPY;

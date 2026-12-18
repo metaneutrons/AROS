@@ -37,7 +37,7 @@ pmu_code(struct nv50_devinit *init, u32 pmu, u32 img, u32 len, bool sec)
 	int i;
 
 	nvkm_wr32(device, 0x10a180, 0x01000000 | (sec ? 0x10000000 : 0) | pmu);
-	for (i = 0; i < len; i += 4) {
+	for (i = 0; (unsigned int)i < len; i += 4) {
 		if ((i & 0xff) == 0)
 			nvkm_wr32(device, 0x10a188, (pmu + i) >> 8);
 		nvkm_wr32(device, 0x10a184, nvbios_rd32(bios, img + i));
@@ -57,7 +57,7 @@ pmu_data(struct nv50_devinit *init, u32 pmu, u32 img, u32 len)
 	int i;
 
 	nvkm_wr32(device, 0x10a1c0, 0x01000000 | pmu);
-	for (i = 0; i < len; i += 4)
+	for (i = 0; (unsigned int)i < len; i += 4)
 		nvkm_wr32(device, 0x10a1c4, nvbios_rd32(bios, img + i));
 }
 

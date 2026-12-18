@@ -43,7 +43,7 @@ gm200_sor_dp_drive(struct nvkm_ior *sor, int ln, int pc, int dc, int pe, int pu)
 	data[0] = nvkm_rd32(device, 0x61c118 + loff) & ~(0x000000ff << shift);
 	data[1] = nvkm_rd32(device, 0x61c120 + loff) & ~(0x000000ff << shift);
 	data[2] = nvkm_rd32(device, 0x61c130 + loff);
-	if ((data[2] & 0x00000f00) < (pu << 8) || ln == 0)
+	if ((data[2] & 0x00000f00) < ((unsigned int)(pu << 8)) || ln == 0)
 		data[2] = (data[2] & ~0x00000f00) | (pu << 8);
 
 	nvkm_wr32(device, 0x61c118 + loff, data[0] | (dc << shift));

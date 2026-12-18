@@ -132,7 +132,7 @@ nouveau_dp_probe_dpcd(struct nouveau_connector *nv_connector,
 		if (outp->dp.lttpr.nr) {
 			int rate = drm_dp_lttpr_max_link_rate(outp->dp.lttpr.caps);
 
-			if (rate && rate < max_rate)
+			if (rate && (unsigned int)rate < max_rate)
 				max_rate = rate;
 		}
 
@@ -157,7 +157,7 @@ nouveau_dp_probe_dpcd(struct nouveau_connector *nv_connector,
 	for (int i = 0; i < outp->dp.rate_nr; i++) {
 		u32 link_bw = outp->dp.rate[i].rate;
 
-		if (link_bw > outp->dp.link_bw)
+		if (link_bw > (unsigned int)(outp->dp.link_bw))
 			outp->dp.link_bw = link_bw;
 	}
 

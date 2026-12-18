@@ -199,7 +199,7 @@ static int navi10_ih_toggle_interrupts(struct amdgpu_device *adev, bool enable)
 	int i;
 	int r;
 
-	for (i = 0; i < ARRAY_SIZE(ih); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(ih); i++) {
 		if (ih[i]->ring_size) {
 			r = navi10_ih_toggle_ring_interrupts(adev, ih[i], enable);
 			if (r)
@@ -349,7 +349,7 @@ static int navi10_ih_irq_init(struct amdgpu_device *adev)
 		}
 	}
 
-	for (i = 0; i < ARRAY_SIZE(ih); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(ih); i++) {
 		if (ih[i]->ring_size) {
 			ret = navi10_ih_enable_ring(adev, ih[i]);
 			if (ret)

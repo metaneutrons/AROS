@@ -263,7 +263,7 @@ nvkm_gpuobj_memcpy_to(struct nvkm_gpuobj *dst, u32 dstoffset, void *src,
 {
 	int i;
 
-	for (i = 0; i < length; i += 4)
+	for (i = 0; (unsigned int)i < length; i += 4)
 		nvkm_wo32(dst, dstoffset + i, *(u32 *)(src + i));
 }
 
@@ -273,6 +273,6 @@ nvkm_gpuobj_memcpy_from(void *dst, struct nvkm_gpuobj *src, u32 srcoffset,
 {
 	int i;
 
-	for (i = 0; i < length; i += 4)
+	for (i = 0; (unsigned int)i < length; i += 4)
 		((u32 *)src)[i / 4] = nvkm_ro32(src, srcoffset + i);
 }

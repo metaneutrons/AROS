@@ -207,7 +207,7 @@ static void dce_v10_0_pageflip_interrupt_init(struct amdgpu_device *adev)
 	unsigned i;
 
 	/* Enable pflip interrupts */
-	for (i = 0; i < adev->mode_info.num_crtc; i++)
+	for (i = 0; i < (unsigned int)(adev->mode_info.num_crtc); i++)
 		amdgpu_irq_get(adev, &adev->pageflip_irq, i);
 }
 
@@ -216,7 +216,7 @@ static void dce_v10_0_pageflip_interrupt_fini(struct amdgpu_device *adev)
 	unsigned i;
 
 	/* Disable pflip interrupts */
-	for (i = 0; i < adev->mode_info.num_crtc; i++)
+	for (i = 0; i < (unsigned int)(adev->mode_info.num_crtc); i++)
 		amdgpu_irq_put(adev, &adev->pageflip_irq, i);
 }
 
@@ -282,7 +282,7 @@ static bool dce_v10_0_hpd_sense(struct amdgpu_device *adev,
 {
 	bool connected = false;
 
-	if (hpd >= adev->mode_info.num_hpd)
+	if (hpd >= (unsigned int)(adev->mode_info.num_hpd))
 		return connected;
 
 	if (RREG32(mmDC_HPD_INT_STATUS + hpd_offsets[hpd]) &
@@ -306,7 +306,7 @@ static void dce_v10_0_hpd_set_polarity(struct amdgpu_device *adev,
 	u32 tmp;
 	bool connected = dce_v10_0_hpd_sense(adev, hpd);
 
-	if (hpd >= adev->mode_info.num_hpd)
+	if (hpd >= (unsigned int)(adev->mode_info.num_hpd))
 		return;
 
 	tmp = RREG32(mmDC_HPD_INT_CONTROL + hpd_offsets[hpd]);
@@ -336,7 +336,7 @@ static void dce_v10_0_hpd_init(struct amdgpu_device *adev)
 	drm_for_each_connector_iter(connector, &iter) {
 		struct amdgpu_connector *amdgpu_connector = to_amdgpu_connector(connector);
 
-		if (amdgpu_connector->hpd.hpd >= adev->mode_info.num_hpd)
+		if (amdgpu_connector->hpd.hpd >= (unsigned int)(adev->mode_info.num_hpd))
 			continue;
 
 		if (connector->connector_type == DRM_MODE_CONNECTOR_eDP ||
@@ -392,7 +392,7 @@ static void dce_v10_0_hpd_fini(struct amdgpu_device *adev)
 	drm_for_each_connector_iter(connector, &iter) {
 		struct amdgpu_connector *amdgpu_connector = to_amdgpu_connector(connector);
 
-		if (amdgpu_connector->hpd.hpd >= adev->mode_info.num_hpd)
+		if (amdgpu_connector->hpd.hpd >= (unsigned int)(adev->mode_info.num_hpd))
 			continue;
 
 		tmp = RREG32(mmDC_HPD_CONTROL + hpd_offsets[amdgpu_connector->hpd.hpd]);
@@ -416,7 +416,7 @@ static bool dce_v10_0_is_display_hung(struct amdgpu_device *adev)
 	u32 crtc_status[6];
 	u32 i, j, tmp;
 
-	for (i = 0; i < adev->mode_info.num_crtc; i++) {
+	for (i = 0; i < (unsigned int)(adev->mode_info.num_crtc); i++) {
 		tmp = RREG32(mmCRTC_CONTROL + crtc_offsets[i]);
 		if (REG_GET_FIELD(tmp, CRTC_CONTROL, CRTC_MASTER_EN)) {
 			crtc_status[i] = RREG32(mmCRTC_STATUS_HV_COUNT + crtc_offsets[i]);
@@ -425,7 +425,7 @@ static bool dce_v10_0_is_display_hung(struct amdgpu_device *adev)
 	}
 
 	for (j = 0; j < 10; j++) {
-		for (i = 0; i < adev->mode_info.num_crtc; i++) {
+		for (i = 0; i < (unsigned int)(adev->mode_info.num_crtc); i++) {
 			if (crtc_hung & (1 << i)) {
 				tmp = RREG32(mmCRTC_STATUS_HV_COUNT + crtc_offsets[i]);
 				if (tmp != crtc_status[i])
@@ -633,7 +633,7 @@ static u32 dce_v10_0_line_buffer_adjust(struct amdgpu_device *adev,
 	tmp = REG_SET_FIELD(tmp, PIPE0_DMIF_BUFFER_CONTROL, DMIF_BUFFERS_ALLOCATED, buffer_alloc);
 	WREG32(mmPIPE0_DMIF_BUFFER_CONTROL + pipe_offset, tmp);
 
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		tmp = RREG32(mmPIPE0_DMIF_BUFFER_CONTROL + pipe_offset);
 		if (REG_GET_FIELD(tmp, PIPE0_DMIF_BUFFER_CONTROL, DMIF_BUFFERS_ALLOCATION_COMPLETED))
 			break;
@@ -1375,7 +1375,7 @@ static void dce_v10_0_audio_write_sad_regs(struct drm_encoder *encoder)
 		return;
 	BUG_ON(!sads);
 
-	for (i = 0; i < ARRAY_SIZE(eld_reg_to_type); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(eld_reg_to_type); i++) {
 		u32 tmp = 0;
 		u8 stereo_freqs = 0;
 		int max_channels = -1;
@@ -2377,8 +2377,8 @@ static int dce_v10_0_crtc_cursor_set2(struct drm_crtc *crtc,
 		goto unpin;
 	}
 
-	if ((width > amdgpu_crtc->max_cursor_width) ||
-	    (height > amdgpu_crtc->max_cursor_height)) {
+	if ((width > (unsigned int)amdgpu_crtc->max_cursor_width) ||
+	    (height > (unsigned int)amdgpu_crtc->max_cursor_height)) {
 		DRM_ERROR("bad cursor width or height %d x %d\n", width, height);
 		return -EINVAL;
 	}
@@ -2408,8 +2408,8 @@ static int dce_v10_0_crtc_cursor_set2(struct drm_crtc *crtc,
 
 	dce_v10_0_lock_cursor(crtc, true);
 
-	if (width != amdgpu_crtc->cursor_width ||
-	    height != amdgpu_crtc->cursor_height ||
+	if (width != (unsigned int)amdgpu_crtc->cursor_width ||
+	    height != (unsigned int)amdgpu_crtc->cursor_height ||
 	    hot_x != amdgpu_crtc->cursor_hot_x ||
 	    hot_y != amdgpu_crtc->cursor_hot_y) {
 		int x, y;
@@ -3068,7 +3068,7 @@ static int dce_v10_0_set_hpd_irq_state(struct amdgpu_device *adev,
 {
 	u32 tmp;
 
-	if (hpd >= adev->mode_info.num_hpd) {
+	if (hpd >= (unsigned int)(adev->mode_info.num_hpd)) {
 		DRM_DEBUG("invalid hpd %d\n", hpd);
 		return 0;
 	}
@@ -3146,7 +3146,7 @@ static int dce_v10_0_set_pageflip_irq_state(struct amdgpu_device *adev,
 {
 	u32 reg;
 
-	if (type >= adev->mode_info.num_crtc) {
+	if (type >= (unsigned int)(adev->mode_info.num_crtc)) {
 		DRM_ERROR("invalid pageflip crtc %d\n", type);
 		return -EINVAL;
 	}
@@ -3174,7 +3174,7 @@ static int dce_v10_0_pageflip_irq(struct amdgpu_device *adev,
 	crtc_id = (entry->src_id - 8) >> 1;
 	amdgpu_crtc = adev->mode_info.crtcs[crtc_id];
 
-	if (crtc_id >= adev->mode_info.num_crtc) {
+	if (crtc_id >= (unsigned int)(adev->mode_info.num_crtc)) {
 		DRM_ERROR("invalid pageflip crtc %d\n", crtc_id);
 		return -EINVAL;
 	}
@@ -3305,7 +3305,7 @@ static int dce_v10_0_hpd_irq(struct amdgpu_device *adev,
 	uint32_t disp_int, mask;
 	unsigned hpd;
 
-	if (entry->src_data[0] >= adev->mode_info.num_hpd) {
+	if (entry->src_data[0] >= (unsigned int)(adev->mode_info.num_hpd)) {
 		DRM_DEBUG("Unhandled interrupt: %d %d\n", entry->src_id, entry->src_data[0]);
 		return 0;
 	}

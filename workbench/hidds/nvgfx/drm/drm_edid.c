@@ -1656,7 +1656,7 @@ static int __drm_edid_block_count(const struct drm_edid *drm_edid)
 	num_blocks = edid_block_count(drm_edid->edid);
 
 	/* HF-EEODB override */
-	if (drm_edid->size >= edid_size_by_blocks(2)) {
+	if (drm_edid->size >= (size_t)(edid_size_by_blocks(2))) {
 		int eeodb;
 
 		/*
@@ -2070,7 +2070,7 @@ bool drm_edid_valid(const struct drm_edid *drm_edid)
 	if (!drm_edid)
 		return false;
 
-	if (edid_size_by_blocks(__drm_edid_block_count(drm_edid)) != drm_edid->size)
+	if ((size_t)(edid_size_by_blocks(__drm_edid_block_count(drm_edid))) != drm_edid->size)
 		return false;
 
 	for (i = 0; i < drm_edid_block_count(drm_edid); i++) {
@@ -2485,7 +2485,7 @@ const struct edid *drm_edid_raw(const struct drm_edid *drm_edid)
 	 * Do not return pointers where relying on EDID extension count would
 	 * lead to buffer overflow.
 	 */
-	if (WARN_ON(edid_size(drm_edid->edid) > drm_edid->size))
+	if (WARN_ON((size_t)(edid_size(drm_edid->edid)) > drm_edid->size))
 		return NULL;
 
 	return drm_edid->edid;
@@ -3666,7 +3666,7 @@ static bool mode_in_range(const struct drm_display_mode *mode,
 
 	max_clock = range_pixel_clock(edid, t);
 	if (max_clock)
-		if (mode->clock > max_clock)
+		if ((unsigned int)mode->clock > max_clock)
 			return false;
 
 	/* 1.4 max horizontal check */
@@ -3887,7 +3887,7 @@ drm_est3_modes(struct drm_connector *connector, const struct detailed_timing *ti
 	for (i = 0; i < 6; i++) {
 		for (j = 7; j >= 0; j--) {
 			m = (i * 8) + (7 - j);
-			if (m >= ARRAY_SIZE(est3_modes))
+			if ((size_t)m >= ARRAY_SIZE(est3_modes))
 				break;
 			if (est[i] & (1 << j)) {
 				mode = drm_mode_find_dmt(connector->dev,
@@ -4536,7 +4536,7 @@ static int add_alternate_cea_modes(struct drm_connector *connector,
 		if (clock1 == clock2)
 			continue;
 
-		if (mode->clock != clock1 && mode->clock != clock2)
+		if ((unsigned int)mode->clock != clock1 && (unsigned int)mode->clock != clock2)
 			continue;
 
 		newmode = drm_mode_duplicate(dev, cea_mode);
@@ -4550,7 +4550,7 @@ static int add_alternate_cea_modes(struct drm_connector *connector,
 		 * The current mode could be either variant. Make
 		 * sure to pick the "other" clock for the new mode.
 		 */
-		if (mode->clock != clock1)
+		if ((unsigned int)mode->clock != clock1)
 			newmode->clock = clock1;
 		else
 			newmode->clock = clock2;
@@ -5046,8 +5046,8 @@ __cea_db_iter_current_block(const struct cea_db_iter *iter)
 
 	db = (const struct cea_db *)&iter->collection[iter->index];
 
-	if (iter->index + sizeof(*db) <= iter->end &&
-	    iter->index + sizeof(*db) + cea_db_payload_len(db) <= iter->end)
+	if (iter->index + sizeof(*db) <= (size_t)iter->end &&
+	    iter->index + sizeof(*db) + cea_db_payload_len(db) <= (size_t)iter->end)
 		return db;
 
 	return NULL;
@@ -7047,7 +7047,7 @@ ssize_t drm_edid_connector_property_show(struct drm_connector *connector,
 	if (!edid)
 		goto unlock;
 
-	if (off >= size)
+	if ((size_t)off >= size)
 		goto unlock;
 
 	if (off + count > size)

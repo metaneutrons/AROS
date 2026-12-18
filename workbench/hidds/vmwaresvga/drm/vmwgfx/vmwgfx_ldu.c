@@ -131,7 +131,7 @@ static int vmw_ldu_commit_list(struct vmw_private *dev_priv)
 		i++;
 	}
 
-	BUG_ON(i != lds->num_active);
+	BUG_ON((unsigned int)i != lds->num_active);
 
 	lds->last_num_active = lds->num_active;
 
@@ -609,7 +609,7 @@ static int vmw_kms_ldu_do_bo_dirty(struct vmw_private *dev_priv,
 		return -ENOMEM;
 
 	memset(cmd, 0, fifo_size);
-	for (i = 0; i < num_clips; i++, clips++) {
+	for (i = 0; (unsigned int)i < num_clips; i++, clips++) {
 		cmd[i].header = SVGA_CMD_UPDATE;
 		cmd[i].body.x = clips->x1;
 		cmd[i].body.y = clips->y1;

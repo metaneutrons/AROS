@@ -71,7 +71,7 @@ g94_sor_dp_drive(struct nvkm_ior *sor, int ln, int pc, int dc, int pe, int pu)
 	data[0] = nvkm_rd32(device, 0x61c118 + loff) & ~(0x000000ff << shift);
 	data[1] = nvkm_rd32(device, 0x61c120 + loff) & ~(0x000000ff << shift);
 	data[2] = nvkm_rd32(device, 0x61c130 + loff);
-	if ((data[2] & 0x0000ff00) < (pu << 8) || ln == 0)
+	if ((data[2] & 0x0000ff00) < ((unsigned int)(pu << 8)) || ln == 0)
 		data[2] = (data[2] & ~0x0000ff00) | (pu << 8);
 
 	nvkm_wr32(device, 0x61c118 + loff, data[0] | (dc << shift));
@@ -106,7 +106,7 @@ g94_sor_dp_power(struct nvkm_ior *sor, int nr)
 	const u32 loff = nv50_sor_link(sor);
 	u32 mask = 0, i;
 
-	for (i = 0; i < nr; i++)
+	for (i = 0; i < (unsigned int)nr; i++)
 		mask |= 1 << sor->func->dp->lanes[i];
 
 	nvkm_mask(device, 0x61c130 + loff, 0x0000000f, mask);

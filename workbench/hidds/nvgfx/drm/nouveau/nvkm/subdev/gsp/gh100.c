@@ -236,7 +236,7 @@ gh100_gsp_aros_dumpfiles(struct nvkm_gsp *gsp)
 			pci_write_config_dword(pdev, 0x30, romaddr | 1);
 			rom = ioremap(romaddr, romsize);
 			if (rom) {
-				for (i = 0; i < romsize; i += 4)
+				for (i = 0; (size_t)i < romsize; i += 4)
 					buf[i / 4] = readl(rom + i);
 				nvkm_info(subdev, "rom @%08x: %08x %08x %08x %08x (%zx)\n", romaddr, buf[0], buf[1], buf[2], buf[3], romsize);
 				compat_dump_file("vbios-bar.rom", buf, romsize);

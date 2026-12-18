@@ -1538,7 +1538,7 @@ gf100_grctx_generate(struct gf100_gr *gr, struct gf100_gr_chan *chan, struct nvk
 	gr->data = kmalloc(gr->size, GFP_KERNEL);
 	if (gr->data) {
 		nvkm_kmap(data);
-		for (i = 0; i < gr->size; i += 4)
+		for (i = 0; (unsigned int)i < gr->size; i += 4)
 			gr->data[i / 4] = nvkm_ro32(data, CB_RESERVED + i);
 		nvkm_done(data);
 		ret = 0;

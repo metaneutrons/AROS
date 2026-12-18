@@ -69,7 +69,7 @@ gf100_gr_zbc_color_get(struct gf100_gr *gr, int format,
 
 	for (i = ltc->zbc_color_min; i <= ltc->zbc_color_max; i++) {
 		if (gr->zbc_color[i].format) {
-			if (gr->zbc_color[i].format != format)
+			if (gr->zbc_color[i].format != (unsigned int)format)
 				continue;
 			if (memcmp(gr->zbc_color[i].ds, ds, sizeof(
 				   gr->zbc_color[i].ds)))
@@ -116,7 +116,7 @@ gf100_gr_zbc_depth_get(struct gf100_gr *gr, int format,
 
 	for (i = ltc->zbc_depth_min; i <= ltc->zbc_depth_max; i++) {
 		if (gr->zbc_depth[i].format) {
-			if (gr->zbc_depth[i].format != format)
+			if (gr->zbc_depth[i].format != (unsigned int)format)
 				continue;
 			if (gr->zbc_depth[i].ds != ds)
 				continue;
@@ -330,7 +330,7 @@ gf100_gr_chan_bind(struct nvkm_object *object, struct nvkm_gpuobj *parent,
 		return ret;
 
 	nvkm_kmap(*pgpuobj);
-	for (i = 0; i < gr->size; i += 4)
+	for (i = 0; (unsigned int)i < gr->size; i += 4)
 		nvkm_wo32(*pgpuobj, i, gr->data[i / 4]);
 
 	if (!gr->firmware) {
@@ -1976,7 +1976,7 @@ gf100_gr_oneinit_tiles(struct gf100_gr *gr)
 
 	for (i = 0; i < gr->tpc_total;) {
 		for (j = 0; j < gr->gpc_nr; j++) {
-			if ((run_err[j] * 2) >= comm_denom) {
+			if (((unsigned int)(run_err[j] * 2)) >= comm_denom) {
 				gr->tile[i++] = gpc_map[j];
 				run_err[j] += init_frac[j] - comm_denom;
 			} else {

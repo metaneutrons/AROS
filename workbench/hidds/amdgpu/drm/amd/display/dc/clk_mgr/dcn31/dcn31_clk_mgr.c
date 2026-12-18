@@ -116,7 +116,7 @@ static void dcn31_disable_otg_wa(struct clk_mgr *clk_mgr_base, struct dc_state *
 	struct dc *dc = clk_mgr_base->ctx->dc;
 	int i;
 
-	for (i = 0; i < dc->res_pool->pipe_count; ++i) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; ++i) {
 		struct pipe_ctx *pipe = &dc->current_state->res_ctx.pipe_ctx[i];
 
 		if (pipe->top_pipe || pipe->prev_odm_pipe)
@@ -522,7 +522,7 @@ static uint32_t find_max_clk_value(const uint32_t clocks[], uint32_t num_clocks)
 	uint32_t max = 0;
 	int i;
 
-	for (i = 0; i < num_clocks; ++i) {
+	for (i = 0; (unsigned int)i < num_clocks; ++i) {
 		if (clocks[i] > max)
 			max = clocks[i];
 	}
@@ -542,7 +542,7 @@ static unsigned int find_clk_for_voltage(
 	for (i = 0; i < NUM_SOC_VOLTAGE_LEVELS; i++) {
 		if (clock_table->SocVoltage[i] == voltage) {
 			return clocks[i];
-		} else if (clock_table->SocVoltage[i] >= max_voltage &&
+		} else if (clock_table->SocVoltage[i] >= (unsigned int)max_voltage &&
 				clock_table->SocVoltage[i] < voltage) {
 			max_voltage = clock_table->SocVoltage[i];
 			clock = clocks[i];
@@ -592,7 +592,7 @@ static void dcn31_clk_mgr_helper_populate_bw_params(struct clk_mgr_internal *clk
 		ASSERT(0);
 	}
 
-	for (i = 0; i < bw_params->clk_table.num_entries; i++, j--) {
+	for (i = 0; (unsigned int)i < bw_params->clk_table.num_entries; i++, j--) {
 		bw_params->clk_table.entries[i].fclk_mhz = clock_table->DfPstateTable[j].FClk;
 		bw_params->clk_table.entries[i].memclk_mhz = clock_table->DfPstateTable[j].MemClk;
 		bw_params->clk_table.entries[i].voltage = clock_table->DfPstateTable[j].Voltage;
@@ -620,7 +620,7 @@ static void dcn31_clk_mgr_helper_populate_bw_params(struct clk_mgr_internal *clk
 	for (i = 0; i < WM_SET_COUNT; i++) {
 		bw_params->wm_table.entries[i].wm_inst = i;
 
-		if (i >= bw_params->clk_table.num_entries) {
+		if ((unsigned int)i >= bw_params->clk_table.num_entries) {
 			bw_params->wm_table.entries[i].valid = false;
 			continue;
 		}

@@ -262,7 +262,7 @@ static void program_imu_rlc_ram_old(struct amdgpu_device *adev,
 	u32 reg, data;
 	int i;
 
-	for (i = 0; i < array_size; ++i) {
+	for (i = 0; (unsigned int)i < array_size; ++i) {
 		entry = &regs[i];
 		reg =  adev->reg_offset[entry->hwip][entry->instance][entry->segment] + entry->reg;
 		reg |= entry->addr_mask;
@@ -349,7 +349,7 @@ static void program_imu_rlc_ram(struct amdgpu_device *adev,
 	if (array_size % 3)
 		return;
 
-	for (i = 0; i < array_size; i += 3) {
+	for (i = 0; (unsigned int)i < array_size; i += 3) {
 		reg = regs[i + 0];
 		data = regs[i + 2];
 		data = imu_v12_init_gfxhub_settings(adev, reg, data);

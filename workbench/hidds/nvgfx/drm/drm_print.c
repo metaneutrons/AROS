@@ -134,13 +134,13 @@ void __drm_printfn_coredump(struct drm_printer *p, struct va_format *vaf)
 	len = snprintf(NULL, 0, "%pV", vaf);
 
 	/* This is the easiest path, we've already advanced beyond the offset */
-	if (iterator->offset + len <= iterator->start) {
+	if (iterator->offset + len <= (size_t)iterator->start) {
 		iterator->offset += len;
 		return;
 	}
 
 	/* Then check if we can directly copy into the target buffer */
-	if ((iterator->offset >= iterator->start) && (len < iterator->remain)) {
+	if ((iterator->offset >= iterator->start) && (len < (size_t)iterator->remain)) {
 		ssize_t pos = iterator->offset - iterator->start;
 
 		if (iterator->data)
@@ -407,7 +407,7 @@ void drm_print_hex_dump(struct drm_printer *p, const char *prefix,
 {
 	int i;
 
-	for (i = 0; i < len; i += 16) {
+	for (i = 0; (size_t)i < len; i += 16) {
 		int bytes_per_line = min(16, len - i);
 
 		drm_printf(p, "%s%*ph\n", prefix ?: "", bytes_per_line, buf + i);

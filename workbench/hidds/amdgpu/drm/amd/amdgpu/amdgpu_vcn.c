@@ -277,7 +277,7 @@ void amdgpu_vcn_sw_fini(struct amdgpu_device *adev, int i)
 
 	amdgpu_ring_fini(&adev->vcn.inst[i].ring_dec);
 
-	for (j = 0; j < adev->vcn.inst[i].num_enc_rings; ++j)
+	for (j = 0; (unsigned int)j < adev->vcn.inst[i].num_enc_rings; ++j)
 		amdgpu_ring_fini(&adev->vcn.inst[i].ring_enc[j]);
 
 	if (adev->vcn.per_inst_fw) {
@@ -569,14 +569,14 @@ int amdgpu_vcn_dec_ring_test_ring(struct amdgpu_ring *ring)
 	amdgpu_ring_write(ring, PACKET0(adev->vcn.inst[ring->me].internal.scratch9, 0));
 	amdgpu_ring_write(ring, 0xDEADBEEF);
 	amdgpu_ring_commit(ring);
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		tmp = RREG32(adev->vcn.inst[ring->me].external.scratch9);
 		if (tmp == 0xDEADBEEF)
 			break;
 		udelay(1);
 	}
 
-	if (i >= adev->usec_timeout)
+	if (i >= (unsigned int)adev->usec_timeout)
 		r = -ETIMEDOUT;
 
 	return r;
@@ -601,13 +601,13 @@ int amdgpu_vcn_dec_sw_ring_test_ring(struct amdgpu_ring *ring)
 	amdgpu_ring_write(ring, VCN_DEC_SW_CMD_END);
 	amdgpu_ring_commit(ring);
 
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		if (amdgpu_ring_get_rptr(ring) != rptr)
 			break;
 		udelay(1);
 	}
 
-	if (i >= adev->usec_timeout)
+	if (i >= (unsigned int)adev->usec_timeout)
 		r = -ETIMEDOUT;
 
 	return r;
@@ -830,7 +830,7 @@ static int amdgpu_vcn_dec_sw_send_msg(struct amdgpu_ring *ring,
 	decode_buffer->msg_buffer_address_hi = cpu_to_le32(addr >> 32);
 	decode_buffer->msg_buffer_address_lo = cpu_to_le32(addr);
 
-	for (i = ib->length_dw; i < ib_size_dw; ++i)
+	for (i = ib->length_dw; (unsigned int)i < ib_size_dw; ++i)
 		ib->ptr[i] = 0x0;
 
 	if (adev->vcn.inst[ring->me].using_unified_queue)
@@ -906,13 +906,13 @@ int amdgpu_vcn_enc_ring_test_ring(struct amdgpu_ring *ring)
 	amdgpu_ring_write(ring, VCN_ENC_CMD_END);
 	amdgpu_ring_commit(ring);
 
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		if (amdgpu_ring_get_rptr(ring) != rptr)
 			break;
 		udelay(1);
 	}
 
-	if (i >= adev->usec_timeout)
+	if (i >= (unsigned int)adev->usec_timeout)
 		r = -ETIMEDOUT;
 
 	return r;
@@ -964,7 +964,7 @@ static int amdgpu_vcn_enc_get_create_msg(struct amdgpu_ring *ring, uint32_t hand
 	ib->ptr[ib->length_dw++] = 0x00000008;
 	ib->ptr[ib->length_dw++] = 0x08000001; /* op initialize */
 
-	for (i = ib->length_dw; i < ib_size_dw; ++i)
+	for (i = ib->length_dw; (unsigned int)i < ib_size_dw; ++i)
 		ib->ptr[i] = 0x0;
 
 	if (adev->vcn.inst[ring->me].using_unified_queue)
@@ -1031,7 +1031,7 @@ static int amdgpu_vcn_enc_get_destroy_msg(struct amdgpu_ring *ring, uint32_t han
 	ib->ptr[ib->length_dw++] = 0x00000008;
 	ib->ptr[ib->length_dw++] = 0x08000002; /* op close session */
 
-	for (i = ib->length_dw; i < ib_size_dw; ++i)
+	for (i = ib->length_dw; (unsigned int)i < ib_size_dw; ++i)
 		ib->ptr[i] = 0x0;
 
 	if (adev->vcn.inst[ring->me].using_unified_queue)
@@ -1497,7 +1497,7 @@ static int amdgpu_vcn_reset_engine(struct amdgpu_device *adev,
 	 * the reset is in progress.
 	 */
 	drm_sched_wqueue_stop(&vinst->ring_dec.sched);
-	for (i = 0; i < vinst->num_enc_rings; i++)
+	for (i = 0; (unsigned int)i < vinst->num_enc_rings; i++)
 		drm_sched_wqueue_stop(&vinst->ring_enc[i].sched);
 
 	/* Perform the VCN reset for the specified instance */
@@ -1507,13 +1507,13 @@ static int amdgpu_vcn_reset_engine(struct amdgpu_device *adev,
 	r = amdgpu_ring_test_ring(&vinst->ring_dec);
 	if (r)
 		goto unlock;
-	for (i = 0; i < vinst->num_enc_rings; i++) {
+	for (i = 0; (unsigned int)i < vinst->num_enc_rings; i++) {
 		r = amdgpu_ring_test_ring(&vinst->ring_enc[i]);
 		if (r)
 			goto unlock;
 	}
 	amdgpu_fence_driver_force_completion(&vinst->ring_dec);
-	for (i = 0; i < vinst->num_enc_rings; i++)
+	for (i = 0; (unsigned int)i < vinst->num_enc_rings; i++)
 		amdgpu_fence_driver_force_completion(&vinst->ring_enc[i]);
 
 	/* Restart the scheduler's work queue for the dec and enc rings
@@ -1521,7 +1521,7 @@ static int amdgpu_vcn_reset_engine(struct amdgpu_device *adev,
 	 * to be submitted to the queues after the reset is complete.
 	 */
 	drm_sched_wqueue_start(&vinst->ring_dec.sched);
-	for (i = 0; i < vinst->num_enc_rings; i++)
+	for (i = 0; (unsigned int)i < vinst->num_enc_rings; i++)
 		drm_sched_wqueue_start(&vinst->ring_enc[i].sched);
 
 unlock:
@@ -1597,7 +1597,7 @@ void amdgpu_vcn_dump_ip_state(struct amdgpu_ip_block *ip_block)
 			      UVD_POWER_STATUS__UVD_POWER_STATUS_TILES_OFF;
 
 		if (is_powered)
-			for (j = 1; j < adev->vcn.reg_count; j++)
+			for (j = 1; (unsigned int)j < adev->vcn.reg_count; j++)
 				adev->vcn.ip_dump[inst_off + j] =
 				RREG32(SOC15_REG_ENTRY_OFFSET_INST(adev->vcn.reg_list[j], i));
 	}
@@ -1627,7 +1627,7 @@ void amdgpu_vcn_print_ip_state(struct amdgpu_ip_block *ip_block, struct drm_prin
 
 		if (is_powered) {
 			drm_printf(p, "\nActive Instance:VCN%d\n", i);
-			for (j = 0; j < adev->vcn.reg_count; j++)
+			for (j = 0; (unsigned int)j < adev->vcn.reg_count; j++)
 				drm_printf(p, "%-50s \t 0x%08x\n", adev->vcn.reg_list[j].reg_name,
 					   adev->vcn.ip_dump[inst_off + j]);
 		} else {

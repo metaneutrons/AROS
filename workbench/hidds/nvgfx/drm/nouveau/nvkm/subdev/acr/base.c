@@ -307,7 +307,7 @@ nvkm_acr_oneinit(struct nvkm_subdev *subdev)
 
 	if (acr->wpr_fw && acr->wpr_comp) {
 		nvkm_kmap(acr->wpr);
-		for (i = 0; i < acr->wpr_fw->size; i += 4) {
+		for (i = 0; (size_t)i < acr->wpr_fw->size; i += 4) {
 			u32 us = nvkm_ro32(acr->wpr, i);
 			u32 fw = ((u32 *)acr->wpr_fw->data)[i/4];
 			if (fw != us) {

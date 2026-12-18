@@ -30,7 +30,7 @@ static bool radix_node_any_tag(const struct radix_tree_node *node, unsigned int 
 {
     int i;
 
-    for (i = 0; i < RADIX_TREE_TAG_LONGS; i++)
+    for (i = 0; (unsigned long)i < RADIX_TREE_TAG_LONGS; i++)
         if (node->tags[tag][i])
             return true;
     return false;

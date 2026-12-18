@@ -438,7 +438,7 @@ void dml32_CalculateSwathAndDETConfiguration(
 		unsigned int HActive[],
 		double HRatio[],
 		double HRatioChroma[],
-		unsigned int DPPPerSurface[],
+		int DPPPerSurface[],
 
 		/* Output */
 		unsigned int swath_width_luma_ub[],
@@ -704,7 +704,7 @@ void dml32_CalculateSwathWidth(
 		unsigned int			BlendingAndTiming[],
 		unsigned int			HActive[],
 		double				HRatio[],
-		unsigned int			DPPPerSurface[],
+		int DPPPerSurface[],
 
 		/* Output */
 		double				SwathWidthdoubleDPPY[],
@@ -920,7 +920,7 @@ void dml32_CalculateDETBufferSize(
 		double ReadBandwidthChroma[],
 		unsigned int RoundedUpMaxSwathSizeBytesY[],
 		unsigned int RoundedUpMaxSwathSizeBytesC[],
-		unsigned int DPPPerSurface[],
+		int DPPPerSurface[],
 		/* Output */
 		unsigned int DETBufferSizeInKByte[],
 		unsigned int *CompressedBufferSizeInkByte)
@@ -1553,7 +1553,7 @@ void dml32_CalculateDPPCLK(
 		double DISPCLKDPPCLKDSCCLKDownSpreading,
 		double DISPCLKDPPCLKVCOSpeed,
 		double DPPCLKUsingSingleDPP[],
-		unsigned int DPPPerSurface[],
+		int DPPPerSurface[],
 
 		/* output */
 		double *GlobalDPPCLK,
@@ -2814,7 +2814,7 @@ void dml32_CalculateDCFCLKDeepSleep(
 		double VRatioChroma[],
 		double SwathWidthY[],
 		double SwathWidthC[],
-		unsigned int DPPPerSurface[],
+		int DPPPerSurface[],
 		double HRatio[],
 		double HRatioChroma[],
 		double PixelClock[],
@@ -2948,7 +2948,7 @@ void dml32_UseMinimumDCFCLK(
 		unsigned int VTotal[],
 		unsigned int VActive[],
 		unsigned int DynamicMetadataTransmittedBytes[],
-		unsigned int DynamicMetadataLinesBeforeActiveRequired[],
+		int DynamicMetadataLinesBeforeActiveRequired[],
 		bool Interlace[],
 		double RequiredDPPCLKPerSurface[][2][DC__NUM_DPP__MAX],
 		double RequiredDISPCLK[][2],
@@ -2996,7 +2996,7 @@ void dml32_UseMinimumDCFCLK(
 			unsigned int ExtraLatencyBytes;
 			double ExtraLatencyCycles;
 			double DCFCLKRequiredForPeakBandwidth;
-			unsigned int NoOfDPPState[DC__NUM_DPP__MAX];
+			int NoOfDPPState[DC__NUM_DPP__MAX];
 			double MinimumTvmPlus2Tr0;
 
 			TotalMaxPrefetchFlipDPTERowBandwidth[i][j] = 0;
@@ -3157,7 +3157,7 @@ unsigned int dml32_CalculateExtraLatencyBytes(unsigned int ReorderingBytes,
 		bool GPUVMEnable,
 		bool HostVMEnable,
 		unsigned int NumberOfActiveSurfaces,
-		unsigned int NumberOfDPP[],
+		int NumberOfDPP[],
 		unsigned int dpte_group_bytes[],
 		double HostVMInefficiencyFactor,
 		double HostVMMinPageSize,
@@ -3199,7 +3199,7 @@ void dml32_CalculateVUpdateAndDynamicMetadataParameters(
 		unsigned int HTotal,
 		unsigned int VBlank,
 		unsigned int DynamicMetadataTransmittedBytes,
-		unsigned int DynamicMetadataLinesBeforeActiveRequired,
+		int DynamicMetadataLinesBeforeActiveRequired,
 		unsigned int InterlaceEnable,
 		bool ProgressiveToInterlaceUnitInOPP,
 
@@ -3359,7 +3359,7 @@ double dml32_CalculateExtraLatency(
 		bool GPUVMEnable,
 		bool HostVMEnable,
 		unsigned int NumberOfActiveSurfaces,
-		unsigned int NumberOfDPP[],
+		int NumberOfDPP[],
 		unsigned int dpte_group_bytes[],
 		double HostVMInefficiencyFactor,
 		double HostVMMinPageSize,
@@ -4270,7 +4270,7 @@ void dml32_CalculateWatermarksMALLUseAndDRAMSpeedChangeSupport(
 		unsigned int SwathHeightC[],
 		double SwathWidthY[],
 		double SwathWidthC[],
-		unsigned int DPPPerSurface[],
+		int DPPPerSurface[],
 		double BytePerPixelDETY[],
 		double BytePerPixelDETC[],
 		double DSTXAfterScaler[],
@@ -4695,7 +4695,7 @@ void dml32_CalculatePixelDeliveryTimes(
 		double              VRatioPrefetchC[],
 		unsigned int             swath_width_luma_ub[],
 		unsigned int             swath_width_chroma_ub[],
-		unsigned int             DPPPerSurface[],
+		int DPPPerSurface[],
 		double              HRatio[],
 		double              HRatioChroma[],
 		double              PixelClock[],
@@ -5607,7 +5607,7 @@ void dml32_CalculateStutterEfficiency(
 		bool   ProgressiveToInterlaceUnitInOPP,
 		bool   Interlace[],
 		double    MinTTUVBlank[],
-		unsigned int   DPPPerSurface[],
+		int DPPPerSurface[],
 		unsigned int      DETBufferSizeY[],
 		unsigned int   BytePerPixelY[],
 		double    BytePerPixelDETY[],
@@ -5640,10 +5640,10 @@ void dml32_CalculateStutterEfficiency(
 		/* Output */
 		double   *StutterEfficiencyNotIncludingVBlank,
 		double   *StutterEfficiency,
-		unsigned int     *NumberOfStutterBurstsPerFrame,
+		int     *NumberOfStutterBurstsPerFrame,
 		double   *Z8StutterEfficiencyNotIncludingVBlank,
 		double   *Z8StutterEfficiency,
-		unsigned int     *Z8NumberOfStutterBurstsPerFrame,
+		int     *Z8NumberOfStutterBurstsPerFrame,
 		double   *StutterPeriod,
 		bool  *DCHUBBUB_ARB_CSTATE_MAX_CAP_MODE)
 {
@@ -6114,7 +6114,7 @@ bool dml32_CalculateVActiveBandwithSupport(unsigned int NumberOfActiveSurfaces,
 		double cursor_bw[],
 		double meta_row_bandwidth[],
 		double dpte_row_bandwidth[],
-		unsigned int NumberOfDPP[],
+		int NumberOfDPP[],
 		double UrgentBurstFactorLuma[],
 		double UrgentBurstFactorChroma[],
 		double UrgentBurstFactorCursor[])
@@ -6157,7 +6157,7 @@ void dml32_CalculatePrefetchBandwithSupport(unsigned int NumberOfActiveSurfaces,
 		double dpte_row_bandwidth[],
 		double cursor_bw_pre[],
 		double prefetch_vmrow_bw[],
-		unsigned int NumberOfDPP[],
+		int NumberOfDPP[],
 		double UrgentBurstFactorLuma[],
 		double UrgentBurstFactorChroma[],
 		double UrgentBurstFactorCursor[],
@@ -6214,7 +6214,7 @@ double dml32_CalculateBandwidthAvailableForImmediateFlip(unsigned int NumberOfAc
 		double PrefetchBandwidthChroma[],
 		double cursor_bw[],
 		double cursor_bw_pre[],
-		unsigned int NumberOfDPP[],
+		int NumberOfDPP[],
 		double UrgentBurstFactorLuma[],
 		double UrgentBurstFactorChroma[],
 		double UrgentBurstFactorCursor[],
@@ -6246,7 +6246,7 @@ void dml32_CalculateImmediateFlipBandwithSupport(unsigned int NumberOfActiveSurf
 		double dpte_row_bandwidth[],
 		double cursor_bw_pre[],
 		double prefetch_vmrow_bw[],
-		unsigned int NumberOfDPP[],
+		int NumberOfDPP[],
 		double UrgentBurstFactorLuma[],
 		double UrgentBurstFactorChroma[],
 		double UrgentBurstFactorCursor[],
@@ -6287,7 +6287,7 @@ bool dml32_CalculateDETSwathFillLatencyHiding(unsigned int NumberOfActiveSurface
 		double  BytePerPixelInDETC[],
 		unsigned int    DETBufferSizeY[],
 		unsigned int    DETBufferSizeC[],
-		unsigned int	NumOfDPP[],
+		int NumOfDPP[],
 		unsigned int	HTotal[],
 		double	PixelClock[],
 		double	VRatioY[],
@@ -6309,7 +6309,7 @@ bool dml32_CalculateDETSwathFillLatencyHiding(unsigned int NumberOfActiveSurface
 		return false;
 
 	/* calculate sum of single swath size for all pipes in bytes */
-	for (k = 0; k < NumberOfActiveSurfaces; k++) {
+	for (k = 0; (unsigned int)k < NumberOfActiveSurfaces; k++) {
 		SwathSizePerSurfaceY[k] = SwathHeightY[k] * SwathWidthY[k] * BytePerPixelInDETY[k] * NumOfDPP[k];
 
 		if (SwathHeightC[k] != 0)
@@ -6323,7 +6323,7 @@ bool dml32_CalculateDETSwathFillLatencyHiding(unsigned int NumberOfActiveSurface
 	SwathSizeAllSurfacesInFetchTimeUs = SwathSizeAllSurfaces / ReturnBW + UrgentLatency;
 
 	/* ensure all DET - 1 swath can hide a fetch for all surfaces */
-	for (k = 0; k < NumberOfActiveSurfaces; k++) {
+	for (k = 0; (unsigned int)k < NumberOfActiveSurfaces; k++) {
 		double LineTime = HTotal[k] / PixelClock[k];
 
 		/* only care if surface is not phantom */

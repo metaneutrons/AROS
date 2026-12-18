@@ -485,7 +485,7 @@ nv50_disp_chan_mthd(struct nvkm_disp_chan *chan, int debug)
 	const struct nvkm_disp_mthd_list *list;
 	int i, j;
 
-	if (debug > subdev->debug)
+	if ((unsigned int)debug > subdev->debug)
 		return;
 	if (!mthd)
 		return;
@@ -1453,7 +1453,7 @@ nv50_disp_intr_error(struct nvkm_disp *disp, int chid)
 		   type, et ? et->name : "", code, ec ? ec->name : "",
 		   chid, mthd, data);
 
-	if (chid < ARRAY_SIZE(disp->chan)) {
+	if ((size_t)chid < ARRAY_SIZE(disp->chan)) {
 		switch (mthd) {
 		case 0x0080:
 			nv50_disp_chan_mthd(disp->chan[chid], NV_DBG_ERROR);

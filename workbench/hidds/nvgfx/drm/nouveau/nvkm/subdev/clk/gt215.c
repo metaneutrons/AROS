@@ -257,7 +257,7 @@ gt215_pll_info(struct nvkm_clk *base, int idx, u32 pll, u32 khz,
 		return ret;
 
 	ret = gt215_clk_info(&clk->base, idx - 0x10, limits.refclk, info);
-	if (ret != limits.refclk)
+	if ((unsigned int)ret != limits.refclk)
 		return -EINVAL;
 
 	ret = gt215_pll_calc(subdev, &limits, khz, &N, NULL, &M, &P);

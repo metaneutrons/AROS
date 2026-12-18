@@ -325,9 +325,9 @@ void sort(void *base, size_t num, size_t size, int (*cmp)(const void *, const vo
         return;
 
     for (; i >= 0; i -= size) {
-        for (r = i; r * 2 + size < n; r = c) {
+        for (r = i; r * 2 + size < (size_t)n; r = c) {
             c = r * 2 + size;
-            if (c < n - size && cmp((char *)base + c, (char *)base + c + size) < 0)
+            if ((size_t)c < n - size && cmp((char *)base + c, (char *)base + c + size) < 0)
                 c += size;
             if (cmp((char *)base + r, (char *)base + c) >= 0)
                 break;
@@ -336,9 +336,9 @@ void sort(void *base, size_t num, size_t size, int (*cmp)(const void *, const vo
     }
     for (i = n - size; i > 0; i -= size) {
         swp(base, (char *)base + i, size);
-        for (r = 0; r * 2 + size < i; r = c) {
+        for (r = 0; r * 2 + size < (size_t)i; r = c) {
             c = r * 2 + size;
-            if (c < i - size && cmp((char *)base + c, (char *)base + c + size) < 0)
+            if ((size_t)c < i - size && cmp((char *)base + c, (char *)base + c + size) < 0)
                 c += size;
             if (cmp((char *)base + r, (char *)base + c) >= 0)
                 break;
