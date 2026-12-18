@@ -7,6 +7,7 @@
 #define DEBUG 0
 #include <aros/isoascii.h>
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/intuition.h>
@@ -69,7 +70,7 @@ struct DirScanProcess
     struct Process    *scanProcess;
     Object         *scanSizeObj;
     char        *scanSize;
-    char        *scanDir;
+    STRPTR      scanDir;
     IPTR        scanState;
 };
 
@@ -85,7 +86,7 @@ BOOL file_altered = FALSE;
 BOOL icon_altered = FALSE;
 char loadedcomment[MAXCOMMENTLENGTH];
 
-void getReadableSize(UBYTE *buf, UQUAD size, BOOL accurate)
+void getReadableSize(char *buf, UQUAD size, BOOL accurate)
 {
     UQUAD d;
     char *ch;
@@ -173,7 +174,7 @@ void getReadableSize(UBYTE *buf, UQUAD size, BOOL accurate)
     while (*buf)
         buf++;
 
-    sprintf((char *)buf," %s", ch);
+    sprintf(buf," %s", ch);
 }
 
 #define kExallBufSize          (4096)
@@ -226,9 +227,9 @@ D(bug("[WBInfo] calculateDirectorySize('%s')\n", directory));
             }
             else if (ead->ed_Type == ST_USERDIR)
             {
-                ULONG subdirlen = strlen(directory) + strlen(ead->ed_Name) + 1;
-                char * subdirectory = AllocVec(subdirlen + 1, MEMF_CLEAR);
-                CopyMem(directory, subdirectory, strlen(directory));
+                ULONG subdirlen = strlen(AROS_CSTR(directory)) + strlen(AROS_CSTR(ead->ed_Name)) + 1;
+                STRPTR subdirectory = AllocVec(subdirlen + 1, MEMF_CLEAR);
+                CopyMem(directory, subdirectory, strlen(AROS_CSTR(directory)));
                 AddPart(subdirectory, ead->ed_Name, subdirlen + 1);
                 directorySize += calculateDirectorySize(scan, (base + directorySize), subdirectory, lastrefreshsize);
             }
@@ -292,7 +293,7 @@ UBYTE **BuildToolTypes(UBYTE **src_ttypes)
     
     sp = contents;
     
-    while((sp = strchr(sp, '\n')))
+    while((sp = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(sp), '\n'))))
     {
         sp++;
     lines++;
@@ -312,7 +313,7 @@ UBYTE **BuildToolTypes(UBYTE **src_ttypes)
     for(sp = contents, lines = 0; sp; lines++)
     {
     dst_ttypes[lines] = sp;
-        sp = strchr(sp, '\n');
+        sp = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(sp), '\n'));
     if (sp)
     {
         *sp++ = '\0';
@@ -399,12 +400,12 @@ void SaveIcon(struct DiskObject *icon, STRPTR name, BPTR cd)
             get(filename_string, MUIA_String_Contents, &tool);
             icon->do_DefaultTool = tool;
             get(stackspace, MUIA_String_Contents, &stack);
-            stcd_l(stack, &ls);
+            stcd_l(AROS_CSTR(stack), &ls);
             icon->do_StackSize = (LONG)ls;
             break;
         case WBTOOL:
             get(stackspace, MUIA_String_Contents, &stack);
-            stcd_l(stack, &ls);
+            stcd_l(AROS_CSTR(stack), &ls);
             icon->do_StackSize = (LONG)ls;
             break;
     }
@@ -526,7 +527,7 @@ D(bug("[WBINFO/Getversion] Name %s\n", name));
     STRPTR commandline = NULL;
     ULONG commandlineSize;
     static TEXT result[100]; // must be static because we return its address
-    char *retval = result;
+    char *retval = AROS_CHAR_BUFFER(result);
     TEXT tmpfilename[40];
     int nr = 0;
     int i;
@@ -542,7 +543,7 @@ D(bug("[WBINFO/Getversion] Name is Null\n"));
     memset(result, 0, sizeof(result));
     result[0] = '?';
 
-    commandlineSize = strlen(name) + 20;
+    commandlineSize = strlen(AROS_CSTR(name)) + 20;
     commandline = AllocVec(commandlineSize, MEMF_CLEAR);
     if (commandline == NULL)
     {
@@ -561,7 +562,7 @@ D(bug("[WBInfo/GetVersion] Can't allocate RAM for commandline\n"));
 D(bug("[WBINFO/Getversion] Can't find non-existing tmpfile"));
             goto exit;
         }
-        sprintf(tmpfilename, "t:tmp_version_%d", nr);
+        sprintf(AROS_CHAR_BUFFER(tmpfilename), "t:tmp_version_%d", nr);
         output = Open(tmpfilename, MODE_OLDFILE);
         if (output)
         {
@@ -578,7 +579,7 @@ D(bug("[WBInfo/Getversion] Can't create tmpfile\n"));
     }
 
     // call c:version
-    sprintf(commandline, "c:version \"%s\" full", name);
+    sprintf(AROS_CHAR_BUFFER(commandline), "c:version \"%s\" full", name);
 D(bug("[WBInfo/GetVersion] Commandline %s\n", commandline));
     if (SystemTags(commandline,
                 SYS_Output,   (IPTR) output,
@@ -723,8 +724,8 @@ int main(int argc, char **argv)
     char datetime[2*LEN_DATSTRING];
     UBYTE flags[8] = {0}, lname[MAXFILENAMELENGTH] = {0};
 
-    char *pages[] = {_(MSG_INFORMATION),_(MSG_PROTECTION),_(MSG_TOOLTYPES),NULL};
-    char * typeNames[] =
+    STRPTR pages[] = {_(MSG_INFORMATION),_(MSG_PROTECTION),_(MSG_TOOLTYPES),NULL};
+    STRPTR typeNames[] =
     {
          NULL,      /* not used */
         _(MSG_DISK),    /* 1 */
@@ -766,7 +767,7 @@ D(bug("[WBInfo] arg parent lock 0x%p: '%s'\n", lock, lname));
 
     if (startup->sm_ArgList[1].wa_Name != NULL)
     {
-        file = startup->sm_ArgList[1].wa_Name;
+        file = AROS_STRPTR_BUFFER(startup->sm_ArgList[1].wa_Name);
 D(bug("[WBInfo] arg name 0x%p: '%s'\n", startup->sm_ArgList[1].wa_Name, startup->sm_ArgList[1].wa_Name));
     }
     cd = CurrentDir(lock);
@@ -793,17 +794,19 @@ D(bug("[WBInfo] no free store\n"));
     if (0 != MatchFirst(file, ap))
     {
         /* Directly matching file failed, maybe it's a def icon */
-        STRPTR fileinfo = AllocVec(strlen(file) + 5 + 1, MEMF_CLEAR);
+        STRPTR fileinfo = AllocVec(strlen(AROS_CSTR(file)) + 5 + 1, MEMF_CLEAR);
         ULONG res = 0;
 
-        sprintf(fileinfo, "%s.info", file);
+        sprintf(AROS_CHAR_BUFFER(fileinfo), "%s.info", file);
         res = MatchFirst(fileinfo, ap);
         FreeVec(fileinfo);
         if (0 != res)
         {
+            UBYTE diskinfo[] = "WANDERER:Tools/DiskInfo";
+
 D(bug("[WBInfo] pass to diskinfo\n"));
             OpenWorkbenchObject(
-                "WANDERER:Tools/DiskInfo",
+                diskinfo,
                 WBOPENA_ArgLock, (IPTR) startup->sm_ArgList[1].wa_Lock,
                 WBOPENA_ArgName, (IPTR) startup->sm_ArgList[1].wa_Name,
                 TAG_DONE);
@@ -827,9 +830,9 @@ D(bug("[WBInfo] scan file\n"));
         CopyMem(ds, &dt.dat_Stamp, sizeof(struct DateStamp));
         dt.dat_Format = FORMAT_DOS;
         dt.dat_Flags = 0;
-        dt.dat_StrDay = dow;
-        dt.dat_StrDate = date;
-        dt.dat_StrTime = time;
+        dt.dat_StrDay = AROS_STRPTR_BUFFER(dow);
+        dt.dat_StrDate = AROS_STRPTR_BUFFER(date);
+        dt.dat_StrTime = AROS_STRPTR_BUFFER(time);
 
         DateToStr(&dt);
         sprintf(datetime, "%s %s", time, date);
@@ -862,7 +865,7 @@ D(bug("[WBInfo] scan file\n"));
     if (icon != NULL)
     {
 D(bug("[WBInfo] file has icon\n"));
-        type = (char *) typeNames[icon->do_Type];
+        type = typeNames[icon->do_Type];
 D(bug("[WBInfo] icon type is: %s\n", type));
         sprintf(stack, "%d", (int)icon->do_StackSize);
         if (icon->do_DefaultTool)
@@ -931,7 +934,7 @@ D(bug("[WBInfo] icon type is: %s\n", type));
  
     application = (Object *)ApplicationObject,
         MUIA_Application_Title,  __(MSG_TITLE),
-        MUIA_Application_Version, (IPTR) "$VER: Info 0.10 ("ADATE") " ISOASCII_COPYRIGHT " 2003-2026 The AROS Dev Team",
+        MUIA_Application_Version, (IPTR) "$VER: Info 0.11 ("ADATE") " ISOASCII_COPYRIGHT " 2003-2026 The AROS Dev Team",
         MUIA_Application_Description,  __(MSG_DESCRIPTION),
         MUIA_Application_Base, (IPTR) "INFO",
         MUIA_Application_Menustrip, (IPTR) MenustripObject,
@@ -1192,13 +1195,14 @@ D(bug("[WBInfo] icon type is: %s\n", type));
 
         if (icon->do_ToolTypes)
         {
-            char *tt = NULL, *contents;
+            STRPTR tt = NULL;
+            char *contents;
             int   i  = 0;
         ULONG len = 0;
         
             while ((tt = icon->do_ToolTypes[i]) != NULL)
             {
-            len += strlen(icon->do_ToolTypes[i]) + 1;
+            len += strlen(AROS_CSTR(icon->do_ToolTypes[i])) + 1;
         i++;
         }
         
@@ -1216,7 +1220,7 @@ D(bug("[WBInfo] icon type is: %s\n", type));
             strcat(contents, "\n");
             }
             first = FALSE;
-            strcat(contents, icon->do_ToolTypes[i]);
+            strcat(contents, AROS_CSTR(icon->do_ToolTypes[i]));
 
             i++;
         }
@@ -1242,12 +1246,12 @@ D(bug("[WBInfo] icon type is: %s\n", type));
         switch(icon->do_Type)
         {
             case WBPROJECT:
-                AddToolField(application, grouptool, deftool);
-                AddStackField(application, groupstack, stack);
+                AddToolField(application, grouptool, AROS_STRPTR_BUFFER(deftool));
+                AddStackField(application, groupstack, AROS_STRPTR_BUFFER(stack));
                 break;
             case WBTOOL:
                 AddEmptySpace(grouptool);
-                AddStackField(application, groupstack, stack);
+                AddStackField(application, groupstack, AROS_STRPTR_BUFFER(stack));
                 break;
             case WBDRAWER:
                 AddEmptySpace(grouptool);
@@ -1269,7 +1273,7 @@ D(bug("[WBInfo] icon type is: %s\n", type));
 
         SetAttrs(window, MUIA_Window_Open, TRUE, TAG_DONE);
 
-        while (returnid != MUIV_Application_ReturnID_Quit)
+        while (returnid != (LONG)MUIV_Application_ReturnID_Quit)
         {
 #ifdef DEBUG
             if (returnid)
@@ -1312,7 +1316,7 @@ D(bug("[WBInfo] broker command received: %ld\n", returnid));
                             SaveIcon(icon, file, lock);
                         {
                             /* This is a workardound for String.mui not sending notification on contents change */
-                            STRPTR text = NULL;
+                            char *text = NULL;
                             get(commentspace, MUIA_String_Contents, &text);
                             if(strcmp(loadedcomment, text) != 0)
                                 file_altered = TRUE;
@@ -1335,7 +1339,7 @@ D(bug("[WBInfo] broker command received: %ld\n", returnid));
                         file_altered = TRUE;
                         break;
                     case RETURNID_OPENPATH:
-                                                OpenWorkbenchObject(pathname, TAG_DONE);
+                                                OpenWorkbenchObject(AROS_STRPTR_BUFFER(pathname), TAG_DONE);
                         break;
                     case RETURNID_QUERYVERSION:
             {
@@ -1382,15 +1386,15 @@ waitscan:
                 if (scanStruct->scanProcess != NULL)
                 goto waitscan;
 
-                ULONG dirnamelen = strlen(lname) + strlen(file);
+                ULONG dirnamelen = strlen(AROS_CSTR(lname)) + strlen(AROS_CSTR(file));
                 scanStruct->scanState = SCANRUN;
                 scanStruct->scanDir = AllocVec(dirnamelen + 2, MEMF_CLEAR); /* 2 == path separator + \0 at end */
 D(bug("[WBInfo]: lname '%s', name '%s', (%d bytes)\n", lname, file, dirnamelen));
 
-                CopyMem(lname, scanStruct->scanDir, strlen(lname));
+                CopyMem(lname, scanStruct->scanDir, strlen(AROS_CSTR(lname)));
                 AddPart(scanStruct->scanDir, file, dirnamelen + 2);
 
-                char * tmp_Name = AllocVec(strlen(scanStruct->scanDir) + 24, MEMF_CLEAR);
+                char * tmp_Name = AllocVec(strlen(AROS_CSTR(scanStruct->scanDir)) + 24, MEMF_CLEAR);
                 sprintf(tmp_Name, "Calculating size of %s ..", scanStruct->scanDir);
 
                 /* Fire up child process to perform scan of content size .. */
