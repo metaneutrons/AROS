@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2013-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 2013-2026, The AROS Development Team. All rights reserved.
 */
 
 #ifndef DEBUG
@@ -154,7 +154,7 @@ BOOL MouseHW__HW__RemoveDriver(OOP_Class *cl, OOP_Object *o, struct pHW_RemoveDr
 
     struct Hook searchHook =
     {
-        .h_Entry = (HOOKFUNC)searchFunc,
+        .h_Entry = searchFunc,
         .h_Data  = NULL
     };
 
@@ -191,7 +191,7 @@ void MouseHW__HW__EnumDrivers(OOP_Class *cl, OOP_Object *o, struct pHW_EnumDrive
 {
     struct Hook enumHook =
     {
-        .h_Entry = (HOOKFUNC)enumFunc,
+        .h_Entry = enumFunc,
         .h_Data  = Msg->callback
     };
     struct pHW_EnumDrivers enum_msg =

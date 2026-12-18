@@ -788,7 +788,7 @@ IPTR Graph__OM_NEW(Class *cl, Object *obj, struct opSet *msg)
 
         /* Keep the notification installed. The callback consults the live
          * ManualRefresh setting instead of relying on constructor state. */
-        data->graph_DrawUpdateHook.h_Entry = (HOOKFUNC)Graph__HookFunc_DrawUpdateFunc;
+        data->graph_DrawUpdateHook.h_Entry = Graph__HookFunc_DrawUpdateFunc;
         data->graph_DrawUpdateHook.h_Data = data;
         DoMethod(obj, MUIM_Notify, MUIA_Graph_PeriodicTick, TRUE,
                  (IPTR)obj, 3,

@@ -21,6 +21,7 @@
  *
  */
 
+#include <inttypes.h>
 #include <linux/module.h>
 #include <aros/text.h>
 
@@ -211,7 +212,7 @@ int amdgpu_virt_alloc_mm_table(struct amdgpu_device *adev)
 	}
 
 	memset((void *)adev->virt.mm_table.cpu_addr, 0, PAGE_SIZE);
-	DRM_INFO("MM table gpu addr = 0x%llx, cpu addr = %p.\n",
+	DRM_INFO("MM table gpu addr = 0x%" PRIx64 ", cpu addr = %p.\n",
 		 adev->virt.mm_table.gpu_addr,
 		 adev->virt.mm_table.cpu_addr);
 	return 0;
@@ -391,7 +392,7 @@ static void amdgpu_virt_ras_reserve_bps(struct amdgpu_device *adev)
 			if (amdgpu_bo_create_kernel_at(adev, bp << AMDGPU_GPU_PAGE_SHIFT,
 							AMDGPU_GPU_PAGE_SIZE,
 							&bo, NULL))
-				DRM_DEBUG("RAS WARN: reserve vram for retired page %llx fail\n", bp);
+				DRM_DEBUG("RAS WARN: reserve vram for retired page %" PRIx64 " fail\n", bp);
 			data->bps_bo[i] = bo;
 		}
 		data->last_reserved = i + 1;
@@ -1402,7 +1403,7 @@ amdgpu_virt_write_cpers_to_ring(struct amdgpu_device *adev,
 	if (cper_dump->wptr < adev->virt.ras.cper_rptr) {
 		dev_warn(
 			adev->dev,
-			"guest specified rptr that was too high! guest rptr: 0x%llx, host rptr: 0x%llx\n",
+			"guest specified rptr that was too high! guest rptr: 0x%" PRIx64 ", host rptr: 0x%" PRIx64 "\n",
 			adev->virt.ras.cper_rptr, cper_dump->wptr);
 
 		adev->virt.ras.cper_rptr = cper_dump->wptr;
@@ -1419,7 +1420,7 @@ amdgpu_virt_write_cpers_to_ring(struct amdgpu_device *adev,
 
 	if (cper_dump->overflow_count)
 		dev_warn(adev->dev,
-			 "host reported CPER overflow of 0x%llx entries!\n",
+			 "host reported CPER overflow of 0x%" PRIx64 " entries!\n",
 			 cper_dump->overflow_count);
 
 	adev->virt.ras.cper_rptr = cper_dump->wptr;

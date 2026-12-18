@@ -24,6 +24,7 @@
  *
  */
 
+#include <inttypes.h>
 #include <linux/io-64-nonatomic-lo-hi.h>
 #ifdef CONFIG_X86
 #include <asm/hypervisor.h>
@@ -231,7 +232,7 @@ void amdgpu_gmc_vram_location(struct amdgpu_device *adev, struct amdgpu_gmc *mc,
 		mc->fb_start = mc->vram_start;
 		mc->fb_end = mc->vram_end;
 	}
-	dev_info(adev->dev, "VRAM: %lluM 0x%016llX - 0x%016llX (%lluM used)\n",
+	dev_info(adev->dev, "VRAM: %" PRIu64 "M 0x%016" PRIX64 " - 0x%016" PRIX64 " (%" PRIu64 "M used)\n",
 			mc->mc_vram_size >> 20, mc->vram_start,
 			mc->vram_end, mc->real_vram_size >> 20);
 }
@@ -272,10 +273,10 @@ void amdgpu_gmc_sysvm_location(struct amdgpu_device *adev, struct amdgpu_gmc *mc
 		mc->fb_start = hive_vram_start;
 		mc->fb_end = hive_vram_end;
 	}
-	dev_info(adev->dev, "VRAM: %lluM 0x%016llX - 0x%016llX (%lluM used)\n",
+	dev_info(adev->dev, "VRAM: %" PRIu64 "M 0x%016" PRIX64 " - 0x%016" PRIX64 " (%" PRIu64 "M used)\n",
 			mc->mc_vram_size >> 20, mc->vram_start,
 			mc->vram_end, mc->real_vram_size >> 20);
-	dev_info(adev->dev, "GART: %lluM 0x%016llX - 0x%016llX\n",
+	dev_info(adev->dev, "GART: %" PRIu64 "M 0x%016" PRIX64 " - 0x%016" PRIX64 "\n",
 			mc->gart_size >> 20, mc->gart_start, mc->gart_end);
 }
 
@@ -330,7 +331,7 @@ void amdgpu_gmc_gart_location(struct amdgpu_device *adev, struct amdgpu_gmc *mc,
 
 	mc->gart_start &= ~(four_gb - 1);
 	mc->gart_end = mc->gart_start + mc->gart_size - 1;
-	dev_info(adev->dev, "GART: %lluM 0x%016llX - 0x%016llX\n",
+	dev_info(adev->dev, "GART: %" PRIu64 "M 0x%016" PRIX64 " - 0x%016" PRIX64 "\n",
 			mc->gart_size >> 20, mc->gart_start, mc->gart_end);
 }
 
@@ -370,7 +371,7 @@ void amdgpu_gmc_agp_location(struct amdgpu_device *adev, struct amdgpu_gmc *mc)
 	}
 
 	mc->agp_end = mc->agp_start + mc->agp_size - 1;
-	dev_info(adev->dev, "AGP: %lluM 0x%016llX - 0x%016llX\n",
+	dev_info(adev->dev, "AGP: %" PRIu64 "M 0x%016" PRIX64 " - 0x%016" PRIX64 "\n",
 			mc->agp_size >> 20, mc->agp_start, mc->agp_end);
 }
 
@@ -1360,7 +1361,7 @@ int amdgpu_gmc_get_nps_memranges(struct amdgpu_device *adev,
 		if (ranges[i].base_address >= ranges[i].limit_address) {
 			dev_warn(
 				adev->dev,
-				"Invalid NPS range - nps mode: %d, range[%d]: base: %llx limit: %llx",
+				"Invalid NPS range - nps mode: %d, range[%d]: base: %" PRIx64 " limit: %" PRIx64,
 				nps_type, i, ranges[i].base_address,
 				ranges[i].limit_address);
 			ret = -EINVAL;
@@ -1375,7 +1376,7 @@ int amdgpu_gmc_get_nps_memranges(struct amdgpu_device *adev,
 				ranges[i].limit_address)) {
 				dev_warn(
 					adev->dev,
-					"overlapping ranges detected [ %llx - %llx ] | [%llx - %llx]",
+					"overlapping ranges detected [ %" PRIx64 " - %" PRIx64 " ] | [%" PRIx64 " - %" PRIx64 "]",
 					ranges[j].base_address,
 					ranges[j].limit_address,
 					ranges[i].base_address,

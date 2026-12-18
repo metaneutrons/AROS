@@ -499,7 +499,7 @@ BOOL ReadIcon35(struct NativeIcon *icon, struct Hook *streamhook,
     icon->ni_Extra.Size = extrasize;
 
     iffhook.h_Entry    = (HOOKFUNC)HookEntry;
-    iffhook.h_SubEntry = (HOOKFUNC)MyMemStreamHandler;
+    iffhook.h_SubEntry = MyMemStreamHandler;
     iffhook.h_Data     = (APTR)IconBase;
    
     if ((iff = AllocIFF()))
@@ -795,7 +795,7 @@ static int compress_stored(Bytef *dest, uLongf *destLen, const Bytef *src, uLong
 #endif
 
 static BOOL WriteARGB35(struct IFFHandle *iff, struct NativeIcon *icon,
-                        APTR ARGB, struct IconBase *IconBase)
+                        const void *ARGB, struct IconBase *IconBase)
 {
     struct ARGB35_Header {
         ULONG ztype;    /* Always 1 */
@@ -966,7 +966,7 @@ BOOL WriteIcon35(struct NativeIcon *icon, struct Hook *streamhook,
     }
     
     iffhook.h_Entry    = (HOOKFUNC)HookEntry;
-    iffhook.h_SubEntry = (HOOKFUNC)MyDOSStreamHandler;
+    iffhook.h_SubEntry = MyDOSStreamHandler;
     iffhook.h_Data     = (APTR)IconBase;
     
     if ((iff = AllocIFF()))

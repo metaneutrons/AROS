@@ -21,6 +21,7 @@
  *
  */
 
+#include <inttypes.h>
 #include <linux/delay.h>
 #include <linux/module.h>
 #include <linux/slab.h>
@@ -2179,7 +2180,7 @@ static int vega12_get_ppfeature_status(struct pp_hwmgr *hwmgr, char *buf)
 		"[EnableAllSmuFeatures] Failed to get enabled smc features!",
 		return ret);
 
-	size += sysfs_emit_at(buf, size, "Current ppfeatures: 0x%016llx\n", features_enabled);
+	size += sysfs_emit_at(buf, size, "Current ppfeatures: 0x%016" PRIx64 "\n", features_enabled);
 	size += sysfs_emit_at(buf, size, "%-19s %-22s %s\n",
 				output_title[0],
 				output_title[1],
@@ -2213,8 +2214,8 @@ static int vega12_set_ppfeature_status(struct pp_hwmgr *hwmgr, uint64_t new_ppfe
 	features_to_enable =
 		~features_enabled & new_ppfeature_masks;
 
-	pr_debug("features_to_disable 0x%llx\n", features_to_disable);
-	pr_debug("features_to_enable 0x%llx\n", features_to_enable);
+	pr_debug("features_to_disable 0x%" PRIx64 "\n", features_to_disable);
+	pr_debug("features_to_enable 0x%" PRIx64 "\n", features_to_enable);
 
 	if (features_to_disable) {
 		ret = vega12_enable_smc_features(hwmgr, false, features_to_disable);

@@ -431,7 +431,6 @@ static BOOL HDA_InitStreams(struct HDAData *hc)
 BOOL HDA__Hidd_HDA__Setup(OOP_Class *cl, OOP_Object *o,
         struct pHidd_HDA_Setup *msg)
 {
-    struct hda_staticdata *hsd = HSD(cl);
     struct HDAData *hc = OOP_INST_DATA(cl, o);
     APTR mmio;
 
@@ -441,7 +440,7 @@ BOOL HDA__Hidd_HDA__Setup(OOP_Class *cl, OOP_Object *o,
     hc->hc_Interrupt.is_Node.ln_Type = NT_INTERRUPT;
     hc->hc_Interrupt.is_Node.ln_Pri = 0;
     hc->hc_Interrupt.is_Node.ln_Name = "HDA controller";
-    hc->hc_Interrupt.is_Code = (VOID_FUNC)HDA_IntCode;
+    hc->hc_Interrupt.is_Code = AROS_INT_SERVER(HDA_IntCode);
     hc->hc_Interrupt.is_Data = hc;
 
     mmio = HIDD_HDA_HWInit(o, &hc->hc_Interrupt);
@@ -489,7 +488,7 @@ BOOL HDA__Hidd_HDA__Setup(OOP_Class *cl, OOP_Object *o,
     hc->hc_ResetHandler.is_Node.ln_Type = NT_INTERRUPT;
     hc->hc_ResetHandler.is_Node.ln_Pri = 0;
     hc->hc_ResetHandler.is_Node.ln_Name = "HDA reset handler";
-    hc->hc_ResetHandler.is_Code = (VOID_FUNC)HDA_ResetHandler;
+    hc->hc_ResetHandler.is_Code = AROS_INT_SERVER(HDA_ResetHandler);
     hc->hc_ResetHandler.is_Data = hc;
     hc->hc_ResetHandlerAdded = AddResetCallback(&hc->hc_ResetHandler);
 

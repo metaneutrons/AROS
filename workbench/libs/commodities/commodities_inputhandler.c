@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2001, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Commodities input handler
 */
@@ -464,7 +464,7 @@ static void DebugFunc(CxMsg *msg, CxObj *co, struct CommoditiesBase *CxBase)
         return;
     }
 
-    kprintf("dump IE: %08x\n"
+    kprintf("dump IE: %p\n"
             "\tClass %08x"
             "\tCode %08x"
             "\tQualifier %08x"
