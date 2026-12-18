@@ -1,4 +1,15 @@
 #include <aros/inquire.h>
+#include <aros/text.h>
+
+static UBYTE textUnknown[] = "Unknown";
+static UBYTE textM68k[] = "M68K";
+static UBYTE textPowerpc[] = "PowerPC";
+static UBYTE textX86[] = "X86";
+static UBYTE textArm[] = "ARM";
+static UBYTE textRiscV[] = "RISC-V";
+static UBYTE textLe[] = "LE";
+static UBYTE textBe[] = "BE";
+
 #include <aros/kernel.h>
 #include <exec/execbase.h>
 #include <exec/memory.h>
@@ -214,12 +225,12 @@ struct
     STRPTR Description;
 } ProcessorArchitecture [] =
 {
-    { PROCESSORARCH_UNKNOWN, "Unknown" },
-    { PROCESSORARCH_M68K, "M68K" },
-    { PROCESSORARCH_PPC, "PowerPC" },
-    { PROCESSORARCH_X86, "X86" },
-    { PROCESSORARCH_ARM, "ARM" },
-    { PROCESSORARCH_RISCV, "RISC-V" },
+    { PROCESSORARCH_UNKNOWN, textUnknown },
+    { PROCESSORARCH_M68K, textM68k },
+    { PROCESSORARCH_PPC, textPowerpc },
+    { PROCESSORARCH_X86, textX86 },
+    { PROCESSORARCH_ARM, textArm },
+    { PROCESSORARCH_RISCV, textRiscV },
     { 0, NULL }
 };
 
@@ -229,9 +240,9 @@ struct
     STRPTR Description;
 } CurrentEndianness [] =
 {
-    { ENDIANNESS_UNKNOWN, "Unknown" },
-    { ENDIANNESS_LE, "LE" },
-    { ENDIANNESS_BE, "BE" },
+    { ENDIANNESS_UNKNOWN, textUnknown },
+    { ENDIANNESS_LE, textLe },
+    { ENDIANNESS_BE, textBe },
     { 0, NULL}
 };
 
@@ -260,7 +271,7 @@ static VOID PrintProcessorInformation()
     ULONG i, j;
     CONST_STRPTR modelstring;
     ULONG architecture, endianness;
-    CONST_STRPTR architecturestring = "", endiannessstring = "";
+    CONST_STRPTR architecturestring = AROS_CONST_STRPTR(""), endiannessstring = AROS_CONST_STRPTR("");
     UQUAD cpuspeed;
 
     PrintTopologyInformation();
@@ -301,7 +312,7 @@ static VOID PrintProcessorInformation()
         }       
 
 	if (!modelstring)
-	    modelstring = "Unknown";
+	    modelstring = AROS_CONST_STRPTR("Unknown");
 
         printf("  Processor %-7u[%s/%s] %s", (unsigned int)(i + 1), architecturestring, endiannessstring, modelstring);
         if (cpuspeed)

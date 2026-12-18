@@ -12,6 +12,17 @@
 #endif
 
 #include <exec/memory.h>
+#include <aros/text.h>
+
+static UBYTE textPlay[] = "Play";
+static UBYTE textPlayAlt[] = "PLAY";
+static UBYTE textStop[] = "Stop";
+static UBYTE textStopAlt[] = "STOP";
+static UBYTE textPause[] = "Pause";
+static UBYTE textPauseAlt[] = "PAUSE";
+static UBYTE textTapedeckGadget[] = "tapedeck.gadget";
+static UBYTE textUntitled[] = "Untitled";
+
 #include <exec/execbase.h>
 #include <dos/dos.h>
 #include <dos/var.h>
@@ -219,9 +230,9 @@ LONG ifferr2doserr[] = {
 };
 
 struct DTMethod	TriggerMethods[] = {
-    {"Play", "PLAY", STM_PLAY},
-    {"Stop", "STOP", STM_STOP},
-    {"Pause", "PAUSE", STM_PAUSE},
+    {textPlay, textPlayAlt, STM_PLAY},
+    {textStop, textStopAlt, STM_STOP},
+    {textPause, textPauseAlt, STM_PAUSE},
     {(0)}
 };
 
@@ -493,7 +504,7 @@ LONG __regargs Sound_SELECT( Class *cl, Object *o, struct dtSelect *dts )
     }
     /* get first and last sample of the marked area by
     ** comparing the coordinates */
-    if( samplelength <= w ) {
+    if( (long long)(samplelength) <= w ) {
         LONG	c = 0L;
 
         error = dy-2*dx-1;
@@ -501,7 +512,7 @@ LONG __regargs Sound_SELECT( Class *cl, Object *o, struct dtSelect *dts )
         add = 2*(dy+1);
 
         for( i = w; i; i-- ) {
-            if( x >= minX && startSample == ~0 ) {
+            if( x >= minX && startSample == (unsigned int)(~0) ) {
                 startSample = c;
             } else if( x++ >= maxX ) {
                 endSample = c;
@@ -520,9 +531,9 @@ LONG __regargs Sound_SELECT( Class *cl, Object *o, struct dtSelect *dts )
         sub = 2*(dy+1);
         add = 2*(dx+1);
 
-        for( i = 0; i < samplelength; i+=step ) {
+        for( i = 0; (unsigned int)(i) < samplelength; i+=step ) {
             if( error > 0 ) {
-                if( x >= minX && startSample == ~0 ) {
+                if( x >= minX && startSample == (unsigned int)(~0) ) {
                     startSample = i;
                 } else if( x++ >= maxX ) {
                     endSample = i;
@@ -536,7 +547,7 @@ LONG __regargs Sound_SELECT( Class *cl, Object *o, struct dtSelect *dts )
         }
     }
     /* some corrections */
-    if( endSample == ~0 ) {
+    if( endSample == (unsigned int)(~0) ) {
         endSample = samplelength;
     }
 
@@ -621,7 +632,7 @@ void __regargs GetSoundDTPrefs( struct ClassBase *cb )
             rdargs->RDA_Source.CS_Length = len;
             rdargs->RDA_Flags = RDAF_NOPROMPT;
 
-            if( ( freeargs = ReadArgs( TEMPLATE, (IPTR *)&args, rdargs ) ) ) {
+            if( ( freeargs = ReadArgs( TEMPLATE, (SIPTR *)&args, rdargs ) ) ) {
                 dbug( kprintf( "[Sound.dt] %s: List of options:\n", __func__ ); )
 
                 if( args.ahi ) {
@@ -712,7 +723,7 @@ void __regargs GetSoundDTPrefs( struct ClassBase *cb )
 
                 FreeArgs( freeargs );
             } else {
-                struct EasyStruct	es = { sizeof(struct EasyStruct), 0, "sound.datatype", buf, "Okay" };
+                struct EasyStruct	es = { sizeof(struct EasyStruct), 0, AROS_CONST_STRPTR("sound.datatype"), buf, AROS_CONST_STRPTR("Okay") };
 
                 if( Fault( IoErr(), "Error in prefs file", buf, sizeof( buf ) ) ) {
                     dbug( kprintf( "[Sound.dt] %s: Prefserr: %s\n", __func__, buf ); )
@@ -772,7 +783,7 @@ void CreateTapeDeck( struct ClassBase *cb, struct InstanceData *id, Object *o )
 
         ObtainSemaphoreShared( &cb->cb_LibLock );
 
-        if( ( id->VolumeSlider = NewObject( NULL, PROPGCLASS,
+        if( ( id->VolumeSlider = NewObject( NULL, AROS_STRPTR_BUFFER(PROPGCLASS),
                                             PGA_Top, id->Volume,
                                             PGA_Visible, 1L,
                                             PGA_Total, 64L,
@@ -782,7 +793,7 @@ void CreateTapeDeck( struct ClassBase *cb, struct InstanceData *id, Object *o )
                                             ICA_TARGET, (IPTR) o,
                                             ICA_MAP, (IPTR) prop2vol,
                                             TAG_DONE ) ) ) {
-            if( ( id->TapeDeckGadget = NewObject( NULL, "tapedeck.gadget",
+            if( ( id->TapeDeckGadget = NewObject( NULL, textTapedeckGadget,
                                                   TDECK_Tape, TRUE,
                                                   TAG_DONE ) ) ) {
                 ReleaseSemaphore( &cb->cb_LibLock );
@@ -1044,7 +1055,7 @@ BOOL __regargs parsetaglist( Class *cl, Object *o, struct opSet *ops, ULONG *cnt
             break;
 
         case DTA_ControlPanel:
-            if( data != id->ControlPanel ) {
+            if( data != (unsigned long)(id->ControlPanel) ) {
                 id->ForceRefresh = TRUE;
             }
 
@@ -1550,7 +1561,7 @@ IPTR __regargs Sound_LAYOUT( Class *cl, Object *o, struct gpLayout *gpl )
 
         if( ! name ) {
             if( ! GetDTAttrs( o, DTA_Name, (IPTR) &name, TAG_DONE ) || ! name ) {
-                name = "Untitled";
+                name = textUntitled;
             } else {
                 name = FilePart( name );
             }
@@ -1718,10 +1729,10 @@ void __regargs DrawWaveform( struct ClassBase *cb, struct RastPort *rp, struct I
 
             for( i = 0; i < w; i++ ) {
                 /* get minX and maxX for highlighting */
-                if( sampleStart != ~0 ) {
-                    if( i >= sampleStart && minX == ~0 ) {
+                if( sampleStart != (unsigned int)(~0) ) {
+                    if( i >= (long long)(sampleStart) && minX == ~0 ) {
                         minX = x;
-                    } else if( i >= sampleEnd && maxX == ~0 ) {
+                    } else if( i >= (long long)(sampleEnd) && maxX == ~0 ) {
                         maxX = x;
                         sampleStart = ~0L; // speed up
                     }
@@ -1744,10 +1755,10 @@ void __regargs DrawWaveform( struct ClassBase *cb, struct RastPort *rp, struct I
             for( i = 0; i < samplelength; i+=step ) {
                 if( error > 0 ) {
                     /* get minX and maxX for highlighting */
-                    if( sampleStart != ~0 ) {
-                        if( i >= sampleStart && minX == ~0 ) {
+                    if( sampleStart != (unsigned int)(~0) ) {
+                        if( i >= (long long)(sampleStart) && minX == ~0 ) {
                             minX = x;
-                        } else if( i >= sampleEnd && maxX == ~0 ) {
+                        } else if( i >= (long long)(sampleEnd) && maxX == ~0 ) {
                             maxX = x;
                             sampleStart = ~0L; // speed up
                         }
@@ -1908,7 +1919,7 @@ IPTR __regargs Sound_RENDER( Class *cl, Object *o, struct gpRender *gpr )
                         if( ! cb->cb_NoGTSlider ) {
                             Object	*img;
 
-                            if( ( img = NewObject( NULL, FRAMEICLASS,
+                            if( ( img = NewObject( NULL, AROS_STRPTR_BUFFER(FRAMEICLASS),
                                                    IA_Left, id->VolumeSlider->LeftEdge - 4,
                                                    IA_Top,  id->VolumeSlider->TopEdge - 2,
                                                    IA_Width, id->VolumeSlider->Width + 8,
@@ -2279,7 +2290,7 @@ IPTR __regargs Sound_TRIGGER( Class *cl, Object *o, struct dtTrigger *dtt )
         break;
     }
 
-    if( cmd != ~0 ) {
+    if( cmd != (unsigned int)(~0) ) {
         SendObjectMsg( id, cmd, data );
     }
 
@@ -2383,7 +2394,7 @@ LONG __regargs WriteChunk( struct ClassBase *cb, struct IFFHandle *iff, ULONG ty
     dbug( kprintf( "[Sound.dt] %s()\n", __func__ ); )
 
     if( ! ( err = PushChunk( iff, type, id, size ) ) ) {
-        if( ( err = WriteChunkBytes( iff, data, size ) ) == size ) {
+        if( ( err = WriteChunkBytes( iff, data, size ) ) == (long long)(size) ) {
             err = PopChunk( iff );
         }
     }
@@ -2405,7 +2416,7 @@ LONG __regargs WriteAIFF( struct ClassBase *cb, Object *o, struct IFFHandle *iff
         ULONG			sampleLength = id->SampleLength;
         BYTE			*sample = id->Sample;
 
-        if( id->StartSample != ~0 ) {
+        if( id->StartSample != (unsigned int)(~0) ) {
             sample = &sample[ UMult32( id->StartSample, bytesPerPoint[ sampleType ] ) ];
             sampleLength = id->EndSample - id->StartSample;
         }
@@ -2422,7 +2433,7 @@ LONG __regargs WriteAIFF( struct ClassBase *cb, Object *o, struct IFFHandle *iff
                 if( ( err = WriteChunkBytes( iff, &ssnd, sizeof( ssnd ) ) ) == sizeof( ssnd ) ) {
                     ULONG	bytes = UMult32( sampleLength, bytesPerPoint[ sampleType ] );
 
-                    if( ( err = WriteChunkBytes( iff, sample, bytes ) ) == bytes ) {
+                    if( ( err = WriteChunkBytes( iff, sample, bytes ) ) == (long long)(bytes) ) {
                         err = PopChunk( iff );
                     }
                 }
@@ -2453,7 +2464,7 @@ LONG __regargs WriteSVX( struct ClassBase *cb, Object *o, struct IFFHandle *iff,
     CopyMem( &id->VoiceHeader, &vhdr, sizeof( vhdr ) );
     vhdr.vh_Compression = ( ( id->VoiceHeader.vh_Compression == CMP_FIBDELTA ) || ( cb->cb_Compress ) ) && ( sampletype <= SDTST_S8S );
 
-    if( id->StartSample != ~0 ) {
+    if( id->StartSample != (unsigned int)(~0) ) {
         sample = &sample[ UMult( id->StartSample, bytesPerPoint[ sampletype ] ) ];
         sampleLength = id->EndSample - id->StartSample;
         vhdr.vh_OneShotHiSamples = sampleLength;
@@ -2609,7 +2620,7 @@ LONG __regargs WriteSVX( struct ClassBase *cb, Object *o, struct IFFHandle *iff,
                                             }
                                         }
 
-                                        if( ( err = WriteChunkBytes( iff, buf, bytes ) ) != bytes ) {
+                                        if( ( err = WriteChunkBytes( iff, buf, bytes ) ) != (long long)(bytes) ) {
                                             break;
                                         }
 
@@ -3147,8 +3158,8 @@ void PlayerProc( void )
                                 CopyMem( ioa, ioaudio[i], sizeof( *ioa ) );
                             }
 
-                            for( i = 0; i < sizeof( ChMap ); i++ ) {
-                                if( (LONG) (IPTR) ioa->ioa_Request.io_Unit == (ULONG) ChMap[i] ) {
+                            for( i = 0; i < (long long)(sizeof( ChMap )); i++ ) {
+                                if( (ULONG)(IPTR)ioa->ioa_Request.io_Unit == (ULONG)ChMap[i] ) {
                                     break;
                                 }
                             }
@@ -3181,7 +3192,7 @@ void PlayerProc( void )
                             /*- allocate buffers -*/
                             else {
                                 ObtainSemaphoreShared( &cb->cb_LibLock ); /* determine buffersize, don't go below 1k (heavy system load) */
-                                buffersize =  ( length > cb->cb_BufferSize ) ? cb->cb_BufferSize : ( ((length+1)/2) < 1024L ? length : (length+1)/2 );
+                                buffersize =  ( length > (long long)(cb->cb_BufferSize) ) ? cb->cb_BufferSize : ( ((length+1)/2) < 1024L ? length : (length+1)/2 );
                                 ReleaseSemaphore( &cb->cb_LibLock );
 
                                 while( ! ( buffer[0] = AllocVec( buffersize << numChAllocated, MEMF_CHIP ) ) ) {
@@ -3384,7 +3395,7 @@ void PlayerProc( void )
                             sample += samples;
                         }
 
-                        ioa_left->ioa_Data = data_left;
+                        ioa_left->ioa_Data = AROS_STRPTR_BUFFER(data_left);
                         ioa_left->ioa_Length = samples;
                         ioa_left->ioa_Cycles = cycles;
                         ioa_left->ioa_Period = Freq2Period( id->Frequency );
@@ -3394,7 +3405,7 @@ void PlayerProc( void )
                         BeginIO( (struct IORequest *) ioa_left );
 
                         if( numChAllocated == 2L ) {
-                            ioa_right->ioa_Data = data_right;
+                            ioa_right->ioa_Data = AROS_STRPTR_BUFFER(data_right);
                             ioa_right->ioa_Length = samples;
                             ioa_right->ioa_Cycles = cycles;
                             ioa_right->ioa_Period = Freq2Period( id->Frequency );
@@ -3819,7 +3830,7 @@ void PlayerProcAHI( void )
                         if( ! paused ) {
                             LONG	i;
 
-                            for( i = 0; i < numCh; i++ ) {
+                            for( i = 0; (unsigned int)(i) < numCh; i++ ) {
                                 AHI_SetFreq( i, 0L, actrl, AHISF_IMM );
                             }
 
@@ -3846,7 +3857,7 @@ void PlayerProcAHI( void )
                         if( paused ) {
                             LONG	i;
 
-                            for( i = 0; i < numCh; i++ ) {
+                            for( i = 0; (unsigned int)(i) < numCh; i++ ) {
                                 AHI_SetFreq( i, id->Frequency, actrl, AHISF_IMM );
                             }
 
@@ -3867,7 +3878,7 @@ void PlayerProcAHI( void )
                                               AHIC_Play, FALSE,
                                               TAG_DONE );
 
-                            for( i = 0; i < numCh; i++ ) {
+                            for( i = 0; (unsigned int)(i) < numCh; i++ ) {
                                 AHI_SetSound( i, sfd->Sound, 0,0, actrl, AHISF_IMM );
                             }
 

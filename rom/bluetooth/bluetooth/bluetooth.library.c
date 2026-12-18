@@ -10,6 +10,22 @@
  */
 
 #include "debug.h"
+#include <aros/text.h>
+
+static UBYTE textBtbase[] = "BTBase";
+static UBYTE textConfiglock[] = "ConfigLock";
+static UBYTE textWelcomeToSP[] = "Welcome to %s (%p)!";
+static UBYTE textWelcomeToS[] = "Welcome to %s";
+static UBYTE textSemaphorePSExclSharedlockcountLdLdOwnerS[] = "Semaphore %p %s (Excl/SharedLockCount %ld/%ld) (Owner: %s):";
+static UBYTE textWaitingTaskPSS[] = "  Waiting Task: %p (%s) %s";
+static UBYTE textReadlockTaskPSCountLd[] = "  Readlock Task: %p (%s), Count %ld";
+static UBYTE textSemaphoreStillLockedWhenAttemptingToDele[] = "Semaphore still locked when attempting to delete it!\n";
+static UBYTE textAttemptToUnlockExclusiveSemaphorePNotOwn[] = "Attempt to unlock exclusive semaphore %p not owned by task %s!";
+static UBYTE textAttemptToUnlockFreeSemaphorePOnceTooOfte[] = "Attempt to unlock (free) semaphore %p once too often by task %s!";
+static UBYTE textAttemptToUnlockSharedSemaphorePOnceTooOf[] = "Attempt to unlock (shared) semaphore %p once too often by task %s!";
+static UBYTE textDebugSemaphoresP[] = "Debug Semaphores (%p)";
+static UBYTE textUnknown[] = "unknown";
+
 
 #include "bluetooth.library.h"
 
@@ -97,8 +113,8 @@ static int GM_UNIQUENAME(libInit)(LIBBASETYPEPTR BluetoothBase)
 
         if((BluetoothBase->bt_MemPool = CreatePool(MEMF_CLEAR|MEMF_PUBLIC|MEMF_SEM_PROTECTED, 16384, 1024))) {
             if((BluetoothBase->bt_SemaMemPool = CreatePool(MEMF_CLEAR|MEMF_PUBLIC, 16*sizeof(struct BtReadLock), sizeof(struct BtBorrowLock)))) {
-                bInitSem(BluetoothBase, &BluetoothBase->bt_Lock, "BTBase");
-                bInitSem(BluetoothBase, &BluetoothBase->bt_ConfigLock, "ConfigLock");
+                bInitSem(BluetoothBase, &BluetoothBase->bt_Lock, textBtbase);
+                bInitSem(BluetoothBase, &BluetoothBase->bt_ConfigLock, textConfiglock);
                 KPRINTF(20, ("libInit: Done!\n"));
                 return TRUE;
             }
@@ -166,11 +182,11 @@ static int GM_UNIQUENAME(libOpen)(LIBBASETYPEPTR BluetoothBase)
                     STRPTR tmpstr;
                     tmpstr = btCopyStr((STRPTR) VERSION_STRING);
                     if(tmpstr) {
-                        tmpstr[strlen(tmpstr)-2] = 0;
-                        btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), "Welcome to %s (%p)!", tmpstr, BluetoothBase->bt_ReleaseVersion);
+                        tmpstr[strlen(AROS_CSTR(tmpstr))-2] = 0;
+                        btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), textWelcomeToSP, tmpstr, BluetoothBase->bt_ReleaseVersion);
                         btFreeVec(tmpstr);
                     } else {
-                        btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), "Welcome to %s", VERSION_STRING);
+                        btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), textWelcomeToS, VERSION_STRING);
                     }
                 }
 
@@ -398,7 +414,7 @@ static void bDebugSemaInfo(LIBBASETYPEPTR BluetoothBase, struct BtSemaInfo *bsi)
 {
     struct BtReadLock *brl;
     btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                   "Semaphore %p %s (Excl/SharedLockCount %ld/%ld) (Owner: %s):",
+                   textSemaphorePSExclSharedlockcountLdLdOwnerS,
                    bsi->bsi_LockSem,
                    bsi->bsi_LockSem->bls_Node.ln_Name,
                    bsi->bsi_LockSem->bls_ExclLockCount,
@@ -408,7 +424,7 @@ static void bDebugSemaInfo(LIBBASETYPEPTR BluetoothBase, struct BtSemaInfo *bsi)
     brl = (struct BtReadLock *) bsi->bsi_LockSem->bls_WaitQueue.lh_Head;
     while(brl->brl_Node.ln_Succ) {
         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                       "  Waiting Task: %p (%s) %s",
+                       textWaitingTaskPSS,
                        brl->brl_Task, brl->brl_Task->tc_Node.ln_Name,
                        brl->brl_IsExcl ? "Excl" : "Shared");
         brl = (struct BtReadLock *) brl->brl_Node.ln_Succ;
@@ -416,7 +432,7 @@ static void bDebugSemaInfo(LIBBASETYPEPTR BluetoothBase, struct BtSemaInfo *bsi)
     brl = (struct BtReadLock *) bsi->bsi_LockSem->bls_ReadLocks.lh_Head;
     while(brl->brl_Node.ln_Succ) {
         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                       "  Readlock Task: %p (%s), Count %ld",
+                       textReadlockTaskPSCountLd,
                        brl->brl_Task, brl->brl_Task->tc_Node.ln_Name,
                        brl->brl_Count);
         brl = (struct BtReadLock *) brl->brl_Node.ln_Succ;
@@ -430,7 +446,7 @@ void bInitSem(LIBBASETYPEPTR BluetoothBase, struct BtLockSem *bls, STRPTR name)
     struct BtSemaInfo *bsi = NULL;
     NewList(&bls->bls_WaitQueue);
     NewList(&bls->bls_ReadLocks);
-    bls->bls_Node.ln_Name = name;
+    bls->bls_Node.ln_Name = AROS_CHAR_BUFFER(name);
     bls->bls_Owner = NULL;
     bls->bls_ExclLockCount = 0;
     bls->bls_SharedLockCount = 0;
@@ -458,7 +474,7 @@ void bDeleteSem(LIBBASETYPEPTR BluetoothBase, struct BtLockSem *bls)
     while(bsi->bsi_Node.ln_Succ) {
         if(bsi->bsi_LockSem == bls) {
             if(bls->bls_SharedLockCount + bls->bls_ExclLockCount) {
-                btAddErrorMsg0(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname), "Semaphore still locked when attempting to delete it!\n");
+                btAddErrorMsg0(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname), textSemaphoreStillLockedWhenAttemptingToDele);
                 bDebugSemaInfo(BluetoothBase, bsi);
             } else {
                 Remove(&bsi->bsi_Node);
@@ -594,7 +610,7 @@ void bUnlockSem(LIBBASETYPEPTR BluetoothBase, struct BtLockSem *bls)
             Permit();
             btDebugSemaphores();
             btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                           "Attempt to unlock exclusive semaphore %p not owned by task %s!",
+                           textAttemptToUnlockExclusiveSemaphorePNotOwn,
                            bls, thistask->tc_Node.ln_Name);
             return;
 
@@ -611,7 +627,7 @@ void bUnlockSem(LIBBASETYPEPTR BluetoothBase, struct BtLockSem *bls)
             Permit();
             btDebugSemaphores();
             btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                           "Attempt to unlock (free) semaphore %p once too often by task %s!",
+                           textAttemptToUnlockFreeSemaphorePOnceTooOfte,
                            bls, thistask->tc_Node.ln_Name);
             return;
         }
@@ -639,7 +655,7 @@ void bUnlockSem(LIBBASETYPEPTR BluetoothBase, struct BtLockSem *bls)
             Permit();
             btDebugSemaphores();
             btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                           "Attempt to unlock (shared) semaphore %p once too often by task %s!",
+                           textAttemptToUnlockSharedSemaphorePOnceTooOf,
                            bls, thistask->tc_Node.ln_Name);
             return;
         }
@@ -692,7 +708,7 @@ AROS_LH0(void, btDebugSemaphores,
     struct BtSemaInfo *bsi;
 
     btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                   "Debug Semaphores (%p)", thistask);
+                   textDebugSemaphoresP, thistask);
 
     Forbid();
     bsi = (struct BtSemaInfo *) BluetoothBase->bt_DeadlockDebug.lh_Head;
@@ -1121,10 +1137,10 @@ AROS_LH1(STRPTR, btCopyStr,
          LIBBASETYPEPTR, BluetoothBase, 10, bt)
 {
     AROS_LIBFUNC_INIT
-    STRPTR rs = btAllocVec((ULONG) strlen(name)+1);
+    STRPTR rs = btAllocVec((ULONG) strlen(AROS_CSTR(name))+1);
     KPRINTF(1, ("btCopyStr(%s)\n", name));
     if(rs) {
-        strcpy(rs, name);
+        strcpy(AROS_CHAR_BUFFER(rs), AROS_CSTR(name));
     }
     return(rs);
     AROS_LIBFUNC_EXIT
@@ -1391,7 +1407,7 @@ AROS_LH3(struct Task *, btSpawnSubTask,
     me[0].me_Length = sizeof(struct Task);
     me[1].me_Length = SUBTASKSTACKSIZE;
     me[2].me_Un.meu_Reqs = MEMF_PUBLIC;
-    me[2].me_Length = strlen(name) + 1;
+    me[2].me_Length = strlen(AROS_CSTR(name)) + 1;
 
     newmemlist = NewAllocEntry(&memlist.mrm_ml, NULL);
     if (!newmemlist)
@@ -1401,7 +1417,7 @@ AROS_LH3(struct Task *, btSpawnSubTask,
     me = &newmemlist->ml_ME[0];
     nt = me[0].me_Un.meu_Addr;
     nt->tc_Node.ln_Name = me[2].me_Un.meu_Addr;
-    strcpy(nt->tc_Node.ln_Name, name);
+    strcpy(nt->tc_Node.ln_Name, AROS_CSTR(name));
     nt->tc_Node.ln_Type = NT_TASK;
     nt->tc_Node.ln_Pri = BluetoothBase->bt_GlobalCfg->bgc_SubTaskPri;
     nt->tc_SPLower = me[1].me_Un.meu_Addr;
@@ -1489,7 +1505,7 @@ void bStripString(LIBBASETYPEPTR BluetoothBase, STRPTR str)
     }
     *lastgoodchar = 0;
     if((str == lastgoodchar) && (len > 6)) {
-        strcpy(str, "<empty>");
+        strcpy(AROS_CHAR_BUFFER(str), "<empty>");
     }
 }
 /* \\\ */
@@ -2185,7 +2201,7 @@ AROS_LH3(LONG, btGetAttrsA,
             count++;
         }
         if((ti = FindTagItem(BHA_ManufacturerName, tags))) {
-            *((STRPTR *) ti->ti_Data) = btNumToStr(BNTS_MANUFACTURER, bth->bth_ManufacturerID, "unknown");
+            *((STRPTR *) ti->ti_Data) = btNumToStr(BNTS_MANUFACTURER, bth->bth_ManufacturerID, textUnknown);
             count++;
         }
         if((ti = FindTagItem(BHA_IsReady, tags))) {
@@ -2430,10 +2446,10 @@ AROS_LH3(LONG, btSetAttrsA,
         }
         if((ti = FindTagItem(BDA_Name, tags))) {
             STRPTR newname = (STRPTR) ti->ti_Data;
-            if(newname && *newname && (!bd->bd_Name || strcmp(bd->bd_Name, newname))) {
+            if(newname && *newname && (!bd->bd_Name || strcmp(AROS_CSTR(bd->bd_Name), AROS_CSTR(newname)))) {
                 btFreeVec(bd->bd_Name);
                 bd->bd_Name = btCopyStr(newname);
-                bd->bd_Node.ln_Name = bd->bd_Name;
+                bd->bd_Node.ln_Name = AROS_CHAR_BUFFER(bd->bd_Name);
                 savepopocfg = TRUE;
             }
             count++;
@@ -2446,7 +2462,7 @@ AROS_LH3(LONG, btSetAttrsA,
         LONG err = 0;
         if((ti = FindTagItem(BHA_LocalName, tags))) {
             bSubmitCtrl(BluetoothBase, bth, NULL, BTPRI_SETLOCALNAME, 0, 0, (APTR) ti->ti_Data,
-                        ti->ti_Data ? strlen((STRPTR) ti->ti_Data) : 0, &err);
+                        ti->ti_Data ? strlen(AROS_CSTR((STRPTR) ti->ti_Data)) : 0, &err);
             count++;
         }
         if((ti = FindTagItem(BHA_ClassOfDevice, tags))) {
@@ -2514,7 +2530,7 @@ AROS_LH3(LONG, btSetAttrsA,
         if((ti = FindTagItem(BGCA_LocalName, tags))) {
             STRPTR src = (STRPTR) ti->ti_Data;
             if(src) {
-                strncpy((char *) BluetoothBase->bt_GlobalCfg->bgc_LocalName, src, sizeof(BluetoothBase->bt_GlobalCfg->bgc_LocalName)-1);
+                strncpy((char *) BluetoothBase->bt_GlobalCfg->bgc_LocalName, AROS_CSTR(src), sizeof(BluetoothBase->bt_GlobalCfg->bgc_LocalName)-1);
             } else {
                 BluetoothBase->bt_GlobalCfg->bgc_LocalName[0] = 0;
             }

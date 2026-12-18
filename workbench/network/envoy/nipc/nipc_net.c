@@ -7,6 +7,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/bsdsocket.h>
 #include <libraries/bsdsocket.h>
@@ -190,7 +191,7 @@ void NetRefreshIfaces(struct NIPCBase *NIPCBase)
         {
             ULONG bps = 0;
             struct TagItem tags[] = { { IFQ_BPS, (IPTR)&bps }, { TAG_DONE, 0 } };
-            QueryIface(NIPCBase, ifa->Name, tags);
+            QueryIface(NIPCBase, AROS_STRPTR_BUFFER(ifa->Name), tags);
             ifa->Bps = bps ? bps : 10000000;
         }
         if (ifa->Loopback)
@@ -327,7 +328,8 @@ void NetPoll(struct NIPCBase *NIPCBase, ULONG waitus, ULONG *sigmask)
     if (NIPCBase->RawSock >= 0 && FD_ISSET(NIPCBase->RawSock, &rfds))
     {
         struct sockaddr_in from;
-        LONG fl = sizeof(from), n;
+        socklen_t fl = sizeof(from);
+        LONG n;
         n = recvfrom(NIPCBase->RawSock, RxBuf, RXBUFSIZE, 0, (struct sockaddr *)&from, &fl);
         if (n > 20)
         {
@@ -339,7 +341,8 @@ void NetPoll(struct NIPCBase *NIPCBase, ULONG waitus, ULONG *sigmask)
     if (NIPCBase->UdpSock >= 0 && FD_ISSET(NIPCBase->UdpSock, &rfds))
     {
         struct sockaddr_in from;
-        LONG fl = sizeof(from), n;
+        socklen_t fl = sizeof(from);
+        LONG n;
         n = recvfrom(NIPCBase->UdpSock, RxBuf, RXBUFSIZE, 0, (struct sockaddr *)&from, &fl);
         if (n > 0)
             InquiryInput(NIPCBase, ntohl(from.sin_addr.s_addr), RxBuf, n);

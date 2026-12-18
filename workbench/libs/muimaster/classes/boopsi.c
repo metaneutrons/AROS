@@ -5,6 +5,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <exec/memory.h>
+#include <aros/text.h>
 #include <intuition/icclass.h>
 #include <intuition/gadgetclass.h>
 #include <clib/alib_protos.h>
@@ -762,7 +763,7 @@ IPTR Boopsi__MUIM_Show(struct IClass *cl, Object *obj,
             tag->ti_Data = (IPTR) _dri(obj);
 
         if ((data->boopsi_object =
-                NewObjectA(data->boopsi_class, data->boopsi_classid,
+                NewObjectA(data->boopsi_class, AROS_STRPTR_BUFFER(data->boopsi_classid),
                     data->boopsi_taglist)))
         {
             SetAttrsA(data->boopsi_object, data->remember);
