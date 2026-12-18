@@ -229,7 +229,7 @@ ncfg_readconfig(void)
     UBYTE result[REPLYBUFLEN + 1]; /* for error returns */
     struct CSource res;
     struct RDArgs *rdargs = NULL;
-    IPTR args[CL_SIZE] = { 0 };
+    SIPTR args[CL_SIZE] = { 0 };
     UBYTE *errstr;
     LONG error = 0;
 #if defined(__AROS__)

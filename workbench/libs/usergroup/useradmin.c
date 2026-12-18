@@ -22,6 +22,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/utility.h>
 #include <proto/security.h>
 #include <libraries/security.h>
@@ -216,11 +217,11 @@ static int NiGet(struct Library *ugBase, ULONG unit, const char *name, LONG id, 
     {
         out->uid = pw->pw_uid;
         out->gid = pw->pw_gid;
-        Copy(out->name, pw->pw_name);
-        Copy(out->passwd, pw->pw_passwd);
-        Copy(out->gecos, pw->pw_gecos);
-        Copy(out->dir, pw->pw_dir);
-        Copy(out->shell, pw->pw_shell);
+        Copy(out->name, AROS_CSTR(pw->pw_name));
+        Copy(out->passwd, AROS_CSTR(pw->pw_passwd));
+        Copy(out->gecos, AROS_CSTR(pw->pw_gecos));
+        Copy(out->dir, AROS_CSTR(pw->pw_dir));
+        Copy(out->shell, AROS_CSTR(pw->pw_shell));
     }
     return 0;
 }
@@ -577,7 +578,6 @@ static int NiGroupAdmin(struct Library *ugBase, struct TagItem *tags)
 /* The crypt() hash of a password, "" for none; FALSE if it cannot be made */
 static BOOL Hash(struct Library *ugBase, const char *pwd, char *out)
 {
-    struct Library *UserGroupBase = ugBase;
     char salt[16];
     char *h;
 
@@ -597,7 +597,7 @@ static int NiAdmin(struct Library *ugBase, struct TagItem *tags)
     const char *nn = (const char *)GetTagData(UGA_NewName, 0, tags);
     const char *pw = (const char *)GetTagData(UGA_Password, 0, tags);
     struct TagItem *t = FindTagItem(UGA_UID, tags), *g = FindTagItem(UGA_GID, tags), *lock = FindTagItem(UGA_Lock, tags);
-    struct PwCopy *e, *other;
+    struct PwCopy *e;
     BOOL groups = FALSE;
     int err;
 
@@ -607,7 +607,6 @@ static int NiAdmin(struct Library *ugBase, struct TagItem *tags)
         return EINVAL;
     if (!(e = AllocVec(2 * sizeof(struct PwCopy), MEMF_CLEAR)))
         return ENOMEM;
-    other = e + 1;
 
     switch (op)
     {

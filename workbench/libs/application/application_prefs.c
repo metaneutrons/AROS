@@ -6,6 +6,7 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 #include <exec/memory.h>
 #include <dos/dos.h>
 #include <utility/date.h>
@@ -214,7 +215,7 @@ static LONG po_KeyIndex(struct PObj *o, CONST_STRPTR key)
         return -1;
     for (i = 0; i < o->u.con.count; i++)
     {
-        if (strcmp(o->u.con.keys[i], key) == 0)
+        if (strcmp(AROS_CSTR(o->u.con.keys[i]), AROS_CSTR(key)) == 0)
             return i;
     }
     return -1;
@@ -237,9 +238,9 @@ static ULONG po_SetString(struct PObj *o, CONST_STRPTR s, LONG len)
     STRPTR copy;
 
     if (!s)
-        s = "";
+        s = AROS_CONST_STRPTR("");
     if (len < 0)
-        len = strlen(s);
+        len = strlen(AROS_CSTR(s));
     if (!(copy = AllocVec(len + 1, MEMF_ANY)))
         return ALPOEF_MEMORY;
     CopyMem((APTR)s, copy, len);
@@ -472,7 +473,7 @@ void po_FormatLong(STRPTR buf, LONG v)
     while (u /= 10);
     if (v < 0)
         *--p = '-';
-    strcpy(buf, p);
+    strcpy(AROS_CHAR_BUFFER(buf), AROS_CSTR(p));
 }
 
 #define PO_DBL_MAX      1.7976931348623157e308
@@ -638,7 +639,7 @@ void po_FormatDouble(STRPTR buf, double d)
 
     if (d != d)
     {
-        strcpy(buf, "0");
+        strcpy(AROS_CHAR_BUFFER(buf), "0");
         return;
     }
     if (d < 0)
@@ -650,7 +651,7 @@ void po_FormatDouble(STRPTR buf, double d)
         d = PO_DBL_MAX;
     if (d == 0)
     {
-        strcpy(buf, "0");
+        strcpy(AROS_CHAR_BUFFER(buf), "0");
         return;
     }
     m = d;
@@ -831,7 +832,7 @@ static ULONG po_GetAsString(struct PObj *o, struct ALPOString *as)
         break;
     case ALPOT_Number:
         if (o->u.num.type == ALPONUMT_Bool)
-            strcpy(buf, o->u.num.l ? "TRUE" : "FALSE");
+            strcpy(AROS_CHAR_BUFFER(buf), o->u.num.l ? "TRUE" : "FALSE");
         else if (o->u.num.type == ALPONUMT_Double)
             po_FormatDouble(buf, o->u.num.d);
         else
@@ -843,7 +844,7 @@ static ULONG po_GetAsString(struct PObj *o, struct ALPOString *as)
     default:
         return ALPOEF_IMPOSSIBLE_OP;
     }
-    len = strlen(src);
+    len = strlen(AROS_CSTR(src));
     if (len > as->length - 1)
         len = as->length - 1;
     CopyMem((APTR)src, as->string, len);
@@ -861,7 +862,7 @@ static ULONG po_StringMethod(struct PObj *o, struct TagItem *tag)
     switch (tag->ti_Tag)
     {
     case ALPOSTR_Clear:
-        return po_SetString(o, "", 0);
+        return po_SetString(o, AROS_CONST_STRPTR(""), 0);
     case ALPOSTR_GetLength:
         if (tag->ti_Data)
             *(LONG *)tag->ti_Data = o->u.str.len;
@@ -1086,7 +1087,7 @@ static ULONG po_ArrayMethod(struct PObj *o, struct TagItem *tag)
 
 static LONG po_KeyCmp(struct PObj *o, LONG a, LONG b)
 {
-    return strcmp(o->u.con.keys[a], o->u.con.keys[b]);
+    return strcmp(AROS_CSTR(o->u.con.keys[a]), AROS_CSTR(o->u.con.keys[b]));
 }
 
 static void po_SortDict(struct PObj *o, BOOL descending)

@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Accesses AppIcon information from workbench.library.
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <exec/types.h>
 #include <exec/ports.h>
@@ -105,7 +106,7 @@
 
                 D(bug("[getnextappicon] appicon found: %s \n", ((struct AppIcon*)currentnode)->ai_Text );)
 
-                strcpy(text, ((struct AppIcon*)currentnode)->ai_Text );
+                strcpy(text, AROS_CSTR(((struct AppIcon*)currentnode)->ai_Text) );
                 return ((struct AppIcon*)currentnode)->ai_DiskObject;
             }
 
@@ -113,7 +114,7 @@
         } while ((currentnode = GetSucc(currentnode)));
 
         /* return first entry if NULL was given or DiskObject could not be found */
-        strcpy(text, ((struct AppIcon *)(appiconlist->lh_Head))->ai_Text );
+        strcpy(text, AROS_CSTR(((struct AppIcon *)(appiconlist->lh_Head))->ai_Text) );
         return ((struct AppIcon *)(appiconlist->lh_Head))->ai_DiskObject;
 
     }

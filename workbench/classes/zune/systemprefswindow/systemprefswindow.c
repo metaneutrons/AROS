@@ -288,6 +288,10 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <clib/alib_protos.h>
+#include <aros/text.h>
+
+static UBYTE textActionUse[] = "ACTION=USE";
+
 #include <proto/muimaster.h>
 #include <proto/intuition.h>
 #include <proto/utility.h>
@@ -452,7 +456,7 @@ Object *SystemPrefsWindow__OM_NEW
         data->spwd_Catalog = catalog;
         data->spwd_Editor  = editor;
         data->spwd_IMsgHook.h_Entry = HookEntry;
-        data->spwd_IMsgHook.h_SubEntry = (HOOKFUNC)IMsgHook;
+        data->spwd_IMsgHook.h_SubEntry = IMsgHook;
 
         data->spwd_FileRequester = MUI_AllocAslRequestTags
         (
@@ -790,12 +794,12 @@ IPTR SystemPrefsWindow__MUIM_PrefsWindow_Import
         );
         if (reqOK)
         {
-            LONG buflen = strlen(data->spwd_FileRequester->rf_Dir) +
-                strlen(data->spwd_FileRequester->rf_File) + 5;
+            LONG buflen = strlen(AROS_CSTR(data->spwd_FileRequester->rf_Dir)) +
+                strlen(AROS_CSTR(data->spwd_FileRequester->rf_File)) + 5;
             STRPTR prefname = AllocVec(buflen, MEMF_ANY);
             if (prefname)
             {
-                strcpy(prefname, data->spwd_FileRequester->rf_Dir);
+                strcpy(AROS_CHAR_BUFFER(prefname), AROS_CSTR(data->spwd_FileRequester->rf_Dir));
                 if (AddPart(prefname, data->spwd_FileRequester->rf_File, buflen))
                 {
                     result = DoMethod
@@ -851,12 +855,12 @@ IPTR SystemPrefsWindow__MUIM_PrefsWindow_Export
         );
         if (reqOK)
         {
-            LONG buflen = strlen(data->spwd_FileRequester->rf_Dir) +
-                strlen(data->spwd_FileRequester->rf_File) + 5;
+            LONG buflen = strlen(AROS_CSTR(data->spwd_FileRequester->rf_Dir)) +
+                strlen(AROS_CSTR(data->spwd_FileRequester->rf_File)) + 5;
             prefname = AllocVec(buflen, MEMF_ANY);
             if (prefname)
             {
-                strcpy(prefname, data->spwd_FileRequester->rf_Dir);
+                strcpy(AROS_CHAR_BUFFER(prefname), AROS_CSTR(data->spwd_FileRequester->rf_Dir));
                 if (AddPart(prefname, data->spwd_FileRequester->rf_File, buflen))
                 {
                     result = DoMethod
@@ -878,7 +882,7 @@ IPTR SystemPrefsWindow__MUIM_PrefsWindow_Export
         {
             STRPTR oldDefTool = dobj->do_DefaultTool;
             STRPTR *oldToolType = dobj->do_ToolTypes;
-            STRPTR newToolType[] = {"ACTION=USE", NULL};
+            STRPTR newToolType[] = {textActionUse, NULL};
             dobj->do_DefaultTool = (STRPTR)XGET(data->spwd_Editor, MUIA_PrefsEditor_IconTool);
             dobj->do_ToolTypes = newToolType;
             PutDiskObject(prefname, dobj);

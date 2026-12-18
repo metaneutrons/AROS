@@ -20,6 +20,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/nipc.h>
 #include <proto/services.h>
@@ -60,9 +61,9 @@ static void LoadConfiguration(void)
     LONG count;
 
     NEWLIST(&entries);
-    count = ReadServicesPrefs(SERVICES_PREFS_ENV, &entries);
+    count = ReadServicesPrefs(AROS_CONST_STRPTR(SERVICES_PREFS_ENV), &entries);
     if (count < 0)
-        count = ReadServicesPrefs(SERVICES_PREFS_ENVARC, &entries);
+        count = ReadServicesPrefs(AROS_CONST_STRPTR(SERVICES_PREFS_ENVARC), &entries);
 
     /* replace the list: old nodes go when the lock is released */
     for (n = LockServiceList(); n; n = NextService(n))
@@ -145,7 +146,7 @@ static void HandleRequest(struct Transaction *t)
                 };
 
                 host[0] = '\0';
-                GetHostName(t->trans_SourceEntity, host, sizeof(host));
+                GetHostName(t->trans_SourceEntity, AROS_STRPTR_BUFFER(host), sizeof(host));
                 err = CallStartService(svc, tags);
                 CloseLibrary(svc);
             }
@@ -165,7 +166,7 @@ int main(void)
     struct NotifyRequest notify;
     struct MsgPort *port = NULL;
     struct RDArgs *rda;
-    IPTR args[1] = { 0 };
+    SIPTR args[1] = { 0 };
     ULONG esig = 0;
     BYTE nsig = -1;
     BOOL notifying = FALSE;

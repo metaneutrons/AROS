@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Implementation of datatype rootclass
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #define USE_BOOPSI_STUBS
 #include <exec/types.h>
@@ -154,9 +155,9 @@ static IPTR SetAttributes(struct Library *DataTypesBase, Class *CLASS, Object *o
             }
 
             if((APTR)data != NULL)
-                if((dto->dto_ObjName = AllocVec((ULONG)strlen((UBYTE *)data) + 1,
+                if((dto->dto_ObjName = AllocVec((ULONG)strlen(AROS_CSTR((UBYTE *)data)) + 1,
                                                 MEMF_PUBLIC | MEMF_CLEAR)))
-                    strcpy(dto->dto_ObjName,(UBYTE *)data);
+                    strcpy(AROS_CHAR_BUFFER(dto->dto_ObjName),AROS_CSTR((UBYTE *)data));
 
             break;
          
@@ -168,9 +169,9 @@ static IPTR SetAttributes(struct Library *DataTypesBase, Class *CLASS, Object *o
             }
 
             if((APTR)data != NULL)
-                if((dto->dto_ObjAuthor = AllocVec((ULONG)strlen((UBYTE *)data)+1,
+                if((dto->dto_ObjAuthor = AllocVec((ULONG)strlen(AROS_CSTR((UBYTE *)data))+1,
                                                   MEMF_PUBLIC | MEMF_CLEAR)))
-                    strcpy(dto->dto_ObjAuthor, (UBYTE *)data);
+                    strcpy(AROS_CHAR_BUFFER(dto->dto_ObjAuthor), AROS_CSTR((UBYTE *)data));
 
             break;
          
@@ -182,9 +183,9 @@ static IPTR SetAttributes(struct Library *DataTypesBase, Class *CLASS, Object *o
             }
 
             if((APTR)data != NULL)
-                if((dto->dto_ObjAnnotation = AllocVec((ULONG)strlen((UBYTE*)data) + 1,
+                if((dto->dto_ObjAnnotation = AllocVec((ULONG)strlen(AROS_CSTR((UBYTE*)data)) + 1,
                                                      MEMF_PUBLIC | MEMF_CLEAR)))
-                    strcpy(dto->dto_ObjAnnotation, (UBYTE *)data);
+                    strcpy(AROS_CHAR_BUFFER(dto->dto_ObjAnnotation), AROS_CSTR((UBYTE *)data));
 
             break;
          
@@ -196,9 +197,9 @@ static IPTR SetAttributes(struct Library *DataTypesBase, Class *CLASS, Object *o
             }
 
             if((APTR)data != NULL)
-                if((dto->dto_ObjCopyright = AllocVec((ULONG)strlen((UBYTE*)data) + 1,
+                if((dto->dto_ObjCopyright = AllocVec((ULONG)strlen(AROS_CSTR((UBYTE*)data)) + 1,
                                                      MEMF_PUBLIC | MEMF_CLEAR)))
-                    strcpy(dto->dto_ObjCopyright, (UBYTE *)data);
+                    strcpy(AROS_CHAR_BUFFER(dto->dto_ObjCopyright), AROS_CSTR((UBYTE *)data));
 
             break;
             
@@ -210,9 +211,9 @@ static IPTR SetAttributes(struct Library *DataTypesBase, Class *CLASS, Object *o
             }
             
             if((APTR)data != NULL)
-                if((dto->dto_ObjVersion = AllocVec((ULONG)strlen((UBYTE*)data) + 1,
+                if((dto->dto_ObjVersion = AllocVec((ULONG)strlen(AROS_CSTR((UBYTE*)data)) + 1,
                                                   MEMF_PUBLIC | MEMF_CLEAR)))
-                    strcpy(dto->dto_ObjVersion, (UBYTE *)data);
+                    strcpy(AROS_CHAR_BUFFER(dto->dto_ObjVersion), AROS_CSTR((UBYTE *)data));
 
             break;
             
@@ -452,7 +453,7 @@ AROS_UFH3(IPTR, Dispatcher,
                     
                     if (newdto->dto_SourceType == DTST_FILE)
                     {
-                        namelen = (ULONG)strlen((UBYTE *)nametag->ti_Data) + 1;
+                        namelen = (ULONG)strlen(AROS_CSTR((UBYTE *)nametag->ti_Data)) + 1;
                     }
                     
                     if (!(newdto->dto_Name = AllocVec(namelen, MEMF_PUBLIC | MEMF_CLEAR)))
@@ -464,7 +465,7 @@ AROS_UFH3(IPTR, Dispatcher,
                         switch(newdto->dto_SourceType)
                         {
                             case DTST_FILE:
-                                strcpy(newdto->dto_Name, (UBYTE *)nametag->ti_Data);
+                                strcpy(AROS_CHAR_BUFFER(newdto->dto_Name), AROS_CSTR((UBYTE *)nametag->ti_Data));
                                 break;
                         
                             case DTST_CLIPBOARD:
@@ -637,7 +638,9 @@ AROS_UFH3(IPTR, Dispatcher,
                                             dto->dto_MouseX = ((struct gpInput *)msg)->gpi_Mouse.X;
                                             dto->dto_MouseY = ((struct gpInput *)msg)->gpi_Mouse.Y;
                                             
-                                            if(dto->dto_MouseX >= dto->dto_TotalPHoriz)
+        if (dto->dto_MouseX < 0)
+            dto->dto_MouseX = 0;
+                                            if ((ULONG)dto->dto_MouseX >= dto->dto_TotalPHoriz)
                                                 dto->dto_MouseX = dto->dto_TotalPHoriz - 1;
 
                                             if(hunit>1)
@@ -646,7 +649,9 @@ AROS_UFH3(IPTR, Dispatcher,
                                             dto->dto_SelectRect.MinX = dto->dto_MouseX + dtsi->si_TopHoriz*hunit;
                                             dto->dto_StartX = dto->dto_MouseX = dto->dto_MouseX + ((struct Gadget *)object)->LeftEdge;
                                             
-                                            if(dto->dto_MouseY >= dto->dto_TotalPVert)
+        if (dto->dto_MouseY < 0)
+            dto->dto_MouseY = 0;
+                                            if ((ULONG)dto->dto_MouseY >= dto->dto_TotalPVert)
                                                 dto->dto_MouseY = dto->dto_TotalPVert - 1;
                                             
                                             if(vunit > 1)
@@ -690,7 +695,7 @@ AROS_UFH3(IPTR, Dispatcher,
                                         if(dto->dto_MouseX >= domain->Width)
                                             dto->dto_MouseX = domain->Width - 1;
                                         
-                                        if(dto->dto_MouseX >= dto->dto_TotalPHoriz)
+                                        if ((ULONG)dto->dto_MouseX >= dto->dto_TotalPHoriz)
                                             dto->dto_MouseX = dto->dto_TotalPHoriz - 1;
                                         
                                         if(hunit > 1)
@@ -705,7 +710,7 @@ AROS_UFH3(IPTR, Dispatcher,
                                         if(dto->dto_MouseY >= domain->Height)
                                             dto->dto_MouseY = domain->Height - 1;
                                         
-                                        if(dto->dto_MouseY >= dto->dto_TotalPVert)
+                                        if ((ULONG)dto->dto_MouseY >= dto->dto_TotalPVert)
                                             dto->dto_MouseY = dto->dto_TotalPVert - 1;
                                         
                                         if(vunit > 1)

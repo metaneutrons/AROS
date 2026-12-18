@@ -209,15 +209,15 @@ static BOOL                                     WallpaperPending = FALSE;
 static BOOL                                     FakeAlpha = FALSE;      // FAKEALPHA option
 static BOOL                                     AlphaWindow = FALSE;    // the toolbar window has an alpha surface
 
-static IPTR                                     args[ARG_TOTAL] = {
-                        (IPTR)&Spacing,
-                        (IPTR)&Static,
-                        (IPTR)&argAlign,
+static SIPTR                                     args[ARG_TOTAL] = {
+                        (SIPTR)&Spacing,
+                        (SIPTR)&Static,
+                        (SIPTR)&argAlign,
                         0,
                         0,
                         0,
                         0,
-                        (IPTR)&FontSize,
+                        (SIPTR)&FontSize,
                         0
 };
 
