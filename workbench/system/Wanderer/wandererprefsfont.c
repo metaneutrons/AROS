@@ -1,9 +1,10 @@
 /*
-     Copyright (C) 2002-2011, The AROS Development Team. All rights reserved.
+     Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
 #define DEBUG 0
 
+#include <aros/text.h>
 #include <exec/types.h>
 #include <libraries/gadtools.h>
 #include <libraries/mui.h>
@@ -275,7 +276,7 @@ void WandererPrefs_ReloadFontPrefs(CONST_STRPTR prefsfile, struct WandererFontPr
                             WandererPrefs_CloseOldIconFont(wfpd);
                             wfpd->wfpd_OldIconFont = wfpd->wfpd_IconFont;
                         }
-                        wfpd->wfpd_IconFontTA.ta_Name = fontprefs.fp_Name;
+                        wfpd->wfpd_IconFontTA.ta_Name = AROS_STRPTR_BUFFER(fontprefs.fp_Name);
                         wfpd->wfpd_IconFontTA.ta_YSize =
                                 (fontprefs.fp_TextAttr_ta_YSize[0] << 8)
                                         + fontprefs.fp_TextAttr_ta_YSize[1];

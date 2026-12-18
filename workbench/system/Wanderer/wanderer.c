@@ -7,6 +7,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #define DEBUG 0
+#include <aros/text.h>
 #include <aros/debug.h>
 
 #define WANDERER_DEFAULT_BACKDROP
@@ -131,7 +132,7 @@ const UBYTE     wand_backdropprefs[] = "SYS/Wanderer/backdrop.prefs";
 **************************************************************************/
 AROS_UFH3
 (
-    BOOL, Wanderer__HookFunc_DisplayCopyFunc,
+    IPTR, Wanderer__HookFunc_DisplayCopyFunc,
     AROS_UFHA(struct Hook *, hook, A0),
     AROS_UFHA(struct FileCopyData *, obj, A2),
     AROS_UFHA(APTR, unused_param, A1)
@@ -144,10 +145,10 @@ AROS_UFH3
     // On initial setup
     if ((obj->flags & ACTION_UPDATE) == 0)
     {
-        CombineStringWithBuffer(d->NumberBuffer, "%s: %s", _(MSG_WANDERER_FILEACCESS_PROCESSING), d->currentObject);
+        CombineStringWithBuffer(d->NumberBuffer, sizeof(d->NumberBuffer), "%s: %s", _(MSG_WANDERER_FILEACCESS_PROCESSING), d->currentObject);
         if ((d->action & ACTION_DELETE) == ACTION_DELETE)
         {
-            CombineStringWithBuffer(d->Buffer, "%s: %s", _(MSG_WANDERER_FILEACCESS_DELETINGFILE), obj->file);
+            CombineStringWithBuffer(d->Buffer, sizeof(d->Buffer), "%s: %s", _(MSG_WANDERER_FILEACCESS_DELETINGFILE), obj->file);
             SET(d->fileObject, MUIA_Text_Contents, d->Buffer);
             SetAttrs(d->gauge, MUIA_Gauge_Current, d->numObjects, MUIA_Gauge_InfoText, d->NumberBuffer, TAG_DONE);
         }
@@ -168,11 +169,11 @@ AROS_UFH3
 
         if (rate < 1000.0)
         {
-            sprintf(d->SpeedBuffer, "%.2f kBytes/s", rate);
+            snprintf(AROS_CHAR_BUFFER(d->SpeedBuffer), sizeof(d->SpeedBuffer), "%.2f kBytes/s", rate);
         }
         else
         {
-            sprintf(d->SpeedBuffer, "%.2f MBytes/s", rate / 1000.0);
+            snprintf(AROS_CHAR_BUFFER(d->SpeedBuffer), sizeof(d->SpeedBuffer), "%.2f MBytes/s", rate / 1000.0);
         }
 
         SetAttrs(d->gauge, MUIA_Gauge_Current, (ULONG)(32768.0 * (double)obj->totallen / (double)obj->filelen), MUIA_Gauge_InfoText, d->SpeedBuffer, TAG_DONE);
@@ -191,7 +192,7 @@ AROS_UFH3
 
 AROS_UFH3
 (
-    ULONG, Wanderer__HookFunc_AskModeFunc,
+    IPTR, Wanderer__HookFunc_AskModeFunc,
     AROS_UFHA(struct Hook *, hook, A0),
     AROS_UFHA(struct FileCopyData *, obj, A2),
     AROS_UFHA(APTR, unused_param, A1)
@@ -203,7 +204,7 @@ AROS_UFH3
     struct MUIDisplayObjects *d = (struct MUIDisplayObjects *) obj->userdata;
 
     UWORD    ret = 0;
-    char     *string = NULL;
+    STRPTR string = NULL;
 
     if (obj->file)
     {
@@ -283,15 +284,15 @@ D(bug("[Wanderer]: %s()\n", __func__));
 
         struct Hook displayCopyHook;
         struct Hook displayAskHook;
-        displayCopyHook.h_Entry = (HOOKFUNC) Wanderer__HookFunc_DisplayCopyFunc;
-        displayAskHook.h_Entry = (HOOKFUNC) Wanderer__HookFunc_AskModeFunc;
+        displayCopyHook.h_Entry = Wanderer__HookFunc_DisplayCopyFunc;
+        displayAskHook.h_Entry = Wanderer__HookFunc_AskModeFunc;
 
         UBYTE action = ACTION_COPY;
         currententry = ((struct IconList_Drop_SourceEntry *) copyFunc_DropEvent->drop_SourceList.lh_Head);
 
         if (copyFunc_DropEvent->drop_Mode == DROP_MODE_MOVE)
         {
-            STRPTR filename = currententry->dropse_Node.ln_Name;
+            STRPTR filename = AROS_STRPTR_BUFFER(currententry->dropse_Node.ln_Name);
             BOOL exist = FileExists(filename);
             if (!exist)
             {
@@ -341,11 +342,11 @@ D(bug("[Wanderer]: %s()\n", __func__));
                 {
                     dobjects.currentObject = (CONST_STRPTR) currententry->dropse_Node.ln_Name;
                     dobjects.numObjects++;
-                    result = CopyContent(currententry->dropse_Node.ln_Name, targetDir, &displayCopyHook, &displayAskHook, &opModes, (APTR) &dobjects, TRUE);
+                    result = CopyContent(AROS_CONST_STRPTR(currententry->dropse_Node.ln_Name), targetDir, &displayCopyHook, &displayAskHook, &opModes, (APTR) &dobjects, TRUE);
                 }
                 else
                 {
-                    MoveContent(currententry->dropse_Node.ln_Name, targetDir);
+                    MoveContent(AROS_CONST_STRPTR(currententry->dropse_Node.ln_Name), targetDir);
                 }
                 
                 updatedIcons++;
@@ -394,7 +395,7 @@ D(bug("[Wanderer]: %s()\n", __func__));
 
 AROS_UFH3
 (
-    void, Wanderer__HookFunc_ActionFunc,
+    IPTR, Wanderer__HookFunc_ActionFunc,
     AROS_UFHA(struct Hook *, hook, A0),
     AROS_UFHA(Object *, obj, A2),
     AROS_UFHA(struct IconWindow_ActionMsg *, msg, A1)
@@ -407,7 +408,7 @@ D(bug("[Wanderer]: %s()\n", __func__));
     if (msg->type == ICONWINDOW_ACTION_OPEN)
     {
         static UBYTE windowTitleBuffer[1024];
-        STRPTR windowTitle;
+        CONST_STRPTR windowTitle;
         D(IPTR                  offset);
         struct IconList_Entry *ent = (void*)MUIV_IconList_NextIcon_Start;
 
@@ -415,7 +416,7 @@ D(bug("[Wanderer]: %s()\n", __func__));
         if ((IPTR)ent == (IPTR)MUIV_IconList_NextIcon_End)
         {
             D(bug("[Wanderer] %s: ICONWINDOW_ACTION_OPEN: NextIcon returned MUIV_IconList_NextIcon_TAG_DONE)\n", __func__));
-            return;
+            return 0;
         }
 
         D(offset = strlen(ent->ile_IconEntry->ie_IconNode.ln_Name) - 5);
@@ -429,7 +430,7 @@ D(bug("[Wanderer]: %s()\n", __func__));
             {
                 if (ds)
                     DisplayBeep(ds);
-                return;
+                return 0;
             }
             struct Process *me = (struct Process *)FindTask(NULL);
             APTR wPtr = me->pr_WindowPtr;
@@ -446,20 +447,14 @@ D(bug("[Wanderer]: %s()\n", __func__));
                 me->pr_WindowPtr = wPtr;
                 if (ds)
                     DisplayBeep(ds);
-                return;
+                return 0;
             }
 
-            int len = strlen(ent->label);
-            windowTitle = AllocVec(len + 1, MEMF_CLEAR | MEMF_ANY);
-            strcpy(windowTitle, ent->label);
-            windowTitle[len] = '\0';
+            windowTitle = AROS_CONST_STRPTR(ent->label);
         }
         else
         {
-            int len = strlen(ent->ile_IconEntry->ie_IconNode.ln_Name);
-            windowTitle = AllocVec(len + 1, MEMF_CLEAR | MEMF_ANY);
-            strcpy(windowTitle, ent->ile_IconEntry->ie_IconNode.ln_Name);
-            windowTitle[len] = '\0';
+            windowTitle = AROS_CONST_STRPTR(ent->ile_IconEntry->ie_IconNode.ln_Name);
         }
 
 D(bug("[Wanderer] %s: ICONWINDOW_ACTION_OPEN: offset = %d, buf = %s\n", __func__, offset, windowTitle));
@@ -493,7 +488,7 @@ D(bug("[Wanderer] %s: ICONWINDOW_ACTION_OPEN: offset = %d, buf = %s\n", __func__
                                 SET(child, MUIA_Window_Activate, TRUE);
                             }
 
-                            return;
+                            return 0;
                         }
                     }
                 }
@@ -503,7 +498,9 @@ D(bug("[Wanderer] %s: ICONWINDOW_ACTION_OPEN: offset = %d, buf = %s\n", __func__
             }
             else
             {
-                strcpy(windowTitleBuffer, windowTitle);
+                if (strlen(AROS_CSTR(windowTitle)) >= sizeof(windowTitleBuffer))
+                    return 0;
+                CopyMem(windowTitle, windowTitleBuffer, strlen(AROS_CSTR(windowTitle)) + 1);
                 /* Open drawer in same window */
                 SET(obj, MUIA_IconWindow_Location, (IPTR) windowTitleBuffer);
             }
@@ -513,7 +510,7 @@ D(bug("[Wanderer] %s: ICONWINDOW_ACTION_OPEN: offset = %d, buf = %s\n", __func__
             BPTR newwd, oldwd;
             STRPTR path;
             
-            path = StrDup(ent->ile_IconEntry->ie_IconNode.ln_Name);
+            path = StrDup(AROS_CONST_STRPTR(ent->ile_IconEntry->ie_IconNode.ln_Name));
 
             if (path) {
                 /* Set the CurrentDir to the path of the executable to be started */
@@ -601,7 +598,7 @@ D(bug("[Wanderer] %s: ICONWINDOW_ACTION_OPEN: offset = %d, buf = %s\n", __func__
                         */
                     } /* if (argsCounted > 1) */
 
-                    if ( !OpenWorkbenchObjectA(ent->ile_IconEntry->ie_IconNode.ln_Name, argsTagList) )
+                    if ( !OpenWorkbenchObjectA(AROS_STRPTR_BUFFER(ent->ile_IconEntry->ie_IconNode.ln_Name), argsTagList) )
                     {
                         if ((ent->ile_IconEntry->ie_Flags & ICONENTRY_FLAG_ISONLYICON) &&
                             (ent->ile_IconEntry->ie_DiskObj->do_Type == WBDRAWER ||
@@ -633,12 +630,12 @@ D(bug("[Wanderer] %s: ICONWINDOW_ACTION_OPEN: offset = %d, buf = %s\n", __func__
     }
     else  if (msg->type == ICONWINDOW_ACTION_DIRUP)
     {
-        STRPTR actual_drawer = (STRPTR)XGET(obj, MUIA_IconWindow_Location);
-        STRPTR parent_drawer = strrchr(actual_drawer,'/');
-        STRPTR root_drawer = strrchr(actual_drawer,':');
+        char *actual_drawer = (char *)XGET(obj, MUIA_IconWindow_Location);
+        char *parent_drawer = actual_drawer ? strrchr(actual_drawer, '/') : NULL;
+        char *root_drawer = actual_drawer ? strrchr(actual_drawer, ':') : NULL;
 
         /* check if dir is not drive root dir */
-        if ( strlen(root_drawer) > 1 )
+        if (root_drawer && root_drawer[1])
         {
             /* check if second or third level directory*/
             if (!parent_drawer)
@@ -764,7 +761,7 @@ D(bug("[Wanderer] %s: ICONWINDOW_ACTION_OPEN: offset = %d, buf = %s\n", __func__
                             struct Node *s = AppList.lh_Head;
                             while (((succ = ((struct Node*) s)->ln_Succ) != NULL) && !fail)
                             {
-                                *flist ++ = ((struct AppW *) s)->name;
+                                *flist ++ = AROS_STRPTR_BUFFER(((struct AppW *) s)->name);
                                 s =  succ;
                             }
 
@@ -794,12 +791,13 @@ D(bug("[Wanderer] %s: win:<%s> first file:<%s> mx=%d my=%d\n", __func__,
         }
     }
 
+    return 0;
     AROS_USERFUNC_EXIT
 }
 
 AROS_UFH3
 (
-    void, Wanderer__HookFunc_StandardFunc,
+    IPTR, Wanderer__HookFunc_StandardFunc,
     AROS_UFHA(struct Hook *, hook, A0),
     AROS_UFHA(void *, dummy, A2),
     AROS_UFHA(void **, funcptr, A1)
@@ -810,12 +808,13 @@ AROS_UFH3
     void (*func) (ULONG *) = (void (*)(ULONG *)) (*funcptr);
     if (func) func((ULONG *)(funcptr + 1));
 
+    return 0;
     AROS_USERFUNC_EXIT
 }
 
 AROS_UFH3
 (
-    void, Wanderer__HookFunc_BackdropFunc,
+    IPTR, Wanderer__HookFunc_BackdropFunc,
     AROS_UFHA(struct Hook *, hook, A0),
     AROS_UFHA(void *, dummy, A2),
     AROS_UFHA(void **, funcptr, A1)
@@ -833,7 +832,7 @@ D(bug("[Wanderer] %s: Private data @ %x\n", __func__, data));
     if (!data->wd_WorkbenchWindow)
     {
 D(bug("[Wanderer] %s: No Workbench Window\n", __func__));
-        return;
+        return 0;
     }
 
     wb_iscurrentlybd = (BOOL)XGET(data->wd_WorkbenchWindow, MUIA_IconWindow_IsBackdrop);
@@ -901,6 +900,7 @@ D(bug("[Wanderer] %s: Making Workbench window visable..\n", __func__));
             SET(_WandererIntern_AppObj, MUIA_Wanderer_ActiveWindow, data->wd_WorkbenchWindow);
         }
     }
+    return 0;
     AROS_USERFUNC_EXIT
 }
 
@@ -975,7 +975,7 @@ STRPTR GetScreenTitle(VOID)
     __availMem = AvailMem(MEMF_FAST);
     fmtlarge(fast, __availMem);
 
-    sprintf(title, _(MSG_SCREENTITLE), chip, fast);
+    snprintf(AROS_CHAR_BUFFER(title), sizeof(title), AROS_CSTR(_(MSG_SCREENTITLE)), chip, fast);
 
     return title;
 }
@@ -986,17 +986,11 @@ STRPTR GetUserScreenTitle(Object *self)
 {
   /*Work in progress :-)
    */
-    char *screentitlestr = NULL;
-    int screentitleleng;
+    STRPTR screentitlestr = NULL;
 
     GET(self, MUIA_IconWindowExt_ScreenTitle_String, &screentitlestr);
 
-    if (screentitlestr == NULL)
-        screentitlestr = "";
-
-    screentitleleng = strlen(screentitlestr);
-
-    if (screentitleleng<1)
+    if (!screentitlestr || !*screentitlestr)
     {
         return GetScreenTitle();
     }
@@ -1072,7 +1066,7 @@ void execute_open_with_command(BPTR cd, STRPTR contents)
 
     OpenWorkbenchObject
       (
-        "WANDERER:Tools/ExecuteCommand",
+        (UBYTE[]){"WANDERER:Tools/ExecuteCommand"},
         WBOPENA_ArgLock, (IPTR) lock,
         WBOPENA_ArgName, (IPTR) contents,
         TAG_DONE
@@ -1110,12 +1104,7 @@ void wanderer_menufunc_wanderer_shell(STRPTR *cd_ptr)
     STRPTR dr = ( STRPTR )XGET( win, MUIA_IconWindow_Location );
     BPTR cd, olddir;
 
-    if (!dr)
-    {
-        dr = "";
-    }
-
-    cd = Lock(dr, ACCESS_READ);
+    cd = Lock(dr ? dr : (UBYTE[]){0}, ACCESS_READ);
     olddir = CurrentDir(cd);
     Execute("", BNULL, BNULL);
     CurrentDir(olddir);
@@ -1169,7 +1158,7 @@ D(bug("[Wanderer] %s: Can't call WBNewDrawer: the active window isn't open\n", _
 
     OpenWorkbenchObject
       (
-        "SYS:System/Find",
+        (UBYTE[]){"SYS:System/Find"},
         // WBOPENA_ArgLock, (IPTR) lock,
         // WBOPENA_ArgName, 0,
         TAG_DONE
@@ -1207,7 +1196,7 @@ D(bug("[Wanderer] %s: Can't call WBNewDrawer: the active window isn't open\n", _
     lock = Lock(dr, ACCESS_READ);
     OpenWorkbenchObject
       (
-        "WANDERER:Tools/WBNewDrawer",
+        (UBYTE[]){"WANDERER:Tools/WBNewDrawer"},
         WBOPENA_ArgLock, (IPTR) lock,
         WBOPENA_ArgName, 0,
         TAG_DONE
@@ -1223,31 +1212,26 @@ void wanderer_menufunc_window_openparent(STRPTR *cdptr)
     Object *win = (Object *) XGET(_WandererIntern_AppObj, MUIA_Wanderer_ActiveWindow);
     STRPTR dr = ( STRPTR )XGET( win, MUIA_IconWindow_Location );
 
-    IPTR  path_len=0;
-    STRPTR  last_letter=NULL;
+    size_t path_len;
     STRPTR thispath;
     STRPTR buf;
     Object *cstate;
     Object *child;
     BOOL foundSlash, foundColon;
-    int i = 0;
+    size_t i;
 
 D(bug("[Wanderer]: %s()\n", __func__));
 
-    last_letter = &dr[ strlen(dr) - 1 ];
-
+    if (!dr || !*dr || dr[strlen(AROS_CSTR(dr)) - 1] == ':')
+        return;
     thispath = FilePart(dr);
+    if (!thispath || thispath == dr)
+        return;
+    path_len = thispath - dr;
+    if (dr[path_len - 1] == '/')
+        --path_len;
 
-    if (*last_letter==0x3a) return; /* Top Drawer has no parent to open */
-
-    last_letter = &thispath[strlen(thispath)-1];
-
-    if (*last_letter==0x3a)
-       path_len = (IPTR)(thispath-(IPTR)(dr));
-    else
-       path_len = (IPTR)((thispath-(IPTR)(dr))-1);
-
-    buf = AllocVec((path_len+1),MEMF_PUBLIC|MEMF_CLEAR);
+    buf = AllocVec((path_len+2),MEMF_PUBLIC|MEMF_CLEAR);
     if (buf == NULL)
         return;
     CopyMem(dr, buf, path_len);
@@ -1261,12 +1245,7 @@ D(bug("[Wanderer]: %s()\n", __func__));
     }
     if ( !foundColon && !foundSlash )
     {
-        STRPTR newbuf = AllocVec ((path_len + 2), MEMF_PUBLIC|MEMF_CLEAR);
-        if (newbuf == NULL)
-            return;
-        sprintf(newbuf,"%s:",buf);
-        FreeVec(buf);
-        buf = newbuf;
+        buf[path_len] = ':';
     }
     // Done with path correction check
 
@@ -1868,12 +1847,12 @@ void wanderer_menufunc_icon_rename(void)
             }
             else if (entry->type == ST_ROOT)
             {
-                STRPTR diskname = entry->ile_IconEntry->ie_IconNode.ln_Name;
+                STRPTR diskname = AROS_STRPTR_BUFFER(entry->ile_IconEntry->ie_IconNode.ln_Name);
                 BPTR lock = Lock(diskname, ACCESS_READ);
 
                 OpenWorkbenchObject
                 (
-                    "WANDERER:Tools/WBRename",
+                    (UBYTE[]){"WANDERER:Tools/WBRename"},
                     WBOPENA_ArgLock, (IPTR) lock,
                     WBOPENA_ArgName, (IPTR) "",
                     TAG_DONE
@@ -1884,7 +1863,7 @@ void wanderer_menufunc_icon_rename(void)
             else
             {
                 BOOL isInfoFile = FALSE;
-                STRPTR filename = entry->ile_IconEntry->ie_IconNode.ln_Name;
+                STRPTR filename = AROS_STRPTR_BUFFER(entry->ile_IconEntry->ie_IconNode.ln_Name);
 
                 if (!FileExists(filename)) {
                     // Check if the file selected is an info file
@@ -1901,7 +1880,7 @@ void wanderer_menufunc_icon_rename(void)
 
                 OpenWorkbenchObject
                 (
-                    "WANDERER:Tools/WBRename",
+                    (UBYTE[]){"WANDERER:Tools/WBRename"},
                     WBOPENA_ArgLock, (IPTR) parent,
                     WBOPENA_ArgName, (IPTR) FilePart(filename),
                     TAG_DONE
@@ -1947,23 +1926,22 @@ void wanderer_menufunc_icon_information()
                 BPTR lock, parent;
                 STRPTR name, file;
 
-                file = entry->ile_IconEntry->ie_IconNode.ln_Name;
+                file = AROS_STRPTR_BUFFER(entry->ile_IconEntry->ie_IconNode.ln_Name);
                 D(bug("[Wanderer] %s: Trying with '%s'\n", __func__, file));
 
                 if ((lock = Lock(file, ACCESS_READ)) == BNULL)
                 {
-                    ULONG flen = strlen(file);
+                    size_t flen = strlen(AROS_CSTR(file));
                     D(bug("[Wanderer] %s: couldnt lock '%s'\n", __func__, file));
                     if ((flen > 5)
-                        && (strcmp(file + flen - 5, ".info") != 0)
+                        && (strcmp(AROS_CSTR(file + flen - 5), ".info") != 0)
                         && (file[flen -1] != ':'))
                     {
                         STRPTR tmp;
                         D(bug("[Wanderer] %s: not a '.info' file or device - check if there is a '.info'..\n", __func__));
-                        tmp = AllocVec(flen + 6, MEMF_CLEAR);
+                        tmp = ConstructInfofileName(file);
                         if (tmp == NULL) return;
 
-                        sprintf(tmp, "%s.info", file);
                         D(bug("[Wanderer] %s: Trying with '%s'\n", __func__, tmp));
                         lock = Lock(tmp, ACCESS_READ);
                         FreeVec(tmp);
@@ -2138,7 +2116,7 @@ void wanderer_menufunc_icon_leaveout(void)
 
                     if ((linebuf = AllocMem(BDRPLINELEN_MAX, MEMF_PUBLIC)) != NULL)
                     {
-                        while (FGets(bdrp_lock, linebuf, BDRPLINELEN_MAX))
+                        while (FGets(bdrp_lock, AROS_STRPTR_BUFFER(linebuf), BDRPLINELEN_MAX))
                         {
                             bdrpeNode = AllocMem(sizeof(struct DesktopLinkIcon_Entry), MEMF_CLEAR);
                             if (bdrpeNode != NULL)
@@ -2373,7 +2351,7 @@ void wanderer_menufunc_icon_putaway(void)
 
                 if ((linebuf = AllocMem(BDRPLINELEN_MAX, MEMF_PUBLIC)) != NULL)
                 {
-                    while (FGets(bdrp_lock, linebuf, BDRPLINELEN_MAX))
+                    while (FGets(bdrp_lock, AROS_STRPTR_BUFFER(linebuf), BDRPLINELEN_MAX))
                     {
                         bdrpeNode = AllocMem(sizeof(struct DesktopLinkIcon_Entry), MEMF_CLEAR);
                         if (bdrpeNode != NULL)
@@ -2598,8 +2576,8 @@ void wanderer_menufunc_icon_delete(void)
     if ((IPTR)entry == MUIV_IconList_NextIcon_End)
         return;
 
-    displayCopyHook.h_Entry = (HOOKFUNC) Wanderer__HookFunc_DisplayCopyFunc;
-    displayAskHook.h_Entry = (HOOKFUNC) Wanderer__HookFunc_AskModeFunc;
+    displayCopyHook.h_Entry = Wanderer__HookFunc_DisplayCopyFunc;
+    displayAskHook.h_Entry = Wanderer__HookFunc_AskModeFunc;
     
     opModes.deletemode = OPMODE_ASK;
     opModes.protectmode = OPMODE_ASK;
@@ -2631,7 +2609,7 @@ void wanderer_menufunc_icon_delete(void)
                 if (entry->type != ILE_TYPE_APPICON)
                 {
                     /* delete via filesystems.c */
-                    DeleteContent(entry->ile_IconEntry->ie_IconNode.ln_Name, &opModes, &displayAskHook, &displayCopyHook, &dobjects);
+                    DeleteContent(AROS_CONST_STRPTR(entry->ile_IconEntry->ie_IconNode.ln_Name), &opModes, &displayAskHook, &displayCopyHook, &dobjects);
                     updatedIcons++;
                 }
                 else
@@ -2677,7 +2655,7 @@ void wanderer_menufunc_icon_format(void)
                Just object name is empty string and its parent is device's root. */
             OpenWorkbenchObject
               (
-                "SYS:System/Format",
+                (UBYTE[]){"SYS:System/Format"},
                 WBOPENA_ArgLock, (IPTR) lock,
                 WBOPENA_ArgName, lock ? (IPTR)"" : (IPTR)entry->ile_IconEntry->ie_IconNode.ln_Name,
                 TAG_DONE
@@ -2721,7 +2699,7 @@ void wanderer_menufunc_icon_emptytrash(void)
 void wanderer_menufunc_wanderer_AROS_guisettings(void)
 {
     //DoMethod(_WandererIntern_AppObj, MUIM_Application_OpenConfigWindow);
-    OpenWorkbenchObject("SYS:Prefs/Zune",
+    OpenWorkbenchObject((UBYTE[]){"SYS:Prefs/Zune"},
                 WBOPENA_ArgName, (IPTR) "WANDERER",
                 TAG_DONE);
 }
@@ -2730,7 +2708,7 @@ void wanderer_menufunc_wanderer_AROS_guisettings(void)
 ///wanderer_menufunc_wanderer_AROS_about()
 void wanderer_menufunc_wanderer_AROS_about(void)
 {
-    OpenWorkbenchObject("SYS:System/About",
+    OpenWorkbenchObject((UBYTE[]){"SYS:System/About"},
                 TAG_DONE);
 }
 ///
@@ -2859,7 +2837,7 @@ void wanderer_menufunc_wanderer_about(Object **pwand)
 ///wanderer_menufunc_wanderer_quit()
 void wanderer_menufunc_wanderer_quit(void)
 {
-    if (OpenWorkbenchObject("WANDERER:Tools/Quit", TAG_DONE))
+    if (OpenWorkbenchObject((UBYTE[]){"WANDERER:Tools/Quit"}, TAG_DONE))
     {
         ;
     }
@@ -3075,7 +3053,7 @@ VOID Wanderer__Func_UpdateMenuStates(Object *WindowObj, Object *IconlistObj)
 {
     IPTR   isRoot = 0, current_DispFlags = 0, current_SortFlags = 0;
     Object *current_Menustrip = NULL, *current_MenuItem = NULL;
-    struct IconList_Entry *icon_entry    = (IPTR)MUIV_IconList_NextIcon_Start;
+    struct IconList_Entry *icon_entry    = (struct IconList_Entry *)MUIV_IconList_NextIcon_Start;
     ULONG iconmenustate = 0xFFFFFFFF; /* All enabled */
     LONG selectedcount = 0;
 
@@ -3254,7 +3232,7 @@ VOID Wanderer__Func_UpdateMenuStates(Object *WindowObj, Object *IconlistObj)
 
 AROS_UFH3
 (
-    ULONG, Wanderer__HookFunc_UpdateMenuStatesFunc,
+    IPTR, Wanderer__HookFunc_UpdateMenuStatesFunc,
     AROS_UFHA(struct Hook *,    hook,   A0),
     AROS_UFHA(APTR *,           obj,    A2),
     AROS_UFHA(APTR,             param,  A1)
@@ -3330,9 +3308,9 @@ D(bug("[Wanderer] %s: FSHandlerList @ %p\n", __func__, &_WandererIntern_FSHandle
         }
 
         /*-- Setup hooks structures ----------------------------------------*/
-        _WandererIntern_hook_standard.h_Entry = (HOOKFUNC) Wanderer__HookFunc_StandardFunc;
-        _WandererIntern_hook_action.h_Entry   = (HOOKFUNC) Wanderer__HookFunc_ActionFunc;
-        _WandererIntern_hook_backdrop.h_Entry   = (HOOKFUNC) Wanderer__HookFunc_BackdropFunc;
+        _WandererIntern_hook_standard.h_Entry = Wanderer__HookFunc_StandardFunc;
+        _WandererIntern_hook_action.h_Entry   = Wanderer__HookFunc_ActionFunc;
+        _WandererIntern_hook_backdrop.h_Entry   = Wanderer__HookFunc_BackdropFunc;
 
         // ---
         if ((data->wd_CommandPort = CreateMsgPort()) == NULL)
@@ -3584,7 +3562,7 @@ IPTR Wanderer__MUIM_Wanderer_HandleTimer
         GET(child, MUIA_Window_ScreenTitle, &current_title);
 //        D(bug("[Wanderer] Current title %s\n", current_title));
 
-        if ((current_title == NULL) || (strcmp(current_title, scr_title) != 0))
+        if ((current_title == NULL) || (strcmp(AROS_CSTR(current_title), AROS_CSTR(scr_title)) != 0))
         {
             /* Limit the menu bar flickering */
             SET(child, MUIA_Window_ScreenTitle, (IPTR) scr_title);
@@ -3661,7 +3639,7 @@ D(bug("[Wanderer] %s: WBHM_TYPE_UPDATE\n", __func__));
                         case WBDISK:
                         case WBDRAWER:
                         case WBGARBAGE:
-                            length = strlen(name);
+                            length = strlen(AROS_CSTR(name));
                             windowned = TRUE;
                             break;
                         case WBAPPICON:
@@ -3688,8 +3666,8 @@ D(bug("[Wanderer] %s: name = %s, length = %ld\n", __func__, name, length));
                                 if
                                 (
                                     child_drawer != NULL
-                                    && strncmp(name, child_drawer, length) == 0
-                                    && strlen(child_drawer) == length
+                                    && strncmp(AROS_CSTR(name), AROS_CSTR(child_drawer), length) == 0
+                                    && strlen(AROS_CSTR(child_drawer)) == length
                                 )
                                 {
                                     Object *iconlist = (Object *) XGET(child, MUIA_IconWindow_IconList);
@@ -3803,7 +3781,7 @@ D(bug("[Wanderer] %s: got FS notification ('%s' @ 0x%p) userdata = 0x%p!\n", __f
         {
             ForeachNode(&_WandererIntern_FSHandlerList, nodeFSHandler)
             {
-                if (strcmp(notifyMessage->nm_NReq->nr_Name, nodeFSHandler->fshn_Node.ln_Name) == 0)
+                if (strcmp(AROS_CSTR(notifyMessage->nm_NReq->nr_Name), nodeFSHandler->fshn_Node.ln_Name) == 0)
                 {
                     D(bug("[Wanderer] %s: Notification for special handler for '%s'\n",
                           __func__, notifyMessage->nm_NReq->nr_Name));
@@ -3834,46 +3812,46 @@ Object * Wanderer__Func_CreateWandererIntuitionMenu( BOOL isRoot, BOOL isBackdro
     if ( isRoot )
     {
         struct NewMenu nm[] = {
-            {NM_TITLE,          _(MSG_MEN_WANDERER) },
+            {NM_TITLE,          _(MSG_MEN_WANDERER), NULL, 0, 0, NULL },
                 {NM_ITEM,       _(MSG_MEN_BACKDROP),    _(MSG_MEN_SC_BACKDROP)  , _NewWandIntMenu__OPTION_BACKDROP      , 0, (APTR) MEN_WANDERER_BACKDROP },
                 {NM_ITEM,       _(MSG_MEN_EXECUTE),     _(MSG_MEN_SC_EXECUTE)   , 0                                     , 0, (APTR) MEN_WANDERER_EXECUTE },
                 {NM_ITEM,       _(MSG_MEN_SHELL),       _(MSG_MEN_SC_SHELL)     , 0                                     , 0, (APTR) MEN_WANDERER_SHELL },
-                {NM_ITEM,       "AROS" },
+                {NM_ITEM,       AROS_CONST_STRPTR("AROS"), NULL, 0, 0, NULL },
                     {NM_SUB,    _(MSG_MEN_ABOUT),       NULL                    , 0                                     , 0, (APTR) MEN_WANDERER_AROS_ABOUT },
                     {NM_SUB,    _(MSG_MEN_GUISET),      NULL                    , 0                                     , 0, (APTR) MEN_WANDERER_AROS_GUISETTINGS },
                 {NM_ITEM,       _(MSG_MEN_ABOUT),       NULL                    , 0                                     , 0, (APTR) MEN_WANDERER_ABOUT },
                 {NM_ITEM,       _(MSG_MEN_QUIT) ,       _(MSG_MEN_SC_QUIT)      , 0                                     , 0, (APTR) MEN_WANDERER_QUIT },
                 {NM_ITEM,       _(MSG_MEN_SHUTDOWN),    NULL                    , 0                                        , 0, (APTR) MEN_WANDERER_SHUTDOWN },
-                {NM_TITLE,      _(MSG_MEN_WINDOW),      NULL                    , 0 },
+                {NM_TITLE,      _(MSG_MEN_WINDOW),      NULL                    , 0 , 0, NULL },
                 {NM_ITEM,       _(MSG_MEN_UPDATE),      NULL                    , 0                                     , 0, (APTR) MEN_WINDOW_UPDATE },
-                {NM_ITEM,       NM_BARLABEL },
+                {NM_ITEM,       NM_BARLABEL, NULL, 0, 0, NULL },
                 {NM_ITEM,       _(MSG_MEN_CONTENTS),    _(MSG_MEN_SC_CONTENTS)  , 0                                     , 0, (APTR) MEN_WINDOW_SELECT },
                 {NM_ITEM,       _(MSG_MEN_CLRSEL),      _(MSG_MEN_SC_CLRSEL)    , 0                                     , 0, (APTR) MEN_WINDOW_CLEAR },
-                {NM_ITEM,       NM_BARLABEL },
-                {NM_ITEM,       _(MSG_MEN_SNAPSHT) },
+                {NM_ITEM,       NM_BARLABEL, NULL, 0, 0, NULL },
+                {NM_ITEM,       _(MSG_MEN_SNAPSHT), NULL, 0, 0, NULL },
                     {NM_SUB,    _(MSG_MEN_WINDOW),      NULL                    , 0                                     , 0, (APTR) MEN_WINDOW_SNAP_WIN },
                     {NM_SUB,    _(MSG_MEN_ALL),         NULL                    , 0                                     , 0, (APTR) MEN_WINDOW_SNAP_ALL },
-                {NM_ITEM,       NM_BARLABEL },
-                {NM_ITEM,       _(MSG_MEN_VIEW) },
+                {NM_ITEM,       NM_BARLABEL, NULL, 0, 0, NULL },
+                {NM_ITEM,       _(MSG_MEN_VIEW), NULL, 0, 0, NULL },
                     {NM_SUB,    _(MSG_MEN_ICVIEW),      NULL                    , CHECKIT|CHECKED                       , ~((1 << 0)|(1 << 3)), (APTR) MEN_WINDOW_VIEW_ICON },
                     {NM_SUB,    _(MSG_MEN_DCVIEW),      NULL                    , CHECKIT|NM_ITEMDISABLED               , ~((1 << 1)|(1 << 3)), (APTR) MEN_WINDOW_VIEW_DETAIL },
-                    {NM_SUB,    NM_BARLABEL },
+                    {NM_SUB,    NM_BARLABEL, NULL, 0, 0, NULL },
                     {NM_SUB,    _(MSG_MEN_ALLFIL),      NULL                    , _NewWandIntMenu__OPTION_SHOWALL|NM_ITEMDISABLED, 0, (APTR) MEN_WINDOW_VIEW_ALL },
-                {NM_ITEM,       _(MSG_MEN_SORTIC) },
+                {NM_ITEM,       _(MSG_MEN_SORTIC), NULL, 0, 0, NULL },
                     {NM_SUB,    _(MSG_MEN_CLNUP),       _(MSG_MEN_SC_CLNUP)     , 0                                     , 0, (APTR) MEN_WINDOW_SORT_NOW },
                     {NM_SUB,    _(MSG_MEN_ICONSORTING), NULL                    , CHECKIT|MENUTOGGLE|CHECKED            , 0, (APTR) MEN_WINDOW_SORT_ENABLE },
-                    {NM_SUB,    NM_BARLABEL },
+                    {NM_SUB,    NM_BARLABEL, NULL, 0, 0, NULL },
                     {NM_SUB,    _(MSG_MEN_BYNAME),      NULL                    , CHECKIT                               , ~((1 << 3)|(1 << 1)|(1 << 8)|(1 << 9)|(1 << 10)), (APTR) MEN_WINDOW_SORT_NAME },
                     {NM_SUB,    _(MSG_MEN_BYDATE),      NULL                    , CHECKIT|NM_ITEMDISABLED               , ~((1 << 4)|(1 << 1)|(1 << 8)|(1 << 9)|(1 << 10)), (APTR) MEN_WINDOW_SORT_DATE },
                     {NM_SUB,    _(MSG_MEN_BYSIZE),      NULL                    , CHECKIT|NM_ITEMDISABLED               , ~((1 << 5)|(1 << 1)|(1 << 8)|(1 << 9)|(1 << 10)), (APTR) MEN_WINDOW_SORT_SIZE },
                     {NM_SUB,    _(MSG_MEN_BYTYPE),      NULL                    , CHECKIT|NM_ITEMDISABLED               , ~((1 << 6)|(1 << 1)|(1 << 8)|(1 << 9)|(1 << 10)), (APTR) MEN_WINDOW_SORT_TYPE },
-                    {NM_SUB,    NM_BARLABEL },
+                    {NM_SUB,    NM_BARLABEL, NULL, 0, 0, NULL },
                     {NM_SUB,    _(MSG_MEN_REVERSE),     NULL                    , CHECKIT|MENUTOGGLE                    , 0, (APTR) MEN_WINDOW_SORT_REVERSE },
                     {NM_SUB,    _(MSG_MEN_DRWFRST),     NULL                    , CHECKIT|MENUTOGGLE|NM_ITEMDISABLED    , 0, (APTR) MEN_WINDOW_SORT_TOPDRAWERS },
                     {NM_SUB,    _(MSG_MEN_GROUPICONS),  NULL                    , CHECKIT|MENUTOGGLE|NM_ITEMDISABLED    , 0, (APTR) MEN_WINDOW_SORT_GROUP },
-                {NM_ITEM,       NM_BARLABEL },
+                {NM_ITEM,       NM_BARLABEL, NULL, 0, 0, NULL },
                 {NM_ITEM,       _(MSG_MEN_FIND),        _(MSG_MEN_SC_FIND)      , 0                                     , 0, (APTR) MEN_WINDOW_FIND },
-            {NM_TITLE,          _(MSG_MEN_ICON),        NULL                    , 0 },
+            {NM_TITLE,          _(MSG_MEN_ICON),        NULL                    , 0 , 0, NULL },
                 {NM_ITEM,       _(MSG_MEN_OPEN),        _(MSG_MEN_SC_OPEN)      , NM_ITEMDISABLED                       , 0, (APTR) MEN_ICON_OPEN },
                 {NM_ITEM,       _(MSG_MEN_RENAME),      _(MSG_MEN_SC_RENAME)    , NM_ITEMDISABLED                       , 0, (APTR) MEN_ICON_RENAME },
                 {NM_ITEM,       _(MSG_MEN_INFO),        _(MSG_MEN_SC_INFO)      , NM_ITEMDISABLED                       , 0, (APTR) MEN_ICON_INFORMATION },
@@ -3881,11 +3859,11 @@ Object * Wanderer__Func_CreateWandererIntuitionMenu( BOOL isRoot, BOOL isBackdro
                 {NM_ITEM,       _(MSG_MEN_UNSNAPSHOT),  _(MSG_MEN_SC_UNSNAPSHOT), NM_ITEMDISABLED                       , 0, (APTR) MEN_ICON_UNSNAPSHOT },
                 {NM_ITEM,       _(MSG_MEN_LEAVE_OUT),   _(MSG_MEN_SC_LEAVE_OUT) , NM_ITEMDISABLED                       , 0, (APTR) MEN_ICON_LEAVEOUT },
                 {NM_ITEM,       _(MSG_MEN_PUT_AWAY),    _(MSG_MEN_SC_PUT_AWAY)  , NM_ITEMDISABLED                       , 0, (APTR) MEN_ICON_PUTAWAY },
-                {NM_ITEM,       NM_BARLABEL },
+                {NM_ITEM,       NM_BARLABEL, NULL, 0, 0, NULL },
                 {NM_ITEM,       _(MSG_MEN_DELETE),      NULL                    , NM_ITEMDISABLED                       , 0, (APTR) MEN_ICON_DELETE },
                 {NM_ITEM,       _(MSG_MEN_FORMAT),      NULL                    , NM_ITEMDISABLED                       , 0, (APTR) MEN_ICON_FORMAT },
                 {NM_ITEM,       _(MSG_EMPTY_TRASH),     NULL                    , NM_ITEMDISABLED                       , 0, (APTR) MEN_ICON_EMPTYTRASH},
-            {NM_TITLE,          _(MSG_MEN_TOOLS),       NULL                    , NM_MENUDISABLED },
+            {NM_TITLE,          _(MSG_MEN_TOOLS),       NULL                    , NM_MENUDISABLED , 0, NULL },
             {NM_END}
         };
         _NewWandIntMenu__menustrip = MUI_MakeObject(MUIO_MenustripNM, nm, (IPTR) NULL);
@@ -3893,49 +3871,49 @@ Object * Wanderer__Func_CreateWandererIntuitionMenu( BOOL isRoot, BOOL isBackdro
     else
     {
         struct NewMenu nm[] = {
-            {NM_TITLE,          _(MSG_MEN_WANDERER) },
+            {NM_TITLE,          _(MSG_MEN_WANDERER), NULL, 0, 0, NULL },
                 {NM_ITEM,       _(MSG_MEN_BACKDROP),    _(MSG_MEN_SC_BACKDROP)  , _NewWandIntMenu__OPTION_BACKDROP      , 0, (APTR) MEN_WANDERER_BACKDROP },
                 {NM_ITEM,       _(MSG_MEN_EXECUTE),     _(MSG_MEN_SC_EXECUTE)   , 0                                     , 0, (APTR) MEN_WANDERER_EXECUTE },
                 {NM_ITEM,       _(MSG_MEN_SHELL),       _(MSG_MEN_SC_SHELL)     , 0                                     , 0, (APTR) MEN_WANDERER_SHELL },
-                {NM_ITEM,       "AROS" },
+                {NM_ITEM,       AROS_CONST_STRPTR("AROS"), NULL, 0, 0, NULL },
                     {NM_SUB,    _(MSG_MEN_ABOUT),       NULL                    , 0                                     , 0, (APTR) MEN_WANDERER_AROS_ABOUT },
                     {NM_SUB,    _(MSG_MEN_GUISET),      NULL                    , 0                                     , 0, (APTR) MEN_WANDERER_AROS_GUISETTINGS },
                 {NM_ITEM,       _(MSG_MEN_ABOUT),       NULL                    , 0                                     , 0, (APTR) MEN_WANDERER_ABOUT },
                 {NM_ITEM,       _(MSG_MEN_QUIT) ,       _(MSG_MEN_SC_QUIT)      , 0                                     , 0, (APTR) MEN_WANDERER_QUIT },
                 {NM_ITEM,       _(MSG_MEN_SHUTDOWN),    NULL                        , 0                                        , 0, (APTR) MEN_WANDERER_SHUTDOWN },
-            {NM_TITLE,          _(MSG_MEN_WINDOW),      NULL                    , 0 },
+            {NM_TITLE,          _(MSG_MEN_WINDOW),      NULL                    , 0 , 0, NULL },
                 {NM_ITEM,       _(MSG_MEN_NEWDRAW),     _(MSG_MEN_SC_NEWDRAW)   , 0                                     , 0, (APTR) MEN_WINDOW_NEW_DRAWER },
                 {NM_ITEM,       _(MSG_MEN_OPENPAR),     NULL                    , 0                                     , 0, (APTR) MEN_WINDOW_OPEN_PARENT },
                 {NM_ITEM,       _(MSG_MEN_CLOSE),       _(MSG_MEN_SC_CLOSE)     , 0                                     , 0, (APTR) MEN_WINDOW_CLOSE },
                 {NM_ITEM,       _(MSG_MEN_UPDATE),      NULL                    , 0                                     , 0, (APTR) MEN_WINDOW_UPDATE },
-                {NM_ITEM,       NM_BARLABEL },
+                {NM_ITEM,       NM_BARLABEL, NULL, 0, 0, NULL },
                 {NM_ITEM,       _(MSG_MEN_CONTENTS),    _(MSG_MEN_SC_CONTENTS)  , 0                                     , 0, (APTR) MEN_WINDOW_SELECT },
                 {NM_ITEM,       _(MSG_MEN_CLRSEL),      _(MSG_MEN_SC_CLRSEL)    , 0                                     , 0, (APTR) MEN_WINDOW_CLEAR },
-                {NM_ITEM,       NM_BARLABEL },
-                {NM_ITEM,       _(MSG_MEN_SNAPSHT) },
+                {NM_ITEM,       NM_BARLABEL, NULL, 0, 0, NULL },
+                {NM_ITEM,       _(MSG_MEN_SNAPSHT), NULL, 0, 0, NULL },
                     {NM_SUB,    _(MSG_MEN_WINDOW),      NULL                    , 0                                     , 0, (APTR) MEN_WINDOW_SNAP_WIN },
                     {NM_SUB,    _(MSG_MEN_ALL),         NULL                    , 0                                     , 0, (APTR) MEN_WINDOW_SNAP_ALL },
-                {NM_ITEM,       NM_BARLABEL },
-                {NM_ITEM,       _(MSG_MEN_VIEW)},
+                {NM_ITEM,       NM_BARLABEL, NULL, 0, 0, NULL },
+                {NM_ITEM,       _(MSG_MEN_VIEW), NULL, 0, 0, NULL },
                     {NM_SUB,    _(MSG_MEN_ICVIEW),      NULL                    , CHECKIT|CHECKED                       ,~((1 << 0)|(1 << 3)), (APTR) MEN_WINDOW_VIEW_ICON },
                     {NM_SUB,    _(MSG_MEN_DCVIEW),      NULL                    , CHECKIT                                       ,~((1 << 1)|(1 << 3)), (APTR) MEN_WINDOW_VIEW_DETAIL },
-                    {NM_SUB,    NM_BARLABEL },
+                    {NM_SUB,    NM_BARLABEL, NULL, 0, 0, NULL },
                     {NM_SUB,    _(MSG_MEN_ALLFIL),      NULL                    , _NewWandIntMenu__OPTION_SHOWALL       , 0, (APTR) MEN_WINDOW_VIEW_ALL },
-                {NM_ITEM,       _(MSG_MEN_SORTIC)},
+                {NM_ITEM,       _(MSG_MEN_SORTIC), NULL, 0, 0, NULL },
                     {NM_SUB,    _(MSG_MEN_CLNUP),       _(MSG_MEN_SC_CLNUP)     , 0                                     , 0, (APTR) MEN_WINDOW_SORT_NOW },
                     {NM_SUB,    _(MSG_MEN_ICONSORTING), NULL                    , CHECKIT|MENUTOGGLE|CHECKED            , 0, (APTR) MEN_WINDOW_SORT_ENABLE },
-                    {NM_SUB,    NM_BARLABEL },
+                    {NM_SUB,    NM_BARLABEL, NULL, 0, 0, NULL },
                     {NM_SUB,    _(MSG_MEN_BYNAME),      NULL                    , CHECKIT                               , ~((1 << 3)|(1 << 1)|(1 << 8)|(1 << 9)|(1 << 10)), (APTR) MEN_WINDOW_SORT_NAME },
                     {NM_SUB,    _(MSG_MEN_BYDATE),      NULL                    , CHECKIT                               , ~((1 << 4)|(1 << 1)|(1 << 8)|(1 << 9)|(1 << 10)), (APTR) MEN_WINDOW_SORT_DATE },
                     {NM_SUB,    _(MSG_MEN_BYSIZE),      NULL                    , CHECKIT                               , ~((1 << 5)|(1 << 1)|(1 << 8)|(1 << 9)|(1 << 10)), (APTR) MEN_WINDOW_SORT_SIZE },
                     {NM_SUB,    _(MSG_MEN_BYTYPE),      NULL                    , CHECKIT|NM_ITEMDISABLED               , ~((1 << 6)|(1 << 1)|(1 << 8)|(1 << 9)|(1 << 10)), (APTR) MEN_WINDOW_SORT_TYPE },
-                    {NM_SUB,    NM_BARLABEL },
+                    {NM_SUB,    NM_BARLABEL, NULL, 0, 0, NULL },
                     {NM_SUB,    _(MSG_MEN_REVERSE),     NULL                    , CHECKIT|MENUTOGGLE                    , 0, (APTR) MEN_WINDOW_SORT_REVERSE },
                     {NM_SUB,    _(MSG_MEN_DRWFRST),     NULL                    , CHECKIT|MENUTOGGLE|CHECKED            , 0, (APTR) MEN_WINDOW_SORT_TOPDRAWERS },
                     {NM_SUB,    _(MSG_MEN_GROUPICONS),  NULL                    , CHECKIT|MENUTOGGLE|NM_ITEMDISABLED    , 0, (APTR) MEN_WINDOW_SORT_GROUP },
-                {NM_ITEM,       NM_BARLABEL },
+                {NM_ITEM,       NM_BARLABEL, NULL, 0, 0, NULL },
                 {NM_ITEM,       _(MSG_MEN_FIND),        _(MSG_MEN_SC_FIND)      , 0                                     , 0, (APTR) MEN_WINDOW_FIND },
-            {NM_TITLE,          _(MSG_MEN_ICON),        NULL                    , 0 },
+            {NM_TITLE,          _(MSG_MEN_ICON),        NULL                    , 0 , 0, NULL },
                 {NM_ITEM,       _(MSG_MEN_OPEN),        _(MSG_MEN_SC_OPEN)      , NM_ITEMDISABLED                       , 0, (APTR) MEN_ICON_OPEN },
                 {NM_ITEM,       _(MSG_MEN_RENAME),      _(MSG_MEN_SC_RENAME)    , NM_ITEMDISABLED                       , 0, (APTR) MEN_ICON_RENAME },
                 {NM_ITEM,       _(MSG_MEN_INFO),        _(MSG_MEN_SC_INFO)      , NM_ITEMDISABLED                       , 0, (APTR) MEN_ICON_INFORMATION },
@@ -3943,11 +3921,11 @@ Object * Wanderer__Func_CreateWandererIntuitionMenu( BOOL isRoot, BOOL isBackdro
                 {NM_ITEM,       _(MSG_MEN_UNSNAPSHOT),  _(MSG_MEN_SC_UNSNAPSHOT), NM_ITEMDISABLED                       , 0, (APTR) MEN_ICON_UNSNAPSHOT },
                 {NM_ITEM,       _(MSG_MEN_LEAVE_OUT),   _(MSG_MEN_SC_LEAVE_OUT) , NM_ITEMDISABLED                       , 0, (APTR) MEN_ICON_LEAVEOUT },
                 {NM_ITEM,       _(MSG_MEN_PUT_AWAY),    _(MSG_MEN_SC_PUT_AWAY)  , NM_ITEMDISABLED                       , 0, (APTR) MEN_ICON_PUTAWAY },
-                {NM_ITEM,       NM_BARLABEL },
+                {NM_ITEM,       NM_BARLABEL, NULL, 0, 0, NULL },
                 {NM_ITEM,       _(MSG_MEN_DELETE),      NULL                    , NM_ITEMDISABLED                       , 0, (APTR) MEN_ICON_DELETE },
-                {NM_ITEM,       _(MSG_MEN_FORMAT),      NULL                    , NM_ITEMDISABLED },
+                {NM_ITEM,       _(MSG_MEN_FORMAT),      NULL                    , NM_ITEMDISABLED , 0, NULL },
                 {NM_ITEM,       _(MSG_EMPTY_TRASH),     NULL                    , NM_ITEMDISABLED                       , 0, (APTR) MEN_ICON_EMPTYTRASH},
-            {NM_TITLE,          _(MSG_MEN_TOOLS),       NULL                    , NM_MENUDISABLED },
+            {NM_TITLE,          _(MSG_MEN_TOOLS),       NULL                    , NM_MENUDISABLED , 0, NULL },
             {NM_END}
         };
         _NewWandIntMenu__menustrip = MUI_MakeObject(MUIO_MenustripNM, nm, (IPTR) NULL);
@@ -4021,15 +3999,12 @@ D(bug("[Wanderer] %s: Unlocking access to screen @ %p\n", __func__, data->wd_Scr
 D(bug("[Wanderer] %s: window != NULL\n", __func__));
         /* Get the drawer path back so we can use it also outside this function */
         STRPTR drw = NULL;
-        BOOL freeDrwStr = FALSE;
+        UBYTE ram[] = "RAM:";
 
         if (!isWorkbenchWindow) drw = (STRPTR) XGET(window, MUIA_IconWindow_Location);
         else
         {
-D(bug("[Wanderer] %s: call AllocVec()\n", __func__));
-            drw = AllocVec ( 5, MEMF_CLEAR );
-            sprintf ( drw, "RAM:" );
-            freeDrwStr = TRUE;
+drw = ram;
         }
 
         if (isWorkbenchWindow)
@@ -4061,7 +4036,7 @@ D(bug("[Wanderer] %s: IconWindows IconList @ %p\n", __func__, window_IconList));
 
             if ((_wand_UpdateMenuStates_hook = AllocMem(sizeof(struct Hook), MEMF_CLEAR|MEMF_PUBLIC)) != NULL)
             {
-                _wand_UpdateMenuStates_hook->h_Entry = ( HOOKFUNC )Wanderer__HookFunc_UpdateMenuStatesFunc;
+                _wand_UpdateMenuStates_hook->h_Entry = Wanderer__HookFunc_UpdateMenuStatesFunc;
                 DoMethod
                   (
                     window_IconList, MUIM_Notify, MUIA_IconList_SelectionChanged, MUIV_EveryTime,
@@ -4104,7 +4079,6 @@ D(bug("[Wanderer] %s: open window\n", __func__));
         DoMethod(window, MUIM_IconWindow_Open);
 D(bug("[Wanderer] %s: clean up memory\n", __func__));
         /* Clean up ram string */
-        if ( freeDrwStr && drw ) FreeVec ( drw );
     }
 D(bug("[Wanderer] %s: exit\n", __func__));
     return window;

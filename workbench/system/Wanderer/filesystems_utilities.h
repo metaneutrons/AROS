@@ -6,8 +6,8 @@
 
 WORD   AskChoice2(APTR app, CONST_STRPTR title, CONST_STRPTR strg, CONST_STRPTR gadgets, UWORD sel, BOOL centered);
 WORD   AskChoice(CONST_STRPTR title, CONST_STRPTR strg, CONST_STRPTR gadgets, UWORD sel, BOOL centered);
-STRPTR CombineString(STRPTR format, ...);
-VOID   CombineStringWithBuffer(STRPTR buffer, STRPTR format, ...);
+STRPTR CombineString(const char *format, ...);
+VOID CombineStringWithBuffer(STRPTR buffer, ULONG capacity, const char *format, ...);
 VOID   DisplayIOError(CONST_STRPTR errormessage, IPTR ioError, ...);
 BOOL   CheckIfInfoFile(CONST_STRPTR path);
 struct FileInfoBlock *GetFileInfoBlock(CONST_STRPTR path);

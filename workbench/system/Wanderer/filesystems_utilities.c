@@ -1,3 +1,4 @@
+#include <aros/text.h>
 #include "filesystems_utilities.h"
 
 #include <proto/exec.h>
@@ -14,6 +15,7 @@
 
 #include <libraries/mui.h>
 
+#include <stdint.h>
 #include <stdarg.h>
 #include <string.h>
 
@@ -42,6 +44,18 @@ static void strcrem(STRPTR s, STRPTR d, TEXT c)
     *d = 0;
 }
 
+/* RAWFMTFUNC_COUNT includes the terminating NUL. Keep the original
+ * argument list intact for the second pass. */
+static ULONG format_size(CONST_STRPTR format, va_list args)
+{
+    ULONG n = 0;
+    va_list copy;
+    va_copy(copy, args);
+    VNewRawDoFmt(format, RAWFMTFUNC_COUNT, &n, copy);
+    va_end(copy);
+    return n;
+}
+
 /**
  * Combines several strings into one string according to the format specified by using the VNewRawDoFmt 
  * function.
@@ -50,21 +64,16 @@ static void strcrem(STRPTR s, STRPTR d, TEXT c)
  *         vararg -> Strings to combine
  * Result: Concatenated and formatted string
  */
-STRPTR CombineString(STRPTR format, ...)
+STRPTR CombineString(const char *format, ...)
 {
-    TEXT buffer[512];
-	va_list args;
-		
-	va_start(args, format);
-	VNewRawDoFmt(format, RAWFMTFUNC_STRING, buffer, args);
-	va_end(args);
-
-    WORD len = strlen(buffer);
-    STRPTR retValue = AllocVec(len + 1, MEMF_CLEAR | MEMF_ANY);
-
-    strcpy(retValue, buffer);
-
-    return retValue;
+    va_list args;
+    va_start(args, format);
+    ULONG n = format_size(AROS_CONST_STRPTR(format), args);
+    STRPTR text = n ? AllocVec(n, MEMF_ANY) : NULL;
+    if (text)
+        VNewRawDoFmt(AROS_CONST_STRPTR(format), RAWFMTFUNC_STRING, text, args);
+    va_end(args);
+    return text;
 }
 
 /**
@@ -72,16 +81,19 @@ STRPTR CombineString(STRPTR format, ...)
  * function.
  *
  * Params: buffer -> Existing string pointer to fill with end result
- *         format -> Output string format
+  *         capacity -> Buffer size including the terminating NUL\n *         format -> Output string format
  *         vararg -> Strings to combine
  */
-VOID CombineStringWithBuffer(STRPTR buffer, STRPTR format, ...)
+VOID CombineStringWithBuffer(STRPTR buffer, ULONG capacity, const char *format, ...)
 {
-	va_list args;
-		
-	va_start(args, format);
-	VNewRawDoFmt(format, RAWFMTFUNC_STRING, buffer, args);
-	va_end(args);
+    va_list args;
+    va_start(args, format);
+    ULONG n = format_size(AROS_CONST_STRPTR(format), args);
+    if (n && n <= capacity)
+        VNewRawDoFmt(AROS_CONST_STRPTR(format), RAWFMTFUNC_STRING, buffer, args);
+    else if (capacity)
+        buffer[0] = 0;
+    va_end(args);
 }
 
 /**
@@ -177,7 +189,7 @@ WORD AskChoice2(APTR appptr, CONST_STRPTR title, CONST_STRPTR strg, CONST_STRPTR
     BOOL running = TRUE;
     ULONG signals;
     ULONG id;
-    BYTE sourceBuffer[BUFFER_SIZE], destinationBuffer[BUFFER_SIZE];
+
 
     app = (Object *)appptr;
 
@@ -219,7 +231,8 @@ WORD AskChoice2(APTR appptr, CONST_STRPTR title, CONST_STRPTR strg, CONST_STRPTR
 
         while (old != -1)
         {
-            old = SplitName(gadgets, '|', sourceBuffer, old, BUFFER_SIZE);
+            UBYTE sourceBuffer[BUFFER_SIZE] = {0}, destinationBuffer[BUFFER_SIZE];
+        old = SplitName(gadgets, '|', sourceBuffer, old, BUFFER_SIZE);
             if (old == -1)
             {
                 back = 10;
@@ -348,18 +361,35 @@ VOID DisplayIOError(CONST_STRPTR errormessage, IPTR ioError, ...)
     CONST_STRPTR title = _(MSG_IO_ERROR);
     TEXT buffer[ERROR_LEN + 1];
     va_list args;
+    CONST_STRPTR prefix = _(MSG_WANDERER_ERROR_FILE_OPERATION);
+    CONST_STRPTR suffix = _(MSG_FAILED_ERROR);
+    size_t used = strlen(AROS_CSTR(prefix));
 
     va_start(args, ioError);
-    strcat(buffer, _(MSG_WANDERER_ERROR_FILE_OPERATION));
-    strcat(buffer, "\n");
-    VNewRawDoFmt(errormessage, RAWFMTFUNC_STRING, buffer + strlen(buffer), args);
+    ULONG n = format_size(errormessage, args);
+    if (used < ERROR_LEN && n && n <= ERROR_LEN - used)
+    {
+        CopyMem(prefix, buffer, used);
+        buffer[used++] = '\n';
+        VNewRawDoFmt(errormessage, RAWFMTFUNC_STRING, buffer + used, args);
+        used += n - 1;
+    }
+    else
+    {
+        used = 0;
+        buffer[0] = 0;
+    }
     va_end(args);
 
-    if (ioError > 0)
+    if (ioError > 0 && used < ERROR_LEN)
     {
-        strcat(buffer, "\n");
-        strcat(buffer, _(MSG_FAILED_ERROR));
-        Fault(ioError, buffer, buffer, ERROR_LEN);
+        size_t len = strlen(AROS_CSTR(suffix));
+        if (len < ERROR_LEN - used)
+        {
+            buffer[used++] = '\n';
+            CopyMem(suffix, buffer + used, len + 1);
+            Fault(ioError, buffer, buffer, ERROR_LEN);
+        }
     }
 
     AskChoice(title, buffer, _(MSG_MEN_ICONSCLOSE), 0, TRUE);
@@ -373,7 +403,8 @@ VOID DisplayIOError(CONST_STRPTR errormessage, IPTR ioError, ...)
 */
 BOOL CheckIfInfoFile(CONST_STRPTR path)
 {
-    return (strncmp(path + strlen(path) - 5, ".info", 5) == 0);
+    size_t n = strlen(AROS_CSTR(path));
+    return n >= 5 && memcmp(path + n - 5, ".info", 5) == 0;
 }
 
 /**
@@ -387,10 +418,8 @@ struct FileInfoBlock *GetFileInfoBlock(CONST_STRPTR path)
 {
     struct TagItem DummyTags[] = {{TAG_DONE, 0}};
     struct FileInfoBlock *fib;
-    LONG info, result;
     BPTR nLock;
 
-    info = 0;
 
     fib = (struct FileInfoBlock *)AllocDosObject(DOS_FIB, DummyTags);
     if (fib != NULL)
@@ -398,7 +427,7 @@ struct FileInfoBlock *GetFileInfoBlock(CONST_STRPTR path)
         nLock = Lock(path, ACCESS_READ);
         if (nLock)
         {
-            result = Examine(nLock, fib);
+            LONG result = Examine(nLock, fib);
 
             if (!result)
             {
@@ -467,7 +496,7 @@ STRPTR GetPathPart(CONST_STRPTR path)
 
     if (directory)
     {
-        strncpy(directory, path, length);
+        memcpy(directory, path, length);
         directory[length] = '\0';
     }
     else
@@ -488,23 +517,22 @@ STRPTR GetPathPart(CONST_STRPTR path)
 */
 STRPTR CombinePath(CONST_STRPTR file, CONST_STRPTR dir)
 {
-    WORD length;
-    WORD dirLength = strlen(dir);
-    STRPTR out = NULL;
-
-    length = dirLength + strlen(file) + 1;
-
-    if (dir[dirLength - 1] != '/' && dir[dirLength - 1] != ':')
-    {
-        length++;
-    }
-
+    size_t dirLength = strlen(AROS_CSTR(dir));
+    size_t fileLength = strlen(AROS_CSTR(file));
+    if (dirLength > UINT32_MAX - 2 || fileLength > UINT32_MAX - 2 - dirLength)
+        return NULL;
+    ULONG length = dirLength + fileLength + 2;
+    STRPTR out;
     out = AllocVec(length, MEMF_CLEAR | MEMF_ANY);
 
     if (out != NULL)
     {
-        strcpy(out, dir);
-        AddPart(out, file, length);
+        CopyMem(dir, out, dirLength + 1);
+        if (!AddPart(out, file, length))
+        {
+            FreeVec(out);
+            return NULL;
+        }
     }
     else
     {
@@ -576,13 +604,16 @@ BOOL FileExists(CONST_STRPTR path)
  */
 STRPTR ConstructInfofileName(CONST_STRPTR path)
 {
-    STRPTR infoFileName = AllocVec(strlen(path) + 6, MEMF_CLEAR | MEMF_ANY);
+    size_t n = strlen(AROS_CSTR(path));
+    if (n > UINT32_MAX - 6)
+        return NULL;
+    STRPTR infoFileName = AllocVec(n + 6, MEMF_ANY);
 
     if (infoFileName)
     {
         
-        strcpy(infoFileName, path);
-        strcat(infoFileName, ".info");
+        CopyMem(path, infoFileName, n);
+        memcpy(infoFileName + n, ".info", 6);
     }
     else
     {

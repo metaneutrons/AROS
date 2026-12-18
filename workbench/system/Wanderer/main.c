@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2002-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
 #define MUIMASTER_YES_INLINE_STDARG
@@ -46,7 +46,7 @@ int main(void)
     if ((_WandererIntern_AppObj = NewObject(Wanderer_CLASS->mcc_Class, NULL, TAG_DONE)) != NULL)
     {
         D(bug("[Wanderer] %s: Launching WBStartup items .. \n", __PRETTY_FUNCTION__));
-        OpenWorkbenchObject("Wanderer:Tools/ExecuteStartup", TAG_DONE);
+        OpenWorkbenchObject((UBYTE[]){"Wanderer:Tools/ExecuteStartup"}, TAG_DONE);
 
         D(bug("[Wanderer] %s: Handing control over to Zune .. \n", __PRETTY_FUNCTION__));
         retval = DoMethod(_WandererIntern_AppObj, MUIM_Application_Execute);

@@ -11,6 +11,7 @@
 #define TXTBUFF_LEN 1024
 
 #define DEBUG 0
+#include <aros/text.h>
 #include <aros/debug.h>
 
 #include <exec/types.h>
@@ -87,7 +88,7 @@ static char __icwc_intern_TxtBuff[TXTBUFF_LEN];
 /*** Hook functions *********************************************************/
 ///IconWindowVolumeList__HookFunc_ProcessIconListPrefsFunc()
 AROS_UFH3(
-    void, IconWindowVolumeList__HookFunc_ProcessIconListPrefsFunc,
+    IPTR, IconWindowVolumeList__HookFunc_ProcessIconListPrefsFunc,
     AROS_UFHA(struct Hook *,    hook,   A0),
     AROS_UFHA(APTR *,           obj,    A2),
     AROS_UFHA(IPTR *,             param,  A1)
@@ -136,7 +137,7 @@ AROS_UFH3(
             /* Generic code */
             GET(self, (ULONG)CHANGED_ATTRIB, &attrib_Current);
 
-            if (((attrib_Prefs = DoMethod(prefs, MUIM_WandererPrefs_ViewSettings_GetAttribute, data->iwcd_ViewPrefs_ID, (ULONG)CHANGED_ATTRIB)) != -1) &&
+            if (((attrib_Prefs = DoMethod(prefs, MUIM_WandererPrefs_ViewSettings_GetAttribute, data->iwcd_ViewPrefs_ID, (ULONG)CHANGED_ATTRIB)) != (IPTR)-1) &&
                 (attrib_Current != attrib_Prefs))
             {
                 options_changed = TRUE;
@@ -170,13 +171,14 @@ AROS_UFH3(
             }
         }
     }
+    return 0;
     AROS_USERFUNC_EXIT
 }
 ///
 
 ///IconWindowVolumeList__HookFunc_UpdateNetworkPrefsFunc()
 AROS_UFH3(
-    void, IconWindowVolumeList__HookFunc_UpdateNetworkPrefsFunc,
+    IPTR, IconWindowVolumeList__HookFunc_UpdateNetworkPrefsFunc,
     AROS_UFHA(struct Hook *,    hook,   A0),
     AROS_UFHA(APTR *,           obj,    A2),
     AROS_UFHA(APTR,             param,  A1)
@@ -232,12 +234,13 @@ AROS_UFH3(
             SET(data->iwcd_IconWindow, MUIA_IconWindow_Changed, TRUE);
         }
     }
+    return 0;
     AROS_USERFUNC_EXIT
 }
 
 ///IconWindowVolumeList__HookFunc_UpdateHiddenVolumesFunc()
 AROS_UFH3(
-    void, IconWindowVolumeList__HookFunc_UpdateHiddenVolumesFunc,
+    IPTR, IconWindowVolumeList__HookFunc_UpdateHiddenVolumesFunc,
     AROS_UFHA(struct Hook *,    hook,   A0),
     AROS_UFHA(APTR *,           obj,    A2),
     AROS_UFHA(APTR,             param,  A1)
@@ -267,7 +270,7 @@ AROS_UFH3(
 
         if ((current_Hidden == 0) != (prefs_Hidden == 0)
             || (current_Hidden && prefs_Hidden
-                && strcmp((STRPTR)current_Hidden, (STRPTR)prefs_Hidden) != 0))
+                && strcmp((const char *)current_Hidden, (const char *)prefs_Hidden) != 0))
         {
             D(bug("[Wanderer:VolumeList] %s: hidden volumes changed - updating ..\n", __func__));
 
@@ -282,6 +285,7 @@ AROS_UFH3(
                 SET(data->iwcd_IconWindow, MUIA_IconWindow_Changed, TRUE);
         }
     }
+    return 0;
     AROS_USERFUNC_EXIT
 }
 ///
@@ -309,7 +313,7 @@ BOOL IconWindowVolumeList__Func_ParseBackdrop(Object *self, struct IconEntry *bd
 
             if ((linebuf = AllocMem(BDRPLINELEN_MAX, MEMF_PUBLIC)) != NULL)
             {
-                while (FGets(bdrp_lock, linebuf, BDRPLINELEN_MAX))
+                while (FGets(bdrp_lock, AROS_STRPTR_BUFFER(linebuf), BDRPLINELEN_MAX))
                 {
                     int linelen = 0;
                     if (*linebuf != ':')
@@ -370,7 +374,7 @@ BOOL IconWindowVolumeList__Func_ParseBackdrop(Object *self, struct IconEntry *bd
 
                             if ((tmpbdrp_file = AllocVec(tmpbdrp_len, MEMF_CLEAR|MEMF_PUBLIC)) != NULL)
                             {
-                                if (NameFromLock(lofLock, tmpbdrp_file, tmpbdrp_len) != 0)
+                                if (NameFromLock(lofLock, AROS_STRPTR_BUFFER(tmpbdrp_file), tmpbdrp_len) != 0)
                                 {
                                     FreeVec(bdrp_fullfile);
                                     bdrp_fullfile = tmpbdrp_file;
@@ -383,7 +387,7 @@ BOOL IconWindowVolumeList__Func_ParseBackdrop(Object *self, struct IconEntry *bd
                         }
                         UnLock(lofLock);
 
-                        bdrp_namepart = FilePart(bdrp_fullfile);
+                        bdrp_namepart = AROS_CHAR_BUFFER(FilePart(bdrp_fullfile));
 
                         struct IconEntry *this_entry = NULL, *iconNode = NULL, *tmpentry = NULL;
 
@@ -467,7 +471,7 @@ Object *IconWindowVolumeList__OM_NEW(Class *CLASS, Object *self, struct opSet *m
 
         data->iwvcd_FSNotifyPort = (struct MsgPort *)GetTagData(MUIA_Wanderer_FileSysNotifyPort, (IPTR) NULL, message->ops_AttrList);
 
-        data->iwcd_ProcessIconListPrefs_hook.h_Entry = ( HOOKFUNC )IconWindowVolumeList__HookFunc_ProcessIconListPrefsFunc;
+        data->iwcd_ProcessIconListPrefs_hook.h_Entry = IconWindowVolumeList__HookFunc_ProcessIconListPrefsFunc;
 
     }
 
@@ -606,7 +610,7 @@ IPTR IconWindowVolumeList__MUIM_Setup
   
     if (prefs)
     {
-        ((struct IconWindowVolumeList_DATA *)data)->iwvcd_UpdateNetworkPrefs_hook.h_Entry = ( HOOKFUNC )IconWindowVolumeList__HookFunc_UpdateNetworkPrefsFunc;
+        ((struct IconWindowVolumeList_DATA *)data)->iwvcd_UpdateNetworkPrefs_hook.h_Entry = IconWindowVolumeList__HookFunc_UpdateNetworkPrefsFunc;
 
         DoMethod
           (
@@ -615,7 +619,7 @@ IPTR IconWindowVolumeList__MUIM_Setup
             MUIM_CallHook, &((struct IconWindowVolumeList_DATA *)data)->iwvcd_UpdateNetworkPrefs_hook, (IPTR)CLASS
           );
 
-        ((struct IconWindowVolumeList_DATA *)data)->iwvcd_UpdateHiddenVolumes_hook.h_Entry = ( HOOKFUNC )IconWindowVolumeList__HookFunc_UpdateHiddenVolumesFunc;
+        ((struct IconWindowVolumeList_DATA *)data)->iwvcd_UpdateHiddenVolumes_hook.h_Entry = IconWindowVolumeList__HookFunc_UpdateHiddenVolumesFunc;
 
         DoMethod
           (
@@ -1035,7 +1039,7 @@ IPTR IconWindowVolumeList__MUIM_IconList_Update
             {
                 if (Obj_UserFilesIcon == NULL)
                 {
-                    if (GetVar("SYS/Wanderer/userfiles.prefs", __icwc_intern_TxtBuff, TXTBUFF_LEN, GVF_GLOBAL_ONLY) != -1)
+                    if (GetVar("SYS/Wanderer/userfiles.prefs", AROS_STRPTR_BUFFER(__icwc_intern_TxtBuff), TXTBUFF_LEN, GVF_GLOBAL_ONLY) != -1)
                     {
                         char * userfiles_path = NULL;
 
@@ -1114,7 +1118,7 @@ IPTR IconWindowVolumeList__HandleFSUpdate(Object *target, struct NotifyMessage *
     ForeachNode(iconList, entry)
     {
         if ((entry->ie_IconListEntry.type == ST_ROOT)
-            && (strncmp(entry->ie_IconNode.ln_Name, msg->nm_NReq->nr_Name, strlen(entry->ie_IconNode.ln_Name)) == 0))
+            && (strncmp(entry->ie_IconNode.ln_Name, AROS_CSTR(msg->nm_NReq->nr_Name), strlen(entry->ie_IconNode.ln_Name)) == 0))
         {
             fsEntry = entry;
             break;
@@ -1180,11 +1184,11 @@ IPTR IconWindowVolumeList__MUIM_IconList_CreateEntry(struct IClass *CLASS, Objec
 
                 _volumeIcon__FSNotifyHandler->target                        = self;
                 _volumeIcon__FSNotifyHandler->HandleFSUpdate                = IconWindowVolumeList__HandleFSUpdate;
-                volPrivate->vip_FSNotifyRequest.nr_Name                     = this_Icon->ie_IconNode.ln_Name;
+                volPrivate->vip_FSNotifyRequest.nr_Name = AROS_STRPTR_BUFFER(this_Icon->ie_IconNode.ln_Name);
                 volPrivate->vip_FSNotifyRequest.nr_Flags                    = NRF_SEND_MESSAGE;
                 volPrivate->vip_FSNotifyRequest.nr_stuff.nr_Msg.nr_Port     = data->iwvcd_FSNotifyPort;
                 volPrivate->vip_FSNotifyRequest.nr_UserData                 = (IPTR)_volumeIcon__FSNotifyHandler;
-                _volumeIcon__FSNotifyHandler->fshn_Node.ln_Name             = volPrivate->vip_FSNotifyRequest.nr_Name;
+                _volumeIcon__FSNotifyHandler->fshn_Node.ln_Name = AROS_CHAR_BUFFER(volPrivate->vip_FSNotifyRequest.nr_Name);
 
                 if (StartNotify(&volPrivate->vip_FSNotifyRequest))
                 {
@@ -1242,7 +1246,7 @@ IPTR IconWindowVolumeList__MUIM_IconList_DestroyEntry(struct IClass *CLASS, Obje
 
     volPrivate = message->entry->ie_IconListEntry.udata;
 
-    if ((message->entry->ie_IconListEntry.type == ST_ROOT))
+    if (message->entry->ie_IconListEntry.type == ST_ROOT)
     {
         if (volPrivate->vip_FSNotifyRequest.nr_Name != NULL)
         {
@@ -1276,7 +1280,7 @@ IPTR IconWindowVolumeList__MUIM_IconList_DrawEntry(struct IClass *CLASS, Object 
                 { ICONDRAWA_Frameless, TRUE         },
                 { ICONDRAWA_Borderless, TRUE        },
                 { ICONDRAWA_EraseBackground, FALSE  },
-                { TAG_DONE,                         }
+                { TAG_DONE, 0 }
             };
 
             GET(self, MUIA_IconList_BufferRastport, &renderMsg.arm_RastPort);
