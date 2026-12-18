@@ -249,7 +249,7 @@ AROS_UFH3(ULONG, Popobject_Open_Function,
             {MUIA_Window_SizeGadget, FALSE},
             {MUIA_Window_DepthGadget, FALSE},
             {MUIA_Window_DragBar, FALSE},
-            {TAG_DONE}
+            {TAG_DONE, 0}
         };
 
         data->wnd = WindowObject,
