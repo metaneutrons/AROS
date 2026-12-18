@@ -36,6 +36,16 @@ extern OOP_AttrBase HiddPCIDeviceAB;
 
 extern OOP_MethodID HiddPCIDeviceBase;
 
+IPTR PCIWindowTitle(struct TagItem *tags, const char *fallback)
+{
+    OOP_Object *object = (OOP_Object *)GetTagData(MUIA_PropertyWin_Object, 0, tags);
+    IPTR name = 0;
+
+    if (object)
+        OOP_GetAttr(object, aHidd_HardwareName, &name);
+    return name ? name : (IPTR)fallback;
+}
+
 struct SysexpPCIEnum_data
 {
     struct SysexpBase *ed_sysexpbase;

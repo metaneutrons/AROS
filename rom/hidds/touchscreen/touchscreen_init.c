@@ -1,6 +1,7 @@
 /* touchscreen.hidd: library initialisation. */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 #include <aros/symbolsets.h>
 #include <exec/lists.h>
 #include <proto/exec.h>
@@ -22,10 +23,10 @@ static int Touch_Init(LIBBASETYPEPTR LIBBASE)
     struct TouchStaticData *tsd = &LIBBASE->tsd;
     struct OOP_ABDescr attrbases[] =
     {
-        {IID_Hidd_Input,           &tsd->hiddInputAB},
-        {IID_Hidd_Mouse,           &tsd->hiddMouseAB},
-        {IID_Hidd_TouchScreen,     &tsd->hiddTouchScreenAB},
-        {IID_Hidd_TouchController, &tsd->hiddTouchControllerAB},
+        {AROS_CONST_STRPTR(IID_Hidd_Input),           &tsd->hiddInputAB},
+        {AROS_CONST_STRPTR(IID_Hidd_Mouse),           &tsd->hiddMouseAB},
+        {AROS_CONST_STRPTR(IID_Hidd_TouchScreen),     &tsd->hiddTouchScreenAB},
+        {AROS_CONST_STRPTR(IID_Hidd_TouchController), &tsd->hiddTouchControllerAB},
         {NULL, NULL}
     };
 

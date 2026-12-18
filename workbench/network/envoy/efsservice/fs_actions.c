@@ -137,7 +137,6 @@ static BPTR DirOf(struct Ctx *ctx, ULONG handle, struct LockRec **lrp)
 
 static BOOL IsRoot(struct Ctx *ctx, BPTR lock)
 {
-    struct FSServer *srv = ctx->srv;
     return lock == ctx->m->Export->RootLock || SameLock(lock, ctx->m->Export->RootLock) == LOCK_SAME;
 }
 
@@ -277,9 +276,8 @@ static ULONG RightsOnName(struct Ctx *ctx, BPTR dir, CONST_STRPTR rel, BOOL *exi
 }
 
 /* may this user change protection or owner of the object? (§5.3) */
-static BOOL MayChangeAttrs(struct Ctx *ctx, BPTR dir, CONST_STRPTR rel)
+static BOOL MayChangeAttrs(const struct Ctx *ctx, BPTR dir, CONST_STRPTR rel)
 {
-    struct FSServer *srv = ctx->srv;
     struct FileInfoBlock *fib;
     BPTR old, l;
     BOOL ok = TRUE;
@@ -343,7 +341,6 @@ static void Changed(struct Ctx *ctx, BPTR dir, CONST_STRPTR rel)
 
 static void ScanEnd(struct Ctx *ctx, struct LockRec *l)
 {
-    struct FSServer *srv = ctx->srv;
 
     if (l->Eac)
     {
@@ -363,7 +360,6 @@ static void ScanEnd(struct Ctx *ctx, struct LockRec *l)
 /* fetch the next block of a directory scan into the lock's native buffer */
 static BOOL ScanBlock(struct Ctx *ctx, struct LockRec *l, ULONG size, LONG *type)
 {
-    struct FSServer *srv = ctx->srv;
     BOOL more;
 
     if (!l->Eac)
@@ -584,7 +580,6 @@ static void ActLocate(struct Ctx *ctx)
 
 static void ActCreateDir(struct Ctx *ctx)
 {
-    struct FSServer *srv = ctx->srv;
     BPTR dir, old, lock;
     char rel[256];
 
@@ -620,7 +615,6 @@ static void ActCreateDir(struct Ctx *ctx)
 
 static void ActCopyDir(struct Ctx *ctx, BOOL fromfh)
 {
-    struct FSServer *srv = ctx->srv;
     BPTR lock, dup;
     struct LockRec *l = NULL;
 
@@ -653,7 +647,6 @@ static void ActCopyDir(struct Ctx *ctx, BOOL fromfh)
 
 static void ActParent(struct Ctx *ctx, BOOL fromfh)
 {
-    struct FSServer *srv = ctx->srv;
     BPTR lock, parent;
 
     if (fromfh)
@@ -714,7 +707,6 @@ static void ActFreeLock(struct Ctx *ctx)
 
 static void ActSameLock(struct Ctx *ctx)
 {
-    struct FSServer *srv = ctx->srv;
     BPTR l1, l2;
 
     if (!(l1 = DirOf(ctx, ARG(1), NULL)) || !(l2 = DirOf(ctx, ARG(2), NULL)))
@@ -729,7 +721,6 @@ static void ActSameLock(struct Ctx *ctx)
 
 static void ActDelete(struct Ctx *ctx)
 {
-    struct FSServer *srv = ctx->srv;
     BPTR dir, old;
     char rel[256];
     BOOL ok;
@@ -799,7 +790,6 @@ static void ActRename(struct Ctx *ctx)
 /* SET_PROTECT, SET_COMMENT, SET_DATE, SET_OWNER: Arg2 lock, Arg3 name, Arg4 value (§2.5) */
 static void ActSetAttr(struct Ctx *ctx)
 {
-    struct FSServer *srv = ctx->srv;
     BPTR dir, old;
     char rel[256], comment[82];
     struct DateStamp ds;
@@ -868,7 +858,6 @@ static void ActSetAttr(struct Ctx *ctx)
 
 static void ActMakeLink(struct Ctx *ctx)
 {
-    struct FSServer *srv = ctx->srv;
     BPTR dir, old, target;
     char rel[256];
     BOOL ok;
@@ -967,7 +956,6 @@ static void ActExamine(struct Ctx *ctx, BOOL fromfh)
 
 static void ActInfo(struct Ctx *ctx, BOOL disk)
 {
-    struct FSServer *srv = ctx->srv;
     struct InfoData *id;
     BPTR lock;
     ULONG off = disk ? ARG(1) : ARG(2);
@@ -1048,7 +1036,6 @@ static void AnswerFile(struct Ctx *ctx, BPTR fh, BPTR dir, CONST_STRPTR rel, BOO
 
 static void ActOpen(struct Ctx *ctx)
 {
-    struct FSServer *srv = ctx->srv;
     BPTR dir, old, fh;
     char rel[256];
     ULONG act = ctx->act, rights;
@@ -1191,7 +1178,6 @@ static void ActEnd(struct Ctx *ctx)
 
 static void ActReadWrite(struct Ctx *ctx, BOOL write)
 {
-    struct FSServer *srv = ctx->srv;
     struct FileRec *f;
     ULONG len = ARG(3), pos = ARG(5);
     LONG r;
@@ -1243,7 +1229,6 @@ static void ActReadWrite(struct Ctx *ctx, BOOL write)
 
 static void ActSeek(struct Ctx *ctx)
 {
-    struct FSServer *srv = ctx->srv;
     struct FileRec *f;
     LONG r;
 
@@ -1260,7 +1245,6 @@ static void ActSeek(struct Ctx *ctx)
 
 static void ActSetFileSize(struct Ctx *ctx)
 {
-    struct FSServer *srv = ctx->srv;
     struct FileRec *f;
     LONG r;
 
@@ -1286,7 +1270,6 @@ static void ActSetFileSize(struct Ctx *ctx)
 
 static void ActChangeMode(struct Ctx *ctx)
 {
-    struct FSServer *srv = ctx->srv;
     BOOL ok;
 
     if (ARG(1) == 1)
@@ -1319,7 +1302,6 @@ static void ActChangeMode(struct Ctx *ctx)
 
 static void ActRecord(struct Ctx *ctx, BOOL lock)
 {
-    struct FSServer *srv = ctx->srv;
     struct FileRec *f;
     BOOL ok;
 

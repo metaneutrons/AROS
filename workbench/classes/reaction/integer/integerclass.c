@@ -181,7 +181,6 @@ IPTR Integer__GM_RENDER(Class *cl, Object *o, struct gpRender *msg)
 
 IPTR Integer__GM_DOMAIN(Class *cl, Object *o, struct gpDomain *msg)
 {
-    struct IntegerData *data = INST_DATA(cl, o);
     field_domain(msg, 0);
     return TRUE;
 }
