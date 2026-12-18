@@ -133,7 +133,7 @@ void AddChkSum(struct packet *p){
 
 	unsigned char *cp;
 	unsigned short fcs;
-	int i;
+	ULONG i;
 
 	fcs = PPPINITFCS16;
 	fcs = PPP_FCS(fcs, 0xff);   // header simulation...
