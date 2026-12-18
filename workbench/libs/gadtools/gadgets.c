@@ -418,7 +418,7 @@ struct Gadget *maketext(struct GadToolsBase_intern *GadToolsBase,
 const struct TagItem slider2level[] =
 {
     {GTSL_Level,        GTNM_Number},
-    {TAG_DONE }
+    { TAG_DONE, 0 }
 };
 
 /****************************************************************************************/
@@ -461,7 +461,7 @@ static const struct TagItem sliderleveltags[] =
      {GTA_GadgetKind        , SLIDER_KIND   },
      {GA_Previous           , (IPTR)NULL    },
      {GTA_Text_ParentGadget , 0             },
-     {TAG_DONE                              }
+     { TAG_DONE, 0 }
 };
 
 struct Gadget *makeslider(struct GadToolsBase_intern *GadToolsBase,
@@ -537,7 +537,7 @@ struct Gadget *makeslider(struct GadToolsBase_intern *GadToolsBase,
         {
              {ICA_TARGET, (IPTR)NULL    },
              {ICA_MAP   , (IPTR)NULL    },
-             {TAG_DONE                  }
+             { TAG_DONE, 0 }
         };
             
         /* Set some defaults */
@@ -679,7 +679,7 @@ static const struct TagItem scrollerarrowtags[] =
     {GA_ID              , 0             },
     {GTA_GadgetKind     , 0             },          /* 11: arrowkind */
     {GA_Previous        , (IPTR)NULL    },
-    {TAG_DONE                           }
+    { TAG_DONE, 0 }
 };
 
 struct Gadget *makescroller(struct GadToolsBase_intern *GadToolsBase,
@@ -762,7 +762,7 @@ struct Gadget *makescroller(struct GadToolsBase_intern *GadToolsBase,
         {
             {GTA_Scroller_Arrow1, 0             },
             {GTA_Scroller_Arrow2, 0             },
-            {TAG_DONE                           }
+            { TAG_DONE, 0 }
         };
         
         memcpy(atags, scrollerarrowtags, sizeof(scrollerarrowtags));
@@ -908,7 +908,7 @@ struct Gadget *makestring(struct GadToolsBase_intern *GadToolsBase,
 const struct TagItem scroller2lv[] =
 {
     {PGA_Top    ,       GTLV_Top},
-    {TAG_DONE   ,               }
+    { TAG_DONE, 0 }
 };
 
 /****************************************************************************************/
@@ -946,7 +946,7 @@ static const struct TagItem lvscrollertags[] =
     {PGA_Freedom                        , LORIENT_VERT          },
     {GTA_Scroller_ArrowKind             , LISTVIEW_KIND         },
     {GTA_Scroller_ScrollerKind          , LISTVIEW_KIND         },
-    {TAG_DONE                                                   }
+    { TAG_DONE, 0 }
 };
 
 struct Gadget *makelistview(struct GadToolsBase_intern *GadToolsBase,
@@ -1090,7 +1090,7 @@ struct Gadget *makelistview(struct GadToolsBase_intern *GadToolsBase,
             {GA_ID      , 0L            },
             {GA_DrawInfo, (IPTR)NULL    },
             {GA_Previous, (IPTR)NULL    },
-            {TAG_DONE                   }
+            { TAG_DONE, 0 }
         };
         
         struct TagItem scr_specialtags[NUMTAGS(lvscrollertags)];
@@ -1117,13 +1117,13 @@ struct Gadget *makelistview(struct GadToolsBase_intern *GadToolsBase,
             struct TagItem lvset_tags[] =
             {
                 {GTA_Listview_Scroller, (IPTR)NULL      },
-                {TAG_DONE,                              }
+                { TAG_DONE, 0 }
             };
             struct TagItem scrnotify_tags[] =
             {
                 {ICA_TARGET     , (IPTR)NULL    },
                 {ICA_MAP        , (IPTR)NULL    },
-                {TAG_DONE                       }
+                { TAG_DONE, 0 }
             };
             struct Gadget *prop_of_scrollergad;
             

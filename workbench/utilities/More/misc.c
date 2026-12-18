@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2019, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 /*********************************************************************************************/
@@ -32,21 +32,21 @@ struct Library *AslBase;
 
 static struct NewMenu nm[] =
 {
-    {NM_TITLE, (STRPTR)MSG_MEN_PROJECT                  },
-     {NM_ITEM, (STRPTR)MSG_MEN_PROJECT_OPEN             },
-     {NM_ITEM, NM_BARLABEL                              },
-     {NM_ITEM, (STRPTR)MSG_MEN_PROJECT_SAVEAS           },
-     {NM_ITEM, NM_BARLABEL                              },
-     {NM_ITEM, (STRPTR)MSG_MEN_PROJECT_PRINT            },
-     {NM_ITEM, (STRPTR)MSG_MEN_PROJECT_ABOUT            },
-     {NM_ITEM, NM_BARLABEL                              },
-     {NM_ITEM, (STRPTR)MSG_MEN_PROJECT_QUIT             },
-    {NM_TITLE, (STRPTR)MSG_MEN_NAVIGATION               },
-     {NM_ITEM, (STRPTR)MSG_MEN_NAVIGATION_FIND          },
-     {NM_ITEM, (STRPTR)MSG_MEN_NAVIGATION_FIND_NEXT     },
-     {NM_ITEM, (STRPTR)MSG_MEN_NAVIGATION_FIND_PREV     },
-     {NM_ITEM, NM_BARLABEL                              },
-     {NM_ITEM, (STRPTR)MSG_MEN_NAVIGATION_JUMP          },
+    { .nm_Type = NM_TITLE, .nm_Label = (STRPTR)MSG_MEN_PROJECT },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_OPEN },
+     { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_SAVEAS },
+     { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_PRINT },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_ABOUT },
+     { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_QUIT },
+    { .nm_Type = NM_TITLE, .nm_Label = (STRPTR)MSG_MEN_NAVIGATION },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_NAVIGATION_FIND },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_NAVIGATION_FIND_NEXT },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_NAVIGATION_FIND_PREV },
+     { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_NAVIGATION_JUMP },
     {NM_END}
 };
 

@@ -532,10 +532,10 @@ STATIC BOOL FRGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
                                                                            COOL_LOADIMAGE_ID);
     struct ButtonInfo  bi[NUMBUTS] =
     {
-        { ID_BUTOK      , AROS_CHAR_BUFFER(GetIR(ifreq)->ir_PositiveText) , okid                , &udata->OKBut      },
-        { ID_BUTVOLUMES , NULL                          , COOL_DOTIMAGE_ID    , &udata->VolumesBut },
-        { ID_BUTPARENT  , NULL                          , COOL_DOTIMAGE_ID    , &udata->ParentBut  },
-        { ID_BUTCANCEL  , AROS_CHAR_BUFFER(GetIR(ifreq)->ir_NegativeText) , COOL_CANCELIMAGE_ID , &udata->CancelBut  }
+        { ID_BUTOK      , AROS_CHAR_BUFFER(GetIR(ifreq)->ir_PositiveText) , okid                , &udata->OKBut, .coolimage = 0 },
+        { ID_BUTVOLUMES , NULL                          , COOL_DOTIMAGE_ID    , &udata->VolumesBut, .coolimage = 0 },
+        { ID_BUTPARENT  , NULL                          , COOL_DOTIMAGE_ID    , &udata->ParentBut, .coolimage = 0 },
+        { ID_BUTCANCEL  , AROS_CHAR_BUFFER(GetIR(ifreq)->ir_NegativeText) , COOL_CANCELIMAGE_ID , &udata->CancelBut, .coolimage = 0 }
     };
 #else
     const struct CoolImage *okimage = (GetIR(ifreq)->ir_Flags & IF_USER_POSTEXT) ? &cool_useimage :
@@ -670,7 +670,7 @@ STATIC BOOL FRGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
             {ASLLV_CallBack     , (IPTR)&udata->ListviewHook              },
             {ASLLV_DoMultiSelect, (ifreq->ifr_Flags1 & FRF_DOMULTISELECT) },
             {ASLLV_DoSaveMode   , (ifreq->ifr_Flags1 & FRF_DOSAVEMODE)    },
-            {TAG_DONE                                                     }
+            { TAG_DONE, 0 }
         };
 
         udata->Listview = gad = NewObjectA(AslBase->asllistviewclass, NULL, lv_tags);
@@ -701,7 +701,7 @@ STATIC BOOL FRGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
             {PGA_Total      , 20          },
             {PGA_Visible    , 1           },
             {GA_Previous    , (IPTR)gad   },
-            {TAG_DONE                     }
+            { TAG_DONE, 0 }
         };
 
         if (!makescrollergadget(&udata->ScrollGad, ld, scroller_tags, AslBase)) goto failure;
@@ -732,7 +732,7 @@ STATIC BOOL FRGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
             {GA_Height       , udata->ButHeight },
             {GA_RelVerify    , TRUE             },
             {GA_Image        , 0                }, /* means we want a frame */
-            {TAG_DONE                           }
+            { TAG_DONE, 0 }
         };
 
         for(i = 0; i < NUMBUTS; i++)
@@ -777,7 +777,7 @@ STATIC BOOL FRGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
             {GA_Previous  , (IPTR)gad        },
             {GA_UserData  , (IPTR)ld         },
             {GA_Disabled  , TRUE             },
-            {TAG_DONE                        }
+            { TAG_DONE, 0 }
         };
 
             for(i = 0; i < 3; i++)
@@ -854,7 +854,7 @@ STATIC BOOL FRGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
             {GA_Previous  , (IPTR)gad                 },
             {GA_Disabled  , TRUE                      },
             {GA_UserData  , (IPTR)ld                  },
-            {TAG_DONE                                 }
+            { TAG_DONE, 0 }
         };
 
         udata->DirectoryScanSymbol = gad = NewObjectA(AslBase->aslbuttonclass, NULL, sym_tags);
@@ -899,7 +899,7 @@ STATIC BOOL FRGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
             {GA_TabCycle      , TRUE                         },
             {STRINGA_EditHook , (IPTR)&udata->StringEditHook },
             {STRINGA_Font     , (IPTR)ld->ld_Font            },
-            {TAG_DONE                                        }
+            { TAG_DONE, 0 }
         };
 
         if (!(ifreq->ifr_Flags1 & FRF_DOPATTERNS)) si[0].gadid = 0;
@@ -928,7 +928,7 @@ STATIC BOOL FRGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
             struct TagItem eraser_tags[] =
         {
             {GA_Previous, (IPTR)gad},
-            {TAG_DONE}
+            { TAG_DONE, 0 }
         };
 
         udata->EraserGad = gad = NewObjectA(AslBase->asleraserclass, NULL, eraser_tags);
@@ -955,31 +955,31 @@ STATIC BOOL FRGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
     {
         struct NewMenu nm[] =
         {
-            {NM_TITLE, (STRPTR)MSG_FILEREQ_MEN_CONTROL                                                                 }, /*  0 */
+            { .nm_Type = NM_TITLE, .nm_Label = (STRPTR)MSG_FILEREQ_MEN_CONTROL }, /*  0 */
             {NM_ITEM, (STRPTR)MSG_FILEREQ_MEN_CONTROL_LASTNAME        , 0, 0       , 0       , (APTR)FRMEN_LASTNAME    }, /*  1 */
             {NM_ITEM, (STRPTR)MSG_FILEREQ_MEN_CONTROL_NEXTNAME        , 0, 0       , 0       , (APTR)FRMEN_NEXTNAME    }, /*  2 */
-            {NM_ITEM, NM_BARLABEL                                                                                      }, /*  3 */
+            { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL }, /*  3 */
             {NM_ITEM, (STRPTR)MSG_FILEREQ_MEN_CONTROL_RESTORE         , 0, 0       , 0       , (APTR)FRMEN_RESTORE     }, /*  4 */
             {NM_ITEM, (STRPTR)MSG_FILEREQ_MEN_CONTROL_PARENT          , 0, 0       , 0       , (APTR)FRMEN_PARENT      }, /*  5 */
             {NM_ITEM, (STRPTR)MSG_FILEREQ_MEN_CONTROL_VOLUMES         , 0, 0       , 0       , (APTR)FRMEN_VOLUMES     }, /*  6 */
             {NM_ITEM, (STRPTR)MSG_FILEREQ_MEN_CONTROL_UPDATE          , 0, 0       , 0       , (APTR)FRMEN_UPDATE      }, /*  7 */
-            {NM_ITEM, NM_BARLABEL                                                                                      }, /*  8 */
+            { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL }, /*  8 */
             {NM_ITEM, (STRPTR)MSG_FILEREQ_MEN_CONTROL_DELETE          , 0, 0       , 0       , (APTR)FRMEN_DELETE      }, /*  9 */
             {NM_ITEM, (STRPTR)MSG_FILEREQ_MEN_CONTROL_CREATEDRAWER    , 0, 0       , 0       , (APTR)FRMEN_NEWDRAWER   }, /* 10 */
             {NM_ITEM, (STRPTR)MSG_FILEREQ_MEN_CONTROL_RENAME          , 0, 0       , 0       , (APTR)FRMEN_RENAME      }, /* 11 */
-            {NM_ITEM, NM_BARLABEL                                                                                      }, /* 12 */
+            { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL }, /* 12 */
             {NM_ITEM, (STRPTR)MSG_FILEREQ_MEN_CONTROL_SELECT          , 0, 0       , 0       , (APTR)FRMEN_SELECT      }, /* 13 */
-            {NM_ITEM, NM_BARLABEL                                                                                      }, /* 14 */
+            { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL }, /* 14 */
             {NM_ITEM, (STRPTR)MSG_FILEREQ_MEN_CONTROL_OK              , 0, 0       , 0       , (APTR)FRMEN_OK          }, /* 15 */
             {NM_ITEM, (STRPTR)MSG_FILEREQ_MEN_CONTROL_CANCEL          , 0, 0       , 0       , (APTR)FRMEN_CANCEL      }, /* 16 */
-            {NM_TITLE, (STRPTR)MSG_FILEREQ_MEN_FILELIST                                                                }, /* 17 */
+            { .nm_Type = NM_TITLE, .nm_Label = (STRPTR)MSG_FILEREQ_MEN_FILELIST }, /* 17 */
             {NM_ITEM, (STRPTR)MSG_FILEREQ_MEN_FILELIST_SORTNAME       , 0, CHECKIT, 2 + 4    , (APTR)FRMEN_BYNAME      }, /* 18 */
             {NM_ITEM, (STRPTR)MSG_FILEREQ_MEN_FILELIST_SORTDATE       , 0, CHECKIT, 1 + 4    , (APTR)FRMEN_BYDATE      }, /* 19 */
             {NM_ITEM, (STRPTR)MSG_FILEREQ_MEN_FILELIST_SORTSIZE       , 0, CHECKIT, 1 + 2    , (APTR)FRMEN_BYSIZE      }, /* 20 */
-            {NM_ITEM, NM_BARLABEL                                                                                      }, /* 21 */
+            { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL }, /* 21 */
             {NM_ITEM, (STRPTR)MSG_FILEREQ_MEN_FILELIST_SORTUP         , 0, CHECKIT, 32       , (APTR)FRMEN_ASCENDING   }, /* 22 */
             {NM_ITEM, (STRPTR)MSG_FILEREQ_MEN_FILELIST_SORTDOWN       , 0, CHECKIT, 16       , (APTR)FRMEN_DESCENDING  }, /* 23 */
-            {NM_ITEM, NM_BARLABEL                                                                                      }, /* 24 */
+            { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL }, /* 24 */
             {NM_ITEM, (STRPTR)MSG_FILEREQ_MEN_FILELIST_SORTDRAWERFIRST, 0, CHECKIT, 256 + 512, (APTR)FRMEN_DRAWERSFIRST}, /* 25 */
             {NM_ITEM, (STRPTR)MSG_FILEREQ_MEN_FILELIST_SORTDRAWERSAME , 0, CHECKIT, 128 + 512, (APTR)FRMEN_DRAWERSMIX  }, /* 26 */
             {NM_ITEM, (STRPTR)MSG_FILEREQ_MEN_FILELIST_SORTDRAWERLAST , 0, CHECKIT, 128 + 256, (APTR)FRMEN_DRAWERSLAST }, /* 27 */
@@ -990,7 +990,7 @@ STATIC BOOL FRGadInit(struct LayoutData *ld, struct AslBase_intern *AslBase)
         {
             {GTMN_NewLookMenus  , TRUE                                      },
             {GTMN_TextAttr        , (IPTR)GetIR(ifreq)->ir_TextAttr   },
-            {TAG_DONE                                                               }
+            { TAG_DONE, 0 }
         };
 
         if (menu_tags[1].ti_Data == 0) menu_tags[1].ti_Tag = TAG_IGNORE;

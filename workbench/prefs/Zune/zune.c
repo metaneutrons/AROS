@@ -127,19 +127,19 @@ int open_classes(void)
 struct page_entry main_page_entries[MAX_PAGE_ENTRIES + 1] =
 {
 /*  {"Info", NULL, NULL, NULL, NULL, NULL}, */
-    { "",   NULL, NULL, NULL, NULL, &_MUIP_System_desc     },
-    { "",   NULL, NULL, NULL, NULL, &_MUIP_Windows_desc    },
-    { "",   NULL, NULL, NULL, NULL, &_MUIP_Groups_desc     },
-    { "",   NULL, NULL, NULL, NULL, &_MUIP_Buttons_desc    },
-    { "",   NULL, NULL, NULL, NULL, &_MUIP_Cycles_desc     },
-    { "",   NULL, NULL, NULL, NULL, &_MUIP_Sliders_desc    },
-    { "",   NULL, NULL, NULL, NULL, &_MUIP_Scrollbars_desc },
-    { "",   NULL, NULL, NULL, NULL, &_MUIP_Listviews_desc  },
-    { "",   NULL, NULL, NULL, NULL, &_MUIP_Strings_desc    },
-    { "",   NULL, NULL, NULL, NULL, &_MUIP_Navigation_desc },
-    { "",   NULL, NULL, NULL, NULL, &_MUIP_Special_desc    },
-    { "",   NULL, NULL, NULL, NULL, &_MUIP_Frames_desc     },
-    { NULL, NULL, NULL, NULL, NULL, NULL                   },
+    { "",   NULL, NULL, NULL, NULL, &_MUIP_System_desc, .mcp_library = 0 },
+    { "",   NULL, NULL, NULL, NULL, &_MUIP_Windows_desc, .mcp_library = 0 },
+    { "",   NULL, NULL, NULL, NULL, &_MUIP_Groups_desc, .mcp_library = 0 },
+    { "",   NULL, NULL, NULL, NULL, &_MUIP_Buttons_desc, .mcp_library = 0 },
+    { "",   NULL, NULL, NULL, NULL, &_MUIP_Cycles_desc, .mcp_library = 0 },
+    { "",   NULL, NULL, NULL, NULL, &_MUIP_Sliders_desc, .mcp_library = 0 },
+    { "",   NULL, NULL, NULL, NULL, &_MUIP_Scrollbars_desc, .mcp_library = 0 },
+    { "",   NULL, NULL, NULL, NULL, &_MUIP_Listviews_desc, .mcp_library = 0 },
+    { "",   NULL, NULL, NULL, NULL, &_MUIP_Strings_desc, .mcp_library = 0 },
+    { "",   NULL, NULL, NULL, NULL, &_MUIP_Navigation_desc, .mcp_library = 0 },
+    { "",   NULL, NULL, NULL, NULL, &_MUIP_Special_desc, .mcp_library = 0 },
+    { "",   NULL, NULL, NULL, NULL, &_MUIP_Frames_desc, .mcp_library = 0 },
+    { NULL, NULL, NULL, NULL, NULL, NULL, .mcp_library = 0 },
 };
 
 struct MUI_CustomClass *create_class(const struct __MUIBuiltinClass *desc)

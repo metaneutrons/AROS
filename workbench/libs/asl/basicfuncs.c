@@ -461,7 +461,7 @@ struct LayoutData *AllocCommon
         {
             {SYSIA_DrawInfo     , (IPTR)ld->ld_Dri      },
             {SYSIA_Which        , SIZEIMAGE             },
-            {TAG_DONE                                   }
+            { TAG_DONE, 0 }
         };
 
         Object *im;
@@ -495,7 +495,7 @@ struct LayoutData *AllocCommon
         {
             {OC_BuiltInLanguage , (IPTR)"english"},
             {OC_Version         , CATALOG_VERSION},
-            {TAG_DONE                            }
+            { TAG_DONE, 0 }
         };
 
         intreq->ir_Catalog = OpenCatalogA(intreq->ir_Locale, "System/Libs/asl.catalog", tags);

@@ -218,7 +218,7 @@ void FRRefreshListview(struct LayoutData *ld, struct AslBase_intern *AslBase)
     struct TagItem      set_tags[] =
     {
         {ASLLV_Labels, (IPTR)&udata->ListviewList       },
-        {TAG_DONE                                       }
+        { TAG_DONE, 0 }
     };
 
     SetGadgetAttrsA((struct Gadget *)udata->Listview, ld->ld_Window, NULL, set_tags);
@@ -253,7 +253,7 @@ void FRFreeListviewList(struct LayoutData *ld, struct AslBase_intern *AslBase)
     struct TagItem              set_tags [] =
     {
         {ASLLV_Labels   , 0     },
-        {TAG_DONE               }
+        { TAG_DONE, 0 }
     };
 
     if (udata->Listview)
@@ -282,7 +282,7 @@ void FRReSortListview(struct LayoutData *ld, struct AslBase_intern *AslBase)
     {
         {ASLLV_Labels   , 0     },
         {ASLLV_Top      , 0     },
-        {TAG_DONE               }
+        { TAG_DONE, 0 }
     };
     IPTR                        old_top;
 
@@ -323,7 +323,7 @@ void FRDirectoryScanSymbolState(struct LayoutData *ld, BOOL on, struct AslBase_i
         struct TagItem          set_tags[] =
         {
             {GA_Selected        , on    },
-            {TAG_DONE           }
+            { TAG_DONE, 0 }
         };
 
         SetAttrsA(udata->DirectoryScanSymbol, set_tags);
@@ -827,7 +827,7 @@ void FRSetPath(STRPTR path, struct LayoutData *ld, struct AslBase_intern *AslBas
     struct TagItem      set_tags[] =
     {
         {STRINGA_TextVal        , path ? (IPTR)path : (IPTR)""  },
-        {TAG_DONE                                               }
+        { TAG_DONE, 0 }
     };
 
     SetGadgetAttrsA((struct Gadget *)udata->PathGad, ld->ld_Window, NULL, set_tags);
@@ -1027,7 +1027,7 @@ void FRSetFile(STRPTR file, struct LayoutData *ld, struct AslBase_intern *AslBas
     struct TagItem      set_tags[] =
     {
         {STRINGA_TextVal        , file ? (IPTR)file : (IPTR)""  },
-        {TAG_DONE                                               }
+        { TAG_DONE, 0 }
     };
 
     SetGadgetAttrsA((struct Gadget *)udata->FileGad, ld->ld_Window, NULL, set_tags);
@@ -1046,7 +1046,7 @@ void FRChangeActiveLVItem(struct LayoutData *ld, WORD delta, ULONG quali, struct
     {
         {ASLLV_Active           , 0             },
         {ASLLV_MakeVisible      , 0             },
-        {TAG_DONE                               }
+        { TAG_DONE, 0 }
     };
 
     GetAttr(ASLLV_Active , udata->Listview, &active );
@@ -1207,7 +1207,7 @@ void FRMultiSelectOnOff(struct LayoutData *ld, BOOL onoff, struct AslBase_intern
     struct TagItem      set_tags[] =
     {
         {ASLLV_DoMultiSelect    , onoff },
-        {TAG_DONE                       }
+        { TAG_DONE, 0 }
     };
 
     SetGadgetAttrsA((struct Gadget *)udata->Listview, ld->ld_Window, NULL, set_tags);
@@ -1221,7 +1221,7 @@ void FRSetPattern(STRPTR pattern, struct LayoutData *ld, struct AslBase_intern *
     struct TagItem      set_tags[] =
     {
         {STRINGA_TextVal        , pattern ? (IPTR)pattern : (IPTR)""    },
-        {TAG_DONE                                                       }
+        { TAG_DONE, 0 }
     };
 
     SetGadgetAttrsA((struct Gadget *)udata->PatternGad, ld->ld_Window, NULL, set_tags);
@@ -1340,7 +1340,7 @@ D(bug("[ASL] delete() name = '%s'\n", name));
                 {
                     {ASLLV_Labels       , 0     },
                     {ASLLV_Top          , 0     },
-                    {TAG_DONE                   }
+                    { TAG_DONE, 0 }
                 };
                 IPTR                    top;
 
@@ -1404,7 +1404,7 @@ void FRNewDrawerRequester(struct LayoutData *ld, struct AslBase_intern *AslBase)
                     struct TagItem      set_tags[] =
                     {
                         {ASLLV_Top      , 0     },
-                        {TAG_DONE               }
+                        { TAG_DONE, 0 }
                     };
                     IPTR                top;
 
@@ -1473,7 +1473,7 @@ void FRRenameRequester(struct LayoutData *ld, struct AslBase_intern *AslBase)
                         struct TagItem  set_tags[] =
                         {
                             {ASLLV_Top  , 0     },
-                            {TAG_DONE           }
+                            { TAG_DONE, 0 }
                         };
                         IPTR            top;
 

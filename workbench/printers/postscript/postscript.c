@@ -232,7 +232,7 @@ static struct TagItem PED_TagList[] = {
     { PRTA_LeftBorder, 0 },             /* 3 */
     { PRTA_TopBorder,  0 },             /* 4 */
     { PRTA_NoScaling, PS_NOSCALING },
-    { TAG_END }
+    { TAG_END, 0 }
 };
 
 AROS_PRINTER_TAG(PED, 44, 0,

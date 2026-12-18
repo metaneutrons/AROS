@@ -183,7 +183,7 @@ IPTR AslFontPreview__GM_RENDER(Class *cl, struct Gadget *g, struct gpRender *msg
     {
         {IA_Width       , 0     },
         {IA_Height      , 0     },
-        {TAG_DONE               }
+        { TAG_DONE, 0 }
     };
     struct Region *clip, *oldclip;
 

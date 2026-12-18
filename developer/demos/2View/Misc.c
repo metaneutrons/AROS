@@ -155,7 +155,8 @@ struct RDArgs ra=
    0L,
    AROS_STRPTR_BUFFER(trashBuf),
    512,
-   textFileAMSecsSecondsKNTicksKNLoopSFromKPrin
+   textFileAMSecsSecondsKNTicksKNLoopSFromKPrin,
+   .RDA_Flags = 0
 };
 
 /*Parse the argument list, using ReadArgs()*/

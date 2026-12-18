@@ -768,7 +768,7 @@ skipfile:
                         IPTR checked;
                         struct TagItem get_tags[] = {
                             {GTCB_Checked, (IPTR)&checked},
-                            {TAG_DONE                    }
+                            { TAG_DONE, 0 }
                         };
 
 #ifdef __AROS__
@@ -933,7 +933,7 @@ rememberclicked:
                     IPTR checked;
                     struct TagItem get_tags[] = {
                         {GTCB_Checked, (IPTR)&checked},
-                        {TAG_DONE                    }
+                        { TAG_DONE, 0 }
                     };
 
                     GT_GetGadgetAttrsA(glob->checkboxgad[CHECKBOX_ITALIC], glob->reqwin, NULL, get_tags);
@@ -960,7 +960,7 @@ rememberclicked:
                     IPTR checked;
                     struct TagItem get_tags[] = {
                         {GTCB_Checked, (IPTR)&checked},
-                        {TAG_DONE                    }
+                        { TAG_DONE, 0 }
                     };
 
                     GT_GetGadgetAttrsA(glob->checkboxgad[CHECKBOX_UNDERLINE], glob->reqwin, NULL, get_tags);
@@ -986,7 +986,7 @@ rememberclicked:
                     IPTR checked;
                     struct TagItem get_tags[] = {
                         {GTCB_Checked, (IPTR)&checked},
-                        {TAG_DONE                    }
+                        { TAG_DONE, 0 }
                     };
 
                     GT_GetGadgetAttrsA(glob->checkboxgad[CHECKBOX_BOLD], glob->reqwin, NULL, get_tags);
