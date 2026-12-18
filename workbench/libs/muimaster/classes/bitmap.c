@@ -2,6 +2,7 @@
     Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
 #include <graphics/gfx.h>
 #include <graphics/view.h>
 #include <clib/alib_protos.h>
@@ -894,8 +895,8 @@ BOOPSI_DISPATCHER_END
  */
 const struct __MUIBuiltinClass _MUI_Bitmap_desc =
 {
-    MUIC_Bitmap,
-    MUIC_Area,
+    AROS_CONST_STRPTR(MUIC_Bitmap),
+    AROS_CONST_STRPTR(MUIC_Area),
     sizeof(struct MUI_BitmapData),
     (void *) Bitmap_Dispatcher
 };

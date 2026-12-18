@@ -2,6 +2,7 @@
     Copyright (C)  2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
 #include <exec/memory.h>
 #include <intuition/icclass.h>
 #include <intuition/gadgetclass.h>
@@ -375,8 +376,8 @@ BOOPSI_DISPATCHER_END
 
 const struct __MUIBuiltinClass _MUI_Scrollbar_desc =
 {
-    MUIC_Scrollbar,
-    MUIC_Group,
+    AROS_CONST_STRPTR(MUIC_Scrollbar),
+    AROS_CONST_STRPTR(MUIC_Group),
     sizeof(struct Scrollbar_DATA),
     (void *)Scrollbar_Dispatcher
 };

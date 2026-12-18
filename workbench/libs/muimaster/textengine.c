@@ -5,6 +5,7 @@
 
 */
 
+#include <aros/text.h>
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
@@ -113,7 +114,7 @@ ZText *zune_text_new(CONST_STRPTR preparse, CONST_STRPTR content,
     /* int i; */
     STRPTR dup_content;
     CONST_STRPTR buf;
-    int preparse_len;
+    size_t preparse_len, content_len;
     struct zune_context zc;
     int arg;
 
@@ -122,17 +123,19 @@ ZText *zune_text_new(CONST_STRPTR preparse, CONST_STRPTR content,
     NewList((struct List *)&text->lines);
 
     if (!content)
-        content = "";
-    preparse_len = preparse ? strlen(preparse) : 0;
-    if (!(dup_content = mui_alloc(preparse_len + strlen(content) + 1)))
+        content = AROS_CONST_STRPTR("");
+    preparse_len = preparse ? strlen(AROS_CSTR(preparse)) : 0;
+    content_len = strlen(AROS_CSTR(content));
+    if (preparse_len >= (size_t)-1 - content_len ||
+        !(dup_content = mui_alloc(preparse_len + content_len + 1)))
     {
         mui_free(text);
         return NULL;
     }
 
     if (preparse_len)
-        strcpy(dup_content, preparse);
-    strcpy(&dup_content[preparse_len], content);
+        CopyMem(preparse, dup_content, preparse_len);
+    CopyMem(content, dup_content + preparse_len, content_len + 1);
 
     buf = dup_content;
 
@@ -253,7 +256,7 @@ void zune_text_chunk_new(struct zune_context *zc)
     }
     else if ((ztc->str = (char *)mui_alloc(zc->text - zc->text_start + 1)))
     {
-        strncpy(ztc->str, zc->text_start, zc->text - zc->text_start + 1);
+        CopyMem(zc->text_start, ztc->str, zc->text - zc->text_start);
         ztc->str[zc->text - zc->text_start] = 0;
         D(bug("zune_text_chunk_new: string %s\n", ztc->str));
 
@@ -330,16 +333,16 @@ static CONST_STRPTR parse_escape_code(ZTextLine * ztl,
             /* s points on the first char of imagespec.
              *  Extract it to the trailing ']'.
              */
-            t = strchr(s, ']');
+            t = strchr(AROS_CSTR(s), ']');
             if (t == NULL)
                 break;
             *t = 0;
             D(bug("imspec = %s\n", s));
             zc->imspec = StrDup(s);
             *t = ']';
-            zc->text = t;
+            zc->text = AROS_CONST_STRPTR(t);
             zune_text_chunk_new(zc);
-            zc->text_start = t + 1;
+            zc->text_start = AROS_CONST_STRPTR(t + 1);
             break;
         }
     case 'O':                  /* pointer from List_CreateImage */
@@ -354,7 +357,7 @@ static CONST_STRPTR parse_escape_code(ZTextLine * ztl,
             /* s points on the first char of the hex-encoded pointer created
              * by MUIM_List_CreateImage. Extract it to the trailing ']'.
              */
-            t = strchr(s, ']');
+            t = strchr(AROS_CSTR(s), ']');
             if (t == NULL)
                 break;
             *t = 0;
@@ -370,17 +373,17 @@ static CONST_STRPTR parse_escape_code(ZTextLine * ztl,
                      * Without this, AROS crashed, if 00000000 was used.
                      */
                     *t = ']';
-                    zc->text = t + 1;
-                    zc->text_start = t + 1;
+                    zc->text = AROS_CONST_STRPTR(t + 1);
+                    zc->text_start = AROS_CONST_STRPTR(t + 1);
                     break;
                 }
                 li = (struct ListImage *)tmp;
                 zc->obj = li->obj;
             }
             *t = ']';
-            zc->text = t;
+            zc->text = AROS_CONST_STRPTR(t);
             zune_text_chunk_new(zc);
-            zc->text_start = t + 1;
+            zc->text_start = AROS_CONST_STRPTR(t + 1);
             break;
         }
     case 'A':                  /* pointer to MUI_AlphaData */
@@ -394,7 +397,7 @@ static CONST_STRPTR parse_escape_code(ZTextLine * ztl,
             /* s points on the first char of the hex-encoded pointer created
              * by MUIM_List_CreateImage. Extract it to the trailing ']'.
              */
-            t = strchr(s, ']');
+            t = strchr(AROS_CSTR(s), ']');
             if (t == NULL)
                 break;
             *t = 0;
@@ -407,16 +410,16 @@ static CONST_STRPTR parse_escape_code(ZTextLine * ztl,
                      * (although undocumented)
                      */
                     *t = ']';
-                    zc->text = t + 1;
-                    zc->text_start = t + 1;
+                    zc->text = AROS_CONST_STRPTR(t + 1);
+                    zc->text_start = AROS_CONST_STRPTR(t + 1);
                     break;
                 }
                 zc->alpha_data = (struct MUI_AlphaData *)tmp;
             }
             *t = ']';
-            zc->text = t;
+            zc->text = AROS_CONST_STRPTR(t);
             zune_text_chunk_new(zc);
-            zc->text_start = t + 1;
+            zc->text_start = AROS_CONST_STRPTR(t + 1);
             break;
         }
     case 'P':                  /* pen number */
@@ -431,7 +434,7 @@ static CONST_STRPTR parse_escape_code(ZTextLine * ztl,
             /* s points on the first char of pen from ObtainPen printed as %ld.
              *  Extract it to the trailing ']'.
              */
-            t = strchr(s, ']');
+            t = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(s), ']'));
             if (t == NULL)
                 break;
             len = t - s;
@@ -450,7 +453,7 @@ static CONST_STRPTR parse_escape_code(ZTextLine * ztl,
             break;
         }
     case '-':
-        zc->text += strlenlf(s);
+        zc->text += strlenlf(AROS_CSTR(s));
         break;                  /* disable engine */
 
     default:                   /* some other ESC code? */

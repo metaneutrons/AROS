@@ -1,7 +1,8 @@
 /*
-    Copyright (C) 2003-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 2003-2026, The AROS Development Team. All rights reserved.
 
 */
+#include <aros/text.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -53,7 +54,7 @@ BOOL zune_pen_spec_to_intern(const struct MUI_PenSpec *spec,
             const char *s;
             const char *t;
 
-            s = spec->buf;
+            s = AROS_CSTR(spec->buf);
             if (*s == 'r')
             {
                 s++;
@@ -98,25 +99,29 @@ BOOL zune_pen_intern_to_spec(const struct MUI_PenSpec_intern *intern,
     switch (intern->p_type)
     {
     case PST_MUI:
-        spec->buf[0] = 'm';
-        sprintf(spec->buf + 1, "%ld", (long)intern->p_mui);
+        spec->buf[0] = PST_MUI;
+        snprintf(AROS_CHAR_BUFFER(spec->buf + 1), sizeof(spec->buf) - 1,
+            "%ld", (long)intern->p_mui);
         break;
 
     case PST_CMAP:
-        spec->buf[0] = 'p';
-        sprintf(spec->buf + 1, "%ld", (long)intern->p_cmap);
+        spec->buf[0] = PST_CMAP;
+        snprintf(AROS_CHAR_BUFFER(spec->buf + 1), sizeof(spec->buf) - 1,
+            "%ld", (long)intern->p_cmap);
         break;
 
     case PST_RGB:
-        spec->buf[0] = 'r';
-        sprintf(spec->buf + 1, "%08lx,%08lx,%08lx",
-            (long)intern->p_rgb.red, (long)intern->p_rgb.green,
-            (long)intern->p_rgb.blue);
+        spec->buf[0] = PST_RGB;
+        snprintf(AROS_CHAR_BUFFER(spec->buf + 1), sizeof(spec->buf) - 1,
+            "%08lx,%08lx,%08lx",
+            (unsigned long)intern->p_rgb.red, (unsigned long)intern->p_rgb.green,
+            (unsigned long)intern->p_rgb.blue);
         break;
 
     case PST_SYS:
-        spec->buf[0] = 's';
-        sprintf(spec->buf + 1, "%ld", (long)intern->p_sys);
+        spec->buf[0] = PST_SYS;
+        snprintf(AROS_CHAR_BUFFER(spec->buf + 1), sizeof(spec->buf) - 1,
+            "%ld", (long)intern->p_sys);
         break;
 
     default:

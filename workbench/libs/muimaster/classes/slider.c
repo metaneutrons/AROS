@@ -5,6 +5,7 @@
 
 */
 
+#include <aros/text.h>
 #include <string.h>
 
 #include <clib/alib_protos.h>
@@ -635,7 +636,7 @@ IPTR Slider__MUIM_Draw(struct IClass *cl, Object *obj,
             if (data->text_buffer) FreeVec((APTR)data->text_buffer);
             data->text_buffer = StrDup((CONST_STRPTR) DoMethod(obj,
                 MUIM_Numeric_Stringify, val));
-            data->text_length = strlen(data->text_buffer);
+            data->text_length = strlen(AROS_CSTR(data->text_buffer));
             data->text_width =
                 TextLength(_rp(obj), data->text_buffer, data->text_length);
             data->flags |= SLIDER_VALIDSTRING;
@@ -835,8 +836,8 @@ BOOPSI_DISPATCHER_END
  */
 const struct __MUIBuiltinClass _MUI_Slider_desc =
 {
-    MUIC_Slider,
-    MUIC_Numeric,
+    AROS_CONST_STRPTR(MUIC_Slider),
+    AROS_CONST_STRPTR(MUIC_Numeric),
     sizeof(struct MUI_SliderData),
     (void *) Slider_Dispatcher
 };

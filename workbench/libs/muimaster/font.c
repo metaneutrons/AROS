@@ -1,7 +1,8 @@
 /*
-    Copyright (C) 2003-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 2003-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
 #include <string.h>
 #include <exec/types.h>
 #include <clib/alib_protos.h>
@@ -49,20 +50,23 @@ struct TextFont *zune_font_get(Object *obj, IPTR font)
         D(bug("zune_font_get : preset=%d, name=%s\n", preset, name));
         if (name != NULL && name[0] != 0)
         {
-            struct TextAttr ta;
-            if ((ta.ta_Name = (char *)AllocVec(strlen(name) + 10, 0)))
+            struct TextAttr ta = {0};
+            size_t length = strlen(AROS_CSTR(name));
+            if (length <= (size_t)-1 - sizeof(".font"))
+                ta.ta_Name = AllocVec(length + sizeof(".font"), 0);
+            if (ta.ta_Name)
             {
                 char *p;
-                LONG size;
+                LONG size = 0;
 
-                strcpy(ta.ta_Name, name);
+                CopyMem(name, ta.ta_Name, length + 1);
                 StrToLong(FilePart(ta.ta_Name), &size);
                 ta.ta_YSize = size;
                 ta.ta_Style = 0;
                 ta.ta_Flags = 0;
 
-                if ((p = PathPart(ta.ta_Name)))
-                    strcpy(p, ".font");
+                if ((p = AROS_CHAR_BUFFER(PathPart(ta.ta_Name))))
+                    CopyMem(".font", p, sizeof(".font"));
                 D(bug("zune_font_get : OpenDiskFont(%s)\n", ta.ta_Name));
                 mri->mri_Fonts[-preset] = OpenDiskFont(&ta);
 
@@ -98,7 +102,7 @@ struct TextFont *zune_font_get(Object *obj, IPTR font)
             {
                 struct TextAttr def_attr;
                 def_attr.ta_Name =
-                    GfxBase->DefaultFont->tf_Message.mn_Node.ln_Name;
+                    AROS_STRPTR_BUFFER(GfxBase->DefaultFont->tf_Message.mn_Node.ln_Name);
                 def_attr.ta_YSize = GfxBase->DefaultFont->tf_YSize;
                 def_attr.ta_Style = GfxBase->DefaultFont->tf_Style;
                 def_attr.ta_Flags = GfxBase->DefaultFont->tf_Flags;

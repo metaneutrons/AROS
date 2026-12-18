@@ -1,5 +1,5 @@
 /*
-    Copyright  2002-2026, The AROS Development Team.
+    Copyright (C) 2002-2026, The AROS Development Team.
     Copyright  1999, David Le Corfec.
     All rights reserved.
 
@@ -15,6 +15,7 @@
  * See ImageSpecType for the known types.
  */
 
+#include <aros/text.h>
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -187,7 +188,7 @@ static struct MUI_ImageSpec_intern *get_boopsi_imspec(CONST_STRPTR filename)
         return NULL;
     /* anything but a BOOPSI image class is a brush */
     {
-        size_t len = strlen(filename);
+        size_t len = strlen(AROS_CSTR(filename));
 
         if (len <= 6 || Stricmp(filename + len - 6, ".image"))
             return get_brush_imspec(filename);
@@ -215,18 +216,18 @@ static struct MUI_ImageSpec_intern *get_brush_imspec(CONST_STRPTR filename)
         spec->u.brush.filename[0] = StrDup(filename);
         if (!spec->u.brush.filename[0])
             return NULL;
-        last_idx = strlen(spec->u.brush.filename[0]) - 1;
+        last_idx = strlen(AROS_CSTR(spec->u.brush.filename[0])) - 1;
         if (spec->u.brush.filename[0][last_idx] == '0')
         {
             char *tmpstr;
-            tmpstr = StrDup(filename);
+            tmpstr = AROS_CHAR_BUFFER(StrDup(filename));
             if (!tmpstr)
             {
                 FreeVec((APTR) spec->u.brush.filename[0]);
                 return NULL;
             }
             tmpstr[last_idx] = '1';
-            spec->u.brush.filename[1] = tmpstr;
+            spec->u.brush.filename[1] = AROS_CONST_STRPTR(tmpstr);
         }
         spec->u.brush.dt[0] = NULL;
         spec->u.brush.dt[1] = NULL;
@@ -311,11 +312,8 @@ static const char *zune_imspec_to_string(struct MUI_ImageSpec_intern *spec)
         break;
 
     case IST_SCALED_GRADIENT:
-        zune_scaled_gradient_intern_to_string(spec, buf);
-        break;
-
     case IST_TILED_GRADIENT:
-        zune_tiled_gradient_intern_to_string(spec, buf);
+        zune_gradient_intern_to_string(spec, buf, sizeof(buf));
         break;
     }
     return buf;
@@ -510,13 +508,13 @@ static void zune_imspec_boopsi_setup(struct MUI_ImageSpec_intern *spec,
         return;
 
     /* the class is named after its file, with or without the suffix */
-    strlcpy(classname, file, sizeof(classname));
-    spec->u.boopsi.obj = NewObject(NULL, classname,
+    strlcpy(classname, AROS_CSTR(file), sizeof(classname));
+    spec->u.boopsi.obj = NewObject(NULL, AROS_STRPTR_BUFFER(classname),
         SYSIA_DrawInfo, (IPTR) mri->mri_DrawInfo, TAG_DONE);
     if (!spec->u.boopsi.obj && (ext = strrchr(classname, '.')) != NULL)
     {
         *ext = 0;
-        spec->u.boopsi.obj = NewObject(NULL, classname,
+        spec->u.boopsi.obj = NewObject(NULL, AROS_STRPTR_BUFFER(classname),
             SYSIA_DrawInfo, (IPTR) mri->mri_DrawInfo, TAG_DONE);
     }
     if (!spec->u.boopsi.obj)
@@ -623,7 +621,7 @@ struct MUI_ImageSpec_intern *zune_imspec_setup(IPTR s,
                 mri->mri_Screen);
             if (path)
             {
-                size_t len = strlen(path);
+                size_t len = strlen(AROS_CSTR(path));
 
                 if (len > 6 && !Stricmp(path + len - 6, ".image"))
                 {
@@ -1052,7 +1050,7 @@ STRPTR zune_image_spec_duplicate(IPTR in)
             spec = (char *)in;
     }
 
-    return StrDup(spec);
+    return StrDup(AROS_CONST_STRPTR(spec));
 }
 
 /**************************************************************************

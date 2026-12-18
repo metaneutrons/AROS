@@ -2,6 +2,7 @@
     Copyright (C) 2003-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
 #include <clib/alib_protos.h>
 
 #include <proto/exec.h>
@@ -96,8 +97,8 @@ BOOPSI_DISPATCHER_END
  */
 const struct __MUIBuiltinClass _MUI_Mccprefs_desc =
 {
-    MUIC_Mccprefs,
-    MUIC_Group,
+    AROS_CONST_STRPTR(MUIC_Mccprefs),
+    AROS_CONST_STRPTR(MUIC_Group),
     sizeof(struct MUI_MccprefsData),
     (void *) Mccprefs_Dispatcher
 };
