@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2013, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #ifndef _ICONLIST_PRIVATE_H_
@@ -34,7 +34,7 @@ struct ListViewModeAttribs
     LONG                        lmva_ColumnWidth[NUM_COLUMNS];
     ULONG            lmva_ColumnFlags[NUM_COLUMNS];
     BYTE                        lmva_ColumnHAlign[NUM_COLUMNS];
-    STRPTR                      lmva_ColumnTitle[NUM_COLUMNS];
+    CONST_STRPTR                lmva_ColumnTitle[NUM_COLUMNS];
 };
 
 #define LVMAF_NOHEADER         (1<<0)
