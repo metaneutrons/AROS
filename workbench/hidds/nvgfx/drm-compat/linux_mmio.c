@@ -13,7 +13,7 @@
  */
 void *compat_map_mmio(unsigned long pa, unsigned long size)
 {
-    APTR KernelBase = OpenResource("kernel.resource");
+    APTR KernelBase = OpenResource((CONST_STRPTR)"kernel.resource");
 
     if (!KernelBase)
         return NULL;
@@ -35,15 +35,15 @@ int compat_dump_file(const char *name, const void *data, unsigned long size)
     BPTR lock, file;
     LONG done = 0;
 
-    lock = Lock("SYS:nouveau-dump", ACCESS_READ);
+    lock = Lock((CONST_STRPTR)"SYS:nouveau-dump", ACCESS_READ);
     if (!lock)
-        lock = CreateDir("SYS:nouveau-dump");
+        lock = CreateDir((CONST_STRPTR)"SYS:nouveau-dump");
     if (!lock)
         return -1;
     UnLock(lock);
 
     snprintf(path, sizeof(path), "SYS:nouveau-dump/%s", name);
-    file = Open(path, MODE_NEWFILE);
+    file = Open((CONST_STRPTR)path, MODE_NEWFILE);
     if (!file)
         return -1;
     while ((unsigned long)done < size) {

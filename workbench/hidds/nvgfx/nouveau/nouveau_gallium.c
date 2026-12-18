@@ -113,30 +113,33 @@ static BOOL nvdd_is_nv50(void)
 
 /* ---- the class ---- */
 
-static OOP_Object *NVDDGallium__Root__New(OOP_Class *cl, OOP_Object *o, struct pRoot_New *msg)
+static IPTR NVDDGallium__Root__New(OOP_Class *cl, OOP_Object *o, OOP_Msg message)
 {
+    struct pRoot_New *msg = (void *)message;
     IPTR interfaceVers;
 
     interfaceVers = GetTagData(aHidd_Gallium_InterfaceVersion, -1, msg->attrList);
     if (interfaceVers != GALLIUM_INTERFACE_VERSION)
-        return NULL;
+        return 0;
     if (!nvdd_screen_create_func(gl_host.chipset))
-        return NULL;
+        return 0;
 
     o = (OOP_Object *)OOP_DoSuperMethod(cl, o, (OOP_Msg)msg);
     if (o)
         __sync_fetch_and_add(&gl_objects, 1);
-    return o;
+    return (IPTR)o;
 }
 
-static VOID NVDDGallium__Root__Dispose(OOP_Class *cl, OOP_Object *o, OOP_Msg msg)
+static IPTR NVDDGallium__Root__Dispose(OOP_Class *cl, OOP_Object *o, OOP_Msg msg)
 {
     __sync_fetch_and_sub(&gl_objects, 1);
     OOP_DoSuperMethod(cl, o, msg);
+    return 0;
 }
 
-static VOID NVDDGallium__Root__Get(OOP_Class *cl, OOP_Object *o, struct pRoot_Get *msg)
+static IPTR NVDDGallium__Root__Get(OOP_Class *cl, OOP_Object *o, OOP_Msg message)
 {
+    struct pRoot_Get *msg = (void *)message;
     ULONG idx;
 
     if (IS_GALLIUM_ATTR(msg->attrID, idx))
@@ -145,7 +148,7 @@ static VOID NVDDGallium__Root__Get(OOP_Class *cl, OOP_Object *o, struct pRoot_Ge
         {
         case aoHidd_Gallium_InterfaceVersion:
             *msg->storage = GALLIUM_INTERFACE_VERSION;
-            return;
+            return 0;
 
         /* nv50 and nvc0 colour buffers stay tiled: the 2D engine copy in
            DisplayResource reads the tiled layout (the imported buffer
@@ -156,16 +159,17 @@ static VOID NVDDGallium__Root__Get(OOP_Class *cl, OOP_Object *o, struct pRoot_Ge
            linear ones. */
         case aoHidd_Gallium_LinearDisplay:
             *msg->storage = nvdd_is_nv30();
-            return;
+            return 0;
         }
     }
     OOP_DoSuperMethod(cl, o, (OOP_Msg)msg);
+    return 0;
 }
 
 /* A screen with a DRM client of its own, as Mesa's DRM winsys makes it */
-static APTR NVDDGallium__Hidd_Gallium__CreatePipeScreen(OOP_Class *cl, OOP_Object *o,
-    struct pHidd_Gallium_CreatePipeScreen *msg)
+static IPTR NVDDGallium__Hidd_Gallium__CreatePipeScreen(OOP_Class *cl, OOP_Object *o, OOP_Msg message)
 {
+    struct pHidd_Gallium_CreatePipeScreen *msg = (void *)message;
     screen_create_func init = nvdd_screen_create_func(gl_host.chipset);
     struct nouveau_drm *drm = NULL;
     struct nouveau_device *dev = NULL;
@@ -173,13 +177,13 @@ static APTR NVDDGallium__Hidd_Gallium__CreatePipeScreen(OOP_Class *cl, OOP_Objec
     int fd;
 
     if (!init)
-        return NULL;
+        return 0;
 
     fd = drmOpen("nouveau", "");
     if (fd < 0)
     {
         gl_log("[NouveauGallium] no DRM client (%d)\n", fd);
-        return NULL;
+        return 0;
     }
     if (nouveau_drm_new(fd, &drm))
         goto err_drm;
@@ -193,12 +197,12 @@ static APTR NVDDGallium__Hidd_Gallium__CreatePipeScreen(OOP_Class *cl, OOP_Objec
     {
         /* the screen owns the device, the DRM client and the fd now */
         screen->base.destroy(&screen->base);
-        return NULL;
+        return 0;
     }
     /* what the drm winsys would have done for us */
     screen->initialized = true;
     __sync_fetch_and_add(&gl_objects, 1);
-    return screen;
+    return (IPTR)screen;
 
 err_screen:
     nouveau_device_del(&dev);
@@ -207,30 +211,31 @@ err_dev:
 err_drm:
     drmClose(fd);
     gl_log("[NouveauGallium] no screen for chipset nv%02lx\n", (unsigned long)gl_host.chipset);
-    return NULL;
+    return 0;
 }
 
-static VOID NVDDGallium__Hidd_Gallium__DestroyPipeScreen(OOP_Class *cl, OOP_Object *o,
-    struct pHidd_Gallium_DestroyPipeScreen *msg)
+static IPTR NVDDGallium__Hidd_Gallium__DestroyPipeScreen(OOP_Class *cl, OOP_Object *o, OOP_Msg message)
 {
+    struct pHidd_Gallium_DestroyPipeScreen *msg = (void *)message;
     struct pipe_screen *screen = (struct pipe_screen *)msg->screen;
 
     if (!screen)
-        return;
+        return 0;
     screen->destroy(screen);
     __sync_fetch_and_sub(&gl_objects, 1);
+    return 0;
 }
 
-static VOID NVDDGallium__Hidd_Gallium__DisplayResource(OOP_Class *cl, OOP_Object *o,
-    struct pHidd_Gallium_DisplayResource *msg)
+static IPTR NVDDGallium__Hidd_Gallium__DisplayResource(OOP_Class *cl, OOP_Object *o, OOP_Msg message)
 {
+    struct pHidd_Gallium_DisplayResource *msg = (void *)message;
     struct pipe_resource *resource = (struct pipe_resource *)msg->resource;
     struct nouveau_bo *bo;
     ULONG pitch = 0, depth;
     uint32_t name = 0;
 
     if (!resource || !gl_host.display_copy)
-        return;
+        return 0;
 
     switch (resource->format)
     {
@@ -248,16 +253,17 @@ static VOID NVDDGallium__Hidd_Gallium__DisplayResource(OOP_Class *cl, OOP_Object
         depth = 16;
         break;
     default:
-        return;
+        return 0;
     }
 
     bo = nvdd_resource_bo(resource, &pitch);
     if (!bo || !pitch || nouveau_bo_name_get(bo, &name) || !name)
-        return;
+        return 0;
 
     gl_host.display_copy(msg->bitmap, name, pitch, depth,
         resource->width0, resource->height0,
         msg->srcx, msg->srcy, msg->dstx, msg->dsty, msg->width, msg->height);
+    return 0;
 }
 
 /*
@@ -266,9 +272,9 @@ static VOID NVDDGallium__Hidd_Gallium__DisplayResource(OOP_Class *cl, OOP_Object
  * screen's client opens it by that name. Linear (pitch) buffers only - the
  * plane and the compositor read them by pitch.
  */
-static APTR NVDDGallium__Hidd_Gallium__ResourceFromBitMap(OOP_Class *cl, OOP_Object *o,
-    struct pHidd_Gallium_ResourceFromBitMap *msg)
+static IPTR NVDDGallium__Hidd_Gallium__ResourceFromBitMap(OOP_Class *cl, OOP_Object *o, OOP_Msg message)
 {
+    struct pHidd_Gallium_ResourceFromBitMap *msg = (void *)message;
     struct pipe_screen *pscreen = (struct pipe_screen *)msg->screen;
     struct nvdd_buffer buf;
     struct winsys_handle whandle;
@@ -276,16 +282,16 @@ static APTR NVDDGallium__Hidd_Gallium__ResourceFromBitMap(OOP_Class *cl, OOP_Obj
     enum pipe_format format;
 
     if (!pscreen || !msg->bitmap || !pscreen->resource_from_handle || !gl_host.bitmap_buffer)
-        return NULL;
+        return 0;
     /* An nv50 linear colour buffer cannot be rendered with a depth buffer
        bound (the draw fails with RT_LINEAR_WITH_ZETA): no scan-out buffers,
        GL keeps tiled colour buffers and the DisplayResource copy. */
     if (nvdd_is_nv50())
-        return NULL;
+        return 0;
     if (!gl_host.bitmap_buffer(msg->bitmap, msg->buffer, &buf))
-        return NULL;
+        return 0;
     if (buf.memtype != 0)
-        return NULL;
+        return 0;
 
     switch (buf.stdfmt)
     {
@@ -299,7 +305,7 @@ static APTR NVDDGallium__Hidd_Gallium__ResourceFromBitMap(OOP_Class *cl, OOP_Obj
         format = PIPE_FORMAT_B5G6R5_UNORM;
         break;
     default:
-        return NULL;
+        return 0;
     }
 
     memset(&whandle, 0, sizeof(whandle));
@@ -319,7 +325,7 @@ static APTR NVDDGallium__Hidd_Gallium__ResourceFromBitMap(OOP_Class *cl, OOP_Obj
                      | PIPE_BIND_SCANOUT | PIPE_BIND_LINEAR | PIPE_BIND_SHARED;
     templ.usage      = PIPE_USAGE_DEFAULT;
 
-    return pscreen->resource_from_handle(pscreen, &templ, &whandle,
+    return (IPTR)pscreen->resource_from_handle(pscreen, &templ, &whandle,
                                          PIPE_HANDLE_USAGE_FRAMEBUFFER_WRITE);
 }
 
@@ -345,26 +351,26 @@ AROS_LH2(OOP_Class *, NVDDInitClass,
     {
         struct OOP_MethodDescr root_descr[] =
         {
-            {(OOP_MethodFunc)NVDDGallium__Root__New, moRoot_New},
-            {(OOP_MethodFunc)NVDDGallium__Root__Dispose, moRoot_Dispose},
-            {(OOP_MethodFunc)NVDDGallium__Root__Get, moRoot_Get},
+            {NVDDGallium__Root__New, moRoot_New},
+            {NVDDGallium__Root__Dispose, moRoot_Dispose},
+            {NVDDGallium__Root__Get, moRoot_Get},
             {NULL, 0}
         };
         struct OOP_MethodDescr gallium_descr[] =
         {
-            {(OOP_MethodFunc)NVDDGallium__Hidd_Gallium__CreatePipeScreen, moHidd_Gallium_CreatePipeScreen},
-            {(OOP_MethodFunc)NVDDGallium__Hidd_Gallium__DestroyPipeScreen, moHidd_Gallium_DestroyPipeScreen},
-            {(OOP_MethodFunc)NVDDGallium__Hidd_Gallium__DisplayResource, moHidd_Gallium_DisplayResource},
-            {(OOP_MethodFunc)NVDDGallium__Hidd_Gallium__ResourceFromBitMap, moHidd_Gallium_ResourceFromBitMap},
+            {NVDDGallium__Hidd_Gallium__CreatePipeScreen, moHidd_Gallium_CreatePipeScreen},
+            {NVDDGallium__Hidd_Gallium__DestroyPipeScreen, moHidd_Gallium_DestroyPipeScreen},
+            {NVDDGallium__Hidd_Gallium__DisplayResource, moHidd_Gallium_DisplayResource},
+            {NVDDGallium__Hidd_Gallium__ResourceFromBitMap, moHidd_Gallium_ResourceFromBitMap},
             {NULL, 0}
         };
         struct OOP_InterfaceDescr ifdescr[] =
         {
-            {root_descr, IID_Root, 3},
-            {gallium_descr, IID_Hidd_Gallium, 4},
+            {root_descr, (CONST_STRPTR)IID_Root, 3},
+            {gallium_descr, (CONST_STRPTR)IID_Hidd_Gallium, 4},
             {NULL, NULL, 0}
         };
-        OOP_AttrBase MetaAttrBase = OOP_GetAttrBase(IID_Meta);
+        OOP_AttrBase MetaAttrBase = OOP_GetAttrBase((CONST_STRPTR)IID_Meta);
         struct TagItem tags[] =
         {
             {aMeta_SuperPtr, (IPTR)base},
@@ -380,10 +386,10 @@ AROS_LH2(OOP_Class *, NVDDInitClass,
         nvdd_log = gl_host.log;
 
         if (!HiddGalliumAttrBase)
-            HiddGalliumAttrBase = OOP_ObtainAttrBase(IID_Hidd_Gallium);
+            HiddGalliumAttrBase = OOP_ObtainAttrBase((CONST_STRPTR)IID_Hidd_Gallium);
         if (HiddGalliumAttrBase)
         {
-            gl_class = (OOP_Class *)OOP_NewObject(NULL, CLID_HiddMeta, tags);
+            gl_class = (OOP_Class *)OOP_NewObject(NULL, (CONST_STRPTR)CLID_HiddMeta, tags);
             if (gl_class)
                 gl_class->UserData = LIBBASE;
         }
@@ -424,7 +430,7 @@ AROS_LH0(BOOL, NVDDFreeClass,
             OOP_DisposeObject((OOP_Object *)gl_class);
         gl_class = NULL;
         if (HiddGalliumAttrBase)
-            OOP_ReleaseAttrBase(IID_Hidd_Gallium);
+            OOP_ReleaseAttrBase((CONST_STRPTR)IID_Hidd_Gallium);
         HiddGalliumAttrBase = 0;
         freed = TRUE;
     }
