@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2003, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include "mathieeedoubtrans_intern.h"
@@ -11,7 +11,7 @@
         AROS_LHDOUBLE1(double, IEEEDPSqrt,
 
 /*  SYNOPSIS */
-        AROS_LHA2(double, y, D0, D1),
+        AROS_LHA2(double, input_y, D0, D1),
 
 /*  LOCATION */
         struct MathIeeeDoubTransBase *, MathIeeeDoubTransBase, 16, MathIeeeDoubTrans)
@@ -75,6 +75,7 @@
 *****************************************************************************/
 {
     AROS_LIBFUNC_INIT
+    QUAD y = dp_bits(input_y);
     
     QUAD Res, ResSquared, Delta, X, TargetMantisse, y2, tmp;
     int z;
@@ -84,14 +85,14 @@
     {
         SetSR(Zero_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
         Set_Value64C(Res, 0, 0);
-        return Res;
+        return dp_value(Res);
     }
     /* is fnum negative? */
     if (is_lessSC(y, 0, 0)) /* y < 0 */
     {
         SetSR(Overflow_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
         Set_Value64C(Res, IEEEDPNAN_Hi, IEEEDPNAN_Lo);
-        return Res;
+        return dp_value(Res);
     }
     
     /* we can calculate the square-root now! */
@@ -155,7 +156,7 @@
     SHL32(tmp, Exponent, 32);
     OR64Q(Res, tmp);
     
-    return Res;
+    return dp_value(Res);
 
     AROS_LIBFUNC_EXIT
 }

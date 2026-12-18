@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2003, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include "mathieeedoubtrans_intern.h"
@@ -11,7 +11,7 @@
         AROS_LHDOUBLE1(double, IEEEDPCos,
 
 /*  SYNOPSIS */
-        AROS_LHA2(double, y, D0, D1),
+        AROS_LHA2(double, input_y, D0, D1),
 
 /*  LOCATION */
         struct MathIeeeDoubTransBase *, MathIeeeDoubTransBase, 7, MathIeeeDoubTrans)
@@ -37,9 +37,10 @@
 *****************************************************************************/
 {
     AROS_LIBFUNC_INIT
+    QUAD y = dp_bits(input_y);
     
-    LONG tmp;
-    QUAD z,Res, ysquared, yabs, Qtmp;
+    QUAD Res, ysquared, yabs;
+    BOOL negate;
     AND64C
     (
         yabs, y,
@@ -51,53 +52,24 @@
     {
         SetSR(Overflow_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
         Set_Value64C(Res, IEEEDPNAN_Hi, IEEEDPNAN_Lo);
-        return Res;
+        return dp_value(Res);
     }
     
-    z = IEEEDPFloor(IEEEDPDiv(yabs, pi));
-    Qtmp  = IEEEDPMul(z,pi);
-    OR64QC(Qtmp, IEEEDPSign_Mask_Hi, IEEEDPSign_Mask_Lo) /* Qtmp=-Qtmp */
-    yabs = IEEEDPAdd(yabs, Qtmp);
-    if (is_greaterC(yabs, pio2_Hi, pio2_Lo))
-    {
-        OR64QC(Qtmp, IEEEDPSign_Mask_Hi, IEEEDPSign_Mask_Lo) /* Qtmp=-Qtmp */
-        yabs  =IEEEDPAdd(pi, yabs);
-        tmp = TRUE;
-    }
-    else
-    {
-        tmp = FALSE;
-    }
-    
-    ysquared = IEEEDPMul(yabs,yabs);
-    Res = IEEEDPAdd(cosf1,
-          IEEEDPMul(ysquared,
-          IEEEDPAdd(cosf2,
-          IEEEDPMul(ysquared,
-          IEEEDPAdd(cosf3,
-          IEEEDPMul(ysquared,
-          IEEEDPAdd(cosf4,
-          IEEEDPMul(ysquared,
-          IEEEDPAdd(cosf5,
-          IEEEDPMul(ysquared,
-          IEEEDPAdd(cosf6,
-          IEEEDPMul(ysquared,
-          IEEEDPAdd(cosf7,
-          IEEEDPMul(ysquared, cosf8))))))))))))));
+    negate = dp_reduce_angle(&yabs, TRUE);
+    ysquared = dp_mul(yabs,yabs);
+    static const QUAD coefficients[] = {
+        cosf1, cosf2, cosf3, cosf4, cosf5, cosf6, cosf7, cosf8
+    };
+    Res = DP_POLYNOMIAL(ysquared, coefficients);
     
     if (is_eqC(Res, 0x0, 0x0))
     {
         SetSR(Zero_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
         Set_Value64C(Res, 0x0, 0x0);
-        return Res;
+        return dp_value(Res);
     }
     
-    if (TRUE == intern_IEEEDPisodd(z))
-    {
-        XOR64QC(Res, IEEEDPSign_Mask_Hi, IEEEDPSign_Mask_Lo);
-    }
-    
-    if (TRUE == tmp)
+    if (negate)
     {
         XOR64QC(Res, IEEEDPSign_Mask_Hi, IEEEDPSign_Mask_Lo);
     }
@@ -107,7 +79,7 @@
         SetSR(Negative_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
     }
     
-    return Res;
+    return dp_value(Res);
 
     AROS_LIBFUNC_EXIT
 }
