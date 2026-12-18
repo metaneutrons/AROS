@@ -481,7 +481,6 @@ static void
 list_rules(void)
 {
 	struct ipnat_state ns;
-	const char *type_str;
 
 	if (ipnat_ioctl(SIOCGNATS, &ns) < 0) {
 		fprintf(stderr, "ipnat: cannot get NAT state\n");
