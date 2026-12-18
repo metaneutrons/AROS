@@ -1,5 +1,5 @@
 /*
-    Copyright © 2015-2020, The AROS Development	Team. All rights reserved.
+    Copyright © 2015-2026, The AROS Development	Team. All rights reserved.
     $Id$
 */
 
@@ -57,8 +57,8 @@ extern AROS_UFP3(void, playerProc,
 
 extern void ReadENVPrefs(APTR, APTR);
 
-ADD2LIBS("realtime.library", 0, struct Library *, RealTimeBase)
-ADD2LIBS("gadgets/tapedeck.gadget", 0, struct Library *, TapeDeckBase)
+AROS_LIBSET("realtime.library", struct Library *, RealTimeBase)
+AROS_LIBSET("gadgets/tapedeck.gadget", struct Library *, TapeDeckBase)
 
 const IPTR SupportedMethods[] =
 {
