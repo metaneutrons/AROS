@@ -64,4 +64,5 @@ int main() {
   printf("calculating dot product using %s extensions\n", avxstr);
   answer = dot_product(a, b);
   printf("result = %f\n", answer);
+  return 0;
 }

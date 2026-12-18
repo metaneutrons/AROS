@@ -137,7 +137,7 @@ static IPTR mNew(struct IClass *cl, Object *obj, struct opSet *msg)
 
         if((firstLine = AllocVecPooled(data->mypool, sizeof(struct line_node))) != NULL)
         {
-          if(Init_LineNode(data, firstLine, "\n") == TRUE)
+          if(Init_LineNode(data, firstLine, AROS_CONST_STRPTR("\n")) == TRUE)
           {
             AddLine(&data->linelist, firstLine);
 
@@ -681,7 +681,7 @@ IPTR mExport(UNUSED struct IClass *cl, Object *obj, struct MUIP_Export *msg)
 
     if((contents = (STRPTR)DoMethod(obj, MUIM_TextEditor_ExportText)) != NULL)
     {
-      DoMethod(msg->dataspace, MUIM_Dataspace_Add, contents, strlen(contents)+1, id);
+      DoMethod(msg->dataspace, MUIM_Dataspace_Add, contents, strlen(AROS_CSTR(contents))+1, id);
       FreeVec(contents);
     }
   }

@@ -56,7 +56,7 @@ static struct TextFont *GetFont(UNUSED struct InstData *data, void *obj, long at
       char *sizePtr;
       struct TextAttr textAttr;
 
-      textAttr.ta_Name = fontname;
+      textAttr.ta_Name = AROS_STRPTR_BUFFER(fontname);
       textAttr.ta_YSize = 8;
       textAttr.ta_Style = FS_NORMAL;
       textAttr.ta_Flags = 0;
@@ -376,7 +376,7 @@ void InitConfig(struct IClass *cl, Object *obj)
           char RAW[4];
           char code = curKey->code-500;
 
-          MapANSI(&code, 1, RAW, 1, NULL);
+          MapANSI(AROS_STRPTR_BUFFER(&code), 1, AROS_STRPTR_BUFFER(RAW), 1, NULL);
 
           curKey->code = RAW[0];
           curKey->qual |= RAW[1];

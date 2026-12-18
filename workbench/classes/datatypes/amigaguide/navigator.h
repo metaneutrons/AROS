@@ -23,7 +23,7 @@
 
 struct NavigatorButton
 {
-   STRPTR nb_Text;
+   CONST_STRPTR nb_Text;
    ULONG nb_Command;
    ULONG nb_Flags;
 };

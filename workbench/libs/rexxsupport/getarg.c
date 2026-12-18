@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2002, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Rexx function to wait for a packet on a port
 */
@@ -69,7 +69,7 @@ LONG rxsupp_getarg(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE *
     else
     {
         char *end;
-        int size = strtoul(ARG1(msg), &end, 10);
+        int size = strtoul(AROS_CSTR(ARG1(msg)), &end, 10);
         if ((*end != 0) || size<0 || size>15)
         {
             *argstring = NULL;

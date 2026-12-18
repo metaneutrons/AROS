@@ -19,20 +19,6 @@
 #include "__stdc_intbase.h"
 #include "__exitfunc.h"
 
-/* Internal function __libfindandopen will only open a library when it is
-   already in the list of open libraries
-*/
-static struct Library *__libfindandopen(const char *libname, int version)
-{
-    struct Node *found;
-
-    Forbid();
-    found = FindName(&SysBase->LibList, libname);
-    Permit();
-
-    return (found != NULL) ? OpenLibrary(libname, version) : NULL;
-}
-
 /*
  * usergroup.library holds a reference on this posixc base (it declares
  * `rellib posixc`), so the CLOSELIB-time release in __optionallibs_close can
@@ -153,6 +139,8 @@ int __optionallibs_close(struct PosixCIntBase *PosixCBase)
         CloseLibrary(PosixCBase->PosixCDOS64Base);
         PosixCBase->PosixCDOS64Base = NULL;
     }
+
+    return 1;
 }
 
 static int __close_posixcoptional(struct PosixCIntBase *PosixCBase)
