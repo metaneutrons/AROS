@@ -3,6 +3,10 @@
  */
 
 #include <string.h>
+#include <aros/text.h>
+
+static UBYTE textSpace[] = " ";
+
 
 #include "Shell.h"
 
@@ -54,7 +58,7 @@ LONG convertArg(ShellState *ss, Buffer *in, Buffer *out, BOOL *quoted)
         if (q - s != len)
             continue;
 
-        if (strncmp(s, a->name, len) != 0)
+        if (strncmp(AROS_CSTR(s), AROS_CSTR(a->name), len) != 0)
             continue;
         else
             scriptarg = TRUE;
@@ -62,10 +66,11 @@ LONG convertArg(ShellState *ss, Buffer *in, Buffer *out, BOOL *quoted)
         if (val)
         {
             if (t & SWITCH)
-                arg = val ? a->name : NULL;
+                arg = a->name;
             else if (t & TOGGLE)
             {
-                arg = val ? "1" : "0";
+                static UBYTE toggleOn[] = "1";
+                arg = toggleOn;
                 len = 1;
             }
             else if (t & MULTIPLE)
@@ -76,7 +81,7 @@ LONG convertArg(ShellState *ss, Buffer *in, Buffer *out, BOOL *quoted)
                 {
                     if (j > 0)
                     {
-                        if ((error = bufferAppend(" ", 1, out, ss)))
+                        if ((error = bufferAppend(textSpace, 1, out, ss)))
                             return error;
                     }
 

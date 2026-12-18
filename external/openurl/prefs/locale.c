@@ -19,6 +19,7 @@
 ***************************************************************************/
 
 #include "openurl.h"
+#include <aros/text.h>
 #define CATCOMP_ARRAY
 #include "locale.h"
 
@@ -62,7 +63,7 @@ void initStrings(void)
         // to be on the safe side, we initialize our CatCompArray to point on the CatComp's one
         privateCatCompArray = (struct CatCompArrayType *)CatCompArray;
 
-        if((g_cat = openCatalog(CATNAME,7,0)) != NULL)
+        if((g_cat = openCatalog(AROS_CONST_STRPTR(CATNAME),7,0)) != NULL)
         {
             struct CatCompArrayType *cca;
             int                     cnt;

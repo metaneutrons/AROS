@@ -26,6 +26,7 @@
 
 #define USED_PLUGIN_API_VERSION 8
 #include <devices/diskimage.h>
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
@@ -129,7 +130,7 @@ BOOL DAA_Init (struct DiskImagePlugin *Self, const struct PluginData *data) {
 BOOL DAA_CheckImage (struct DiskImagePlugin *Self, BPTR file, CONST_STRPTR name, QUAD file_size,
     const UBYTE *test, LONG testsize)
 {
-    return testsize >= 8 && (!strcmp(test, "DAA") || !strcmp(test, "DAA VOL"));
+    return testsize >= 8 && (!strcmp(AROS_CSTR(test), "DAA") || !strcmp(AROS_CSTR(test), "DAA VOL"));
 }
 
 #pragma pack(1)
@@ -157,8 +158,8 @@ typedef struct {
 ** If not, then the return code is NULL.    
 */
 static CONST_STRPTR find_ext (CONST_STRPTR fname, CONST_STRPTR ext) {
-    LONG len = strlen(fname);
-    LONG extlen = strlen(ext);
+    LONG len = strlen(AROS_CSTR(fname));
+    LONG extlen = strlen(AROS_CSTR(ext));
     CONST_STRPTR ret = fname+len-extlen;
 
     return (len >= extlen && !Stricmp(ret, ext) ? ret : NULL);
@@ -187,12 +188,12 @@ APTR DAA_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file, CONST_ST
         error = IoErr();
         goto error;
     }
-    if (!strcmp(daa.sign, "DAA VOL")) {
+    if (!strcmp(AROS_CSTR(daa.sign), "DAA VOL")) {
         error = ERROR_OBJECT_WRONG_TYPE;
         error_string = MSG_WRONGDAA;
         goto error;
     }
-    if (strcmp(daa.sign, "DAA") ||
+    if (strcmp(AROS_CSTR(daa.sign), "DAA") ||
         rle32(&daa.b100) != 0x100 ||
         rle32(&daa.b1) != 1)
     {
@@ -264,18 +265,18 @@ APTR DAA_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file, CONST_ST
     if (multi || fn->size != rle64(&daa.filesize)) {
         // Determine the type of numbering in the labels of the multiple volumes:
         CONST_STRPTR p; // End of basename
-        if ((p = find_ext(name, "001.daa"))) { // Three-digit numbering at end of name
+        if ((p = find_ext(name, AROS_CONST_STRPTR("001.daa")))) { // Three-digit numbering at end of name
             multi = 1;
             multinum = 2;
         } else
-        if ((p = find_ext(name, "01.daa"))) { // Three-digit numbering at end of name
+        if ((p = find_ext(name, AROS_CONST_STRPTR("01.daa")))) { // Three-digit numbering at end of name
             multi = 2;
             multinum = 2;
         } else {  // Defaults to two-digit numbering in the extension.
             multi = 3;
             multinum = 0;
-            p = strrchr(name, '.'); // Set end of basename to start of whatever extension.
-            if (!p) p = name + strlen(name); // If no extension, set to end of the name.
+            p = AROS_CONST_STRPTR(strrchr(AROS_CSTR(name), '.')); // Set end of basename to start of whatever extension.
+            if (!p) p = name + strlen(AROS_CSTR(name)); // If no extension, set to end of the name.
         }
         len = p - name;
         namebuf = AllocVec(len + 16, MEMF_ANY);
@@ -287,10 +288,12 @@ APTR DAA_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file, CONST_ST
         extbuf = namebuf + len;
         // Select pattern for the multi-volume numbering determined above:
         switch (multi) {
-            case 1: fmt = "%03ld.daa"; break;
-            case 2: fmt = "%02ld.daa"; break;
-            default: fmt = ".d%02ld"; break;
-        }
+            case 1: fmt = AROS_CONST_STRPTR("%03ld.daa"); break;
+            case 2: fmt = AROS_CONST_STRPTR("%02ld.daa"); break;
+            default:
+                fmt = AROS_CONST_STRPTR(".d%02ld");
+                break;
+            }
     }
 
     daa_size = rle32(&daa.data_offset) - size_offset;
@@ -309,7 +312,7 @@ APTR DAA_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file, CONST_ST
     }
 
     if (!ChangeFilePosition(file, size_offset - offset, OFFSET_CURRENT) ||
-        FRead(file, daa_data, 1, daa_size) != daa_size)
+        daa_size > 0x7fffffffUL || FRead(file, daa_data, 1, daa_size) != (LONG)daa_size)
     {
         error = IoErr();
         goto error;
@@ -341,7 +344,7 @@ APTR DAA_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file, CONST_ST
                 error = IoErr();
                 goto error;
             }
-            if (strcmp(daa.sign, "DAA VOL")) {
+            if (strcmp(AROS_CSTR(daa.sign), "DAA VOL")) {
                 error = ERROR_OBJECT_WRONG_TYPE;
                 goto error;
             }
@@ -476,7 +479,7 @@ LONG DAA_Read (struct DiskImagePlugin *Self, APTR image_ptr, struct IOStdReq *io
                     return TDERR_SeekError;
                 }
                 read_size = min(bytes_left, fn->size - read_offs);
-                if (Read(fn->file, in_buf, read_size) != read_size) {
+                if (read_size > 0x7fffffffUL || Read(fn->file, in_buf, read_size) != (LONG)read_size) {
                     return IPlugin_DOS2IOErr(IoErr());
                 }
                 bytes_left -= read_size;

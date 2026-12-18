@@ -4,6 +4,7 @@
 
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <clib/alib_protos.h>
 
@@ -183,7 +184,7 @@ static ULONG HasTitleBarChanged(struct CachedTitleBar *cached, struct Window *wi
 
     /* If the window title/title contents has changed */
     if (window->Title)
-        len = strlen(window->Title);
+        len = strlen(AROS_CSTR(window->Title));
 
     if (cached->titlelen != len)
         return CHANGE_NO_SIZE_CHANGE;
@@ -214,7 +215,7 @@ static VOID CacheTitleBar(struct CachedTitleBar *cached, struct Window *window, 
     
     /* Cache the title */
     if (window->Title)
-        len = strlen(window->Title);
+        len = strlen(AROS_CSTR(window->Title));
 
     if (cached->titlelen != len)
     {
@@ -223,7 +224,7 @@ static VOID CacheTitleBar(struct CachedTitleBar *cached, struct Window *window, 
         cached->title = AllocVec(len + 1, MEMF_ANY | MEMF_CLEAR);
     }
     cached->titlelen    = len;
-    strncpy(cached->title, window->Title, len);
+    strncpy(AROS_CHAR_BUFFER(cached->title), AROS_CSTR(window->Title), len);
 }
 
 static ULONG HasTitleBarShapeChanged(struct CachedTitleBarShape *cached, struct Window *window)
@@ -330,12 +331,10 @@ static void getleftgadgetsdimensions(struct windecor_data *data, struct Window *
 {
     struct Gadget *g;
 
-    LONG w = 0;
     LONG x0 = 1000000;
     LONG x1 = 0;
     for (g = win->FirstGadget; g; g = g->NextGadget)
     {
-        w++;
         if (((g->Flags & GFLG_RELRIGHT) == 0) && (g->Activation & GACT_TOPBORDER))
         {
             if ((g->GadgetType & GTYP_WDRAGGING) == 0)
@@ -390,7 +389,7 @@ static void DrawShapePartialTitleBar(struct WindowData *wd, struct DecorImageLUT
  
     if (hastitle)
     {
-        titlelen = strlen(window->Title);
+        titlelen = strlen(AROS_CSTR(window->Title));
         textlen = TextFit(rp, window->Title, titlelen, &te, NULL, 1, window->Width-defwidth, window->BorderTop - 2);
         if (textlen)
         {
@@ -471,7 +470,6 @@ static VOID DrawPartialTitleBar(struct WindowData *wd, struct windecor_data *dat
     BOOL                hastitlebar;
     UWORD               textstart = 0;
     ULONG               color, s_col, e_col, arc;
-    LONG                dy;
     LONG                pen = -1;
     ULONG               changetype = CHANGE_NO_CHANGE;
     struct BitMap       *cachedtitlebarbitmap = NULL;
@@ -526,13 +524,11 @@ static VOID DrawPartialTitleBar(struct WindowData *wd, struct windecor_data *dat
         s_col = data->dc->ActivatedGradientColor_s;
         e_col = data->dc->ActivatedGradientColor_e;
         arc = data->dc->ActivatedGradientColor_a;
-        dy = 0;
         pen = wd->ActivePen;
     } else {
         s_col = data->dc->DeactivatedGradientColor_s;
         e_col = data->dc->DeactivatedGradientColor_e;
         arc = data->dc->DeactivatedGradientColor_a;
-        dy = data->dc->BarHeight;
         if (!data->dc->UseGradients)
         {
             if (wd->img_border_deactivated->ok) di = wd->img_border_deactivated;
@@ -569,7 +565,7 @@ static VOID DrawPartialTitleBar(struct WindowData *wd, struct windecor_data *dat
 
     if (hastitle)
     {
-        titlelen = strlen(window->Title);
+        titlelen = strlen(AROS_CSTR(window->Title));
         textlen = TextFit(rp, window->Title, titlelen, &te, NULL, 1, window->Width-defwidth, window->BorderTop - 2);
         if (textlen)
         {
@@ -1953,6 +1949,11 @@ static IPTR windecor_windowshape(Class *cl, Object *obj, struct wdpWindowShape *
         rect.MaxX = x2;
         rect.MaxY = y2;
         success &= OrRectRegion(newshape, &rect);
+        if (!success)
+        {
+            DisposeRegion(newshape);
+            return 0;
+        }
     }
     return (IPTR) newshape;
 }

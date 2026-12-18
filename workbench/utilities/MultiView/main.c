@@ -5,6 +5,32 @@
 /*********************************************************************************************/
 
 #include <proto/icon.h>
+#include <aros/text.h>
+
+static UBYTE textIntuitionLibrary[] = "intuition.library";
+static UBYTE textGraphicsLibrary[] = "graphics.library";
+static UBYTE textGadtoolsLibrary[] = "gadtools.library";
+static UBYTE textLayersLibrary[] = "layers.library";
+static UBYTE textUtilityLibrary[] = "utility.library";
+static UBYTE textKeymapLibrary[] = "keymap.library";
+static UBYTE textDatatypesLibrary[] = "datatypes.library";
+static UBYTE textDiskfontLibrary[] = "diskfont.library";
+static UBYTE textTopazFont[] = "topaz.font";
+static UBYTE textRequester[] = "REQUESTER";
+static UBYTE textClipboard[] = "CLIPBOARD";
+static UBYTE textWindow[] = "WINDOW";
+static UBYTE textClipunit[] = "CLIPUNIT";
+static UBYTE textPubscreen[] = "PUBSCREEN";
+static UBYTE textFontname[] = "FONTNAME";
+static UBYTE textFontsize[] = "FONTSIZE";
+static UBYTE textWindowleft[] = "WINDOWLEFT";
+static UBYTE textWindowtop[] = "WINDOWTOP";
+static UBYTE textWindowwidth[] = "WINDOWWIDTH";
+static UBYTE textWindowheight[] = "WINDOWHEIGHT";
+static UBYTE textSorryNotSupportedYetN[] = "Sorry, not supported yet\n";
+static UBYTE textCon040640150ExportAutoCloseWait[] = "CON:0/40/640/150/Export.../auto/close/wait";
+static UBYTE textSystemUtilitiesMultiviewCatalog[] = "System/Utilities/MultiView.catalog";
+
 #ifdef __AROS__
 #include <proto/workbench.h>
 #include <intuition/extensions.h>
@@ -75,21 +101,21 @@ static struct libinfo
     WORD        version;
 } libtable[] =
 {
-    {&IntuitionBase     , "intuition.library"           , 39    },
-    {&GfxBase           , "graphics.library"            , 39    },
-    {&GadToolsBase      , "gadtools.library"            , 39    },
-    {&LayersBase        , "layers.library"              , 39    },
-    {&UtilityBase       , "utility.library"             , 39    },
-    {&KeymapBase        , "keymap.library"              , 39    },
-    {&DataTypesBase     , "datatypes.library"           , 39    },
-    {&DiskfontBase      , "diskfont.library"            , 39    },
+    {&IntuitionBase     , textIntuitionLibrary           , 39    },
+    {&GfxBase           , textGraphicsLibrary            , 39    },
+    {&GadToolsBase      , textGadtoolsLibrary            , 39    },
+    {&LayersBase        , textLayersLibrary              , 39    },
+    {&UtilityBase       , textUtilityLibrary             , 39    },
+    {&KeymapBase        , textKeymapLibrary              , 39    },
+    {&DataTypesBase     , textDatatypesLibrary           , 39    },
+    {&DiskfontBase      , textDiskfontLibrary            , 39    },
     {NULL                                                       }
 };
 
 static struct TextAttr  textattr;
 static struct TextFont  *font;
 static struct RDArgs    *myargs;
-static IPTR             args[NUM_ARGS];
+static SIPTR             args[NUM_ARGS];
 static UBYTE            fontname[256];
 static WORD             winwidth, winheight;
 static WORD             sizeimagewidth, sizeimageheight;
@@ -159,7 +185,7 @@ void OutputMessage(CONST_STRPTR msg)
         {
             es.es_StructSize   = sizeof(es);
             es.es_Flags        = 0;
-            es.es_Title        = "MultiView";
+            es.es_Title        = AROS_CONST_STRPTR("MultiView");
             es.es_TextFormat   = msg;
             es.es_GadgetFormat = MSG(MSG_OK);
 
@@ -167,7 +193,7 @@ void OutputMessage(CONST_STRPTR msg)
         }
         else
         {
-            Printf("[MultiView] %s\n", msg);
+            Printf(AROS_CONST_STRPTR("[MultiView] %s\n"), msg);
         }
     }
 }
@@ -336,7 +362,7 @@ static void LoadFont(void)
 
     if (!font)
     {
-        textattr.ta_Name  = "topaz.font";
+        textattr.ta_Name  = textTopazFont;
         textattr.ta_YSize = 8;
         textattr.ta_Style = 0;
         textattr.ta_Flags = 0;
@@ -379,7 +405,7 @@ static void InitDefaultFont(void)
 
        ClipView example program on Amiga Dev CD also does it like this. So ... */
 
-    textattr.ta_Name  = defaultfont->tf_Message.mn_Node.ln_Name;
+    textattr.ta_Name  = AROS_STRPTR_BUFFER(defaultfont->tf_Message.mn_Node.ln_Name);
     textattr.ta_YSize = defaultfont->tf_YSize;
     textattr.ta_Style = defaultfont->tf_Style;
     textattr.ta_Flags = defaultfont->tf_Flags;
@@ -423,8 +449,8 @@ static void GetArguments(void)
 
     if (args[ARG_FONTNAME])
     {
-        strncpy(fontname, (char *)args[ARG_FONTNAME], 255 - 5);
-        if (!strstr(fontname, ".font")) strcat(fontname, ".font");
+        strncpy(AROS_CHAR_BUFFER(fontname), (char *)args[ARG_FONTNAME], 255 - 5);
+        if (!strstr(AROS_CSTR(fontname), ".font")) strcat(AROS_CHAR_BUFFER(fontname), ".font");
 
         textattr.ta_Name = fontname;
     }
@@ -469,55 +495,55 @@ static void GetFileToolTypes(STRPTR fname)
     if (!dobj)
     {
         char errtext[81];
-        Fault(IoErr(), "GetDiskObject() Failed", errtext, 80);
+        Fault(IoErr(), "GetDiskObject() Failed", AROS_STRPTR_BUFFER(errtext), 80);
     }
     else
     {
         /* We have read the DiskObject (icon) for this arg */
         toolarray = (char **)dobj->do_ToolTypes; 
 
-        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,"REQUESTER"))
+        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,textRequester))
             bRequester = TRUE;  
 
-        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,"CLIPBOARD"))
+        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,textClipboard))
         {
             bClipBoard = TRUE;
             bRequester = FALSE; /* Mutually Exclusive options */
             bWindow    = FALSE; /* Mutually Exclusive options */
         }
 
-        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,"WINDOW"))
+        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,textWindow))
         {
             bWindow    = TRUE;
             bRequester = FALSE; /* Mutually Exclusive options */
             bClipBoard = FALSE; /* Mutually Exclusive options */
         }
         
-        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,"CLIPUNIT"))
+        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,textClipunit))
             clipunit = (APTR)(IPTR)atoi(s);
         
-        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,"PUBSCREEN"))
+        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,textPubscreen))
             pubScreen = (STRPTR)strdup(s);
 
-        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,"FONTNAME"))
+        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,textFontname))
         {
-            strncpy(fontname, s, 255 - 5);
-            if (!strstr(fontname, ".font")) strcat(fontname, ".font");
+            strncpy(AROS_CHAR_BUFFER(fontname), s, 255 - 5);
+            if (!strstr(AROS_CSTR(fontname), ".font")) strcat(AROS_CHAR_BUFFER(fontname), ".font");
             textattr.ta_Name = fontname;
         }
-        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,"FONTSIZE"))
+        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,textFontsize))
             textattr.ta_YSize = (LONG)atoi(s);
 
-        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,"WINDOWLEFT"))
+        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,textWindowleft))
             wincoords.MinX = (LONG)atoi(s);
 
-        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,"WINDOWTOP"))
+        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,textWindowtop))
             wincoords.MinY = (LONG)atoi(s);
 
-        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,"WINDOWWIDTH"))
+        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,textWindowwidth))
             wincoords.MaxX = (LONG)atoi(s);
 
-        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,"WINDOWHEIGHT"))
+        if (s = (char *)FindToolType((CONST STRPTR *)toolarray,textWindowheight))
             wincoords.MaxY = (LONG)atoi(s);
 
         FreeDiskObject(dobj);
@@ -571,18 +597,18 @@ static void MakeICObjects(void)
 
     D(bug("[MultiView] %s()\n", __func__));
 
-    model_obj           = NewObject(NULL, MODELCLASS, ICA_TARGET, ICTARGET_IDCMP,
+    model_obj           = NewObject(NULL, AROS_STRPTR_BUFFER(MODELCLASS), ICA_TARGET, ICTARGET_IDCMP,
                                                       TAG_DONE);
-    dto_to_vert_ic_obj  = NewObject(NULL, ICCLASS, ICA_MAP, (IPTR)dto_to_vert_map,
+    dto_to_vert_ic_obj  = NewObject(NULL, AROS_STRPTR_BUFFER(ICCLASS), ICA_MAP, (IPTR)dto_to_vert_map,
                                                    TAG_DONE);
-    dto_to_horiz_ic_obj = NewObject(NULL, ICCLASS, ICA_MAP, (IPTR)dto_to_horiz_map,
+    dto_to_horiz_ic_obj = NewObject(NULL, AROS_STRPTR_BUFFER(ICCLASS), ICA_MAP, (IPTR)dto_to_horiz_map,
                                                    TAG_DONE);
-    vert_to_dto_ic_obj  = NewObject(NULL, ICCLASS, ICA_MAP, (IPTR)vert_to_dto_map,
+    vert_to_dto_ic_obj  = NewObject(NULL, AROS_STRPTR_BUFFER(ICCLASS), ICA_MAP, (IPTR)vert_to_dto_map,
                                                    TAG_DONE);
-    horiz_to_dto_ic_obj = NewObject(NULL, ICCLASS, ICA_MAP, (IPTR)horiz_to_dto_map,
+    horiz_to_dto_ic_obj = NewObject(NULL, AROS_STRPTR_BUFFER(ICCLASS), ICA_MAP, (IPTR)horiz_to_dto_map,
                                                    TAG_DONE);
 #if BACK_CONNECTION
-    model_to_dto_ic_obj = NewObject(NULL, ICCLASS, TAG_DONE);
+    model_to_dto_ic_obj = NewObject(NULL, AROS_STRPTR_BUFFER(ICCLASS), TAG_DONE);
 #endif
     
     if (!model_obj              ||
@@ -695,7 +721,7 @@ static void MakeGadgets(void)
 
     for(i = 0; i < NUM_IMAGES; i++)
     {
-        img[i] = NewObject(NULL, SYSICLASS, SYSIA_DrawInfo      , (IPTR)( dri ),
+        img[i] = NewObject(NULL, AROS_STRPTR_BUFFER(SYSICLASS), SYSIA_DrawInfo      , (IPTR)( dri ),
                                             SYSIA_Which         , (IPTR)( img2which[i] ),
                                             TAG_DONE);
 
@@ -713,7 +739,7 @@ static void MakeGadgets(void)
     v_offset = imagew[IMG_DOWNARROW] / 4;
     h_offset = imageh[IMG_LEFTARROW] / 4;
 
-    gad[GAD_UPARROW] = NewObject(NULL, BUTTONGCLASS,
+    gad[GAD_UPARROW] = NewObject(NULL, AROS_STRPTR_BUFFER(BUTTONGCLASS),
             GA_Image            , (IPTR)( img[IMG_UPARROW] ),
             GA_RelRight         , (IPTR)( -imagew[IMG_UPARROW] + 1 ),
             GA_RelBottom        , (IPTR)( -imageh[IMG_DOWNARROW] - imageh[IMG_UPARROW] - imageh[IMG_SIZE] + 1 ),
@@ -723,7 +749,7 @@ static void MakeGadgets(void)
             GA_RelVerify        , (IPTR)TRUE,
             TAG_DONE);
 
-    gad[GAD_DOWNARROW] = NewObject(NULL, BUTTONGCLASS,
+    gad[GAD_DOWNARROW] = NewObject(NULL, AROS_STRPTR_BUFFER(BUTTONGCLASS),
             GA_Image            , (IPTR)( img[IMG_DOWNARROW] ),
             GA_RelRight         , (IPTR)( -imagew[IMG_UPARROW] + 1 ),
             GA_RelBottom        , (IPTR)( -imageh[IMG_UPARROW] - imageh[IMG_SIZE] + 1 ),
@@ -734,7 +760,7 @@ static void MakeGadgets(void)
             GA_RelVerify        , (IPTR)TRUE,
             TAG_DONE);
 
-    gad[GAD_VERTSCROLL] = NewObject(NULL, PROPGCLASS,
+    gad[GAD_VERTSCROLL] = NewObject(NULL, AROS_STRPTR_BUFFER(PROPGCLASS),
             GA_Top              , (IPTR)( btop + 1 ),
             GA_RelRight         , (IPTR)( -imagew[IMG_DOWNARROW] + v_offset + 1 ),
             GA_Width            , (IPTR)( imagew[IMG_DOWNARROW] - v_offset * 2 ),
@@ -752,7 +778,7 @@ static void MakeGadgets(void)
             PGA_NotifyBehaviour , (IPTR)PG_BEHAVIOUR_NICE,
             TAG_DONE);
 
-    gad[GAD_RIGHTARROW] = NewObject(NULL, BUTTONGCLASS,
+    gad[GAD_RIGHTARROW] = NewObject(NULL, AROS_STRPTR_BUFFER(BUTTONGCLASS),
             GA_Image            , (IPTR)( img[IMG_RIGHTARROW] ),
             GA_RelRight         , (IPTR)( -imagew[IMG_SIZE] - imagew[IMG_RIGHTARROW] + 1 ),
             GA_RelBottom        , (IPTR)( -imageh[IMG_RIGHTARROW] + 1 ),
@@ -763,7 +789,7 @@ static void MakeGadgets(void)
             GA_RelVerify        , (IPTR)TRUE,
             TAG_DONE);
 
-    gad[GAD_LEFTARROW] = NewObject(NULL, BUTTONGCLASS,
+    gad[GAD_LEFTARROW] = NewObject(NULL, AROS_STRPTR_BUFFER(BUTTONGCLASS),
             GA_Image            , (IPTR)( img[IMG_LEFTARROW] ),
             GA_RelRight         , (IPTR)( -imagew[IMG_SIZE] - imagew[IMG_RIGHTARROW] - imagew[IMG_LEFTARROW] + 1 ),
             GA_RelBottom        , (IPTR)( -imageh[IMG_RIGHTARROW] + 1 ),
@@ -774,7 +800,7 @@ static void MakeGadgets(void)
             GA_RelVerify        , (IPTR)TRUE,
             TAG_DONE);
 
-    gad[GAD_HORIZSCROLL] = NewObject(NULL, PROPGCLASS,
+    gad[GAD_HORIZSCROLL] = NewObject(NULL, AROS_STRPTR_BUFFER(PROPGCLASS),
             GA_Left             , (IPTR)( scr->WBorLeft ),
             GA_RelBottom        , (IPTR)( -imageh[IMG_LEFTARROW] + h_offset + 1 ),
             GA_RelWidth         , (IPTR)( -imagew[IMG_LEFTARROW] - imagew[IMG_RIGHTARROW] - imagew[IMG_SIZE] - scr->WBorRight - 2 ),
@@ -913,14 +939,14 @@ static void OpenDTO(void)
                         if (!Stricmp(dtn->dtn_Header->dth_Name, "directory"))
                         {
                             /* file is a directory and no directory.datatype is installed */
-                            strncpy(filenamebuffer, (filename ? filename : (STRPTR)""), 298);
+                            strncpy(AROS_CHAR_BUFFER(filenamebuffer), AROS_CSTR((filename ? filename : (STRPTR)"")), 298);
                             filenamebuffer[298]=0;
 
-                            if (strlen(filenamebuffer) &&
-                                filenamebuffer[strlen(filenamebuffer)-1] != ':' &&
-                                filenamebuffer[strlen(filenamebuffer)-1] != '/')
+                            if (strlen(AROS_CSTR(filenamebuffer)) &&
+                                filenamebuffer[strlen(AROS_CSTR(filenamebuffer))-1] != ':' &&
+                                filenamebuffer[strlen(AROS_CSTR(filenamebuffer))-1] != '/')
                             {
-                                strcat(filenamebuffer,"/");
+                                strcat(AROS_CHAR_BUFFER(filenamebuffer),"/");
                             }
 
                             filename = GetFileName(MSG_ASL_OPEN_TITLE);
@@ -971,7 +997,7 @@ static void OpenDTO(void)
         }
     } while (!dto);
 
-    strncpy(filenamebuffer, (filename ? filename : (STRPTR)""), 299);
+    strncpy(AROS_CHAR_BUFFER(filenamebuffer), AROS_CSTR((filename ? filename : (STRPTR)"")), 299);
 
     SetAttrs(vert_to_dto_ic_obj, ICA_TARGET, (IPTR)dto, TAG_DONE);
     SetAttrs(horiz_to_dto_ic_obj, ICA_TARGET, (IPTR)dto, TAG_DONE);
@@ -1001,7 +1027,7 @@ static void OpenDTO(void)
     }
 
     GetDTAttrs(dto, DTA_ObjName, (IPTR)&objname, TAG_DONE);
-    strncpy(objnamebuffer, objname ? objname : filenamebuffer, 299);
+    strncpy(AROS_CHAR_BUFFER(objnamebuffer), AROS_CSTR(objname ? objname : filenamebuffer), 299);
     
     dt = NULL;
     dto_subclass_gid = 0;
@@ -1622,7 +1648,7 @@ static void HandleAll(void)
     IPTR                tidata;
     UWORD               men;
     BOOL                quitme = FALSE;
-    const STRPTR        not_supported = "Sorry, not supported yet\n";
+    const STRPTR        not_supported = textSorryNotSupportedYetN;
     ULONG               sigs;
 
     D(bug("[MultiView] %s()\n", __func__));
@@ -1654,7 +1680,7 @@ static void HandleAll(void)
                 if (appmsg->am_NumArgs >= 1)
                 {
                     NameFromLock(appmsg->am_ArgList->wa_Lock, filenamebuffer, 299);
-                    AddPart(filenamebuffer, appmsg->am_ArgList->wa_Name, 299);
+                    AddPart(filenamebuffer, AROS_STRPTR_BUFFER(appmsg->am_ArgList->wa_Name), 299);
                     filename = filenamebuffer;
                     D(bug("[Multiview] appwindow received message: filename = %s\n", filename));
                 }
@@ -1725,11 +1751,11 @@ static void HandleAll(void)
                             break;
 
                     } /* switch(msg->Code) */
-                    if (strchr(MSG(MSG_SHORTCUT_EDITOR), ToUpper(msg->Code)))
+                    if (strchr(AROS_CSTR(MSG(MSG_SHORTCUT_EDITOR)), ToUpper(msg->Code)))
                     {
                         if ( (GetVar("editor", (STRPTR) editorvarbuffer, 299, GVF_GLOBAL_ONLY)) != -1L )
                         {
-                            __sprintf(s, "Run QUIET \"%s\" \"%s\"", editorvarbuffer, filename );
+                            __sprintf(s, AROS_CONST_STRPTR("Run QUIET \"%s\" \"%s\""), editorvarbuffer, filename );
                             D(bug("[Multiview] editor command: '%s'\n", s));
                             if (SystemTags(s, TAG_END))
                                 DisplayBeep(NULL);
@@ -1865,7 +1891,7 @@ static void HandleAll(void)
 
                                 case MSG_MEN_PROJECT_EXPORT:
                                     {
-                                        UBYTE *autocon="CON:0/40/640/150/Export.../auto/close/wait";
+                                        UBYTE *autocon=textCon040640150ExportAutoCloseWait;
 
                                         struct TagItem stags[5];
                                         char command[1024];
@@ -1874,13 +1900,13 @@ static void HandleAll(void)
 
                                         if ((tmpLock = Lock(filename, ACCESS_READ)) != BNULL)
                                         {
-                                            NameFromLock(tmpLock, filepath, 256);
+                                            NameFromLock(tmpLock, AROS_STRPTR_BUFFER(filepath), 256);
                                             UnLock(tmpLock);
                                         }
                                         else
                                         {
-                                            NameFromLock(cd, filepath, 256);
-                                            AddPart(filepath, filename, 256);
+                                            NameFromLock(cd, AROS_STRPTR_BUFFER(filepath), 256);
+                                            AddPart(AROS_STRPTR_BUFFER(filepath), filename, 256);
                                         }
 
                                         stags[0].ti_Data = (IPTR)filepath;
@@ -2198,7 +2224,7 @@ int main(int argc, char **argv)
     InitIconify();
 #endif
     InitDefaultFont(); /* May be overridden in GetArguments() if user specifies a font */
-    InitLocale("System/Utilities/MultiView.catalog", 2);
+    InitLocale(textSystemUtilitiesMultiviewCatalog, 2);
     InitMenus(nm);
     InitMenus(nmpict);
     InitMenus(nmtext);
@@ -2214,9 +2240,9 @@ int main(int argc, char **argv)
             /* Look at icon for Multiview program */
             if (wbarg->wa_Lock)
             {
-                NameFromLock(wbarg->wa_Lock, filepath, 256);
-                AddPart(filepath, wbarg->wa_Name, 256);
-                GetFileToolTypes(filepath); /*defaults from Multiview Icon*/
+                NameFromLock(wbarg->wa_Lock, AROS_STRPTR_BUFFER(filepath), 256);
+                AddPart(AROS_STRPTR_BUFFER(filepath), AROS_STRPTR_BUFFER(wbarg->wa_Name), 256);
+                GetFileToolTypes(AROS_STRPTR_BUFFER(filepath)); /*defaults from Multiview Icon*/
             }
             else
                 D(bug("[MultiView] No wa_lock exits for program = %s\n", wbarg->wa_Name));
@@ -2227,9 +2253,9 @@ int main(int argc, char **argv)
             D(bug("[MultiView] filename = %s\n", wbarg->wa_Name));
             if (wbarg->wa_Lock)
             {   
-                NameFromLock(wbarg->wa_Lock, filepath, 256);
-                AddPart(filepath, wbarg->wa_Name, 256);
-                filename = filepath;
+                NameFromLock(wbarg->wa_Lock, AROS_STRPTR_BUFFER(filepath), 256);
+                AddPart(AROS_STRPTR_BUFFER(filepath), AROS_STRPTR_BUFFER(wbarg->wa_Name), 256);
+                filename = AROS_STRPTR_BUFFER(filepath);
                 D(bug("[MultiView] Fully qualified filename = %s\n", filename));
             }
             else

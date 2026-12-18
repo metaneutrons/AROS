@@ -5,6 +5,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <exec/memory.h>
+#include <aros/text.h>
 #include <dos/exall.h>
 #include <dos/datetime.h>
 #include <clib/alib_protos.h>
@@ -568,7 +569,7 @@ AROS_UFH3S(LONG, display_func,
     /* MUI: name | size | Date  | Time  | Protection | Comment */
     if (entry)
     {
-        *array++ = entry->fib.fib_FileName;
+        *array++ = AROS_CHAR_BUFFER(entry->fib.fib_FileName);
 
         if (entry->fib.fib_DirEntryType > 0)
         {
@@ -576,9 +577,9 @@ AROS_UFH3S(LONG, display_func,
         }
         else
         {
-            snprintf(data->size_string, sizeof(data->size_string), "%ld",
+            snprintf(AROS_CHAR_BUFFER(data->size_string), sizeof(data->size_string), "%ld",
                 (long)entry->fib.fib_Size);
-            *array++ = data->size_string;
+            *array++ = AROS_CHAR_BUFFER(data->size_string);
         }
 
         dt.dat_Stamp = entry->fib.fib_Date;
@@ -590,8 +591,8 @@ AROS_UFH3S(LONG, display_func,
 
         DateToStr(&dt);
 
-        *array++ = data->date_string;
-        *array++ = data->time_string;
+        *array++ = AROS_CHAR_BUFFER(data->date_string);
+        *array++ = AROS_CHAR_BUFFER(data->time_string);
 
         data->prot_string[0] =
             (entry->fib.fib_Protection & FIBF_SCRIPT) ? 's' : '-';
@@ -609,8 +610,8 @@ AROS_UFH3S(LONG, display_func,
             (entry->fib.fib_Protection & FIBF_DELETE) ? '-' : 'd';
         data->prot_string[7] = '\0';
 
-        *array++ = data->prot_string;
-        *array = entry->fib.fib_Comment;
+        *array++ = AROS_CHAR_BUFFER(data->prot_string);
+        *array = AROS_CHAR_BUFFER(entry->fib.fib_Comment);
     }
     else
     {
@@ -757,11 +758,11 @@ static void ReadDirectory(Object *obj, struct Dirlist_DATA *data)
 
                         if (data->rejecticons)
                         {
-                            WORD len = strlen(fib->fib_FileName);
+                            WORD len = strlen(AROS_CSTR(fib->fib_FileName));
 
                             if (len >= 5)
                             {
-                                if (stricmp(fib->fib_FileName + len - 5,
+                                if (stricmp(AROS_CSTR(fib->fib_FileName + len - 5),
                                         ".info") == 0)
                                     continue;
                             }
@@ -989,12 +990,12 @@ IPTR Dirlist__OM_GET(struct IClass *cl, Object *obj, struct opGet *msg)
             if (fib)
             {
                 WORD len =
-                    strlen(fib->fib_FileName) + strlen(data->directory) + 3;
+                    strlen(AROS_CSTR(fib->fib_FileName)) + strlen(AROS_CSTR(data->directory)) + 3;
 
                 data->path = AllocVec(len, MEMF_ANY);
                 if (data->path)
                 {
-                    strcpy(data->path, data->directory);
+                    strcpy(AROS_CHAR_BUFFER(data->path), AROS_CSTR(data->directory));
                     if (AddPart(data->path, fib->fib_FileName, len))
                     {
                         STORE = (IPTR) data->path;

@@ -9,6 +9,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/nipc.h>
 #include <aros/macros.h>
@@ -95,7 +96,7 @@ ULONG AccTransact(struct AccountsBase *AccountsBase, struct Entity *server, UBYT
             if (!ctx->HostValid)
             {
                 ctx->Host[0] = '\0';
-                if (GetVar(ACC_SERVER_VAR, ctx->Host, sizeof(ctx->Host), 0) > 0 && ctx->Host[0])
+                if (GetVar(ACC_SERVER_VAR, AROS_STRPTR_BUFFER(ctx->Host), sizeof(ctx->Host), 0) > 0 && ctx->Host[0])
                     ctx->HostValid = TRUE;
             }
             ctx->Link = FindEntity(ctx->HostValid ? ctx->Host : NULL, ACC_SERVER_ENTITY, ctx->Me, &err);

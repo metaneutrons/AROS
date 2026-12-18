@@ -5,6 +5,7 @@
 
 #define  UTILITY_C
 #include <intuition/intuitionbase.h>
+#include <aros/text.h>
 #include <workbench/startup.h>
 #include <utility/tagitem.h>
 #include <dos/dos.h>
@@ -77,7 +78,7 @@ void draw_info(Project p)
 	UpdateTitle(Wnd, p);
 }
 
-CONST_STRPTR InfoTmpl = "%s%s    (%ld, %ld)";
+CONST_STRPTR InfoTmpl = AROS_CONST_STRPTR("%s%s    (%ld, %ld)");
 
 /** Update window title **/
 void UpdateTitle(struct Window *W, Project p)
@@ -85,7 +86,8 @@ void UpdateTitle(struct Window *W, Project p)
 	struct { TEXT *name; TEXT *modified; ULONG x; ULONG y; } __packed info;
 
 	info.name = p->path? p->path: p->name;
-	info.modified = (p->state & MODIFIED) ? STR_MODIF : "";
+	static UBYTE modified[] = STR_MODIF, unchanged[] = "";
+	info.modified = (p->state & MODIFIED) ? modified : unchanged;
 	info.x = p->nbrc+1; info.y = p->nbl+1; savea3 = SPrintfBuf;
 	RawDoFmt(InfoTmpl, (RAWARG)&info, (void *)PutChProc, 0);
 
@@ -110,7 +112,7 @@ void ParseArgs(StartUpArgs *res, int nb, char **argv)
 			res->sa_ArgLst = (APTR) new;
 			res->sa_NbArgs = nb;
 			res->sa_Free   = 1;
-			for(argv++; nb; new->wa_Name = *argv++, new->wa_Lock = cwd, new++, nb--);
+			for(argv++; nb; new->wa_Name = AROS_BYTE_BUFFER(*argv++), new->wa_Lock = cwd, new++, nb--);
 			CurrentDir( cwd );
 		}
 	}
@@ -126,7 +128,7 @@ STRPTR GetIncludeFile(Project prj, LINE * ln)
 	if( i > 0 && *p == '#' )
 	{
 		for(p++, i--; i && TypeChar[*p] == SPACE; p++, i--);
-		if( i > 7 && 0 == strncmp(p, "include", 7) )
+		if( i > 7 && 0 == strncmp(AROS_CSTR(p), "include", 7) )
 		{
 			for(p+=7, i-=7; i && TypeChar[*p] == SPACE; p++, i--);
 			if(i > 2)
@@ -134,7 +136,7 @@ STRPTR GetIncludeFile(Project prj, LINE * ln)
 				extern UBYTE BufTxt[];
 				STRPTR dest = BufTxt;
 				UBYTE  end  = *p;
-				if(*p == '<') strcpy(BufTxt, "INCLUDE:"), dest+=8, end = '>';
+				if(*p == '<') strcpy(AROS_CHAR_BUFFER(BufTxt), "INCLUDE:"), dest+=8, end = '>';
 				else if(prj->path == NULL) BufTxt[0] = 0;
 				else {
 					CopyMem(prj->path, BufTxt, prj->name-prj->path);
@@ -183,8 +185,8 @@ STRPTR CatPath(STRPTR dir, STRPTR file)
 {
 	STRPTR dst;
 	UWORD  len;
-	if( ( dst = (STRPTR) AllocVec(len = strlen(dir) + strlen(file) + 2, MEMF_PUBLIC) ) )
-		strcpy(dst, dir), AddPart(dst, file, len);
+	if( ( dst = (STRPTR) AllocVec(len = strlen(AROS_CSTR(dir)) + strlen(AROS_CSTR(file)) + 2, MEMF_PUBLIC) ) )
+		strcpy(AROS_CHAR_BUFFER(dst), AROS_CSTR(dir)), AddPart(dst, file, len);
 	return dst;
 }
 
@@ -201,7 +203,7 @@ static UBYTE TabStop[256], tab=255;
 void init_tabstop(UBYTE ts)
 {
 	if(ts != tab) {
-		int i;
+                size_t i;
 		for(i=0, tab=ts; i<sizeof(TabStop); i++)
 		{
 			TabStop[i] = tab;
@@ -232,7 +234,7 @@ void ThrowError(struct Window *W, STRPTR Msg)
 		err_time = 0;
 		/* To be sure that message will disappear one day */
 		ModifyIDCMP(W,W->IDCMPFlags | IDCMP_INTUITICKS);
-	}	else puts(Msg);
+	}	else puts(AROS_CSTR(Msg));
 }
 
 /*** Show messages associated with IoErr() number ***/
@@ -256,14 +258,14 @@ void SetTitle(struct Window *W, STRPTR Msg)
 	/* Modify visible title */
 	if(W->Flags & WFLG_BACKDROP) SetWindowTitles(W,(UBYTE *)-1,Msg);
 	else SetWindowTitles(W,Msg,(UBYTE *)-1);
-	W->UserData = Msg;
+	W->UserData = AROS_BYTE_BUFFER(Msg);
 }
 
 /*** Reset the old title ***/
 void StopError(struct Window *W)
 {
-	if(W->Flags & WFLG_BACKDROP) SetWindowTitles(W,(UBYTE *)-1,W->UserData);
-	else SetWindowTitles(W,W->UserData,(UBYTE *)-1);
+	if(W->Flags & WFLG_BACKDROP) SetWindowTitles(W,(UBYTE *)-1,AROS_STRPTR_BUFFER(W->UserData));
+	else SetWindowTitles(W,AROS_STRPTR_BUFFER(W->UserData),(UBYTE *)-1);
 
 	/* INTUITICKS aren't required anymore */
 	ModifyIDCMP(W,W->IDCMPFlags & ~IDCMP_INTUITICKS);

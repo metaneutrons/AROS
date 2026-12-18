@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 /**********************************************************************/
@@ -345,7 +345,7 @@ my_term_destination (j_compress_ptr cinfo)
 
   /* Write any data remaining in the buffer */
   if (datacount > 0) {
-    if (Write(MKBADDR(dest->outfile), dest->buffer, datacount) != datacount)
+    if (datacount > 0x7fffffffUL || (unsigned long)(Write(MKBADDR(dest->outfile), dest->buffer, datacount)) != datacount)
       ERREXIT(cinfo, JERR_FILE_WRITE);
   }
 }

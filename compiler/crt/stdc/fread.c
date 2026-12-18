@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2013, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     C99 function fread().
 */
@@ -70,7 +70,7 @@
 
         cnt = 0;
     }
-    else if (cnt < nblocks)
+    else if ((size_t)cnt < nblocks)
     {
         stream->flags |= __STDCIO_STDIO_EOF;
     }

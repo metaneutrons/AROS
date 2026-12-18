@@ -1,8 +1,14 @@
 /*
-    Copyright (C) 2003-2016, The AROS Development Team. All rights reserved.
+    Copyright (C) 2003-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <exec/memory.h>
+#include <aros/text.h>
+
+static UBYTE textN[] = "\n";
+static UBYTE textPeriod[] = ".";
+static UBYTE textEmpty[] = "";
+
 #include <dos/var.h>
 
 #include <proto/exec.h>
@@ -45,8 +51,8 @@ BOOL SetENV(CONST_STRPTR name, CONST_STRPTR value)
 VOID ShowError(Object *application, Object *window, CONST_STRPTR message, BOOL useIOError)
 {
     TEXT   buffer[128];
-    STRPTR newline = "\n",
-           period  = ".",
+    STRPTR newline = textN,
+           period  = textPeriod,
            extra   = buffer;
            
     /* Never use IO error if it is 0 */
@@ -59,9 +65,9 @@ VOID ShowError(Object *application, Object *window, CONST_STRPTR message, BOOL u
     }
     else
     {
-        newline = "";
-        period  = "";
-        extra   = "";
+        newline = textEmpty;
+        period  = textEmpty;
+        extra   = textEmpty;
     }
             
     MUI_Request

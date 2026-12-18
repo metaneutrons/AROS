@@ -9,6 +9,7 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <dos/dos.h>
 #include <exec/rawfmt.h>
 #include <proto/exec.h>
@@ -48,7 +49,7 @@ static void check(const char *what, LONG got, LONG expected)
     if (got != expected)
     {
         g_failures++;
-        Printf("FAIL %s: expected %ld, got %ld\n", what, expected, got);
+        Printf(AROS_CONST_STRPTR("FAIL %s: expected %ld, got %ld\n"), what, expected, got);
     }
 }
 
@@ -195,7 +196,7 @@ static void test_truncated(void)
 
 int main(void)
 {
-    IPTR args[1] = { 0 };
+    SIPTR args[1] = { 0 };
     struct RDArgs *rda = ReadArgs("SERIAL/S", args, NULL);
 
     g_serial = args[0] ? TRUE : FALSE;
@@ -206,7 +207,7 @@ int main(void)
     test_ranges();
     test_truncated();
 
-    Printf("hidlayout_test: %lu check(s), %lu failure(s)\n", g_checks, g_failures);
+    Printf(AROS_CONST_STRPTR("hidlayout_test: %lu check(s), %lu failure(s)\n"), g_checks, g_failures);
     if (rda)
         FreeArgs(rda);
     return g_failures ? RETURN_ERROR : RETURN_OK;

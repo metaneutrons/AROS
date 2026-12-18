@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2001, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: 
 */
@@ -145,7 +145,7 @@ outofhere:
 			return;
 		}
 
-		if(mymidinode->unpicked+1==mymidinode->midinode.mi_MsgQueueSize-1){
+		if(mymidinode->unpicked+1==(long long)(mymidinode->midinode.mi_MsgQueueSize-1)){
 			SetMidiError(mymidinode,CMEF_BufferFull);
 			return;
 		}

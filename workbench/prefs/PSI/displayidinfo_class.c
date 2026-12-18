@@ -1,11 +1,12 @@
 /*
     Copyright (C) 1995-1997 Stefan Stuntz.
-    Copyright (C) 2009-2020, The AROS Development Team.
+    Copyright (C) 2009-2026, The AROS Development Team.
     All rights reserved.
 
 */
 
 #include <proto/intuition.h>
+#include <aros/text.h>
 #include <proto/muimaster.h>
 #include <proto/utility.h>
 #include <proto/graphics.h>
@@ -171,11 +172,11 @@ IPTR DispIDinfo_Set(struct IClass *cl, Object *obj, struct opSet *msg)
         set(data->TX_ScanRate  , MUIA_String_Contents, "");
         set(data->TX_ScanLine  , MUIA_String_Contents, "");
 
-        dislen = GetDisplayInfoData(0, (char *)&dis, sizeof(struct DisplayInfo  ), DTAG_DISP,tag->ti_Data);
-        dimlen = GetDisplayInfoData(0, (char *)&dim, sizeof(struct DimensionInfo), DTAG_DIMS,tag->ti_Data);
-        monlen = GetDisplayInfoData(0, (char *)&mon, sizeof(struct MonitorInfo  ), DTAG_MNTR,tag->ti_Data);
+        dislen = GetDisplayInfoData(0, AROS_STRPTR_BUFFER((char *)&dis), sizeof(struct DisplayInfo  ), DTAG_DISP,tag->ti_Data);
+        dimlen = GetDisplayInfoData(0, AROS_STRPTR_BUFFER((char *)&dim), sizeof(struct DimensionInfo), DTAG_DIMS,tag->ti_Data);
+        monlen = GetDisplayInfoData(0, AROS_STRPTR_BUFFER((char *)&mon), sizeof(struct MonitorInfo  ), DTAG_MNTR,tag->ti_Data);
 
-        if (dimlen > offset(&dim, &dim.MaxOScan))
+        if (dimlen > (long long)(offset(&dim, &dim.MaxOScan)))
         {
             settxt(data->TX_Visible[0], RectangleWidth (dim.MaxOScan));
             settxt(data->TX_Visible[1], RectangleHeight(dim.MaxOScan));
@@ -186,7 +187,7 @@ IPTR DispIDinfo_Set(struct IClass *cl, Object *obj, struct opSet *msg)
             settxt(data->TX_NumColors, 1 << dim.MaxDepth);
         }
 
-        if (dislen > offset(&dis, &dis.BlueBits))
+        if (dislen > (long long)(offset(&dis, &dis.BlueBits)))
         {
             DoMethod
             (
@@ -195,7 +196,7 @@ IPTR DispIDinfo_Set(struct IClass *cl, Object *obj, struct opSet *msg)
             );
         }
 
-        if (monlen > offset(&mon, &mon.TotalColorClocks))
+        if (monlen > (long long)(offset(&mon, &mon.TotalColorClocks)))
         {
             /* These calculations were taken from ScreenManager by Bernhard "ZZA" Moellemann. Thanks! */
 

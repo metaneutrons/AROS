@@ -28,6 +28,7 @@
 #include <proto/utility.h>
 #endif
 #include <exec/exec.h>
+#include <aros/text.h>
 #include <dos/dos.h>
 #include <workbench/startup.h>
 #include <libraries/expansion.h>
@@ -123,7 +124,7 @@ int main (int argc, char **argv) {
 			goto error;
 		}
 		filedir = WBMsg->sm_ArgList[1].wa_Lock;
-		filename = WBMsg->sm_ArgList[1].wa_Name;
+		filename = AROS_STRPTR_BUFFER(WBMsg->sm_ArgList[1].wa_Name);
 		currdir = CurrentDir(filedir);
 		icon = GetDiskObjectNew((STRPTR)filename);
 		CurrentDir(currdir);
@@ -131,14 +132,14 @@ int main (int argc, char **argv) {
 			IoErrRequester(IoErr(), NULL);
 			goto error;
 		}
-		unit = TTInteger(icon, "UNIT", -1);
-		writeprotect = TTBoolean(icon, "WP") || TTBoolean(icon, "WRITEPROTECT");
-		blockspertrack = TTInteger(icon, "BLOCKSPERTRACK", blockspertrack);
-		surfaces = TTInteger(icon, "SURFACES", surfaces);
-		blocksize = TTInteger(icon, "BLOCKSIZE", blocksize);
-		reserved = TTInteger(icon, "RESERVED", TTInteger(icon, "BOOTBLOCKS", reserved));
+		unit = TTInteger(icon, AROS_CONST_STRPTR("UNIT"), -1);
+		writeprotect = TTBoolean(icon, AROS_CONST_STRPTR("WP")) || TTBoolean(icon, AROS_CONST_STRPTR("WRITEPROTECT"));
+		blockspertrack = TTInteger(icon, AROS_CONST_STRPTR("BLOCKSPERTRACK"), blockspertrack);
+		surfaces = TTInteger(icon, AROS_CONST_STRPTR("SURFACES"), surfaces);
+		blocksize = TTInteger(icon, AROS_CONST_STRPTR("BLOCKSIZE"), blocksize);
+		reserved = TTInteger(icon, AROS_CONST_STRPTR("RESERVED"), TTInteger(icon, AROS_CONST_STRPTR("BOOTBLOCKS"), reserved));
 	} else {
-		IPTR args[MAX_ARGS];
+        SIPTR args[MAX_ARGS];
 		ClearMem(args, sizeof(args));
 		rdargs = ReadArgs(TEMPLATE, args, NULL);
 		if (!rdargs) {
@@ -165,11 +166,11 @@ int main (int argc, char **argv) {
 	
 	if (!OpenDiskImageDevice(unit)) {
 		SNPrintf(error_buffer, sizeof(error_buffer),
-			"failed to open diskimage.device");
+			AROS_CONST_STRPTR("failed to open diskimage.device"));
 		if (WBMsg)
 			ErrorStringRequester(error_buffer);
 		else
-			FPrintf(stderr, "%s: %s\n", PROGNAME, error_buffer);
+			FPrintf(stderr, AROS_CONST_STRPTR("%s: %s\n"), PROGNAME, error_buffer);
 		goto error;
 	}
 	
@@ -187,7 +188,7 @@ int main (int argc, char **argv) {
 		if (WBMsg)
 			ErrorStringRequester(error_buffer);
 		else
-			FPrintf(stderr, "%s: %s\n", filename, error_buffer);
+			FPrintf(stderr, AROS_CONST_STRPTR("%s: %s\n"), filename, error_buffer);
 		goto error;
 	} else if (error) {
 		if (WBMsg)
@@ -210,11 +211,11 @@ int main (int argc, char **argv) {
 	DiskImageIO->io_Data = &dg;
 	DiskImageIO->io_Length = sizeof(dg);
 	if (DoIO((struct IORequest *)DiskImageIO) != IOERR_SUCCESS) {
-		SNPrintf(error_buffer, sizeof(error_buffer), "disk geometry error");
+		SNPrintf(error_buffer, sizeof(error_buffer), AROS_CONST_STRPTR("disk geometry error"));
 		if (WBMsg)
 			ErrorStringRequester(error_buffer);
 		else
-			FPrintf(stderr, "%s: %s\n", PROGNAME, error_buffer);
+			FPrintf(stderr, AROS_CONST_STRPTR("%s: %s\n"), PROGNAME, error_buffer);
 		goto error;
 	}
 	filesize = (UQUAD)dg.dg_TotalSectors * dg.dg_SectorSize;
@@ -225,15 +226,15 @@ int main (int argc, char **argv) {
 	DiskImageIO->io_Offset = 0;
 	DiskImageIO->io_Length = blocksize;
 	if (DoIO((struct IORequest *)DiskImageIO) != IOERR_SUCCESS) {
-		SNPrintf(error_buffer, sizeof(error_buffer), "read error on block 0");
+		SNPrintf(error_buffer, sizeof(error_buffer), AROS_CONST_STRPTR("read error on block 0"));
 		if (WBMsg)
 			ErrorStringRequester(error_buffer);
 		else
-			FPrintf(stderr, "%s: %s\n", PROGNAME, error_buffer);
+			FPrintf(stderr, AROS_CONST_STRPTR("%s: %s\n"), PROGNAME, error_buffer);
 		goto error;
 	}
 		
-	SNPrintf(drivename, sizeof(drivename), "IHD%ld", unit);
+	SNPrintf(drivename, sizeof(drivename), AROS_CONST_STRPTR("IHD%ld"), unit);
 	parampkt[0] = (IPTR)drivename;
 	parampkt[1] = (IPTR)"diskimage.device";
 	parampkt[2] = unit;

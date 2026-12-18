@@ -27,9 +27,30 @@ diff -ruN libcodesets-6.22/developer/examples/b64e.c libcodesets-6.22.aros/devel
              printf("Res %d\n", (int)r);
  
 diff -ruN libcodesets-6.22/developer/examples/Convert.c libcodesets-6.22.aros/developer/examples/Convert.c
---- libcodesets-6.22/developer/examples/Convert.c	2024-02-26 07:56:38.000000000 +0000
-+++ libcodesets-6.22.aros/developer/examples/Convert.c	2025-06-19 22:13:19.047310037 +0000
-@@ -79,10 +79,10 @@
+--- libcodesets-6.22/developer/examples/Convert.c
++++ libcodesets-6.22.aros/developer/examples/Convert.c
+@@ -25,6 +25,7 @@
+ ***************************************************************************/
+
+ #include <exec/libraries.h>
++#include <aros/text.h>
+ #include <libraries/codesets.h>
+ #include <proto/codesets.h>
+ #include <proto/exec.h>
+@@ -64,10 +65,10 @@
+   if((CodesetsBase = OpenLibrary(CODESETSNAME,CODESETSVER)) &&
+      GETINTERFACE(ICodesets, CodesetsBase))
+   {
+-    srcCodeset = CodesetsFind(argv[1], CSA_FallbackToDefault, FALSE, TAG_DONE);
++    srcCodeset = CodesetsFind(AROS_CONST_STRPTR(argv[1]), CSA_FallbackToDefault, FALSE, TAG_DONE);
+     if (srcCodeset)
+     {
+-      destCodeset = CodesetsFind(argv[2], CSA_FallbackToDefault, FALSE, TAG_DONE);
++      destCodeset = CodesetsFind(AROS_CONST_STRPTR(argv[2]), CSA_FallbackToDefault, FALSE, TAG_DONE);
+       if (destCodeset)
+       {
+         buf = AllocMem(BUF_SIZE, MEMF_CLEAR);
+@@ -79,11 +80,11 @@
            {
              fread(buf, BUF_SIZE-1, 1, f);
              fclose(f);
@@ -37,13 +58,15 @@ diff -ruN libcodesets-6.22/developer/examples/Convert.c libcodesets-6.22.aros/de
 -                                         CSA_DestCodeset, (Tag)destCodeset,
 -                                         CSA_Source, (Tag)buf,
 -                                         CSA_DestLenPtr, (Tag)&destlen,
-+            destbuf = CodesetsConvertStr(CSA_SourceCodeset, (IPTR)srcCodeset,
+-                                         TAG_DONE);
++            destbuf = AROS_CHAR_BUFFER(CodesetsConvertStr(CSA_SourceCodeset, (IPTR)srcCodeset,
 +                                         CSA_DestCodeset, (IPTR)destCodeset,
 +                                         CSA_Source, (IPTR)buf,
 +                                         CSA_DestLenPtr, (IPTR)&destlen,
-                                          TAG_DONE);
++                                         TAG_DONE));
              if (destbuf)
              {
+               fprintf(stderr, "Result length: %u\n", (unsigned int)destlen);
 diff -ruN libcodesets-6.22/developer/examples/demo1.c libcodesets-6.22.aros/developer/examples/demo1.c
 --- libcodesets-6.22/developer/examples/demo1.c	2024-02-26 07:56:38.000000000 +0000
 +++ libcodesets-6.22.aros/developer/examples/demo1.c	2025-06-19 22:18:59.929442305 +0000
@@ -266,3 +289,299 @@ diff -ruN libcodesets-6.22/src/version.h libcodesets-6.22.aros/src/version.h
  #else
    #warning "Unsupported CPU model - check CPU define"
    #define CPU "???"
+diff -ruN libcodesets-6.22/src/libinit.c libcodesets-6.22.aros/src/libinit.c
+--- libcodesets-6.22/src/libinit.c
++++ libcodesets-6.22.aros/src/libinit.c
+@@ -21,6 +21,7 @@
+ ***************************************************************************/
+
+ #include "lib.h"
++#include <aros/text.h>
+ #include "version.h"
+
+ #include <exec/resident.h>
+@@ -365,8 +366,8 @@
+   LIB_VERSION,
+   NT_LIBRARY,
+   0,
+-  (char *)UserLibName,
+-  (char *)UserLibID+6,          // +6 to skip '$VER: '
++  AROS_CONST_STRPTR(UserLibName),
++  AROS_CONST_STRPTR(UserLibID+6),          // +6 to skip '$VER: '
+   #if defined(__amigaos4__)
+   (APTR)libCreateTags           // This table is for initializing the Library.
+   #else
+diff -ruN libcodesets-6.22/src/base64.c libcodesets-6.22.aros/src/base64.c
+--- libcodesets-6.22/src/base64.c
++++ libcodesets-6.22.aros/src/base64.c
+@@ -21,6 +21,7 @@
+ ***************************************************************************/
+
+ #include "lib.h"
++#include <aros/text.h>
+ #include "SDI_stdarg.h"
+ #include "debug.h"
+
+@@ -358,7 +359,7 @@
+     if((tag = FindTagItem(CSA_B64SourceLen, attrs)) != NULL)
+       sourceLen = tag->ti_Data;
+     else
+-      sourceLen = strlen(source);
++      sourceLen = strlen(AROS_CSTR(source));
+   }
+
+   if((tag = FindTagItem(CSA_B64DestFile, attrs)) != NULL)
+@@ -570,7 +571,7 @@
+     if((tag = FindTagItem(CSA_B64SourceLen, attrs)) != NULL)
+       sourceLen = tag->ti_Data;
+     else
+-      sourceLen = strlen(source);
++      sourceLen = strlen(AROS_CSTR(source));
+   }
+
+   if((tag = FindTagItem(CSA_B64DestFile, attrs)) != NULL)
+diff -ruN libcodesets-6.22/src/codesets.c libcodesets-6.22.aros/src/codesets.c
+--- libcodesets-6.22/src/codesets.c
++++ libcodesets-6.22.aros/src/codesets.c
+@@ -27,2 +27,3 @@
+ #include "lib.h"
++#include <aros/text.h>
+
+@@ -105,3 +106,3 @@
+       if((newStr = allocArbitrateVecPooled(len+1)) != NULL)
+-        strlcpy(newStr, str, len+1);
++        strlcpy(AROS_CHAR_BUFFER(newStr), str, len+1);
+     }
+@@ -124,3 +125,3 @@
+     if(str1 != NULL)
+-      strlcpy(dest, str1, n+1);
++      strlcpy(AROS_CHAR_BUFFER(dest), str1, n+1);
+     else
+@@ -142,3 +143,3 @@
+
+-  if((c = FGets(fh, buf, size)) != NULL)
++  if((c = AROS_CHAR_BUFFER(FGets(fh, AROS_STRPTR_BUFFER(buf), size))) != NULL)
+   {
+@@ -756,3 +757,3 @@
+   buf[0] = '\0';
+-  GetVar("codeset_default", buf, sizeof(buf), GVF_GLOBAL_ONLY);
++  GetVar("codeset_default", AROS_STRPTR_BUFFER(buf), sizeof(buf), GVF_GLOBAL_ONLY);
+
+@@ -821,3 +822,3 @@
+           if((result = getConfigItem(buf, ITEM_STANDARD)) != NULL)
+-            codeset->name = mystrdup(result);
++            codeset->name = AROS_CHAR_BUFFER(mystrdup(result));
+           else if(codeset->name == NULL) // a valid file starts with "Standard" and nothing else!!
+@@ -825,3 +826,3 @@
+           else if((result = getConfigItem(buf, ITEM_ALTSTANDARD)) != NULL)
+-            codeset->alt_name = mystrdup(result);
++            codeset->alt_name = AROS_CHAR_BUFFER(mystrdup(result));
+           else if((result = getConfigItem(buf, ITEM_READONLY)) != NULL)
+@@ -835,6 +836,6 @@
+               if(end != NULL)
+-                codeset->characterization = mystrndup(result+3, end-(result+3));
++                codeset->characterization = AROS_CHAR_BUFFER(mystrndup(result+3, end-(result+3)));
+             }
+             else
+-              codeset->characterization = mystrdup(result);
++              codeset->characterization = AROS_CHAR_BUFFER(mystrdup(result));
+           }
+@@ -989,3 +990,3 @@
+                 strlcpy(filePath, dirPath, sizeof(filePath));
+-                AddPart(filePath, (char *)ead->ed_Name, sizeof(filePath));
++                AddPart(AROS_STRPTR_BUFFER(filePath), (char *)ead->ed_Name, sizeof(filePath));
+
+@@ -993,3 +994,3 @@
+
+-                codesetsReadTable(csList, filePath);
++                codesetsReadTable(csList, AROS_STRPTR_BUFFER(filePath));
+               }
+@@ -1038,5 +1039,5 @@
+   memset(codeset, 0, sizeof(*codeset));
+-  codeset->name             = mystrdup("UTF-8");
+-  codeset->alt_name         = mystrdup("UTF8");
+-  codeset->characterization = mystrdup("Unicode");
++  codeset->name             = AROS_CHAR_BUFFER(mystrdup("UTF-8"));
++  codeset->alt_name         = AROS_CHAR_BUFFER(mystrdup("UTF8"));
++  codeset->characterization = AROS_CHAR_BUFFER(mystrdup("Unicode"));
+   codeset->read_only        = 0;
+@@ -1051,5 +1052,5 @@
+   memset(codeset, 0, sizeof(*codeset));
+-  codeset->name             = mystrdup("UTF-16");
+-  codeset->alt_name         = mystrdup("UTF16");
+-  codeset->characterization = mystrdup("16-bit Unicode");
++  codeset->name             = AROS_CHAR_BUFFER(mystrdup("UTF-16"));
++  codeset->alt_name         = AROS_CHAR_BUFFER(mystrdup("UTF16"));
++  codeset->characterization = AROS_CHAR_BUFFER(mystrdup("16-bit Unicode"));
+   codeset->read_only        = 0;
+@@ -1064,5 +1065,5 @@
+   memset(codeset, 0, sizeof(*codeset));
+-  codeset->name             = mystrdup("UTF-32");
+-  codeset->alt_name         = mystrdup("UTF32");
+-  codeset->characterization = mystrdup("32-bit Unicode");
++  codeset->name             = AROS_CHAR_BUFFER(mystrdup("UTF-32"));
++  codeset->alt_name         = AROS_CHAR_BUFFER(mystrdup("UTF32"));
++  codeset->characterization = AROS_CHAR_BUFFER(mystrdup("32-bit Unicode"));
+   codeset->read_only        = 0;
+@@ -1216,5 +1217,5 @@
+
+-    codeset->name             = mystrdup("ISO-8859-1 + Euro");
++    codeset->name             = AROS_CHAR_BUFFER(mystrdup("ISO-8859-1 + Euro"));
+     codeset->alt_name         = NULL;
+-    codeset->characterization = mystrdup("West European (with EURO)");
++    codeset->characterization = AROS_CHAR_BUFFER(mystrdup("West European (with EURO)"));
+     codeset->read_only        = 1;
+@@ -1251,5 +1252,5 @@
+
+-    codeset->name             = mystrdup("ISO-8859-1");
+-    codeset->alt_name         = mystrdup("ISO8859-1");
+-    codeset->characterization = mystrdup("West European");
++    codeset->name             = AROS_CHAR_BUFFER(mystrdup("ISO-8859-1"));
++    codeset->alt_name         = AROS_CHAR_BUFFER(mystrdup("ISO8859-1"));
++    codeset->characterization = AROS_CHAR_BUFFER(mystrdup("West European"));
+     codeset->read_only        = 0;
+@@ -1283,5 +1284,5 @@
+
+-    codeset->name             = mystrdup("ISO-8859-2");
+-    codeset->alt_name         = mystrdup("ISO8859-2");
+-    codeset->characterization = mystrdup("Central/East European");
++    codeset->name             = AROS_CHAR_BUFFER(mystrdup("ISO-8859-2"));
++    codeset->alt_name         = AROS_CHAR_BUFFER(mystrdup("ISO8859-2"));
++    codeset->characterization = AROS_CHAR_BUFFER(mystrdup("Central/East European"));
+     codeset->read_only        = 0;
+@@ -1318,5 +1319,5 @@
+
+-    codeset->name             = mystrdup("ISO-8859-3");
+-    codeset->alt_name         = mystrdup("ISO8859-3");
+-    codeset->characterization = mystrdup("South European");
++    codeset->name             = AROS_CHAR_BUFFER(mystrdup("ISO-8859-3"));
++    codeset->alt_name         = AROS_CHAR_BUFFER(mystrdup("ISO8859-3"));
++    codeset->characterization = AROS_CHAR_BUFFER(mystrdup("South European"));
+     codeset->read_only        = 0;
+@@ -1353,5 +1354,5 @@
+
+-    codeset->name             = mystrdup("ISO-8859-4");
+-    codeset->alt_name         = mystrdup("ISO8859-4");
+-    codeset->characterization = mystrdup("North European");
++    codeset->name             = AROS_CHAR_BUFFER(mystrdup("ISO-8859-4"));
++    codeset->alt_name         = AROS_CHAR_BUFFER(mystrdup("ISO8859-4"));
++    codeset->characterization = AROS_CHAR_BUFFER(mystrdup("North European"));
+     codeset->read_only        = 0;
+@@ -1388,5 +1389,5 @@
+
+-    codeset->name             = mystrdup("ISO-8859-5");
+-    codeset->alt_name         = mystrdup("ISO8859-5");
+-    codeset->characterization = mystrdup("Slavic languages");
++    codeset->name             = AROS_CHAR_BUFFER(mystrdup("ISO-8859-5"));
++    codeset->alt_name         = AROS_CHAR_BUFFER(mystrdup("ISO8859-5"));
++    codeset->characterization = AROS_CHAR_BUFFER(mystrdup("Slavic languages"));
+     codeset->read_only        = 0;
+@@ -1423,5 +1424,5 @@
+
+-    codeset->name             = mystrdup("ISO-8859-9");
+-    codeset->alt_name         = mystrdup("ISO8859-9");
+-    codeset->characterization = mystrdup("Turkish");
++    codeset->name             = AROS_CHAR_BUFFER(mystrdup("ISO-8859-9"));
++    codeset->alt_name         = AROS_CHAR_BUFFER(mystrdup("ISO8859-9"));
++    codeset->characterization = AROS_CHAR_BUFFER(mystrdup("Turkish"));
+     codeset->read_only        = 0;
+@@ -1458,5 +1459,5 @@
+
+-    codeset->name             = mystrdup("ISO-8859-15");
+-    codeset->alt_name         = mystrdup("ISO8859-15");
+-    codeset->characterization = mystrdup("West European II");
++    codeset->name             = AROS_CHAR_BUFFER(mystrdup("ISO-8859-15"));
++    codeset->alt_name         = AROS_CHAR_BUFFER(mystrdup("ISO8859-15"));
++    codeset->characterization = AROS_CHAR_BUFFER(mystrdup("West European II"));
+     codeset->read_only        = 0;
+@@ -1493,5 +1494,5 @@
+
+-    codeset->name             = mystrdup("ISO-8859-16");
+-    codeset->alt_name         = mystrdup("ISO8869-16");
+-    codeset->characterization = mystrdup("South-Eastern European");
++    codeset->name             = AROS_CHAR_BUFFER(mystrdup("ISO-8859-16"));
++    codeset->alt_name         = AROS_CHAR_BUFFER(mystrdup("ISO8869-16"));
++    codeset->characterization = AROS_CHAR_BUFFER(mystrdup("South-Eastern European"));
+     codeset->read_only        = 0;
+@@ -1528,5 +1529,5 @@
+
+-    codeset->name             = mystrdup("KOI8-R");
+-    codeset->alt_name         = mystrdup("KOI8R");
+-    codeset->characterization = mystrdup("Russian");
++    codeset->name             = AROS_CHAR_BUFFER(mystrdup("KOI8-R"));
++    codeset->alt_name         = AROS_CHAR_BUFFER(mystrdup("KOI8R"));
++    codeset->characterization = AROS_CHAR_BUFFER(mystrdup("Russian"));
+     codeset->read_only        = 0;
+@@ -1563,5 +1564,5 @@
+
+-    codeset->name             = mystrdup("AmigaPL");
+-    codeset->alt_name         = mystrdup("AmiPL");
+-    codeset->characterization = mystrdup("Polish (Amiga)");
++    codeset->name             = AROS_CHAR_BUFFER(mystrdup("AmigaPL"));
++    codeset->alt_name         = AROS_CHAR_BUFFER(mystrdup("AmiPL"));
++    codeset->characterization = AROS_CHAR_BUFFER(mystrdup("Polish (Amiga)"));
+     codeset->read_only        = 1;
+@@ -1598,5 +1599,5 @@
+
+-    codeset->name             = mystrdup("Amiga-1251");
+-    codeset->alt_name         = mystrdup("Ami1251");
+-    codeset->characterization = mystrdup("Cyrillic (Amiga)");
++    codeset->name             = AROS_CHAR_BUFFER(mystrdup("Amiga-1251"));
++    codeset->alt_name         = AROS_CHAR_BUFFER(mystrdup("Ami1251"));
++    codeset->characterization = AROS_CHAR_BUFFER(mystrdup("Cyrillic (Amiga)"));
+     codeset->read_only        = 1;
+@@ -2061,3 +2062,3 @@
+         {
+-          array[i] = code->name;
++          array[i] = AROS_STRPTR_BUFFER(code->name);
+           i++;
+@@ -2083,3 +2084,3 @@
+               {
+-                array[i] = code->name;
++                array[i] = AROS_STRPTR_BUFFER(code->name);
+                 i++;
+@@ -2154,3 +2155,3 @@
+   if(codeset == NULL)
+-    codeset = codesetsFind(&CodesetsBase->codesets, name);
++    codeset = codesetsFind(&CodesetsBase->codesets, AROS_CSTR(name));
+
+@@ -2206,3 +2207,3 @@
+     // can find the requested codeset
+-    codeset = codesetsFind(&CodesetsBase->codesets, name);
++    codeset = codesetsFind(&CodesetsBase->codesets, AROS_CSTR(name));
+   }
+@@ -2226,3 +2227,3 @@
+
+-        if(name != NULL && (codeset = codesetsFind(csList, name)) != NULL)
++        if(name != NULL && (codeset = codesetsFind(csList, AROS_CSTR(name))) != NULL)
+           break;
+@@ -2279,3 +2280,3 @@
+
+-    codeset = codesetsFindBest(attrs, csFamily, text, textLen, &numErrors);
++    codeset = codesetsFindBest(attrs, csFamily, AROS_CONST_STRPTR(text), textLen, &numErrors);
+
+@@ -2375,3 +2376,3 @@
+       utf = 0;
+-      len = strlen(str);
++      len = strlen(AROS_CSTR(str));
+     }
+@@ -3221,3 +3222,3 @@
+   struct codeset *srcCodeset = NULL;
+-  STRPTR srcStr = NULL;
++  char *srcStr = NULL;
+   STRPTR dstStr = NULL;
+@@ -3231,3 +3232,3 @@
+   // from the source codeset to the dest codeset.
+-  srcStr = (STRPTR)GetTagData(CSA_Source, 0, attrs);
++  srcStr = (char *)GetTagData(CSA_Source, 0, attrs);
+
+@@ -3489,3 +3490,3 @@
+         {
+-          codesetsScanDir(csList, (STRPTR)tag->ti_Data);
++          codesetsScanDir(csList, AROS_CSTR((STRPTR)tag->ti_Data));
+
+@@ -3618,3 +3619,3 @@
+         {
+-          codesetsScanDir(csList, (STRPTR)tag->ti_Data);
++          codesetsScanDir(csList, AROS_CSTR((STRPTR)tag->ti_Data));
+           result = TRUE;

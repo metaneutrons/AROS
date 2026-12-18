@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 /*
@@ -127,7 +127,7 @@ BOOL LoadGIF_FillBuf(GifHandleType *gifhandle, long minbytes)
     return FALSE;
 }
 
-static BOOL LoadGIF_Colormap(GifHandleType *gifhandle, int havecolmap, int *numcolors,
+static BOOL LoadGIF_Colormap(GifHandleType *gifhandle, int havecolmap, unsigned int *numcolors,
                             struct ColorRegister *colormap, ULONG *colregs)
 {
     unsigned int        i, j;
@@ -135,7 +135,7 @@ static BOOL LoadGIF_Colormap(GifHandleType *gifhandle, int havecolmap, int *numc
     if (havecolmap && *numcolors && *numcolors <= MAXCOLORS)
     {
         j = 0;
-        for (i = 0; i < *numcolors; i++)
+        for (i = 0; (long long)(i) < *numcolors; i++)
         {
             if ( (gifhandle->filebufbytes -= 3) < 0 && !LoadGIF_FillBuf(gifhandle, 3) )
             {
@@ -466,7 +466,7 @@ static BOOL LoadGIF(struct IClass *cl, Object *o)
         line = 0;
         inc = 8;
         j = 0;
-        for (i=0; i<widthxheight; i+=width)
+        for (i=0; (unsigned int)(i)<widthxheight; i+=width)
         {
 #if LEGACY
             WriteChunkyPixels(&rp, leftedge, topedge+line, leftedge+width-1, topedge+line, gifhandle->linebuf+i, width);
@@ -487,7 +487,7 @@ static BOOL LoadGIF(struct IClass *cl, Object *o)
             }
 #endif /* LEGACY */
             line += inc;
-            if (line >= height)
+            if (line >= (long long)(height))
             {
                 j++;
                 if (j > 3) break;
@@ -606,7 +606,7 @@ static BOOL SaveGIF(struct IClass *cl, Object *o, struct dtWrite *dtw )
     filebuf[12] = 0;    /* this is pixel aspect ratio, 0 means unused */
 
     /* write screen colormap, we don't use an image colormap */
-    for (i = 0; i < numcolors*3; i += 3)
+    for (i = 0; (unsigned long)(i) < numcolors*3; i += 3)
     {
         if ( (gifhandle->filebufbytes -= 3) < 0 && !SaveGIF_EmptyBuf(gifhandle, 3) )
         {

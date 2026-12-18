@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <aros/text.h>
 #include <string.h>
 #include <proto/dos.h>
 #include <aros/debug.h>
@@ -12,9 +13,9 @@ char *cmdtemplate = "LIST/S,SETUPS/S,INSTALL/S";
 
 LONG doCommand(char *name, STRPTR command, STRPTR args) {
 LONG retval = RETURN_FAIL;
-IPTR myargs[]={0,0,0,0};
+SIPTR myargs[]={0,0,0,0};
 struct RDArgs *rdargs;
-struct RDArgs rda = {{command, strlen(command), 0}, 0, 0, 0, NULL, 0};
+struct RDArgs rda = {{command, strlen(AROS_CSTR(command)), 0}, 0, 0, 0, NULL, 0};
 
 	rda.RDA_Source.CS_Buffer[rda.RDA_Source.CS_Length]='\n';
 	rdargs = ReadArgs(cmdtemplate, myargs, &rda);
@@ -35,7 +36,7 @@ struct RDArgs rda = {{command, strlen(command), 0}, 0, 0, 0, NULL, 0};
 
 int main(int argc, char **argv) {
 int retval = RETURN_FAIL;
-IPTR myargs[]={0,0};
+SIPTR myargs[]={0,0};
 struct RDArgs *rdargs;
 
 	rdargs = ReadArgs(template, myargs, NULL);

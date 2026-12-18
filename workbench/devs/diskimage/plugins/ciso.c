@@ -112,7 +112,7 @@ BOOL CISO_Init (struct DiskImagePlugin *Self, const struct PluginData *data) {
 BOOL CISO_CheckImage (struct DiskImagePlugin *Self, BPTR file, CONST_STRPTR name, QUAD file_size,
 	const UBYTE *test, LONG testsize)
 {
-	return testsize >= sizeof(ULONG) && rbe32(test) == CISO_MAGIC;
+	return testsize >= (long long)(sizeof(ULONG)) && rbe32(test) == CISO_MAGIC;
 }
 
 #pragma pack(1)
@@ -193,7 +193,7 @@ APTR CISO_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file, CONST_S
 		goto error;
 	}
 
-	if (Read(file, image->index_buf, index_size) != index_size) {
+	if (Read(file, image->index_buf, index_size) != (long long)(index_size)) {
 		error = IoErr();
 		goto error;
 	}
@@ -297,7 +297,7 @@ LONG CISO_Read (struct DiskImagePlugin *Self, APTR image_ptr, struct IOStdReq *i
 			read_buf = block_buf;
 		}
 		if (!ChangeFilePosition(file, read_pos, OFFSET_BEGINNING) ||
-			Read(file, read_buf, read_size) != read_size)
+			Read(file, read_buf, read_size) != (long long)(read_size))
 		{
 			return IPlugin_DOS2IOErr(IoErr());
 		}

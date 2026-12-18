@@ -12,6 +12,10 @@
  */
 
 #include "audio_intern.h"
+#include <aros/text.h>
+
+static UBYTE textAudioDeviceSlave[] = "audio.device slave";
+
 #include <proto/dos.h>
 
 ETASK *global_eta;
@@ -30,7 +34,7 @@ ESYS *emasys;
  *
  */
 
-STRPTR PROCESS_NAME = "audio.device slave";
+STRPTR PROCESS_NAME = textAudioDeviceSlave;
 
 BOOL InitSLAVE(struct IOAudio *ioaudio)
 {
