@@ -50,9 +50,6 @@ struct OpenURLRegister_DATA
     ULONG _unused;
 };
 
-/*** Macros *****************************************************************/
-#define SETUP_INST_DATA struct OpenURLRegister_DATA *data = INST_DATA(CLASS, self)
-
 /*** Methods ****************************************************************/
 
 Object *OpenURLRegister__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
@@ -84,7 +81,6 @@ IPTR OpenURLRegister__MUIM_PrefsEditor_ImportFH
     struct MUIP_PrefsEditor_ImportFH *message
 )
 {
-    SETUP_INST_DATA;
     BOOL success = TRUE;
 
     D(bug("[OpenURLRegister] %s()\n", __func__));
@@ -98,7 +94,6 @@ IPTR OpenURLRegister__MUIM_PrefsEditor_ExportFH
     struct MUIP_PrefsEditor_ExportFH *message
 )
 {
-    SETUP_INST_DATA;
     BOOL success = TRUE;
 
     D(bug("[OpenURLRegister] %s()\n", __func__));
@@ -111,7 +106,6 @@ IPTR OpenURLRegister__MUIM_PrefsEditor_SetDefaults
     Class *CLASS, Object *self, Msg message
 )
 {
-    SETUP_INST_DATA;
     BOOL success = TRUE;
 
     D(bug("[OpenURLRegister] %s()\n", __func__));
@@ -121,8 +115,6 @@ IPTR OpenURLRegister__MUIM_PrefsEditor_SetDefaults
 
 IPTR OpenURLRegister__OM_DISPOSE(Class *CLASS, Object *self, Msg message)
 {
-    SETUP_INST_DATA;
-
     D(bug("[OpenURLRegister] %s()\n", __func__));
 
     return DoSuperMethodA(CLASS, self, message);

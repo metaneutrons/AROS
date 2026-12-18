@@ -61,7 +61,6 @@ static void wbOpenDrawer(Class *cl, Object *obj, CONST_STRPTR path)
  */
 static IPTR WBAppNew(Class *cl, Object *obj, struct opSet *ops)
 {
-    struct WorkbookBase *wb = (APTR)cl->cl_UserData;
     struct wbApp *my;
     IPTR rc;
 
