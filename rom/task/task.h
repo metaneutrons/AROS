@@ -52,6 +52,8 @@ struct TaskList
     void *tl_Private;
 };
 
+struct Hook;
+
 typedef int (*TaskResHookDispatcher)(struct Hook *);
 
 #define TASKHOOK_TYPE_LATEINIT          (1 << 0)
