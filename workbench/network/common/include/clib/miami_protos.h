@@ -7,6 +7,11 @@
 
 #include <aros/libcall.h>
 
+struct Hook;
+struct TagItem;
+struct addrinfo;
+struct sockaddr;
+
 AROS_LP7(int, MiamiSysCtl,
          AROS_LPA(LONG *, name, A0),
          AROS_LPA(ULONG, namelen, D0),

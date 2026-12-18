@@ -142,10 +142,7 @@ icmp_ratelimit(void)
  */
 
 void
-icmp_error(n, type, code, dest)
-struct mbuf *n;
-int type, code;
-struct in_addr dest;
+icmp_error(struct mbuf *n, int type, int code, struct in_addr dest)
 {
     register struct ip *oip = mtod(n, struct ip *), *nip;
     register unsigned oiplen = oip->ip_hl << 2;
@@ -518,8 +515,7 @@ freeit:
  * Reflect the ip packet back to the source
  */
 void
-icmp_reflect(m)
-struct mbuf *m;
+icmp_reflect(struct mbuf *m)
 {
     register struct ip *ip = mtod(m, struct ip *);
     register struct in_ifaddr *ia;
@@ -619,8 +615,7 @@ struct mbuf *m;
 }
 
 struct in_ifaddr *
-ifptoia(ifp)
-struct ifnet *ifp;
+ifptoia(struct ifnet *ifp)
 {
     register struct in_ifaddr *ia;
 
@@ -635,9 +630,7 @@ struct ifnet *ifp;
  * after supplying a checksum.
  */
 void
-icmp_send(m, opts)
-register struct mbuf *m;
-struct mbuf *opts;
+icmp_send(register struct mbuf *m, struct mbuf *opts)
 {
     register struct ip *ip = mtod(m, struct ip *);
     register int hlen;
