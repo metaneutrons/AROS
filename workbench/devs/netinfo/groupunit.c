@@ -12,6 +12,11 @@
 #endif
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE textS[] = "%s";
+static UBYTE textSAlt[] = ",%s";
+
 
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -57,7 +62,7 @@ struct NetInfoMap *InitGroupMap(struct NetInfoDevice *nid)
         if (nim) {
             nim->nim_Methods = group_methods;
             nim->nim_Name = "group";
-            nim->nim_Filename = nid->nid_dbgroup;
+            nim->nim_Filename = AROS_CONST_STRPTR(nid->nid_dbgroup);
         }
     }
     return nim;
@@ -87,15 +92,15 @@ static void *CopyEntToGroup(struct NetInfoReq *req, struct Ent *e)
     }
 
     /* copy group strings */
-    to = stpcopy(gr->gr_name = to, ge->ge_group->gr_name);
-    to = stpcopy(gr->gr_passwd = to, ge->ge_group->gr_passwd);
+    to = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(gr->gr_name = to), AROS_CSTR(ge->ge_group->gr_name)));
+    to = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(gr->gr_passwd = to), AROS_CSTR(ge->ge_group->gr_passwd)));
     /* .. and id */
     gr->gr_gid = ge->ge_group->gr_gid;
 
     /* .. and members */
     for (gr->gr_mem = mto, mfrom = ge->ge_group->gr_mem;
             *mfrom && (*mto++ = to); ) {
-        to = stpcopy(to, *mfrom++);
+        to = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(to), AROS_CSTR(*mfrom++)));
     }
     *mto = NULL;
 #if defined(DEBUG)
@@ -134,10 +139,10 @@ static struct Ent *CopyGroupToEnt(struct NetInfoDevice *nid, struct NetInfoReq *
             req->io_Error = IOERR_BADADDRESS;
             return NULL;
         }
-        txtlen += strlen(*mem) + 1;
+        txtlen += strlen(AROS_CSTR(*mem)) + 1;
     }
 
-    txtlen += strlen(gr->gr_name) + strlen(gr->gr_passwd) + 2;
+    txtlen += strlen(AROS_CSTR(gr->gr_name)) + strlen(AROS_CSTR(gr->gr_passwd)) + 2;
 
     ge = AllocVec(sizeof(*ge) + nmem * sizeof(*mem) + txtlen, MEMF_CLEAR);
     if (ge == NULL) {
@@ -154,11 +159,11 @@ static struct Ent *CopyGroupToEnt(struct NetInfoDevice *nid, struct NetInfoReq *
     ge->ge_group->gr_mem = mto = (UBYTE **)(ge + 1);
     to = (UBYTE *)(mto + nmem);
     /* Copy normal strings.. */
-    to = stpcopy(ge->ge_group->gr_name   = to, gr->gr_name);
-    to = stpcopy(ge->ge_group->gr_passwd = to, gr->gr_passwd);
+    to = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(ge->ge_group->gr_name   = to), AROS_CSTR(gr->gr_name)));
+    to = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(ge->ge_group->gr_passwd = to), AROS_CSTR(gr->gr_passwd)));
     /* ..and members */
     for (mem = gr->gr_mem; *mem; mem++) {
-        to = stpcopy(*mto++ = to, *mem);
+        to = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(*mto++ = to), AROS_CSTR(*mem)));
         nmem--;
     }
     *mem = NULL;
@@ -225,13 +230,13 @@ static struct Ent *ParseGroup(struct NetInfoDevice *nid, register UBYTE *p)
 
     np = p;
 
-    name = strsep((char **)&np, "|\n");
-    pass = strsep((char **)&np, "|\n");
-    id_s = strsep((char **)&np, "|\n");
+    name = AROS_STRPTR_BUFFER(strsep((char **)&np, "|\n"));
+    pass = AROS_STRPTR_BUFFER(strsep((char **)&np, "|\n"));
+    id_s = AROS_STRPTR_BUFFER(strsep((char **)&np, "|\n"));
     memlist = np;
     if ((l = StrToLong(id_s, &gid)) <= 0 || id_s[l] != '\0')
         return NULL;
-    for (nmembers = 1; (p = strsep((char **)&np, ", \n")) && np;) {
+    for (nmembers = 1; (p = AROS_STRPTR_BUFFER(strsep((char **)&np, ", \n"))) && np;) {
         if (*p) nmembers++;
         else txtlen--;
         if (*np == '\0')
@@ -259,8 +264,8 @@ static struct Ent *ParseGroup(struct NetInfoDevice *nid, register UBYTE *p)
     p = (UBYTE *)(members + nmembers);
 
     /* Copy name */
-    p = stpcopy(ge->ge_group->gr_name = p, name);
-    p = stpcopy(ge->ge_group->gr_passwd = p, pass);
+    p = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(ge->ge_group->gr_name = p), AROS_CSTR(name)));
+    p = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(ge->ge_group->gr_passwd = p), AROS_CSTR(pass)));
 
     ge->ge_group->gr_gid = gid;
     ge->ge_group->gr_mem = members;
@@ -292,14 +297,14 @@ static int PrintGroup(struct NetInfoDevice *nid, BPTR file, struct Ent *e)
 {
     struct GroupEnt *ge = (struct GroupEnt *)e;
     UBYTE **member = ge->ge_group->gr_mem;
-    UBYTE *fmt = "%s";
+    UBYTE *fmt = textS;
 
     D(bug("[NetInfo] %s()\n", __func__));
 
     VFPrintf(file, "%s|%s|%ld|", (RAWARG)ge->ge_group);
     while (*member) {
         FPrintf(file, fmt, *member++);
-        fmt = ",%s";
+        fmt = textSAlt;
     }
     FPutC(file, '\n');
 
@@ -331,7 +336,7 @@ static void GetGroups(struct NetInfoDevice *nid, struct NetInfoReq *req, struct 
 
     while (ge = (struct GroupEnt *)GetNextEnt((struct Ent *)ge)) {
         for (i = 0; ge->ge_group->gr_mem[i]; i++)
-            if (strcmp(ge->ge_group->gr_mem[i], uname) == 0) {
+            if (strcmp(AROS_CSTR(ge->ge_group->gr_mem[i]), AROS_CSTR(uname)) == 0) {
                 if (ngroups == maxgroups) {
                     retval = NIERR_TOOSMALL;
                     goto toomany;

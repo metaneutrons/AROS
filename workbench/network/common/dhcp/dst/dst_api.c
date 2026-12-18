@@ -437,7 +437,7 @@ dst_s_write_private_key(const DST_KEY *key)
 	/* Do not overwrite an existing file */
 	if ((fp = dst_s_fopen(file, "w", 0600)) != NULL) {
 		int nn;
-		if ((nn = fwrite(encoded_block, 1, len, fp)) != len) {
+		if (((unsigned int)(nn = fwrite(encoded_block, 1, len, fp))) != len) {
 			EREPORT(("dst_write_private_key(): Write failure on %s %d != %d errno=%d\n",
 				 file, out_len, nn, errno));
 			return (-5);
@@ -906,7 +906,7 @@ dst_s_read_private_key_file(char *name, DST_KEY *pk_key, unsigned in_id,
 
 	/* Make sure the actual key tag matches the input tag used in the filename
 	 */
-	if (id != in_id) {
+	if ((unsigned int)id != in_id) {
 		EREPORT(("dst_s_read_private_key_file(): actual tag of key read %d != input tag used to build filename %d.\n", id, in_id));
 		goto fail;
 	}
@@ -1055,7 +1055,7 @@ int
 dst_random(const int mode, unsigned wanted, u_char *outran)
 {
 	u_int32_t *buff = NULL, *bp = NULL;
-	int i;
+	unsigned int i;
 	if (wanted <= 0 || outran == NULL) 
 		return (0);
 

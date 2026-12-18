@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: LocDateToStr - locale.library's private replacement
           of dos.library/DateToStr function. IPrefs will install
@@ -8,6 +8,11 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
+
+static UBYTE textEmpty[] = "";
+static UBYTE textHMS[] = "%H:%M:%S";
+
 #include <dos/datetime.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -79,7 +84,8 @@ AROS_UFH3(void, LocDateToStrPutCharFunc,
     struct Locale *loc;
     struct Hook   hook;
 
-    STRPTR buf, fstring;
+    STRPTR buf;
+    CONST_STRPTR fstring;
     const UBYTE * name;
 
     LONG days, mins, tick;
@@ -122,15 +128,15 @@ AROS_UFH3(void, LocDateToStrPutCharFunc,
         switch(datetime->dat_Format)
         {
         case FORMAT_INT:
-            fstring = YEAR_FORMAT "-%b-%d";
+            fstring = AROS_CONST_STRPTR(YEAR_FORMAT "-%b-%d");
         break;
 
         case FORMAT_USA:
-            fstring = "%m-%d-" YEAR_FORMAT;
+            fstring = AROS_CONST_STRPTR("%m-%d-" YEAR_FORMAT);
         break;
 
         case FORMAT_CDN:
-            fstring = "%d-%m-" YEAR_FORMAT;
+            fstring = AROS_CONST_STRPTR("%d-%m-" YEAR_FORMAT);
         break;
 
         case FORMAT_DEF:
@@ -138,7 +144,7 @@ AROS_UFH3(void, LocDateToStrPutCharFunc,
         break;
 
         default:
-            fstring = "%d-%b-" YEAR_FORMAT;
+            fstring = AROS_CONST_STRPTR("%d-%b-" YEAR_FORMAT);
         break;
 
         }
@@ -155,7 +161,7 @@ AROS_UFH3(void, LocDateToStrPutCharFunc,
             {
                 LONG strid;
 
-                fstring = "";
+                fstring = textEmpty;
 
                 switch(curr.ds_Days)
                 {
@@ -205,7 +211,7 @@ AROS_UFH3(void, LocDateToStrPutCharFunc,
             break;
 
             default:
-                fstring = "%H:%M:%S";
+                fstring = textHMS;
             break;
         }
 

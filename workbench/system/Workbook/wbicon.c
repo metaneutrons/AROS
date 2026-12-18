@@ -6,6 +6,7 @@
 
 #define DEBUG 0
 #include <string.h>
+#include <aros/text.h>
 
 #include <aros/debug.h>
 
@@ -40,7 +41,7 @@ const struct TagItem wbIcon_DrawTags[] = {
     { ICONDRAWA_Frameless, TRUE, },
     { ICONDRAWA_Borderless, TRUE, },
     { ICONDRAWA_EraseBackground, FALSE, },
-    { TAG_DONE },
+    { TAG_DONE, 0 },
 };
 
 void wbIcon_Update(Class *cl, Object *obj)
@@ -62,12 +63,12 @@ void wbIcon_Update(Class *cl, Object *obj)
     /* If the icon is outside of the bounds for this
      * screen, ignore the position information
      */
-    if ((my->Icon->do_CurrentX != NO_ICON_POSITION ||
-         my->Icon->do_CurrentY != NO_ICON_POSITION) && my->Screen) {
-        if ((my->Icon->do_CurrentX != NO_ICON_POSITION &&
+    if (((unsigned int)my->Icon->do_CurrentX != NO_ICON_POSITION ||
+         (unsigned int)my->Icon->do_CurrentY != NO_ICON_POSITION) && my->Screen) {
+        if (((unsigned int)my->Icon->do_CurrentX != NO_ICON_POSITION &&
             (my->Icon->do_CurrentX < my->Screen->LeftEdge ||
             (my->Icon->do_CurrentX > (my->Screen->LeftEdge + my->Screen->Width - w)))) ||
-            (my->Icon->do_CurrentY != NO_ICON_POSITION &&
+            ((unsigned int)my->Icon->do_CurrentY != NO_ICON_POSITION &&
             (my->Icon->do_CurrentY < my->Screen->TopEdge ||
             (my->Icon->do_CurrentY > (my->Screen->TopEdge + my->Screen->Height - h))))) {
             my->Icon->do_CurrentY = NO_ICON_POSITION;
@@ -76,13 +77,13 @@ void wbIcon_Update(Class *cl, Object *obj)
     }
 
     D(bug("%s: %dx%d @%d,%d (%s)\n", my->File, (int)w, (int)h, (WORD)my->Icon->do_CurrentX, (WORD)my->Icon->do_CurrentY, my->Label));
-    my->Positioned = my->Icon->do_CurrentX != NO_ICON_POSITION &&
-                     my->Icon->do_CurrentY != NO_ICON_POSITION;
+    my->Positioned = (unsigned int)my->Icon->do_CurrentX != NO_ICON_POSITION &&
+                     (unsigned int)my->Icon->do_CurrentY != NO_ICON_POSITION;
     SetAttrs(obj,
-        GA_Left, (my->Icon->do_CurrentX == NO_ICON_POSITION) ? ~0 : my->Icon->do_CurrentX + rect.MinX,
+        GA_Left, (my->Icon->do_CurrentX == (LONG)NO_ICON_POSITION) ? ~0 : my->Icon->do_CurrentX + rect.MinX,
         /* Classic Workbench leaves one pixel between Y=0 icons and the
          * inner top edge of the window or backdrop screen. */
-        GA_Top, (my->Icon->do_CurrentY == NO_ICON_POSITION) ? ~0 : my->Icon->do_CurrentY + rect.MinY + 1,
+        GA_Top, (my->Icon->do_CurrentY == (LONG)NO_ICON_POSITION) ? ~0 : my->Icon->do_CurrentY + rect.MinY + 1,
         GA_Width, w,
         GA_Height, h,
         TAG_END);
@@ -93,7 +94,7 @@ static IPTR wbIconNew(Class *cl, Object *obj, struct opSet *ops)
 {
     struct WorkbookBase *wb = (APTR)cl->cl_UserData;
     struct wbIcon *my;
-    CONST_STRPTR file, label = "???";
+    CONST_STRPTR file, label = AROS_CONST_STRPTR("???");
 
     obj = (Object *)DoSuperMethodA(cl, obj, (Msg)ops);
     if (obj == NULL)
@@ -117,7 +118,7 @@ static IPTR wbIconNew(Class *cl, Object *obj, struct opSet *ops)
         if (my->File == NULL)
             goto error;
 
-        strcpy(my->File, file);
+        strcpy(AROS_CHAR_BUFFER(my->File), AROS_CSTR(file));
 
         label = FilePart(my->File);
 

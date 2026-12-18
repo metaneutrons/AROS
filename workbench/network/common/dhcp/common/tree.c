@@ -405,7 +405,7 @@ static int do_host_lookup (result, dns)
 #endif
 
 	/* If the record hasn't timed out, just copy the data and return. */
-	if (cur_time <= dns -> timeout) {
+	if (cur_time <= (unsigned int)(dns -> timeout)) {
 #ifdef DEBUG_EVAL
 		log_debug ("easy copy: %d %s",
 		       dns -> data.len,
@@ -1799,7 +1799,7 @@ int evaluate_data_expression (result, packet, lease, client_state,
 			result -> len = data.len;
 			result -> terminated = 0;
 
-			for (i = 0; i < data.len; i += len) {
+			for (i = 0; (unsigned int)i < data.len; i += len) {
 				memcpy (&result -> buffer -> data [i],
 					&data.data [data.len - i - len], len);
 			}
@@ -2364,7 +2364,7 @@ int evaluate_numeric_expression (result, packet, lease, client_state,
 			log_error("data: leased_lease: not available");
 			return (0);
 		}
-		if (lease->ends < cur_time) {
+		if ((unsigned int)lease->ends < cur_time) {
 			log_error("%s %lu when it is now %lu",
 				  "data: lease_time: lease ends at",
 				  (long)(lease->ends), (long)cur_time);

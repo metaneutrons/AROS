@@ -162,7 +162,7 @@ const struct Resident aros_rom_tag =
    0,
    (TEXT *)datatype_name,
    (TEXT *)version_string,
-   (APTR)init_table
+   .rt_Init = (APTR)init_table
 };
 
 

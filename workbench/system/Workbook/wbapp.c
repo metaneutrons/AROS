@@ -6,6 +6,7 @@
 
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <string.h>
 #include <limits.h>
@@ -407,10 +408,10 @@ static IPTR WBAppWorkbench(Class *cl, Object *obj, Msg msg)
         {
             sizeof(struct EasyStruct),
             0,
-            "Workbook",
-            "Another Workbench application is already active.\n"
-            "Quit it before starting Workbook.",
-            "OK"
+            AROS_CONST_STRPTR("Workbook"),
+            AROS_CONST_STRPTR("Another Workbench application is already active.\n"
+            "Quit it before starting Workbook."),
+            AROS_CONST_STRPTR("OK")
         };
 
         EasyRequestArgs(NULL, &es, NULL, NULL);

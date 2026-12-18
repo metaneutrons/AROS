@@ -1,8 +1,13 @@
 /*
-    Copyright (C) 1995-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <proto/alib.h>
+#include <aros/text.h>
+#include <intuition/gadgetclass.h>
+#include <intuition/imageclass.h>
+#include <intuition/icclass.h>
+static UBYTE classFrameiclass[] = FRAMEICLASS;
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
@@ -333,7 +338,7 @@ static void notifyall(Class *cl, Object *o, struct GadgetInfo *gi, STACKULONG fl
         {ASLLV_Visible      , data->visible         },
         {ASLLV_VisiblePixels, data->visiblepixels   },
         {ASLLV_DeltaFactor  , data->lineheight      },
-        {TAG_DONE                                   }
+        { TAG_DONE, 0 }
     };
     struct opUpdate              opu;
 
@@ -360,7 +365,7 @@ static void notifytop(Class *cl, Object *o, struct GadgetInfo *gi, STACKULONG fl
     {
         {ASLLV_Top      , data->top     },
         {ASLLV_TopPixel , data->toppixel},
-        {TAG_DONE                       }
+        { TAG_DONE, 0 }
     };
     struct opUpdate             opu;
 
@@ -592,7 +597,7 @@ IPTR AslListView__OM_NEW(Class * cl, Object * o, struct opSet * msg)
            RELWIDTH/RELHEIGHT or not */
         g->Flags |= GFLG_RELSPECIAL;
 
-        data->frame = NewObjectA(NULL, FRAMEICLASS, fitags);
+        data->frame = NewObjectA(NULL, classFrameiclass, fitags);
         data->ld = (struct LayoutData *)GetTagData(GA_UserData, 0, msg->ops_AttrList);
 
         if (!data->ld || !data->frame)
@@ -835,7 +840,7 @@ IPTR AslListView__GM_HANDLEINPUT(Class *cl, Object *o, struct gpInput *msg)
                                 {
                                     if (n-data->active > 1)
                                     {
-                                        for (i = data->active+1; i < n; i++)
+                                        for (i = data->active+1; i < (unsigned int)n; i++)
                                         {
                                             tmp = findnode(cl, o, i);
 
@@ -849,7 +854,7 @@ IPTR AslListView__GM_HANDLEINPUT(Class *cl, Object *o, struct gpInput *msg)
                                 }
                                 else if(data->active-n > 1)
                                 {
-                                    for(i = data->active-1; i > n; i--)
+                                    for(i = data->active-1; i > (unsigned int)n; i--)
                                     {
                                         tmp = findnode(cl, o, i);
 
@@ -981,7 +986,7 @@ IPTR AslListView__GM_RENDER(Class *cl, Object *o, struct gpRender *msg)
             {IA_Width           , data->width           },
             {IA_Height          , data->height          },
             {IA_Recessed        , data->readonly        },
-            {TAG_DONE                                   }
+            { TAG_DONE, 0 }
         };
 
         SetAttrsA(data->frame, im_tags);

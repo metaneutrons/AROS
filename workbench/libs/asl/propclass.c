@@ -151,7 +151,7 @@ IPTR AslProp__OM_SET(Class * cl, Object * o, struct opSet * msg)
                         struct TagItem set_tags [] =
                         {
                             {PGA_Top, newtop    },
-                            {TAG_DONE           }
+                            { TAG_DONE, 0 }
                         };
                         struct opSet ops;
 
@@ -202,7 +202,7 @@ IPTR AslProp__GM_RENDER(Class *cl, struct Gadget *g, struct gpRender *msg)
         {
             {IA_Width   , 0     },
             {IA_Height  , 0     },
-            {TAG_DONE           }
+            { TAG_DONE, 0 }
         };
         WORD x, y, w, h;
 
