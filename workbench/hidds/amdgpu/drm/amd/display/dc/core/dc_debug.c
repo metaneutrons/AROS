@@ -27,6 +27,7 @@
  *      Author: yonsun
  */
 
+#include <inttypes.h>
 #include "dm_services.h"
 
 #include "dc.h"
@@ -65,8 +66,8 @@ void update_surface_trace(
 		SURFACE_TRACE("Update %d\n", i);
 		if (update->flip_addr) {
 			SURFACE_TRACE("flip_addr->address.type = %d;\n"
-					"flip_addr->address.grph.addr.quad_part = 0x%llX;\n"
-					"flip_addr->address.grph.meta_addr.quad_part = 0x%llX;\n"
+					"flip_addr->address.grph.addr.quad_part = 0x%" PRIX64 ";\n"
+					"flip_addr->address.grph.meta_addr.quad_part = 0x%" PRIX64 ";\n"
 					"flip_addr->flip_immediate = %d;\n",
 					update->flip_addr->address.type,
 					update->flip_addr->address.grph.addr.quad_part,

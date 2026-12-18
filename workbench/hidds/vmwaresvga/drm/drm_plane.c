@@ -20,6 +20,7 @@
  * OF THIS SOFTWARE.
  */
 
+#include <inttypes.h>
 #include <linux/export.h>
 #include <linux/slab.h>
 #include <linux/uaccess.h>
@@ -962,7 +963,7 @@ static int __setplane_check(struct drm_plane *plane,
 
 	/* Check whether this plane supports the fb pixel format. */
 	if (!drm_plane_has_format(plane, fb->format->format, fb->modifier)) {
-		DRM_DEBUG_KMS("Invalid pixel format %p4cc, modifier 0x%llx\n",
+		DRM_DEBUG_KMS("Invalid pixel format %p4cc, modifier 0x%" PRIx64 "\n",
 			      &fb->format->format, fb->modifier);
 		return -EINVAL;
 	}

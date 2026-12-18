@@ -22,6 +22,7 @@
  * Authors: Christian König
  */
 
+#include <inttypes.h>
 #include <drm/ttm/ttm_range_manager.h>
 
 #include "amdgpu.h"
@@ -49,7 +50,7 @@ static ssize_t amdgpu_mem_info_gtt_total_show(struct device *dev,
 	struct ttm_resource_manager *man;
 
 	man = ttm_manager_type(&adev->mman.bdev, TTM_PL_TT);
-	return sysfs_emit(buf, "%llu\n", man->size);
+	return sysfs_emit(buf, "%" PRIu64 "\n", man->size);
 }
 
 /**
@@ -68,7 +69,7 @@ static ssize_t amdgpu_mem_info_gtt_used_show(struct device *dev,
 	struct amdgpu_device *adev = drm_to_adev(ddev);
 	struct ttm_resource_manager *man = &adev->mman.gtt_mgr.manager;
 
-	return sysfs_emit(buf, "%llu\n", ttm_resource_manager_usage(man));
+	return sysfs_emit(buf, "%" PRIu64 "\n", ttm_resource_manager_usage(man));
 }
 
 static DEVICE_ATTR(mem_info_gtt_total, S_IRUGO,
