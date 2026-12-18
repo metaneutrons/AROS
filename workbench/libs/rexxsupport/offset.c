@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2006, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Add offset to a pointer
 */
@@ -53,7 +53,7 @@ LONG rxsupp_offset(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE *
 
     *argstring = NULL;
     
-    offset = strtol(ARG2(msg), &end, 10);
+    offset = strtol(AROS_CSTR(ARG2(msg)), &end, 10);
     while (isspace(*end)) end++;
     if (*end != 0)
         return ERR10_018;
