@@ -2,6 +2,7 @@
     Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
 #include <exec/memory.h>
 #include <intuition/icclass.h>
 #include <intuition/gadgetclass.h>
@@ -1131,8 +1132,8 @@ BOOPSI_DISPATCHER_END
  */
 const struct __MUIBuiltinClass _MUI_Menuitem_desc =
 {
-    MUIC_Menuitem,
-    MUIC_Family,
+    AROS_CONST_STRPTR(MUIC_Menuitem),
+    AROS_CONST_STRPTR(MUIC_Family),
     sizeof(struct MUI_MenuitemData),
     (void *) Menuitem_Dispatcher
 };
@@ -1142,8 +1143,8 @@ const struct __MUIBuiltinClass _MUI_Menuitem_desc =
  */
 const struct __MUIBuiltinClass _MUI_Menu_desc =
 {
-    MUIC_Menu,
-    MUIC_Family,
+    AROS_CONST_STRPTR(MUIC_Menu),
+    AROS_CONST_STRPTR(MUIC_Family),
     sizeof(struct MUI_MenuitemData),
     (void *) Menu_Dispatcher
 };
@@ -1153,8 +1154,8 @@ const struct __MUIBuiltinClass _MUI_Menu_desc =
  */
 const struct __MUIBuiltinClass _MUI_Menustrip_desc =
 {
-    MUIC_Menustrip,
-    MUIC_Family,
+    AROS_CONST_STRPTR(MUIC_Menustrip),
+    AROS_CONST_STRPTR(MUIC_Family),
     sizeof(struct MUI_MenuitemData),
     (void *) Menustrip_Dispatcher
 };

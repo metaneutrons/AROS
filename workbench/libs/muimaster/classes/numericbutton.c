@@ -1,9 +1,10 @@
 /*
-    Copyright  2002-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
 #define MUIMASTER_YES_INLINE_STDARG
 
+#include <aros/text.h>
 #include <exec/memory.h>
 #include <clib/alib_protos.h>
 #include <proto/exec.h>
@@ -352,7 +353,7 @@ static void DrawKnob(Object *obj, struct Numericbutton_DATA *data,
     SetFont(rp, _font(obj));
 
     text = (STRPTR) DoMethod(obj, MUIM_Numeric_Stringify, val);
-    textlen = strlen(text);
+    textlen = strlen(AROS_CSTR(text));
     pixellen = TextLength(_rp(obj), text, textlen);
 
     SetAPen(rp, _pens(obj)[MPEN_TEXT]);
@@ -695,8 +696,8 @@ BOOPSI_DISPATCHER_END
 
 const struct __MUIBuiltinClass _MUI_Numericbutton_desc =
 {
-    MUIC_Numericbutton,
-    MUIC_Numeric,
+    AROS_CONST_STRPTR(MUIC_Numericbutton),
+    AROS_CONST_STRPTR(MUIC_Numeric),
     sizeof(struct Numericbutton_DATA),
     (void *) Numericbutton_Dispatcher
 };

@@ -5,6 +5,7 @@
 
 */
 
+#include <aros/text.h>
 #include <exec/types.h>
 
 #include <clib/alib_protos.h>
@@ -4575,8 +4576,8 @@ BOOPSI_DISPATCHER_END
  */
 const struct __MUIBuiltinClass _MUI_Group_desc =
 {
-    MUIC_Group,
-    MUIC_Area,
+    AROS_CONST_STRPTR(MUIC_Group),
+    AROS_CONST_STRPTR(MUIC_Area),
     sizeof(struct MUI_GroupData),
     (void *) Group_Dispatcher
 };
