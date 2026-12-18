@@ -36,89 +36,52 @@
 {
         AROS_LIBFUNC_INIT
 
-	UBYTE	*p;
-	LONG	length = 0;
+    UBYTE *dest = buf;
+    LONG length = 0;
 
-	p = ( UBYTE * ) buf;
+    *len = 0;
+    if (numBytes <= 0)
+        return NULL;
 
-	/* Make room for \n and \0 */
-	if( --numBytes <= 0 )
-	{
-		/* Handle senseless cases */
-		return( NULL );
-	}
+    /* Reserve the terminator even when ReadAsync refills the buffer. */
+    while (length < numBytes - 1)
+    {
+        if (file->af_BytesLeft > 0)
+        {
+            UBYTE *src = file->af_Offset;
+            LONG count = MIN(file->af_BytesLeft, numBytes - 1 - length);
+            LONG copied = 0;
 
-	while( TRUE )
-	{
-		UBYTE	*ptr;
-		LONG	i, count;
+            do
+            {
+                dest[length++] = src[copied++];
+            } while (copied < count && dest[length - 1] != '\n');
 
-		ptr = ( UBYTE * ) file->af_Offset;
+            file->af_Offset += copied;
+            file->af_BytesLeft -= copied;
+        }
+        else
+        {
+            LONG result = ReadAsync(file, dest + length, 1);
 
-		if( count = file->af_BytesLeft )
-		{
-			count = MIN( count, numBytes );
+            if (result < 0)
+            {
+                dest[length] = '\0';
+                *len = -1;
+                return NULL;
+            }
+            if (result == 0)
+                break;
+            ++length;
+        }
 
-			for( i = 0; ( i < count ) && ( *ptr != '\n' ); ++i )
-			{
-				*p++ = *ptr++;
-			}
+        if (dest[length - 1] == '\n')
+            break;
+    }
 
-			length += i;
-
-			/* Check for valid EOL char */
-			if( i < count )
-			{
-				/* MH: Since i < count, and count <= numBytes,
-				 * there _is_ room for \n\0.
-				 */
-				*p++ = '\n';	/* "Read" EOL char */
-				++i;
-				length += 1;
-			}
-
-			file->af_BytesLeft -= i;
-			file->af_Offset    += i;
-
-			if( ( i >= numBytes ) || ( *( p - 1 ) == '\n' ) )
-			{
-				/* MH: It is enough to break out of the loop.
-				 * no need to "waste" code by making a special
-				 * exit here. ;)
-				 */
-				break;
-			}
-
-			numBytes -= i;
-		}
-
-		/* MH: numBytes must be at least 1 here, so there is still room
-		 * for \n\0, in case we read \n.
-		 */
-
-		if( ReadAsync( file, p, 1 ) < 1 )
-		{
-			break;
-		}
-
-		--numBytes;
-		++length;
-
-		if( *p++ == '\n' )
-		{
-			break;
-		}
-	}
-
-	*p = '\0';
-	*len = length;
-
-	if( p == ( UBYTE * ) buf )
-	{
-		return( NULL );
-	}
-
-	return( buf );
+    dest[length] = '\0';
+    *len = length;
+    return length ? buf : NULL;
 
         AROS_LIBFUNC_EXIT
 }
