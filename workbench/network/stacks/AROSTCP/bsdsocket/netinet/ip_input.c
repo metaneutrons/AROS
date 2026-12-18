@@ -163,12 +163,12 @@ ip_sysctl_dad_count(const struct netvar *nv, void *oldp, size_t *oldlenp,
 
 static const struct netvar ip_netvars[] = {
     { "ipstat",          &ipstat,          sizeof(ipstat),   NVT_STATS, PF_INET, IPPROTO_IP, IPCTL_STATS },
-    { "icmpstat",        &icmpstat,        sizeof(icmpstat), NVT_STATS },
+    { "icmpstat",        &icmpstat,        sizeof(icmpstat), NVT_STATS, .nv_family = 0 },
     { "ipforwarding",    &ipforwarding,    sizeof(int),      NVT_INT,   PF_INET, IPPROTO_IP, IPCTL_FORWARDING },
     { "ipsendredirects", &ipsendredirects, sizeof(int),      NVT_INT,   PF_INET, IPPROTO_IP, IPCTL_SENDREDIRECTS },
-    { "ipprintfs",       &ipprintfs,       sizeof(int),      NVT_INT },
-    { "icmpprintfs",     &icmpprintfs,     sizeof(int),      NVT_INT },
-    { "useloopback",     &useloopback,     sizeof(int),      NVT_INT },
+    { "ipprintfs",       &ipprintfs,       sizeof(int),      NVT_INT, .nv_family = 0 },
+    { "icmpprintfs",     &icmpprintfs,     sizeof(int),      NVT_INT, .nv_family = 0 },
+    { "useloopback",     &useloopback,     sizeof(int),      NVT_INT, .nv_family = 0 },
     { "ip_dad_count",    (void *)ip_sysctl_dad_count, 0,     NVT_SYSCTL, PF_INET, IPPROTO_IP, IPCTL_DAD_COUNT },
     /* net.inet.tcp.mssdflt is IPv4's default MSS: IPv4's variable, under
      * the name it has always had */
@@ -269,7 +269,7 @@ ip_init()
 #endif
 }
 
-struct	sockaddr_in ipaddr = { sizeof(ipaddr), AF_INET };
+struct	sockaddr_in ipaddr = { sizeof(ipaddr), AF_INET, .sin_port = 0 };
 struct	route ipforward_rt = { 0 };
 
 /*

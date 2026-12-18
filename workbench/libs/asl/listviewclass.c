@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <proto/alib.h>
@@ -338,7 +338,7 @@ static void notifyall(Class *cl, Object *o, struct GadgetInfo *gi, STACKULONG fl
         {ASLLV_Visible      , data->visible         },
         {ASLLV_VisiblePixels, data->visiblepixels   },
         {ASLLV_DeltaFactor  , data->lineheight      },
-        {TAG_DONE                                   }
+        { TAG_DONE, 0 }
     };
     struct opUpdate              opu;
 
@@ -365,7 +365,7 @@ static void notifytop(Class *cl, Object *o, struct GadgetInfo *gi, STACKULONG fl
     {
         {ASLLV_Top      , data->top     },
         {ASLLV_TopPixel , data->toppixel},
-        {TAG_DONE                       }
+        { TAG_DONE, 0 }
     };
     struct opUpdate             opu;
 
@@ -986,7 +986,7 @@ IPTR AslListView__GM_RENDER(Class *cl, Object *o, struct gpRender *msg)
             {IA_Width           , data->width           },
             {IA_Height          , data->height          },
             {IA_Recessed        , data->readonly        },
-            {TAG_DONE                                   }
+            { TAG_DONE, 0 }
         };
 
         SetAttrsA(data->frame, im_tags);

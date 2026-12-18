@@ -103,8 +103,8 @@ struct aros_dhcp_state aros_dhcpv4;
  * ip_input(), ip_forward() and ip_output(); ARP packets, in ARP's input
  * and its replies (net/sana2arp.c). Registered while IPv4 runs.
  */
-struct pfil_point ip_pfil = { MIAMIPFBPT_IP, AF_INET };
-struct pfil_point arp_pfil = { MIAMIPFBPT_ARP, 0 };
+struct pfil_point ip_pfil = { MIAMIPFBPT_IP, AF_INET, .pp_active = 0 };
+struct pfil_point arp_pfil = { MIAMIPFBPT_ARP, 0, .pp_active = 0 };
 
 /*
  * The IPv4 protocol family: IP, ICMP, IGMP - and whatever transports are
@@ -209,7 +209,7 @@ struct protosw inetsw[] = {
 
 struct domain inetdomain = {
     AF_INET, "internet", NULL, NULL, NULL,
-    inetsw, INSW_END, NULL
+    inetsw, INSW_END, NULL, .dom_refs = 0
 };
 
 /* where ip_init() sends the protocol numbers nobody took */

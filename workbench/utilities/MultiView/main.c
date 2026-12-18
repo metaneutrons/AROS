@@ -109,7 +109,7 @@ static struct libinfo
     {&KeymapBase        , textKeymapLibrary              , 39    },
     {&DataTypesBase     , textDatatypesLibrary           , 39    },
     {&DiskfontBase      , textDiskfontLibrary            , 39    },
-    {NULL                                                       }
+    { 0 }
 };
 
 static struct TextAttr  textattr;
@@ -575,24 +575,24 @@ static void MakeICObjects(void)
         {DTA_TopVert            , PGA_Top       },
         {DTA_VisibleVert        , PGA_Visible   },
         {DTA_TotalVert          , PGA_Total     },
-        {TAG_DONE                               }
+        { TAG_DONE, 0 }
     };
     static const struct TagItem dto_to_horiz_map[] =
     {
         {DTA_TopHoriz           , PGA_Top       },
         {DTA_VisibleHoriz       , PGA_Visible   },
         {DTA_TotalHoriz         , PGA_Total     },
-        {TAG_DONE                               }
+        { TAG_DONE, 0 }
     };
     static const struct TagItem vert_to_dto_map[] =
     {
         {PGA_Top                , DTA_TopVert   },
-        {TAG_DONE                               }
+        { TAG_DONE, 0 }
     };
     static const struct TagItem horiz_to_dto_map[] =
     {
         {PGA_Top                , DTA_TopHoriz  },
-        {TAG_DONE                               }
+        { TAG_DONE, 0 }
     };
 
     D(bug("[MultiView] %s()\n", __func__));

@@ -495,7 +495,7 @@ transport_ifevent(int event, struct ifnet *ifp)
     return (0);
 }
 
-static const struct netfamily_ifops transport_ifops = { AF_UNSPEC, 30, transport_ifevent, NULL };
+static const struct netfamily_ifops transport_ifops = { AF_UNSPEC, 30, transport_ifevent, NULL, .nfo_addrquery = 0 };
 
 /*
  * Tcp initialization

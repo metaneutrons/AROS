@@ -222,7 +222,7 @@ IPTR GTCheckBox__OM_NEW(Class *cl, Object *supercl, struct opSet *msg)
         {IA_Height      , 0UL       },
         {SYSIA_DrawInfo , 0UL       },
         {SYSIA_Which    , CHECKIMAGE},
-        {TAG_DONE                   }
+        { TAG_DONE, 0 }
     };
     struct Gadget       *g;
 

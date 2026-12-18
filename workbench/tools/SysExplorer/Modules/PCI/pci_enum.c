@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2020, The AROS Development Team.
+    Copyright (C) 2020-2026, The AROS Development Team.
 */
 
 #include <aros/debug.h>
@@ -94,10 +94,7 @@ AROS_UFH3(void, PCIEnumerator_h,
     AROS_USERFUNC_EXIT
 }
 
-static struct SysexpPCIEnum_data privatehookdata =
-{
-    NULL
-};
+static struct SysexpPCIEnum_data privatehookdata = { 0 };
 
 void pciEnum(OOP_Object *obj, struct MUI_NListtree_TreeNode *tn)
 {
@@ -108,7 +105,7 @@ void pciEnum(OOP_Object *obj, struct MUI_NListtree_TreeNode *tn)
     };
     static const struct TagItem Requirements[] =
     {
-        {TAG_DONE }
+        { TAG_DONE, 0 }
     };
     struct pHidd_PCI_EnumDevices enummsg =
     {

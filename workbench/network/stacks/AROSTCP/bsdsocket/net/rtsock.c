@@ -93,9 +93,9 @@
  * rt_newaddrmsg(): stubs of kern/admin_stubs.c that call the functions
  * below only while a routing socket exists.
  */
-struct sockaddr route_dst = { 2, PF_ROUTE, };
-struct sockaddr route_src = { 2, PF_ROUTE, };
-struct sockproto route_proto = { PF_ROUTE, };
+struct sockaddr route_dst = { 2, PF_ROUTE, .sa_data = { 0 } };
+struct sockaddr route_src = { 2, PF_ROUTE, .sa_data = { 0 } };
+struct sockproto route_proto = { PF_ROUTE, .sp_protocol = 0 };
 
 #define ROUNDUP(a) \
 	((a) > 0 ? (1 + (((a) - 1) | (sizeof(long) - 1))) : sizeof(long))
@@ -865,7 +865,7 @@ struct protosw routesw[] = {
 
 struct domain routedomain = {
     PF_ROUTE, "route", NULL, NULL, NULL,
-    routesw, &routesw[sizeof(routesw) / sizeof(routesw[0])], NULL
+    routesw, &routesw[sizeof(routesw) / sizeof(routesw[0])], NULL, .dom_refs = 0
 };
 
 /*

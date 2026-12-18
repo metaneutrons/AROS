@@ -41,7 +41,7 @@ static struct TagItem PED_TagList[] = {
     { PRTA_FloydDithering, TRUE },
     { PRTA_MixBWColor,    TRUE },
     { PRTA_NoScaling,     TRUE },
-    { TAG_DONE }
+    { TAG_DONE, 0 }
 };
 
 AROS_PRINTER_TAG(PED, 44, 1,

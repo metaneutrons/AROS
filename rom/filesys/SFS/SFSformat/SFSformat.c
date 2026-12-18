@@ -21,7 +21,7 @@ LONG main()
         IPTR  casesensitive;
         IPTR  norecycled;
         IPTR  showrecycled;
-    } arglist={NULL};
+    } arglist={ 0 };
 
     if((DOSBase=(struct DosLibrary *)OpenLibrary("dos.library",37))!=0)
     {
@@ -51,7 +51,8 @@ LONG main()
                         
                 Printf(AROS_CONST_STRPTR("About to format drive %s. "), arglist.device);
                 Printf(AROS_CONST_STRPTR("This will destroy all data on the drive!\n"));
-                Printf(AROS_CONST_STRPTR("Are you sure? (y/N)")); Flush(Output());
+                Printf(AROS_CONST_STRPTR("Are you sure? (y/N)"));
+                Flush(Output());
         
                 Read(Input(), &choice, 1);
                 

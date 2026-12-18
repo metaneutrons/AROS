@@ -237,10 +237,10 @@ freeit:
  * sockets (netinet/in_proto.c) */
 extern int (*in_rawhandoff)(struct mbuf *, int, int, const struct inetfamily *, int);
 extern const struct inetfamily in_family;
-static struct sockaddr_in icmpsrc = { sizeof(struct sockaddr_in), AF_INET };
-static struct sockaddr_in icmpdst = { sizeof(struct sockaddr_in), AF_INET };
-static struct sockaddr_in icmpgw = { sizeof(struct sockaddr_in), AF_INET };
-struct sockaddr_in icmpmask = { 8, 0 };
+static struct sockaddr_in icmpsrc = { sizeof(struct sockaddr_in), AF_INET, .sin_port = 0 };
+static struct sockaddr_in icmpdst = { sizeof(struct sockaddr_in), AF_INET, .sin_port = 0 };
+static struct sockaddr_in icmpgw = { sizeof(struct sockaddr_in), AF_INET, .sin_port = 0 };
+struct sockaddr_in icmpmask = { 8, 0, .sin_port = 0 };
 
 /* IPv4 stops (inet_stop()): ICMP's variables as the file has them */
 void

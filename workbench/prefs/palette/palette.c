@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 2020-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <aros/debug.h>
@@ -112,7 +112,7 @@ static void NotifyGun(Object * self, struct PEPalette_DATA *data, LONG gun)
         { MUIA_NoNotify, TRUE},
         { 0, 0},
         { MUIA_Coloradjust_RGB, 0},
-        { TAG_DONE}
+        { TAG_DONE, 0 }
     };
 
     tags[1].ti_Tag = guntotag[gun];

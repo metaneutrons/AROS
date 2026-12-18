@@ -291,7 +291,7 @@ STATIC VOID RenderFrame(struct PaletteData *data, struct RastPort *rp, struct IB
             {IA_Resolution    , (dri->dri_Resolution.X << 16) +  dri->dri_Resolution.Y},
             {IA_FrameType    , FRAME_BUTTON},
             {IA_EdgesOnly    , edgesonly},
-            {TAG_DONE}
+            { TAG_DONE, 0 }
         };
 
         data->pd_Frame = NewObjectA(NULL, classFrameiclass, frame_tags);
@@ -305,7 +305,7 @@ STATIC VOID RenderFrame(struct PaletteData *data, struct RastPort *rp, struct IB
             {IA_Height      , gadbox->Height},
             {IA_Recessed    , recessed},
             {IA_EdgesOnly   , edgesonly},
-            {TAG_DONE}
+            { TAG_DONE, 0 }
         };
         
         SetAttrsA(data->pd_Frame, frameset_tags);

@@ -125,7 +125,7 @@ void dt__sprintf(struct Library *DataTypesBase, UBYTE *buffer,
                 struct TagItem tags[] = { { SYS_Asynch, !isSynchronous },
                                           { SYS_Input , (IPTR)NULL      },
                                           { SYS_Output, (IPTR)output   },
-                                          { TAG_DONE,                  } };
+                                          { TAG_DONE, 0 } };
 
 
                 ret = SystemTagList(tBuffer, tags);
