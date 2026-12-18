@@ -90,7 +90,7 @@ APTR FLAC_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file, CONST_S
 	struct CUETrack *prev_track = NULL;
 	LONG track_num, index_type;
 	ULONG index;
-	LONG i, j;
+	unsigned int i, j;
 	FLAC_STREAM *stream;
 	FLAC__StreamMetadata_CueSheet *cuesheet;
 	FLAC__StreamMetadata_CueSheet_Track *flac_track;

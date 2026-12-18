@@ -51,7 +51,7 @@
 
     if (mp)
     {
-        mp->mp_Node.ln_Name = name;
+        mp->mp_Node.ln_Name = (char *)name;
         mp->mp_Node.ln_Pri  = pri;
 
         if (name)

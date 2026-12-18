@@ -59,7 +59,7 @@
     for (t=0; t<end; t++)
     {
         if ((t&15) == 0)
-            kprintf ("%p:", offset+t);
+            kprintf ("%p:", (void *)(offset+t));
 
         if ((t&3) == 0)
             kprintf (" ");

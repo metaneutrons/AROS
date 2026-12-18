@@ -213,8 +213,107 @@ diff -ruN mesa-26.3.0/src/gallium/auxiliary/cso_cache/cso_cache.h mesa-26.3.0.ar
  }
  
 diff -ruN mesa-26.3.0/src/gallium/auxiliary/nir/nir_to_tgsi.c mesa-26.3.0.aros/src/gallium/auxiliary/nir/nir_to_tgsi.c
---- mesa-26.3.0/src/gallium/auxiliary/nir/nir_to_tgsi.c	2026-11-09 21:57:02.000000000 +0000
-+++ mesa-26.3.0.aros/src/gallium/auxiliary/nir/nir_to_tgsi.c	2026-12-07 12:28:42.027545887 +0000
+--- mesa-26.3.0/src/gallium/auxiliary/nir/nir_to_tgsi.c
++++ mesa-26.3.0.aros/src/gallium/auxiliary/nir/nir_to_tgsi.c
+@@ -291,7 +291,7 @@
+ static void
+ ntt_live_reg_setup_def_use(struct ntt_compile *c, nir_function_impl *impl, struct ntt_live_reg_state *state)
+ {
+-   for (int i = 0; i < impl->num_blocks; i++) {
++   for (unsigned i = 0; i < impl->num_blocks; i++) {
+       state->blocks[i].def = rzalloc_array(state->blocks, uint8_t, c->num_temps);
+       state->blocks[i].defin = rzalloc_array(state->blocks, uint8_t, c->num_temps);
+       state->blocks[i].defout = rzalloc_array(state->blocks, uint8_t, c->num_temps);
+@@ -336,7 +336,7 @@
+          }
+
+          if (insn->is_tex) {
+-            for (int i = 0; i < ARRAY_SIZE(insn->tex_offset); i++) {
++            for (size_t i = 0; i < ARRAY_SIZE(insn->tex_offset); i++) {
+                if (insn->tex_offset[i].File == TGSI_FILE_TEMPORARY)
+                   ntt_live_reg_mark_use(c, bs, ip, insn->tex_offset[i].Index, 0xf);
+             }
+@@ -379,7 +379,7 @@
+    };
+
+    /* The intervals start out with start > end (indicating unused) */
+-   for (int i = 0; i < c->num_temps; i++)
++   for (unsigned i = 0; i < c->num_temps; i++)
+       c->liveness[i].start = ~0;
+
+    ntt_live_reg_setup_def_use(c, impl, &state);
+@@ -398,12 +398,12 @@
+     */
+    while (!nir_block_worklist_is_empty(&state.worklist)) {
+       nir_block *block = nir_block_worklist_pop_head(&state.worklist);
+-      for (int j = 0; j < ARRAY_SIZE(block->successors); j++) {
++      for (size_t j = 0; j < ARRAY_SIZE(block->successors); j++) {
+          nir_block *succ = block->successors[j];
+          if (!succ || succ->index == impl->num_blocks)
+             continue;
+
+-         for (int i = 0; i < c->num_temps; i++) {
++         for (unsigned i = 0; i < c->num_temps; i++) {
+             uint8_t new_def = state.blocks[block->index].defout[i] & ~state.blocks[succ->index].defin[i];
+
+             if (new_def) {
+@@ -433,9 +433,9 @@
+       struct ntt_block *ntt_block = ntt_block_from_nir(c, block);
+       struct ntt_live_reg_block_state *bs = &state.blocks[block->index];
+
+-      for (int i = 0; i < c->num_temps; i++) {
++      for (unsigned i = 0; i < c->num_temps; i++) {
+          /* Collect livein from our successors to include in our liveout. */
+-         for (int j = 0; j < ARRAY_SIZE(block->successors); j++) {
++         for (size_t j = 0; j < ARRAY_SIZE(block->successors); j++) {
+             nir_block *succ = block->successors[j];
+             if (!succ || succ->index == impl->num_blocks)
+                continue;
+@@ -475,7 +475,7 @@
+    if (index < c->first_non_array_temp)
+       return;
+
+-   if (c->liveness[index].start == ip && ra_map[index] == ~0)
++   if (c->liveness[index].start == ip && ra_map[index] == ~0U)
+       ra_map[index] = ureg_DECL_temporary(c->ureg).Index;
+
+    if (c->liveness[index].end == ip && !BITSET_TEST(released, index)) {
+@@ -493,7 +493,7 @@
+    unsigned *released = BITSET_RZALLOC(c, c->num_temps);
+
+    /* No RA on NIR array regs */
+-   for (int i = 0; i < c->first_non_array_temp; i++)
++   for (unsigned i = 0; i < c->first_non_array_temp; i++)
+       ra_map[i] = i;
+
+    for (int i = c->first_non_array_temp; i < c->num_temps; i++)
+@@ -503,7 +503,7 @@
+    nir_foreach_block(block, impl) {
+       struct ntt_block *ntt_block = ntt_block_from_nir(c, block);
+
+-      for (int i = 0; i < c->num_temps; i++)
++      for (unsigned i = 0; i < c->num_temps; i++)
+          ntt_ra_check(c, ra_map, released, ip, i);
+
+       util_dynarray_foreach(&ntt_block->insns, struct ntt_insn, insn) {
+@@ -518,7 +518,7 @@
+          }
+
+          if (insn->is_tex) {
+-            for (int i = 0; i < ARRAY_SIZE(insn->tex_offset); i++) {
++            for (size_t i = 0; i < ARRAY_SIZE(insn->tex_offset); i++) {
+                if (insn->tex_offset[i].File == TGSI_FILE_TEMPORARY) {
+                   ntt_ra_check(c, ra_map, released, ip, insn->tex_offset[i].Index);
+                   insn->tex_offset[i].Index = ra_map[insn->tex_offset[i].Index];
+@@ -535,7 +535,7 @@
+          ip++;
+       }
+
+-      for (int i = 0; i < c->num_temps; i++)
++      for (unsigned i = 0; i < c->num_temps; i++)
+          ntt_ra_check(c, ra_map, released, ip, i);
+    }
+ }
 @@ -801,7 +801,10 @@
     /* Look for a single use for try_store_in_tgsi_output */
     nir_src *use = NULL;
@@ -227,6 +326,15 @@ diff -ruN mesa-26.3.0/src/gallium/auxiliary/nir/nir_to_tgsi.c mesa-26.3.0.aros/s
        nir_foreach_use_including_if(load_use, &load->def) {
           /* We can only have one use */
           if (use != NULL)
+@@ -1090,7 +1093,7 @@
+       }
+    }
+
+-   for (int i = 0; i < ARRAY_SIZE(ubo_sizes); i++) {
++   for (size_t i = 0; i < ARRAY_SIZE(ubo_sizes); i++) {
+       if (ubo_sizes[i])
+          ureg_DECL_constant2D(c->ureg, 0, DIV_ROUND_UP(ubo_sizes[i], 16) - 1, i);
+    }
 @@ -2916,17 +2919,18 @@
  static void
  ntt_emit_instr(struct ntt_compile *c, nir_instr *instr)
@@ -236,37 +344,55 @@ diff -ruN mesa-26.3.0/src/gallium/auxiliary/nir/nir_to_tgsi.c mesa-26.3.0.aros/s
     case nir_instr_type_deref:
        /* ignored, will be walked by nir_intrinsic_image_*_deref. */
        break;
- 
+
     case nir_instr_type_alu:
 -      ntt_emit_alu(c, nir_instr_as_alu(instr));
 +      ntt_emit_alu(c, (nir_alu_instr *)instr);
        break;
- 
+
     case nir_instr_type_intrinsic:
 -      ntt_emit_intrinsic(c, nir_instr_as_intrinsic(instr));
 +      ntt_emit_intrinsic(c, (nir_intrinsic_instr *)instr);
        break;
- 
+
     case nir_instr_type_load_const:
 @@ -2937,15 +2941,15 @@
        break;
- 
+
     case nir_instr_type_tex:
 -      ntt_emit_texture(c, nir_instr_as_tex(instr));
 +      ntt_emit_texture(c, (nir_tex_instr *)instr);
        break;
- 
+
     case nir_instr_type_jump:
 -      ntt_emit_jump(c, nir_instr_as_jump(instr));
 +      ntt_emit_jump(c, (nir_jump_instr *)instr);
        break;
- 
+
     case nir_instr_type_undef:
 -      ntt_emit_ssa_undef(c, nir_instr_as_undef(instr));
 +      ntt_emit_ssa_undef(c, (nir_undef_instr *)instr);
        break;
- 
+
     default:
+@@ -3081,7 +3085,7 @@
+       default:
+          if (insn->is_tex) {
+             int num_offsets = 0;
+-            for (int i = 0; i < ARRAY_SIZE(insn->tex_offset); i++) {
++            for (size_t i = 0; i < ARRAY_SIZE(insn->tex_offset); i++) {
+                if (insn->tex_offset[i].File != TGSI_FILE_NULL)
+                   num_offsets = i + 1;
+             }
+@@ -3654,7 +3658,7 @@
+     * registers.
+     */
+    assert(s.channels[0].def != NULL);
+-   for (int i = 1; i < s.i; i++) {
++   for (unsigned i = 1; i < s.i; i++) {
+       if (!s.channels[i].def)
+          s.channels[i] = s.channels[0];
+    }
 diff -ruN mesa-26.3.0/src/gallium/auxiliary/nir/pipe_nir.h mesa-26.3.0.aros/src/gallium/auxiliary/nir/pipe_nir.h
 --- mesa-26.3.0/src/gallium/auxiliary/nir/pipe_nir.h	2026-11-09 21:57:02.000000000 +0000
 +++ mesa-26.3.0.aros/src/gallium/auxiliary/nir/pipe_nir.h	2026-12-07 12:43:54.985894762 +0000
@@ -280,19 +406,19 @@ diff -ruN mesa-26.3.0/src/gallium/auxiliary/nir/pipe_nir.h mesa-26.3.0.aros/src/
  static inline void *
  pipe_shader_from_nir(struct pipe_context *pipe, nir_shader *nir)
 diff -ruN mesa-26.3.0/src/gallium/auxiliary/util/u_threaded_context.c mesa-26.3.0.aros/src/gallium/auxiliary/util/u_threaded_context.c
---- mesa-26.3.0/src/gallium/auxiliary/util/u_threaded_context.c	2026-11-09 21:57:02.000000000 +0000
-+++ mesa-26.3.0.aros/src/gallium/auxiliary/util/u_threaded_context.c	2026-12-07 12:43:43.226210827 +0000
+--- mesa-26.3.0/src/gallium/auxiliary/util/u_threaded_context.c
++++ mesa-26.3.0.aros/src/gallium/auxiliary/util/u_threaded_context.c
 @@ -37,7 +37,7 @@
  #include "util/thread_sched.h"
  #include "compiler/shader_info.h"
- 
+
 -#if !DETECT_OS_WINDOWS
 +#if !DETECT_OS_WINDOWS && !defined(__AROS__)
  #include <sys/mman.h>
  #endif
- 
+
 @@ -3358,7 +3358,7 @@
- 
+
     while (tc_clientptr_reclaim(obj, true, &range)) {
        fprintf(stderr, "leaked client pointer range %p-%p. freeing.", range.start, range.start + range.size);
 -      #if !DETECT_OS_WINDOWS
@@ -300,6 +426,15 @@ diff -ruN mesa-26.3.0/src/gallium/auxiliary/util/u_threaded_context.c mesa-26.3.
           munmap(range.start, range.size);
        #else
           UNREACHABLE("client ptr not supported on Windows");
+@@ -4616,7 +4616,7 @@
+       p->num_draws = dr;
+
+       /* Upload index buffers. */
+-      for (unsigned i = 0; i < dr; i++) {
++      for (int i = 0; i < dr; i++) {
+          unsigned count = draws[i + total_offset].count;
+
+          if (!count) {
 diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nouveau_fence.h mesa-26.3.0.aros/src/gallium/drivers/nouveau/nouveau_fence.h
 --- mesa-26.3.0/src/gallium/drivers/nouveau/nouveau_fence.h	2026-11-09 21:57:02.000000000 +0000
 +++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nouveau_fence.h	2026-12-07 12:28:42.027958987 +0000
@@ -405,18 +540,15 @@ diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nouveau_screen.c mesa-26.3.0.a
     disk_cache_destroy(screen->disk_shader_cache);
     nouveau_fence_list_destroy(&screen->fence);
 diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nouveau_vp3_video.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nouveau_vp3_video.c
---- mesa-26.3.0/src/gallium/drivers/nouveau/nouveau_vp3_video.c	2026-11-09 21:57:02.000000000 +0000
-+++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nouveau_vp3_video.c	2026-12-07 12:28:42.028358387 +0000
-@@ -20,7 +20,15 @@
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nouveau_vp3_video.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nouveau_vp3_video.c
+@@ -20,7 +20,12 @@
   * OTHER DEALINGS IN THE SOFTWARE.
   */
- 
+
 +#if defined(__AROS__)
 +/* buffer objects are mapped by the drm shim for their whole life */
 +#define munmap(p, s) do { (void)(p); (void)(s); } while (0)
-+#ifndef O_CLOEXEC
-+#define O_CLOEXEC 0
-+#endif
 +#else
  #include <sys/mman.h>
 +#endif
@@ -424,9 +556,9 @@ diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nouveau_vp3_video.c mesa-26.3.
  #include <stdio.h>
  #include <fcntl.h>
 diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv50_surface.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv50/nv50_surface.c
---- mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv50_surface.c	2026-12-08 16:44:05.231451435 +0000
-+++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv50/nv50_surface.c	2026-12-08 16:44:37.754817772 +0000
-@@ -287,20 +287,30 @@
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv50_surface.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv50/nv50_surface.c
+@@ -287,11 +287,19 @@
     struct nv50_context *nv50 = nv50_context(pipe);
     struct nouveau_pushbuf *push = nv50->base.pushbuf;
     struct nv50_miptree *mt = nv50_miptree(dst->texture);
@@ -435,38 +567,38 @@ diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv50_surface.c mesa-26.3.
 +   struct nv50_surface *sf;
     struct nouveau_bo *bo = mt->base.bo;
     unsigned z;
- 
+
     assert(dst->texture->target != PIPE_BUFFER);
- 
++
 +   /* dst is a surface template, not one of the driver's surfaces: build
 +    * one, or its offset, size and layer count are read past the template */
 +   ps = nv50_miptree_surface_new(pipe, dst->texture, dst);
 +   if (!ps)
 +      return;
 +   sf = nv50_surface(ps);
-+
+
     BEGIN_NV04(push, NV50_3D(CLEAR_COLOR(0)), 4);
     PUSH_DATAf(push, color->f[0]);
-    PUSH_DATAf(push, color->f[1]);
+@@ -299,8 +307,10 @@
     PUSH_DATAf(push, color->f[2]);
     PUSH_DATAf(push, color->f[3]);
- 
+
 -   if (!PUSH_SPACE_EX(push, 64 + sf->depth, 1, 0))
 +   if (!PUSH_SPACE_EX(push, 64 + sf->depth, 1, 0)) {
 +      nv50_surface_destroy(pipe, ps);
        return;
 +   }
- 
+
     PUSH_REF1(push, bo, mt->base.domain | NOUVEAU_BO_WR);
- 
+
 @@ -363,6 +373,8 @@
     }
- 
+
     nv50->dirty_3d |= NV50_NEW_3D_FRAMEBUFFER | NV50_NEW_3D_SCISSOR;
 +
 +   nv50_surface_destroy(pipe, ps);
  }
- 
+
  static void
 @@ -378,12 +390,20 @@
     struct nv50_context *nv50 = nv50_context(pipe);
@@ -478,7 +610,7 @@ diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv50_surface.c mesa-26.3.
     struct nouveau_bo *bo = mt->base.bo;
     uint32_t mode = 0;
     unsigned z;
- 
+
     assert(dst->texture->target != PIPE_BUFFER);
 +
 +   /* dst is a surface template, not one of the driver's surfaces: build
@@ -488,48 +620,72 @@ diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv50_surface.c mesa-26.3.
 +      return;
 +   sf = nv50_surface(ps);
     assert(nouveau_bo_memtype(bo)); /* ZETA cannot be linear */
- 
+
     if (clear_flags & PIPE_CLEAR_DEPTH) {
 @@ -398,8 +418,10 @@
        mode |= NV50_3D_CLEAR_BUFFERS_S;
     }
- 
+
 -   if (!PUSH_SPACE_EX(push, 64 + sf->depth, 1, 0))
 +   if (!PUSH_SPACE_EX(push, 64 + sf->depth, 1, 0)) {
 +      nv50_surface_destroy(pipe, ps);
        return;
 +   }
- 
+
     PUSH_REF1(push, bo, mt->base.domain | NOUVEAU_BO_WR);
- 
+
 @@ -451,6 +473,8 @@
     }
- 
+
     nv50->dirty_3d |= NV50_NEW_3D_FRAMEBUFFER | NV50_NEW_3D_SCISSOR;
 +
 +   nv50_surface_destroy(pipe, ps);
  }
- 
+
  void
+@@ -1109,7 +1133,7 @@
+       .last_layer = layer,
+    };
+
+-   if (layer == -1) {
++   if (layer == ~0U) {
+       nv50->framebuffer.cbufs[0].first_layer = 0;
+       nv50->framebuffer.cbufs[0].last_layer =
+          (res->target == PIPE_TEXTURE_3D ? res->depth0 : res->array_size) - 1;
+@@ -1144,7 +1168,7 @@
+    templ.swizzle_b = PIPE_SWIZZLE_Z;
+    templ.swizzle_a = PIPE_SWIZZLE_W;
+
+-   if (layer == -1) {
++   if (layer == ~0U) {
+       templ.u.tex.first_layer = 0;
+       templ.u.tex.last_layer =
+          (res->target == PIPE_TEXTURE_3D ? res->depth0 : res->array_size) - 1;
 diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv84_video.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv50/nv84_video.c
---- mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv84_video.c	2026-11-09 21:57:02.000000000 +0000
-+++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv50/nv84_video.c	2026-12-07 12:28:42.028445387 +0000
-@@ -20,7 +20,15 @@
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv84_video.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv50/nv84_video.c
+@@ -20,7 +20,12 @@
   * OTHER DEALINGS IN THE SOFTWARE.
   */
- 
+
 +#if defined(__AROS__)
 +/* buffer objects are mapped by the drm shim for their whole life */
 +#define munmap(p, s) do { (void)(p); (void)(s); } while (0)
-+#ifndef O_CLOEXEC
-+#define O_CLOEXEC 0
-+#endif
 +#else
  #include <sys/mman.h>
 +#endif
  #include <sys/stat.h>
  #include <sys/types.h>
  #include <fcntl.h>
+@@ -225,7 +230,7 @@
+                                unsigned num_macroblocks)
+ {
+    const struct pipe_mpeg12_macroblock *mb = (const struct pipe_mpeg12_macroblock *)macroblocks;
+-   for (int i = 0; i < num_macroblocks; i++, mb++) {
++   for (unsigned i = 0; i < num_macroblocks; i++, mb++) {
+       nv84_decoder_vp_mpeg12_mb(
+             (struct nv84_decoder *)decoder,
+             (struct pipe_mpeg12_picture_desc *)picture,
 diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv98_video_vp.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv50/nv98_video_vp.c
 --- mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv98_video_vp.c	2026-11-09 21:57:02.000000000 +0000
 +++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv50/nv98_video_vp.c	2026-12-07 12:28:42.028513387 +0000
@@ -550,8 +706,8 @@ diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv98_video_vp.c mesa-26.3
  #if NOUVEAU_VP3_DEBUG_FENCE
  static void dump_comm_vp(struct nouveau_vp3_decoder *dec, struct comm *comm, u32 comm_seq,
 diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_surface.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_surface.c
---- mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_surface.c	2026-12-08 16:44:05.225700335 +0000
-+++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_surface.c	2026-12-08 16:44:37.754138372 +0000
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_surface.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_surface.c
 @@ -295,14 +295,25 @@
  {
     struct nvc0_context *nvc0 = nvc0_context(pipe);
@@ -562,9 +718,9 @@ diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_surface.c mesa-26.3.
 +   struct nv50_surface *sf;
 +   struct nv04_resource *res;
     unsigned z;
- 
+
     assert(dst->texture->target != PIPE_BUFFER);
- 
+
 -   if (!PUSH_SPACE(push, 32 + sf->depth))
 +   /* dst is a surface template, not one of the driver's surfaces: build
 +    * one, or its offset, size and layer count are read past the template */
@@ -578,17 +734,17 @@ diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_surface.c mesa-26.3.
 +      nv50_surface_destroy(pipe, ps);
 +      return;
 +   }
- 
+
     PUSH_REF1 (push, res->bo, res->domain | NOUVEAU_BO_WR);
- 
+
 @@ -367,6 +378,8 @@
        IMMED_NVC0(push, NVC0_3D(COND_MODE), nvc0->cond_condmode);
- 
+
     nvc0->dirty_3d |= NVC0_NEW_3D_FRAMEBUFFER;
 +
 +   nv50_surface_destroy(pipe, ps);
  }
- 
+
  static void
 @@ -632,15 +645,25 @@
     struct nvc0_context *nvc0 = nvc0_context(pipe);
@@ -600,9 +756,9 @@ diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_surface.c mesa-26.3.
     uint32_t mode = 0;
     int unk = mt->base.base.target == PIPE_TEXTURE_2D;
     unsigned z;
- 
+
     assert(dst->texture->target != PIPE_BUFFER);
- 
+
 -   if (!PUSH_SPACE(push, 32 + sf->depth))
 +   /* dst is a surface template, not one of the driver's surfaces: build
 +    * one, or its offset, size and layer count are read past the template */
@@ -615,18 +771,36 @@ diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_surface.c mesa-26.3.
 +      nv50_surface_destroy(pipe, ps);
 +      return;
 +   }
- 
+
     PUSH_REF1 (push, mt->base.bo, mt->base.domain | NOUVEAU_BO_WR);
- 
+
 @@ -689,6 +712,8 @@
        IMMED_NVC0(push, NVC0_3D(COND_MODE), nvc0->cond_condmode);
- 
+
     nvc0->dirty_3d |= NVC0_NEW_3D_FRAMEBUFFER;
 +
 +   nv50_surface_destroy(pipe, ps);
  }
- 
+
  void
+@@ -976,7 +1001,7 @@
+       .last_layer = layer,
+    };
+
+-   if (layer == -1) {
++   if (layer == ~0U) {
+       nvc0->framebuffer.cbufs[0].first_layer = 0;
+       nvc0->framebuffer.cbufs[0].last_layer =
+          (res->target == PIPE_TEXTURE_3D ? res->depth0 : res->array_size) - 1;
+@@ -1011,7 +1036,7 @@
+    templ.swizzle_b = PIPE_SWIZZLE_Z;
+    templ.swizzle_a = PIPE_SWIZZLE_W;
+
+-   if (layer == -1) {
++   if (layer == ~0U) {
+       templ.u.tex.first_layer = 0;
+       templ.u.tex.last_layer =
+          (res->target == PIPE_TEXTURE_3D ? res->depth0 : res->array_size) - 1;
 diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_video_vp.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_video_vp.c
 --- mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_video_vp.c	2026-11-09 21:57:02.000000000 +0000
 +++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_video_vp.c	2026-12-07 12:28:42.028560087 +0000
@@ -2293,15 +2467,15 @@ diff -ruN mesa-26.3.0/src/util/compiler.h mesa-26.3.0.aros/src/util/compiler.h
  #include <sys/endian.h>
  #define CPU_TO_LE32( x ) bswap32( x )
 diff -ruN mesa-26.3.0/src/util/log.c mesa-26.3.0.aros/src/util/log.c
---- mesa-26.3.0/src/util/log.c	2026-11-09 21:57:02.000000000 +0000
-+++ mesa-26.3.0.aros/src/util/log.c	2026-12-07 12:28:42.036562486 +0000
+--- mesa-26.3.0/src/util/log.c
++++ mesa-26.3.0.aros/src/util/log.c
 @@ -50,6 +50,7 @@
     MESA_LOG_CONTROL_SYSLOG = 1 << 2,
     MESA_LOG_CONTROL_ANDROID = 1 << 3,
     MESA_LOG_CONTROL_WINDBG = 1 << 4,
 +   MESA_LOG_CONTROL_SERIAL = 1 << 5,
     MESA_LOG_CONTROL_LOGGER_MASK = 0xff,
- 
+
     MESA_LOG_CONTROL_WAIT = 1 << 8,
 @@ -68,6 +69,7 @@
     { "syslog", MESA_LOG_CONTROL_SYSLOG },
@@ -2332,12 +2506,12 @@ diff -ruN mesa-26.3.0/src/util/log.c mesa-26.3.0.aros/src/util/log.c
 +      mesa_log_control |= MESA_LOG_CONTROL_SERIAL;
 +#endif
     }
- 
+
     mesa_max_log_level = MESA_DEFAULT_LOG_LEVEL;
 @@ -140,9 +151,16 @@
        debug_get_flags_option("MESA_LOG_PREFIX", log_prefix_options,
                               LOGGER_VASNPRINTF_AFFIX_TAG | LOGGER_VASNPRINTF_AFFIX_LEVEL);
- 
+
 +#ifdef __AROS__
 +   /* A stream belongs to the program that has it open, and this code is in
 +    * modules that stay in memory when that program has ended: none is kept
@@ -2345,17 +2519,18 @@ diff -ruN mesa-26.3.0/src/util/log.c mesa-26.3.0.aros/src/util/log.c
 +   mesa_log_file = NULL;
 +#else
     mesa_log_file = stderr;
-+#endif
- 
+-
 -#if !DETECT_OS_WINDOWS
++#endif
++
 +#if !DETECT_OS_WINDOWS && !defined(__AROS__)
     if (__normal_user()) {
        FILE *fp = NULL;
- 
+
 @@ -296,13 +314,24 @@
     return buf;
  }
- 
+
 +/* The stream the file logger writes to. */
 +static inline FILE *
 +mesa_log_current_file(void)
@@ -2378,16 +2553,44 @@ diff -ruN mesa-26.3.0/src/util/log.c mesa-26.3.0.aros/src/util/log.c
     char local_msg[1024];
     char *msg = logger_vasnprintf(local_msg, sizeof(local_msg),
           mesa_log_file_affixes |
-@@ -397,8 +426,38 @@
- 
+@@ -397,10 +426,12 @@
+
  #endif /* DETECT_OS_ANDROID */
- 
+
+-#if DETECT_OS_WINDOWS
+-
+-static void
+-logger_windbg(enum mesa_log_level level,
 +#ifdef __AROS__
 +#include <exec/rawfmt.h>
 +#include <proto/exec.h>
 +
 +static void
 +logger_serial(enum mesa_log_level level,
+               const char *tag,
+               const char *format,
+               va_list va)
+@@ -412,6 +443,34 @@
+          LOGGER_VASNPRINTF_AFFIX_NEWLINE,
+          level, tag, format, va);
+
++   /* exec's debug output: arossupport's kprintf takes the kernel's
++    * debug lock on SMP pc targets, which a module cannot link */
++   {
++      IPTR args[1] = { (IPTR)msg };
++      RawDoFmt((CONST_STRPTR)"[mesa] %s", (RAWARG)args, RAWFMTFUNC_SERIAL, NULL);
++   }
++
++   if (msg != local_msg)
++      free(msg);
++}
++#endif
++
++#if DETECT_OS_WINDOWS
++
++
++static void
++logger_windbg(enum mesa_log_level level,
 +              const char *tag,
 +              const char *format,
 +              va_list va)
@@ -2399,24 +2602,9 @@ diff -ruN mesa-26.3.0/src/util/log.c mesa-26.3.0.aros/src/util/log.c
 +         LOGGER_VASNPRINTF_AFFIX_NEWLINE,
 +         level, tag, format, va);
 +
-+   /* exec's debug output: arossupport's kprintf takes the kernel's
-+    * debug lock on SMP pc targets, which a module cannot link */
-+   {
-+      IPTR args[1] = { (IPTR)msg };
-+      RawDoFmt("[mesa] %s", (RAWARG)args, RAWFMTFUNC_SERIAL, NULL);
-+   }
-+
-+   if (msg != local_msg)
-+      free(msg);
-+}
-+#endif
-+
- #if DETECT_OS_WINDOWS
- 
-+
- static void
- logger_windbg(enum mesa_log_level level,
-               const char *tag,
+    OutputDebugStringA(msg);
+
+    if (msg != local_msg)
 @@ -427,7 +486,7 @@
  mesa_log_get_file(void)
  {
@@ -2424,7 +2612,7 @@ diff -ruN mesa-26.3.0/src/util/log.c mesa-26.3.0.aros/src/util/log.c
 -   return mesa_log_file;
 +   return mesa_log_current_file();
  }
- 
+
  void
 @@ -461,6 +520,9 @@
  #if DETECT_OS_WINDOWS
@@ -2434,7 +2622,7 @@ diff -ruN mesa-26.3.0/src/util/log.c mesa-26.3.0.aros/src/util/log.c
 +      { MESA_LOG_CONTROL_SERIAL, logger_serial },
 +#endif
     };
- 
+
     mesa_log_init();
 diff -ruN mesa-26.3.0/src/util/os_drm.h mesa-26.3.0.aros/src/util/os_drm.h
 --- mesa-26.3.0/src/util/os_drm.h	2026-11-09 21:57:02.000000000 +0000
@@ -2916,3 +3104,2774 @@ diff -ruN mesa-26.3.0/src/vulkan/runtime/vk_image.h mesa-26.3.0.aros/src/vulkan/
     /* VK_EXT_drm_format_modifier
      *
      * Initialized by vk_image_create/init() to DRM_FORMAT_MOD_INVALID.  It's
+diff -ruN mesa-26.3.0/src/compiler/glsl/gl_nir_link_functions.c mesa-26.3.0.aros/src/compiler/glsl/gl_nir_link_functions.c
+--- mesa-26.3.0/src/compiler/glsl/gl_nir_link_functions.c
++++ mesa-26.3.0.aros/src/compiler/glsl/gl_nir_link_functions.c
+@@ -66,3 +66,3 @@
+
+-   for (int i = 0; i < num_params_a; i++) {
++   for (unsigned i = 0; i < num_params_a; i++) {
+       param_a = &list_a[i];
+diff -ruN mesa-26.3.0/src/compiler/glsl/gl_nir_link_uniforms.c mesa-26.3.0.aros/src/compiler/glsl/gl_nir_link_uniforms.c
+--- mesa-26.3.0/src/compiler/glsl/gl_nir_link_uniforms.c
++++ mesa-26.3.0.aros/src/compiler/glsl/gl_nir_link_uniforms.c
+@@ -359,7 +359,7 @@
+
+       unsigned location =
+          link_util_find_empty_block(prog, &prog->data->UniformStorage[i]);
+-      if (location == -1) {
++      if (location == ~0U) {
+          linker_error(prog, "Unable to find empty block for %u entries",
+                       MAX2(1, prog->data->UniformStorage[i].array_elements));
+       }
+@@ -1554,7 +1554,7 @@
+                glsl_get_type_name(state->current_var->interface_type);
+             if (is_interface_array) {
+                unsigned l = strlen(ifc_name);
+-               for (unsigned i = 0; i < num_blocks; i++) {
++               for (int i = 0; i < num_blocks; i++) {
+                   if (strncmp(ifc_name, blocks[i].name.string, l) == 0 &&
+                       blocks[i].name.string[l] == '[') {
+                      buffer_block_index = i;
+@@ -1562,7 +1562,7 @@
+                   }
+                }
+             } else {
+-               for (unsigned i = 0; i < num_blocks; i++) {
++               for (int i = 0; i < num_blocks; i++) {
+                   if (strcmp(ifc_name, blocks[i].name.string) == 0) {
+                      buffer_block_index = i;
+                      break;
+@@ -1580,7 +1580,7 @@
+             else
+                state->offset += glsl_get_std140_size(type, uniform->row_major);
+          } else {
+-            for (unsigned i = 0; i < num_blocks; i++) {
++            for (int i = 0; i < num_blocks; i++) {
+                if (state->current_var->data.binding == blocks[i].Binding) {
+                   buffer_block_index = i;
+                   break;
+@@ -1818,7 +1818,7 @@
+                 * an array of instances, all elements of the array need to be
+                 * marked as referenced.
+                 */
+-               for (unsigned i = 0; i < num_blocks; i++) {
++               for (int i = 0; i < num_blocks; i++) {
+                   if (strncmp(ifc_name, blocks[i].name.string, l) == 0 &&
+                       blocks[i].name.string[l] == '[') {
+                      if (buffer_block_index == -1)
+@@ -1836,7 +1836,7 @@
+                   }
+                }
+             } else {
+-               for (unsigned i = 0; i < num_blocks; i++) {
++               for (int i = 0; i < num_blocks; i++) {
+                   bool match = false;
+                   if (!prog->data->spirv) {
+                      match = strcmp(ifc_name, blocks[i].name.string) == 0;
+@@ -1907,7 +1907,7 @@
+                }
+
+                const unsigned l = strlen(state.current_var->name);
+-               for (unsigned i = 0; i < num_blocks; i++) {
++               for (int i = 0; i < num_blocks; i++) {
+                   for (unsigned j = 0; j < blocks[i].NumUniforms; j++) {
+                     if (sentinel) {
+                         const char *begin = blocks[i].Uniforms[j].Name;
+diff -ruN mesa-26.3.0/src/compiler/glsl/gl_nir_link_varyings.c mesa-26.3.0.aros/src/compiler/glsl/gl_nir_link_varyings.c
+--- mesa-26.3.0/src/compiler/glsl/gl_nir_link_varyings.c
++++ mesa-26.3.0.aros/src/compiler/glsl/gl_nir_link_varyings.c
+@@ -606,7 +606,7 @@
+           * an incorrect size.
+           */
+          if (!var->data.implicit_sized_array &&
+-             size != -1 && size != num_vertices) {
++             size != ~0U && size != num_vertices) {
+             linker_error(prog, "size of array %s declared as %u, "
+                          "but number of input vertices is %u\n",
+                          var->name, size, num_vertices);
+@@ -3815,7 +3815,7 @@
+             continue;
+
+          /* Varying pointer was already reset */
+-         if (xfb_decls[i].matched_candidate->initial_location == -1)
++         if (xfb_decls[i].matched_candidate->initial_location == ~0U)
+             continue;
+
+          bool UNUSED is_reset = false;
+diff -ruN mesa-26.3.0/src/compiler/nir/nir.h mesa-26.3.0.aros/src/compiler/nir/nir.h
+--- mesa-26.3.0/src/compiler/nir/nir.h
++++ mesa-26.3.0.aros/src/compiler/nir/nir.h
+@@ -1199,3 +1199,3 @@
+ {
+-   nir_src src = { 0 };
++   nir_src src = {};
+    return src;
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_builder.h mesa-26.3.0.aros/src/compiler/nir/nir_builder.h
+--- mesa-26.3.0/src/compiler/nir/nir_builder.h
++++ mesa-26.3.0.aros/src/compiler/nir/nir_builder.h
+@@ -784,3 +784,3 @@
+    assert(num_components <= NIR_MAX_VEC_COMPONENTS);
+-   nir_alu_src alu_src = { NIR_SRC_INIT };
++   nir_alu_src alu_src = {};
+    alu_src.src = nir_src_for_ssa(src);
+@@ -2199,3 +2199,3 @@
+    nir_parameter *param = &build->impl->function->params[param_idx];
+-   return nir_build_load_param(build, param->num_components, param->bit_size, param_idx);
++   return nir_build_load_param(build, param->num_components, param->bit_size, param_idx, 0);
+ }
+@@ -2228,3 +2228,3 @@
+
+-   nir_def *res = nir_build_load_reg(b, num_components, bit_size, reg);
++   nir_def *res = nir_build_load_reg(b, num_components, bit_size, reg, 0, false, false);
+    res->divergent = nir_intrinsic_divergent(decl);
+@@ -2245,3 +2245,3 @@
+
+-   return nir_build_store_reg(b, value, reg);
++   return nir_build_store_reg(b, value, reg, 0, 0, false);
+ }
+@@ -2267,3 +2267,3 @@
+ {
+-   struct _nir_ddx_indices indices = { 0 };
++   struct _nir_ddx_indices indices = {};
+    if (b->shader->options->scalarize_ddx && x->num_components > 1) {
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_clone.c mesa-26.3.0.aros/src/compiler/nir/nir_clone.c
+--- mesa-26.3.0/src/compiler/nir/nir_clone.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_clone.c
+@@ -779,7 +779,7 @@
+    if (fxn->num_subroutine_types) {
+       nfxn->subroutine_types = ralloc_array(ns, const struct glsl_type *,
+                                             fxn->num_subroutine_types);
+-      for (unsigned i = 0; i < fxn->num_subroutine_types; i++) {
++      for (int i = 0; i < fxn->num_subroutine_types; i++) {
+          nfxn->subroutine_types[i] = fxn->subroutine_types[i];
+       }
+    }
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_dominance_lca.c mesa-26.3.0.aros/src/compiler/nir/nir_dominance_lca.c
+--- mesa-26.3.0/src/compiler/nir/nir_dominance_lca.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_dominance_lca.c
+@@ -139,7 +139,7 @@
+    if (!nir_block_dominates(result, b1) || !nir_block_dominates(result, b2))
+       return false;
+
+-   for (int i = 0; i < result->num_dom_children; i++) {
++   for (unsigned i = 0; i < result->num_dom_children; i++) {
+       nir_block *child = result->dom_children[i];
+       if (nir_block_dominates(child, b1) &&
+           nir_block_dominates(child, b2))
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_gather_info.c mesa-26.3.0.aros/src/compiler/nir/nir_gather_info.c
+--- mesa-26.3.0/src/compiler/nir/nir_gather_info.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_gather_info.c
+@@ -296,7 +296,7 @@
+       return false;
+
+    unsigned offset = get_io_offset(deref, var, is_arrayed, skip_non_arrayed);
+-   if (offset == -1)
++   if (offset == ~0U)
+       return false;
+
+    const unsigned slots = nir_variable_count_slots(var, type);
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_gather_xfb_info.c mesa-26.3.0.aros/src/compiler/nir/nir_gather_xfb_info.c
+--- mesa-26.3.0/src/compiler/nir/nir_gather_xfb_info.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_gather_xfb_info.c
+@@ -427,7 +427,7 @@
+          count = i;
+    }
+
+-   for (unsigned i = 0; i < count; i++)
++   for (int i = 0; i < count; i++)
+       assert(outputs[i].component_mask);
+
+    /* Create nir_xfb_info. */
+@@ -451,7 +451,7 @@
+    }
+
+    /* Set varying_count. */
+-   for (unsigned i = 0; i < count; i++)
++   for (int i = 0; i < count; i++)
+       info->buffers[outputs[i].buffer].varying_count++;
+
+    /* Preserve some info from the pre-existing xfb info if the shader had any. */
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_inline_uniforms.c mesa-26.3.0.aros/src/compiler/nir/nir_inline_uniforms.c
+--- mesa-26.3.0/src/compiler/nir/nir_inline_uniforms.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_inline_uniforms.c
+@@ -160,7 +160,7 @@
+             /* For ops which has input size, all components of dest are
+              * determined by all components of srcs (except vec ops).
+              */
+-            for (unsigned j = 0; j < input_sizes; j++) {
++            for (int j = 0; j < input_sizes; j++) {
+                if (!collect_src_uniforms(&alu_src->src, alu_src->swizzle[j],
+                                          uni_offsets, num_uniforms,
+                                          max_num_bo, max_offset)) {
+@@ -479,7 +479,7 @@
+             return false;
+
+          /* Create per-component uniform load. */
+-         for (unsigned i = 0; i < num_components; i++) {
++         for (int i = 0; i < num_components; i++) {
+             if (!components[i]) {
+                uint32_t scalar_offset = (offset + i) * 4;
+                components[i] = nir_load_ubo(b, 1, intr->def.bit_size,
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_loop_analyze.c mesa-26.3.0.aros/src/compiler/nir/nir_loop_analyze.c
+--- mesa-26.3.0/src/compiler/nir/nir_loop_analyze.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_loop_analyze.c
+@@ -589,7 +589,7 @@
+          if (alu_op == nir_op_ilt && util_sign_extend(uub, limit.def->bit_size) < 0)
+             return false;
+
+-         if (uub != ~0) {
++         if (uub != ~0U) {
+             *limit_val = nir_const_value_for_uint(uub, limit.def->bit_size);
+             terminator->exact_trip_count_unknown = true;
+             return true;
+@@ -627,7 +627,7 @@
+ find_replacement(const nir_scalar *originals, nir_scalar key,
+                  unsigned num_replacements)
+ {
+-   for (int i = 0; i < num_replacements; i++) {
++   for (unsigned i = 0; i < num_replacements; i++) {
+       if (nir_scalar_equal(originals[i], key))
+          return i;
+    }
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_lower_alu_width.c mesa-26.3.0.aros/src/compiler/nir/nir_lower_alu_width.c
+--- mesa-26.3.0/src/compiler/nir/nir_lower_alu_width.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_lower_alu_width.c
+@@ -99,7 +99,7 @@
+    unsigned num_components = nir_op_infos[alu->op].input_sizes[0];
+
+    nir_def *last = NULL;
+-   for (int i = 0; i < num_components; i++) {
++   for (unsigned i = 0; i < num_components; i++) {
+       int channel = reverse_order ? num_components - 1 - i : i;
+       nir_alu_instr *chan = nir_alu_instr_create(builder->shader, chan_op);
+       nir_alu_ssa_dest_init(chan, 1, alu->def.bit_size);
+@@ -131,7 +131,7 @@
+    unsigned num_components = nir_op_infos[alu->op].input_sizes[0];
+
+    nir_def *acc = nir_imm_intN_t(b, 0x8000, 16); /* -0.0 BF16`*/
+-   for (int i = 0; i < num_components; i += 2) {
++   for (unsigned i = 0; i < num_components; i += 2) {
+       nir_alu_instr *instr = nir_alu_instr_create(b->shader, nir_op_bfdot2_bfadd);
+       nir_alu_ssa_dest_init(instr, 1, 16);
+
+@@ -178,7 +178,7 @@
+    const nir_op mul_op = is_bfloat16 ? nir_op_bfmul : nir_op_fmul;
+
+    nir_def *prev = NULL;
+-   for (int i = 0; i < num_components; i++) {
++   for (unsigned i = 0; i < num_components; i++) {
+       int channel = reverse_order ? num_components - 1 - i : i;
+       nir_alu_instr *instr = nir_alu_instr_create(
+          builder->shader, prev ? fma_op : mul_op);
+@@ -415,7 +415,7 @@
+           * args (input_sizes[] == 1).
+           */
+          assert(nir_op_infos[alu->op].input_sizes[i] < 2);
+-         for (int j = 0; j < components; j++) {
++         for (unsigned j = 0; j < components; j++) {
+             unsigned src_chan = nir_op_infos[alu->op].input_sizes[i] == 1 ? 0 : chan + j;
+             lower->src[i].swizzle[j] = alu->src[i].swizzle[src_chan];
+          }
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_lower_amul.c mesa-26.3.0.aros/src/compiler/nir/nir_lower_amul.c
+--- mesa-26.3.0/src/compiler/nir/nir_lower_amul.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_lower_amul.c
+@@ -220,7 +220,7 @@
+     */
+    nir_foreach_variable_in_shader(var, shader) {
+       /* Skip unused vars: */
+-      if (var->data.driver_location == ~0)
++      if (var->data.driver_location == ~0U)
+          continue;
+
+       if (var->data.mode == nir_var_mem_ubo) {
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_lower_clip.c mesa-26.3.0.aros/src/compiler/nir/nir_lower_clip.c
+--- mesa-26.3.0/src/compiler/nir/nir_lower_clip.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_lower_clip.c
+@@ -693,7 +693,7 @@
+          shader->info.clip_distance_array_size = util_last_bit(ucp_enables);
+       }
+
+-      if (driver_location[0] == ~0) {
++      if (driver_location[0] == ~0U) {
+          if (use_clipdist_array) {
+             driver_location[0] = shader->num_inputs;
+             shader->num_inputs +=
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_lower_const_arrays_to_uniforms.c mesa-26.3.0.aros/src/compiler/nir/nir_lower_const_arrays_to_uniforms.c
+--- mesa-26.3.0/src/compiler/nir/nir_lower_const_arrays_to_uniforms.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_lower_const_arrays_to_uniforms.c
+@@ -355,7 +355,7 @@
+    }
+
+    /* Now lower the constants to uniforms */
+-   for (int i = 0; i < num_locals; i++) {
++   for (unsigned i = 0; i < num_locals; i++) {
+       struct var_info *info = &var_infos[i];
+       if (!lower_const_array_to_uniform(shader, info, const_array_vars,
+                                         &free_uni_components, &const_count,
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_lower_cooperative_matrix.c mesa-26.3.0.aros/src/compiler/nir/nir_lower_cooperative_matrix.c
+--- mesa-26.3.0/src/compiler/nir/nir_lower_cooperative_matrix.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_lower_cooperative_matrix.c
+@@ -641,7 +641,7 @@
+       src_splits = get_num_splits(src_split);
+    if (src_splits > 1) {
+       if ((reduce & (NIR_CMAT_REDUCE_ROW | NIR_CMAT_REDUCE_COLUMN)) == (NIR_CMAT_REDUCE_ROW | NIR_CMAT_REDUCE_COLUMN)) {
+-         for (unsigned i = 1; i < src_splits; i++) {
++         for (int i = 1; i < src_splits; i++) {
+             nir_deref_instr *second_deref = temp_derefs[i];
+             b->cursor = nir_before_instr(instr);
+             call_reduce_finish(b, call, reduce, &temp_derefs[0]->def, &temp_derefs[0]->def, &second_deref->def);
+@@ -700,8 +700,8 @@
+       cols = dst_split->box.outer_cols;
+    }
+
+-   for (unsigned r = 0; r < rows; r++) {
+-      for (unsigned c = 0; c < cols; c++) {
++   for (int r = 0; r < rows; r++) {
++      for (int c = 0; c < cols; c++) {
+          int d_idx = c + r * cols;
+          int src_top_left_col = c * 2;
+          int src_top_left_row = r * 2;
+@@ -741,14 +741,14 @@
+       const struct glsl_type *temp_type = nir_cmat_call_get_var(call, 1)->type;
+       if (src_splits > 1)
+          temp_type = src_split->split_vars[0]->type;
+-      for (unsigned i = 0; i < src_splits; i++) {
++      for (int i = 0; i < src_splits; i++) {
+          nir_variable *temp_var = nir_local_variable_create(impl, temp_type,
+                                                             "reduce_split_srcs");
+          temp_derefs[i] = nir_build_deref_var(b, temp_var);
+       }
+
+       /* reduce each individual src matrix */
+-      for (unsigned i = 0; i < src_splits; i++) {
++      for (int i = 0; i < src_splits; i++) {
+          nir_deref_instr *src_deref = src_split ?
+             recreate_derefs(b, &call->params[1], src_split->split_vars[i]) :
+             nir_src_as_deref(call->params[1]);
+@@ -846,7 +846,7 @@
+    if (splits <= 1)
+       return false;
+
+-   for (unsigned i = 0; i < splits; i++) {
++   for (int i = 0; i < splits; i++) {
+       int r = i / dst_split->box.outer_cols;
+       int c = i % dst_split->box.outer_cols;
+       nir_deref_instr *dst_deref = recreate_derefs(b, &call->params[0], dst_split->split_vars[i]);
+@@ -1287,7 +1287,7 @@
+    nir_def *coord_in_block[5];
+
+    info->do_clamp = nir_imm_false(b);
+-   for (unsigned dim = 0; dim < nc; dim++) {
++   for (int dim = 0; dim < nc; dim++) {
+       nir_def *c = nir_iadd(b, span_coord[dim], nir_channel(b, info->offsets, dim));
+
+       nir_def *this_clamp;
+@@ -1327,7 +1327,7 @@
+
+    /* tensorCoordToLinear */
+    idx = nir_imm_int(b, 0);
+-   for (unsigned dim = 0; dim < nc; dim++) {
++   for (int dim = 0; dim < nc; dim++) {
+       idx = nir_iadd(b, idx, nir_imul(b, block_coord[dim], nir_channel(b, info->strides, dim)));
+    }
+
+@@ -1355,7 +1355,7 @@
+
+       call->params[0] = nir_src_for_ssa(&decode_out_tmp_deref->def);
+       call->params[1] = nir_src_for_ssa(idx_def);
+-      for (unsigned dim = 0; dim < nc; dim++) {
++      for (int dim = 0; dim < nc; dim++) {
+          call->params[2 + dim] = nir_src_for_ssa(block_coord[dim]);
+          call->params[2 + nc + dim] = nir_src_for_ssa(coord_in_block[dim]);
+       }
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_lower_goto_ifs.c mesa-26.3.0.aros/src/compiler/nir/nir_lower_goto_ifs.c
+--- mesa-26.3.0/src/compiler/nir/nir_lower_goto_ifs.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_lower_goto_ifs.c
+@@ -467,7 +467,7 @@
+ {
+    assert(_mesa_set_search(loop_heads, block));
+    struct set *remaining = _mesa_pointer_set_create(mem_ctx);
+-   for (int i = 0; i < block->num_dom_children; i++) {
++   for (unsigned i = 0; i < block->num_dom_children; i++) {
+       if (!_mesa_set_search(parent_outside, block->dom_children[i]))
+          _mesa_set_add(remaining, block->dom_children[i]);
+    }
+@@ -908,7 +908,7 @@
+                 void *mem_ctx)
+ {
+    struct set *remaining = _mesa_pointer_set_create(mem_ctx);
+-   for (int i = 0; i < block->num_dom_children; i++) {
++   for (unsigned i = 0; i < block->num_dom_children; i++) {
+       if (!_mesa_set_search(routing->outside, block->dom_children[i]))
+          _mesa_set_add(remaining, block->dom_children[i]);
+    }
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_lower_shader_calls.c mesa-26.3.0.aros/src/compiler/nir/nir_lower_shader_calls.c
+--- mesa-26.3.0/src/compiler/nir/nir_lower_shader_calls.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_lower_shader_calls.c
+@@ -1988,7 +1988,7 @@
+
+    /* Make N copies of our shader */
+    nir_shader **resume_shaders = ralloc_array(mem_ctx, nir_shader *, num_calls);
+-   for (unsigned i = 0; i < num_calls; i++) {
++   for (int i = 0; i < num_calls; i++) {
+       resume_shaders[i] = nir_shader_clone(mem_ctx, shader);
+
+       /* Give them a recognizable name */
+@@ -2002,7 +2002,7 @@
+    replace_resume_with_halt(shader, NULL);
+    nir_opt_dce(shader);
+    nir_opt_dead_cf(shader);
+-   for (unsigned i = 0; i < num_calls; i++) {
++   for (int i = 0; i < num_calls; i++) {
+       nir_instr *resume_instr = lower_resume(resume_shaders[i], i);
+       replace_resume_with_halt(resume_shaders[i], resume_instr);
+       /* Remove CF after halt before nir_opt_if(). */
+@@ -2014,14 +2014,14 @@
+       nir_opt_remove_phis(resume_shaders[i]);
+    }
+
+-   for (unsigned i = 0; i < num_calls; i++)
++   for (int i = 0; i < num_calls; i++)
+       NIR_PASS(_, resume_shaders[i], nir_opt_remove_respills);
+
+    if (options->localized_loads) {
+       /* Once loads have been combined we can try to put them closer to where
+        * they're needed.
+        */
+-      for (unsigned i = 0; i < num_calls; i++)
++      for (int i = 0; i < num_calls; i++)
+          NIR_PASS(_, resume_shaders[i], nir_opt_stack_loads);
+    }
+
+@@ -2041,7 +2041,7 @@
+    }
+    NIR_PASS(_, shader, nir_lower_stack_to_scratch, options->address_format);
+    nir_opt_cse(shader);
+-   for (unsigned i = 0; i < num_calls; i++) {
++   for (int i = 0; i < num_calls; i++) {
+       if (options->vectorizer_callback != NULL) {
+          NIR_PASS(_, resume_shaders[i], nir_split_stack_components);
+          NIR_PASS(_, resume_shaders[i], nir_opt_load_store_vectorize, &vect_opts);
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_lower_tex.c mesa-26.3.0.aros/src/compiler/nir/nir_lower_tex.c
+--- mesa-26.3.0/src/compiler/nir/nir_lower_tex.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_lower_tex.c
+@@ -980,7 +980,7 @@
+    txl->sampler_non_uniform = tex->sampler_non_uniform;
+
+    /* reuse all but bias src */
+-   for (int i = 0; i < tex->num_srcs; i++) {
++   for (unsigned i = 0; i < tex->num_srcs; i++) {
+       if (tex->src[i].src_type != nir_tex_src_bias) {
+          txl->src[i].src = nir_src_for_ssa(tex->src[i].src.ssa);
+          txl->src[i].src_type = tex->src[i].src_type;
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_lower_uniforms_to_ubo.c mesa-26.3.0.aros/src/compiler/nir/nir_lower_uniforms_to_ubo.c
+--- mesa-26.3.0/src/compiler/nir/nir_lower_uniforms_to_ubo.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_lower_uniforms_to_ubo.c
+@@ -134,7 +134,7 @@
+       if (!shader->info.first_ubo_is_default_ubo) {
+          nir_foreach_variable_with_modes(var, shader, nir_var_mem_ubo) {
+             var->data.binding++;
+-            if (var->data.driver_location != -1)
++            if (var->data.driver_location != ~0U)
+                var->data.driver_location++;
+             /* only increment location for ubo arrays */
+             if (glsl_without_array(var->type) == var->interface_type &&
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_opt_copy_prop_vars.c mesa-26.3.0.aros/src/compiler/nir/nir_opt_copy_prop_vars.c
+--- mesa-26.3.0/src/compiler/nir/nir_opt_copy_prop_vars.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_opt_copy_prop_vars.c
+@@ -1013,7 +1013,7 @@
+    if (same_ssa) {
+       printf(" ssa_%d", value->ssa.def[0]->index);
+    } else {
+-      for (int i = 0; i < num_components; i++) {
++      for (unsigned i = 0; i < num_components; i++) {
+          if (value->ssa.def[i])
+             printf(" ssa_%d[%u]", value->ssa.def[i]->index, value->ssa.component[i]);
+          else
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_opt_large_constants.c mesa-26.3.0.aros/src/compiler/nir/nir_opt_large_constants.c
+--- mesa-26.3.0/src/compiler/nir/nir_opt_large_constants.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_opt_large_constants.c
+@@ -632,7 +632,7 @@
+    nir_shader *shader = impl->function->shader;
+    const unsigned old_constant_data_size = shader->constant_data_size;
+    qsort(var_infos, num_locals, sizeof(struct var_info), var_info_cmp);
+-   for (int i = 0; i < num_locals; i++) {
++   for (unsigned i = 0; i < num_locals; i++) {
+       struct var_info *info = &var_infos[i];
+
+       /* Fix up indices after we sorted. */
+@@ -678,7 +678,7 @@
+       shader->constant_data = rerzalloc_size(shader, shader->constant_data,
+                                              old_constant_data_size,
+                                              shader->constant_data_size);
+-      for (int i = 0; i < num_locals; i++) {
++      for (unsigned i = 0; i < num_locals; i++) {
+          struct var_info *info = &var_infos[i];
+          if (!info->duplicate && info->is_constant && !info->is_small) {
+             memcpy((char *)shader->constant_data + info->var->data.location,
+@@ -762,7 +762,7 @@
+    }
+
+    /* Clean up the now unused variables */
+-   for (int i = 0; i < num_locals; i++) {
++   for (unsigned i = 0; i < num_locals; i++) {
+       struct var_info *info = &var_infos[i];
+       if (info->is_constant)
+          exec_node_remove(&info->var->node);
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_print.c mesa-26.3.0.aros/src/compiler/nir/nir_print.c
+--- mesa-26.3.0/src/compiler/nir/nir_print.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_print.c
+@@ -871,7 +871,7 @@
+    if (mode == nir_var_system_value)
+       return gl_system_value_name(location);
+
+-   if (location == ~0) {
++   if (location == ~0U) {
+       return "~0";
+    } else {
+       snprintf(buf, 4, "%u", location);
+@@ -1020,7 +1020,7 @@
+       case nir_var_shader_out:
+          if (num_components < 16 && num_components != 0) {
+             const char *xyzw = comp_mask_string(num_components);
+-            for (int i = 0; i < num_components; i++)
++            for (unsigned i = 0; i < num_components; i++)
+                components_local[i + 1] = xyzw[i + var->data.location_frac];
+
+             components = components_local;
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_serialize.c mesa-26.3.0.aros/src/compiler/nir/nir_serialize.c
+--- mesa-26.3.0/src/compiler/nir/nir_serialize.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_serialize.c
+@@ -2097,3 +2097,3 @@
+    blob_write_uint32(ctx->blob, fxn->num_subroutine_types);
+-   for (unsigned i = 0; i < fxn->num_subroutine_types; i++) {
++   for (int i = 0; i < fxn->num_subroutine_types; i++) {
+       encode_type_to_blob(ctx->blob, fxn->subroutine_types[i]);
+@@ -2152,3 +2152,3 @@
+    fxn->num_subroutine_types = blob_read_uint32(ctx->blob);
+-   for (unsigned i = 0; i < fxn->num_subroutine_types; i++) {
++   for (int i = 0; i < fxn->num_subroutine_types; i++) {
+       fxn->subroutine_types[i] = decode_type_from_blob(ctx->blob);
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_split_vars.c mesa-26.3.0.aros/src/compiler/nir/nir_split_vars.c
+--- mesa-26.3.0/src/compiler/nir/nir_split_vars.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_split_vars.c
+@@ -1068,7 +1068,7 @@
+
+    usage->num_levels = num_levels;
+    const struct glsl_type *type = var->type;
+-   for (unsigned i = 0; i < num_levels; i++) {
++   for (int i = 0; i < num_levels; i++) {
+       usage->levels[i].array_len = glsl_get_length(type);
+       type = glsl_get_array_element(type);
+    }
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_sweep.c mesa-26.3.0.aros/src/compiler/nir/nir_sweep.c
+--- mesa-26.3.0/src/compiler/nir/nir_sweep.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_sweep.c
+@@ -216,7 +216,7 @@
+    ralloc_steal(nir, nir->constant_data);
+    ralloc_steal(nir, nir->xfb_info);
+    ralloc_steal(nir, nir->printf_info);
+-   for (int i = 0; i < nir->printf_info_count; i++) {
++   for (unsigned i = 0; i < nir->printf_info_count; i++) {
+       ralloc_steal(nir, nir->printf_info[i].arg_sizes);
+       ralloc_steal(nir, nir->printf_info[i].strings);
+    }
+diff -ruN mesa-26.3.0/src/compiler/spirv/spirv_to_nir.c mesa-26.3.0.aros/src/compiler/spirv/spirv_to_nir.c
+--- mesa-26.3.0/src/compiler/spirv/spirv_to_nir.c
++++ mesa-26.3.0.aros/src/compiler/spirv/spirv_to_nir.c
+@@ -3174,7 +3174,7 @@
+                                num_components, resolved_bit_size, srcs,
+                                b->shader->info.float_controls_execution_mode);
+
+-         for (int i = 0; i < num_components; i++) {
++         for (unsigned i = 0; i < num_components; i++) {
+             uint16_t conv;
+             if (glsl_type_is_bfloat_16(dst_type)) {
+                conv = _mesa_float_to_bfloat16_bits_rte(val->constant->values[i].f32);
+diff -ruN mesa-26.3.0/src/compiler/spirv/vtn_alu.c mesa-26.3.0.aros/src/compiler/spirv/vtn_alu.c
+--- mesa-26.3.0/src/compiler/spirv/vtn_alu.c
++++ mesa-26.3.0.aros/src/compiler/spirv/vtn_alu.c
+@@ -155,3 +155,3 @@
+          assert(glsl_get_base_type(src->type) == GLSL_TYPE_FLOAT);
+-         for (int i = 0; i < glsl_get_matrix_columns(src->type); i++)
++         for (unsigned i = 0; i < glsl_get_matrix_columns(src->type); i++)
+             srcmp->elems[i]->def = vtn_mediump_downconvert(b, base_type, src->elems[i]->def);
+@@ -586,3 +586,3 @@
+    } else {
+-      for (int i = 0; i < glsl_get_matrix_columns(value->type); i++)
++      for (unsigned i = 0; i < glsl_get_matrix_columns(value->type); i++)
+          value_full->elems[i]->def = vtn_mediump_upconvert(b, base_type, value->elems[i]->def);
+diff -ruN mesa-26.3.0/src/compiler/spirv/vtn_cmat.c mesa-26.3.0.aros/src/compiler/spirv/vtn_cmat.c
+--- mesa-26.3.0/src/compiler/spirv/vtn_cmat.c
++++ mesa-26.3.0.aros/src/compiler/spirv/vtn_cmat.c
+@@ -637,7 +637,7 @@
+       STACK_ARRAY_FINISH(fields);
+    } else {
+       val->type->base_type = vtn_base_type_tensor_view;
+-      for (unsigned d = 0; d < dim; d++) {
++      for (int d = 0; d < dim; d++) {
+          val->type->tensor_view_permutations[d] = vtn_constant_uint(b, w[4 + d]);
+       }
+       val->type->tensor_view_has_dims = vtn_constant_uint(b, w[3]);
+@@ -676,7 +676,7 @@
+    struct vtn_ssa_value *new_field = vtn_create_ssa_value(b, field->type);
+    nir_def *srcs[5];
+    int nc = glsl_get_vector_elements(field->type);
+-   for (unsigned i = 0; i < nc; i++) {
++   for (int i = 0; i < nc; i++) {
+       srcs[i] = vtn_get_nir_ssa(b, w[4 + i]);
+    }
+    new_field->def = nc > 1 ? vtn_vector_construct(b, nc, nc, srcs) : srcs[0];
+@@ -777,7 +777,7 @@
+       nir_def *offsets[5];
+
+       int nc = glsl_get_vector_elements(dim_field->type);
+-      for (unsigned i = 0; i < nc; i++) {
++      for (int i = 0; i < nc; i++) {
+          offsets[i] = nir_imm_int(&b->nb, 0);
+       }
+
+@@ -825,7 +825,7 @@
+       struct vtn_ssa_value *new_field = vtn_create_ssa_value(b, field->type);
+       nir_def *srcs[5];
+       int nc = glsl_get_vector_elements(field->type);
+-      for (unsigned i = 0; i < nc; i++) {
++      for (int i = 0; i < nc; i++) {
+          srcs[i] = nir_iadd(&b->nb, nir_channel(&b->nb, field->def, i), vtn_get_nir_ssa(b, w[4 + i * 2]));
+       }
+       new_field->def = nc > 1 ? vtn_vector_construct(b, nc, nc, srcs) : srcs[0];
+@@ -835,7 +835,7 @@
+       field = vtn_composite_extract(b, new, &span_index, 1);
+       new_field = vtn_create_ssa_value(b, field->type);
+       nc = glsl_get_vector_elements(field->type);
+-      for (unsigned i = 0; i < nc; i++) {
++      for (int i = 0; i < nc; i++) {
+          srcs[i] = vtn_get_nir_ssa(b, w[5 + i * 2]);
+       }
+       new_field->def = nc > 1 ? vtn_vector_construct(b, nc, nc, srcs) : srcs[0];
+diff -ruN mesa-26.3.0/src/compiler/spirv/vtn_opencl.c mesa-26.3.0.aros/src/compiler/spirv/vtn_opencl.c
+--- mesa-26.3.0/src/compiler/spirv/vtn_opencl.c
++++ mesa-26.3.0.aros/src/compiler/spirv/vtn_opencl.c
+@@ -43,3 +43,3 @@
+
+-   for (unsigned i = 0; i < ntypes; ++i) {
++   for (int i = 0; i < ntypes; ++i) {
+       const struct glsl_type *type = src_types[i]->type;
+@@ -867,3 +867,3 @@
+
+-   for (int i = 0; i < components; i++) {
++   for (unsigned i = 0; i < components; i++) {
+       nir_def *coffset = nir_iadd_imm(&b->nb, moffset, i);
+diff -ruN mesa-26.3.0/src/gallium/auxiliary/draw/draw_gs.c mesa-26.3.0.aros/src/gallium/auxiliary/draw/draw_gs.c
+--- mesa-26.3.0/src/gallium/auxiliary/draw/draw_gs.c
++++ mesa-26.3.0.aros/src/gallium/auxiliary/draw/draw_gs.c
+@@ -323,17 +323,17 @@
+    int prim_idx;
+    unsigned next_prim_boundary = shader->primitive_boundary;
+
+-   for (int i = 0; i < shader->vector_length; ++i) {
++   for (unsigned i = 0; i < shader->vector_length; ++i) {
+       int prims = state->llvm_emitted_primitives[i + (stream * shader->vector_length)];
+       total_prims += prims;
+       max_prims_per_invocation = MAX2(max_prims_per_invocation, prims);
+    }
+-   for (int i = 0; i < shader->vector_length; ++i) {
++   for (unsigned i = 0; i < shader->vector_length; ++i) {
+       total_verts += state->llvm_emitted_vertices[i + (stream * shader->vector_length)];
+    }
+
+    output_ptr += state->stream[stream].emitted_vertices * state->vertex_size;
+-   for (int i = 0; i < shader->vector_length - 1; ++i) {
++   for (unsigned i = 0; i < shader->vector_length - 1; ++i) {
+       int current_verts = state->llvm_emitted_vertices[i + (stream * shader->vector_length)];
+       int next_verts = state->llvm_emitted_vertices[i + 1 + (stream * shader->vector_length)];
+ #if 0
+@@ -373,7 +373,7 @@
+ #endif
+
+    prim_idx = 0;
+-   for (int i = 0; i < shader->vector_length; ++i) {
++   for (unsigned i = 0; i < shader->vector_length; ++i) {
+       int num_prims = state->llvm_emitted_primitives[i + (stream * shader->vector_length)];
+       for (int j = 0; j < num_prims; ++j) {
+          int prim_length =
+@@ -630,7 +630,7 @@
+       shader->primitive_boundary * num_in_primitives;
+
+
+-   for (int i = 0; i < shader->num_vertex_streams; i++) {
++   for (unsigned i = 0; i < shader->num_vertex_streams; i++) {
+       /* write all the vertex data into all the streams */
+       output_verts[i].vertex_size = vertex_size;
+       output_verts[i].stride = output_verts[i].vertex_size;
+@@ -659,7 +659,7 @@
+                 total_verts_per_buffer);
+ #endif
+
+-   for (int i = 0; i < shader->num_vertex_streams; i++) {
++   for (unsigned i = 0; i < shader->num_vertex_streams; i++) {
+       state->stream[i].emitted_vertices = 0;
+       state->stream[i].emitted_primitives = 0;
+       FREE(state->stream[i].primitive_lengths);
+@@ -676,7 +676,7 @@
+
+ #if DRAW_LLVM_AVAILABLE
+    if (draw->llvm) {
+-      for (int i = 0; i < shader->num_vertex_streams; i++) {
++      for (unsigned i = 0; i < shader->num_vertex_streams; i++) {
+          state->gs_output[i] = output_verts[i].verts;
+       }
+       if (shader->num_vertex_streams * max_out_prims > state->max_prim_lengths) {
+@@ -721,7 +721,7 @@
+
+    /* Update prim_info:
+     */
+-   for (int i = 0; i < shader->num_vertex_streams; i++) {
++   for (unsigned i = 0; i < shader->num_vertex_streams; i++) {
+       output_prims[i].linear = true;
+       output_prims[i].elts = NULL;
+       output_prims[i].start = 0;
+diff -ruN mesa-26.3.0/src/gallium/auxiliary/draw/draw_llvm.c mesa-26.3.0.aros/src/gallium/auxiliary/draw/draw_llvm.c
+--- mesa-26.3.0/src/gallium/auxiliary/draw/draw_llvm.c
++++ mesa-26.3.0.aros/src/gallium/auxiliary/draw/draw_llvm.c
+@@ -942,7 +942,7 @@
+
+       /* OR with the clipmask */
+       cliptmp = LLVMBuildOr(builder, val, clipmask, "");
+-      for (unsigned i = 0; i < vector_length; i++) {
++      for (int i = 0; i < vector_length; i++) {
+          LLVMValueRef id_ptr = lp_jit_vertex_header_id(gallivm, io_type, io_ptrs[i]);
+          if (vector_length > 1)
+             val = LLVMBuildExtractElement(builder, cliptmp, linear_inds[i], "");
+@@ -981,7 +981,7 @@
+ #if DEBUG_STORE
+    lp_build_printf(gallivm, "   # storing begin\n");
+ #endif
+-   for (unsigned attrib = 0; attrib < num_outputs; ++attrib) {
++   for (int attrib = 0; attrib < num_outputs; ++attrib) {
+       LLVMValueRef soa[TGSI_NUM_CHANNELS];
+       LLVMValueRef aos[LP_MAX_VECTOR_WIDTH / 32];
+       for (unsigned chan = 0; chan < TGSI_NUM_CHANNELS; ++chan) {
+diff -ruN mesa-26.3.0/src/gallium/auxiliary/draw/draw_pt_fetch.c mesa-26.3.0.aros/src/gallium/auxiliary/draw/draw_pt_fetch.c
+--- mesa-26.3.0/src/gallium/auxiliary/draw/draw_pt_fetch.c
++++ mesa-26.3.0.aros/src/gallium/auxiliary/draw/draw_pt_fetch.c
+@@ -73,3 +73,3 @@
+
+-   if (instance_id_index != ~0) {
++   if (instance_id_index != ~0U) {
+       num_extra_inputs++;
+diff -ruN mesa-26.3.0/src/gallium/auxiliary/draw/draw_pt_fetch_shade_pipeline.c mesa-26.3.0.aros/src/gallium/auxiliary/draw/draw_pt_fetch_shade_pipeline.c
+--- mesa-26.3.0/src/gallium/auxiliary/draw/draw_pt_fetch_shade_pipeline.c
++++ mesa-26.3.0.aros/src/gallium/auxiliary/draw/draw_pt_fetch_shade_pipeline.c
+@@ -354,7 +354,7 @@
+     * if there's no position, need to stop now, or the latter stages
+     * will try to access non-existent position output.
+     */
+-   if (draw_current_shader_position_output(draw) != -1) {
++   if (draw_current_shader_position_output(draw) != ~0U) {
+       if (draw_pt_post_vs_run(fpme->post_vs, vert_info, prim_info)) {
+          opt |= PT_PIPELINE;
+       }
+diff -ruN mesa-26.3.0/src/gallium/auxiliary/draw/draw_pt_fetch_shade_pipeline_llvm.c mesa-26.3.0.aros/src/gallium/auxiliary/draw/draw_pt_fetch_shade_pipeline_llvm.c
+--- mesa-26.3.0/src/gallium/auxiliary/draw/draw_pt_fetch_shade_pipeline_llvm.c
++++ mesa-26.3.0.aros/src/gallium/auxiliary/draw/draw_pt_fetch_shade_pipeline_llvm.c
+@@ -539,7 +539,7 @@
+        * if there's no position, need to stop now, or the latter stages
+        * will try to access non-existent position output.
+        */
+-      if (draw_current_shader_position_output(draw) != -1) {
++      if (draw_current_shader_position_output(draw) != ~0U) {
+          if ((opt & PT_SHADE) &&
+              (gshader || tes_shader ||
+               draw->vs.vertex_shader->info.writes_viewport_index)) {
+diff -ruN mesa-26.3.0/src/gallium/auxiliary/draw/draw_pt_so_emit.c mesa-26.3.0.aros/src/gallium/auxiliary/draw/draw_pt_so_emit.c
+--- mesa-26.3.0/src/gallium/auxiliary/draw/draw_pt_so_emit.c
++++ mesa-26.3.0.aros/src/gallium/auxiliary/draw/draw_pt_so_emit.c
+@@ -296,7 +296,7 @@
+    /* XXX: need to flush to get prim_vbuf.c to release its allocation??*/
+    draw_do_flush(draw, DRAW_FLUSH_BACKEND);
+
+-   for (unsigned stream = 0; stream < num_vertex_streams; stream++) {
++   for (int stream = 0; stream < num_vertex_streams; stream++) {
+       emit->emitted_primitives = 0;
+       emit->generated_primitives = 0;
+       if (emit->use_pre_clip_pos)
+diff -ruN mesa-26.3.0/src/gallium/auxiliary/driver_ddebug/dd_context.c mesa-26.3.0.aros/src/gallium/auxiliary/driver_ddebug/dd_context.c
+--- mesa-26.3.0/src/gallium/auxiliary/driver_ddebug/dd_context.c
++++ mesa-26.3.0.aros/src/gallium/auxiliary/driver_ddebug/dd_context.c
+@@ -228,7 +228,7 @@
+       void *samp[PIPE_MAX_SAMPLERS];
+       int i;
+
+-      for (i = 0; i < count; i++) {
++      for (i = 0; (unsigned)i < count; i++) {
+          struct dd_state *s = states[i];
+          samp[i] = s ? s->cso : NULL;
+       }
+diff -ruN mesa-26.3.0/src/gallium/auxiliary/driver_ddebug/dd_draw.c mesa-26.3.0.aros/src/gallium/auxiliary/driver_ddebug/dd_draw.c
+--- mesa-26.3.0/src/gallium/auxiliary/driver_ddebug/dd_draw.c
++++ mesa-26.3.0.aros/src/gallium/auxiliary/driver_ddebug/dd_draw.c
+@@ -216,11 +216,11 @@
+          if (dstate->rs->state.rs.clip_plane_enable)
+             DUMP(clip_state, &dstate->clip_state);
+
+-         for (i = 0; i < num_viewports; i++)
++         for (i = 0; (unsigned)i < num_viewports; i++)
+             DUMP_I(viewport_state, &dstate->viewports[i], i);
+
+          if (dstate->rs->state.rs.scissor)
+-            for (i = 0; i < num_viewports; i++)
++            for (i = 0; (unsigned)i < num_viewports; i++)
+                DUMP_I(scissor_state, &dstate->scissors[i], i);
+
+          DUMP(rasterizer_state, &dstate->rs->state.rs);
+@@ -314,14 +314,14 @@
+    if (dstate->velems) {
+       PRINT_NAMED(uint, "num vertex elements",
+                         dstate->velems->state.velems.count);
+-      for (i = 0; i < dstate->velems->state.velems.count; i++) {
++      for (i = 0; (unsigned)i < dstate->velems->state.velems.count; i++) {
+          fprintf(f, "  ");
+          DUMP_I(vertex_element, &dstate->velems->state.velems.velems[i], i);
+       }
+    }
+
+    PRINT_NAMED(uint, "num stream output targets", dstate->num_so_targets);
+-   for (i = 0; i < dstate->num_so_targets; i++)
++   for (i = 0; (unsigned)i < dstate->num_so_targets; i++)
+       if (dstate->so_targets[i]) {
+          DUMP_I(stream_output_target, dstate->so_targets[i], i);
+          DUMP_M(resource, dstate->so_targets[i], buffer);
+diff -ruN mesa-26.3.0/src/gallium/auxiliary/driver_trace/tr_dump.c mesa-26.3.0.aros/src/gallium/auxiliary/driver_trace/tr_dump.c
+--- mesa-26.3.0/src/gallium/auxiliary/driver_trace/tr_dump.c
++++ mesa-26.3.0.aros/src/gallium/auxiliary/driver_trace/tr_dump.c
+@@ -481,3 +481,3 @@
+ {
+-   static const char hex_table[16] = "0123456789ABCDEF";
++   static const char hex_table[] = "0123456789ABCDEF";
+    const uint8_t *p = data;
+diff -ruN mesa-26.3.0/src/gallium/auxiliary/hud/font.c mesa-26.3.0.aros/src/gallium/auxiliary/hud/font.c
+--- mesa-26.3.0/src/gallium/auxiliary/hud/font.c
++++ mesa-26.3.0.aros/src/gallium/auxiliary/hud/font.c
+@@ -388,7 +388,7 @@
+    enum pipe_format tex_format = PIPE_FORMAT_NONE;
+    int i;
+
+-   for (i = 0; i < ARRAY_SIZE(formats); i++) {
++   for (i = 0; (size_t)i < ARRAY_SIZE(formats); i++) {
+       if (screen->is_format_supported(screen, formats[i],
+                                    PIPE_TEXTURE_2D, 0, 0,
+                                    PIPE_BIND_SAMPLER_VIEW)) {
+diff -ruN mesa-26.3.0/src/gallium/auxiliary/hud/hud_driver_query.c mesa-26.3.0.aros/src/gallium/auxiliary/hud/hud_driver_query.c
+--- mesa-26.3.0/src/gallium/auxiliary/hud/hud_driver_query.c
++++ mesa-26.3.0.aros/src/gallium/auxiliary/hud/hud_driver_query.c
+@@ -352,7 +352,7 @@
+
+       pipe->end_query(pipe, info->query[info->head]);
+
+-      for (i = 0; i < ARRAY_SIZE(info->query); i++) {
++      for (i = 0; (size_t)i < ARRAY_SIZE(info->query); i++) {
+          if (info->query[i]) {
+             pipe->destroy_query(pipe, info->query[i]);
+          }
+diff -ruN mesa-26.3.0/src/gallium/auxiliary/nir/tgsi_to_nir.c mesa-26.3.0.aros/src/gallium/auxiliary/nir/tgsi_to_nir.c
+--- mesa-26.3.0/src/gallium/auxiliary/nir/tgsi_to_nir.c
++++ mesa-26.3.0.aros/src/gallium/auxiliary/nir/tgsi_to_nir.c
+@@ -344,7 +344,7 @@
+
+             c->inputs[idx] = var;
+
+-            for (int i = 0; i < array_size; i++)
++            for (unsigned i = 0; i < array_size; i++)
+                b->shader->info.inputs_read |= 1ull << (var->data.location + i);
+
+             break;
+@@ -440,7 +440,7 @@
+                continue;
+             }
+
+-            for (int i = 0; i < array_size; i++)
++            for (unsigned i = 0; i < array_size; i++)
+                b->shader->info.outputs_written |= 1ull << (var->data.location + i);
+          }
+             break;
+@@ -2004,7 +2004,7 @@
+ {
+    nir_builder *b = &c->build;
+
+-   for (int i = 0; i < c->build.shader->num_outputs; i++) {
++   for (unsigned i = 0; i < c->build.shader->num_outputs; i++) {
+       nir_variable *var = c->outputs[i];
+       if (!var)
+          continue;
+diff -ruN mesa-26.3.0/src/gallium/auxiliary/tgsi/tgsi_dynamic_indexing.c mesa-26.3.0.aros/src/gallium/auxiliary/tgsi/tgsi_dynamic_indexing.c
+--- mesa-26.3.0/src/gallium/auxiliary/tgsi/tgsi_dynamic_indexing.c
++++ mesa-26.3.0.aros/src/gallium/auxiliary/tgsi/tgsi_dynamic_indexing.c
+@@ -159,7 +159,7 @@
+                           TGSI_SWIZZLE_X);
+    ctx->emit_instruction(ctx, &inst);
+
+-   for (i = 0; i < dc->num_iterations; i++) {
++   for (i = 0; (unsigned)i < dc->num_iterations; i++) {
+       bool out_of_bound_index = false;
+       /**
+        * Make sure we are not exceeding index limit of constant buffer
+diff -ruN mesa-26.3.0/src/gallium/auxiliary/tgsi/tgsi_exec.c mesa-26.3.0.aros/src/gallium/auxiliary/tgsi/tgsi_exec.c
+--- mesa-26.3.0/src/gallium/auxiliary/tgsi/tgsi_exec.c
++++ mesa-26.3.0.aros/src/gallium/auxiliary/tgsi/tgsi_exec.c
+@@ -3562,7 +3562,7 @@
+    memset(&rgba, 0, sizeof(rgba));
+    for (int j = 0; j < TGSI_QUAD_SIZE; j++) {
+       if (size >= load_size && offset.u[j] <= (size - load_size)) {
+-         for (int chan = 0; chan < load_size / 4; chan++)
++         for (unsigned chan = 0; chan < load_size / 4; chan++)
+             rgba[chan].u[j] = *(uint32_t *)(ptr + offset.u[j] + chan * 4);
+       }
+    }
+@@ -3701,7 +3701,7 @@
+       uint32_t *invocation_ptr = (uint32_t *)(ptr + offset.u[j]);
+       uint32_t size_avail = size - offset.u[j];
+
+-      for (int chan = 0; chan < MIN2(4, size_avail / 4); chan++) {
++      for (unsigned chan = 0; chan < MIN2(4, size_avail / 4); chan++) {
+          if (inst->Dst[0].Register.WriteMask & (1 << chan))
+             memcpy(&invocation_ptr[chan], &value[chan].u[j], 4);
+       }
+diff -ruN mesa-26.3.0/src/gallium/auxiliary/util/u_blitter.c mesa-26.3.0.aros/src/gallium/auxiliary/util/u_blitter.c
+--- mesa-26.3.0/src/gallium/auxiliary/util/u_blitter.c
++++ mesa-26.3.0.aros/src/gallium/auxiliary/util/u_blitter.c
+@@ -677,7 +677,7 @@
+       ctx->base.is_sample_mask_saved = false;
+    }
+
+-   if (ctx->base.saved_min_samples != ~0 && pipe->set_min_samples)
++   if (ctx->base.saved_min_samples != ~0U && pipe->set_min_samples)
+       pipe->set_min_samples(pipe, ctx->base.saved_min_samples);
+    ctx->base.saved_min_samples = ~0;
+
+@@ -2933,7 +2933,7 @@
+                   srcbox->z, i, true,
+                   &coord);
+
+-      for (int i = 0; i < stencil_bits; ++i) {
++      for (unsigned i = 0; i < stencil_bits; ++i) {
+          uint32_t mask = 1 << i;
+          struct pipe_constant_buffer cb = {
+             .user_buffer = &mask,
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/codegen/nv50_ir.cpp mesa-26.3.0.aros/src/gallium/drivers/nouveau/codegen/nv50_ir.cpp
+--- mesa-26.3.0/src/gallium/drivers/nouveau/codegen/nv50_ir.cpp
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/codegen/nv50_ir.cpp
+@@ -969,49 +969,49 @@
+
+ const struct TexInstruction::ImgFormatDesc TexInstruction::formatTable[] =
+ {
+-   { "RGBA32F",      4, { 32, 32, 32, 32 }, FLOAT },
+-   { "RGBA16F",      4, { 16, 16, 16, 16 }, FLOAT },
+-   { "RG32F",        2, { 32, 32,  0,  0 }, FLOAT },
+-   { "RG16F",        2, { 16, 16,  0,  0 }, FLOAT },
+-   { "R11G11B10F",   3, { 11, 11, 10,  0 }, FLOAT },
+-   { "R32F",         1, { 32,  0,  0,  0 }, FLOAT },
+-   { "R16F",         1, { 16,  0,  0,  0 }, FLOAT },
+-
+-   { "RGBA32UI",     4, { 32, 32, 32, 32 },  UINT },
+-   { "RGBA16UI",     4, { 16, 16, 16, 16 },  UINT },
+-   { "RGB10A2UI",    4, { 10, 10, 10,  2 },  UINT },
+-   { "RGBA8UI",      4, {  8,  8,  8,  8 },  UINT },
+-   { "RG32UI",       2, { 32, 32,  0,  0 },  UINT },
+-   { "RG16UI",       2, { 16, 16,  0,  0 },  UINT },
+-   { "RG8UI",        2, {  8,  8,  0,  0 },  UINT },
+-   { "R32UI",        1, { 32,  0,  0,  0 },  UINT },
+-   { "R16UI",        1, { 16,  0,  0,  0 },  UINT },
+-   { "R8UI",         1, {  8,  0,  0,  0 },  UINT },
+-
+-   { "RGBA32I",      4, { 32, 32, 32, 32 },  SINT },
+-   { "RGBA16I",      4, { 16, 16, 16, 16 },  SINT },
+-   { "RGBA8I",       4, {  8,  8,  8,  8 },  SINT },
+-   { "RG32I",        2, { 32, 32,  0,  0 },  SINT },
+-   { "RG16I",        2, { 16, 16,  0,  0 },  SINT },
+-   { "RG8I",         2, {  8,  8,  0,  0 },  SINT },
+-   { "R32I",         1, { 32,  0,  0,  0 },  SINT },
+-   { "R16I",         1, { 16,  0,  0,  0 },  SINT },
+-   { "R8I",          1, {  8,  0,  0,  0 },  SINT },
+-
+-   { "RGBA16",       4, { 16, 16, 16, 16 }, UNORM },
+-   { "RGB10A2",      4, { 10, 10, 10,  2 }, UNORM },
+-   { "RGBA8",        4, {  8,  8,  8,  8 }, UNORM },
+-   { "RG16",         2, { 16, 16,  0,  0 }, UNORM },
+-   { "RG8",          2, {  8,  8,  0,  0 }, UNORM },
+-   { "R16",          1, { 16,  0,  0,  0 }, UNORM },
+-   { "R8",           1, {  8,  0,  0,  0 }, UNORM },
+-
+-   { "RGBA16_SNORM", 4, { 16, 16, 16, 16 }, SNORM },
+-   { "RGBA8_SNORM",  4, {  8,  8,  8,  8 }, SNORM },
+-   { "RG16_SNORM",   2, { 16, 16,  0,  0 }, SNORM },
+-   { "RG8_SNORM",    2, {  8,  8,  0,  0 }, SNORM },
+-   { "R16_SNORM",    1, { 16,  0,  0,  0 }, SNORM },
+-   { "R8_SNORM",     1, {  8,  0,  0,  0 }, SNORM },
++   { "RGBA32F",      4, { 32, 32, 32, 32 }, FLOAT, false },
++   { "RGBA16F",      4, { 16, 16, 16, 16 }, FLOAT, false },
++   { "RG32F",        2, { 32, 32,  0,  0 }, FLOAT, false },
++   { "RG16F",        2, { 16, 16,  0,  0 }, FLOAT, false },
++   { "R11G11B10F",   3, { 11, 11, 10,  0 }, FLOAT, false },
++   { "R32F",         1, { 32,  0,  0,  0 }, FLOAT, false },
++   { "R16F",         1, { 16,  0,  0,  0 }, FLOAT, false },
++
++   { "RGBA32UI",     4, { 32, 32, 32, 32 },  UINT, false },
++   { "RGBA16UI",     4, { 16, 16, 16, 16 },  UINT, false },
++   { "RGB10A2UI",    4, { 10, 10, 10,  2 },  UINT, false },
++   { "RGBA8UI",      4, {  8,  8,  8,  8 },  UINT, false },
++   { "RG32UI",       2, { 32, 32,  0,  0 },  UINT, false },
++   { "RG16UI",       2, { 16, 16,  0,  0 },  UINT, false },
++   { "RG8UI",        2, {  8,  8,  0,  0 },  UINT, false },
++   { "R32UI",        1, { 32,  0,  0,  0 },  UINT, false },
++   { "R16UI",        1, { 16,  0,  0,  0 },  UINT, false },
++   { "R8UI",         1, {  8,  0,  0,  0 },  UINT, false },
++
++   { "RGBA32I",      4, { 32, 32, 32, 32 },  SINT, false },
++   { "RGBA16I",      4, { 16, 16, 16, 16 },  SINT, false },
++   { "RGBA8I",       4, {  8,  8,  8,  8 },  SINT, false },
++   { "RG32I",        2, { 32, 32,  0,  0 },  SINT, false },
++   { "RG16I",        2, { 16, 16,  0,  0 },  SINT, false },
++   { "RG8I",         2, {  8,  8,  0,  0 },  SINT, false },
++   { "R32I",         1, { 32,  0,  0,  0 },  SINT, false },
++   { "R16I",         1, { 16,  0,  0,  0 },  SINT, false },
++   { "R8I",          1, {  8,  0,  0,  0 },  SINT, false },
++
++   { "RGBA16",       4, { 16, 16, 16, 16 }, UNORM, false },
++   { "RGB10A2",      4, { 10, 10, 10,  2 }, UNORM, false },
++   { "RGBA8",        4, {  8,  8,  8,  8 }, UNORM, false },
++   { "RG16",         2, { 16, 16,  0,  0 }, UNORM, false },
++   { "RG8",          2, {  8,  8,  0,  0 }, UNORM, false },
++   { "R16",          1, { 16,  0,  0,  0 }, UNORM, false },
++   { "R8",           1, {  8,  0,  0,  0 }, UNORM, false },
++
++   { "RGBA16_SNORM", 4, { 16, 16, 16, 16 }, SNORM, false },
++   { "RGBA8_SNORM",  4, {  8,  8,  8,  8 }, SNORM, false },
++   { "RG16_SNORM",   2, { 16, 16,  0,  0 }, SNORM, false },
++   { "RG8_SNORM",    2, {  8,  8,  0,  0 }, SNORM, false },
++   { "R16_SNORM",    1, { 16,  0,  0,  0 }, SNORM, false },
++   { "R8_SNORM",     1, {  8,  0,  0,  0 }, SNORM, false },
+
+    { "BGRA8",        4, {  8,  8,  8,  8 }, UNORM, true },
+ };
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/codegen/nv50_ir_emit_nvc0.cpp mesa-26.3.0.aros/src/gallium/drivers/nouveau/codegen/nv50_ir_emit_nvc0.cpp
+--- mesa-26.3.0/src/gallium/drivers/nouveau/codegen/nv50_ir_emit_nvc0.cpp
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/codegen/nv50_ir_emit_nvc0.cpp
+@@ -38,7 +38,6 @@
+ private:
+    const TargetNVC0 *targNVC0;
+
+-   Program::Type progType;
+
+    const bool writeIssueDelays;
+
+@@ -3516,7 +3515,6 @@
+ CodeEmitterNVC0::CodeEmitterNVC0(const TargetNVC0 *target, Program::Type type)
+    : CodeEmitter(target),
+      targNVC0(target),
+-     progType(type),
+      writeIssueDelays(target->hasSWSched)
+ {
+    code = NULL;
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/codegen/nv50_ir_from_nir.cpp mesa-26.3.0.aros/src/gallium/drivers/nouveau/codegen/nv50_ir_from_nir.cpp
+--- mesa-26.3.0/src/gallium/drivers/nouveau/codegen/nv50_ir_from_nir.cpp
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/codegen/nv50_ir_from_nir.cpp
+@@ -62,5 +62,7 @@
+    b->cursor = nir_before_instr(&intrin->instr);
++   struct _nir_load_ubo_indices indices = {};
++   indices.range = ~0u;
+    nir_def *replacement =
+-      nir_load_ubo(b, 4, 32, nir_imm_int(b, info->io.auxCBSlot),
+-                   nir_imm_int(b, offset), .range = ~0u);
++      _nir_build_load_ubo(b, 4, 32, nir_imm_int(b, info->io.auxCBSlot),
++                          nir_imm_int(b, offset), indices);
+
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/codegen/nv50_ir_peephole.cpp mesa-26.3.0.aros/src/gallium/drivers/nouveau/codegen/nv50_ir_peephole.cpp
+--- mesa-26.3.0/src/gallium/drivers/nouveau/codegen/nv50_ir_peephole.cpp
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/codegen/nv50_ir_peephole.cpp
+@@ -1622,12 +1622,12 @@
+          break; \
+       case TYPE_S16: \
+          res.data.dst = i->saturate ? \
+-                        CLAMP(imm0.reg.data.s16, imin, imax) : \
++                        CLAMP((int32_t)imm0.reg.data.s16, imin, imax) : \
+                         imm0.reg.data.s16; \
+          break; \
+       case TYPE_U16: \
+          res.data.dst = i->saturate ? \
+-                        CLAMP(imm0.reg.data.u16, umin, umax) : \
++                        CLAMP((uint32_t)imm0.reg.data.u16, umin, umax) : \
+                         imm0.reg.data.u16; \
+          break; \
+       default: return false; \
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nouveau_buffer.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nouveau_buffer.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nouveau_buffer.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nouveau_buffer.c
+@@ -944,7 +944,7 @@
+    struct runout *b = d;
+    int i;
+
+-   for (i = 0; i < b->nr; ++i)
++   for (i = 0; (unsigned)i < b->nr; ++i)
+       nouveau_bo_ref(NULL, &b->bo[i]);
+
+    FREE(b);
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nouveau_vp3_video_bsp.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nouveau_vp3_video_bsp.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nouveau_vp3_video_bsp.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nouveau_vp3_video_bsp.c
+@@ -232,7 +232,7 @@
+    struct strparm_bsp *str_bsp = strparm_bsp(dec);
+    int i;
+
+-   for (i = 0; i < num_buffers; ++i) {
++   for (i = 0; (unsigned)i < num_buffers; ++i) {
+ #ifndef NDEBUG
+       assert(bsp_bo->size >= str_bsp->w0[0] + num_bytes[i]);
+ #endif
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nv30/nv30_draw.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv30/nv30_draw.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nv30/nv30_draw.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv30/nv30_draw.c
+@@ -337,3 +337,3 @@
+    r->vtxprog[attrib - 1][3] |= 1;
+-   for (i = 0; i < attrib; i++) {
++   for (i = 0; (unsigned)i < attrib; i++) {
+       BEGIN_NV04(push, NV30_3D(VP_UPLOAD_INST(0)), 4);
+@@ -415,3 +415,3 @@
+
+-   for (i = 0; i < nv30->num_vtxbufs; i++) {
++   for (i = 0; (unsigned)i < nv30->num_vtxbufs; i++) {
+       const void *map = nv30->vtxbuf[i].is_user_buffer ?
+@@ -451,3 +451,3 @@
+       pipe_buffer_unmap(pipe, transferi);
+-   for (i = 0; i < nv30->num_vtxbufs; i++)
++   for (i = 0; (unsigned)i < nv30->num_vtxbufs; i++)
+       if (transfer[i])
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nv30/nv30_fragprog.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv30/nv30_fragprog.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nv30/nv30_fragprog.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv30/nv30_fragprog.c
+@@ -90,3 +90,3 @@
+
+-      for (i = 0; i < fp->nr_consts; i++) {
++      for (i = 0; (unsigned)i < fp->nr_consts; i++) {
+          unsigned off = fp->consts[i].offset;
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nv30/nv30_resource.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv30/nv30_resource.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nv30/nv30_resource.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv30/nv30_resource.c
+@@ -38,7 +38,7 @@
+    int i;
+
+    if (flags & PIPE_BARRIER_MAPPED_BUFFER) {
+-      for (i = 0; i < nv30->num_vtxbufs; ++i) {
++      for (i = 0; (unsigned)i < nv30->num_vtxbufs; ++i) {
+          if (!nv30->vtxbuf[i].buffer.resource)
+             continue;
+          if (nv30->vtxbuf[i].buffer.resource->flags & PIPE_RESOURCE_FLAG_MAP_PERSISTENT)
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nv30/nv30_vbo.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv30/nv30_vbo.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nv30/nv30_vbo.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv30/nv30_vbo.c
+@@ -100,7 +100,7 @@
+
+    nv30->vbo_fifo = nv30->vbo_user = 0;
+
+-   for (i = 0; i < nv30->num_vtxbufs; i++) {
++   for (i = 0; (unsigned)i < nv30->num_vtxbufs; i++) {
+       vb = &nv30->vtxbuf[i];
+       if (!nv30->vertex->strides[i] || !vb->buffer.resource) /* NOTE: user_buffer not implemented */
+          continue;
+@@ -134,7 +134,7 @@
+    int i;
+    uint32_t written = 0;
+
+-   for (i = 0; i < nv30->vertex->num_elements; i++) {
++   for (i = 0; (unsigned)i < nv30->vertex->num_elements; i++) {
+       struct pipe_vertex_element *ve = &nv30->vertex->pipe[i];
+       const int b = ve->vertex_buffer_index;
+       struct pipe_vertex_buffer *vb = &nv30->vtxbuf[b];
+@@ -601,7 +601,7 @@
+       return;
+    }
+
+-   for (i = 0; i < nv30->num_vtxbufs && !nv30->base.vbo_dirty; ++i) {
++   for (i = 0; (unsigned)i < nv30->num_vtxbufs && !nv30->base.vbo_dirty; ++i) {
+       if (!nv30->vtxbuf[i].buffer.resource)
+          continue;
+       if (nv30->vtxbuf[i].buffer.resource->flags & PIPE_RESOURCE_FLAG_MAP_COHERENT)
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nv30/nvfx_vertprog.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv30/nvfx_vertprog.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nv30/nvfx_vertprog.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv30/nvfx_vertprog.c
+@@ -97,7 +97,7 @@
+    int idx;
+
+    if (pipe >= 0) {
+-      for (idx = 0; idx < vp->nr_consts; idx++) {
++      for (idx = 0; (unsigned)idx < vp->nr_consts; idx++) {
+          if (vp->consts[idx].index == pipe)
+             return nvfx_reg(NVFXSR_CONST, idx);
+       }
+@@ -820,7 +820,7 @@
+       semantic_index += 8;
+       FALLTHROUGH;
+    case TGSI_SEMANTIC_TEXCOORD:
+-      for (i = 0; i < num_texcoords; i++) {
++      for (i = 0; (unsigned)i < num_texcoords; i++) {
+          if (vpc->vp->texcoord[i] == semantic_index) {
+             hw = NVFX_VP(INST_DEST_TC(i));
+             break;
+@@ -1064,7 +1064,7 @@
+       tgsi_dump(vpc->pipe.tokens, 0);
+
+       debug_printf("\n%s vertex program:\n", vpc->is_nv4x ? "nv4x" : "nv3x");
+-      for (i = 0; i < vp->nr_insns; i++)
++      for (i = 0; (unsigned)i < vp->nr_insns; i++)
+          debug_printf("%3u: %08x %08x %08x %08x\n", i, vp->insns[i].data[0], vp->insns[i].data[1], vp->insns[i].data[2], vp->insns[i].data[3]);
+       debug_printf("\n");
+    }
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv50_compute.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv50/nv50_compute.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv50_compute.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv50/nv50_compute.c
+@@ -611,3 +611,3 @@
+
+-   for (int i = 0; i < grid[2]; i++) {
++   for (unsigned i = 0; i < grid[2]; i++) {
+       BEGIN_NV04(push, NV50_CP(USER_PARAM(0)), 1);
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv50_context.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv50/nv50_context.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv50_context.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv50/nv50_context.c
+@@ -64,7 +64,7 @@
+    int i, s;
+
+    if (flags & PIPE_BARRIER_MAPPED_BUFFER) {
+-      for (i = 0; i < nv50->num_vtxbufs; ++i) {
++      for (i = 0; (unsigned)i < nv50->num_vtxbufs; ++i) {
+          if (!nv50->vtxbuf[i].buffer.resource && !nv50->vtxbuf[i].is_user_buffer)
+             continue;
+          if (nv50->vtxbuf[i].buffer.resource->flags & PIPE_RESOURCE_FLAG_MAP_PERSISTENT)
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv50_query_hw_sm.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv50/nv50_query_hw_sm.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv50_query_hw_sm.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv50/nv50_query_hw_sm.c
+@@ -180,7 +180,7 @@
+    PUSH_SPACE(push, 4 * 4);
+
+    /* set sequence field to 0 (used to check if result is available) */
+-   for (i = 0; i < screen->MPsInTP; ++i) {
++   for (i = 0; (unsigned)i < screen->MPsInTP; ++i) {
+       const unsigned b = (0x14 / 4) * i;
+       hq->data[b + 16] = 0;
+    }
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv50_shader_state.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv50/nv50_shader_state.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv50_shader_state.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv50/nv50_shader_state.c
+@@ -464,7 +464,7 @@
+    dummy.linear = 0;
+    m = nv50_vec4_map(map, 0, lin, &dummy, &vp->out[0]);
+
+-   for (c = 0; c < clpd_nr; ++c)
++   for (c = 0; (unsigned)c < clpd_nr; ++c)
+       map[m++] = vp->vp.clpd[c / 4] + (c % 4);
+
+    colors |= m << 8; /* adjust BFC0 id */
+@@ -735,7 +735,7 @@
+       targ->stride = so->stride[i];
+       BCTX_REFN(nv50->bufctx_3d, 3D_SO, buf, WR);
+    }
+-   if (prims != ~0) {
++   if (prims != ~0U) {
+       BEGIN_NV04(push, NV50_3D(STRMOUT_PRIMITIVE_LIMIT), 1);
+       PUSH_DATA (push, prims);
+    }
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv50_state.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv50/nv50_state.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv50_state.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv50/nv50_state.c
+@@ -1026,7 +1026,7 @@
+    int i;
+
+    assert(start_slot + num_scissors <= NV50_MAX_VIEWPORTS);
+-   for (i = 0; i < num_scissors; i++) {
++   for (i = 0; (unsigned)i < num_scissors; i++) {
+       if (!memcmp(&nv50->scissors[start_slot + i], &scissor[i], sizeof(*scissor)))
+          continue;
+       nv50->scissors[start_slot + i] = scissor[i];
+@@ -1045,7 +1045,7 @@
+    int i;
+
+    assert(start_slot + num_viewports <= NV50_MAX_VIEWPORTS);
+-   for (i = 0; i < num_viewports; i++) {
++   for (i = 0; (unsigned)i < num_viewports; i++) {
+       if (!memcmp(&nv50->viewports[start_slot + i], &vpt[i], sizeof(*vpt)))
+          continue;
+       nv50->viewports[start_slot + i] = vpt[i];
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv50_state_validate.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv50/nv50_state_validate.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv50_state_validate.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv50/nv50_state_validate.c
+@@ -298,7 +298,7 @@
+    BEGIN_NV04(push, NV50_3D(CLIP_RECTS_MODE), 1);
+    PUSH_DATA (push, !nv50->window_rect.inclusive);
+    BEGIN_NV04(push, NV50_3D(CLIP_RECT_HORIZ(0)), NV50_MAX_WINDOW_RECTANGLES * 2);
+-   for (i = 0; i < nv50->window_rect.rects; i++) {
++   for (i = 0; (unsigned)i < nv50->window_rect.rects; i++) {
+       struct pipe_scissor_state *s = &nv50->window_rect.rect[i];
+       PUSH_DATA(push, (s->maxx << 16) | s->minx);
+       PUSH_DATA(push, (s->maxy << 16) | s->miny);
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv84_video_bsp.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv50/nv84_video_bsp.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nv50/nv84_video_bsp.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nv50/nv84_video_bsp.c
+@@ -190,7 +190,7 @@
+    params.ipicparm.redundant_pic_cnt_present_flag = desc->pps->redundant_pic_cnt_present_flag;
+
+    memcpy(dec->bitstream->map, &params, sizeof(params));
+-   for (i = 0; i < num_buffers; i++) {
++   for (i = 0; (unsigned)i < num_buffers; i++) {
+       assert(total_bytes + num_bytes[i] < dec->bitstream->size / 2 - 0x700);
+       memcpy(dec->bitstream->map + 0x700 + total_bytes, data[i], num_bytes[i]);
+       total_bytes += num_bytes[i];
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_compute.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_compute.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_compute.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_compute.c
+@@ -143,7 +143,7 @@
+
+    /* Invalidate all 3D textures because they are aliased. */
+    for (int s = 0; s < 5; s++) {
+-      for (int i = 0; i < nvc0->num_textures[s]; i++)
++      for (unsigned i = 0; i < nvc0->num_textures[s]; i++)
+          nouveau_bufctx_reset(nvc0->bufctx_3d, NVC0_BIND_3D_TEX(s, i));
+       nvc0->textures_dirty[s] = ~0;
+    }
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_context.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_context.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_context.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_context.c
+@@ -112,7 +112,7 @@
+       return;
+
+    if (flags & PIPE_BARRIER_MAPPED_BUFFER) {
+-      for (i = 0; i < nvc0->num_vtxbufs; ++i) {
++      for (i = 0; (unsigned)i < nvc0->num_vtxbufs; ++i) {
+          if (!nvc0->vtxbuf[i].buffer.resource && !nvc0->vtxbuf[i].is_user_buffer)
+             continue;
+          if (nvc0->vtxbuf[i].buffer.resource->flags & PIPE_RESOURCE_FLAG_MAP_PERSISTENT)
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_miptree.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_miptree.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_miptree.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_miptree.c
+@@ -422,7 +422,7 @@
+           DRM_FORMAT_MOD_LINEAR);
+
+    for (i = 0u; i < count; i++) {
+-      for (p = 0; p < ARRAY_SIZE(prio_supported_mods); p++) {
++      for (p = 0; (size_t)p < ARRAY_SIZE(prio_supported_mods); p++) {
+          if (prio_supported_mods[p] != DRM_FORMAT_MOD_INVALID) {
+             if (modifiers[i] == DRM_FORMAT_MOD_INVALID ||
+                 prio_supported_mods[p] == modifiers[i]) {
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_program.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_program.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_program.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_program.c
+@@ -914,3 +914,3 @@
+       /* All currently bound shaders have to be reuploaded. */
+-      for (int i = 0; i < ARRAY_SIZE(progs); i++) {
++      for (size_t i = 0; i < ARRAY_SIZE(progs); i++) {
+          if (!progs[i] || progs[i] == prog)
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_resource.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_resource.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_resource.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_resource.c
+@@ -100,7 +100,7 @@
+       return true;
+    }
+
+-   for (i = 0; i < num_uc; i++) {
++   for (i = 0; (unsigned)i < num_uc; i++) {
+       if (DRM_FORMAT_MOD_NVIDIA_BLOCK_LINEAR_2D(0, s, kind_gen, uc_kind, i) == modifier) {
+          if (external_only)
+             *external_only = false;
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_shader_state.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_shader_state.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_shader_state.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_shader_state.c
+@@ -200,7 +200,7 @@
+    struct nvc0_program *tp = nvc0->tctlprog;
+
+    if (tp && nvc0_program_validate(nvc0, tp)) {
+-      if (tp->tp.tess_mode != ~0) {
++      if (tp->tp.tess_mode != ~0U) {
+          BEGIN_NVC0(push, NVC0_3D(TESS_MODE), 1);
+          PUSH_DATA (push, tp->tp.tess_mode);
+       }
+@@ -228,7 +228,7 @@
+    struct nvc0_program *tp = nvc0->tevlprog;
+
+    if (tp && nvc0_program_validate(nvc0, tp)) {
+-      if (tp->tp.tess_mode != ~0) {
++      if (tp->tp.tess_mode != ~0U) {
+          BEGIN_NVC0(push, NVC0_3D(TESS_MODE), 1);
+          PUSH_DATA (push, tp->tp.tess_mode);
+       }
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_state.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_state.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_state.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_state.c
+@@ -946,7 +946,7 @@
+    int i;
+
+    assert(start_slot + num_scissors <= NVC0_MAX_VIEWPORTS);
+-   for (i = 0; i < num_scissors; i++) {
++   for (i = 0; (unsigned)i < num_scissors; i++) {
+       if (!memcmp(&nvc0->scissors[start_slot + i], &scissor[i], sizeof(*scissor)))
+          continue;
+       nvc0->scissors[start_slot + i] = scissor[i];
+@@ -965,7 +965,7 @@
+    int i;
+
+    assert(start_slot + num_viewports <= NVC0_MAX_VIEWPORTS);
+-   for (i = 0; i < num_viewports; i++) {
++   for (i = 0; (unsigned)i < num_viewports; i++) {
+       if (!memcmp(&nvc0->viewports[start_slot + i], &vpt[i], sizeof(*vpt)))
+          continue;
+       nvc0->viewports[start_slot + i] = vpt[i];
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_state_validate.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_state_validate.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_state_validate.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_state_validate.c
+@@ -407,7 +407,7 @@
+
+    IMMED_NVC0(push, NVC0_3D(CLIP_RECTS_MODE), !nvc0->window_rect.inclusive);
+    BEGIN_NVC0(push, NVC0_3D(CLIP_RECT_HORIZ(0)), NVC0_MAX_WINDOW_RECTANGLES * 2);
+-   for (i = 0; i < nvc0->window_rect.rects; i++) {
++   for (i = 0; (unsigned)i < nvc0->window_rect.rects; i++) {
+       struct pipe_scissor_state *s = &nvc0->window_rect.rect[i];
+       PUSH_DATA(push, (s->maxx << 16) | s->minx);
+       PUSH_DATA(push, (s->maxy << 16) | s->miny);
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_tex.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_tex.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_tex.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_tex.c
+@@ -612,7 +612,7 @@
+    }
+
+    /* Invalidate all CP textures because they are aliased. */
+-   for (int i = 0; i < nvc0->num_textures[5]; i++)
++   for (unsigned i = 0; i < nvc0->num_textures[5]; i++)
+       nouveau_bufctx_reset(nvc0->bufctx_cp, NVC0_BIND_CP_TEX(i));
+    nvc0->textures_dirty[5] = ~0;
+    nvc0->dirty_cp |= NVC0_NEW_CP_TEXTURES;
+@@ -844,7 +844,7 @@
+ static bool
+ view_bound(struct nvc0_context *nvc0, struct pipe_sampler_view *view) {
+    for (int s = 0; s < 6; s++) {
+-      for (int i = 0; i < nvc0->num_textures[s]; i++)
++      for (unsigned i = 0; i < nvc0->num_textures[s]; i++)
+          if (nvc0->textures[s][i] == view)
+             return true;
+    }
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_vbo.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_vbo.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nvc0_vbo.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nvc0_vbo.c
+@@ -240,7 +240,7 @@
+    uint32_t written = 0;
+
+    PUSH_SPACE(push, nvc0->vertex->num_elements * 8);
+-   for (i = 0; i < nvc0->vertex->num_elements; ++i) {
++   for (i = 0; (unsigned)i < nvc0->vertex->num_elements; ++i) {
+       struct pipe_vertex_element *ve = &nvc0->vertex->element[i].pipe;
+       const unsigned b = ve->vertex_buffer_index;
+       struct pipe_vertex_buffer *vb = &nvc0->vtxbuf[b];
+@@ -979,7 +979,7 @@
+
+       PUSH_SPACE(push, nvc0->num_textures[s] * 2);
+
+-      for (int i = 0; i < nvc0->num_textures[s]; ++i) {
++      for (unsigned i = 0; i < nvc0->num_textures[s]; ++i) {
+          struct nv50_tic_entry *tic = nv50_tic_entry(nvc0->textures[s][i]);
+          if (!(nvc0->textures_coherent[s] & (1 << i)))
+             continue;
+diff -ruN mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nve4_compute.c mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nve4_compute.c
+--- mesa-26.3.0/src/gallium/drivers/nouveau/nvc0/nve4_compute.c
++++ mesa-26.3.0.aros/src/gallium/drivers/nouveau/nvc0/nve4_compute.c
+@@ -968,7 +968,7 @@
+
+    /* Invalidate all 3D textures because they are aliased. */
+    for (int s = 0; s < 5; s++) {
+-      for (int i = 0; i < nvc0->num_textures[s]; i++)
++      for (unsigned i = 0; i < nvc0->num_textures[s]; i++)
+          nouveau_bufctx_reset(nvc0->bufctx_3d, NVC0_BIND_3D_TEX(s, i));
+       nvc0->textures_dirty[s] = ~0;
+    }
+diff -ruN mesa-26.3.0/src/mesa/main/attrib.c mesa-26.3.0.aros/src/mesa/main/attrib.c
+--- mesa-26.3.0/src/mesa/main/attrib.c
++++ mesa-26.3.0.aros/src/mesa/main/attrib.c
+@@ -1438,7 +1438,7 @@
+       _mesa_DisableClientState(GL_FOG_COORD_ARRAY);
+       _mesa_FogCoordPointer(GL_FLOAT, 0, 0);
+
+-      for (i = 0; i < ctx->Const.MaxTextureCoordUnits; i++) {
++      for (i = 0; (unsigned)i < ctx->Const.MaxTextureCoordUnits; i++) {
+          _mesa_ClientActiveTexture(GL_TEXTURE0 + i);
+          _mesa_DisableClientState(GL_TEXTURE_COORD_ARRAY);
+          _mesa_TexCoordPointer(4, GL_FLOAT, 0, 0);
+@@ -1453,7 +1453,7 @@
+       _mesa_DisableClientState(GL_VERTEX_ARRAY);
+       _mesa_VertexPointer(4, GL_FLOAT, 0, 0);
+
+-      for (i = 0; i < ctx->Const.Program[MESA_SHADER_VERTEX].MaxAttribs; i++) {
++      for (i = 0; (unsigned)i < ctx->Const.Program[MESA_SHADER_VERTEX].MaxAttribs; i++) {
+          _mesa_DisableVertexAttribArray(i);
+          _mesa_VertexAttribPointer(i, 4, GL_FLOAT, GL_FALSE, 0, 0);
+       }
+diff -ruN mesa-26.3.0/src/mesa/main/context.c mesa-26.3.0.aros/src/mesa/main/context.c
+--- mesa-26.3.0/src/mesa/main/context.c
++++ mesa-26.3.0.aros/src/mesa/main/context.c
+@@ -1047,3 +1047,3 @@
+        */
+-      for (i = 0; i < ARRAY_SIZE(ctx->Texture.FixedFuncUnit); i++) {
++      for (i = 0; (size_t)i < ARRAY_SIZE(ctx->Texture.FixedFuncUnit); i++) {
+          struct gl_fixedfunc_texture_unit *texUnit =
+diff -ruN mesa-26.3.0/src/mesa/main/dlist.c mesa-26.3.0.aros/src/mesa/main/dlist.c
+--- mesa-26.3.0/src/mesa/main/dlist.c
++++ mesa-26.3.0.aros/src/mesa/main/dlist.c
+@@ -1080,7 +1080,7 @@
+          case OPCODE_END_OF_LIST:
+             if (dlist->small_list) {
+                unsigned start = dlist->start;
+-               for (int i = 0; i < dlist->count; i++) {
++               for (unsigned i = 0; i < dlist->count; i++) {
+                   util_idalloc_free(&ctx->Shared->small_dlist_store.free_idx,
+                                     start + i);
+                }
+@@ -13247,42 +13247,42 @@
+             switch(n[2].e) {
+                case GL_BYTE:
+                   bptr = (GLbyte *) get_pointer(&n[3]);
+-                  for (unsigned i = 0; i < n[1].i; i++)
++                  for (int i = 0; i < n[1].i; i++)
+                      replace_op_vertex_list_recursively(ctx, _mesa_lookup_list(ctx, (int)bptr[i], true));
+                   break;
+                case GL_UNSIGNED_BYTE:
+                   ubptr = (GLubyte *) get_pointer(&n[3]);
+-                  for (unsigned i = 0; i < n[1].i; i++)
++                  for (int i = 0; i < n[1].i; i++)
+                      replace_op_vertex_list_recursively(ctx, _mesa_lookup_list(ctx, (int)ubptr[i], true));
+                   break;
+                case GL_SHORT:
+                   sptr = (GLshort *) get_pointer(&n[3]);
+-                  for (unsigned i = 0; i < n[1].i; i++)
++                  for (int i = 0; i < n[1].i; i++)
+                      replace_op_vertex_list_recursively(ctx, _mesa_lookup_list(ctx, (int)sptr[i], true));
+                   break;
+                case GL_UNSIGNED_SHORT:
+                   usptr = (GLushort *) get_pointer(&n[3]);
+-                  for (unsigned i = 0; i < n[1].i; i++)
++                  for (int i = 0; i < n[1].i; i++)
+                      replace_op_vertex_list_recursively(ctx, _mesa_lookup_list(ctx, (int)usptr[i], true));
+                   break;
+                case GL_INT:
+                   iptr = (GLint *) get_pointer(&n[3]);
+-                  for (unsigned i = 0; i < n[1].i; i++)
++                  for (int i = 0; i < n[1].i; i++)
+                      replace_op_vertex_list_recursively(ctx, _mesa_lookup_list(ctx, (int)iptr[i], true));
+                   break;
+                case GL_UNSIGNED_INT:
+                   uiptr = (GLuint *) get_pointer(&n[3]);
+-                  for (unsigned i = 0; i < n[1].i; i++)
++                  for (int i = 0; i < n[1].i; i++)
+                      replace_op_vertex_list_recursively(ctx, _mesa_lookup_list(ctx, (int)uiptr[i], true));
+                   break;
+                case GL_FLOAT:
+                   fptr = (GLfloat *) get_pointer(&n[3]);
+-                  for (unsigned i = 0; i < n[1].i; i++)
++                  for (int i = 0; i < n[1].i; i++)
+                      replace_op_vertex_list_recursively(ctx, _mesa_lookup_list(ctx, (int)fptr[i], true));
+                   break;
+                case GL_2_BYTES:
+                   ubptr = (GLubyte *) get_pointer(&n[3]);
+-                  for (unsigned i = 0; i < n[1].i; i++) {
++                  for (int i = 0; i < n[1].i; i++) {
+                      replace_op_vertex_list_recursively(ctx,
+                                                 _mesa_lookup_list(ctx, (int)ubptr[2 * i] * 256 +
+                                                                        (int)ubptr[2 * i + 1], true));
+@@ -13290,7 +13290,7 @@
+                   break;
+                case GL_3_BYTES:
+                   ubptr = (GLubyte *) get_pointer(&n[3]);
+-                  for (unsigned i = 0; i < n[1].i; i++) {
++                  for (int i = 0; i < n[1].i; i++) {
+                      replace_op_vertex_list_recursively(ctx,
+                                                 _mesa_lookup_list(ctx, (int)ubptr[3 * i] * 65536 +
+                                                                   (int)ubptr[3 * i + 1] * 256 +
+@@ -13299,7 +13299,7 @@
+                   break;
+                case GL_4_BYTES:
+                   ubptr = (GLubyte *) get_pointer(&n[3]);
+-                  for (unsigned i = 0; i < n[1].i; i++) {
++                  for (int i = 0; i < n[1].i; i++) {
+                      replace_op_vertex_list_recursively(ctx,
+                                                 _mesa_lookup_list(ctx, (int)ubptr[4 * i] * 16777216 +
+                                                                   (int)ubptr[4 * i + 1] * 65536 +
+@@ -13518,42 +13518,42 @@
+    switch (type) {
+    case GL_BYTE:
+       bptr = (GLbyte *) lists;
+-      for (unsigned i = 0; i < n; i++)
++      for (int i = 0; i < n; i++)
+          execute_list(ctx, base + (int)bptr[i]);
+       break;
+    case GL_UNSIGNED_BYTE:
+       ubptr = (GLubyte *) lists;
+-      for (unsigned i = 0; i < n; i++)
++      for (int i = 0; i < n; i++)
+          execute_list(ctx, base + (int)ubptr[i]);
+       break;
+    case GL_SHORT:
+       sptr = (GLshort *) lists;
+-      for (unsigned i = 0; i < n; i++)
++      for (int i = 0; i < n; i++)
+          execute_list(ctx, base + (int)sptr[i]);
+       break;
+    case GL_UNSIGNED_SHORT:
+       usptr = (GLushort *) lists;
+-      for (unsigned i = 0; i < n; i++)
++      for (int i = 0; i < n; i++)
+          execute_list(ctx, base + (int)usptr[i]);
+       break;
+    case GL_INT:
+       iptr = (GLint *) lists;
+-      for (unsigned i = 0; i < n; i++)
++      for (int i = 0; i < n; i++)
+          execute_list(ctx, base + (int)iptr[i]);
+       break;
+    case GL_UNSIGNED_INT:
+       uiptr = (GLuint *) lists;
+-      for (unsigned i = 0; i < n; i++)
++      for (int i = 0; i < n; i++)
+          execute_list(ctx, base + (int)uiptr[i]);
+       break;
+    case GL_FLOAT:
+       fptr = (GLfloat *) lists;
+-      for (unsigned i = 0; i < n; i++)
++      for (int i = 0; i < n; i++)
+          execute_list(ctx, base + (int)fptr[i]);
+       break;
+    case GL_2_BYTES:
+       ubptr = (GLubyte *) lists;
+-      for (unsigned i = 0; i < n; i++) {
++      for (int i = 0; i < n; i++) {
+          execute_list(ctx, base +
+                       (int)ubptr[2 * i] * 256 +
+                       (int)ubptr[2 * i + 1]);
+@@ -13561,7 +13561,7 @@
+       break;
+    case GL_3_BYTES:
+       ubptr = (GLubyte *) lists;
+-      for (unsigned i = 0; i < n; i++) {
++      for (int i = 0; i < n; i++) {
+          execute_list(ctx, base +
+                       (int)ubptr[3 * i] * 65536 +
+                       (int)ubptr[3 * i + 1] * 256 +
+@@ -13570,7 +13570,7 @@
+       break;
+    case GL_4_BYTES:
+       ubptr = (GLubyte *) lists;
+-      for (unsigned i = 0; i < n; i++) {
++      for (int i = 0; i < n; i++) {
+          execute_list(ctx, base +
+                       (int)ubptr[4 * i] * 16777216 +
+                       (int)ubptr[4 * i + 1] * 65536 +
+diff -ruN mesa-26.3.0/src/mesa/main/draw.c mesa-26.3.0.aros/src/mesa/main/draw.c
+--- mesa-26.3.0/src/mesa/main/draw.c
++++ mesa-26.3.0.aros/src/mesa/main/draw.c
+@@ -2419,7 +2419,7 @@
+       /* Packed section end. */
+
+       const uint8_t *ptr = (const uint8_t *) indirect;
+-      for (unsigned i = 0; i < primcount; i++) {
++      for (int i = 0; i < primcount; i++) {
+          DrawArraysIndirectCommand *cmd = (DrawArraysIndirectCommand *) ptr;
+
+          info.start_instance = cmd->baseInstance;
+@@ -2519,7 +2519,7 @@
+          return;
+
+       const uint8_t *ptr = (const uint8_t *) indirect;
+-      for (unsigned i = 0; i < primcount; i++) {
++      for (int i = 0; i < primcount; i++) {
+          DrawElementsIndirectCommand *cmd = (DrawElementsIndirectCommand*)ptr;
+
+          info.start_instance = cmd->baseInstance;
+diff -ruN mesa-26.3.0/src/mesa/main/draw_validate.c mesa-26.3.0.aros/src/mesa/main/draw_validate.c
+--- mesa-26.3.0/src/mesa/main/draw_validate.c
++++ mesa-26.3.0.aros/src/mesa/main/draw_validate.c
+@@ -181,7 +181,7 @@
+    struct gl_program *vp = ctx->_Shader->CurrentProgram[MESA_SHADER_VERTEX];
+    if (vp) {
+       unsigned num_views = util_bitcount(vp->info.view_mask);
+-      for (int i = 0; i < ctx->DrawBuffer->_NumColorDrawBuffers; i++) {
++      for (unsigned i = 0; i < ctx->DrawBuffer->_NumColorDrawBuffers; i++) {
+          gl_buffer_index buf = ctx->DrawBuffer->_ColorDrawBufferIndexes[i];
+          if (buf != BUFFER_NONE) {
+             struct gl_renderbuffer *rb = ctx->DrawBuffer->Attachment[buf].Renderbuffer;
+diff -ruN mesa-26.3.0/src/mesa/main/enable.c mesa-26.3.0.aros/src/mesa/main/enable.c
+--- mesa-26.3.0/src/mesa/main/enable.c
++++ mesa-26.3.0.aros/src/mesa/main/enable.c
+@@ -440,7 +440,7 @@
+        *     a user-defined framebuffer and the draw buffer for any color
+        *     output other than color output zero is not NONE."
+        */
+-      for (int i = 1; i < fb->_NumColorDrawBuffers; i++) {
++      for (unsigned i = 1; i < fb->_NumColorDrawBuffers; i++) {
+          if (fb->_ColorDrawBufferIndexes[i] != BUFFER_NONE) {
+             _mesa_error(ctx, GL_INVALID_OPERATION,
+                         "%s: too many draw buffers", func);
+diff -ruN mesa-26.3.0/src/mesa/main/feedback.c mesa-26.3.0.aros/src/mesa/main/feedback.c
+--- mesa-26.3.0/src/mesa/main/feedback.c
++++ mesa-26.3.0.aros/src/mesa/main/feedback.c
+@@ -346,7 +346,7 @@
+
+       unsigned index = 0;
+       unsigned *save = s->SaveBuffer;
+-      for (int i = 0; i < s->SavedStackNum; i++) {
++      for (unsigned i = 0; i < s->SavedStackNum; i++) {
+          uint8_t *metadata = (uint8_t *)(save++);
+
+          unsigned zmin, zmax;
+@@ -409,7 +409,7 @@
+       write_record(ctx, s->NameStackDepth);
+       write_record(ctx, zmin);
+       write_record(ctx, zmax);
+-      for (int i = 0; i < s->NameStackDepth; i++)
++      for (unsigned i = 0; i < s->NameStackDepth; i++)
+          write_record(ctx, s->NameStack[i]);
+
+       s->HitFlag = GL_FALSE;
+diff -ruN mesa-26.3.0/src/mesa/main/format_utils.c mesa-26.3.0.aros/src/mesa/main/format_utils.c
+--- mesa-26.3.0/src/mesa/main/format_utils.c
++++ mesa-26.3.0.aros/src/mesa/main/format_utils.c
+@@ -210,11 +210,11 @@
+       /* use 64-bit word to swizzle two 32-bit pixels.  We need 8-byte
+        * alignment for src/dst addresses and strides.
+        */
+-      for (row = 0; row < height; row++) {
++      for (row = 0; (size_t)row < height; row++) {
+          const GLuint64 *s = (const GLuint64 *) src;
+          GLuint64 *d = (GLuint64 *) dst;
+          int i;
+-         for (i = 0; i < width/2; i++) {
++         for (i = 0; (size_t)i < width/2; i++) {
+             d[i] = ( (s[i] & 0xff00ff00ff00ff00) |
+                     ((s[i] &       0xff000000ff) << 16) |
+                     ((s[i] &   0xff000000ff0000) >> 16));
+@@ -231,11 +231,11 @@
+          dst += dst_stride;
+       }
+    } else {
+-      for (row = 0; row < height; row++) {
++      for (row = 0; (size_t)row < height; row++) {
+          const GLuint *s = (const GLuint *) src;
+          GLuint *d = (GLuint *) dst;
+          int i;
+-         for (i = 0; i < width; i++) {
++         for (i = 0; (size_t)i < width; i++) {
+             d[i] = ( (s[i] & 0xff00ff00) |
+                     ((s[i] &       0xff) << 16) |
+                     ((s[i] &   0xff0000) >> 16));
+diff -ruN mesa-26.3.0/src/mesa/main/glspirv.c mesa-26.3.0.aros/src/mesa/main/glspirv.c
+--- mesa-26.3.0/src/mesa/main/glspirv.c
++++ mesa-26.3.0.aros/src/mesa/main/glspirv.c
+@@ -107,7 +107,7 @@
+    module->Length = length;
+    memcpy(&module->Binary[0], binary, length);
+
+-   for (int i = 0; i < n; ++i) {
++   for (unsigned i = 0; i < n; ++i) {
+       struct gl_shader *sh = shaders[i];
+
+       spirv_data = rzalloc(NULL, struct gl_shader_spirv_data);
+diff -ruN mesa-26.3.0/src/mesa/main/glthread_bufferobj.c mesa-26.3.0.aros/src/mesa/main/glthread_bufferobj.c
+--- mesa-26.3.0/src/mesa/main/glthread_bufferobj.c
++++ mesa-26.3.0.aros/src/mesa/main/glthread_bufferobj.c
+@@ -304,7 +304,7 @@
+    if (!buffers || n < 0)
+       return;
+
+-   for (unsigned i = 0; i < n; i++) {
++   for (int i = 0; i < n; i++) {
+       GLuint id = buffers[i];
+
+       if (id == glthread->CurrentArrayBufferName)
+diff -ruN mesa-26.3.0/src/mesa/main/glthread_draw.c mesa-26.3.0.aros/src/mesa/main/glthread_draw.c
+--- mesa-26.3.0/src/mesa/main/glthread_draw.c
++++ mesa-26.3.0.aros/src/mesa/main/glthread_draw.c
+@@ -1185,7 +1185,7 @@
+       bool synced = false;
+
+       /* Compute the index bounds. */
+-      for (unsigned i = 0; i < draw_count; i++) {
++      for (int i = 0; i < draw_count; i++) {
+          GLsizei vertex_count = count[i];
+
+          if (vertex_count < 0) {
+@@ -1234,7 +1234,7 @@
+       }
+    } else if (has_user_indices) {
+       /* Only compute total_count for the upload of indices. */
+-      for (unsigned i = 0; i < draw_count; i++) {
++      for (int i = 0; i < draw_count; i++) {
+          GLsizei vertex_count = count[i];
+
+          if (vertex_count < 0) {
+diff -ruN mesa-26.3.0/src/mesa/main/glthread_marshal.h mesa-26.3.0.aros/src/mesa/main/glthread_marshal.h
+--- mesa-26.3.0/src/mesa/main/glthread_marshal.h
++++ mesa-26.3.0.aros/src/mesa/main/glthread_marshal.h
+@@ -839,42 +839,42 @@
+    switch (type) {
+    case GL_BYTE:
+       bptr = (GLbyte *) lists;
+-      for (unsigned i = 0; i < n; i++)
++      for (GLsizei i = 0; i < n; i++)
+          _mesa_glthread_CallList(ctx, base + bptr[i]);
+       break;
+    case GL_UNSIGNED_BYTE:
+       ubptr = (GLubyte *) lists;
+-      for (unsigned i = 0; i < n; i++)
++      for (GLsizei i = 0; i < n; i++)
+          _mesa_glthread_CallList(ctx, base + ubptr[i]);
+       break;
+    case GL_SHORT:
+       sptr = (GLshort *) lists;
+-      for (unsigned i = 0; i < n; i++)
++      for (GLsizei i = 0; i < n; i++)
+          _mesa_glthread_CallList(ctx, base + sptr[i]);
+       break;
+    case GL_UNSIGNED_SHORT:
+       usptr = (GLushort *) lists;
+-      for (unsigned i = 0; i < n; i++)
++      for (GLsizei i = 0; i < n; i++)
+          _mesa_glthread_CallList(ctx, base + usptr[i]);
+       break;
+    case GL_INT:
+       iptr = (GLint *) lists;
+-      for (unsigned i = 0; i < n; i++)
++      for (GLsizei i = 0; i < n; i++)
+          _mesa_glthread_CallList(ctx, base + iptr[i]);
+       break;
+    case GL_UNSIGNED_INT:
+       uiptr = (GLuint *) lists;
+-      for (unsigned i = 0; i < n; i++)
++      for (GLsizei i = 0; i < n; i++)
+          _mesa_glthread_CallList(ctx, base + uiptr[i]);
+       break;
+    case GL_FLOAT:
+       fptr = (GLfloat *) lists;
+-      for (unsigned i = 0; i < n; i++)
++      for (GLsizei i = 0; i < n; i++)
+          _mesa_glthread_CallList(ctx, base + fptr[i]);
+       break;
+    case GL_2_BYTES:
+       ubptr = (GLubyte *) lists;
+-      for (unsigned i = 0; i < n; i++) {
++      for (GLsizei i = 0; i < n; i++) {
+          _mesa_glthread_CallList(ctx, base +
+                                  (GLint)ubptr[2 * i] * 256 +
+                                  (GLint)ubptr[2 * i + 1]);
+@@ -882,7 +882,7 @@
+       break;
+    case GL_3_BYTES:
+       ubptr = (GLubyte *) lists;
+-      for (unsigned i = 0; i < n; i++) {
++      for (GLsizei i = 0; i < n; i++) {
+          _mesa_glthread_CallList(ctx, base +
+                                  (GLint)ubptr[3 * i] * 65536 +
+                                  (GLint)ubptr[3 * i + 1] * 256 +
+@@ -891,7 +891,7 @@
+       break;
+    case GL_4_BYTES:
+       ubptr = (GLubyte *) lists;
+-      for (unsigned i = 0; i < n; i++) {
++      for (GLsizei i = 0; i < n; i++) {
+          _mesa_glthread_CallList(ctx, base +
+                                  (GLint)ubptr[4 * i] * 16777216 +
+                                  (GLint)ubptr[4 * i + 1] * 65536 +
+diff -ruN mesa-26.3.0/src/mesa/main/glthread_varray.c mesa-26.3.0.aros/src/mesa/main/glthread_varray.c
+--- mesa-26.3.0/src/mesa/main/glthread_varray.c
++++ mesa-26.3.0.aros/src/mesa/main/glthread_varray.c
+@@ -513,7 +513,7 @@
+    if (!vao)
+       return;
+
+-   for (unsigned i = 0; i < count; i++) {
++   for (int i = 0; i < count; i++) {
+       bind_vertex_buffer(glthread, vao, first + i, buffers[i], offsets[i],
+                          strides[i]);
+    }
+diff -ruN mesa-26.3.0/src/mesa/main/hash.c mesa-26.3.0.aros/src/mesa/main/hash.c
+--- mesa-26.3.0/src/mesa/main/hash.c
++++ mesa-26.3.0.aros/src/mesa/main/hash.c
+@@ -194,7 +194,7 @@
+ bool
+ _mesa_HashFindFreeKeys(struct _mesa_HashTable *table, GLuint* keys, GLuint numKeys)
+ {
+-   for (int i = 0; i < numKeys; i++)
++   for (unsigned i = 0; i < numKeys; i++)
+       keys[i] = util_idalloc_sparse_alloc(&table->id_alloc);
+
+    return true;
+diff -ruN mesa-26.3.0/src/mesa/main/mipmap.c mesa-26.3.0.aros/src/mesa/main/mipmap.c
+--- mesa-26.3.0/src/mesa/main/mipmap.c
++++ mesa-26.3.0.aros/src/mesa/main/mipmap.c
+@@ -92,11 +92,11 @@
+    util_format_unpack_z_float(format, rowB, srcRowB, srcWidth);
+
+    if (srcWidth == dstWidth) {
+-      for (unsigned i = 0; i < dstWidth; ++i) {
++      for (int i = 0; i < dstWidth; ++i) {
+          result[i] = (rowA[i] + rowB[i]) / 2;
+       }
+    } else {
+-      for (unsigned i = 0; i < dstWidth; ++i) {
++      for (int i = 0; i < dstWidth; ++i) {
+          result[i] = (rowA[i * 2 + 0] + rowA[i * 2 + 1] +
+                       rowB[i * 2 + 0] + rowB[i * 2 + 1]) / 4;
+       }
+@@ -128,13 +128,13 @@
+    unpack->unpack_rgba_8unorm(rowB, srcRowB, srcWidth);
+
+    if (srcWidth == dstWidth) {
+-      for (unsigned i = 0; i < dstWidth; ++i) {
++      for (int i = 0; i < dstWidth; ++i) {
+          int idx = i * 4;
+          for (unsigned c = 0; c < 4; ++c)
+             result[idx + c] = (rowA[idx + c] + rowB[idx + c]) / 2;
+       }
+    } else {
+-      for (unsigned i = 0; i < dstWidth; ++i) {
++      for (int i = 0; i < dstWidth; ++i) {
+          int idx = i * 2 * 4;
+          for (unsigned c = 0; c < 4; ++c) {
+             result[i * 4 + c] = (rowA[idx + c] + rowA[idx + 4 + c] +
+@@ -162,12 +162,12 @@
+    util_format_unpack_rgba(format, rowB, srcRowB, srcWidth);
+
+    if (srcWidth == dstWidth) {
+-      for (unsigned i = 0; i < dstWidth; ++i) {
++      for (int i = 0; i < dstWidth; ++i) {
+          for (unsigned c = 0; c < 4; ++c)
+             result[i][c] = (rowA[i][c] + rowB[i][c]) / 2;
+       }
+    } else {
+-      for (unsigned i = 0; i < dstWidth; ++i) {
++      for (int i = 0; i < dstWidth; ++i) {
+          int idx = i * 2;
+          for (unsigned c = 0; c < 4; ++c)
+             result[i][c] = (rowA[idx][c] + rowA[idx + 1][c] +
+diff -ruN mesa-26.3.0/src/mesa/main/pbo.c mesa-26.3.0.aros/src/mesa/main/pbo.c
+--- mesa-26.3.0/src/mesa/main/pbo.c
++++ mesa-26.3.0.aros/src/mesa/main/pbo.c
+@@ -228,8 +228,10 @@
+       return true;
+    }
+
+-   if ((const GLubyte *) pixels + imageSize >
+-       ((const GLubyte *) 0) + unpack->BufferObj->Size) {
++   const uintptr_t offset = (uintptr_t)pixels;
++   const GLsizeiptr capacity = unpack->BufferObj->Size;
++   if (capacity < 0 || offset > (uintptr_t)capacity ||
++       imageSize > (uintptr_t)capacity - offset) {
+       /* out of bounds read! */
+       _mesa_error(ctx, GL_INVALID_OPERATION, "%s(invalid PBO access)",
+                   where);
+diff -ruN mesa-26.3.0/src/mesa/main/performance_monitor.c mesa-26.3.0.aros/src/mesa/main/performance_monitor.c
+--- mesa-26.3.0/src/mesa/main/performance_monitor.c
++++ mesa-26.3.0.aros/src/mesa/main/performance_monitor.c
+@@ -76,7 +76,7 @@
+    st_flush_bitmap_cache(st_context(ctx));
+
+    /* Determine the number of active counters. */
+-   for (gid = 0; gid < ctx->PerfMonitor.NumGroups; gid++) {
++   for (gid = 0; (unsigned)gid < ctx->PerfMonitor.NumGroups; gid++) {
+       const struct gl_perf_monitor_group *g = &ctx->PerfMonitor.Groups[gid];
+
+       if (m->ActiveGroups[gid] > g->MaxActiveCounters) {
+@@ -108,7 +108,7 @@
+    }
+
+    /* Create a query for each active counter. */
+-   for (gid = 0; gid < ctx->PerfMonitor.NumGroups; gid++) {
++   for (gid = 0; (unsigned)gid < ctx->PerfMonitor.NumGroups; gid++) {
+       const struct gl_perf_monitor_group *g = &ctx->PerfMonitor.Groups[gid];
+
+       BITSET_FOREACH_SET(cid, m->ActiveCounters[gid], g->NumCounters) {
+@@ -340,7 +340,7 @@
+    struct gl_perf_monitor_state *perfmon = &ctx->PerfMonitor;
+    int gid;
+
+-   for (gid = 0; gid < perfmon->NumGroups; gid++) {
++   for (gid = 0; (unsigned)gid < perfmon->NumGroups; gid++) {
+       FREE((void *)perfmon->Groups[gid].Counters);
+    }
+    FREE((void *)perfmon->Groups);
+diff -ruN mesa-26.3.0/src/mesa/main/shaderapi.c mesa-26.3.0.aros/src/mesa/main/shaderapi.c
+--- mesa-26.3.0/src/mesa/main/shaderapi.c
++++ mesa-26.3.0.aros/src/mesa/main/shaderapi.c
+@@ -1323,7 +1323,7 @@
+    /* Capture .shader_test files. */
+    const char *capture_path = _mesa_get_shader_capture_path();
+
+-   if (shProg->Name != 0 && shProg->Name != ~0 && capture_path != NULL) {
++   if (shProg->Name != 0 && shProg->Name != ~0U && capture_path != NULL) {
+       /* Find an unused filename. */
+       FILE *file = NULL;
+       char *filename = NULL;
+@@ -2916,7 +2916,7 @@
+       if (res) {
+          uni = res->Data;
+          count = 0;
+-         for (i = 0; i < p->sh.NumSubroutineFunctions; i++) {
++         for (i = 0; (unsigned)i < p->sh.NumSubroutineFunctions; i++) {
+             struct gl_subroutine_function *fn = &p->sh.SubroutineFunctions[i];
+             for (j = 0; j < fn->num_compat_types; j++) {
+                if (fn->types[j] == uni->type) {
+@@ -3064,7 +3064,7 @@
+             return;
+          }
+
+-         for (f = 0; f < p->sh.NumSubroutineFunctions; f++) {
++         for (f = 0; (unsigned)f < p->sh.NumSubroutineFunctions; f++) {
+             if (p->sh.SubroutineFunctions[f].index == indices[j])
+                subfn = &p->sh.SubroutineFunctions[f];
+          }
+@@ -3751,7 +3751,7 @@
+ {
+    int i, j;
+
+-   for (i = 0; i < p->sh.NumSubroutineFunctions; i++) {
++   for (i = 0; (unsigned)i < p->sh.NumSubroutineFunctions; i++) {
+       struct gl_subroutine_function *fn = &p->sh.SubroutineFunctions[i];
+       for (j = 0; j < fn->num_compat_types; j++) {
+          if (fn->types[j] == type)
+@@ -3814,7 +3814,7 @@
+       binding->NumIndex = p->sh.NumSubroutineUniformRemapTable;
+    }
+
+-   for (int i = 0; i < p->sh.NumSubroutineUniformRemapTable; i++) {
++   for (unsigned i = 0; i < p->sh.NumSubroutineUniformRemapTable; i++) {
+       struct gl_uniform_storage *uni = p->sh.SubroutineUniformRemapTable[i];
+
+       if (!uni)
+diff -ruN mesa-26.3.0/src/mesa/main/shaderimage.c mesa-26.3.0.aros/src/mesa/main/shaderimage.c
+--- mesa-26.3.0/src/mesa/main/shaderimage.c
++++ mesa-26.3.0.aros/src/mesa/main/shaderimage.c
+@@ -786,3 +786,3 @@
+
+-   for (i = 0; i < count; i++) {
++   for (i = 0; (unsigned)i < count; i++) {
+       struct gl_image_unit *u = &ctx->ImageUnits[first + i];
+diff -ruN mesa-26.3.0/src/mesa/main/texstate.c mesa-26.3.0.aros/src/mesa/main/texstate.c
+--- mesa-26.3.0/src/mesa/main/texstate.c
++++ mesa-26.3.0.aros/src/mesa/main/texstate.c
+@@ -710,7 +710,7 @@
+ {
+    int unit;
+
+-   for (unit = 0; unit < ctx->Const.MaxTextureUnits; unit++) {
++   for (unit = 0; (unsigned)unit < ctx->Const.MaxTextureUnits; unit++) {
+       struct gl_texture_unit *texUnit = &ctx->Texture.Unit[unit];
+       struct gl_fixedfunc_texture_unit *fftexUnit =
+          &ctx->Texture.FixedFuncUnit[unit];
+diff -ruN mesa-26.3.0/src/mesa/main/texstorage.c mesa-26.3.0.aros/src/mesa/main/texstorage.c
+--- mesa-26.3.0/src/mesa/main/texstorage.c
++++ mesa-26.3.0.aros/src/mesa/main/texstorage.c
+@@ -191,7 +191,7 @@
+    GLint level;
+    GLuint face;
+
+-   for (level = 0; level < ARRAY_SIZE(texObj->Image[0]); level++) {
++   for (level = 0; (size_t)level < ARRAY_SIZE(texObj->Image[0]); level++) {
+       for (face = 0; face < numFaces; face++) {
+          struct gl_texture_image *texImage =
+             get_tex_image(ctx, texObj, face, level);
+@@ -214,7 +214,7 @@
+ update_fbo_texture(struct gl_context *ctx, struct gl_texture_object *texObj)
+ {
+    const unsigned numFaces = _mesa_num_tex_faces(texObj->Target);
+-   for (int level = 0; level < ARRAY_SIZE(texObj->Image[0]); level++) {
++   for (size_t level = 0; level < ARRAY_SIZE(texObj->Image[0]); level++) {
+       for (unsigned face = 0; face < numFaces; face++)
+          _mesa_update_fbo_texture(ctx, texObj, face, level);
+    }
+diff -ruN mesa-26.3.0/src/mesa/program/program.c mesa-26.3.0.aros/src/mesa/program/program.c
+--- mesa-26.3.0/src/mesa/program/program.c
++++ mesa-26.3.0.aros/src/mesa/program/program.c
+@@ -446,3 +446,3 @@
+    /* Fix src indices after sorting. */
+-   for (unsigned i = 0; i < num_instr; i++) {
++   for (int i = 0; i < num_instr; i++) {
+       struct prog_instruction *inst = instrs + i;
+diff -ruN mesa-26.3.0/src/mesa/state_tracker/st_atifs_to_nir.c mesa-26.3.0.aros/src/mesa/state_tracker/st_atifs_to_nir.c
+--- mesa-26.3.0/src/mesa/state_tracker/st_atifs_to_nir.c
++++ mesa-26.3.0.aros/src/mesa/state_tracker/st_atifs_to_nir.c
+@@ -214,7 +214,7 @@
+                 bool alpha)
+ {
+    nir_def *src[3] = {0};
+-   for (int i = 0; i < inst->ArgCount[alpha]; i++)
++   for (unsigned i = 0; i < inst->ArgCount[alpha]; i++)
+       src[i] = prepare_argument(t, inst, i, alpha);
+
+    switch (inst->Opcode[alpha]) {
+diff -ruN mesa-26.3.0/src/mesa/state_tracker/st_atom_atomicbuf.c mesa-26.3.0.aros/src/mesa/state_tracker/st_atom_atomicbuf.c
+--- mesa-26.3.0/src/mesa/state_tracker/st_atom_atomicbuf.c
++++ mesa-26.3.0.aros/src/mesa/state_tracker/st_atom_atomicbuf.c
+@@ -182,7 +182,7 @@
+
+    count = MIN2(st->ctx->Const.MaxAtomicBufferBindings, PIPE_MAX_HW_ATOMIC_BUFFERS);
+
+-   for (i = 0; i < count; i++)
++   for (i = 0; (unsigned)i < count; i++)
+       st_binding_to_sb(&st->ctx->AtomicBufferBindings[i], &buffers[i], 1);
+
+    st->pipe->set_hw_atomic_buffers(st->pipe, 0, count, buffers);
+diff -ruN mesa-26.3.0/src/mesa/state_tracker/st_cb_copyimage.c mesa-26.3.0.aros/src/mesa/state_tracker/st_cb_copyimage.c
+--- mesa-26.3.0/src/mesa/state_tracker/st_cb_copyimage.c
++++ mesa-26.3.0.aros/src/mesa/state_tracker/st_cb_copyimage.c
+@@ -648,7 +648,7 @@
+       }
+    }
+
+-   for (int y = 0; y < lines; y++) {
++   for (unsigned y = 0; y < lines; y++) {
+       memcpy(dst, src, line_bytes);
+       dst += dst_stride;
+       src += src_stride;
+diff -ruN mesa-26.3.0/src/mesa/state_tracker/st_cb_texture.c mesa-26.3.0.aros/src/mesa/state_tracker/st_cb_texture.c
+--- mesa-26.3.0/src/mesa/state_tracker/st_cb_texture.c
++++ mesa-26.3.0.aros/src/mesa/state_tracker/st_cb_texture.c
+@@ -645,7 +645,7 @@
+    unsigned x_blocks = (src_width + blk_w - 1) / blk_w;
+    unsigned y_blocks = (src_height + blk_h - 1) / blk_h;
+
+-   for (int y = 0; y < y_blocks; y++) {
++   for (unsigned y = 0; y < y_blocks; y++) {
+       /* An ASTC block is stored in little endian mode. The byte that
+        * contains bits 0..7 is stored at the lower address in memory.
+        */
+@@ -661,7 +661,7 @@
+       } *blocks = (struct astc_block *) src;
+
+       /* Iterate over every copied block in the row */
+-      for (int x = 0; x < x_blocks; x++) {
++      for (unsigned x = 0; x < x_blocks; x++) {
+          /* Check if the header matches that of an LDR void-extent block */
+          if ((blocks[x].header & 0xfff) == 0xDFC) {
+             struct astc_block flushed_block = {
+diff -ruN mesa-26.3.0/src/mesa/state_tracker/st_pbo_compute.c mesa-26.3.0.aros/src/mesa/state_tracker/st_pbo_compute.c
+--- mesa-26.3.0/src/mesa/state_tracker/st_pbo_compute.c
++++ mesa-26.3.0.aros/src/mesa/state_tracker/st_pbo_compute.c
+@@ -1222,8 +1222,8 @@
+       packing.ImageHeight = 0;
+       packing.SkipImages = 0;
+
+-      for (unsigned z = 0; z < depth; z++) {
+-         for (unsigned y = 0; y < height; y++) {
++      for (int z = 0; z < depth; z++) {
++         for (int y = 0; y < height; y++) {
+             GLubyte *dstpx = _mesa_image_address(dim, pack, pixels,
+                                                  width, height, format, type,
+                                                  z, y, 0);
+diff -ruN mesa-26.3.0/src/mesa/state_tracker/st_program.c mesa-26.3.0.aros/src/mesa/state_tracker/st_program.c
+--- mesa-26.3.0/src/mesa/state_tracker/st_program.c
++++ mesa-26.3.0.aros/src/mesa/state_tracker/st_program.c
+@@ -1530,3 +1530,3 @@
+       if (prog->ati_fs) {
+-         for (int i = 0; i < ARRAY_SIZE(key.texture_index); i++)
++         for (size_t i = 0; i < ARRAY_SIZE(key.texture_index); i++)
+             key.texture_index[i] = TEXTURE_2D_INDEX;
+diff -ruN mesa-26.3.0/src/mesa/state_tracker/st_texture.c mesa-26.3.0.aros/src/mesa/state_tracker/st_texture.c
+--- mesa-26.3.0/src/mesa/state_tracker/st_texture.c
++++ mesa-26.3.0.aros/src/mesa/state_tracker/st_texture.c
+@@ -594,7 +594,7 @@
+    if (likely(!prog->sh.HasBoundBindlessSampler))
+       return;
+
+-   for (i = 0; i < prog->sh.NumBindlessSamplers; i++) {
++   for (i = 0; (unsigned)i < prog->sh.NumBindlessSamplers; i++) {
+       struct gl_bindless_sampler *sampler = &prog->sh.BindlessSamplers[i];
+
+       if (!sampler->bound)
+@@ -641,7 +641,7 @@
+    if (likely(!prog->sh.HasBoundBindlessImage))
+       return;
+
+-   for (i = 0; i < prog->sh.NumBindlessImages; i++) {
++   for (i = 0; (unsigned)i < prog->sh.NumBindlessImages; i++) {
+       struct gl_bindless_image *image = &prog->sh.BindlessImages[i];
+
+       if (!image->bound)
+diff -ruN mesa-26.3.0/src/mesa/vbo/vbo_attrib_tmp.h mesa-26.3.0.aros/src/mesa/vbo/vbo_attrib_tmp.h
+--- mesa-26.3.0/src/mesa/vbo/vbo_attrib_tmp.h
++++ mesa-26.3.0.aros/src/mesa/vbo/vbo_attrib_tmp.h
+@@ -979,7 +979,9 @@
+ TAG(VertexAttribs1hvNV)(GLuint index, GLsizei n, const GLhalfNV *v)
+ {
+    GET_CURRENT_CONTEXT(ctx);
+-   n = MIN2(n, VBO_ATTRIB_MAX - index);
++   if (n <= 0 || index >= VBO_ATTRIB_MAX)
++      return;
++   n = MIN2(n, (GLsizei)(VBO_ATTRIB_MAX - index));
+    for (GLint attr_index = n - 1; attr_index >= 0; attr_index--)
+       ATTR1H(index + attr_index, v[attr_index]);
+ }
+@@ -988,7 +990,9 @@
+ TAG(VertexAttribs2hvNV)(GLuint index, GLsizei n, const GLhalfNV *v)
+ {
+    GET_CURRENT_CONTEXT(ctx);
+-   n = MIN2(n, VBO_ATTRIB_MAX - index);
++   if (n <= 0 || index >= VBO_ATTRIB_MAX)
++      return;
++   n = MIN2(n, (GLsizei)(VBO_ATTRIB_MAX - index));
+    for (GLint i = n - 1; i >= 0; i--)
+       ATTR2H(index + i, v[2 * i], v[2 * i + 1]);
+ }
+@@ -997,7 +1001,9 @@
+ TAG(VertexAttribs3hvNV)(GLuint index, GLsizei n, const GLhalfNV *v)
+ {
+    GET_CURRENT_CONTEXT(ctx);
+-   n = MIN2(n, VBO_ATTRIB_MAX - index);
++   if (n <= 0 || index >= VBO_ATTRIB_MAX)
++      return;
++   n = MIN2(n, (GLsizei)(VBO_ATTRIB_MAX - index));
+    for (GLint i = n - 1; i >= 0; i--)
+       ATTR3H(index + i, v[3 * i], v[3 * i + 1], v[3 * i + 2]);
+ }
+@@ -1007,7 +1013,9 @@
+ TAG(VertexAttribs4hvNV)(GLuint index, GLsizei n, const GLhalfNV *v)
+ {
+    GET_CURRENT_CONTEXT(ctx);
+-   n = MIN2(n, VBO_ATTRIB_MAX - index);
++   if (n <= 0 || index >= VBO_ATTRIB_MAX)
++      return;
++   n = MIN2(n, (GLsizei)(VBO_ATTRIB_MAX - index));
+    for (GLint i = n - 1; i >= 0; i--)
+       ATTR4H(index + i, v[4 * i], v[4 * i + 1], v[4 * i + 2], v[4 * i + 3]);
+ }
+@@ -1281,7 +1289,9 @@
+ {
+    GET_CURRENT_CONTEXT(ctx);
+    GLint i;
+-   n = MIN2(n, VBO_ATTRIB_MAX - index);
++   if (n <= 0 || index >= VBO_ATTRIB_MAX)
++      return;
++   n = MIN2(n, (GLsizei)(VBO_ATTRIB_MAX - index));
+    for (i = n - 1; i >= 0; i--)
+       ATTR1F(index + i, (GLfloat) v[i]);
+ }
+@@ -1291,7 +1301,9 @@
+ {
+    GET_CURRENT_CONTEXT(ctx);
+    GLint i;
+-   n = MIN2(n, VBO_ATTRIB_MAX - index);
++   if (n <= 0 || index >= VBO_ATTRIB_MAX)
++      return;
++   n = MIN2(n, (GLsizei)(VBO_ATTRIB_MAX - index));
+    for (i = n - 1; i >= 0; i--)
+       ATTR1F(index + i, v[i]);
+ }
+@@ -1301,7 +1313,9 @@
+ {
+    GET_CURRENT_CONTEXT(ctx);
+    GLint i;
+-   n = MIN2(n, VBO_ATTRIB_MAX - index);
++   if (n <= 0 || index >= VBO_ATTRIB_MAX)
++      return;
++   n = MIN2(n, (GLsizei)(VBO_ATTRIB_MAX - index));
+    for (i = n - 1; i >= 0; i--)
+       ATTR1F(index + i, (GLfloat) v[i]);
+ }
+@@ -1311,7 +1325,9 @@
+ {
+    GET_CURRENT_CONTEXT(ctx);
+    GLint i;
+-   n = MIN2(n, VBO_ATTRIB_MAX - index);
++   if (n <= 0 || index >= VBO_ATTRIB_MAX)
++      return;
++   n = MIN2(n, (GLsizei)(VBO_ATTRIB_MAX - index));
+    for (i = n - 1; i >= 0; i--)
+       ATTR2F(index + i, (GLfloat) v[2 * i], (GLfloat) v[2 * i + 1]);
+ }
+@@ -1321,7 +1337,9 @@
+ {
+    GET_CURRENT_CONTEXT(ctx);
+    GLint i;
+-   n = MIN2(n, VBO_ATTRIB_MAX - index);
++   if (n <= 0 || index >= VBO_ATTRIB_MAX)
++      return;
++   n = MIN2(n, (GLsizei)(VBO_ATTRIB_MAX - index));
+    for (i = n - 1; i >= 0; i--)
+       ATTR2F(index + i, v[2 * i], v[2 * i + 1]);
+ }
+@@ -1331,7 +1349,9 @@
+ {
+    GET_CURRENT_CONTEXT(ctx);
+    GLint i;
+-   n = MIN2(n, VBO_ATTRIB_MAX - index);
++   if (n <= 0 || index >= VBO_ATTRIB_MAX)
++      return;
++   n = MIN2(n, (GLsizei)(VBO_ATTRIB_MAX - index));
+    for (i = n - 1; i >= 0; i--)
+       ATTR2F(index + i, (GLfloat) v[2 * i], (GLfloat) v[2 * i + 1]);
+ }
+@@ -1341,7 +1361,9 @@
+ {
+    GET_CURRENT_CONTEXT(ctx);
+    GLint i;
+-   n = MIN2(n, VBO_ATTRIB_MAX - index);
++   if (n <= 0 || index >= VBO_ATTRIB_MAX)
++      return;
++   n = MIN2(n, (GLsizei)(VBO_ATTRIB_MAX - index));
+    for (i = n - 1; i >= 0; i--)
+       ATTR3F(index + i, (GLfloat) v[3 * i], (GLfloat) v[3 * i + 1], (GLfloat) v[3 * i + 2]);
+ }
+@@ -1351,7 +1373,9 @@
+ {
+    GET_CURRENT_CONTEXT(ctx);
+    GLint i;
+-   n = MIN2(n, VBO_ATTRIB_MAX - index);
++   if (n <= 0 || index >= VBO_ATTRIB_MAX)
++      return;
++   n = MIN2(n, (GLsizei)(VBO_ATTRIB_MAX - index));
+    for (i = n - 1; i >= 0; i--)
+       ATTR3F(index + i, v[3 * i], v[3 * i + 1], v[3 * i + 2]);
+ }
+@@ -1361,7 +1385,9 @@
+ {
+    GET_CURRENT_CONTEXT(ctx);
+    GLint i;
+-   n = MIN2(n, VBO_ATTRIB_MAX - index);
++   if (n <= 0 || index >= VBO_ATTRIB_MAX)
++      return;
++   n = MIN2(n, (GLsizei)(VBO_ATTRIB_MAX - index));
+    for (i = n - 1; i >= 0; i--)
+       ATTR3F(index + i, (GLfloat) v[3 * i], (GLfloat) v[3 * i + 1], (GLfloat) v[3 * i + 2]);
+ }
+@@ -1371,7 +1397,9 @@
+ {
+    GET_CURRENT_CONTEXT(ctx);
+    GLint i;
+-   n = MIN2(n, VBO_ATTRIB_MAX - index);
++   if (n <= 0 || index >= VBO_ATTRIB_MAX)
++      return;
++   n = MIN2(n, (GLsizei)(VBO_ATTRIB_MAX - index));
+    for (i = n - 1; i >= 0; i--)
+       ATTR4F(index + i, (GLfloat) v[4 * i], (GLfloat) v[4 * i + 1], (GLfloat) v[4 * i + 2], (GLfloat) v[4 * i + 3]);
+ }
+@@ -1381,7 +1409,9 @@
+ {
+    GET_CURRENT_CONTEXT(ctx);
+    GLint i;
+-   n = MIN2(n, VBO_ATTRIB_MAX - index);
++   if (n <= 0 || index >= VBO_ATTRIB_MAX)
++      return;
++   n = MIN2(n, (GLsizei)(VBO_ATTRIB_MAX - index));
+    for (i = n - 1; i >= 0; i--)
+       ATTR4F(index + i, v[4 * i], v[4 * i + 1], v[4 * i + 2], v[4 * i + 3]);
+ }
+@@ -1391,7 +1421,9 @@
+ {
+    GET_CURRENT_CONTEXT(ctx);
+    GLint i;
+-   n = MIN2(n, VBO_ATTRIB_MAX - index);
++   if (n <= 0 || index >= VBO_ATTRIB_MAX)
++      return;
++   n = MIN2(n, (GLsizei)(VBO_ATTRIB_MAX - index));
+    for (i = n - 1; i >= 0; i--)
+       ATTR4F(index + i, (GLfloat) v[4 * i], (GLfloat) v[4 * i + 1], (GLfloat) v[4 * i + 2], (GLfloat) v[4 * i + 3]);
+ }
+@@ -1401,7 +1433,9 @@
+ {
+    GET_CURRENT_CONTEXT(ctx);
+    GLint i;
+-   n = MIN2(n, VBO_ATTRIB_MAX - index);
++   if (n <= 0 || index >= VBO_ATTRIB_MAX)
++      return;
++   n = MIN2(n, (GLsizei)(VBO_ATTRIB_MAX - index));
+    for (i = n - 1; i >= 0; i--)
+       ATTR4F(index + i, UBYTE_TO_FLOAT(v[4 * i]), UBYTE_TO_FLOAT(v[4 * i + 1]),
+              UBYTE_TO_FLOAT(v[4 * i + 2]), UBYTE_TO_FLOAT(v[4 * i + 3]));
+diff -ruN mesa-26.3.0/src/mesa/vbo/vbo_exec_draw.c mesa-26.3.0.aros/src/mesa/vbo/vbo_exec_draw.c
+--- mesa-26.3.0/src/mesa/vbo/vbo_exec_draw.c
++++ mesa-26.3.0.aros/src/mesa/vbo/vbo_exec_draw.c
+@@ -99,7 +99,7 @@
+                       exec->vtx.buffer_offset;
+    } else {
+       /* Ptr into ordinary app memory */
+-      buffer_offset = (GLbyte *)exec->vtx.buffer_map - (GLbyte *)NULL;
++      buffer_offset = (GLintptr)(uintptr_t)exec->vtx.buffer_map;
+    }
+
+    const gl_vertex_processing_mode mode = ctx->VertexProgram._VPMode;
+diff -ruN mesa-26.3.0/src/mesa/vbo/vbo_save_api.c mesa-26.3.0.aros/src/mesa/vbo/vbo_save_api.c
+--- mesa-26.3.0/src/mesa/vbo/vbo_save_api.c
++++ mesa-26.3.0.aros/src/mesa/vbo/vbo_save_api.c
+@@ -574,7 +574,7 @@
+       /* start_offset shifts vertices (so v[0] becomes v[start_offset]), so we have
+       * to apply this transformation to all indices and max_index.
+       */
+-      for (unsigned i = 0; i < index_count; i++)
++      for (int i = 0; i < index_count; i++)
+          indices[i] += *start_offset;
+
+       *max_index += *start_offset;
+@@ -806,7 +806,7 @@
+            (i < node->cold->prim_count - 1 &&
+             (original_prims[i + 1].mode == GL_LINE_STRIP ||
+              original_prims[i + 1].mode == GL_LINES)))) {
+-         for (unsigned j = 0; j < vertex_count; j++) {
++         for (int j = 0; j < vertex_count; j++) {
+             indices[idx++] = add_vertex(save, vertex_to_index,
+                                         converted_prim ? CAST_INDEX(tmp_indices, index_size, j) : original_prims[i].start + j,
+                                         temp_vertices_buffer, &max_index);
+@@ -822,7 +822,7 @@
+          if (!converted_prim)
+             mode = original_prims[i].mode;
+
+-         for (unsigned j = 0; j < vertex_count; j++) {
++         for (int j = 0; j < vertex_count; j++) {
+             indices[idx++] = add_vertex(save, vertex_to_index,
+                                         converted_prim ? CAST_INDEX(tmp_indices, index_size, j) : original_prims[i].start + j,
+                                         temp_vertices_buffer, &max_index);
+@@ -1021,7 +1021,7 @@
+    if (!ctx->ListState.Current.UseLoopback) {
+       upload_offset += align(upload_offset, 4) - upload_offset;
+       int indices_offset = upload_offset / 4;
+-      for (int i = 0; i < merged_prim_count; i++) {
++      for (unsigned i = 0; i < merged_prim_count; i++) {
+          merged_prims[i].start += indices_offset;
+       }
+    }
+@@ -1501,10 +1501,10 @@
+          /* Copy the new attr values to the already copied      \
+           * vertices.                                           \
+           */                                                    \
+-         for (int nr = 0; nr < save->copied.nr; nr++) {         \
++         for (GLuint nr = 0; nr < save->copied.nr; nr++) {         \
+             GLbitfield64 enabled = save->enabled;               \
+             while (enabled) {                                   \
+-               const int enabled_bit = u_bit_scan64(&enabled);  \
++               const unsigned enabled_bit = u_bit_scan64(&enabled);  \
+                if (enabled_bit == A) {                          \
+                   if (N>0) ((C*) dest)[0] = V0;                 \
+                   if (N>1) ((C*) dest)[1] = V1;                 \
+@@ -1531,7 +1531,7 @@
+       fi_type *buffer_ptr = save->vertex_store->buffer_in_ram + \
+                             save->vertex_store->used;           \
+                                                                 \
+-      for (int vi = 0; vi < save->vertex_size; vi++)            \
++      for (GLuint vi = 0; vi < save->vertex_size; vi++)            \
+         buffer_ptr[vi] = save->vertex[vi];                      \
+                                                                 \
+       save->vertex_store->used += save->vertex_size;            \
+diff -ruN mesa-26.3.0/src/util/format/format_utils.h mesa-26.3.0.aros/src/util/format/format_utils.h
+--- mesa-26.3.0/src/util/format/format_utils.h
++++ mesa-26.3.0.aros/src/util/format/format_utils.h
+@@ -170,7 +170,7 @@
+ static inline unsigned
+ _mesa_signed_to_unsigned(int src, unsigned dst_size)
+ {
+-   return CLAMP(src, 0, u_uintN_max(dst_size));
++   return src < 0 ? 0 : _mesa_unsigned_to_unsigned((unsigned)src, dst_size);
+ }
+
+ static inline unsigned
+diff -ruN mesa-26.3.0/src/util/format/u_format_bptc.c mesa-26.3.0.aros/src/util/format/u_format_bptc.c
+--- mesa-26.3.0/src/util/format/u_format_bptc.c
++++ mesa-26.3.0.aros/src/util/format/u_format_bptc.c
+@@ -64,7 +64,7 @@
+    /* Direct call to row unpack instead of util_format_rgba_unpack_rect()
+     * to avoid table lookup that would pull in all unpack symbols.
+     */
+-   for (int y = 0; y < height; y++) {
++   for (unsigned y = 0; y < height; y++) {
+       util_format_r8g8b8a8_unorm_unpack_rgba_float((char *)dst_row + dst_stride * y,
+                                                     temp_block + 4 * width * y,
+                                                     width);
+@@ -82,7 +82,7 @@
+    /* Direct call to row unpack instead of util_format_rgba_unpack_rect()
+     * to avoid table lookup that would pull in all unpack symbols.
+     */
+-   for (int y = 0; y < height; y++) {
++   for (unsigned y = 0; y < height; y++) {
+       util_format_r32g32b32a32_float_unpack_rgba_8unorm(
+                         temp_block + 4 * width * y,
+                         (uint8_t *)src_row + src_stride * y,
+@@ -143,7 +143,7 @@
+    /* Direct call to row unpack instead of util_format_rgba_unpack_rect()
+     * to avoid table lookup that would pull in all unpack symbols.
+     */
+-   for (int y = 0; y < height; y++) {
++   for (unsigned y = 0; y < height; y++) {
+       util_format_r8g8b8a8_srgb_unpack_rgba_float((char *)dst_row + dst_stride * y,
+                                                   temp_block + width * 4 * y,
+                                                   width);
+@@ -188,7 +188,7 @@
+    /* Direct call to row unpack instead of util_format_rgba_unpack_rect()
+     * to avoid table lookup that would pull in all unpack symbols.
+     */
+-   for (int y = 0; y < height; y++) {
++   for (unsigned y = 0; y < height; y++) {
+       util_format_r32g32b32a32_float_unpack_rgba_8unorm(
+           dst_row + dst_stride * y,
+           (const uint8_t *)temp_block + width * 4 * sizeof(float) * y,
+@@ -251,7 +251,7 @@
+    /* Direct call to row unpack instead of util_format_rgba_unpack_8unorm()
+     * to avoid table lookup that would pull in all unpack symbols.
+     */
+-   for (int y = 0; y < height; y++) {
++   for (unsigned y = 0; y < height; y++) {
+       util_format_r32g32b32a32_float_unpack_rgba_8unorm(dst_row + dst_stride * y,
+                                                         (void *)(temp_block + 4 * width * y),
+                                                         width);
+diff -ruN mesa-26.3.0/src/util/format/u_format_fxt1.c mesa-26.3.0.aros/src/util/format/u_format_fxt1.c
+--- mesa-26.3.0/src/util/format/u_format_fxt1.c
++++ mesa-26.3.0.aros/src/util/format/u_format_fxt1.c
+@@ -1679,8 +1679,8 @@
+    if (!temp)
+       return;
+
+-   for (int y = 0; y < height; y++) {
+-      for (int x = 0; x < width; x++) {
++   for (unsigned y = 0; y < height; y++) {
++      for (unsigned x = 0; x < width; x++) {
+          temp[y * temp_stride + x * 3 + 0] = src[x * 4 + 0];
+          temp[y * temp_stride + x * 3 + 1] = src[x * 4 + 1];
+          temp[y * temp_stride + x * 3 + 2] = src[x * 4 + 2];
+diff -ruN mesa-26.3.0/src/util/helpers.c mesa-26.3.0.aros/src/util/helpers.c
+--- mesa-26.3.0/src/util/helpers.c
++++ mesa-26.3.0.aros/src/util/helpers.c
+@@ -16,7 +16,7 @@
+       const uint32_t *value = clear_value;
+
+       /* See if we can lower large fills to dword fills. */
+-      for (unsigned i = 1; i < *clear_value_size / 4; i++) {
++      for (int i = 1; i < *clear_value_size / 4; i++) {
+          if (value[0] != value[i]) {
+             clear_dword_duplicated = false;
+             break;
+diff -ruN mesa-26.3.0/src/util/macros.h mesa-26.3.0.aros/src/util/macros.h
+--- mesa-26.3.0/src/util/macros.h
++++ mesa-26.3.0.aros/src/util/macros.h
+@@ -246,7 +246,7 @@
+ #ifndef NORETURN
+ #  ifdef _MSC_VER
+ #    define NORETURN __declspec(noreturn)
+-#  elif defined HAVE_FUNC_ATTRIBUTE_NORETURN
++#  elif defined(HAVE_FUNC_ATTRIBUTE_NORETURN) || __has_attribute(noreturn)
+ #    define NORETURN __attribute__((__noreturn__))
+ #  else
+ #    define NORETURN
+@@ -316,7 +316,7 @@
+  * Note that this should not be used for identifiers used in `assert()`;
+  * see ASSERTED below.
+  */
+-#ifdef HAVE_FUNC_ATTRIBUTE_UNUSED
++#if defined(HAVE_FUNC_ATTRIBUTE_UNUSED) || __has_attribute(unused)
+ #define UNUSED __attribute__((unused))
+ #elif defined (_MSC_VER)
+ #define UNUSED __pragma(warning(suppress:4100 4101 4189))
+diff -ruN mesa-26.3.0/src/util/register_allocate.c mesa-26.3.0.aros/src/util/register_allocate.c
+--- mesa-26.3.0/src/util/register_allocate.c
++++ mesa-26.3.0.aros/src/util/register_allocate.c
+@@ -343,7 +343,7 @@
+                    * is a cheap test for a common case.
+                    */
+                   class_b->q[c] = 0;
+-                  for (int i = 0; i < BITSET_WORDS(regs->count); i++) {
++                  for (size_t i = 0; i < BITSET_WORDS(regs->count); i++) {
+                      if (class_b->regs[i] & class_c->regs[i]) {
+                         class_b->q[c] = 1;
+                         break;
+@@ -408,14 +408,14 @@
+    }
+
+    bool all_contig = true;
+-   for (int c = 0; c < regs->class_count; c++)
++   for (unsigned c = 0; c < regs->class_count; c++)
+       all_contig &= regs->classes[c]->contig_len != 0;
+    if (all_contig) {
+       /* In this case, we never need the conflicts lists (and it would probably
+        * be a mistake to look at conflicts when doing contiguous classes!), so
+        * free them.  TODO: Avoid the allocation in the first place.
+        */
+-      for (int i = 0; i < regs->count; i++) {
++      for (unsigned i = 0; i < regs->count; i++) {
+          ralloc_free(regs->regs[i].conflicts);
+          regs->regs[i].conflicts = NULL;
+       }
+@@ -463,7 +463,7 @@
+    assert(regs->count == reg_count);
+
+    if (is_contig) {
+-      for (int i = 0; i < regs->count; i++) {
++      for (unsigned i = 0; i < regs->count; i++) {
+          ralloc_free(regs->regs[i].conflicts);
+          regs->regs[i].conflicts = NULL;
+       }
+@@ -918,13 +918,13 @@
+             for (unsigned i = start; i < end; i++)
+                BITSET_CLEAR(regs, i);
+          } else {
+-            for (int j = 0; j < BITSET_WORDS(g->regs->count); j++)
++            for (size_t j = 0; j < BITSET_WORDS(g->regs->count); j++)
+                regs[j] &= ~g->regs->regs[n2->reg].conflicts[j];
+          }
+       }
+    }
+
+-   for (int i = 0; i < BITSET_WORDS(g->regs->count); i++) {
++   for (size_t i = 0; i < BITSET_WORDS(g->regs->count); i++) {
+       if (regs[i])
+          return true;
+    }
+diff -ruN mesa-26.3.0/src/util/string_buffer.c mesa-26.3.0.aros/src/util/string_buffer.c
+--- mesa-26.3.0/src/util/string_buffer.c
++++ mesa-26.3.0.aros/src/util/string_buffer.c
+@@ -74,7 +74,7 @@
+    char* s;
+    va_list args;
+    va_start(args, num_args);
+-   for (i = 0; i < num_args; i++) {
++   for (i = 0; (unsigned)i < num_args; i++) {
+       s = va_arg(args, char*);
+       if (!_mesa_string_buffer_append_len(str, s, strlen(s))) {
+          va_end(args);
+diff -ruN mesa-26.3.0/src/util/u_printf.c mesa-26.3.0.aros/src/util/u_printf.c
+--- mesa-26.3.0/src/util/u_printf.c
++++ mesa-26.3.0.aros/src/util/u_printf.c
+@@ -183,7 +183,7 @@
+          continue;
+       }
+
+-      for (int i = 0; i < fmt->num_args; i++) {
++      for (unsigned i = 0; i < fmt->num_args; i++) {
+          int arg_size = fmt->arg_sizes[i];
+          size_t spec_pos = util_printf_next_spec_pos(format, 0);
+
+@@ -315,7 +315,7 @@
+                         unsigned printf_info_count)
+ {
+    blob_write_uint32(blob, printf_info_count);
+-   for (int i = 0; i < printf_info_count; i++) {
++   for (unsigned i = 0; i < printf_info_count; i++) {
+       const u_printf_info *info = &printf_info[i];
+       blob_write_uint32(blob, info->num_args);
+       blob_write_uint32(blob, info->string_size);
+@@ -337,7 +337,7 @@
+    u_printf_info *printf_info =
+       ralloc_array(mem_ctx, u_printf_info, *printf_info_count);
+
+-   for (int i = 0; i < *printf_info_count; i++) {
++   for (unsigned i = 0; i < *printf_info_count; i++) {
+       u_printf_info *info = &printf_info[i];
+       info->num_args = blob_read_uint32(blob);
+       info->string_size = blob_read_uint32(blob);
+diff -ruN mesa-26.3.0/src/vulkan/runtime/vk_frame_pacer.c mesa-26.3.0.aros/src/vulkan/runtime/vk_frame_pacer.c
+--- mesa-26.3.0/src/vulkan/runtime/vk_frame_pacer.c
++++ mesa-26.3.0.aros/src/vulkan/runtime/vk_frame_pacer.c
+@@ -138,7 +138,7 @@
+          gpu_start_time = MIN2(gpu_start_time, query_begin->gpu_ts);
+          cpu_start_time = MIN2(cpu_start_time, query_begin->submit_ts);
+
+-         for (unsigned i = 0; i < num_timestamps; i += 2) {
++         for (int i = 0; i < num_timestamps; i += 2) {
+             /* Calibrate GPU begin timestamp. */
+             uint64_t begin_gpu_ts =
+                frame_pacer->calibration.base_host_ts +
+diff -ruN mesa-26.3.0/src/vulkan/runtime/vk_log.c mesa-26.3.0.aros/src/vulkan/runtime/vk_log.c
+--- mesa-26.3.0/src/vulkan/runtime/vk_log.c
++++ mesa-26.3.0.aros/src/vulkan/runtime/vk_log.c
+@@ -89,7 +89,7 @@
+       instance = (struct vk_instance *) objects_or_instance;
+    } else {
+       objects = (struct vk_object_base **) objects_or_instance;
+-      for (unsigned i = 0; i < object_count; i++) {
++      for (int i = 0; i < object_count; i++) {
+          if (unlikely(objects[i] == NULL)) {
+             mesa_logw("vk_log*() called with NULL object\n");
+             continue;
+diff -ruN mesa-26.3.0/src/vulkan/runtime/vk_nir_convert_ycbcr.c mesa-26.3.0.aros/src/vulkan/runtime/vk_nir_convert_ycbcr.c
+--- mesa-26.3.0/src/vulkan/runtime/vk_nir_convert_ycbcr.c
++++ mesa-26.3.0.aros/src/vulkan/runtime/vk_nir_convert_ycbcr.c
+@@ -159,7 +159,7 @@
+    nir_def *comp[4] = { NULL, };
+    int c;
+
+-   for (c = 0; c < ARRAY_SIZE(conversion->chroma_offsets); c++) {
++   for (c = 0; (size_t)c < ARRAY_SIZE(conversion->chroma_offsets); c++) {
+       if (format_plane->denominator_scales[c] > 1 &&
+           conversion->chroma_offsets[c] == VK_CHROMA_LOCATION_COSITED_EVEN) {
+          comp[c] = implicit_downsampled_coord(b,
+diff -ruN mesa-26.3.0/src/vulkan/runtime/vk_video.c mesa-26.3.0.aros/src/vulkan/runtime/vk_video.c
+--- mesa-26.3.0/src/vulkan/runtime/vk_video.c
++++ mesa-26.3.0.aros/src/vulkan/runtime/vk_video.c
+@@ -947,3 +947,3 @@
+    {
+-      for (int i = 0; i < STD_VIDEO_H264_SCALING_LIST_4X4_NUM_LISTS; i++)
++      for (unsigned i = 0; i < STD_VIDEO_H264_SCALING_LIST_4X4_NUM_LISTS; i++)
+       {
+@@ -977,3 +977,3 @@
+
+-      for (int j = 0; j < STD_VIDEO_H264_SCALING_LIST_8X8_NUM_LISTS; j++)
++      for (unsigned j = 0; j < STD_VIDEO_H264_SCALING_LIST_8X8_NUM_LISTS; j++)
+       {
+@@ -1018,3 +1018,3 @@
+    {
+-      for (int i = 0; i < STD_VIDEO_H264_SCALING_LIST_4X4_NUM_LISTS; i++)
++      for (unsigned i = 0; i < STD_VIDEO_H264_SCALING_LIST_4X4_NUM_LISTS; i++)
+       {
+@@ -1057,3 +1057,3 @@
+
+-      for (int j = 0; j < STD_VIDEO_H264_SCALING_LIST_8X8_NUM_LISTS; j++)
++      for (unsigned j = 0; j < STD_VIDEO_H264_SCALING_LIST_8X8_NUM_LISTS; j++)
+       {
+@@ -1295,3 +1295,3 @@
+                                             slice_params->num_ref_idx_l1_active;
+-         for (i = 0; i < nb_refs; i++) {
++         for (i = 0; (unsigned)i < nb_refs; i++) {
+             ref_slots[list_idx][i].slot_index =
+@@ -2884,3 +2884,3 @@
+
+-            for (int i = 0; i <= num_ref_idx_l0_active_minus1; i++) {
++            for (unsigned i = 0; i <= num_ref_idx_l0_active_minus1; i++) {
+                vl_bitstream_put_bits(&enc, num_pic_bits,
+@@ -2894,3 +2894,3 @@
+             if (pic_info->pRefLists->flags.ref_pic_list_modification_flag_l1) {
+-               for (int i = 0; i <= num_ref_idx_l1_active_minus1; i++) {
++               for (unsigned i = 0; i <= num_ref_idx_l1_active_minus1; i++) {
+                   vl_bitstream_put_bits(&enc, num_pic_bits,
+@@ -3240,3 +3240,3 @@
+    if (data_ptr && !enc.overflow) {
+-      for (int i = 0; i < sizeof(obu_size_bin); i++) {
++      for (size_t i = 0; i < sizeof(obu_size_bin); i++) {
+          *(size_offset++) = obu_size_bin[i];
+@@ -3868,3 +3868,3 @@
+    /* update obu_size */
+-   for (int i = 0; i < sizeof(obu_size_bin); i++) {
++   for (size_t i = 0; i < sizeof(obu_size_bin); i++) {
+       *(size_offset++) = obu_size_bin[i];
+diff -ruN mesa-26.3.0/src/vulkan/wsi/wsi_common.c mesa-26.3.0.aros/src/vulkan/wsi/wsi_common.c
+--- mesa-26.3.0/src/vulkan/wsi/wsi_common.c
++++ mesa-26.3.0.aros/src/vulkan/wsi/wsi_common.c
+@@ -534,3 +534,3 @@
+          VK_COMMAND_POOL_CREATE_PROTECTED_BIT : 0;
+-      for (uint32_t i = 0; i < cmd_pools_count; i++) {
++      for (int i = 0; i < cmd_pools_count; i++) {
+          int queue_family_index = i;
+@@ -684,3 +684,3 @@
+          1 : chain->wsi->queue_family_count;
+-      for (uint32_t i = 0; i < cmd_pools_count; i++) {
++      for (int i = 0; i < cmd_pools_count; i++) {
+          if (!chain->cmd_pools[i])
+@@ -1043,3 +1043,3 @@
+
+-      for (uint32_t i = 0; i < cmd_buffer_count; i++) {
++      for (int i = 0; i < cmd_buffer_count; i++) {
+          if (!chain->cmd_pools[i])
+@@ -2056,3 +2056,3 @@
+
+-      for (int stage_index = 0; stage_index < ARRAY_SIZE(candidate_stages); stage_index++) {
++      for (size_t stage_index = 0; stage_index < ARRAY_SIZE(candidate_stages); stage_index++) {
+          bool requested = (in_timing->requested_feedback & candidate_stages[stage_index]) != 0;
+@@ -3422,3 +3422,3 @@
+
+-   for (uint32_t i = 0; i < cmd_buffer_count; i++) {
++   for (int i = 0; i < cmd_buffer_count; i++) {
+       if (!chain->cmd_pools[i])

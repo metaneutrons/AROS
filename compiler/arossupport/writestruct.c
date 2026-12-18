@@ -229,7 +229,7 @@ struct WriteLevel
 
             while (count --)
             {
-                if (CallHookA (hook, stream, &wr) == EOF)
+                if (CallHookA (hook, stream, &wr) == (IPTR)EOF)
                     goto error;
             }
 
@@ -249,7 +249,7 @@ struct WriteLevel
 
             while (count --)
             {
-                if (CallHookA (hook, stream, &wr) == EOF)
+                if (CallHookA (hook, stream, &wr) == (IPTR)EOF)
                     goto error;
             }
 
@@ -265,7 +265,7 @@ struct WriteLevel
 
             while (count --)
             {
-                if (CallHookA (hook, stream, &wr) == EOF)
+                if (CallHookA (hook, stream, &wr) == (IPTR)EOF)
                     goto error;
             }
 

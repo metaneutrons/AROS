@@ -36,7 +36,11 @@ diff -ruN zlib/cpu_features.c zlib.aros/cpu_features.c
  #else
  int ZLIB_INTERNAL arm_cpu_enable_crc32 = 0;
  int ZLIB_INTERNAL arm_cpu_enable_pmull = 0;
-@@ -80,7 +80,11 @@
+@@ -78,9 +82,15 @@
++#if !defined(__AROS__)
+ static pthread_once_t cpu_check_inited_once = PTHREAD_ONCE_INIT;
++#endif
+ #endif
  void ZLIB_INTERNAL cpu_check_features(void)
  {
  #if !defined(ARMV8_OS_MACOS)
@@ -48,7 +52,7 @@ diff -ruN zlib/cpu_features.c zlib.aros/cpu_features.c
  #endif
  }
  #elif defined(ARMV8_OS_WINDOWS) || defined(X86_WINDOWS)
-@@ -157,6 +161,8 @@
+@@ -157,6 +167,8 @@
   * (i.e. CPUID).
   */
  #ifdef CRC32_SIMD_AVX512_PCLMUL
@@ -1674,3 +1678,11 @@ diff -ruN zlib/zconf.h.chr zlib.aros/zconf.h.chr
 +#endif
 +
 +#endif /* ZCONF_H */
+diff -ruN zlib/contrib/minizip/unzip.c zlib.aros/contrib/minizip/unzip.c
+--- zlib/contrib/minizip/unzip.c
++++ zlib.aros/contrib/minizip/unzip.c
+@@ -507,3 +507,3 @@
+         }
+-        for (int i = 0; i < uReadSize - 3; ++i) {
++        for (uLong i = 0; i + 3 < uReadSize; ++i) {
+             // Looking for 0x06064b50, the Zip64 EOCDR signature.

@@ -33,7 +33,7 @@ diff -ruN acpica-unix-20260930/source/include/acpixf.h acpica-unix-20260930.aros
  AcpiRemoveGpeBlock (
      ACPI_HANDLE             GpeDevice))
  
-+#endif /* !__INLINE_ACPICA_STACKCALL__ *
++#endif /* !__INLINE_ACPICA_STACKCALL__ */
  
  /*
   * Resource interfaces

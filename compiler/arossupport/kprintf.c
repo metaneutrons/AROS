@@ -62,7 +62,7 @@ extern int vkprintf (const char * format, va_list args);
     int          result;
 
     va_start (ap, fmt);
-    struct Library *KernelBase = OpenResource("kernel.resource");
+    struct Library *KernelBase = OpenResource((CONST_STRPTR)"kernel.resource");
     if (KernelBase)
     {
         result = KrnBug(fmt, ap);

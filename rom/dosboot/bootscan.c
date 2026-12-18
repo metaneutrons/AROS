@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2023, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Discover all mountable partitions
 */
@@ -34,6 +34,7 @@
 #include LC_LIBDEFS_FILE
 
 #include "dosboot_intern.h"
+#include "../partition/hybridiso.h"
 #include "../expansion/expansion_intern.h"
 
 #define uppercase(x) ((x >= 'a' && x <= 'z') ? (x & 0xdf) : x)
@@ -250,6 +251,33 @@ static VOID AddPartitionVolume(struct ExpansionBase *ExpansionBase, struct Libra
     }
 }
 
+/* Keep the original whole-disk node, including its boot priority.
+ * Use the same resident CD handler as ata.device. */
+static BOOL UseHybridISO(struct Library *PartitionBase, struct FileSysStartupMsg *fssm,
+                        struct PartitionHandle *table, struct ExecBase *SysBase)
+{
+    struct DosEnvec *de = BADDR(fssm->fssm_Environ);
+    struct FileSysResource *fsr;
+    struct FileSysEntry *entry;
+    const ULONG cd = AROS_MAKE_ID('C', 'D', 'V', 'D');
+
+    if (!de || de->de_TableSize < DE_DOSTYPE || !IsHybridISO(PartitionBase, table))
+        return FALSE;
+    fsr = OpenResource("FileSystem.resource");
+    if (fsr)
+    {
+        ForeachNode(&fsr->fsr_FileSysEntries, entry)
+        {
+            if (entry->fse_DosType == cd)
+            {
+                de->de_DosType = cd;
+                return TRUE;
+            }
+        }
+    }
+    return FALSE;
+}
+
 static BOOL CheckTables(struct ExpansionBase *ExpansionBase, struct Library *PartitionBase,
                         struct FileSysStartupMsg *fssm, struct PartitionHandle *table,
                         struct ExecBase *SysBase)
@@ -261,6 +289,11 @@ static BOOL CheckTables(struct ExpansionBase *ExpansionBase, struct Library *Par
        for any non-subtable partitions found */
     if (OpenPartitionTable(table) == 0)
     {
+        if (UseHybridISO(PartitionBase, fssm, table, SysBase))
+        {
+            ClosePartitionTable(table);
+            return FALSE; /* Requeue the original node in CheckPartitions. */
+        }
         ph = (struct PartitionHandle *)table->table->list.lh_Head;
         while (ph->ln.ln_Succ)
         {

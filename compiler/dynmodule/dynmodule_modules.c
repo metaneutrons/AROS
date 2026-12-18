@@ -88,7 +88,7 @@ struct MsgPort *dynmodule__InternalBootstrapDynMod(const char *modname, const ch
 
     if ((outputfmt = AllocVec(strlen(port) + strlen(dynmodule_output_str) - 1, MEMF_PUBLIC)) != NULL) {
         sprintf(outputfmt, dynmodule_output_str, port);
-        output = Open(outputfmt, MODE_NEWFILE);
+        output = Open((CONST_STRPTR)outputfmt, MODE_NEWFILE);
     }
 
     commandline = AllocVec(strlen(modname) + strlen(port) + 6, MEMF_PUBLIC);
@@ -122,11 +122,11 @@ struct MsgPort *dynmodule__InternalBootstrapDynMod(const char *modname, const ch
             bug("[DynLink] %s:       input @ 0x%p\n", __func__, commandline, input);
             bug("[DynLink] %s:      output @ 0x%p\n", __func__, commandline, output);
         )
-        SystemTagList(commandline, cmdTags);
+        SystemTagList((CONST_STRPTR)commandline, cmdTags);
 
         D(bug("[DynLink] %s: waiting %usecs for module to load ...\n", __func__, ((itermax * to)/TICKSPERSEC)));
         for (iter = 0; iter < itermax; iter++) {
-            if ((dmifport = FindPort(port)) != NULL)
+            if ((dmifport = FindPort((CONST_STRPTR)port)) != NULL)
                 break;
             Delay(to);
         }

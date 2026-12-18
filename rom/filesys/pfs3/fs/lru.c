@@ -129,7 +129,7 @@ BOOL ResizeLRU (globaldata *g, UWORD reserved_blksize)
 	if (i>MAX_BUFFERS) i = MAX_BUFFERS;
 	if (g->glob_lrudata.LRUarray &&
 	    g->glob_lrudata.reserved_blksize == reserved_blksize &&
-	    g->glob_lrudata.poolsize == i)
+	    g->glob_lrudata.poolsize == (ULONG)i)
 	{
 		g->dosenvec->de_NumBuffers = i;
 		return TRUE;
@@ -181,9 +181,8 @@ BOOL ResizeLRU (globaldata *g, UWORD reserved_blksize)
 
 void DeallocLRU(globaldata *g)
 {
-	int j;
 	if (g->glob_lrudata.LRUarray) {
-		for(j = 0; j < g->glob_lrudata.poolsize; j++)
+		for(ULONG j = 0; j < g->glob_lrudata.poolsize; j++)
 			FreeVec(g->glob_lrudata.LRUarray[j]);
 	}
 	FreeVec (g->glob_lrudata.LRUarray);

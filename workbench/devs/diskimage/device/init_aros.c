@@ -95,7 +95,7 @@ static int LibOpen(struct DiskImageBase *libBase, struct IORequest *io, ULONG un
 	io->io_Unit = NULL;
 	io->io_Error = IOERR_SUCCESS;
 
-	if (unit_number == ~0) {
+	if (unit_number == ~0U) {
 		io->io_Message.mn_Node.ln_Type = NT_REPLYMSG;
 
 		libBase->LibNode.lib_Flags &= ~LIBF_DELEXP;
@@ -124,8 +124,8 @@ static int LibOpen(struct DiskImageBase *libBase, struct IORequest *io, ULONG un
 	if (unit) {
 		BPTR stdin, stdout;
 
-		stdin = Open("NIL:", MODE_OLDFILE);
-		stdout = Open("NIL:", MODE_NEWFILE);
+		stdin = Open((CONST_STRPTR)"NIL:", MODE_OLDFILE);
+		stdout = Open((CONST_STRPTR)"NIL:", MODE_NEWFILE);
 
 		if (stdin && stdout) {
 			unit->UnitProc = CreateNewProcTags(
@@ -254,7 +254,7 @@ static struct DiskImageUnit *InitUnit (struct DiskImageBase *libBase, ULONG unit
 	unit->UnitNum = unit_number;
 	unit->LibBase = libBase;
 
-	if ((unit->Node.ln_Name = ASPrintf("diskimage.device unit %ld", unit_number)) &&
+	if ((unit->Node.ln_Name = (char *)ASPrintf((CONST_STRPTR)"diskimage.device unit %ld", unit_number)) &&
 		(unit->IOSemaphore = CreateSemaphore()) &&
 		(unit->MsgSemaphore = CreateSemaphore()) &&
 		(unit->ReplyPort = CreatePortNoSignal()) &&

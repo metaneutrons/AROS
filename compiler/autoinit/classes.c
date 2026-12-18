@@ -21,7 +21,7 @@
 int _set_oop_addclass(const struct __aros_oopclass *c, OOP_Class *superptr,
                       APTR libbase, OOP_Class **clptr, struct Library *OOPBase)
 {
-    OOP_AttrBase MetaAttrBase = OOP_ObtainAttrBase(IID_Meta);
+    OOP_AttrBase MetaAttrBase = OOP_ObtainAttrBase((CONST_STRPTR)IID_Meta);
     OOP_Class *cl;
     struct TagItem tags[5], *t = tags;
 
@@ -54,7 +54,7 @@ int _set_oop_addclass(const struct __aros_oopclass *c, OOP_Class *superptr,
     t->ti_Tag = TAG_DONE;
     t->ti_Data = 0;
 
-    cl = OOP_NewObject(NULL, CLID_HiddMeta, tags);
+    cl = OOP_NewObject(NULL, (CONST_STRPTR)CLID_HiddMeta, tags);
     if (cl != NULL)
     {
         cl->UserData = libbase;
@@ -62,7 +62,7 @@ int _set_oop_addclass(const struct __aros_oopclass *c, OOP_Class *superptr,
         OOP_AddClass(cl);
     }
 
-    OOP_ReleaseAttrBase(IID_Meta);
+    OOP_ReleaseAttrBase((CONST_STRPTR)IID_Meta);
     return cl != NULL;
 }
 

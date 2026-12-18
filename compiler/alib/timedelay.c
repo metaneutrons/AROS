@@ -72,7 +72,7 @@
 
         SetSignal(0, SIGF_SINGLE);
 
-        if(OpenDevice("timer.device", Unit, (struct IORequest *)&tr, 0) == 0)
+        if(OpenDevice((CONST_STRPTR)"timer.device", Unit, (struct IORequest *)&tr, 0) == 0)
         {
             tr.tr_node.io_Command = TR_ADDREQUEST;
             tr.tr_node.io_Flags = 0;

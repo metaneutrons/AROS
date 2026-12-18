@@ -6,6 +6,7 @@
 
 #include <exec/tasks.h>
 #include <hidd/unixio.h>
+#include <hidd/input.h>
 
 struct kbd_data;
 struct mouse_data;
@@ -52,7 +53,9 @@ struct AGFXBase
 #undef HiddDMEnumAttrBase
 #undef HiddKbdAB
 #undef HiddMouseAB
+#undef HiddInputAB
 #undef HiddAttrBase
+#define HiddInputAB         XSD(cl)->AttrBases[10]
 #define HiddChunkyBMAttrBase XSD(cl)->AttrBases[0]
 #define HiddBitMapAttrBase   XSD(cl)->AttrBases[1]
 #define HiddSyncAttrBase     XSD(cl)->AttrBases[2]

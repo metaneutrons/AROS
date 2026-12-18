@@ -51,7 +51,7 @@
 ******************************************************************************/
 {
     UBYTE * ptr;
-    struct BEIOM_Write wr = {BEIO_WRITE,};
+    struct BEIOM_Write wr = { BEIO_WRITE, 0 };
 
 #if AROS_BIG_ENDIAN
     ptr = (UBYTE *)&data;
@@ -63,7 +63,7 @@
 
 #define WRITE_ONE_BYTE      \
     wr.Data = *ptr NEXT; \
-    if (CallHookA (hook, stream, &wr) == EOF) \
+    if (CallHookA (hook, stream, &wr) == (IPTR)EOF) \
         return FALSE
 
     WRITE_ONE_BYTE;
