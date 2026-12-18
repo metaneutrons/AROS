@@ -8113,3 +8113,379 @@ diff -ruN mesa-26.3.0/src/amd/addrlib/src/gfx12/gfx12addrlib.cpp mesa-26.3.0.aro
 -
 +
      ADDR_E_RETURNCODE ret = ComputeSurfaceInfo(&localIn, &localOut);
+diff -ruN mesa-26.3.0/src/c11/impl/threads_posix.c mesa-26.3.0.aros/src/c11/impl/threads_posix.c
+--- mesa-26.3.0/src/c11/impl/threads_posix.c
++++ mesa-26.3.0.aros/src/c11/impl/threads_posix.c
+@@ -181,0 +182 @@
++#ifndef EMULATED_THREADS_USE_NATIVE_TIMEDLOCK
+@@ -195,0 +197 @@
++#endif
+diff -ruN mesa-26.3.0/src/compiler/glsl/glcpp/glcpp-parse.y mesa-26.3.0.aros/src/compiler/glsl/glcpp/glcpp-parse.y
+--- mesa-26.3.0/src/compiler/glsl/glcpp/glcpp-parse.y
++++ mesa-26.3.0.aros/src/compiler/glsl/glcpp/glcpp-parse.y
+@@ -101,3 +100,0 @@
+-
+-static void
+-_token_list_prepend(glcpp_parser_t *parser, token_list_t *list, token_t *token);
+@@ -1094,12 +1090,0 @@
+-}
+-
+-void
+-_token_list_prepend(glcpp_parser_t *parser, token_list_t *list, token_t *token)
+-{
+-   token_node_t *node;
+-
+-   node = linear_alloc_child(parser->linalloc, sizeof(token_node_t));
+-   node->token = token;
+-   node->next = list->head;
+-
+-   list->head = node;
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_constant_expressions.py mesa-26.3.0.aros/src/compiler/nir/nir_constant_expressions.py
+--- mesa-26.3.0/src/compiler/nir/nir_constant_expressions.py
++++ mesa-26.3.0.aros/src/compiler/nir/nir_constant_expressions.py
+@@ -337,9 +337 @@
+-/**
+-  * The three methods below are basically wrappers over pack_s/unorm_1x8/1x16,
+-  * as they receives a uint16_t val instead of a float
+-  */
+-static inline uint8_t _mesa_half_to_snorm8(uint16_t val)
+-{
+-   return pack_snorm_1x8(_mesa_half_to_float(val));
+-}
+-
++/* Pack float bit patterns as signed and unsigned normalized values. */
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_dominance_lca.c mesa-26.3.0.aros/src/compiler/nir/nir_dominance_lca.c
+--- mesa-26.3.0/src/compiler/nir/nir_dominance_lca.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_dominance_lca.c
+@@ -135,0 +136 @@
++#ifndef NDEBUG
+@@ -150,0 +152 @@
++#endif
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_instr_set.c mesa-26.3.0.aros/src/compiler/nir/nir_instr_set.c
+--- mesa-26.3.0/src/compiler/nir/nir_instr_set.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_instr_set.c
+@@ -216,8 +215,0 @@
+-static int
+-cmp_phi_src(const void *data1, const void *data2)
+-{
+-   nir_phi_src *src1 = *(nir_phi_src **)data1;
+-   nir_phi_src *src2 = *(nir_phi_src **)data2;
+-   return src1->pred > src2->pred ? 1 : (src1->pred == src2->pred ? 0 : -1);
+-}
+-
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_lower_non_uniform_access.c mesa-26.3.0.aros/src/compiler/nir/nir_lower_non_uniform_access.c
+--- mesa-26.3.0/src/compiler/nir/nir_lower_non_uniform_access.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_lower_non_uniform_access.c
+@@ -205,7 +204,0 @@
+-}
+-
+-static bool
+-is_offset_non_uniform(nir_tex_instr *tex)
+-{
+-   int idx = nir_tex_instr_src_index(tex, nir_tex_src_offset);
+-   return idx >= 0 && nir_src_is_divergent(&tex->src[idx].src);
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_lower_workgroup_size.c mesa-26.3.0.aros/src/compiler/nir/nir_lower_workgroup_size.c
+--- mesa-26.3.0/src/compiler/nir/nir_lower_workgroup_size.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_lower_workgroup_size.c
+@@ -145 +144,0 @@
+-static bool nlwgs_cf_list_has_barrier(struct exec_list *cf_list);
+diff -ruN mesa-26.3.0/src/compiler/nir/nir_opt_varyings.c mesa-26.3.0.aros/src/compiler/nir/nir_opt_varyings.c
+--- mesa-26.3.0/src/compiler/nir/nir_opt_varyings.c
++++ mesa-26.3.0.aros/src/compiler/nir/nir_opt_varyings.c
+@@ -847,0 +848,5 @@
++#ifndef PRINT
++#define PRINT 0
++#endif
++
++#if PRINT
+@@ -945,0 +951 @@
++#endif
+@@ -4101 +4106,0 @@
+-#define PRINT 0
+@@ -6020,12 +6024,0 @@
+-static void
+-print_shader_linkage(nir_shader *producer, nir_shader *consumer)
+-{
+-   struct linkage_info *linkage = MALLOC_STRUCT(linkage_info);
+-   nir_opt_varyings_progress progress = 0;
+-
+-   init_linkage(producer, consumer, false, 0, 0, linkage, &progress);
+-   print_linkage(linkage);
+-   free_linkage(linkage);
+-   FREE(linkage);
+-}
+-
+diff -ruN mesa-26.3.0/src/mesa/glapi/glapi/gen/api_trace_c.py mesa-26.3.0.aros/src/mesa/glapi/glapi/gen/api_trace_c.py
+--- mesa-26.3.0/src/mesa/glapi/glapi/gen/api_trace_c.py
++++ mesa-26.3.0.aros/src/mesa/glapi/glapi/gen/api_trace_c.py
+@@ -166 +166 @@
+-    def print_bitfield_helpers(self, api):
++    def print_bitfield_helpers(self, api, used_groups):
+@@ -172 +172,2 @@
+-                groups[g].append((e.value, e.name))
++                if g in used_groups:
++                    groups[g].append((e.value, e.name))
+@@ -193,3 +194 @@
+-    def print_wrapper(self, f):
+-        params = [p for p in f.parameters if not p.is_padding]
+-        classified = [classify_param(p) for p in params]
++    def print_wrapper(self, f, classified):
+@@ -200 +199 @@
+-        for p, c in zip(params, classified):
++        for p, c in classified:
+@@ -269 +267,0 @@
+-        self.print_bitfield_helpers(api)
+@@ -271,2 +269,7 @@
+-        for f in functions:
+-            self.print_wrapper(f)
++        wrappers = [[(p, classify_param(p)) for p in f.parameters if not p.is_padding]
++                    for f in functions]
++        used_groups = {c[2] for params in wrappers for _, c in params
++                       if c[0] == 'bitfield'}
++        self.print_bitfield_helpers(api, used_groups)
++        for f, params in zip(functions, wrappers):
++            self.print_wrapper(f, params)
+diff -ruN mesa-26.3.0/src/mesa/main/bufferobj.c mesa-26.3.0.aros/src/mesa/main/bufferobj.c
+--- mesa-26.3.0/src/mesa/main/bufferobj.c
++++ mesa-26.3.0.aros/src/mesa/main/bufferobj.c
+@@ -1154,13 +1153,0 @@
+-}
+-
+-/**
+- * Callback called from _mesa_HashWalk()
+- */
+-static void
+-count_buffer_size(void *data, void *userData)
+-{
+-   const struct gl_buffer_object *bufObj =
+-      (const struct gl_buffer_object *) data;
+-   GLuint *total = (GLuint *) userData;
+-
+-   *total = *total + bufObj->Size;
+diff -ruN mesa-26.3.0/src/mesa/main/externalobjects.c mesa-26.3.0.aros/src/mesa/main/externalobjects.c
+--- mesa-26.3.0/src/mesa/main/externalobjects.c
++++ mesa-26.3.0.aros/src/mesa/main/externalobjects.c
+@@ -868,9 +867,0 @@
+-/**
+- * Helper that outputs the correct error status for parameter
+- * calls where no pnames are defined
+- */
+-static void
+-semaphore_parameter_stub(const char* func, GLenum pname)
+-{
+-}
+-
+diff -ruN mesa-26.3.0/src/mesa/main/ffvertex_prog.c mesa-26.3.0.aros/src/mesa/main/ffvertex_prog.c
+--- mesa-26.3.0/src/mesa/main/ffvertex_prog.c
++++ mesa-26.3.0.aros/src/mesa/main/ffvertex_prog.c
+@@ -367,10 +366,0 @@
+-static nir_variable *
+-register_output(struct tnl_program *p, gl_varying_slot slot,
+-                const struct glsl_type *type)
+-{
+-   nir_variable *var = nir_get_variable_with_location(p->b->shader, nir_var_shader_out,
+-                                                      slot, type);
+-   p->b->shader->info.outputs_written |= BITFIELD64_BIT(slot);
+-   return var;
+-}
+-
+@@ -401,12 +390,0 @@
+-
+-static nir_def *
+-emit_matrix_transform_vec4(nir_builder *b,
+-                           nir_def *mat[4],
+-                           nir_def *src)
+-{
+-   return nir_vec4(b,
+-                   nir_fdot4(b, src, mat[0]),
+-                   nir_fdot4(b, src, mat[1]),
+-                   nir_fdot4(b, src, mat[2]),
+-                   nir_fdot4(b, src, mat[3]));
+-}
+diff -ruN mesa-26.3.0/src/mesa/main/texstore.c mesa-26.3.0.aros/src/mesa/main/texstore.c
+--- mesa-26.3.0/src/mesa/main/texstore.c
++++ mesa-26.3.0.aros/src/mesa/main/texstore.c
+@@ -1123,30 +1122,0 @@
+-static void
+-clear_image_to_zero(GLubyte *dstMap, GLint dstRowStride,
+-                    GLsizei width, GLsizei height,
+-                    GLsizei clearValueSize)
+-{
+-   GLsizei y;
+-
+-   for (y = 0; y < height; y++) {
+-      memset(dstMap, 0, clearValueSize * width);
+-      dstMap += dstRowStride;
+-   }
+-}
+-
+-static void
+-clear_image_to_value(GLubyte *dstMap, GLint dstRowStride,
+-                     GLsizei width, GLsizei height,
+-                     const GLvoid *clearValue,
+-                     GLsizei clearValueSize)
+-{
+-   GLsizei y, x;
+-
+-   for (y = 0; y < height; y++) {
+-      for (x = 0; x < width; x++) {
+-         memcpy(dstMap, clearValue, clearValueSize);
+-         dstMap += clearValueSize;
+-      }
+-      dstMap += dstRowStride - clearValueSize * width;
+-   }
+-}
+-
+diff -ruN mesa-26.3.0/src/mesa/state_tracker/st_texcompress_compute.c mesa-26.3.0.aros/src/mesa/state_tracker/st_texcompress_compute.c
+--- mesa-26.3.0/src/mesa/state_tracker/st_texcompress_compute.c
++++ mesa-26.3.0.aros/src/mesa/state_tracker/st_texcompress_compute.c
+@@ -474,35 +473,0 @@
+-static struct pipe_resource *
+-sw_decode_astc(struct st_context *st,
+-               uint8_t *astc_data,
+-               unsigned astc_stride,
+-               mesa_format astc_format,
+-               unsigned width_px, unsigned height_px)
+-{
+-   /* Create the destination */
+-   struct pipe_resource *rgba8_tex =
+-      st_texture_create(st, PIPE_TEXTURE_2D, PIPE_FORMAT_R8G8B8A8_UNORM, 0,
+-                        width_px, height_px, 1, 1, 0, PIPE_RESOURCE_FLAG_MAP_UNSYNCHRONIZED,
+-                        PIPE_BIND_SAMPLER_VIEW, false,
+-                        PIPE_COMPRESSION_FIXED_RATE_NONE);
+-   if (!rgba8_tex)
+-      return NULL;
+-
+-   /* Temporarily map the destination and decode into the returned pointer */
+-   struct pipe_transfer *rgba8_xfer;
+-   void *rgba8_map = pipe_texture_map(st->pipe, rgba8_tex, 0, 0,
+-                                      PIPE_MAP_WRITE | PIPE_MAP_UNSYNCHRONIZED, 0, 0,
+-                                      width_px, height_px, &rgba8_xfer);
+-   if (!rgba8_map) {
+-      pipe_resource_reference(&rgba8_tex, NULL);
+-      return NULL;
+-   }
+-
+-   _mesa_unpack_astc_2d_ldr(rgba8_map, rgba8_xfer->stride,
+-                            astc_data, astc_stride,
+-                            width_px, height_px, astc_format);
+-
+-   pipe_texture_unmap(st->pipe, rgba8_xfer);
+-
+-   return rgba8_tex;
+-}
+-
+diff -ruN mesa-26.3.0/src/util/blake3/blake3_impl.h mesa-26.3.0.aros/src/util/blake3/blake3_impl.h
+--- mesa-26.3.0/src/util/blake3/blake3_impl.h
++++ mesa-26.3.0.aros/src/util/blake3/blake3_impl.h
+@@ -223,5 +222,0 @@
+-static size_t blake3_compress_subtree_wide(const uint8_t *input, size_t input_len,
+-                                           const uint32_t key[8],
+-                                           uint64_t chunk_counter, uint8_t flags,
+-                                           uint8_t *out, bool use_tbb);
+-
+diff -ruN mesa-26.3.0/src/util/format/texcompress_bptc_tmp.h mesa-26.3.0.aros/src/util/format/texcompress_bptc_tmp.h
+--- mesa-26.3.0/src/util/format/texcompress_bptc_tmp.h
++++ mesa-26.3.0.aros/src/util/format/texcompress_bptc_tmp.h
+@@ -1133 +1133 @@
+-static void
++static inline void
+@@ -1262 +1262 @@
+-static void
++static inline void
+diff -ruN mesa-26.3.0/src/util/format/texcompress_s3tc_tmp.h mesa-26.3.0.aros/src/util/format/texcompress_s3tc_tmp.h
+--- mesa-26.3.0/src/util/format/texcompress_s3tc_tmp.h
++++ mesa-26.3.0.aros/src/util/format/texcompress_s3tc_tmp.h
+@@ -1008 +1008 @@
+-static void
++static inline void
+diff -ruN mesa-26.3.0/src/util/libdrm.h mesa-26.3.0.aros/src/util/libdrm.h
+--- mesa-26.3.0/src/util/libdrm.h
++++ mesa-26.3.0.aros/src/util/libdrm.h
+@@ -54 +54 @@
+-static int
++static inline int
+diff -ruN mesa-26.3.0/src/vulkan/runtime/rmv/vk_rmv_exporter.c mesa-26.3.0.aros/src/vulkan/runtime/rmv/vk_rmv_exporter.c
+--- mesa-26.3.0/src/vulkan/runtime/rmv/vk_rmv_exporter.c
++++ mesa-26.3.0.aros/src/vulkan/runtime/rmv/vk_rmv_exporter.c
+@@ -831,14 +830,0 @@
+-static void
+-rmt_fill_chunk_snapshot_info(uint64_t timestamp, int32_t name_length,
+-                             struct rmt_file_chunk_snapshot_info *chunk)
+-{
+-   chunk->header.chunk_id.type = RMT_FILE_CHUNK_TYPE_SNAPSHOT_INFO;
+-   chunk->header.chunk_id.index = 0;
+-   chunk->header.major_version = 1;
+-   chunk->header.minor_version = 6;
+-   chunk->header.size_in_bytes = sizeof(*chunk) + name_length;
+-
+-   chunk->snapshot_time = timestamp;
+-   chunk->name_length = name_length;
+-}
+-
+diff -ruN mesa-26.3.0/src/vulkan/runtime/vk_graphics_state.c mesa-26.3.0.aros/src/vulkan/runtime/vk_graphics_state.c
+--- mesa-26.3.0/src/vulkan/runtime/vk_graphics_state.c
++++ mesa-26.3.0.aros/src/vulkan/runtime/vk_graphics_state.c
+@@ -199,0 +200 @@
++#ifndef NDEBUG
+@@ -204 +204,0 @@
+-#ifndef NDEBUG
+@@ -209,0 +210 @@
++}
+@@ -211 +211,0 @@
+-}
+@@ -1433,0 +1434 @@
++#ifndef NDEBUG
+@@ -1448,0 +1450 @@
++#endif
+diff -ruN mesa-26.3.0/src/vulkan/runtime/vk_meta_copy_fill_update.c mesa-26.3.0.aros/src/vulkan/runtime/vk_meta_copy_fill_update.c
+--- mesa-26.3.0/src/vulkan/runtime/vk_meta_copy_fill_update.c
++++ mesa-26.3.0.aros/src/vulkan/runtime/vk_meta_copy_fill_update.c
+@@ -1375,0 +1376 @@
++#ifndef NDEBUG
+@@ -1386,0 +1388 @@
++#endif
+@@ -2189,0 +2192 @@
++#ifndef NDEBUG
+@@ -2284,0 +2288 @@
++#endif
+diff -ruN mesa-26.3.0/src/vulkan/runtime/vk_pipeline.c mesa-26.3.0.aros/src/vulkan/runtime/vk_pipeline.c
+--- mesa-26.3.0/src/vulkan/runtime/vk_pipeline.c
++++ mesa-26.3.0.aros/src/vulkan/runtime/vk_pipeline.c
+@@ -2764,11 +2763,0 @@
+-static struct vk_rt_shader_group
+-vk_rt_shader_group_clone(struct vk_rt_shader_group *other)
+-{
+-   struct vk_rt_shader_group group = *other;
+-
+-   for (uint32_t i = 0; i < ARRAY_SIZE(other->stages); i++)
+-      group.stages[i] = vk_pipeline_stage_clone(&other->stages[i]);
+-
+-   return group;
+-}
+-
+@@ -2822,10 +2810,0 @@
+-}
+-
+-static uint32_t
+-stages_mask(uint32_t stage_count, struct vk_pipeline_stage *stages)
+-{
+-   uint32_t stage_mask = 0;
+-   for (uint32_t i = 0; i < stage_count; i++)
+-      stage_mask |= BITFIELD_BIT(stages[i].stage);
+-
+-   return stage_mask;
+@@ -3521,7 +3499,0 @@
+-}
+-
+-static int
+-cmp_vk_rt_pipeline_stages(const void *_a, const void *_b)
+-{
+-   const struct vk_pipeline_stage *a = _a, *b = _b;
+-   return vk_shader_cmp_rt_stages(a->stage, b->stage);
+diff -ruN mesa-26.3.0/src/vulkan/runtime/vk_render_pass.h mesa-26.3.0.aros/src/vulkan/runtime/vk_render_pass.h
+--- mesa-26.3.0/src/vulkan/runtime/vk_render_pass.h
++++ mesa-26.3.0.aros/src/vulkan/runtime/vk_render_pass.h
+@@ -432 +432 @@
+-static bool
++static inline bool
