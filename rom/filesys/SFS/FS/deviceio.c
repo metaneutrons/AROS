@@ -45,14 +45,6 @@ static UBYTE textError106[] = "Unknown error.\n\n";
 #include "globals.h"
 #include "req_protos.h"
 
-static inline ULONG MULU64(ULONG m1, ULONG m2, ULONG *res_lo)
-{
-    unsigned long long res = (UQUAD)m1 * (UQUAD)m2;
-
-    *res_lo = res;
-    return res >> 32;
-}
-
 extern LONG getbuffer(UBYTE **tempbuffer, ULONG *maxblocks);
 extern void starttimeout(void);
 
@@ -196,7 +188,7 @@ LONG addchangeint(struct Task *task, ULONG signal)
     globals->intdata.signal=signal;
 
     globals->changeint.is_Data=&globals->intdata;
-    globals->changeint.is_Code=(VOID_FUNC)changeintserver;
+    globals->changeint.is_Code=AROS_INT_SERVER(changeintserver);
 
     globals->ioreqchangeint->io_Command=TD_ADDCHANGEINT;
     globals->ioreqchangeint->io_Flags=0;

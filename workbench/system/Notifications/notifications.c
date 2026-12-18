@@ -1867,7 +1867,10 @@ int main(void)
     {
         inputopen = TRUE;
         memset(&inputint, 0, sizeof(inputint));
-        inputint.is_Code = (VOID_FUNC)AROS_ASMSYMNAME(InputWatch);
+        {
+            struct InputEvent *(*entry)(struct InputEvent *, APTR) = AROS_ASMSYMNAME(InputWatch);
+            inputint.is_Code = (void (*)(void))entry;
+        }
         inputint.is_Node.ln_Pri = 60;
         inputint.is_Node.ln_Name = AROS_CHAR_BUFFER((STRPTR)NPREFS_APPNAME);
         inputreq->io_Command = IND_ADDHANDLER;

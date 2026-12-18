@@ -1036,13 +1036,13 @@ RTLD(bug("[%s] CreateUnit:   PCI_BaseMem @ 0x%p\n", unit->rtl8139u_name, unit->r
 					unit->rtl8139u_irqhandler.is_Node.ln_Type = NT_INTERRUPT;
 					unit->rtl8139u_irqhandler.is_Node.ln_Pri = 100;
 					unit->rtl8139u_irqhandler.is_Node.ln_Name = LIBBASE->rtl8139b_Device.dd_Library.lib_Node.ln_Name;
-					unit->rtl8139u_irqhandler.is_Code = (VOID_FUNC)RTL8139_IntHandlerF;
+					unit->rtl8139u_irqhandler.is_Code = AROS_INT_SERVER(RTL8139_IntHandlerF);
 					unit->rtl8139u_irqhandler.is_Data = unit;
 
 					unit->rtl8139u_touthandler.is_Node.ln_Type = NT_INTERRUPT;
 					unit->rtl8139u_touthandler.is_Node.ln_Pri = 100;
 					unit->rtl8139u_touthandler.is_Node.ln_Name = LIBBASE->rtl8139b_Device.dd_Library.lib_Node.ln_Name;
-					unit->rtl8139u_touthandler.is_Code = (VOID_FUNC)RTL8139_TimeoutHandlerF;
+					unit->rtl8139u_touthandler.is_Code = AROS_INT_SERVER(RTL8139_TimeoutHandlerF);
 					unit->rtl8139u_touthandler.is_Data = unit;
 
 					unit->rtl8139u_rx_int.is_Node.ln_Type = NT_INTERRUPT;
@@ -1052,7 +1052,7 @@ RTLD(bug("[%s] CreateUnit:   PCI_BaseMem @ 0x%p\n", unit->rtl8139u_name, unit->r
 
 					unit->rtl8139u_tx_int.is_Node.ln_Type = NT_INTERRUPT;
 					unit->rtl8139u_tx_int.is_Node.ln_Name = AROS_CHAR_BUFFER(unit->rtl8139u_name);
-					unit->rtl8139u_tx_int.is_Code = (VOID_FUNC)RTL8139_TX_IntF;
+					unit->rtl8139u_tx_int.is_Code = AROS_INT_SERVER(RTL8139_TX_IntF);
 					unit->rtl8139u_tx_int.is_Data = unit;
 
 					for (i=0; i < REQUEST_QUEUE_COUNT; i++)
