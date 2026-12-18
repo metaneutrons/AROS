@@ -343,7 +343,7 @@ int amdgpu_uvd_sw_init(struct amdgpu_device *adev)
 		}
 	}
 
-	for (i = 0; i < adev->uvd.max_handles; ++i) {
+	for (i = 0; (unsigned int)i < adev->uvd.max_handles; ++i) {
 		atomic_set(&adev->uvd.handles[i], 0);
 		adev->uvd.filp[i] = NULL;
 	}
@@ -434,11 +434,11 @@ int amdgpu_uvd_prepare_suspend(struct amdgpu_device *adev)
 
 	/* only valid for physical mode */
 	if (adev->asic_type < CHIP_POLARIS10) {
-		for (i = 0; i < adev->uvd.max_handles; ++i)
+		for (i = 0; (unsigned int)i < adev->uvd.max_handles; ++i)
 			if (atomic_read(&adev->uvd.handles[i]))
 				break;
 
-		if (i == adev->uvd.max_handles)
+		if ((unsigned int)i == adev->uvd.max_handles)
 			return 0;
 	}
 
@@ -527,7 +527,7 @@ void amdgpu_uvd_free_handles(struct amdgpu_device *adev, struct drm_file *filp)
 	struct amdgpu_ring *ring = &adev->uvd.inst[0].ring;
 	int i, r;
 
-	for (i = 0; i < adev->uvd.max_handles; ++i) {
+	for (i = 0; (unsigned int)i < adev->uvd.max_handles; ++i) {
 		uint32_t handle = atomic_read(&adev->uvd.handles[i]);
 
 		if (handle != 0 && adev->uvd.filp[i] == filp) {
@@ -569,7 +569,7 @@ static void amdgpu_uvd_force_into_vcpu_segment(struct amdgpu_bo *bo)
 
 static void amdgpu_uvd_force_into_uvd_segment(struct amdgpu_bo *abo)
 {
-	int i;
+	unsigned int i;
 
 	for (i = 0; i < abo->placement.num_placement; ++i) {
 		abo->placements[i].fpfn = 0 >> PAGE_SHIFT;
@@ -845,7 +845,8 @@ static int amdgpu_uvd_cs_msg(struct amdgpu_uvd_cs_ctx *ctx,
 			     struct amdgpu_bo *bo, unsigned int offset)
 {
 	struct amdgpu_device *adev = ctx->parser->adev;
-	int32_t *msg, msg_type, handle;
+	uint32_t *msg;
+	int32_t msg_type, handle;
 	void *ptr;
 	long r;
 	int i;
@@ -878,7 +879,7 @@ static int amdgpu_uvd_cs_msg(struct amdgpu_uvd_cs_ctx *ctx,
 		amdgpu_bo_kunmap(bo);
 
 		/* try to alloc a new handle */
-		for (i = 0; i < adev->uvd.max_handles; ++i) {
+		for (i = 0; (unsigned int)i < adev->uvd.max_handles; ++i) {
 			if (atomic_read(&adev->uvd.handles[i]) == handle) {
 				DRM_ERROR(")Handle 0x%x already in use!\n",
 					  handle);
@@ -902,7 +903,7 @@ static int amdgpu_uvd_cs_msg(struct amdgpu_uvd_cs_ctx *ctx,
 			return r;
 
 		/* validate the handle */
-		for (i = 0; i < adev->uvd.max_handles; ++i) {
+		for (i = 0; (unsigned int)i < adev->uvd.max_handles; ++i) {
 			if (atomic_read(&adev->uvd.handles[i]) == handle) {
 				if (adev->uvd.filp[i] != ctx->parser->filp) {
 					DRM_ERROR("UVD handle collision detected!\n");
@@ -917,7 +918,7 @@ static int amdgpu_uvd_cs_msg(struct amdgpu_uvd_cs_ctx *ctx,
 
 	case 2:
 		/* it's a destroy msg, free the handle */
-		for (i = 0; i < adev->uvd.max_handles; ++i)
+		for (i = 0; (unsigned int)i < adev->uvd.max_handles; ++i)
 			atomic_cmpxchg(&adev->uvd.handles[i], handle, 0);
 		amdgpu_bo_kunmap(bo);
 		return 0;
@@ -1026,7 +1027,7 @@ static int amdgpu_uvd_cs_reg(struct amdgpu_uvd_cs_ctx *ctx,
 	int i, r;
 
 	ctx->idx++;
-	for (i = 0; i <= ctx->count; ++i) {
+	for (i = 0; (unsigned int)i <= ctx->count; ++i) {
 		unsigned int reg = ctx->reg + i;
 
 		if (ctx->idx >= ctx->ib->length_dw) {

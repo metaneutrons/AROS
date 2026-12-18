@@ -146,7 +146,7 @@ static int smu8_write_smc_sram_dword(struct pp_hwmgr *hwmgr,
 static int smu8_check_fw_load_finish(struct pp_hwmgr *hwmgr,
 				   uint32_t firmware)
 {
-	int i;
+	unsigned int i;
 	uint32_t index = SMN_MP1_SRAM_START_ADDR +
 			 SMU8_FIRMWARE_HEADER_LOCATION +
 			 offsetof(struct SMU8_Firmware_Header, UcodeLoadStatus);

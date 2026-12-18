@@ -643,7 +643,7 @@ int drm_mode_getfb2_ioctl(struct drm_device *dev,
 		/* If we reuse the same object for multiple planes, also
 		 * return the same handle.
 		 */
-		for (j = 0; j < i; j++) {
+		for (j = 0; (unsigned int)j < i; j++) {
 			if (fb->obj[i] == fb->obj[j]) {
 				r->handles[i] = r->handles[j];
 				break;
@@ -678,7 +678,7 @@ out:
 			/* Zero out any handles identical to the one we just
 			 * deleted.
 			 */
-			for (j = i + 1; j < ARRAY_SIZE(r->handles); j++) {
+			for (j = i + 1; (unsigned long)j < ARRAY_SIZE(r->handles); j++) {
 				if (r->handles[j] == r->handles[i])
 					r->handles[j] = 0;
 			}
