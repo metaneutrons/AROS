@@ -35,75 +35,44 @@
 {
         AROS_LIBFUNC_INIT
 
-	LONG	len;
+    UBYTE *dest = buffer;
+    LONG len;
 
-	/* First read any data up to the LF or the buffer is full */
-	if( FGetsLenAsync( file, buffer, size, &len ) )
-	{
-		UBYTE	*end;
+    if (!FGetsLenAsync(file, buffer, size, &len))
+        return len;
 
-		end = ( ( UBYTE * ) buffer ) + len - 1;
+    /* A short line without LF has already reached EOF. */
+    if (len < size - 1 || dest[len - 1] == '\n')
+        return len;
 
-		if( *end != '\n' )
-		{
-			UBYTE	ch = 0;
+    /* Discard only the rest of this line, including its LF. */
+    for (;;)
+    {
+        UBYTE ch;
 
-			/* We didn't reach EOF yet */
-			while( TRUE )
-			{
-				UBYTE	*ptr;
-				LONG	i, count;
+        if (file->af_BytesLeft > 0)
+        {
+            ch = *file->af_Offset++;
+            --file->af_BytesLeft;
+        }
+        else
+        {
+            LONG result = ReadAsync(file, &ch, 1);
 
-				ptr = ( UBYTE * ) file->af_Offset;
+            if (result < 0)
+                return -1;
+            if (result == 0)
+                break;
+        }
 
-				if( count = file->af_BytesLeft )
-				{
-					/* Scan for LF char in buffer */
-					for( i = 0; ( i < count ) && ( *ptr != '\n' ); ++i, ++ptr )
-					{
-					}
+        if (ch == '\n')
+        {
+            dest[len - 1] = ch;
+            break;
+        }
+    }
 
-					/* If i < count, then the loop above aborted
-					 * due to LF char.
-					 */
-					if( i < count )
-					{
-						ch = '\n';
-						++i;
-					}
-
-					file->af_BytesLeft -= i;
-					file->af_Offset    += i;
-
-					if( i < count )
-					{
-						/* All done */
-						break;
-					}
-				}
-
-				if( ReadAsync( file, &ch, 1 ) < 1 )
-				{
-					break;
-				}
-
-				if( ch == '\n' )
-				{
-					/* All done */
-					break;
-				}
-			}
-
-			if( ch == '\n' )
-			{
-				/* Overwrite last char with LF */
-				*end++ = '\n';
-				*end = '\0';
-			}
-		}
-	}
-
-	return( len );
+    return len;
 
         AROS_LIBFUNC_EXIT
 }
