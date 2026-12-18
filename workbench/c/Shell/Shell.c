@@ -9,6 +9,7 @@
 #define __EXEC_NOLIBBASE__
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <dos/dos.h>
 #include <dos/stdio.h>
@@ -43,7 +44,7 @@
  */
 #define ErrorOutput()  (((struct Process *)FindTask(NULL))->pr_CES)
 
-#define IS_SYSTEM ((ss->flags & (FNF_VALIDFLAGS | FNF_SYSTEM)) == (FNF_VALIDFLAGS | FNF_SYSTEM))
+#define IS_SYSTEM ((ss->flags & (FNF_VALIDFLAGS | FNF_SYSTEM)) == (ULONG)(FNF_VALIDFLAGS | FNF_SYSTEM))
 #define IS_SCRIPT (cli->cli_CurrentInput != cli->cli_StandardInput)
 
 static LONG executeLine(ShellState *ss, STRPTR commandArgs);
@@ -154,7 +155,7 @@ LONG interact(ShellState *ss)
 
         if (cli->cli_Interactive)
         {
-            Printf("Process %ld ending\n", ss->cliNumber);
+            Printf(AROS_CONST_STRPTR("Process %ld ending\n"), ss->cliNumber);
             Flush(Output());
             break;
         }
@@ -283,8 +284,8 @@ LONG checkLine(ShellState *ss, Buffer *in, Buffer *out, BOOL echo)
 
 exit:
 
-    cliVarNum(ss, "RC", cli->cli_ReturnCode);
-    cliVarNum(ss, "Result2", cli->cli_Result2);
+    cliVarNum(ss, AROS_CONST_STRPTR("RC"), cli->cli_ReturnCode);
+    cliVarNum(ss, AROS_CONST_STRPTR("Result2"), cli->cli_Result2);
 
     if (cli->cli_Interactive)
     {
@@ -366,7 +367,7 @@ static BPTR loadCommand(ShellState *ss, STRPTR commandName, BPTR *scriptLock,
     BPTR commandSeg = BNULL;
     BPTR  *paths;
     struct Segment *residentSeg;
-    BOOL absolutePath = strpbrk(commandName, "/:") != NULL;
+    BOOL absolutePath = strpbrk(AROS_CSTR(commandName), "/:") != NULL;
     BPTR file;
     LONG err = 0;
 
@@ -499,7 +500,7 @@ static LONG executeLine(ShellState *ss, STRPTR commandArgs)
     BPTR module, scriptLock = BNULL;
     LONG error = 0;
     TEXT *cmd;
-    ULONG cmdSize = (commandArgs ? strlen(commandArgs) : 0)
+    ULONG cmdSize = (commandArgs ? strlen(AROS_CSTR(commandArgs)) : 0)
         + FILE_MAX + 4;
 
     D(bug("[Shell] executeLine: %s %s\n", command, commandArgs));
@@ -525,7 +526,7 @@ static LONG executeLine(ShellState *ss, STRPTR commandArgs)
     {
         struct Process *pr = (struct Process *) FindTask(NULL);
         ULONG defaultStack = cli->cli_DefaultStack * CLI_DEFAULTSTACK_UNIT;
-        STRPTR oldtaskname = pr->pr_Task.tc_Node.ln_Name;
+        STRPTR oldtaskname = AROS_STRPTR_BUFFER(pr->pr_Task.tc_Node.ln_Name);
         ULONG mem_before = 0;
         ULONG sig_before = pr->pr_Task.tc_SigAlloc;
         ULONG sig_after;
@@ -562,7 +563,7 @@ static LONG executeLine(ShellState *ss, STRPTR commandArgs)
         SetSignal(0, SIGBREAKF_CTRL_C | SIGBREAKF_CTRL_D);
 
         cli->cli_Module = seglist;
-        pr->pr_Task.tc_Node.ln_Name = command;
+        pr->pr_Task.tc_Node.ln_Name = AROS_CHAR_BUFFER(command);
 
         mem_before = FindVar("__debug_mem", LV_VAR) ? AvailMem(MEMF_ANY) : 0;
         cli->cli_ReturnCode = RunCommand(seglist, defaultStack, cmd, len);
@@ -585,13 +586,13 @@ static LONG executeLine(ShellState *ss, STRPTR commandArgs)
                 if ((sig_before & sigmask) && !(sig_after & sigmask))
                 {
                     /* Command has deleted signal => set it */
-                    Printf("*** '%s' returned with freed signal 0x%lx\n", command, sigmask);
+                    Printf(AROS_CONST_STRPTR("*** '%s' returned with freed signal 0x%lx\n"), command, sigmask);
                     AllocSignal(sigbit);
                 }
                 else if (!(sig_before & sigmask) && (sig_after & sigmask))
                 {
                     /* Command has set signal => free it */
-                    Printf("*** '%s' returned with unfreed signal 0x%lx\n", command, sigmask);
+                    Printf(AROS_CONST_STRPTR("*** '%s' returned with unfreed signal 0x%lx\n"), command, sigmask);
                     FreeSignal(sigbit);
                 }
             }
@@ -600,12 +601,12 @@ static LONG executeLine(ShellState *ss, STRPTR commandArgs)
         if (mem_before)
         {
             ULONG mem_after = AvailMem(MEMF_ANY);
-            Printf("Memory leak of %lu bytes\n", mem_before - mem_after);
+            Printf(AROS_CONST_STRPTR("Memory leak of %lu bytes\n"), mem_before - mem_after);
         }
 
         D(bug("[Shell] returned %ld (%ld): %s\n", cli->cli_ReturnCode,
             error, command));
-        pr->pr_Task.tc_Node.ln_Name = oldtaskname;
+        pr->pr_Task.tc_Node.ln_Name = AROS_CHAR_BUFFER(oldtaskname);
         unloadCommand(ss, module, homeDirChanged, residentCommand);
 
         /* If command couldn't be started, explain why */
@@ -745,7 +746,7 @@ __startup AROS_CLI(ShellStart)
     setPath(ss, BNULL);
 
     ss->cliNumber = me->pr_TaskNum;
-    cliVarNum(ss, "process", ss->cliNumber);
+    cliVarNum(ss, AROS_CONST_STRPTR("process"), ss->cliNumber);
 
     initDefaultInterpreterState(ss);
 

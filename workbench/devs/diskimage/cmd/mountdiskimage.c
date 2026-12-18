@@ -25,6 +25,7 @@
 */
 
 #include <exec/exec.h>
+#include <aros/text.h>
 #include <dos/dos.h>
 #include <dos/filehandler.h>
 #include <workbench/startup.h>
@@ -118,7 +119,7 @@ int main (int argc, char **argv) {
 			goto error;
 		}
 		filedir = WBMsg->sm_ArgList[1].wa_Lock;
-		filename = WBMsg->sm_ArgList[1].wa_Name;
+		filename = AROS_STRPTR_BUFFER(WBMsg->sm_ArgList[1].wa_Name);
 		currdir = CurrentDir(filedir);
 		icon = GetDiskObjectNew((STRPTR)filename);
 		CurrentDir(currdir);
@@ -126,19 +127,19 @@ int main (int argc, char **argv) {
 			IoErrRequester(IoErr(), NULL);
 			goto error;
 		}
-		if (!(drivestr = TTString(icon, "DRIVE", NULL)) &&
-			!(drivestr = TTString(icon, "DEVICE", NULL)))
+		if (!(drivestr = TTString(icon, AROS_CONST_STRPTR("DRIVE"), NULL)) &&
+			!(drivestr = TTString(icon, AROS_CONST_STRPTR("DEVICE"), NULL)))
 		{
 			drivestr = NULL;
 		}
-		unit = TTInteger(icon, "UNIT", unit);
-		writeprotect = TTBoolean(icon, "WP") || TTBoolean(icon, "WRITEPROTECT");
-		if (!(password = TTString(icon, "PWD", NULL)) &&
-			!(password = TTString(icon, "PASSWORD", NULL)))
+		unit = TTInteger(icon, AROS_CONST_STRPTR("UNIT"), unit);
+		writeprotect = TTBoolean(icon, AROS_CONST_STRPTR("WP")) || TTBoolean(icon, AROS_CONST_STRPTR("WRITEPROTECT"));
+		if (!(password = TTString(icon, AROS_CONST_STRPTR("PWD"), NULL)) &&
+			!(password = TTString(icon, AROS_CONST_STRPTR("PASSWORD"), NULL)))
 		{
 			password = NULL;
 		}
-		plugin = TTString(icon, "PLUGIN", NULL);
+		plugin = TTString(icon, AROS_CONST_STRPTR("PLUGIN"), NULL);
 	} else {
         SIPTR args[MAX_ARGS];
 		ClearMem(args, sizeof(args));
@@ -175,7 +176,7 @@ int main (int argc, char **argv) {
 		BOOL devicefound;
 		TEXT devicename[64];
 		Strlcpy(drivename, drivestr, sizeof(drivename));
-		len = strlen(drivename)-1;
+		len = strlen(AROS_CSTR(drivename))-1;
 		if (drivename[len] == ':') {
 			drivename[len] = 0;
 		}
@@ -206,19 +207,19 @@ int main (int argc, char **argv) {
 		}
 		UnLockDosList(flags);
 		if (!devicefound) {
-			SNPrintf(error_buffer, sizeof(error_buffer), "%s: device not found", drivename);
+			SNPrintf(error_buffer, sizeof(error_buffer), AROS_CONST_STRPTR("%s: device not found"), drivename);
 			if (WBMsg)
 				ErrorStringRequester(error_buffer);
 			else
-				FPrintf(stderr, "%s\n", error_buffer);
+				FPrintf(stderr, AROS_CONST_STRPTR("%s\n"), error_buffer);
 			goto error;
 		}
-		if (strcmp(FilePart(devicename), "diskimage.device")) {
-			SNPrintf(error_buffer, sizeof(error_buffer), "%s: not a diskimage device", drivename);
+		if (strcmp(AROS_CSTR(FilePart(devicename)), "diskimage.device")) {
+			SNPrintf(error_buffer, sizeof(error_buffer), AROS_CONST_STRPTR("%s: not a diskimage device"), drivename);
 			if (WBMsg)
 				ErrorStringRequester(error_buffer);
 			else
-				FPrintf(stderr, "%s\n", error_buffer);
+				FPrintf(stderr, AROS_CONST_STRPTR("%s\n"), error_buffer);
 			goto error;
 		}
 	}
@@ -233,11 +234,11 @@ int main (int argc, char **argv) {
 
 	if (!OpenDiskImageDevice(unit)) {
 		SNPrintf(error_buffer, sizeof(error_buffer),
-			"failed to open diskimage.device");
+			AROS_CONST_STRPTR("failed to open diskimage.device"));
 		if (WBMsg)
 			ErrorStringRequester(error_buffer);
 		else
-			FPrintf(stderr, "%s: %s\n", PROGNAME, error_buffer);
+			FPrintf(stderr, AROS_CONST_STRPTR("%s: %s\n"), PROGNAME, error_buffer);
 		goto error;
 	}
 
@@ -279,7 +280,7 @@ int main (int argc, char **argv) {
 			if (WBMsg)
 				ErrorStringRequester(error_buffer);
 			else
-				FPrintf(stderr, "%s: %s\n", filename, error_buffer);
+				FPrintf(stderr, AROS_CONST_STRPTR("%s: %s\n"), filename, error_buffer);
 			goto error;
 		} else if (error) {
 			if (WBMsg)

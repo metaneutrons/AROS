@@ -1,10 +1,24 @@
 /*
-    Copyright (C) 1995-2013, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE textCvision64[] = "CVision64";
+static UBYTE textPiccolo[] = "Piccolo";
+static UBYTE textPicassoii[] = "PicassoII";
+static UBYTE textSpectrum[] = "Spectrum";
+static UBYTE textDomino[] = "Domino";
+static UBYTE textRetinaz3[] = "RetinaZ3";
+static UBYTE textPiccosd64[] = "PiccoSD64";
+static UBYTE textA2410[] = "A2410";
+static UBYTE textCvision3d[] = "CVision3D";
+static UBYTE textInferno[] = "Inferno";
+static UBYTE textPicassoiv[] = "PicassoIV";
+
 #include <cybergraphx/cybergraphics.h>
 #include <proto/graphics.h>
 #include <proto/utility.h>
@@ -13,21 +27,21 @@
 
 static STRPTR ids[] = {
     NULL,
-    "CVision64",
-    "Piccolo",
-    "PicassoII",
-    "Spectrum",
-    "Domino",
-    "RetinaZ3",
-    "PiccoSD64",
-    "A2410",
+    textCvision64,
+    textPiccolo,
+    textPicassoii,
+    textSpectrum,
+    textDomino,
+    textRetinaz3,
+    textPiccosd64,
+    textA2410,
     NULL,
     NULL,
     NULL,
     NULL,
-    "CVision3D",
-    "Inferno",
-    "PicassoIV"
+    textCvision3d,
+    textInferno,
+    textPicassoiv
 };
 
 #define MAX_ID 15

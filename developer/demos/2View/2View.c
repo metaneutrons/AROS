@@ -57,6 +57,7 @@ unsigned long availBytes,curPos,bufSize;
 /*Include files*/
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <libraries/iffparse.h>
 #include <dos/dos.h>
 #include <dos/dosasl.h>
@@ -177,7 +178,7 @@ UWORD numFilenames=0,numSlots;
 int main(int argc, char ** argv)
 {
    UWORD c;
-   IPTR args[7] = { 0 };
+   SIPTR args[7] = { 0 };
    char **filenames = NULL;
    char curFilename[140];
    BYTE playList = FALSE; /*True if a playlist is being used, false otherwise*/
@@ -288,7 +289,7 @@ int main(int argc, char ** argv)
       if(WBenchMsg!=NULL && WBenchMsg->sm_NumArgs>1)
       {
          CurrentDir(WBenchMsg->sm_ArgList[1].wa_Lock);
-         picFilename=WBenchMsg->sm_ArgList[1].wa_Name;
+         picFilename=AROS_CHAR_BUFFER(WBenchMsg->sm_ArgList[1].wa_Name);
       }
       else if(playList) /*If a playlist is being used*/
       {
@@ -303,7 +304,7 @@ int main(int argc, char ** argv)
 
          do    /*Loop until we run out of playlist, or get a valid name*/
          {
-            if(FGets(pL,picFilename,140)==NULL) /*If end-of-file*/
+            if(FGets(pL,AROS_STRPTR_BUFFER(picFilename),140)==NULL) /*If end-of-file*/
                picFilename=NULL;       /*Set as NULL as a flag*/
          }
          while(picFilename!=NULL && picFilename[0]==0x0A);
@@ -347,7 +348,7 @@ int main(int argc, char ** argv)
             if(WBenchMsg->sm_NumArgs > c+2)
             {
                CurrentDir(WBenchMsg->sm_ArgList[c+2].wa_Lock);
-               picFilename=WBenchMsg->sm_ArgList[c+2].wa_Name;
+               picFilename=AROS_CHAR_BUFFER(WBenchMsg->sm_ArgList[c+2].wa_Name);
             }
             else
                picFilename=NULL;
@@ -356,7 +357,7 @@ int main(int argc, char ** argv)
          {
             do
             {
-               if(FGets(pL,picFilename,140)==NULL)
+               if(FGets(pL,AROS_STRPTR_BUFFER(picFilename),140)==NULL)
                   picFilename=NULL;
             }
             while(picFilename!=NULL && picFilename[0]==0x0A);

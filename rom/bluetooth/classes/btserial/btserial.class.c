@@ -19,10 +19,17 @@
  */
 
 #include "debug.h"
+#include <aros/text.h>
+
+static UBYTE textSerialPortOnSLeSAtBtserialDeviceUnitLd[] = "Serial port on '%s' (LE, %s) at btserial.device unit %ld.";
+static UBYTE textSerialPortOnSChannelLdAtBtserialDeviceUn[] = "Serial port on '%s' (channel %ld) at btserial.device unit %ld.";
+static UBYTE textSerialPortOnSReleasedUnitLdStaysReserved[] = "Serial port on '%s' released (unit %ld stays reserved).";
+static UBYTE textSerialPortsSppViaBtserialDevice[] = "Serial ports (SPP) via btserial.device";
+
 
 #include "btserial.h"
 
-static const STRPTR libname = MOD_NAME_STRING;
+static const STRPTR libname = AROS_STRPTR_BUFFER(MOD_NAME_STRING);
 
 /* /// "Lib Stuff" */
 static
@@ -133,19 +140,19 @@ static const struct BTSerLEProfile bLEProfiles[] =
         UUID128(6e,40,00,01,b5,a3,f3,93,e0,a9,e5,0e,24,dc,ca,9e),
         UUID128(6e,40,00,03,b5,a3,f3,93,e0,a9,e5,0e,24,dc,ca,9e),
         UUID128(6e,40,00,02,b5,a3,f3,93,e0,a9,e5,0e,24,dc,ca,9e),
-        "Nordic UART"
+        AROS_CONST_STRPTR("Nordic UART")
     },
     {   /* Microchip (ISSC) Transparent UART */
         UUID128(49,53,53,43,fe,7d,4a,e5,8f,a9,9f,af,d2,05,e4,55),
         UUID128(49,53,53,43,1e,4d,4b,d9,ba,61,23,c6,47,24,96,16),
         UUID128(49,53,53,43,88,41,43,f4,a8,d4,ec,be,34,72,9b,b3),
-        "Microchip Transparent UART"
+        AROS_CONST_STRPTR("Microchip Transparent UART")
     },
     {   /* HM-10 and its many relatives: one characteristic for both ways */
         UUID128(00,00,ff,e0,00,00,10,00,80,00,00,80,5f,9b,34,fb),
         UUID128(00,00,ff,e1,00,00,10,00,80,00,00,80,5f,9b,34,fb),
         UUID128(00,00,ff,e1,00,00,10,00,80,00,00,80,5f,9b,34,fb),
-        "HM-10 serial"
+        AROS_CONST_STRPTR("HM-10 serial")
     }
 };
 #define NUM_LEPROFILES (sizeof(bLEProfiles) / sizeof(bLEProfiles[0]))
@@ -320,7 +327,7 @@ struct BTSerialUnit * GM_UNIQUENAME(bForceServiceBinding)(struct BTSerialBase *n
     nsu->nsu_UnitChannel = channel;
     Permit();
 
-    btSafeRawDoFmt(buf, 64, "btserial.class<%08lx>", (IPTR) nsu);
+    btSafeRawDoFmt(buf, 64, AROS_CONST_STRPTR("btserial.class<%08lx>"), (IPTR) nsu);
     nsu->nsu_ReadySignal = SIGB_SINGLE;
     nsu->nsu_ReadySigTask = FindTask(NULL);
     SetSignal(0, SIGF_SINGLE);
@@ -333,12 +340,12 @@ struct BTSerialUnit * GM_UNIQUENAME(bForceServiceBinding)(struct BTSerialBase *n
             if(leprofile >= 0)
             {
                 btAddErrorMsg(RETURN_OK, (STRPTR) libname,
-                               "Serial port on '%s' (LE, %s) at btserial.device unit %ld.",
+                               textSerialPortOnSLeSAtBtserialDeviceUnitLd,
                                devname ? devname : (STRPTR) "device", bLEProfiles[leprofile].lp_Name,
                                nsu->nsu_UnitNo);
             } else {
                 btAddErrorMsg(RETURN_OK, (STRPTR) libname,
-                               "Serial port on '%s' (channel %ld) at btserial.device unit %ld.",
+                               textSerialPortOnSChannelLdAtBtserialDeviceUn,
                                devname ? devname : (STRPTR) "device", channel, nsu->nsu_UnitNo);
             }
             CloseLibrary(BluetoothBase);
@@ -378,7 +385,7 @@ void GM_UNIQUENAME(bReleaseServiceBinding)(struct BTSerialBase *nh, struct BTSer
     nsu->nsu_ReadySigTask = NULL;
     btGetAttrs(BGA_DEVICE, nsu->nsu_Device, BDA_Name, &devname, TAG_END);
     btAddErrorMsg(RETURN_OK, (STRPTR) libname,
-                   "Serial port on '%s' released (unit %ld stays reserved).",
+                   textSerialPortOnSReleasedUnitLdStaysReserved,
                    devname ? devname : (STRPTR) "device", nsu->nsu_UnitNo);
     CloseLibrary(BluetoothBase);
 }
@@ -459,7 +466,7 @@ AROS_LH3(LONG, btcGetAttrsA,
             }
             if((ti = FindTagItem(BCCA_Description, tags)))
             {
-                *((STRPTR *) ti->ti_Data) = "Serial ports (SPP) via btserial.device";
+                *((STRPTR *) ti->ti_Data) = textSerialPortsSppViaBtserialDevice;
                 count++;
             }
             if((ti = FindTagItem(BCCA_HasClassCfgGUI, tags)))

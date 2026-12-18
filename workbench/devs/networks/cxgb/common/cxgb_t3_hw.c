@@ -870,7 +870,7 @@ static int get_vpd_params(adapter_t *adapter, struct vpd_params *p)
 		return ret;
 	addr = vpd.id_tag == 0x82 ? VPD_BASE : 0;
 
-	for (i = 0; i < sizeof(vpd); i += 4) {
+	for (i = 0; i < (long long)(sizeof(vpd)); i += 4) {
 		ret = t3_seeprom_read(adapter, addr + i,
 				      (u32 *)((u8 *)&vpd + i));
 		if (ret)
@@ -1586,7 +1586,7 @@ void t3_link_changed(adapter_t *adapter, int port_id)
 		}
 	}
 
-	if (link_ok == lc->link_ok && speed == lc->speed &&
+	if (link_ok == (long long)(lc->link_ok) && speed == lc->speed &&
 	    duplex == lc->duplex && fc == lc->fc)
 		return;                            /* nothing changed */
 
@@ -4630,7 +4630,7 @@ int t3_reinit_adapter(adapter_t *adap)
 					return -EINVAL;
 			}
 			j++;
-			if (j >= ARRAY_SIZE(adap->params.vpd.port_type))
+			if (j >= (long long)(ARRAY_SIZE(adap->params.vpd.port_type)))
 				return -EINVAL;
 		}
 		ret = pti->phy_prep(p, p->phy.addr, NULL);

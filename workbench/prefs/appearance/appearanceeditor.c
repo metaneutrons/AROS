@@ -4,6 +4,10 @@
 
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE textAmigaos3X[] = "AmigaOS3.x";
+
 
 #define MUIMASTER_YES_INLINE_STDARG
 
@@ -85,14 +89,14 @@ struct AppearanceEditor_DATA
 };
 
 static    STRPTR THEMES_DEFAULT;
-static    STRPTR THEMES_AMIGAOS = "AmigaOS3.x";
-static    CONST_STRPTR THEMES_BASE = "THEMES:";
-static    CONST_STRPTR THEMES_ENVPATH = "SYS/theme.var";
+static    STRPTR THEMES_AMIGAOS = textAmigaos3X;
+static    CONST_STRPTR THEMES_BASE = AROS_CONST_STRPTR("THEMES:");
+static    CONST_STRPTR THEMES_ENVPATH = AROS_CONST_STRPTR("SYS/theme.var");
 /* file holding the image size selected for the theme, beside the above */
-static    CONST_STRPTR THEMES_SIZEFILE = "themesize.var";
-static    CONST_STRPTR COMPOSITE_ENVPATH = "SYS/compositor.prefs";
-static    CONST_STRPTR THEMES_DEFPATH = "SYS:Prefs/Presets/theme.default";
-static    CONST_STRPTR THEMES_OPTZUNEPATH = "Zune/usethemeprefs";
+static    CONST_STRPTR THEMES_SIZEFILE = AROS_CONST_STRPTR("themesize.var");
+static    CONST_STRPTR COMPOSITE_ENVPATH = AROS_CONST_STRPTR("SYS/compositor.prefs");
+static    CONST_STRPTR THEMES_DEFPATH = AROS_CONST_STRPTR("SYS:Prefs/Presets/theme.default");
+static    CONST_STRPTR THEMES_OPTZUNEPATH = AROS_CONST_STRPTR("Zune/usethemeprefs");
 
 /* NOPLANES is parsed so that a hand-edited variable still imports; the editor has no control for it */
 #define COMPOSITE_PEFSTEMPLATE  "ABOVE/S,BELOW/S,LEFT/S,RIGHT/S,ALPHA/S,SCALE/S,NATIVEMODE/S,NOPLANES/S"
@@ -126,16 +130,16 @@ enum
 
 static ULONG AppearanceEditor__NameLen(CONST_STRPTR theme)
 {
-    CONST_STRPTR sep = strchr(theme, '/');
+    CONST_STRPTR sep = AROS_CONST_STRPTR(strchr(AROS_CSTR(theme), '/'));
 
-    return sep ? (ULONG)(sep - theme) : strlen(theme);
+    return sep ? (ULONG)(sep - theme) : strlen(AROS_CSTR(theme));
 }
 
 static BOOL AppearanceEditor__SameTheme(CONST_STRPTR a, CONST_STRPTR b)
 {
     ULONG len = AppearanceEditor__NameLen(a);
 
-    return (len == AppearanceEditor__NameLen(b)) && !strncmp(a, b, len);
+    return (len == AppearanceEditor__NameLen(b)) && !strncmp(AROS_CSTR(a), AROS_CSTR(b), len);
 }
 
 /* First entry of the theme at position 'theme' of the theme cycle */
@@ -225,7 +229,7 @@ static ULONG AppearanceEditor__SelectedSize(struct AppearanceEditor_DATA *data)
 /* Offers the styles of the selected theme */
 static void AppearanceEditor__UpdateStyles(struct AppearanceEditor_DATA *data)
 {
-    static CONST_STRPTR nostyles[] = { "", NULL };
+    static CONST_STRPTR nostyles[] = { AROS_CONST_STRPTR(""), NULL };
     IPTR first = AppearanceEditor__FirstOfTheme(data,
         AppearanceEditor__ThemeOf(data, data->ae_ThemeActive));
     IPTR count = 0, i;
@@ -237,7 +241,7 @@ static void AppearanceEditor__UpdateStyles(struct AppearanceEditor_DATA *data)
         count++;
 
     /* only a theme that is listed with styles has any */
-    if (strchr((STRPTR)data->ae_ThemeArray[first], '/'))
+    if (strchr(AROS_CSTR((STRPTR)data->ae_ThemeArray[first]), '/'))
         labels = AllocVec(sizeof(STRPTR) * (count + 1), MEMF_CLEAR);
 
     if (labels)
@@ -274,13 +278,13 @@ static void AppearanceEditor__UpdateSizes(struct AppearanceEditor_DATA *data, UL
     data->ae_SizeCount = 0;
     if (DecorThemeBase && data->ae_ThemeArray[data->ae_ThemeActive])
     {
-        snprintf(path, sizeof(path), "%s%s", THEMES_BASE, (char *)data->ae_ThemeArray[data->ae_ThemeActive]);
+        snprintf(AROS_CHAR_BUFFER(path), sizeof(path), "%s%s", THEMES_BASE, (char *)data->ae_ThemeArray[data->ae_ThemeActive]);
         data->ae_SizeCount = DTGetThemeSizes(path, data->ae_Sizes, THEMESIZES_MAX, &defsize);
     }
 
     for (i = 0; i < data->ae_SizeCount; i++)
     {
-        snprintf(data->ae_SizeText[i], sizeof(data->ae_SizeText[i]), "%lupt", (unsigned long)data->ae_Sizes[i]);
+        snprintf(AROS_CHAR_BUFFER(data->ae_SizeText[i]), sizeof(data->ae_SizeText[i]), "%lupt", (unsigned long)data->ae_Sizes[i]);
         data->ae_SizeLabels[i] = data->ae_SizeText[i];
         if (data->ae_Sizes[i] == wanted)
         {
@@ -330,7 +334,7 @@ static void AppearanceEditor__ShowPreview(struct AppearanceEditor_DATA *data, BO
 
     if (show && data->ae_ThemeArray[data->ae_ThemeActive])
     {
-        snprintf(path, sizeof(path), "%s%s", THEMES_BASE, (char *)data->ae_ThemeArray[data->ae_ThemeActive]);
+        snprintf(AROS_CHAR_BUFFER(path), sizeof(path), "%s%s", THEMES_BASE, (char *)data->ae_ThemeArray[data->ae_ThemeActive]);
         SetAttrs(data->ae_ThemePreview,
             MUIA_ThemePreview_Size, AppearanceEditor__SelectedSize(data),
             MUIA_ThemePreview_Theme, (IPTR)path,
@@ -542,7 +546,7 @@ static BOOL AppearanceEditor__Exists(CONST_STRPTR theme, CONST_STRPTR part)
     TEXT path[256];
     BPTR lock;
 
-    snprintf(path, sizeof(path), "THEMES:%s/%s", theme, part);
+    snprintf(AROS_CHAR_BUFFER(path), sizeof(path), "THEMES:%s/%s", theme, part);
     if ((lock = Lock(path, SHARED_LOCK)) == BNULL)
         return FALSE;
     UnLock(lock);
@@ -557,9 +561,9 @@ static BOOL AppearanceEditor__IsTheme(CONST_STRPTR theme)
     TEXT path[256];
 
     if (!DecorThemeBase)
-        return AppearanceEditor__Exists(theme, "System/Config");
+        return AppearanceEditor__Exists(theme, AROS_CONST_STRPTR("System/Config"));
 
-    snprintf(path, sizeof(path), "THEMES:%s", theme);
+    snprintf(AROS_CHAR_BUFFER(path), sizeof(path), "THEMES:%s", theme);
     return DTCheckTheme(path) != 0;
 }
 
@@ -569,7 +573,7 @@ static void AppearanceEditor__AddTheme(struct List *themes, CONST_STRPTR theme)
 
     if (entry)
     {
-        if ((entry->ln_Name = StrDup(theme)) != NULL)
+        if ((entry->ln_Name = AROS_CHAR_BUFFER(StrDup(theme))) != NULL)
             AddTail(themes, entry);
         else
             FreeVec(entry);
@@ -584,7 +588,7 @@ static ULONG AppearanceEditor__AddStyles(struct List *themes, CONST_STRPTR theme
     ULONG count = 0;
     BPTR lock;
 
-    snprintf(path, sizeof(path), "THEMES:%s", theme);
+    snprintf(AROS_CHAR_BUFFER(path), sizeof(path), "THEMES:%s", theme);
     if ((lock = Lock(path, SHARED_LOCK)) == BNULL)
         return 0;
 
@@ -597,7 +601,7 @@ static ULONG AppearanceEditor__AddStyles(struct List *themes, CONST_STRPTR theme
                 if (fib->fib_DirEntryType <= 0)
                     continue;
 
-                snprintf(path, sizeof(path), "%s/%s", theme, fib->fib_FileName);
+                snprintf(AROS_CHAR_BUFFER(path), sizeof(path), "%s/%s", theme, fib->fib_FileName);
                 if (AppearanceEditor__IsTheme(path))
                 {
                     AppearanceEditor__AddTheme(themes, path);
@@ -623,7 +627,7 @@ Object *AppearanceEditor__OM_NEW(Class *CLASS, Object *self, struct opSet *messa
     Object              *_ThemeStyleGrp, *_ThemeStyleObj;
     Object              *_ThemeSizeGrp, *_ThemeSizeObj;
     STRPTR              *_ThemeNames;
-    static CONST_STRPTR  _NoEntries[] = { "", NULL };
+    static CONST_STRPTR  _NoEntries[] = { AROS_CONST_STRPTR(""), NULL };
 
     Object              *_ThemePalettePrefsGrp, *_ThemePalettePrefsObj,
                         *_ThemeZunePrefsGrp, *_ThemeZunePrefsObj,
@@ -662,8 +666,8 @@ Object *AppearanceEditor__OM_NEW(Class *CLASS, Object *self, struct opSet *messa
             THEMES_DEFAULT = THEMES_AMIGAOS;
         else
         {
-            THEMES_DEFAULT = AllocVec(strlen(ExAllBuffer) + 1, MEMF_CLEAR);
-            CopyMem(ExAllBuffer, (APTR)THEMES_DEFAULT, strlen(ExAllBuffer));
+            THEMES_DEFAULT = AllocVec(strlen(AROS_CSTR(ExAllBuffer)) + 1, MEMF_CLEAR);
+            CopyMem(ExAllBuffer, (APTR)THEMES_DEFAULT, strlen(AROS_CSTR(ExAllBuffer)));
         }
         
         if ((_ThemeLock = Lock(THEMES_BASE, SHARED_LOCK)) != BNULL)
@@ -1085,10 +1089,10 @@ IPTR AppearanceEditor__MUIM_PrefsEditor_ImportFH (
 
             /* The theme is named relative to THEMES:, which for a style
                of a theme includes the theme ("<theme>/<style>"). */
-            if (Strnicmp(importBuffer, THEMES_BASE, strlen(THEMES_BASE)) == 0)
-                tmpThemeFile = importBuffer + strlen(THEMES_BASE);
+            if (Strnicmp(importBuffer, THEMES_BASE, strlen(AROS_CSTR(THEMES_BASE))) == 0)
+                tmpThemeFile = AROS_CHAR_BUFFER(importBuffer + strlen(AROS_CSTR(THEMES_BASE)));
             else
-                tmpThemeFile = FilePart(importBuffer);
+                tmpThemeFile = AROS_CHAR_BUFFER(FilePart(importBuffer));
 
             D(bug("[AppearanceEditor] %s: Prefs Theme = '%s'\n", __func__, tmpThemeFile));
 
@@ -1205,7 +1209,7 @@ IPTR AppearanceEditor__MUIM_PrefsEditor_ImportFH (
         if ((rdargs = AllocDosObjectTags(DOS_RDARGS, TAG_END)) != NULL)
         {
             rdargs->RDA_Source.CS_Buffer = importBuffer;
-            rdargs->RDA_Source.CS_Length = strlen(rdargs->RDA_Source.CS_Buffer);
+            rdargs->RDA_Source.CS_Length = strlen(AROS_CSTR(rdargs->RDA_Source.CS_Buffer));
             rdargs->RDA_DAList = (IPTR)NULL;
             rdargs->RDA_Buffer = NULL;
             rdargs->RDA_BufSiz = 0;
@@ -1308,7 +1312,7 @@ static void AppearanceEditor_ReplacePrefs(char *sourcepath, char *destpath)
         char suffix[256] = { 0 };
         char *tmpstr1, *tmpstr2 = NULL;
 
-        NameFromLock(tgtLock, backuppath, 1024);
+        NameFromLock(tgtLock, AROS_STRPTR_BUFFER(backuppath), 1024);
         UnLock(tgtLock);
         tmpstr1 = &backuppath[-1];
 
@@ -1321,7 +1325,7 @@ static void AppearanceEditor_ReplacePrefs(char *sourcepath, char *destpath)
 
         if (tmpstr2)
         {
-            if ((tmpstr2 - backuppath) < strlen(backuppath))
+            if (((unsigned long)(tmpstr2 - backuppath)) < strlen(backuppath))
             {
                 sprintf(suffix, "%s", tmpstr2);
             }
@@ -1387,7 +1391,7 @@ IPTR AppearanceEditor__MUIM_PrefsEditor_ExportFH
         TEXT sizeFile[1024];
         char *varName;
 
-        NameFromFH(message->fh, exportBuffer, 1024);
+        NameFromFH(message->fh, AROS_STRPTR_BUFFER(exportBuffer), 1024);
         backup = strstr(exportBuffer, "theme.var") == NULL;
 
         /* The image size selected for the theme is kept in a file of
@@ -1395,10 +1399,10 @@ IPTR AppearanceEditor__MUIM_PrefsEditor_ExportFH
         sizeFile[0] = '\0';
         if (!backup)
         {
-            strlcpy(sizeFile, exportBuffer, sizeof(sizeFile));
-            varName = strstr(sizeFile, "theme.var");
+            strlcpy(AROS_CHAR_BUFFER(sizeFile), exportBuffer, sizeof(sizeFile));
+            varName = strstr(AROS_CSTR(sizeFile), "theme.var");
             *varName = '\0';
-            strlcat(sizeFile, THEMES_SIZEFILE, sizeof(sizeFile));
+            strlcat(AROS_CHAR_BUFFER(sizeFile), AROS_CSTR(THEMES_SIZEFILE), sizeof(sizeFile));
         }
 
         if (message->fh)
@@ -1417,7 +1421,7 @@ IPTR AppearanceEditor__MUIM_PrefsEditor_ExportFH
 
                 if (sizeFH)
                 {
-                    FPrintf(sizeFH, "%lu", (IPTR)AppearanceEditor__SelectedSize(data));
+                    FPrintf(sizeFH, AROS_CONST_STRPTR("%lu"), (IPTR)AppearanceEditor__SelectedSize(data));
                     Close(sizeFH);
                 }
             }
@@ -1432,7 +1436,7 @@ IPTR AppearanceEditor__MUIM_PrefsEditor_ExportFH
                         D(bug("[AppearanceEditor] %s: replacing Zune config with theme's version...\n", __func__);)
 
                         sprintf(sourceBuffer, "THEMES:%s/Env-Archive/Zune/global.prefs", (char *)data->ae_ThemeArray[active]);
-                        NameFromFH(message->fh, exportBuffer, 1024);
+                        NameFromFH(message->fh, AROS_STRPTR_BUFFER(exportBuffer), 1024);
                         sprintf(strstr(exportBuffer, "SYS/theme.var"), "%s", "Zune/global.prefs");
                         AppearanceEditor_ReplacePrefs(sourceBuffer, exportBuffer);
                     }
@@ -1440,7 +1444,7 @@ IPTR AppearanceEditor__MUIM_PrefsEditor_ExportFH
                     {
                         D(bug("[AppearanceEditor] %s: replacing Wanderer config with theme's version...\n", __func__);)
                         sprintf(sourceBuffer, "THEMES:%s/Env-Archive/SYS/Wanderer/global.prefs", (char *)data->ae_ThemeArray[active]);
-                        NameFromFH(message->fh, exportBuffer, 1024);
+                        NameFromFH(message->fh, AROS_STRPTR_BUFFER(exportBuffer), 1024);
                         sprintf(strstr(exportBuffer, "theme.var"), "%s", "Wanderer/global.prefs");
                         AppearanceEditor_ReplacePrefs(sourceBuffer, exportBuffer);
                     }
@@ -1450,7 +1454,7 @@ IPTR AppearanceEditor__MUIM_PrefsEditor_ExportFH
                         D(bug("[AppearanceEditor] %s: replacing Palette config with theme's version...\n", __func__);)
 
                         sprintf(sourceBuffer, "THEMES:%s/Env-Archive/SYS/palette.prefs", (char *)data->ae_ThemeArray[active]);
-                        NameFromFH(message->fh, exportBuffer, 1024);
+                        NameFromFH(message->fh, AROS_STRPTR_BUFFER(exportBuffer), 1024);
                         sprintf(strstr(exportBuffer, "theme.var"), "%s", "palette.prefs");
                         AppearanceEditor_ReplacePrefs(sourceBuffer, exportBuffer);
                     }
@@ -1459,7 +1463,7 @@ IPTR AppearanceEditor__MUIM_PrefsEditor_ExportFH
                         D(bug("[AppearanceEditor] %s: replacing Font config with theme's version...\n", __func__);)
 
                         sprintf(sourceBuffer, "THEMES:%s/Env-Archive/SYS/font.prefs", (char *)data->ae_ThemeArray[active]);
-                        NameFromFH(message->fh, exportBuffer, 1024);
+                        NameFromFH(message->fh, AROS_STRPTR_BUFFER(exportBuffer), 1024);
                         sprintf(strstr(exportBuffer, "theme.var"), "%s", "font.prefs");
                         AppearanceEditor_ReplacePrefs(sourceBuffer, exportBuffer);
                     }
@@ -1468,7 +1472,7 @@ IPTR AppearanceEditor__MUIM_PrefsEditor_ExportFH
                         D(bug("[AppearanceEditor] %s: replacing Pointer config with theme's version...\n", __func__);)
 
                         sprintf(sourceBuffer, "THEMES:%s/Env-Archive/SYS/pointer.prefs", (char *)data->ae_ThemeArray[active]);
-                        NameFromFH(message->fh, exportBuffer, 1024);
+                        NameFromFH(message->fh, AROS_STRPTR_BUFFER(exportBuffer), 1024);
                         sprintf(strstr(exportBuffer, "theme.var"), "%s", "pointer.prefs");
                         AppearanceEditor_ReplacePrefs(sourceBuffer, exportBuffer);
                     }
@@ -1543,7 +1547,7 @@ IPTR AppearanceEditor__MUIM_PrefsEditor_SetDefaults
     // Theme options
     while (data->ae_ThemeArray[index] != (IPTR)NULL)
     {
-        if (!strcmp((char *)data->ae_ThemeArray[index], THEMES_DEFAULT))
+        if (!strcmp((char *)data->ae_ThemeArray[index], AROS_CSTR(THEMES_DEFAULT)))
         {
             char themeFileTmp[256];
             BPTR tmpLock;

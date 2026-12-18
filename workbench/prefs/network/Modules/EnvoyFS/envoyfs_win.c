@@ -19,6 +19,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <libraries/mui.h>
 #include <intuition/classes.h>
 #include <proto/exec.h>
@@ -183,18 +184,18 @@ static IPTR EFSWin__MUIM_PAWin_Apply(Class *cl, Object *obj,
     struct MountedShare *ms = (struct MountedShare *)msg->pa;
     CONST_STRPTR pw;
 
-    strlcpy(ms->ms_device,
-            (STRPTR)XGET(data->ew_deviceObj, MUIA_String_Contents),
+    strlcpy(AROS_CHAR_BUFFER(ms->ms_device),
+            AROS_CSTR((STRPTR)XGET(data->ew_deviceObj, MUIA_String_Contents)),
             sizeof(ms->ms_device));
     ms->ms_active = XGET(data->ew_activeObj, MUIA_Selected) ? TRUE : FALSE;
-    strlcpy(ms->ms_host,
-            (STRPTR)XGET(data->ew_hostObj, MUIA_String_Contents),
+    strlcpy(AROS_CHAR_BUFFER(ms->ms_host),
+            AROS_CSTR((STRPTR)XGET(data->ew_hostObj, MUIA_String_Contents)),
             sizeof(ms->ms_host));
-    strlcpy(ms->ms_volume,
-            (STRPTR)XGET(data->ew_exportObj, MUIA_String_Contents),
+    strlcpy(AROS_CHAR_BUFFER(ms->ms_volume),
+            AROS_CSTR((STRPTR)XGET(data->ew_exportObj, MUIA_String_Contents)),
             sizeof(ms->ms_volume));
-    strlcpy(ms->ms_user,
-            (STRPTR)XGET(data->ew_userObj, MUIA_String_Contents),
+    strlcpy(AROS_CHAR_BUFFER(ms->ms_user),
+            AROS_CSTR((STRPTR)XGET(data->ew_userObj, MUIA_String_Contents)),
             sizeof(ms->ms_user));
 
     /* A non-empty password is hashed into the new secret; an empty one keeps
@@ -205,7 +206,7 @@ static IPTR EFSWin__MUIM_PAWin_Apply(Class *cl, Object *obj,
         struct ImpLogin login;
 
         if (Imp_MakeLogin(&login, ms->ms_user, pw))
-            strlcpy(ms->ms_secret, login.Hash, sizeof(ms->ms_secret));
+            strlcpy(AROS_CHAR_BUFFER(ms->ms_secret), login.Hash, sizeof(ms->ms_secret));
         SET(data->ew_passObj, MUIA_String_Contents, (IPTR)"");
     }
 
@@ -264,7 +265,7 @@ static IPTR EFSWin__MUIM_EFSWin_ListExports(Class *cl, Object *obj, Msg msg)
 
         MUI_Request(_app(obj), obj, 0,
                     _(MSG_ENVOY_LIST_EXPORTS), _(MSG_BUTTON_CANCEL),
-                    "%s", (IPTR)Imp_ErrorText(err, buf, sizeof(buf)));
+                    "%s", (IPTR)Imp_ErrorText(err, AROS_STRPTR_BUFFER(buf), sizeof(buf)));
     }
     else
     {
@@ -277,11 +278,11 @@ static IPTR EFSWin__MUIM_EFSWin_ListExports(Class *cl, Object *obj, Msg msg)
         {
             if (count >= EFS_MAXCHOICES)
                 break;
-            strlcat(gadgets, n->ln_Name, sizeof(gadgets));
-            strlcat(gadgets, "|", sizeof(gadgets));
+            strlcat(AROS_CHAR_BUFFER(gadgets), n->ln_Name, sizeof(gadgets));
+            strlcat(AROS_CHAR_BUFFER(gadgets), "|", sizeof(gadgets));
             count++;
         }
-        strlcat(gadgets, _(MSG_BUTTON_CANCEL), sizeof(gadgets));
+        strlcat(AROS_CHAR_BUFFER(gadgets), AROS_CSTR(_(MSG_BUTTON_CANCEL)), sizeof(gadgets));
 
         if (count > 0)
         {

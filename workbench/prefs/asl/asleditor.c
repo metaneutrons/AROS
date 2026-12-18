@@ -1,9 +1,10 @@
 /*
-   Copyright (C) 2022, The AROS Development Team. All rights reserved.
+   Copyright (C) 2022-2026, The AROS Development Team. All rights reserved.
 */
 
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <devices/rawkeycodes.h>
 #include <zune/prefseditor.h>
@@ -98,10 +99,10 @@ static void UpdateDefaultsHook(struct Hook *hook, Object *self, struct AslEditor
     if ((prefs->ap_RelativeHeight = XGET((*data)->heightpercentobj, MUIA_Numeric_Value)) != tmpval)
         changed = TRUE;
     tmpval = prefs->ap_RelativeLeft;
-    if ((prefs->ap_RelativeLeft = XGET((*data)->offsetxobj, MUIA_String_Integer)) != tmpval)
+    if (((unsigned long)(prefs->ap_RelativeLeft = XGET((*data)->offsetxobj, MUIA_String_Integer))) != tmpval)
         changed = TRUE;
     tmpval = prefs->ap_RelativeTop;
-    if ((prefs->ap_RelativeTop = XGET((*data)->offsetyobj, MUIA_String_Integer)) != tmpval)
+    if (((unsigned long)(prefs->ap_RelativeTop = XGET((*data)->offsetyobj, MUIA_String_Integer))) != tmpval)
         changed = TRUE;
 
     if (changed)
@@ -194,15 +195,15 @@ IPTR AslEditor__OM_NEW
     updatedefaultshook.h_Entry = HookEntry;
     updatedefaultshook.h_SubEntry = (HOOKFUNC)UpdateDefaultsHook;
 
-    position_labels[0] = "Default";
+    position_labels[0] = AROS_CONST_STRPTR("Default");
     position_labels[1] = _(MSG_CENTERWIN);
     position_labels[2] = _(MSG_CENTERSCR);
     position_labels[3] = _(MSG_TOPLEFTWIN); // Allow offset
     position_labels[4] = _(MSG_TOPLEFTSCR); // Allow offset
     position_labels[5] = _(MSG_POINTER);
 
-    size_labels[0] = "Default";
-    size_labels[1] = "Relative";
+    size_labels[0] = AROS_CONST_STRPTR("Default");
+    size_labels[1] = AROS_CONST_STRPTR("Relative");
 
     heightpercentobj = (Object *)NewObjectA(AslStringify_CLASS->mcc_Class, NULL, AslStringifyTags);
     widthpercentobj = (Object *)NewObjectA(AslStringify_CLASS->mcc_Class, NULL, AslStringifyTags);

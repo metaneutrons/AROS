@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -50,13 +50,13 @@ void SerialPrefs_Handler(STRPTR filename)
                 
                 GetPrefs(&prefs, sizeof(prefs));
 
-                while (-1 != buffersizes[index]) {
+                while ((unsigned int)(-1) != buffersizes[index]) {
                     if (buffersizes[index] == serialprefs->sp_InputBuffer)
                         break;
                     index++;
                 }
 
-                if (-1 == buffersizes[index])
+                if ((unsigned int)(-1) == buffersizes[index])
                     index = 0;
 
                 D(bug("Setting new serial prefs.\n"));
