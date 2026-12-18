@@ -82,7 +82,7 @@ static inline void field_draw_frame(struct ReactionField *f, struct Gadget *g,
     if (msg->gpr_Redraw != GREDRAW_REDRAW || !rp || !dri)
         return;
     if (!f->rf_Bevel)
-        f->rf_Bevel = NewObject(NULL, "bevel.image", BEVEL_Style, BVS_FIELD, TAG_END);
+        f->rf_Bevel = NewObject(NULL, ((UBYTE[]){"bevel.image"}), BEVEL_Style, BVS_FIELD, TAG_END);
     if (!f->rf_Bevel)
         return;
 

@@ -10,6 +10,10 @@
  */
 
 #include <aros/macros.h>
+#include <aros/text.h>
+
+static UBYTE textValue[] = "/";
+
 #include <exec/types.h>
 #include <dos/dos.h>
 #include <dos/notify.h>
@@ -107,7 +111,7 @@ LONG OpLockParent(struct ExtFileLock *lock, struct ExtFileLock **parent)
         if ((err = InitDirHandle(glob->data, &dh, FALSE)) != 0)
             return err;
 
-        if ((err = GetDirEntryByPath(&dh, "/", 1, &de)) != 0) {
+        if ((err = GetDirEntryByPath(&dh, textValue, 1, &de)) != 0) {
             ReleaseDirHandle(&dh);
             return err;
         }
@@ -415,7 +419,7 @@ LONG OpAddNotify(struct NotifyRequest *nr)
     }
 
     // if the request is for the volume root, then we just link to the root lock
-    if (nr->nr_FullName[strlen(nr->nr_FullName)-1] == ':') {
+    if (nr->nr_FullName[strlen(AROS_CSTR(nr->nr_FullName))-1] == ':') {
         D(bug("[NTFS] %s: adding notify for root dir\n", __func__));
         gl = &glob->data->info->root_lock;
     } else {
@@ -427,7 +431,7 @@ LONG OpAddNotify(struct NotifyRequest *nr)
         memset(&de, 0, sizeof(struct DirEntry));
 
         // look for the entry
-        err = GetDirEntryByPath(&dh, nr->nr_FullName, strlen(nr->nr_FullName), &de);
+        err = GetDirEntryByPath(&dh, nr->nr_FullName, strlen(AROS_CSTR(nr->nr_FullName)), &de);
         if (err != 0 && err != ERROR_OBJECT_NOT_FOUND)
             return err;
 

@@ -19,6 +19,7 @@
 ***************************************************************************/
 
 #include "openurl.h"
+#include <aros/text.h>
 
 #define CATCOMP_NUMBERS
 #include "locale.h"
@@ -63,8 +64,8 @@ enum
 
 static CONST_STRPTR syms[] =
 {
-    "%u",
-    "%p",
+    AROS_CONST_STRPTR("%u"),
+    AROS_CONST_STRPTR("%p"),
     NULL
 };
 
@@ -211,18 +212,18 @@ static IPTR mUse(struct IClass *cl, Object *obj, UNUSED Msg msg)
 
     CLEAR_FLAG(fn->ufn_Flags, UNF_NEW);
 
-    strlcpy(fn->ufn_Name, (STRPTR)xget(data->name,MUIA_String_Contents), sizeof(fn->ufn_Name));
-    strlcpy(fn->ufn_Path, (STRPTR)xget(data->path,MUIA_String_Contents), sizeof(fn->ufn_Path));
-    strlcpy(fn->ufn_Port, (STRPTR)xget(data->port,MUIA_String_Contents), sizeof(fn->ufn_Port));
+    strlcpy(fn->ufn_Name, AROS_CSTR((STRPTR)xget(data->name,MUIA_String_Contents)), sizeof(fn->ufn_Name));
+    strlcpy(fn->ufn_Path, AROS_CSTR((STRPTR)xget(data->path,MUIA_String_Contents)), sizeof(fn->ufn_Path));
+    strlcpy(fn->ufn_Port, AROS_CSTR((STRPTR)xget(data->port,MUIA_String_Contents)), sizeof(fn->ufn_Port));
     if (xget(data->removeScheme,MUIA_Selected))
       SET_FLAG(fn->ufn_Flags, UFNF_REMOVEFTP);
     else
       CLEAR_FLAG(fn->ufn_Flags, UFNF_REMOVEFTP);
 
-    strlcpy(fn->ufn_ShowCmd, (STRPTR)xget(data->show,MUIA_String_Contents), sizeof(fn->ufn_ShowCmd));
-    strlcpy(fn->ufn_ToFrontCmd, (STRPTR)xget(data->toFront,MUIA_String_Contents), sizeof(fn->ufn_ToFrontCmd));
-    strlcpy(fn->ufn_OpenURLCmd, (STRPTR)xget(data->openURL,MUIA_String_Contents), sizeof(fn->ufn_OpenURLCmd));
-    strlcpy(fn->ufn_OpenURLWCmd, (STRPTR)xget(data->openURLNW,MUIA_String_Contents), sizeof(fn->ufn_OpenURLWCmd));
+    strlcpy(fn->ufn_ShowCmd, AROS_CSTR((STRPTR)xget(data->show,MUIA_String_Contents)), sizeof(fn->ufn_ShowCmd));
+    strlcpy(fn->ufn_ToFrontCmd, AROS_CSTR((STRPTR)xget(data->toFront,MUIA_String_Contents)), sizeof(fn->ufn_ToFrontCmd));
+    strlcpy(fn->ufn_OpenURLCmd, AROS_CSTR((STRPTR)xget(data->openURL,MUIA_String_Contents)), sizeof(fn->ufn_OpenURLCmd));
+    strlcpy(fn->ufn_OpenURLWCmd, AROS_CSTR((STRPTR)xget(data->openURLNW,MUIA_String_Contents)), sizeof(fn->ufn_OpenURLWCmd));
 
     visible = xget(data->FTPList, MUIA_List_Visible);
     if (visible!=-1)
@@ -231,10 +232,12 @@ static IPTR mUse(struct IClass *cl, Object *obj, UNUSED Msg msg)
 
         for (i = first; i < (first + visible); i++)
         {
-            DoMethod(data->FTPList,MUIM_List_GetEntry,i,(IPTR)&fn);
-            if (!fn) break;
+            struct URL_FTPNode *entry = NULL;
+            DoMethod(data->FTPList,MUIM_List_GetEntry,i,&entry);
+            if (!entry)
+                break;
 
-            if (fn==data->fn)
+            if (entry == fn)
             {
                 DoMethod(data->FTPList,MUIM_List_Redraw,i);
                 break;

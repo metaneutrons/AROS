@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2001, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Hook for getting font descriptions from memory font list in mem
 */
 
 #include <string.h>
+#include <aros/text.h>
 
 #include <proto/graphics.h>
 #include <proto/dos.h>
@@ -69,7 +70,7 @@ struct TTextAttr *MF_IteratorGetNext(APTR iterator, struct DiskfontBase *Diskfon
     currfont = mfdata->CurrentFont;
     
     mfdata->currattr.tta_Tags = NULL;
-    mfdata->currattr.tta_Name = currfont->tf_Message.mn_Node.ln_Name;
+    mfdata->currattr.tta_Name = AROS_STRPTR_BUFFER(currfont->tf_Message.mn_Node.ln_Name);
     mfdata->currattr.tta_YSize = currfont->tf_YSize;
     mfdata->currattr.tta_Style = currfont->tf_Style;
     mfdata->currattr.tta_Flags = currfont->tf_Flags;

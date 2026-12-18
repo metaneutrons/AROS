@@ -379,7 +379,7 @@ AROS_LH1(void, beginio,
            to put its bytes directly into the buffer of the
            request from now on.
          */
-        if (-1 == ioreq->IOSer.io_Length)
+        if ((unsigned int)(-1) == ioreq->IOSer.io_Length)
         {
           if (TRUE == copyInDataUntilZero(SU, (struct IOStdReq *)ioreq))
           {
@@ -464,7 +464,7 @@ AROS_LH1(void, beginio,
            UART should get the sequence of HW-interrupts going
            until there is no more data to write
         */
-        if (-1 == ioreq->IOSer.io_Length)
+        if ((unsigned int)(-1) == ioreq->IOSer.io_Length)
         {
           int stringlen = strlen(ioreq->IOSer.io_Data);
           D(bug("Transmitting NULL termninated string.\n"));
@@ -476,7 +476,7 @@ AROS_LH1(void, beginio,
           writtenbytes = HIDD_SerialUnit_Write(SU->su_Unit,
                                                ioreq->IOSer.io_Data,
                                                stringlen);
-          if (writtenbytes == stringlen)
+          if ((long long)(writtenbytes) == stringlen)
             complete = TRUE;
           else
             SU->su_WriteLength = stringlen-writtenbytes;

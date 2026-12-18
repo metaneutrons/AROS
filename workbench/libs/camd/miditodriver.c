@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2004, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 
@@ -276,7 +276,7 @@ BOOL Midi2Driver_internal(
 
 	if(msg>=0xf8000000) return Midi2Driver_rt(driverdata,msg);
 
-	if(driverdata->unsent>=min(maxbuff,OUTBUFFERSIZE-2)){
+	if(driverdata->unsent>=(long long)(min(maxbuff,OUTBUFFERSIZE-2))){
 		return FALSE;
 	}
 

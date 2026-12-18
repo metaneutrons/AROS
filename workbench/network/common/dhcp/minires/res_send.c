@@ -357,7 +357,7 @@ res_nsend(res_state statp,
 			if (statp->_sock >= 0 &&
 			    (statp->_flags & RES_F_VC) != 0) {
 				struct sockaddr_in peer;
-				SOCKLEN_T size = sizeof(peer);
+				socklen_t size = sizeof(peer);
 
 				if (getpeername(statp->_sock,
 						(struct sockaddr *)&peer,
@@ -453,7 +453,7 @@ bug("DONT HAVE writev\n");
 				goto next_ns;
 			}
 			resplen = getUShort ((unsigned char *)ans);
-			if (resplen > anssiz) {
+			if (resplen > (long long)(anssiz)) {
 				Dprint(statp->options & RES_DEBUG,
 				       (stdout, ";; response truncated\n")
 				       );
@@ -609,7 +609,7 @@ bug("DONT HAVE writev\n");
 						       sizeof no_addr);
 #else
 					struct sockaddr_in local_addr;
-					SOCKLEN_T len;
+					socklen_t len;
 					int result, s1;
 
 					len = sizeof(local_addr);
@@ -649,7 +649,7 @@ bug("DONT HAVE writev\n");
 					   (const char *)buf, buflen, 0,
 					   (struct sockaddr *)nsap,
 					   sizeof *nsap)
-				    != buflen) {
+				    != (long long)(buflen)) {
 					Aerror(statp, stderr, "sendto", errno, *nsap);
 					badns |= (1 << ns);
 					res_nclose(statp);

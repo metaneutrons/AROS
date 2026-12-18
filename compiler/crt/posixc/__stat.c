@@ -3,6 +3,7 @@
 */
 
 #include <dos/dos.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
 
@@ -243,7 +244,7 @@ BOOL __path_is_softlink(const char *path)
         if ((dvp = GetDeviceProc(path, dvp)) == NULL)
             return FALSE;
 
-        res = ReadLink(dvp->dvp_Port, dvp->dvp_Lock, path, buffer, sizeof(buffer));
+        res = ReadLink(dvp->dvp_Port, dvp->dvp_Lock, path, AROS_STRPTR_BUFFER(buffer), sizeof(buffer));
     }
     while (res == -1 && IoErr() == ERROR_OBJECT_NOT_FOUND);
 
@@ -294,7 +295,7 @@ int __stat_from_path(const char *path, struct stat *sb)
                 goto out;
             }
 
-            if (NameFromLock(cwdlock, cwd, cwdsize))
+            if (NameFromLock(cwdlock, AROS_STRPTR_BUFFER(cwd), cwdsize))
                 break;
             else if (IoErr() != ERROR_LINE_TOO_LONG)
             {
@@ -317,14 +318,14 @@ int __stat_from_path(const char *path, struct stat *sb)
         }
 
         strcpy(abspath, cwd);
-        AddPart(abspath, mypath, len);
+        AddPart(AROS_STRPTR_BUFFER(abspath), mypath, len);
         FreeVec(mypath);
     }
     else
         abspath = mypath;
 
     /* split into path part and file part */
-    split = FilePart(abspath);
+    split = AROS_CHAR_BUFFER(FilePart(abspath));
     filepart = AllocVec(strlen(split) + 1, MEMF_ANY);
     if (!filepart)
     {
@@ -364,7 +365,7 @@ int __stat_from_path(const char *path, struct stat *sb)
 
             if (loop)
             {
-                if (stricmp(fib->fib_FileName, filepart) == 0)
+                if (stricmp(AROS_CSTR(fib->fib_FileName), filepart) == 0)
                 {
                     __fill_statbuffer(sb, abspath, fib, 0, lock);
                     res = 0;
@@ -440,7 +441,7 @@ int __stat64_from_path(const char *path, struct stat64 *sb)
                 goto out;
             }
 
-            if (NameFromLock(cwdlock, cwd, cwdsize))
+            if (NameFromLock(cwdlock, AROS_STRPTR_BUFFER(cwd), cwdsize))
                 break;
             else if (IoErr() != ERROR_LINE_TOO_LONG)
             {
@@ -463,14 +464,14 @@ int __stat64_from_path(const char *path, struct stat64 *sb)
         }
 
         strcpy(abspath, cwd);
-        AddPart(abspath, mypath, len);
+        AddPart(AROS_STRPTR_BUFFER(abspath), mypath, len);
         FreeVec(mypath);
     }
     else
         abspath = mypath;
 
     /* split into path part and file part */
-    split = FilePart(abspath);
+    split = AROS_CHAR_BUFFER(FilePart(abspath));
     filepart = AllocVec(strlen(split) + 1, MEMF_ANY);
     if (!filepart)
     {
@@ -510,7 +511,7 @@ int __stat64_from_path(const char *path, struct stat64 *sb)
 
             if (loop)
             {
-                if (stricmp(fib->fib_FileName, filepart) == 0)
+                if (stricmp(AROS_CSTR(fib->fib_FileName), filepart) == 0)
                 {
                     __fill_stat64buffer(sb, abspath, fib, 0, lock);
                     res = 0;

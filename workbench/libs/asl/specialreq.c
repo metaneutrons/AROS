@@ -1,11 +1,15 @@
 /*
-    Copyright (C) 1995-2001, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Special requesters needed for things like Delete in File Requester.
 */
 
 
 #include <proto/exec.h>
+#include <aros/text.h>
+
+static UBYTE textEmpty[] = "";
+
 #include <proto/utility.h>
 #include <proto/intuition.h>
 #include <proto/graphics.h>
@@ -76,7 +80,7 @@ STRPTR REQ_String(STRPTR title, STRPTR stringtext, STRPTR oktext, STRPTR cancelt
 #endif
 #endif
 
-    if (!stringtext) stringtext = "";
+    if (!stringtext) stringtext = textEmpty;
 
     edithook.h_Entry    = (APTR)AROS_ASMSYMNAME(StringEditFunc);
     edithook.h_SubEntry = NULL;
@@ -84,7 +88,7 @@ STRPTR REQ_String(STRPTR title, STRPTR stringtext, STRPTR oktext, STRPTR cancelt
 
     /* Calc. button width */
 
-    x = TextLength(&ld->ld_DummyRP, oktext, strlen(oktext));
+    x = TextLength(&ld->ld_DummyRP, oktext, strlen(AROS_CSTR(oktext)));
 
 #if SPECIALREQ_COOL_BUTTONS
 #if USE_SHARED_COOLIMAGES
@@ -96,7 +100,7 @@ STRPTR REQ_String(STRPTR title, STRPTR stringtext, STRPTR oktext, STRPTR cancelt
     }
 #endif
 
-    x2 = TextLength(&ld->ld_DummyRP, canceltext, strlen(canceltext));
+    x2 = TextLength(&ld->ld_DummyRP, canceltext, strlen(AROS_CSTR(canceltext)));
 
 #if SPECIALREQ_COOL_BUTTONS
 #if USE_SHARED_COOLIMAGES
@@ -211,7 +215,7 @@ STRPTR REQ_String(STRPTR title, STRPTR stringtext, STRPTR oktext, STRPTR cancelt
                 {GA_UserData            , (IPTR)ld                              },
                 {STRINGA_MaxChars       , 256                                   },
                 {STRINGA_TextVal        , (IPTR)stringtext                      },
-                {STRINGA_BufferPos      , strlen(stringtext)                    },
+                {STRINGA_BufferPos      , strlen(AROS_CSTR(stringtext))                    },
                 {STRINGA_EditHook       , (IPTR)&edithook                       },
                 {TAG_DONE                                                       }
             };
@@ -323,11 +327,11 @@ STRPTR REQ_String(STRPTR title, STRPTR stringtext, STRPTR oktext, STRPTR cancelt
 
                         GetAttr(STRINGA_TextVal, textstring, (IPTR *)&text);
 
-                        len = strlen(text);
+                        len = strlen(AROS_CSTR(text));
                         if (len > 0)
                         {
-                            retval = VecPooledCloneString(text, NULL, ld->ld_IntReq->ir_MemPool, AslBase);
-                            if (retval) strcpy(retval, text);
+                            retval = AROS_STRPTR_BUFFER(VecPooledCloneString(AROS_CSTR(text), NULL, ld->ld_IntReq->ir_MemPool, AslBase));
+                            if (retval) strcpy(AROS_CHAR_BUFFER(retval), AROS_CSTR(text));
                         }
 
                     } /* if (doit) */
