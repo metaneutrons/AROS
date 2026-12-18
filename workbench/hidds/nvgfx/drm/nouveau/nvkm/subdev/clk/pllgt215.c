@@ -51,10 +51,10 @@ gt215_pll_calc(struct nvkm_subdev *subdev, struct nvbios_pll *info,
 		fN = tmp % info->refclk;
 
 		if (!pfN) {
-			if (fN >= info->refclk / 2)
+			if ((unsigned int)fN >= info->refclk / 2)
 				N++;
 		} else {
-			if (fN <  info->refclk / 2)
+			if ((unsigned int)fN <  info->refclk / 2)
 				N--;
 			fN = tmp - (N * info->refclk);
 		}
@@ -78,7 +78,7 @@ gt215_pll_calc(struct nvkm_subdev *subdev, struct nvbios_pll *info,
 		}
 	}
 
-	if (unlikely(best_err == ~0)) {
+	if (unlikely(best_err == ~0U)) {
 		nvkm_error(subdev, "unable to find matching pll values\n");
 		return -EINVAL;
 	}

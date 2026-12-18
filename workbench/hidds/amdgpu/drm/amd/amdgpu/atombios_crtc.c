@@ -258,11 +258,11 @@ static void amdgpu_atombios_crtc_program_ss(struct amdgpu_device *adev,
 		if (ss->type & ATOM_EXTERNAL_SS_MASK)
 			return;
 	} else {
-		for (i = 0; i < adev->mode_info.num_crtc; i++) {
+		for (i = 0; i < (unsigned int)(adev->mode_info.num_crtc); i++) {
 			if (adev->mode_info.crtcs[i] &&
 			    adev->mode_info.crtcs[i]->enabled &&
-			    i != crtc_id &&
-			    pll_id == adev->mode_info.crtcs[i]->pll_id) {
+			    i != (unsigned int)crtc_id &&
+			    (unsigned int)pll_id == adev->mode_info.crtcs[i]->pll_id) {
 				/* one other crtc is using this pll don't turn
 				 * off spread spectrum as it might turn off
 				 * display on active crtc

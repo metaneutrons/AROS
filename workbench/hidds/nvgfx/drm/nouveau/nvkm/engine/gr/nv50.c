@@ -162,48 +162,48 @@ static const struct nvkm_bitfield nv50_gr_trap_ccache[] = {
 
 /* There must be a *lot* of these. Will take some time to gather them up. */
 const struct nvkm_enum nv50_data_error_names[] = {
-	{ 0x00000003, "INVALID_OPERATION", NULL },
-	{ 0x00000004, "INVALID_VALUE", NULL },
-	{ 0x00000005, "INVALID_ENUM", NULL },
-	{ 0x00000008, "INVALID_OBJECT", NULL },
-	{ 0x00000009, "READ_ONLY_OBJECT", NULL },
-	{ 0x0000000a, "SUPERVISOR_OBJECT", NULL },
-	{ 0x0000000b, "INVALID_ADDRESS_ALIGNMENT", NULL },
-	{ 0x0000000c, "INVALID_BITFIELD", NULL },
-	{ 0x0000000d, "BEGIN_END_ACTIVE", NULL },
-	{ 0x0000000e, "SEMANTIC_COLOR_BACK_OVER_LIMIT", NULL },
-	{ 0x0000000f, "VIEWPORT_ID_NEEDS_GP", NULL },
-	{ 0x00000010, "RT_DOUBLE_BIND", NULL },
-	{ 0x00000011, "RT_TYPES_MISMATCH", NULL },
-	{ 0x00000012, "RT_LINEAR_WITH_ZETA", NULL },
-	{ 0x00000015, "FP_TOO_FEW_REGS", NULL },
-	{ 0x00000016, "ZETA_FORMAT_CSAA_MISMATCH", NULL },
-	{ 0x00000017, "RT_LINEAR_WITH_MSAA", NULL },
-	{ 0x00000018, "FP_INTERPOLANT_START_OVER_LIMIT", NULL },
-	{ 0x00000019, "SEMANTIC_LAYER_OVER_LIMIT", NULL },
-	{ 0x0000001a, "RT_INVALID_ALIGNMENT", NULL },
-	{ 0x0000001b, "SAMPLER_OVER_LIMIT", NULL },
-	{ 0x0000001c, "TEXTURE_OVER_LIMIT", NULL },
-	{ 0x0000001e, "GP_TOO_MANY_OUTPUTS", NULL },
-	{ 0x0000001f, "RT_BPP128_WITH_MS8", NULL },
-	{ 0x00000021, "Z_OUT_OF_BOUNDS", NULL },
-	{ 0x00000023, "XY_OUT_OF_BOUNDS", NULL },
-	{ 0x00000024, "VP_ZERO_INPUTS", NULL },
-	{ 0x00000027, "CP_MORE_PARAMS_THAN_SHARED", NULL },
-	{ 0x00000028, "CP_NO_REG_SPACE_STRIPED", NULL },
-	{ 0x00000029, "CP_NO_REG_SPACE_PACKED", NULL },
-	{ 0x0000002a, "CP_NOT_ENOUGH_WARPS", NULL },
-	{ 0x0000002b, "CP_BLOCK_SIZE_MISMATCH", NULL },
-	{ 0x0000002c, "CP_NOT_ENOUGH_LOCAL_WARPS", NULL },
-	{ 0x0000002d, "CP_NOT_ENOUGH_STACK_WARPS", NULL },
-	{ 0x0000002e, "CP_NO_BLOCKDIM_LATCH", NULL },
-	{ 0x00000031, "ENG2D_FORMAT_MISMATCH", NULL },
-	{ 0x0000003f, "PRIMITIVE_ID_NEEDS_GP", NULL },
-	{ 0x00000044, "SEMANTIC_VIEWPORT_OVER_LIMIT", NULL },
-	{ 0x00000045, "SEMANTIC_COLOR_FRONT_OVER_LIMIT", NULL },
-	{ 0x00000046, "LAYER_ID_NEEDS_GP", NULL },
-	{ 0x00000047, "SEMANTIC_CLIP_OVER_LIMIT", NULL },
-	{ 0x00000048, "SEMANTIC_PTSZ_OVER_LIMIT", NULL },
+	{ 0x00000003, "INVALID_OPERATION", NULL, .data2 = 0 },
+	{ 0x00000004, "INVALID_VALUE", NULL, .data2 = 0 },
+	{ 0x00000005, "INVALID_ENUM", NULL, .data2 = 0 },
+	{ 0x00000008, "INVALID_OBJECT", NULL, .data2 = 0 },
+	{ 0x00000009, "READ_ONLY_OBJECT", NULL, .data2 = 0 },
+	{ 0x0000000a, "SUPERVISOR_OBJECT", NULL, .data2 = 0 },
+	{ 0x0000000b, "INVALID_ADDRESS_ALIGNMENT", NULL, .data2 = 0 },
+	{ 0x0000000c, "INVALID_BITFIELD", NULL, .data2 = 0 },
+	{ 0x0000000d, "BEGIN_END_ACTIVE", NULL, .data2 = 0 },
+	{ 0x0000000e, "SEMANTIC_COLOR_BACK_OVER_LIMIT", NULL, .data2 = 0 },
+	{ 0x0000000f, "VIEWPORT_ID_NEEDS_GP", NULL, .data2 = 0 },
+	{ 0x00000010, "RT_DOUBLE_BIND", NULL, .data2 = 0 },
+	{ 0x00000011, "RT_TYPES_MISMATCH", NULL, .data2 = 0 },
+	{ 0x00000012, "RT_LINEAR_WITH_ZETA", NULL, .data2 = 0 },
+	{ 0x00000015, "FP_TOO_FEW_REGS", NULL, .data2 = 0 },
+	{ 0x00000016, "ZETA_FORMAT_CSAA_MISMATCH", NULL, .data2 = 0 },
+	{ 0x00000017, "RT_LINEAR_WITH_MSAA", NULL, .data2 = 0 },
+	{ 0x00000018, "FP_INTERPOLANT_START_OVER_LIMIT", NULL, .data2 = 0 },
+	{ 0x00000019, "SEMANTIC_LAYER_OVER_LIMIT", NULL, .data2 = 0 },
+	{ 0x0000001a, "RT_INVALID_ALIGNMENT", NULL, .data2 = 0 },
+	{ 0x0000001b, "SAMPLER_OVER_LIMIT", NULL, .data2 = 0 },
+	{ 0x0000001c, "TEXTURE_OVER_LIMIT", NULL, .data2 = 0 },
+	{ 0x0000001e, "GP_TOO_MANY_OUTPUTS", NULL, .data2 = 0 },
+	{ 0x0000001f, "RT_BPP128_WITH_MS8", NULL, .data2 = 0 },
+	{ 0x00000021, "Z_OUT_OF_BOUNDS", NULL, .data2 = 0 },
+	{ 0x00000023, "XY_OUT_OF_BOUNDS", NULL, .data2 = 0 },
+	{ 0x00000024, "VP_ZERO_INPUTS", NULL, .data2 = 0 },
+	{ 0x00000027, "CP_MORE_PARAMS_THAN_SHARED", NULL, .data2 = 0 },
+	{ 0x00000028, "CP_NO_REG_SPACE_STRIPED", NULL, .data2 = 0 },
+	{ 0x00000029, "CP_NO_REG_SPACE_PACKED", NULL, .data2 = 0 },
+	{ 0x0000002a, "CP_NOT_ENOUGH_WARPS", NULL, .data2 = 0 },
+	{ 0x0000002b, "CP_BLOCK_SIZE_MISMATCH", NULL, .data2 = 0 },
+	{ 0x0000002c, "CP_NOT_ENOUGH_LOCAL_WARPS", NULL, .data2 = 0 },
+	{ 0x0000002d, "CP_NOT_ENOUGH_STACK_WARPS", NULL, .data2 = 0 },
+	{ 0x0000002e, "CP_NO_BLOCKDIM_LATCH", NULL, .data2 = 0 },
+	{ 0x00000031, "ENG2D_FORMAT_MISMATCH", NULL, .data2 = 0 },
+	{ 0x0000003f, "PRIMITIVE_ID_NEEDS_GP", NULL, .data2 = 0 },
+	{ 0x00000044, "SEMANTIC_VIEWPORT_OVER_LIMIT", NULL, .data2 = 0 },
+	{ 0x00000045, "SEMANTIC_COLOR_FRONT_OVER_LIMIT", NULL, .data2 = 0 },
+	{ 0x00000046, "LAYER_ID_NEEDS_GP", NULL, .data2 = 0 },
+	{ 0x00000047, "SEMANTIC_CLIP_OVER_LIMIT", NULL, .data2 = 0 },
+	{ 0x00000048, "SEMANTIC_PTSZ_OVER_LIMIT", NULL, .data2 = 0 },
 	{}
 };
 
@@ -347,7 +347,7 @@ nv50_gr_tp_trap(struct nv50_gr *gr, int type, u32 ustatus_old,
 		case 6: /* texture error... unknown for now */
 			if (display) {
 				nvkm_error(subdev, "magic set %d:\n", i);
-				for (r = ustatus_addr + 4; r <= ustatus_addr + 0x10; r += 4)
+				for (r = ustatus_addr + 4; (unsigned int)r <= ustatus_addr + 0x10; r += 4)
 					nvkm_error(subdev, "\t%08x: %08x\n", r,
 						   nvkm_rd32(device, r));
 				if (ustatus) {
@@ -433,7 +433,7 @@ nv50_gr_trap_handler(struct nv50_gr *gr, u32 display,
 					   "ch %d [%010llx %s] subc %d "
 					   "class %04x mthd %04x data %08x%08x "
 					   "400808 %08x 400848 %08x\n",
-					   chid, inst, name, subc, class, mthd,
+					   chid, (unsigned long long)inst, name, subc, class, mthd,
 					   datah, datal, addr, r848);
 			} else
 			if (display) {
@@ -458,7 +458,7 @@ nv50_gr_trap_handler(struct nv50_gr *gr, u32 display,
 				nvkm_error(subdev,
 					   "ch %d [%010llx %s] subc %d "
 					   "class %04x mthd %04x data %08x "
-					   "40084c %08x\n", chid, inst, name,
+					   "40084c %08x\n", chid, (unsigned long long)inst, name,
 					   subc, class, mthd, data, addr);
 			} else
 			if (display) {
@@ -665,7 +665,7 @@ nv50_gr_intr(struct nvkm_gr *base)
 		nvkm_snprintbf(msg, sizeof(msg), nv50_gr_intr_name, show);
 		nvkm_error(subdev, "%08x [%s] ch %d [%010llx %s] subc %d "
 				   "class %04x mthd %04x data %08x\n",
-			   stat, msg, chid, (u64)inst << 12, name,
+			   stat, msg, chid, (unsigned long long)((u64)inst << 12), name,
 			   subc, class, mthd, data);
 	}
 
@@ -780,11 +780,11 @@ nv50_gr = {
 	.chan_new = nv50_gr_chan_new,
 	.units = nv50_gr_units,
 	.sclass = {
-		{ -1, -1, NV_NULL_CLASS, &nv50_gr_object },
-		{ -1, -1, NV50_TWOD, &nv50_gr_object },
-		{ -1, -1, NV50_MEMORY_TO_MEMORY_FORMAT, &nv50_gr_object },
-		{ -1, -1, NV50_TESLA, &nv50_gr_object },
-		{ -1, -1, NV50_COMPUTE, &nv50_gr_object },
+		{ -1, -1, NV_NULL_CLASS, &nv50_gr_object, .ctor = NULL },
+		{ -1, -1, NV50_TWOD, &nv50_gr_object, .ctor = NULL },
+		{ -1, -1, NV50_MEMORY_TO_MEMORY_FORMAT, &nv50_gr_object, .ctor = NULL },
+		{ -1, -1, NV50_TESLA, &nv50_gr_object, .ctor = NULL },
+		{ -1, -1, NV50_COMPUTE, &nv50_gr_object, .ctor = NULL },
 		{}
 	}
 };

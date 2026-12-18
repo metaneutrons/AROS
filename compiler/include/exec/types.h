@@ -232,7 +232,14 @@
 #endif
 
 #ifndef NO_AMIGA_LINKAGE_TYPES
-#define GLOBAL                                  extern
+
+#define AROS_GLOBAL extern
+#ifdef __AROS_ALIAS_GLOBAL
+# undef GLOBAL
+#else
+# define __AROS_ALIAS_GLOBAL
+# define GLOBAL AROS_GLOBAL
+#endif
 #define IMPORT                                  extern
 #define STATIC                                  static
 #endif

@@ -145,7 +145,7 @@ static int smu_v13_0_10_mode2_restore_ip(struct amdgpu_device *adev)
 	struct amdgpu_firmware_info *ucode_list[2];
 	int ucode_count = 0;
 
-	for (i = 0; i < adev->firmware.max_ucodes; i++) {
+	for (i = 0; (unsigned int)i < adev->firmware.max_ucodes; i++) {
 		ucode = &adev->firmware.ucode[i];
 
 		switch (ucode->ucode_id) {

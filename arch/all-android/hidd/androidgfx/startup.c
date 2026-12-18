@@ -29,6 +29,10 @@
 
 #include LC_LIBDEFS_FILE
 
+/* Startup runs on the library base, before there is an instance. */
+#undef XSD
+#define XSD(cl) (&LIBBASE->xsd)
+
 static int agfx_Startup(LIBBASETYPEPTR LIBBASE)
 {
     struct TagItem kbd_tags[] =
@@ -52,26 +56,26 @@ static int agfx_Startup(LIBBASETYPEPTR LIBBASE)
 
     D(bug("[AGFX.Startup] agfx_Startup()\n"));
 
-    GfxBase = (struct GfxBase *)OpenLibrary("graphics.library", 41);
+    GfxBase = (struct GfxBase *)OpenLibrary((CONST_STRPTR)"graphics.library", 41);
     D(bug("[AGFX.Startup] GfxBase 0x%p\n", GfxBase));
     if (!GfxBase)
         return FALSE;
 
-    LIBBASE->xsd.basebm = OOP_FindClass(CLID_Hidd_BitMap);
+    LIBBASE->xsd.basebm = OOP_FindClass((CONST_STRPTR)CLID_Hidd_BitMap);
 
     /* Add keyboard and mouse driver to the system */
-    kbd = OOP_NewObject(NULL, CLID_Hidd_Kbd, NULL);
+    kbd = OOP_NewObject(NULL, (CONST_STRPTR)CLID_Hidd_Kbd, NULL);
     if (kbd)
     {
-        ms = OOP_NewObject(NULL, CLID_Hidd_Mouse, NULL);
+        ms = OOP_NewObject(NULL, (CONST_STRPTR)CLID_Hidd_Mouse, NULL);
         if (ms)
         {
-            kbdriver = HIDD_Kbd_AddHardwareDriver(kbd, LIBBASE->xsd.kbdclass, kbd_tags);
+            kbdriver = HIDD_Input_AddHardwareDriver(kbd, LIBBASE->xsd.kbdclass, kbd_tags);
             if (kbdriver)
             {
-                msdriver = HIDD_Mouse_AddHardwareDriver(ms, LIBBASE->xsd.mouseclass, mouse_tags);
+                msdriver = HIDD_Input_AddHardwareDriver(ms, LIBBASE->xsd.mouseclass, mouse_tags);
                 if (!msdriver)
-                    HIDD_Kbd_RemHardwareDriver(kbd, kbdriver);
+                    HIDD_Input_RemHardwareDriver(kbd, kbdriver);
             }
             OOP_DisposeObject(ms);
         }

@@ -375,8 +375,8 @@ static uint32_t calculate_required_audio_bw_in_symbols(
 	required_symbols_per_hblank *= ((dc_fixpt_ceil(symbols_per_sdp_max_layout) + av_stream_map_lane_count) /
 			av_stream_map_lane_count) *	av_stream_map_lane_count;
 
-	if (num_sdp_with_max_layouts !=	dc_fixpt_ceil(
-			dc_fixpt_div_int(layouts_per_line, layout_config->max_layouts_per_audio_sdp))) {
+	if (num_sdp_with_max_layouts !=	(unsigned int)(dc_fixpt_ceil(
+			dc_fixpt_div_int(layouts_per_line, layout_config->max_layouts_per_audio_sdp)))) {
 		remainder = dc_fixpt_sub_int(layouts_per_line,
 				num_sdp_with_max_layouts * layout_config->max_layouts_per_audio_sdp);
 		remainder = dc_fixpt_mul_int(remainder, layout_config->symbols_per_layout);

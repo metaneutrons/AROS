@@ -230,7 +230,7 @@ static int mes_userq_detect_and_reset(struct amdgpu_device *adev,
 		list_for_each_entry_safe(uqm, tmp, &adev->userq_mgr_list, list) {
 			idr_for_each_entry(&uqm->userq_idr, queue, queue_id) {
 				if (queue->queue_type == queue_type) {
-					for (i = 0; i < hung_db_num; i++) {
+					for (i = 0; (unsigned int)i < hung_db_num; i++) {
 						if (queue->doorbell_index == db_array[i]) {
 							queue->state = AMDGPU_USERQ_STATE_HUNG;
 							atomic_inc(&adev->gpu_reset_counter);

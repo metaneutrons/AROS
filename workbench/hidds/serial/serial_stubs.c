@@ -33,7 +33,7 @@ OOP_Object * HIDD_Serial_NewUnit(OOP_Object *obj, ULONG unitnum)
     STATIC_MID;
     struct pHidd_Serial_NewUnit p, *msg = &p;
     
-    if(!static_mid) static_mid = OOP_GetMethodID(IID_Hidd_Serial, moHidd_Serial_NewUnit);
+    if(!static_mid) static_mid = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_Serial, moHidd_Serial_NewUnit);
         
     p.mID      = static_mid;
     p.unitnum  = unitnum;
@@ -47,7 +47,7 @@ VOID HIDD_Serial_DisposeUnit(OOP_Object *obj, OOP_Object *unit)
     STATIC_MID;
     struct pHidd_Serial_DisposeUnit p, *msg = &p;
     
-    if(!static_mid) static_mid = OOP_GetMethodID(IID_Hidd_Serial, moHidd_Serial_DisposeUnit);
+    if(!static_mid) static_mid = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_Serial, moHidd_Serial_DisposeUnit);
         
     p.mID    = static_mid;
     p.unit   = unit;
@@ -65,7 +65,7 @@ BOOL HIDD_SerialUnit_Init(OOP_Object *obj, VOID * DataReceived, VOID * DataRecei
     STATIC_MID;
     struct pHidd_SerialUnit_Init p, *msg = &p;
     
-    if(!static_mid) static_mid = OOP_GetMethodID(IID_Hidd_SerialUnit, moHidd_SerialUnit_Init);
+    if(!static_mid) static_mid = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_SerialUnit, moHidd_SerialUnit_Init);
         
     p.mID                       = static_mid;
     p.DataReceived              = DataReceived;
@@ -82,7 +82,7 @@ ULONG HIDD_SerialUnit_Write (OOP_Object *obj, UBYTE * data, ULONG length)
     STATIC_MID;
     struct pHidd_SerialUnit_Write p, *msg = &p;
     
-    if(!static_mid) static_mid = OOP_GetMethodID(IID_Hidd_SerialUnit, moHidd_SerialUnit_Write);
+    if(!static_mid) static_mid = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_SerialUnit, moHidd_SerialUnit_Write);
         
     p.mID       = static_mid;
     p.Length    = length;
@@ -98,7 +98,7 @@ BOOL HIDD_SerialUnit_SetBaudrate(OOP_Object *obj, ULONG baudrate)
     STATIC_MID;
     struct pHidd_SerialUnit_SetBaudrate p, *msg = &p;
     
-    if(!static_mid) static_mid = OOP_GetMethodID(IID_Hidd_SerialUnit, moHidd_SerialUnit_SetBaudrate);
+    if(!static_mid) static_mid = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_SerialUnit, moHidd_SerialUnit_SetBaudrate);
         
     p.mID       = static_mid;
     p.baudrate  = baudrate;
@@ -113,7 +113,7 @@ BOOL HIDD_SerialUnit_SetParameters(OOP_Object *obj, struct TagItem * tags)
     STATIC_MID;
     struct pHidd_SerialUnit_SetParameters p, *msg = &p;
     
-    if(!static_mid) static_mid = OOP_GetMethodID(IID_Hidd_SerialUnit, moHidd_SerialUnit_SetParameters);
+    if(!static_mid) static_mid = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_SerialUnit, moHidd_SerialUnit_SetParameters);
         
     p.mID       = static_mid;
     p.tags      = tags;
@@ -128,7 +128,7 @@ BYTE HIDD_SerialUnit_SendBreak(OOP_Object *obj, int duration)
     STATIC_MID;
     struct pHidd_SerialUnit_SendBreak p, *msg = &p;
     
-    if(!static_mid) static_mid = OOP_GetMethodID(IID_Hidd_SerialUnit, moHidd_SerialUnit_SendBreak);
+    if(!static_mid) static_mid = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_SerialUnit, moHidd_SerialUnit_SendBreak);
         
     p.mID       = static_mid;
     p.duration  = duration;
@@ -143,7 +143,7 @@ VOID HIDD_SerialUnit_GetCapabilities(OOP_Object *obj, struct TagItem * tags)
     STATIC_MID;
     struct pHidd_SerialUnit_GetCapabilities p, *msg = &p;
 
-    if (!static_mid) static_mid = OOP_GetMethodID(IID_Hidd_SerialUnit, moHidd_SerialUnit_GetCapabilities);
+    if (!static_mid) static_mid = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_SerialUnit, moHidd_SerialUnit_GetCapabilities);
 
     p.mID         = static_mid;
     p.taglist     = tags;
@@ -158,7 +158,7 @@ VOID HIDD_SerialUnit_Start(OOP_Object *obj)
     STATIC_MID;
     struct pHidd_SerialUnit_Start p, *msg = &p;
 
-    if (!static_mid) static_mid = OOP_GetMethodID(IID_Hidd_SerialUnit, moHidd_SerialUnit_Start);
+    if (!static_mid) static_mid = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_SerialUnit, moHidd_SerialUnit_Start);
 
     p.mID         = static_mid;
 
@@ -173,7 +173,7 @@ VOID HIDD_SerialUnit_Stop(OOP_Object *obj)
     STATIC_MID;
     struct pHidd_SerialUnit_Stop p, *msg = &p;
 
-    if (!static_mid) static_mid = OOP_GetMethodID(IID_Hidd_SerialUnit, moHidd_SerialUnit_Stop);
+    if (!static_mid) static_mid = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_SerialUnit, moHidd_SerialUnit_Stop);
 
     p.mID         = static_mid;
 
@@ -187,7 +187,7 @@ UWORD HIDD_SerialUnit_GetStatus(OOP_Object *obj)
     STATIC_MID;
     struct pHidd_SerialUnit_GetStatus p, *msg = &p;
 
-    if (!static_mid) static_mid = OOP_GetMethodID(IID_Hidd_SerialUnit, moHidd_SerialUnit_GetStatus);
+    if (!static_mid) static_mid = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_SerialUnit, moHidd_SerialUnit_GetStatus);
 
     p.mID         = static_mid;
 

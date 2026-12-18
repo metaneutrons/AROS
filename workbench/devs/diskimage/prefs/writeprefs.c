@@ -38,9 +38,9 @@ BOOL WritePrefs (PrefsObject *dict, CONST_STRPTR filename) {
 		BPTR file;
 		file = Open(filename, MODE_NEWFILE);
 		if (file) {
-			FPrintf(file, "<pobjects version=\"1.0\">\n");
+			FPrintf(file, (CONST_STRPTR)"<pobjects version=\"1.0\">\n");
 			WritePrefsObject(dict, file, 0);
-			FPrintf(file, "</pobjects>\n");
+			FPrintf(file, (CONST_STRPTR)"</pobjects>\n");
 			res = TRUE;
 			Close(file);
 		}
@@ -58,28 +58,28 @@ static void WritePrefsObject (PrefsObject *obj, BPTR file, LONG level) {
 		switch (obj->type) {
 			case PREFS_DICTIONARY:
 				Indent(file, level);
-				FPrintf(file, "<dict>\n");
+				FPrintf(file, (CONST_STRPTR)"<dict>\n");
 				child = (PrefsObject *)GetHead(obj->value.list);
 				while (child) {
 					Indent(file, level + 1);
-					FPrintf(file, "<key>%s</key>\n", child->key);
+					FPrintf(file, (CONST_STRPTR)"<key>%s</key>\n", child->key);
 					WritePrefsObject(child, file, level + 1);
 					child = (PrefsObject *)GetSucc((struct Node *)child);
 				}
 				Indent(file, level);
-				FPrintf(file, "</dict>\n");
+				FPrintf(file, (CONST_STRPTR)"</dict>\n");
 				break;
 			case PREFS_BOOL:
 				Indent(file, level);
-				FPrintf(file, "<bool>%s</bool>\n", obj->value.boolean ? "TRUE" : "FALSE");
+				FPrintf(file, (CONST_STRPTR)"<bool>%s</bool>\n", obj->value.boolean ? "TRUE" : "FALSE");
 				break;
 			case PREFS_INTEGER:
 				Indent(file, level);
-				FPrintf(file, "<integer>%ld</integer>\n", obj->value.integer);
+				FPrintf(file, (CONST_STRPTR)"<integer>%ld</integer>\n", obj->value.integer);
 				break;
 			case PREFS_STRING:
 				Indent(file, level);
-				FPrintf(file, "<string>%s</string>\n", obj->value.string);
+				FPrintf(file, (CONST_STRPTR)"<string>%s</string>\n", obj->value.string);
 				break;
 		}
 	}

@@ -36,7 +36,7 @@ int amdgpu_kv_notify_message_to_smu(struct amdgpu_device *adev, u32 id)
 
 	WREG32(mmSMC_MESSAGE_0, id & SMC_MESSAGE_0__SMC_MSG_MASK);
 
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		if ((RREG32(mmSMC_RESP_0) & SMC_RESP_0__SMC_RESP_MASK) != 0)
 			break;
 		udelay(1);

@@ -215,6 +215,9 @@ typedef struct MinList __pthread_exec_minlist_t;
 // POSIX options
 //
 
+#ifdef __AROS__
+#include <aros/posixc/thread_options.h>
+#else
 #undef _POSIX_THREADS
 #define _POSIX_THREADS
 #undef _POSIX_READER_WRITER_LOCKS
@@ -225,15 +228,21 @@ typedef struct MinList __pthread_exec_minlist_t;
 #define _POSIX_THREAD_ATTR_STACKSIZE
 #undef _POSIX_THREAD_PRIORITY_SCHEDULING
 #define _POSIX_THREAD_PRIORITY_SCHEDULING
+#endif
 
 //
 // POSIX limits
 //
 
+/* AROS modification: share the implementation limits with POSIX limits.h. */
+#ifdef __AROS__
+#include <aros/posixc/limits.h>
+#else
 #define PTHREAD_KEYS_MAX                      64
 #define PTHREAD_STACK_MIN                     40960
 #define PTHREAD_THREADS_MAX                   2019
 #define PTHREAD_DESTRUCTOR_ITERATIONS         4
+#endif
 
 //
 // POSIX pthread types
@@ -487,6 +496,10 @@ int pthread_attr_setscope(pthread_attr_t *attr, int contentionscope);
 int pthread_create(pthread_t *thread, const pthread_attr_t *attr, void *(*start)(void *), void *arg);
 int pthread_detach(pthread_t thread);
 int pthread_equal(pthread_t t1, pthread_t t2);
+/* AROS transfers control to the thread's exit handler via longjmp. */
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((__noreturn__))
+#endif
 void pthread_exit(void *value_ptr);
 int pthread_join(pthread_t thread, void **value_ptr);
 pthread_t pthread_self(void);

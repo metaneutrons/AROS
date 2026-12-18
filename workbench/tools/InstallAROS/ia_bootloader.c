@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2018-2023, The AROS Development Team. All rights reserved.
+    Copyright (C) 2018-2026, The AROS Development Team. All rights reserved.
 */
 
 #define INTUITION_NO_INLINE_STDARG
@@ -45,6 +45,7 @@
 #include "ia_bootloader.h"
 #include "ia_diskio.h"
 #include "ia_log.h"
+#include "ia_efi.h"
 
 extern char *source_Path;
 
@@ -318,7 +319,7 @@ extern Object *optObjCheckCopyESP;
 
 #ifdef INSTALL_BL_PC_EFI
 static BOOL EFI_IsSystemPartition(struct PartitionHandle *root,
-    const struct DosEnvec *de)
+    const struct DosEnvec *de, struct InstallESP *target)
 {
     static const uuid_t esp = MAKE_UUID(0xC12A7328, 0xF81F, 0x11D2,
         0xBA4B, 0x00A0C93EC93BULL);
@@ -337,7 +338,18 @@ static BOOL EFI_IsSystemPartition(struct PartitionHandle *root,
             PT_STARTBLOCK, (IPTR)&a, PT_ENDBLOCK, (IPTR)&b, TAG_DONE);
         if (root->table->type == PHPTT_GPT && type.id_len == sizeof(esp) &&
             !memcmp(type.id, &esp, sizeof(esp)) && first == a && end == b)
+        {
+            if (target)
+            {
+                ULONG index = ~0U;
+                GetPartitionAttrsTags(ph, PT_PARTITIONID, (IPTR)&target->id,
+                    PT_POSITION, (IPTR)&index, TAG_DONE);
+                target->number = index + 1;
+                target->start = a;
+                target->blocks = b - a + 1;
+            }
             return TRUE;
+        }
         if (root->table->type == PHPTT_MBR && type.id_len == 1 && type.id[0] == 0xef)
         {
             struct DosEnvec partde = { 0 };
@@ -355,7 +367,7 @@ static BOOL EFI_IsSystemPartition(struct PartitionHandle *root,
 #endif
 
 static BOOL EFI_FindESP(CONST_STRPTR devName, ULONG unit, STRPTR buf,
-    ULONG bufLen)
+    ULONG bufLen, struct InstallESP *target)
 {
     TEXT names[EFI_MAXDEVS][EFI_DEVNAMELEN];
     ULONG devNameLen = strlen(devName);
@@ -425,7 +437,7 @@ static BOOL EFI_FindESP(CONST_STRPTR devName, ULONG unit, STRPTR buf,
         UnLockDosList(LDF_DEVICES | LDF_READ);
         if (candidate
 #ifdef INSTALL_BL_PC_EFI
-            && EFI_IsSystemPartition(root, &geometry)
+            && EFI_IsSystemPartition(root, &geometry, target)
 #endif
             )
         {
@@ -441,7 +453,7 @@ static BOOL EFI_FindESP(CONST_STRPTR devName, ULONG unit, STRPTR buf,
     return found;
 }
 
-BOOL BOOTLOADER_ESPInfo(STRPTR buf, ULONG bufLen, BOOL *formatted)
+static BOOL EFI_ESPInfo(STRPTR buf, ULONG bufLen, BOOL *formatted, struct InstallESP *target)
 {
     IPTR devName = 0, unit = 0;
     TEXT espDev[66];
@@ -451,7 +463,7 @@ BOOL BOOTLOADER_ESPInfo(STRPTR buf, ULONG bufLen, BOOL *formatted)
     GET(optObjDestUnit, MUIA_InstallOption_Value, &unit);
 
     if ((devName == 0)
-        || !EFI_FindESP((CONST_STRPTR)devName, (ULONG)unit, buf, bufLen))
+        || !EFI_FindESP((CONST_STRPTR)devName, (ULONG)unit, buf, bufLen, target))
         return FALSE;
 
     sprintf(espDev, "%s:", buf);
@@ -464,6 +476,11 @@ BOOL BOOTLOADER_ESPInfo(STRPTR buf, ULONG bufLen, BOOL *formatted)
         *formatted = FALSE;
 
     return TRUE;
+}
+
+BOOL BOOTLOADER_ESPInfo(STRPTR buf, ULONG bufLen, BOOL *formatted)
+{
+    return EFI_ESPInfo(buf, bufLen, formatted, NULL);
 }
 
 static BOOL EFI_FormatESP(CONST_STRPTR name, CONST_STRPTR path)
@@ -517,7 +534,123 @@ static BOOL EFI_FormatESP(CONST_STRPTR name, CONST_STRPTR path)
     return success;
 }
 
-static void EFI_DoInstall(Class * CLASS, Object * self)
+#ifdef INSTALL_NATIVE_EFI
+static BOOL EFI_CopyRequired(Object *self, CONST_STRPTR esp, CONST_STRPTR file)
+{
+    TEXT src[256] = { 0 }, dst[256] = { 0 };
+    STRPTR slash;
+
+    if (!AddPart(src, source_Path, sizeof(src)) || !AddPart(src, file, sizeof(src))
+        || !AddPart(dst, esp, sizeof(dst)) || !AddPart(dst, file, sizeof(dst)))
+        return FALSE;
+
+    slash = strrchr(dst, '/');
+    if (slash)
+    {
+        BPTR lock;
+        *slash = 0;
+        lock = RecursiveCreateDir(dst);
+        *slash = '/';
+        if (!lock)
+            return FALSE;
+        UnLock(lock);
+    }
+    LOG_Printf("EFI: %s -> %s", src, dst);
+    return DoMethod(self, MUIM_IC_CopyFile, src, dst) != 0;
+}
+
+/* Only an empty ESP may receive the removable-media fallback path.
+ * Treat enumeration errors as occupied. */
+static BOOL EFI_IsEmpty(CONST_STRPTR esp)
+{
+    struct FileInfoBlock *fib = AllocDosObject(DOS_FIB, NULL);
+    BPTR lock = Lock(esp, SHARED_LOCK);
+    BOOL empty = FALSE;
+
+    if (lock && fib && Examine(lock, fib))
+        empty = !ExNext(lock, fib) && IoErr() == ERROR_NO_MORE_ENTRIES;
+    if (lock)
+        UnLock(lock);
+    if (fib)
+        FreeDosObject(DOS_FIB, fib);
+    return empty;
+}
+
+static BOOL EFI_CreateVendorDir(STRPTR path, ULONG size, CONST_STRPTR esp)
+{
+    BPTR lock;
+
+    if (!AddPart(path, esp, size) || !AddPart(path, "EFI", size))
+        return FALSE;
+    lock = RecursiveCreateDir(path);
+    if (!lock)
+        return FALSE;
+    UnLock(lock);
+
+    /* Fail rather than replace an existing vendor installation. */
+    if (!AddPart(path, "AROS", size))
+        return FALSE;
+    lock = CreateDir(path);
+    if (!lock)
+        return FALSE;
+    UnLock(lock);
+    return TRUE;
+}
+
+static void EFI_CopyBootFiles(Class * CLASS, Object *self, CONST_STRPTR esp,
+    const struct InstallESP *target)
+{
+    struct InstallStage_DATA *data = INST_DATA(CLASS, self);
+    static CONST_STRPTR const payload[] = {
+#include "efi_files.h"
+        "aros.cfg",
+        NULL
+    };
+    TEXT vendor[128] = { 0 };
+    CONST_STRPTR dest = esp;
+    CONST_STRPTR loader = "EFI/BOOT/" EFI_STUB_FILE;
+    int i;
+
+    if (!EFI_IsEmpty(esp))
+    {
+        if (!EFI_CreateVendorDir(vendor, sizeof(vendor), esp))
+        {
+            LOG_Printf("ERROR: cannot create a new EFI/AROS directory on %s", esp);
+            data->inst_success = MUIV_Inst_Failed;
+            return;
+        }
+        dest = vendor;
+        loader = "EFI/AROS/" EFI_STUB_FILE;
+    }
+
+    /* Publish the executable last, after its complete payload. */
+    for (i = 0; data->inst_success == MUIV_Inst_InProgress; i++)
+    {
+        CONST_STRPTR file = payload[i] ? payload[i] : loader;
+        if (!EFI_CopyRequired(self, payload[i] ? dest : esp, file))
+        {
+            LOG_Printf("ERROR: required EFI file '%s' was not installed", file);
+            if (data->inst_success == MUIV_Inst_InProgress)
+                data->inst_success = MUIV_Inst_Failed;
+            return;
+        }
+        if (!payload[i])
+        {
+            if (!EFI_RegisterBoot(target, loader))
+            {
+                IPTR args[] = { (IPTR)loader, (IPTR)esp };
+                LOG_Printf("WARNING: firmware registration failed. Select %s on %s manually.", loader, esp);
+                MUI_RequestA(data->installer, data->window, 0, _(MSG_WARNING),
+                    _(MSG_OK), "Could not add AROS to the firmware boot menu.\n"
+                    "Select %s on %s manually.", args);
+            }
+            return;
+        }
+    }
+}
+#else
+static void EFI_CopyBootFiles(Class * CLASS, Object *self, CONST_STRPTR espDev,
+    const struct InstallESP *target)
 {
     struct InstallStage_DATA *data = INST_DATA(CLASS, self);
     CONST_STRPTR efi_dirs[] = {
@@ -537,14 +670,45 @@ static void EFI_DoInstall(Class * CLASS, Object * self)
         "startup.nsh",
         NULL
     };
-    TEXT espName[64], espDev[66];
     TEXT srcFile[256], dstFile[256];
-    BOOL formatted = FALSE;
-    IPTR option = FALSE;
     BPTR lock;
     int i;
 
-    if (!BOOTLOADER_ESPInfo(espName, sizeof(espName), &formatted))
+    CopyDirArray(CLASS, self, source_Path, espDev, efi_dirs, NULL);
+
+    for (i = 0; efi_files[i]
+        && (data->inst_success == MUIV_Inst_InProgress); i++)
+    {
+        strcpy(srcFile, source_Path);
+        AddPart(srcFile, efi_files[i], sizeof(srcFile));
+        sprintf(dstFile, "%s%s", espDev, efi_files[i]);
+
+        if ((lock = Lock(srcFile, SHARED_LOCK)) == BNULL)
+        {
+            LOG_Printf("EFI: '%s' is not on the install medium - skipped",
+                srcFile);
+            continue;
+        }
+        UnLock(lock);
+
+        LOG_Printf("EFI: %s -> %s", srcFile, dstFile);
+        DoMethod(self, MUIM_IC_CopyFile, srcFile, dstFile);
+    }
+}
+
+#endif
+
+static void EFI_DoInstall(Class * CLASS, Object * self)
+{
+    struct InstallStage_DATA *data = INST_DATA(CLASS, self);
+    TEXT espName[64], espDev[66];
+    TEXT dstFile[256];
+    BOOL formatted = FALSE;
+    IPTR option = FALSE;
+
+    struct InstallESP target = { 0 };
+
+    if (!EFI_ESPInfo(espName, sizeof(espName), &formatted, &target))
     {
         LOG_Printf("ERROR: no EFI system partition on the destination drive"
             " - the installed system will not boot");
@@ -557,6 +721,14 @@ static void EFI_DoInstall(Class * CLASS, Object * self)
         formatted ? "formatted" : "unformatted");
 
     OPTOGET(optObjCheckFormatESP, MUIA_Selected, &option);
+#ifdef INSTALL_NATIVE_EFI
+    if (option && formatted)
+    {
+        LOG_Printf("ERROR: refusing to format a mounted ESP");
+        data->inst_success = MUIV_Inst_Failed;
+        return;
+    }
+#endif
     if (option)
     {
         LOG_Printf("EFI: formatting %s", espDev);
@@ -589,26 +761,7 @@ static void EFI_DoInstall(Class * CLASS, Object * self)
     }
 
     SET(data->label, MUIA_Text_Contents, __(MSG_COPYBOOT));
-    CopyDirArray(CLASS, self, source_Path, espDev, efi_dirs, NULL);
-
-    for (i = 0; efi_files[i]
-        && (data->inst_success == MUIV_Inst_InProgress); i++)
-    {
-        strcpy(srcFile, source_Path);
-        AddPart(srcFile, efi_files[i], sizeof(srcFile));
-        sprintf(dstFile, "%s%s", espDev, efi_files[i]);
-
-        if ((lock = Lock(srcFile, SHARED_LOCK)) == BNULL)
-        {
-            LOG_Printf("EFI: '%s' is not on the install medium - skipped",
-                srcFile);
-            continue;
-        }
-        UnLock(lock);
-
-        LOG_Printf("EFI: %s -> %s", srcFile, dstFile);
-        DoMethod(self, MUIM_IC_CopyFile, srcFile, dstFile);
-    }
+    EFI_CopyBootFiles(CLASS, self, espDev, &target);
 }
 
 #endif /* INSTALL_BL_EFI */

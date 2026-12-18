@@ -74,13 +74,13 @@ STRPTR FSCycTxt[5];
 UBYTE  CB_state[CBS];
 
 /* Tag list for various gadget */
-struct TagItem IntTags[]      = { /*{GTIN_Number, 0},*/ {GTST_MaxChars,2}, {TAG_DONE}};
-struct TagItem SepTags[]      = {{GTST_MaxChars, MAX_SPLIT}, {TAG_DONE}};
-struct TagItem TextFontTags[] = {{GTCY_Labels, (IPTR)FTCycTxt},  {GTCY_Active,0}, {TAG_DONE}};
-struct TagItem ScrFontTags[]  = {{GTCY_Labels, (IPTR)FSCycTxt},  {GTCY_Active,0}, {TAG_DONE}};
-struct TagItem ScrMdTags[]    = {{GTCY_Labels, (IPTR)ScrCycTxt}, {GTCY_Active,0}, {TAG_DONE}};
-struct TagItem ColorTags[]    = {{GTCY_Labels, (IPTR)ColCycTxt}, {GTCY_Active,0}, {TAG_DONE}};
-struct TagItem MenuTags[]     = {{GTMN_FrontPen, 1L}, {TAG_DONE}};
+struct TagItem IntTags[]      = { /*{GTIN_Number, 0},*/ {GTST_MaxChars,2}, {TAG_DONE, 0}};
+struct TagItem SepTags[]      = {{GTST_MaxChars, MAX_SPLIT}, {TAG_DONE, 0}};
+struct TagItem TextFontTags[] = {{GTCY_Labels, (IPTR)FTCycTxt},  {GTCY_Active,0}, {TAG_DONE, 0}};
+struct TagItem ScrFontTags[]  = {{GTCY_Labels, (IPTR)FSCycTxt},  {GTCY_Active,0}, {TAG_DONE, 0}};
+struct TagItem ScrMdTags[]    = {{GTCY_Labels, (IPTR)ScrCycTxt}, {GTCY_Active,0}, {TAG_DONE, 0}};
+struct TagItem ColorTags[]    = {{GTCY_Labels, (IPTR)ColCycTxt}, {GTCY_Active,0}, {TAG_DONE, 0}};
+struct TagItem MenuTags[]     = {{GTMN_FrontPen, 1L}, {TAG_DONE, 0}};
 
 struct TagItem *GadTags[]     = {IntTags, SepTags, TextFontTags, ScrFontTags, ScrMdTags};
 
@@ -89,7 +89,7 @@ WORD  PrefZoom[4];
 struct TagItem PrefTags[] = {
 	{WA_Zoom,(IPTR)PrefZoom},
 	{WA_NewLookMenus,TRUE},
-	{TAG_DONE}
+	{TAG_DONE, 0}
 };
 
 struct NewGadget NG;							/* To create the gadgets */
@@ -121,7 +121,7 @@ void ThrowError(struct Window *W, UBYTE *Msg)
 		err_time = 0;
 		/* To be sure that mesage will be disappear one day */
 		ModifyIDCMP(W,W->IDCMPFlags | IDCMP_INTUITICKS);
-	}	else puts(Msg);
+	}	else puts((const char *)Msg);
 }
 
 /*** Show messages associated with IoErr() number ***/
@@ -194,7 +194,7 @@ BYTE setup_guipref( void )
 	fit_in_screen(&NewPrefWin, Scr);
 
 	/** Compute the iconified window dimensions: **/
-	PrefZoom[2] = TextLength(&RPT,NewPrefWin.Title,strlen(NewPrefWin.Title))+100;
+	PrefZoom[2] = TextLength(&RPT,NewPrefWin.Title,strlen((const char *)NewPrefWin.Title))+100;
 	if(prefs.use_pub) PrefZoom[0] = Scr->Width-PrefZoom[2]-15, PrefZoom[1] = 0;
 	else PrefZoom[0] = PrefZoom[1] = 50;
 	PrefZoom[3] = Scr->WBorTop + Scr->Font->ta_YSize + 1;
@@ -348,7 +348,7 @@ void close_prefwnd( BYTE cmd )
 	}
 	if(pgads) {
 		/* Flush content of some gadget that may not be confirmed */
-		prefs.tabsize = atoi(GetSI(gads[0])->Buffer);
+		prefs.tabsize = atoi((const char *)GetSI(gads[0])->Buffer);
 		CopyMem(GetSI(gads[1])->Buffer, prefs.wordssep, MAX_SPLIT);
 
 		FreeGadgets(pgads); pgads=NULL;
@@ -581,7 +581,7 @@ void cleanup(UBYTE *msg, int errcode)
 	if(GadToolsBase)	CloseLibrary(GadToolsBase);
 	if(GfxBase)			CloseLibrary((struct Library *)GfxBase);
 	if(IntuitionBase)	CloseLibrary((struct Library *)IntuitionBase);
-	if(msg)				puts(msg);
+	if(msg)				puts((const char *)msg);
 
 #ifdef	DEBUG
 	/* Here can be compared good programs with the others :-) */
@@ -606,23 +606,23 @@ int main(int argc, char *argv[])
 	if( find_prefs() ) cleanup(0,0);
 
 	/* Optionnal libraries */
-	AslBase      = (struct Library *) OpenLibrary("asl.library",     36);
-	LocaleBase   = (struct Library *) OpenLibrary("locale.library",  38);
-	DiskfontBase = (struct Library *) OpenLibrary("diskfont.library", 0);
+	AslBase      = (struct Library *) OpenLibrary((CONST_STRPTR)"asl.library",     36);
+	LocaleBase   = (struct Library *) OpenLibrary((CONST_STRPTR)"locale.library",  38);
+	DiskfontBase = (struct Library *) OpenLibrary((CONST_STRPTR)"diskfont.library", 0);
 
 	if(LocaleBase) prefs_local();		/* Localize the prog */
 
 	/* Open the required ROM libraries: */
-	if( (IntuitionBase = (struct IntuitionBase *) OpenLibrary("intuition.library", 36)) &&
-	    (GfxBase       = (struct GfxBase *)       OpenLibrary("graphics.library",  36)) &&
-	    (GadToolsBase  = (struct Library *)       OpenLibrary("gadtools.library",  36)) &&
-	    (LayersBase    = (struct Library *)       OpenLibrary("layers.library",    36)) )
+	if( (IntuitionBase = (struct IntuitionBase *) OpenLibrary((CONST_STRPTR)"intuition.library", 36)) &&
+	    (GfxBase       = (struct GfxBase *)       OpenLibrary((CONST_STRPTR)"graphics.library",  36)) &&
+	    (GadToolsBase  = (struct Library *)       OpenLibrary((CONST_STRPTR)"gadtools.library",  36)) &&
+	    (LayersBase    = (struct Library *)       OpenLibrary((CONST_STRPTR)"layers.library",    36)) )
 	{
 		if( !(msgport = create_port()) ) cleanup(0, RETURN_FAIL);
 
 		/* User may want to "edit" a particular file */
 		if(argc > 1) {
-			if( load_prefs(&prefs, argv[1]) ) cleanup(ErrMsg(ERR_LOADFILE), RETURN_FAIL);
+			if( load_prefs(&prefs, (STRPTR)argv[1]) ) cleanup(ErrMsg(ERR_LOADFILE), RETURN_FAIL);
 		} else
 			if( find_jano(&prefs) ) ConfigFile = FALSE;
 			else load_prefs(&prefs, NULL);

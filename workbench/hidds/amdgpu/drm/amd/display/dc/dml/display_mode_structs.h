@@ -398,7 +398,7 @@ struct _vcs_dpi_display_pipe_source_params_st {
 	int source_scan;
 	int source_rotation; // new in dml32
 	unsigned int det_size_override; // use to populate DETSizeOverride in vba struct
-	int sw_mode;
+	unsigned int sw_mode;
 	int macro_tile_size;
 	unsigned int surface_width_y;
 	unsigned int surface_height_y;

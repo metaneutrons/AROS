@@ -170,7 +170,7 @@ bool is_dtbclk_required(const struct dc *dc, struct dc_state *context)
 {
 	int i;
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		if (!context->res_ctx.pipe_ctx[i].stream)
 			continue;
 		if (is_dp2p0_output_encoder(&context->res_ctx.pipe_ctx[i]))
@@ -224,7 +224,7 @@ static bool get_plane_id(struct dml2_context *dml2, const struct dc_state *state
 
 	for (i = 0; i < state->stream_count; i++) {
 		if (state->streams[i]->stream_id == stream_id) {
-			for (j = 0; j < state->stream_status[i].plane_count; j++) {
+			for (j = 0; j < (unsigned int)(state->stream_status[i].plane_count); j++) {
 				if (state->stream_status[i].plane_states[j] == plane &&
 					(!is_plane_duplicate || (j == plane_index))) {
 					*plane_id = (i << 16) | j;
@@ -290,7 +290,7 @@ void dml2_calculate_rq_and_dlg_params(const struct dc *dc, struct dc_state *cont
 	else
 		context->bw_ctx.bw.dcn.clk.fclk_p_state_change_support = true;
 
-	if (context->bw_ctx.bw.dcn.clk.dispclk_khz < dc->debug.min_disp_clk_khz)
+	if ((unsigned int)(context->bw_ctx.bw.dcn.clk.dispclk_khz) < dc->debug.min_disp_clk_khz)
 		context->bw_ctx.bw.dcn.clk.dispclk_khz = dc->debug.min_disp_clk_khz;
 
 	context->bw_ctx.bw.dcn.compbuf_size_kb = in_ctx->v20.dml_core_ctx.ip.config_return_buffer_size_in_kbytes;

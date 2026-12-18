@@ -120,7 +120,7 @@ LONG STDARGS CONSTRUCTOR _STI_200_openSockets(void)
    * Open bsdsocket.library
    */
   if ((SocketBase = OpenLibrary((STRPTR)SOCKETNAME, SOCKETVERSION)) != NULL) {
-    FDBase = OpenLibrary("fd.library", 0);
+    FDBase = OpenLibrary((CONST_STRPTR)"fd.library", 0);
     /*
      * Succesfull. Now tell bsdsocket.library:
      * - the address of our errno
@@ -134,7 +134,7 @@ LONG STDARGS CONSTRUCTOR _STI_200_openSockets(void)
     return 0;
   }
 
-  IntuitionBase = OpenLibrary("intuition.library", 36);
+  IntuitionBase = OpenLibrary((CONST_STRPTR)"intuition.library", 36);
 
   if (IntuitionBase != NULL) {
     struct EasyStruct libraryES;
@@ -142,8 +142,8 @@ LONG STDARGS CONSTRUCTOR _STI_200_openSockets(void)
     libraryES.es_StructSize = sizeof(libraryES);
     libraryES.es_Flags = 0;
     libraryES.es_Title = _ProgramName;
-    libraryES.es_TextFormat = "Unable to open bsdsocket.library version 4 or later";
-    libraryES.es_GadgetFormat = "Exit %s";
+    libraryES.es_TextFormat = (CONST_STRPTR)"Unable to open bsdsocket.library version 4 or later";
+    libraryES.es_GadgetFormat = (CONST_STRPTR)"Exit %s";
 
     EasyRequestArgs(NULL, &libraryES, NULL, (APTR)&_ProgramName);
 

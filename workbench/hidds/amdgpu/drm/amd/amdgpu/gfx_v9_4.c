@@ -912,9 +912,9 @@ static void gfx_v9_4_reset_ras_error_count(struct amdgpu_device *adev)
 		return;
 
 	mutex_lock(&adev->grbm_idx_mutex);
-	for (i = 0; i < ARRAY_SIZE(gfx_v9_4_edc_counter_regs); i++) {
-		for (j = 0; j < gfx_v9_4_edc_counter_regs[i].se_num; j++) {
-			for (k = 0; k < gfx_v9_4_edc_counter_regs[i].instance;
+	for (i = 0; (size_t)i < ARRAY_SIZE(gfx_v9_4_edc_counter_regs); i++) {
+		for (j = 0; (unsigned int)j < gfx_v9_4_edc_counter_regs[i].se_num; j++) {
+			for (k = 0; (unsigned int)k < gfx_v9_4_edc_counter_regs[i].instance;
 			     k++) {
 				gfx_v9_4_select_se_sh(adev, j, 0x0, k);
 				RREG32(SOC15_REG_ENTRY_OFFSET(
@@ -937,27 +937,27 @@ static void gfx_v9_4_reset_ras_error_count(struct amdgpu_device *adev)
 	WREG32_SOC15(GC, 0, mmATC_L2_CACHE_4K_DSM_INDEX, 255);
 	WREG32_SOC15(GC, 0, mmATC_L2_CACHE_2M_DSM_CNTL, 0);
 
-	for (i = 0; i < ARRAY_SIZE(vml2_mems); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(vml2_mems); i++) {
 		WREG32_SOC15(GC, 0, mmVML2_MEM_ECC_INDEX, i);
 		RREG32_SOC15(GC, 0, mmVML2_MEM_ECC_CNTL);
 	}
 
-	for (i = 0; i < ARRAY_SIZE(vml2_walker_mems); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(vml2_walker_mems); i++) {
 		WREG32_SOC15(GC, 0, mmVML2_WALKER_MEM_ECC_INDEX, i);
 		RREG32_SOC15(GC, 0, mmVML2_WALKER_MEM_ECC_CNTL);
 	}
 
-	for (i = 0; i < ARRAY_SIZE(utcl2_router_mems); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(utcl2_router_mems); i++) {
 		WREG32_SOC15(GC, 0, mmUTCL2_MEM_ECC_INDEX, i);
 		RREG32_SOC15(GC, 0, mmUTCL2_MEM_ECC_CNTL);
 	}
 
-	for (i = 0; i < ARRAY_SIZE(atc_l2_cache_2m_mems); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(atc_l2_cache_2m_mems); i++) {
 		WREG32_SOC15(GC, 0, mmATC_L2_CACHE_2M_DSM_INDEX, i);
 		RREG32_SOC15(GC, 0, mmATC_L2_CACHE_2M_DSM_CNTL);
 	}
 
-	for (i = 0; i < ARRAY_SIZE(atc_l2_cache_4k_mems); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(atc_l2_cache_4k_mems); i++) {
 		WREG32_SOC15(GC, 0, mmATC_L2_CACHE_4K_DSM_INDEX, i);
 		RREG32_SOC15(GC, 0, mmATC_L2_CACHE_4K_DSM_CNTL);
 	}

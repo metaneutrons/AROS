@@ -650,7 +650,7 @@ int drm_crtc_helper_set_config(struct drm_mode_set *set,
 			fb_changed = true;
 	}
 
-	if (set->x != set->crtc->x || set->y != set->crtc->y)
+	if (set->x != (unsigned int)set->crtc->x || set->y != (unsigned int)set->crtc->y)
 		fb_changed = true;
 
 	if (!drm_mode_equal(set->mode, &set->crtc->mode)) {
@@ -664,7 +664,7 @@ int drm_crtc_helper_set_config(struct drm_mode_set *set,
 	/* take a reference on all unbound connectors in set, reuse the
 	 * already taken reference for bound connectors
 	 */
-	for (ro = 0; ro < set->num_connectors; ro++) {
+	for (ro = 0; (size_t)ro < set->num_connectors; ro++) {
 		if (set->connectors[ro]->encoder)
 			continue;
 		drm_connector_get(set->connectors[ro]);
@@ -677,7 +677,7 @@ int drm_crtc_helper_set_config(struct drm_mode_set *set,
 		const struct drm_connector_helper_funcs *connector_funcs =
 			connector->helper_private;
 		new_encoder = connector->encoder;
-		for (ro = 0; ro < set->num_connectors; ro++) {
+		for (ro = 0; (size_t)ro < set->num_connectors; ro++) {
 			if (set->connectors[ro] == connector) {
 				if (connector_funcs->best_encoder)
 					new_encoder = connector_funcs->best_encoder(connector);
@@ -730,7 +730,7 @@ int drm_crtc_helper_set_config(struct drm_mode_set *set,
 		else
 			new_crtc = connector->encoder->crtc;
 
-		for (ro = 0; ro < set->num_connectors; ro++) {
+		for (ro = 0; (size_t)ro < set->num_connectors; ro++) {
 			if (set->connectors[ro] == connector)
 				new_crtc = set->crtc;
 		}
@@ -779,7 +779,7 @@ int drm_crtc_helper_set_config(struct drm_mode_set *set,
 			}
 			drm_dbg_kms(dev, "[CRTC:%d:%s] Setting connector DPMS state to on\n",
 				    set->crtc->base.id, set->crtc->name);
-			for (i = 0; i < set->num_connectors; i++) {
+			for (i = 0; (size_t)i < set->num_connectors; i++) {
 				drm_dbg_kms(dev, "\t[CONNECTOR:%d:%s] set DPMS on\n", set->connectors[i]->base.id,
 					    set->connectors[i]->name);
 				set->connectors[i]->funcs->dpms(set->connectors[i], DRM_MODE_DPMS_ON);
@@ -820,7 +820,7 @@ fail:
 	/* after fail drop reference on all unbound connectors in set, let
 	 * bound connectors keep their reference
 	 */
-	for (ro = 0; ro < set->num_connectors; ro++) {
+	for (ro = 0; (size_t)ro < set->num_connectors; ro++) {
 		if (set->connectors[ro]->encoder)
 			continue;
 		drm_connector_put(set->connectors[ro]);

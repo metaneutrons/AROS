@@ -183,7 +183,7 @@ int gettimeofday (struct timeval * tv,struct timezone * tz)
 
     if (timereq)
     {
-        if (OpenDevice("timer.device", UNIT_VBLANK, (struct IORequest *)timereq, 0) == 0)
+        if (OpenDevice((CONST_STRPTR)"timer.device", UNIT_VBLANK, (struct IORequest *)timereq, 0) == 0)
         {
             #define TimerBase ((struct Device *)timereq->tr_node.io_Device)
 
@@ -214,7 +214,7 @@ int usleep (useconds_t usec)
     timereq = (struct timerequest *)CreateIORequest(timerport, sizeof(*timereq));
     if (timereq)
     {
-        if (OpenDevice("timer.device", UNIT_MICROHZ, (struct IORequest *)timereq, 0) == 0)
+        if (OpenDevice((CONST_STRPTR)"timer.device", UNIT_MICROHZ, (struct IORequest *)timereq, 0) == 0)
         {
             timereq->tr_node.io_Command = TR_ADDREQUEST;
             timereq->tr_time.tv_secs = usec / 1000000;

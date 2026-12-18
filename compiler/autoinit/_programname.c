@@ -14,7 +14,7 @@ void __initprogramname(struct ExecBase *SysBase)
 {
     char *cmd = __get_command_name();
 
-    _ProgramName = FilePart(cmd);
+    _ProgramName = (char *)FilePart((CONST_STRPTR)cmd);
 
     __startup_entries_next();
 

@@ -82,19 +82,18 @@
 ******************************************************************************/
 {
   struct DosList *DList;
-  char           *DLName;
   int             Position;
   int             Success;
   BOOL            ReturnValue;
-  char            Buffer[BUFFER_SIZE + 1];
+  UBYTE           Buffer[BUFFER_SIZE + 1];
   APTR DOSBase;
   APTR UtilityBase;
 
-  DOSBase = OpenLibrary("dos.library", 0);
+  DOSBase = OpenLibrary((CONST_STRPTR)"dos.library", 0);
   if (DOSBase == NULL)
       return FALSE;
 
-  UtilityBase = OpenLibrary("utility.library", 0);
+  UtilityBase = OpenLibrary((CONST_STRPTR)"utility.library", 0);
   if (UtilityBase == NULL) {
       CloseLibrary(DOSBase);
       return FALSE;
@@ -102,7 +101,7 @@
 
   ReturnValue = FALSE;
 
-  Position = SplitName(Name, ':', &Buffer[0], 0, BUFFER_SIZE + 1);
+  Position = SplitName((CONST_STRPTR)Name, ':', &Buffer[0], 0, BUFFER_SIZE + 1);
   if (Position != -1 && Name[Position] == 0)
   {
     DList = AttemptLockDosList(Flags | LDF_READ);
@@ -111,7 +110,7 @@
       DList = NextDosEntry(DList, Flags);
       while (DList != NULL && ReturnValue == FALSE)
       {
-        DLName = AROS_BSTR_ADDR(DList->dol_Name);
+        CONST_STRPTR DLName = AROS_BSTR_ADDR(DList->dol_Name);
 
         Success = Strnicmp(DLName, &Buffer[0], Position - 1);
         if (Success == 0)

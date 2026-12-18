@@ -635,7 +635,7 @@ static void nv04_tmds_slave_init(struct drm_encoder *encoder)
 		        .type = "sil164",
 		        .addr = (dcb->tmdsconf.slave_addr == 0x7 ? 0x3a : 0x38),
 		        .platform_data = &(struct sil164_encoder_params) {
-		            SIL164_INPUT_EDGE_RISING
+		            .input_edge = SIL164_INPUT_EDGE_RISING
 		         }
 		    }, 0
 		},

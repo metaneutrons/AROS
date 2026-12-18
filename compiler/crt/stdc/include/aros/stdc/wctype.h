@@ -45,9 +45,6 @@ extern "C" {
 #define _WCTYPE_RESERVED1 0x0800
 #define _WCTYPE_RESERVED2 0x1000
 
-#define _istype(c, type) \
-    ((*__wctype_b_ptr)[(unsigned char)(c)] & (unsigned short)(type))
-
 #if !defined(STDC_NOINLINE) && !defined(STDC_NOINLINE_WCTYPE)
 #define __wctype_make_func(__name__, __body__)    \
 __header_inline int __name__(wint_t wc)  \

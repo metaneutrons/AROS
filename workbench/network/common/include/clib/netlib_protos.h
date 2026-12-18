@@ -89,6 +89,7 @@ int iomode(int fd, int mode);
 int isatty(int fd);
 
 /* lineread.c */
+struct LineRead;
 int lineRead(struct LineRead * rl);
 
 /* perror.c */

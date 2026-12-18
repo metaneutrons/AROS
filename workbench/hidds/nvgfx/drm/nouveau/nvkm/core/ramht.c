@@ -49,7 +49,7 @@ nvkm_ramht_search(struct nvkm_ramht *ramht, int chid, u32 handle)
 				return ramht->data[co].inst;
 		}
 
-		if (++co >= ramht->size)
+		if (++co >= (unsigned int)ramht->size)
 			co = 0;
 	} while (co != ho);
 
@@ -119,7 +119,7 @@ nvkm_ramht_insert(struct nvkm_ramht *ramht, struct nvkm_object *object,
 						 addr, handle, context);
 		}
 
-		if (++co >= ramht->size)
+		if (++co >= (unsigned int)ramht->size)
 			co = 0;
 	} while (co != ho);
 

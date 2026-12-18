@@ -46,7 +46,7 @@ unsigned int dml2_helper_calculate_num_ways_for_subvp(struct dml2_context *ctx, 
 	uint32_t mall_alloc_width_blk_aligned = 0;
 	uint32_t mall_alloc_height_blk_aligned = 0;
 
-	for (i = 0; i < ctx->config.dcn_pipe_count; i++) {
+	for (i = 0; i < (unsigned int)(ctx->config.dcn_pipe_count); i++) {
 		struct pipe_ctx *pipe = &context->res_ctx.pipe_ctx[i];
 
 		// Find the phantom pipes
@@ -188,7 +188,7 @@ static unsigned int get_num_free_pipes(struct dml2_context *ctx, struct dc_state
 	unsigned int free_pipes = 0;
 	unsigned int num_pipes = 0;
 
-	for (i = 0; i < ctx->config.dcn_pipe_count; i++) {
+	for (i = 0; i < (unsigned int)(ctx->config.dcn_pipe_count); i++) {
 		struct pipe_ctx *pipe = &state->res_ctx.pipe_ctx[i];
 
 		if (pipe->stream && !pipe->top_pipe) {
@@ -234,7 +234,7 @@ static bool assign_subvp_pipe(struct dml2_context *ctx, struct dc_state *context
 	bool current_assignment_freesync = false;
 	struct vba_vars_st *vba = &context->bw_ctx.dml.vba;
 
-	for (i = 0, pipe_idx = 0; i < ctx->config.dcn_pipe_count; i++) {
+	for (i = 0, pipe_idx = 0; i < (unsigned int)(ctx->config.dcn_pipe_count); i++) {
 		struct pipe_ctx *pipe = &context->res_ctx.pipe_ctx[i];
 		unsigned int num_pipes = 0;
 		unsigned int refresh_rate = 0;
@@ -312,7 +312,7 @@ static bool enough_pipes_for_subvp(struct dml2_context *ctx, struct dc_state *st
 	unsigned int min_pipe_split = ctx->config.dcn_pipe_count + 1; // init as max number of pipes + 1
 	bool subvp_possible = false;
 
-	for (i = 0; i < ctx->config.dcn_pipe_count; i++) {
+	for (i = 0; i < (unsigned int)(ctx->config.dcn_pipe_count); i++) {
 		struct pipe_ctx *pipe = &state->res_ctx.pipe_ctx[i];
 
 		// Find the minimum pipe split count for non SubVP pipes
@@ -333,7 +333,7 @@ static bool enough_pipes_for_subvp(struct dml2_context *ctx, struct dc_state *st
 
 	// SubVP only possible if at least one pipe is being used (i.e. free_pipes
 	// should not equal to the pipe_count)
-	if (free_pipes >= min_pipe_split && free_pipes < ctx->config.dcn_pipe_count)
+	if (free_pipes >= min_pipe_split && free_pipes < (unsigned int)(ctx->config.dcn_pipe_count))
 		subvp_possible = true;
 
 	return subvp_possible;
@@ -364,7 +364,7 @@ static bool subvp_subvp_schedulable(struct dml2_context *ctx, struct dc_state *c
 	uint32_t max_microschedule_us = 0;
 	int32_t vactive1_us, vactive2_us, vblank1_us, vblank2_us;
 
-	for (i = 0; i < ctx->config.dcn_pipe_count; i++) {
+	for (i = 0; i < (unsigned int)(ctx->config.dcn_pipe_count); i++) {
 		struct pipe_ctx *pipe = &context->res_ctx.pipe_ctx[i];
 		uint32_t time_us = 0;
 
@@ -404,8 +404,8 @@ static bool subvp_subvp_schedulable(struct dml2_context *ctx, struct dc_state *c
 			subvp_pipes[1]->stream->timing.h_total) /
 			(double)(subvp_pipes[1]->stream->timing.pix_clk_100hz * 100)) * 1000000;
 
-	if ((vactive1_us - vblank2_us) / 2 > max_microschedule_us &&
-	    (vactive2_us - vblank1_us) / 2 > max_microschedule_us)
+	if ((unsigned int)((vactive1_us - vblank2_us) / 2) > max_microschedule_us &&
+	    (unsigned int)((vactive2_us - vblank1_us) / 2) > max_microschedule_us)
 		return true;
 
 	return false;
@@ -445,7 +445,7 @@ bool dml2_svp_drr_schedulable(struct dml2_context *ctx, struct dc_state *context
 	int16_t max_vblank_mallregion = 0;
 
 	// Find SubVP pipe
-	for (i = 0; i < ctx->config.dcn_pipe_count; i++) {
+	for (i = 0; i < (unsigned int)(ctx->config.dcn_pipe_count); i++) {
 		pipe = &context->res_ctx.pipe_ctx[i];
 
 		// We check for master pipe, but it shouldn't matter since we only need
@@ -530,7 +530,7 @@ static bool subvp_vblank_schedulable(struct dml2_context *ctx, struct dc_state *
 	 * displays which are synchronized (in which case they have identical
 	 * timings).
 	 */
-	for (i = 0; i < ctx->config.dcn_pipe_count; i++) {
+	for (i = 0; i < (unsigned int)(ctx->config.dcn_pipe_count); i++) {
 		pipe = &context->res_ctx.pipe_ctx[i];
 		pipe_mall_type = ctx->config.svp_pstate.callbacks.get_pipe_subvp_type(context, pipe);
 
@@ -606,7 +606,7 @@ bool dml2_svp_validate_static_schedulability(struct dml2_context *ctx, struct dc
 	uint8_t subvp_count = 0;
 	uint8_t vactive_count = 0;
 
-	for (i = 0, pipe_idx = 0; i < ctx->config.dcn_pipe_count; i++) {
+	for (i = 0, pipe_idx = 0; i < (unsigned int)(ctx->config.dcn_pipe_count); i++) {
 		struct pipe_ctx *pipe = &context->res_ctx.pipe_ctx[i];
 		enum mall_stream_type pipe_mall_type = ctx->config.svp_pstate.callbacks.get_pipe_subvp_type(context, pipe);
 
@@ -661,7 +661,7 @@ static void set_phantom_stream_timing(struct dml2_context *ctx, struct dc_state 
 	static const double cvt_rb_vblank_max = ((double) 460 / (1000 * 1000));
 
 	// Find DML pipe index (pipe_idx) using dc_pipe_idx
-	for (i = 0; i < ctx->config.dcn_pipe_count; i++) {
+	for (i = 0; i < (unsigned int)(ctx->config.dcn_pipe_count); i++) {
 		pipe = &state->res_ctx.pipe_ctx[i];
 
 		if (!pipe->stream)
@@ -790,7 +790,7 @@ static void add_phantom_pipes_for_main_pipe(struct dml2_context *ctx, struct dc_
 	phantom_stream = enable_phantom_stream(ctx, state, main_pipe_idx, svp_height, vstartup);
 	enable_phantom_plane(ctx, state, phantom_stream, main_pipe_idx);
 
-	for (i = 0; i < ctx->config.dcn_pipe_count; i++) {
+	for (i = 0; i < (unsigned int)(ctx->config.dcn_pipe_count); i++) {
 		struct pipe_ctx *pipe = &state->res_ctx.pipe_ctx[i];
 
 		// Build scaling params for phantom pipes which were newly added.

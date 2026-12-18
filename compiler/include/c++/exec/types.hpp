@@ -90,12 +90,12 @@ namespace aros
     {
         enum { isSigned = false };
         
-        const UQUAD bswap(const UQUAD v) const
+        UQUAD bswap(const UQUAD v) const
         {
             return AROS_SWAP_BYTES_QUAD(v);
         }
         
-        const UQUAD ones() const
+        UQUAD ones() const
         {
             return (UQUAD)-1;
         }    
@@ -106,12 +106,12 @@ namespace aros
     {
         enum { isSigned = true };
         
-        const QUAD bswap(const QUAD v) const
+        QUAD bswap(const QUAD v) const
         {
             return AROS_SWAP_BYTES_QUAD(v);
         }
         
-        const UQUAD ones() const
+        UQUAD ones() const
         {
             return (UQUAD)-1;
         }    

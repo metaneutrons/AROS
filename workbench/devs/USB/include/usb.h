@@ -111,7 +111,13 @@ struct pHidd_USB_NewDevice {
  * USB Device Class
  */
 
-#define CLID_Hidd_USBDevice "Hidd::USBDevice"
+#define USB_CLID_Hidd_USBDevice "Hidd::USBDevice"
+#ifdef __AROS_ALIAS_CLID_Hidd_USBDevice
+# undef CLID_Hidd_USBDevice
+#else
+# define __AROS_ALIAS_CLID_Hidd_USBDevice
+# define CLID_Hidd_USBDevice USB_CLID_Hidd_USBDevice
+#endif
 #define IID_Hidd_USBDevice	"IHidd::USBDevice"
 
 #define HiddUSBDeviceAttrBase __IHidd_USBDevice

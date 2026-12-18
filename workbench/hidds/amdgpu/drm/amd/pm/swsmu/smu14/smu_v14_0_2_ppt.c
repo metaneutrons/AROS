@@ -1056,7 +1056,8 @@ static int smu_v14_0_2_print_clk_levels(struct smu_context *smu,
 	struct smu_14_0_dpm_table *single_dpm_table;
 	struct smu_14_0_pcie_table *pcie_table;
 	uint32_t gen_speed, lane_width;
-	int i, curr_freq, size = 0;
+	int i, size = 0;
+	uint32_t curr_freq;
 	int32_t min_value, max_value;
 	int ret = 0;
 
@@ -1123,8 +1124,8 @@ static int smu_v14_0_2_print_clk_levels(struct smu_context *smu,
 			 *   - level 1 -> current actual clock freq
 			 *   - level 2 -> max clock freq
 			 */
-			if ((single_dpm_table->dpm_levels[0].value != curr_freq) &&
-			     (single_dpm_table->dpm_levels[1].value != curr_freq)) {
+			if ((single_dpm_table->dpm_levels[0].value != (unsigned int)curr_freq) &&
+			     (single_dpm_table->dpm_levels[1].value != (unsigned int)curr_freq)) {
 				size += sysfs_emit_at(buf, size, "0: %uMhz\n",
 						single_dpm_table->dpm_levels[0].value);
 				size += sysfs_emit_at(buf, size, "1: %uMhz *\n",
@@ -1134,16 +1135,16 @@ static int smu_v14_0_2_print_clk_levels(struct smu_context *smu,
 			} else {
 				size += sysfs_emit_at(buf, size, "0: %uMhz %s\n",
 						single_dpm_table->dpm_levels[0].value,
-						single_dpm_table->dpm_levels[0].value == curr_freq ? "*" : "");
+						single_dpm_table->dpm_levels[0].value == (unsigned int)curr_freq ? "*" : "");
 				size += sysfs_emit_at(buf, size, "1: %uMhz %s\n",
 						single_dpm_table->dpm_levels[1].value,
-						single_dpm_table->dpm_levels[1].value == curr_freq ? "*" : "");
+						single_dpm_table->dpm_levels[1].value == (unsigned int)curr_freq ? "*" : "");
 			}
 		} else {
-			for (i = 0; i < single_dpm_table->count; i++)
+			for (i = 0; (unsigned int)i < single_dpm_table->count; i++)
 				size += sysfs_emit_at(buf, size, "%d: %uMhz %s\n",
 						i, single_dpm_table->dpm_levels[i].value,
-						single_dpm_table->dpm_levels[i].value == curr_freq ? "*" : "");
+						single_dpm_table->dpm_levels[i].value == (unsigned int)curr_freq ? "*" : "");
 		}
 		break;
 	case SMU_PCIE:
@@ -1160,7 +1161,7 @@ static int smu_v14_0_2_print_clk_levels(struct smu_context *smu,
 			return ret;
 
 		pcie_table = &(dpm_context->dpm_tables.pcie_table);
-		for (i = 0; i < pcie_table->num_of_link_levels; i++)
+		for (i = 0; (unsigned int)i < pcie_table->num_of_link_levels; i++)
 			size += sysfs_emit_at(buf, size, "%d: %s %s %dMhz %s\n", i,
 					(pcie_table->pcie_gen[i] == 0) ? "2.5GT/s," :
 					(pcie_table->pcie_gen[i] == 1) ? "5.0GT/s," :
@@ -1175,8 +1176,8 @@ static int smu_v14_0_2_print_clk_levels(struct smu_context *smu,
 					(pcie_table->pcie_lane[i] == 6) ? "x16" :
 					(pcie_table->pcie_lane[i] == 7) ? "x32" : "",
 					pcie_table->clk_freq[i],
-					(gen_speed == DECODE_GEN_SPEED(pcie_table->pcie_gen[i])) &&
-					(lane_width == DECODE_LANE_WIDTH(pcie_table->pcie_lane[i])) ?
+					(gen_speed == (uint32_t)DECODE_GEN_SPEED(pcie_table->pcie_gen[i])) &&
+					(lane_width == (uint32_t)DECODE_LANE_WIDTH(pcie_table->pcie_lane[i])) ?
 					"*" : "");
 		break;
 
@@ -1918,7 +1919,7 @@ static int smu_v14_0_2_set_power_profile_mode(struct smu_context *smu,
 				return -EINVAL;
 			idx = custom_params[0] * SMU_14_0_2_CUSTOM_PARAMS_COUNT;
 			smu->custom_profile_params[idx] = 1;
-			for (i = 1; i < custom_params_max_idx; i++)
+			for (i = 1; (unsigned int)i < custom_params_max_idx; i++)
 				smu->custom_profile_params[idx + i] = custom_params[i];
 		}
 		ret = smu_v14_0_2_set_power_profile_mode_coeff(smu,
@@ -2532,8 +2533,8 @@ static int smu_v14_0_2_od_edit_dpm_table(struct smu_context *smu,
 			return -ENOTSUPP;
 		}
 
-		for (i = 0; i < size; i += 2) {
-			if (i + 2 > size) {
+		for (i = 0; (unsigned int)i < size; i += 2) {
+			if ((unsigned int)(i + 2) > size) {
 				dev_info(adev->dev, "invalid number of input parameters %d\n", size);
 				return -EINVAL;
 			}

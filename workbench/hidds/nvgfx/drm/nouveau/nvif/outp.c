@@ -139,7 +139,7 @@ nvif_outp_dp_rates(struct nvif_outp *outp, struct nvif_outp_dp_rate *rate, int r
 	struct nvif_outp_dp_rates_v0 args;
 	int ret;
 
-	if (rate_nr > ARRAY_SIZE(args.rate))
+	if ((size_t)rate_nr > ARRAY_SIZE(args.rate))
 		return -EINVAL;
 
 	args.version = 0;

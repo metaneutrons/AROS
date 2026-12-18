@@ -192,7 +192,14 @@
     static const struct SDI_EmulLibEntry Gate_##name = {SDI_TRAP_LIB, 0,     \
     (APTR) Trampoline_##name};                                               \
     static ULONG name(struct IClass * cl, Object * obj, Msg msg)
-  #define ENTRY(func) (APTR)&Gate_##func
+
+#define SDI_HOOK_ENTRY(func) (APTR)&Gate_##func
+#ifdef __AROS_ALIAS_ENTRY
+# undef ENTRY
+#else
+# define __AROS_ALIAS_ENTRY
+# define ENTRY(func) SDI_HOOK_ENTRY(func)
+#endif
 
 #elif defined(__AROS__)
   #include <proto/alib.h>
@@ -222,7 +229,14 @@
     x IPTR name(struct IClass * cl, Object * obj, Msg msg)
   #define DISPATCHER(name)  DISPATCHERx(,name)
   #define SDISPATCHER(name) DISPATCHERx(static,name)
-  #define ENTRY(func) (APTR)Gate_##func
+
+#define SDI_HOOK_ENTRY(func) (APTR)Gate_##func
+#ifdef __AROS_ALIAS_ENTRY
+# undef ENTRY
+#else
+# define __AROS_ALIAS_ENTRY
+# define ENTRY(func) SDI_HOOK_ENTRY(func)
+#endif
 
 #else /* !__MORPHOS__ && !__AROS__*/
 
@@ -232,7 +246,14 @@
     {{NULL, NULL}, (HOOKFUNC)funcname, NULL, (APTR)data}
   #define MakeStaticHook(hookname, funcname) static struct Hook hookname =   \
     {{NULL, NULL}, (HOOKFUNC)funcname, NULL, NULL}
-  #define ENTRY(func) (APTR)func
+
+#define SDI_HOOK_ENTRY(func) (APTR)func
+#ifdef __AROS_ALIAS_ENTRY
+# undef ENTRY
+#else
+# define __AROS_ALIAS_ENTRY
+# define ENTRY(func) SDI_HOOK_ENTRY(func)
+#endif
   #define DISPATCHERPROTO(name) SAVEDS ASM IPTR name(REG(a0,                 \
     struct IClass * cl), REG(a2, Object * obj), REG(a1, Msg msg))
   #define DISPATCHER(name) DISPATCHERPROTO(name)

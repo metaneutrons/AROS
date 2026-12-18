@@ -392,7 +392,7 @@ void gpu_buddy_fini(struct gpu_buddy *mm)
 
 	size = mm->size;
 
-	for (i = 0; i < mm->n_roots; ++i) {
+	for (i = 0; (unsigned int)i < mm->n_roots; ++i) {
 		order = ilog2(size) - ilog2(mm->chunk_size);
 		start = gpu_buddy_block_offset(mm->roots[i]);
 		__force_merge(mm, start, start + size, order);
@@ -483,7 +483,7 @@ void gpu_buddy_reset_clear(struct gpu_buddy *mm, bool is_clear)
 	int i;
 
 	size = mm->size;
-	for (i = 0; i < mm->n_roots; ++i) {
+	for (i = 0; (unsigned int)i < mm->n_roots; ++i) {
 		order = ilog2(size) - ilog2(mm->chunk_size);
 		start = gpu_buddy_block_offset(mm->roots[i]);
 		__force_merge(mm, start, start + size, order);
@@ -495,7 +495,7 @@ void gpu_buddy_reset_clear(struct gpu_buddy *mm, bool is_clear)
 	src_tree = is_clear ? GPU_BUDDY_DIRTY_TREE : GPU_BUDDY_CLEAR_TREE;
 	dst_tree = is_clear ? GPU_BUDDY_CLEAR_TREE : GPU_BUDDY_DIRTY_TREE;
 
-	for (i = 0; i <= mm->max_order; ++i) {
+	for (i = 0; (unsigned int)i <= mm->max_order; ++i) {
 		struct rb_root *root = &mm->free_trees[src_tree][i];
 		struct gpu_buddy_block *block, *tmp;
 
@@ -604,7 +604,7 @@ __alloc_range_bias(struct gpu_buddy *mm,
 
 	end = end - 1;
 
-	for (i = 0; i < mm->n_roots; ++i)
+	for (i = 0; (unsigned int)i < mm->n_roots; ++i)
 		list_add_tail(&mm->roots[i]->tmp_link, &dfs);
 
 	do {
@@ -894,7 +894,7 @@ static int __gpu_buddy_alloc_range(struct gpu_buddy *mm,
 	LIST_HEAD(dfs);
 	int i;
 
-	for (i = 0; i < mm->n_roots; ++i)
+	for (i = 0; (unsigned int)i < mm->n_roots; ++i)
 		list_add_tail(&mm->roots[i]->tmp_link, &dfs);
 
 	return __alloc_range(mm, &dfs, start, size,

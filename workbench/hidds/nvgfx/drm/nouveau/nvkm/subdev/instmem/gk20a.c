@@ -332,7 +332,7 @@ gk20a_instobj_dtor_iommu(struct nvkm_memory *memory)
 	r->offset &= ~BIT(imem->iommu_bit - imem->iommu_pgshift);
 
 	/* Unmap pages from GPU address space and free them */
-	for (i = 0; i < node->base.mn->length; i++) {
+	for (i = 0; (unsigned)i < node->base.mn->length; i++) {
 		iommu_unmap(imem->domain,
 			    (r->offset + i) << imem->iommu_pgshift, PAGE_SIZE);
 		dma_unmap_page(dev, node->dma_addrs[i], PAGE_SIZE,
@@ -442,7 +442,7 @@ gk20a_instobj_ctor_iommu(struct gk20a_instmem *imem, u32 npages, u32 align,
 	node->base.base.memory.ptrs = &gk20a_instobj_ptrs;
 
 	/* Allocate backing memory */
-	for (i = 0; i < npages; i++) {
+	for (i = 0; (unsigned)i < npages; i++) {
 		struct page *p = alloc_page(GFP_KERNEL);
 		dma_addr_t dma_adr;
 
@@ -471,7 +471,7 @@ gk20a_instobj_ctor_iommu(struct gk20a_instmem *imem, u32 npages, u32 align,
 	}
 
 	/* Map into GPU address space */
-	for (i = 0; i < npages; i++) {
+	for (i = 0; (unsigned)i < npages; i++) {
 		u32 offset = (r->offset + i) << imem->iommu_pgshift;
 
 		ret = iommu_map(imem->domain, offset, node->dma_addrs[i],
@@ -500,7 +500,7 @@ release_area:
 	mutex_unlock(imem->mm_mutex);
 
 free_pages:
-	for (i = 0; i < npages && node->pages[i] != NULL; i++) {
+	for (i = 0; (unsigned)i < npages && node->pages[i] != NULL; i++) {
 		dma_addr_t dma_addr = node->dma_addrs[i];
 		if (dma_addr)
 			dma_unmap_page(dev, dma_addr, PAGE_SIZE,
@@ -540,7 +540,7 @@ gk20a_instobj_new(struct nvkm_instmem *base, u32 size, u32 align, bool zero,
 	node->imem = imem;
 
 	nvkm_debug(subdev, "alloc size: 0x%x, align: 0x%x, gaddr: 0x%llx\n",
-		   size, align, (u64)node->mn->offset << 12);
+		   size, align, (unsigned long long)((u64)node->mn->offset << 12));
 
 	return 0;
 }

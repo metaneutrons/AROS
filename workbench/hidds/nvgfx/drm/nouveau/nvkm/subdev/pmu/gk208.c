@@ -43,7 +43,7 @@ gk208_pmu = {
 
 static const struct nvkm_pmu_fwif
 gk208_pmu_fwif[] = {
-	{ -1, gf100_pmu_nofw, &gk208_pmu },
+	{ -1, gf100_pmu_nofw, &gk208_pmu, .acr = NULL },
 	{}
 };
 
