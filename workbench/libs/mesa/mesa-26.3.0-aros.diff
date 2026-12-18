@@ -8489,3 +8489,34 @@ diff -ruN mesa-26.3.0/src/vulkan/runtime/vk_render_pass.h mesa-26.3.0.aros/src/v
 @@ -432 +432 @@
 -static bool
 +static inline bool
+diff -ruN mesa-26.3.0/src/amd/addrlib/src/core/addrcommon.h mesa-26.3.0.aros/src/amd/addrlib/src/core/addrcommon.h
+--- mesa-26.3.0/src/amd/addrlib/src/core/addrcommon.h
++++ mesa-26.3.0.aros/src/amd/addrlib/src/core/addrcommon.h
+@@ -188 +188 @@
+-#if defined(static_assert)
++#if defined(static_assert) || (__cplusplus >= 201103L)
+diff -ruN mesa-26.3.0/src/amd/addrlib/src/gfx11/gfx11addrlib.cpp mesa-26.3.0.aros/src/amd/addrlib/src/gfx11/gfx11addrlib.cpp
+--- mesa-26.3.0/src/amd/addrlib/src/gfx11/gfx11addrlib.cpp
++++ mesa-26.3.0.aros/src/amd/addrlib/src/gfx11/gfx11addrlib.cpp
+@@ -388 +387,0 @@
+-            const UINT_32 numPipeLog2 = m_pipesLog2;
+diff -ruN mesa-26.3.0/src/amd/addrlib/src/gfx9/gfx9addrlib.cpp mesa-26.3.0.aros/src/amd/addrlib/src/gfx9/gfx9addrlib.cpp
+--- mesa-26.3.0/src/amd/addrlib/src/gfx9/gfx9addrlib.cpp
++++ mesa-26.3.0.aros/src/amd/addrlib/src/gfx9/gfx9addrlib.cpp
+@@ -349 +348,0 @@
+-    bool checked = false;
+@@ -714 +712,0 @@
+-        bool checked = false;
+@@ -2568 +2565,0 @@
+-        Dim2d microBlockDim = Block256_2d[elementBytesLog2];
+@@ -2570,2 +2567,2 @@
+-                    (microBlockDim.w * (1 << elementBytesLog2)));
+-        ADDR_ASSERT((2u << GetMaxValidChannelIndex(pEquation->addr, 8, 1)) == microBlockDim.h);
++                    (Block256_2d[elementBytesLog2].w * (1 << elementBytesLog2)));
++        ADDR_ASSERT((2u << GetMaxValidChannelIndex(pEquation->addr, 8, 1)) == Block256_2d[elementBytesLog2].h);
+diff -ruN mesa-26.3.0/src/vulkan/runtime/vk_frame_pacer.c mesa-26.3.0.aros/src/vulkan/runtime/vk_frame_pacer.c
+--- mesa-26.3.0/src/vulkan/runtime/vk_frame_pacer.c
++++ mesa-26.3.0.aros/src/vulkan/runtime/vk_frame_pacer.c
+@@ -136,0 +137,2 @@
++         if (res != VK_SUCCESS)
++            return false;
