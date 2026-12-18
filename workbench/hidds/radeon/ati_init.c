@@ -2,6 +2,7 @@
     Copyright (C) 2003-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <inttypes.h>
 #include <aros/symbolsets.h>
 
 #include <exec/execbase.h>
@@ -76,7 +77,7 @@ AROS_UFH3(void, Enumerator,
     OOP_GetAttr(pciDevice, aHidd_PCIDevice_ProductID, &ProductID);
     OOP_GetAttr(pciDevice, aHidd_PCIDevice_VendorID, &VendorID);
 
-    D(bug("[ATI] Enumerator: checking productid %04x vendorid %04x %08x\n",
+    D(bug("[ATI] Enumerator: checking productid %04" PRIxPTR " vendorid %04" PRIxPTR " %p\n",
           ProductID, VendorID, pciDevice));
 
     /* And try to match it with supported cards */
@@ -148,25 +149,25 @@ AROS_UFH3(void, Enumerator,
             sd->CardMem.mh_First = mc;
             sd->CardMem.mh_Lower = (APTR)mc;
 
-            D(bug("[ATI] Got framebuffer @ %x (size=%dMiB)\n", sd->Card.FrameBuffer, size>>20));
+            D(bug("[ATI] Got framebuffer @ %" PRIxPTR " (size=%dMiB)\n", sd->Card.FrameBuffer, size>>20));
 
             OOP_GetAttr(pciDevice, aHidd_PCIDevice_Base2, (APTR)&buf);
             OOP_GetAttr(pciDevice, aHidd_PCIDevice_Size2, (APTR)&size);
 
             sd->Card.MMIO = (APTR)HIDD_PCIDriver_MapPCI(driver, buf, size);
-            D(bug("[ATI] Got registers @ %x (size=%dKiB)\n", sd->Card.MMIO, size>>10));
+            D(bug("[ATI] Got registers @ %p (size=%dKiB)\n", sd->Card.MMIO, size>>10));
 
             OOP_GetAttr(pciDevice, aHidd_PCIDevice_RomBase, (APTR)&buf);
             OOP_GetAttr(pciDevice, aHidd_PCIDevice_RomSize, (APTR)&size);
 
-            D(bug("[ATI] RomBase provided by ATI card: %x\n", buf));
+            D(bug("[ATI] RomBase provided by ATI card: %p\n", buf));
 
             if (buf)
             	sd->Card.vbios_org = (APTR)HIDD_PCIDriver_MapPCI(driver, buf, size);
             else
             	sd->Card.vbios_org = (APTR)HIDD_PCIDriver_MapPCI(driver, (APTR)0x000c0000, size);
             sd->Card.VBIOS = sd->Card.vbios_org;
-            D(bug("[ATI] Got BIOS @ %x (size=%dKiB)\n", sd->Card.VBIOS, size>>10));
+            D(bug("[ATI] Got BIOS @ %p (size=%dKiB)\n", sd->Card.VBIOS, size>>10));
 
             if (sup->Init(sd))
             {
@@ -179,7 +180,7 @@ AROS_UFH3(void, Enumerator,
                 mc->mc_Next = NULL;
                 mc->mc_Bytes = sd->CardMem.mh_Free;
 
-                D(bug("[ATI] Usable size: %dKB\n", sd->CardMem.mh_Free >> 10));
+                D(bug("[ATI] Usable size: %" PRIuPTR "KB\n", sd->CardMem.mh_Free >> 10));
 
                 sd->scratch_buffer = AllocBitmapArea(sd, 4096, 16, 4, TRUE);
                 sd->Card.CursorStart = AllocBitmapArea(sd, 64, 64, 4, TRUE);
@@ -213,7 +214,7 @@ AROS_UFH3(void, Enumerator,
         sup++;
     }
 
-    D(bug("[ATI] Enumerator found a card (ProductID=%04x)\n", ProductID));
+    D(bug("[ATI] Enumerator found a card (ProductID=%04" PRIxPTR ")\n", ProductID));
     D(bug("[ATI] The card is %ssupported\n",
             sd->PCIDevice ? "":"un"));
 
@@ -288,7 +289,7 @@ static int ATI_Init(LIBBASETYPEPTR LIBBASE)
                 if ((LIBBASE->sd.PCIObject = OOP_NewObject(NULL, (STRPTR)CLID_Hidd_PCI, NULL)))
                 {
                     struct Hook FindHook = {
-                        .h_Entry =  (IPTR (*)())Enumerator,
+                        .h_Entry =  Enumerator,
                         .h_Data =   LIBBASE,
                     };
 

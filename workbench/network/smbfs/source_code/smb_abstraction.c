@@ -114,7 +114,7 @@ smba_connect (smba_connect_parameters_t * p, unsigned int ip_addr, int use_E, ch
 	errnum = smba_setup_dircache (res,cache_size);
 	if(errnum < 0)
 	{
-		ReportError("Directory cache initialization failed (%ld, %s).",-errnum,amitcp_strerror(-errnum));
+		ReportError("Directory cache initialization failed (%d, %s).",-errnum,amitcp_strerror(-errnum));
 		goto error_occured;
 	}
 
@@ -151,7 +151,7 @@ smba_connect (smba_connect_parameters_t * p, unsigned int ip_addr, int use_E, ch
 	if (data.fd < 0)
 	{
 		errnum = (-errno);
-		ReportError("socket() call failed (%ld, %s).", errno, amitcp_strerror (errno));
+		ReportError("socket() call failed (%d, %s).", errno, amitcp_strerror (errno));
 		goto error_occured;
 	}
 
@@ -194,7 +194,7 @@ smba_connect (smba_connect_parameters_t * p, unsigned int ip_addr, int use_E, ch
 		if (strlen (hostname) > 16)
 		{
 			errnum = -ENAMETOOLONG;
-			ReportError("Local host name '%s' is too long for NetBIOS (max %ld characters).", hostname, 16);
+			ReportError("Local host name '%s' is too long for NetBIOS (max %d characters).", hostname, 16);
 			goto error_occured;
 		}
 
