@@ -137,15 +137,15 @@ void ConvertKeyString(STRPTR keystring, UWORD action, struct KeyAction *storage)
 
   if((myrdargs = AllocDosObject(DOS_RDARGS, NULL)) != NULL)
   {
-    ULONG length = strlen(keystring);
+    ULONG length = strlen(AROS_CSTR(keystring));
     char *buffer;
 
     if((buffer = AllocVecShared(length + 2, MEMF_ANY)) != NULL)
     {
-      strlcpy(buffer, keystring, length + 1);
+      strlcpy(buffer, AROS_CSTR(keystring), length + 1);
       buffer[length] = '\n';
       buffer[length+1] = '\0';
-      myrdargs->RDA_Source.CS_Buffer = buffer;
+      myrdargs->RDA_Source.CS_Buffer = AROS_STRPTR_BUFFER(buffer);
       myrdargs->RDA_Source.CS_Length = length+1;
       myrdargs->RDA_Source.CS_CurChr = 0;
       myrdargs->RDA_Flags |= RDAF_NOPROMPT;
@@ -319,7 +319,7 @@ void ConvertKeyString(STRPTR keystring, UWORD action, struct KeyAction *storage)
   }
 }
 
-void KeyToString(STRPTR buffer, ULONG buffer_len, struct KeyAction *ka)
+void KeyToString(char *buffer, ULONG buffer_len, const struct KeyAction *ka)
 {
   buffer[0] = '\0';
 
