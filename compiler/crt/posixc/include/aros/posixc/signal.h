@@ -2,7 +2,7 @@
 #define _POSIXC_SIGNAL_H_
 
 /*
-    Copyright © 1995-2018, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     POSIX.1-2008 header file <signal.h>
