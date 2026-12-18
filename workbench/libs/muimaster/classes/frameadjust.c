@@ -365,11 +365,11 @@ IPTR Frameadjust__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     data->radius_slider = radius_slider;
     data->width_slider = width_slider;
     data->slider_hook.h_Entry = HookEntry;
-    data->slider_hook.h_SubEntry = (HOOKFUNC)SliderFunc;
+    data->slider_hook.h_SubEntry = SliderFunc;
     data->frames_hook.h_Entry = HookEntry;
-    data->frames_hook.h_SubEntry = (HOOKFUNC)FramesFunc;
+    data->frames_hook.h_SubEntry = FramesFunc;
     data->rounded_hook.h_Entry = HookEntry;
-    data->rounded_hook.h_SubEntry = (HOOKFUNC)RoundedFunc;
+    data->rounded_hook.h_SubEntry = RoundedFunc;
 
     for (i = 0; i < 11; i++) {
         Object *obj;

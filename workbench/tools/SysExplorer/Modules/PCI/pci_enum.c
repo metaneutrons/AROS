@@ -100,7 +100,7 @@ void pciEnum(OOP_Object *obj, struct MUI_NListtree_TreeNode *tn)
 {
     struct Hook FindHook =
     {
-        .h_Entry =    (IPTR (*)())PCIEnumerator_h,
+        .h_Entry =    PCIEnumerator_h,
         .h_Data =     &privatehookdata
     };
     static const struct TagItem Requirements[] =

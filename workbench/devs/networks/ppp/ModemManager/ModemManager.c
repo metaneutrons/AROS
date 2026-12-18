@@ -41,6 +41,8 @@ LONG XGET(Object * obj, ULONG attribute)
   return x;
 }
 #else
+struct sockaddr;
+struct addrinfo;
 #include <proto/miami.h>
 #endif
 #include <utility/hooks.h>
@@ -642,9 +644,9 @@ int main(void)
 			bug("ModemManager:Open GUI window\n");
 
 			DisconnectHook.h_Entry = HookEntry;
-			DisconnectHook.h_SubEntry = (HOOKFUNC) DisconnectFunc;
+			DisconnectHook.h_SubEntry = DisconnectFunc;
 			ConnectHook.h_Entry = HookEntry;
-			ConnectHook.h_SubEntry = (HOOKFUNC) ConnectFunc;
+			ConnectHook.h_SubEntry = ConnectFunc;
 
 			application = ApplicationObject,
 			MUIA_Application_Title, (IPTR) "ModemManager",

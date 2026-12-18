@@ -214,7 +214,7 @@ static struct Hook *installbackfillhook(struct Screen *scr, struct Hook *backfil
     };
 
     backfillhook->h_Entry    = HookEntry;
-    backfillhook->h_SubEntry = (HOOKFUNC)mybackfillfunc;
+    backfillhook->h_SubEntry = mybackfillfunc;
     backfillhook->h_Data     = data;
 
     oldhook = InstallLayerInfoHook(&scr->LayerInfo, backfillhook);
