@@ -1,5 +1,5 @@
 /*
-    Copyright © 2012-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 2012-2026, The AROS Development Team. All rights reserved.
     $Id$
 */
 
@@ -41,6 +41,7 @@
 #include	<zune/prefseditor.h>
 #include	<zune/aboutwindow.h>
 
+#include <inttypes.h>
 #include	<stdlib.h>
 #include	<stdio.h>
 #include	<strings.h>
@@ -61,6 +62,20 @@
 
 #define SETUP_INST_DATA struct QPPartitionContainer_DATA *data = INST_DATA(CLASS, self)
 extern struct   MUI_CustomClass      *mcc_qpfree;
+
+#if DEBUG
+static void TraceGeometry(const struct DriveGeometry *geometry)
+{
+    if (geometry->dg_Cylinders == 0)
+    {
+        bug("[QuickPart:Cont] Unknown cylinder count\n");
+        return;
+    }
+    bug("[QuickPart:Cont] %u sectors per cyl, %u bytes\n",
+        (unsigned int)(geometry->dg_TotalSectors / geometry->dg_Cylinders),
+        (unsigned int)geometry->dg_SectorSize);
+}
+#endif
 
 struct NewEntryData
 {
@@ -121,7 +136,7 @@ BOOL InsertPartEntry(Class *CLASS, Object *self, struct NewEntryData *ned, UQUAD
             spacerPreNode->PCCN_Delete = FALSE;
             D(bug("[QuickPart:Cont] InsertPartEntry: New Internal Child Node Created for start FREESPACE Object @ 0x%p\n", spacerPreNode));
             spacerPreNode->PCCN_Weight = ((spacerPreNode->PCCN_End - spacerPreNode->PCCN_Start) * 100) / (data->qpcd_End - data->qpcd_Start);
-            D(bug("[QuickPart:Cont] InsertPartEntry: <Pre> FREESPACE Weight = %u\n", spacerPreNode->PCCN_Weight));
+            D(bug("[QuickPart:Cont] InsertPartEntry: <Pre> FREESPACE Weight = %" PRIuPTR "\n", spacerPreNode->PCCN_Weight));
         }
     }
 
@@ -134,13 +149,13 @@ BOOL InsertPartEntry(Class *CLASS, Object *self, struct NewEntryData *ned, UQUAD
         newPartNode->PCCN_Delete = FALSE;
         SET(ned->ned_Object, MUIA_UserData, (IPTR)newPartNode);
 
-        D(bug("[QuickPart:Cont] InsertPartEntry: New Child Start = %llu, End = %llu\n", newPartNode->PCCN_Start, newPartNode->PCCN_End));
+        D(bug("[QuickPart:Cont] InsertPartEntry: New Child Start = %" PRIu64 ", End = %" PRIu64 "\n", newPartNode->PCCN_Start, newPartNode->PCCN_End));
         D(bug("[QuickPart:Cont] InsertPartEntry: New Internal Child Node Created @ 0x%p for Partition Object <@ 0x%p>\n", newPartNode, ned->ned_Object));
         if ((newPartNode->PCCN_Start == data->qpcd_Start) && (newPartNode->PCCN_End == data->qpcd_End))
             newPartNode->PCCN_Weight = 100;
         else
             newPartNode->PCCN_Weight = ((newPartNode->PCCN_End - newPartNode->PCCN_Start) * 100) / (data->qpcd_End - data->qpcd_Start);
-        D(bug("[QuickPart:Cont] InsertPartEntry: New Part Weight = %u\n", newPartNode->PCCN_Weight));
+        D(bug("[QuickPart:Cont] InsertPartEntry: New Part Weight = %" PRIuPTR "\n", newPartNode->PCCN_Weight));
     }
 
     if (ned->ned_InsertSpacerPost != FALSE)
@@ -160,7 +175,7 @@ BOOL InsertPartEntry(Class *CLASS, Object *self, struct NewEntryData *ned, UQUAD
             spacerPostNode->PCCN_Delete = FALSE;
             D(bug("[QuickPart:Cont] InsertPartEntry: New Internal Child Node Created for end FREESPACE Object @ 0x%p\n", spacerPostNode));
             spacerPostNode->PCCN_Weight = ((spacerPostNode->PCCN_End - spacerPostNode->PCCN_Start) * 100) / (data->qpcd_End - data->qpcd_Start);
-            D(bug("[QuickPart:Cont] InsertPartEntry: <Post> FREESPACE Weight = %u\n", spacerPostNode->PCCN_Weight));
+            D(bug("[QuickPart:Cont] InsertPartEntry: <Post> FREESPACE Weight = %" PRIuPTR "\n", spacerPostNode->PCCN_Weight));
         }
     }
 
@@ -223,7 +238,7 @@ static IPTR QPPartitionContainer__MUIM_QPart_ccPartitionContainer_AddPart
         get(Object_Partition, MUIA_QPart_ccPartition_Start, &Part_Start);
         get(Object_Partition, MUIA_QPart_ccPartition_End, &Part_End);
 
-        D(bug("[QuickPart:Cont] MUIM_QPart_ccPartitionContainer_AddPart: Start %llu, End %llu\n", Part_Start, Part_End));
+        D(bug("[QuickPart:Cont] MUIM_QPart_ccPartitionContainer_AddPart: Start %" PRIu64 ", End %" PRIu64 "\n", Part_Start, Part_End));
 
 //CheckChildrenClean:
         found_PartNode = NULL;
@@ -261,7 +276,7 @@ static IPTR QPPartitionContainer__MUIM_QPart_ccPartitionContainer_AddPart
                         // Reduce existing spacer size
                         found_PartNode->PCCN_End = Part_Start - 1;
                         found_PartNode->PCCN_Weight = ((found_PartNode->PCCN_End - found_PartNode->PCCN_Start) * 100) / (data->qpcd_End - data->qpcd_Start);
-                        D(bug("[QuickPart:Cont] MUIM_QPart_ccPartitionContainer_AddPart: Existing FREESPACE Weight = %u\n", found_PartNode->PCCN_Weight));
+                        D(bug("[QuickPart:Cont] MUIM_QPart_ccPartitionContainer_AddPart: Existing FREESPACE Weight = %" PRIuPTR "\n", found_PartNode->PCCN_Weight));
 #endif
                     }
                     else
@@ -280,7 +295,7 @@ static IPTR QPPartitionContainer__MUIM_QPart_ccPartitionContainer_AddPart
                 else
                 {
                     D(bug("[QuickPart:Cont] MUIM_QPart_ccPartitionContainer_AddPart: ERROR: New Partition overlaps End of an existing Partition! (node @ 0x%p)\n", found_PartNode));
-                    D(bug("[QuickPart:Cont] MUIM_QPart_ccPartitionContainer_AddPart: Existing End = %llu, Part Start = %llu\n", found_PartNode->PCCN_End, Part_Start));
+                    D(bug("[QuickPart:Cont] MUIM_QPart_ccPartitionContainer_AddPart: Existing End = %" PRIu64 ", Part Start = %" PRIu64 "\n", found_PartNode->PCCN_End, Part_Start));
                 }
             }
 #if (0)
@@ -304,7 +319,7 @@ static IPTR QPPartitionContainer__MUIM_QPart_ccPartitionContainer_AddPart
                         // Reduce existing spacer size
                         found_PartNode->PCCN_Start = Part_End + 1;
                         found_PartNode->PCCN_Weight = ((found_PartNode->PCCN_End - found_PartNode->PCCN_Start) * 100) / (data->qpcd_End - data->qpcd_Start);
-                        D(bug("[QuickPart:Cont] MUIM_QPart_ccPartitionContainer_AddPart: Existing FREESPACE Weight = %u\n", found_PartNode->PCCN_Weight));
+                        D(bug("[QuickPart:Cont] MUIM_QPart_ccPartitionContainer_AddPart: Existing FREESPACE Weight = %" PRIuPTR "\n", found_PartNode->PCCN_Weight));
 #endif
                     }
                     else
@@ -323,7 +338,7 @@ static IPTR QPPartitionContainer__MUIM_QPart_ccPartitionContainer_AddPart
                 else
                 {
                     D(bug("[QuickPart:Cont] MUIM_QPart_ccPartitionContainer_AddPart: ERROR: New Partition overlaps Start of an existing Partition! (node @ 0x%p)\n", found_PartNode));
-                    D(bug("[QuickPart:Cont] MUIM_QPart_ccPartitionContainer_AddPart: Existing Start = %llu, Part End = %llu\n", found_PartNode->PCCN_Start, Part_End));
+                    D(bug("[QuickPart:Cont] MUIM_QPart_ccPartitionContainer_AddPart: Existing Start = %" PRIu64 ", Part End = %" PRIu64 "\n", found_PartNode->PCCN_Start, Part_End));
                 }
             }
 #endif
@@ -472,7 +487,7 @@ static IPTR QPPartitionContainer__MUIM_QPart_ccPartitionContainer_UpdateWeights
 
         D(bug("[QuickPart:Cont] %s: Group Children @ 0x%p\n", __func__, grpChildren));
         APTR childListState = grpChildren->lh_Head;
-        while (grpChild = NextObject(&childListState))
+        while ((grpChild = NextObject(&childListState)) != NULL)
         {
             struct PartCont_ChildIntern *childNode = NULL;
 
@@ -483,7 +498,7 @@ static IPTR QPPartitionContainer__MUIM_QPart_ccPartitionContainer_UpdateWeights
             {
                 D(bug("[QuickPart:Cont] %s:         data @ 0x%p\n", __func__, childNode));
                 SET(grpChild, MUIA_HorizWeight, (childNode->PCCN_Weight & 0xFF));
-                D(bug("[QuickPart:Cont] %s:         weight = %u\n", __func__, (childNode->PCCN_Weight & 0xFF)));
+                D(bug("[QuickPart:Cont] %s:         weight = %" PRIuPTR "\n", __func__, (childNode->PCCN_Weight & 0xFF)));
             }
         }
     }
@@ -526,7 +541,6 @@ static IPTR QPPartitionContainer__OM_NEW
     IPTR                            Part_Reserved = 0;
     IPTR                            Part_MaxPartitions = 0;
     IPTR                            Part_Type = 0;
-    int                             SecCylinder = 0, SecSize = 0;
     
     tags = message->ops_AttrList;
     while ((tag = NextTagItem(&tags)))
@@ -648,17 +662,14 @@ static IPTR QPPartitionContainer__OM_NEW
         data->qpcd_Object_Select = contSelect;
         data->qpcd_Object_Part = PartCont_Part;
 
-        SecCylinder = (Part_PHandle->dg.dg_TotalSectors / Part_PHandle->dg.dg_Cylinders);
-        SecSize = Part_PHandle->dg.dg_SectorSize;
-
         data->qpcd_Part_PHandle        = Part_PHandle;
 
         NEWLIST(&data->qpcd_Part_Children);
 
-        D(bug("[QuickPart:Cont.I] LowCyl = %u, HighCyl= %u\n", data->qpcd_Part_DE.de_LowCyl, data->qpcd_Part_DE.de_HighCyl));
-        D(bug("[QuickPart:Cont.I] Surfaces = %u, BlocksPerTrack = %u\n", data->qpcd_Part_DE.de_Surfaces, data->qpcd_Part_DE.de_BlocksPerTrack));
+        D(bug("[QuickPart:Cont.I] LowCyl = %" PRIuPTR ", HighCyl= %" PRIuPTR "\n", data->qpcd_Part_DE.de_LowCyl, data->qpcd_Part_DE.de_HighCyl));
+        D(bug("[QuickPart:Cont.I] Surfaces = %" PRIuPTR ", BlocksPerTrack = %" PRIuPTR "\n", data->qpcd_Part_DE.de_Surfaces, data->qpcd_Part_DE.de_BlocksPerTrack));
 
-        D(bug("[QuickPart:Cont.I] Sector Size = %u, Sectors per Cyl = %u\n", SecSize, SecCylinder));
+        D(TraceGeometry(&Part_PHandle->dg));
 
         contSpacerNode = AllocVec(sizeof(struct PartCont_ChildIntern), MEMF_CLEAR|MEMF_PUBLIC);
         contSpacerNode->PCCN_ChildObj = Object_Contents;
@@ -673,7 +684,7 @@ static IPTR QPPartitionContainer__OM_NEW
         data->qpcd_End = contSpacerNode->PCCN_End;
 
         D(bug("[QuickPart:Cont.I] Initial Child Node @ 0x%p\n", contSpacerNode));
-        D(bug("[QuickPart:Cont.I] Container Start = %llu, End = %llu\n", contSpacerNode->PCCN_Start, contSpacerNode->PCCN_End));
+        D(bug("[QuickPart:Cont.I] Container Start = %" PRIu64 ", End = %" PRIu64 "\n", contSpacerNode->PCCN_Start, contSpacerNode->PCCN_End));
 
         contSpacerNode->PCCN_Delete = FALSE;
         AddTail(&data->qpcd_Part_Children, &contSpacerNode->PCCN_Node);
@@ -744,19 +755,17 @@ static IPTR QPPartitionContainer__OM_GET
 
     case MUIA_QPart_ccPartition_Start:
         {
-            ULONG SecCylinder = (data->qpcd_Geom->dg_TotalSectors / data->qpcd_Geom->dg_Cylinders), SecSize = data->qpcd_Geom->dg_SectorSize;
-            D(bug("[QuickPart:Cont.G] %u sectors per cyl, %u bytes\n", SecCylinder, SecSize));
+            D(TraceGeometry(data->qpcd_Geom));
             *(UQUAD *)store = data->qpcd_Part_DE.de_LowCyl * data->qpcd_Part_DE.de_Surfaces * data->qpcd_Part_DE.de_BlocksPerTrack;
-            D(bug("[QuickPart:Cont.G] Start = %llu\n", *(UQUAD *)store));
+            D(bug("[QuickPart:Cont.G] Start = %" PRIu64 "\n", *(UQUAD *)store));
         }
         break;
 
     case MUIA_QPart_ccPartition_End:
         {
-            ULONG SecCylinder = (data->qpcd_Geom->dg_TotalSectors / data->qpcd_Geom->dg_Cylinders), SecSize = data->qpcd_Geom->dg_SectorSize;
-            D(bug("[QuickPart:Cont.G] %u sectors per cyl, %u bytes\n", SecCylinder, SecSize));
+            D(TraceGeometry(data->qpcd_Geom));
             *(UQUAD *)store = (data->qpcd_Part_DE.de_HighCyl + 1) * data->qpcd_Part_DE.de_Surfaces * data->qpcd_Part_DE.de_BlocksPerTrack - 1;
-            D(bug("[QuickPart:Cont.G] End = %llu\n", *(UQUAD *)store));
+            D(bug("[QuickPart:Cont.G] End = %" PRIu64 "\n", *(UQUAD *)store));
         }
         break;
 
