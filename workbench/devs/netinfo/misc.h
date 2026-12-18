@@ -18,10 +18,9 @@ static inline void FreeListVec(struct NetInfoDevice *nid, struct List *list)
 {
     struct Node *entry, *next;
 
-    for (entry = list->lh_Head; next = entry->ln_Succ; entry = next) {
+    ForeachNodeSafe(list, entry, next) {
         Remove(entry);
         FreeVec(entry);
-        entry = NULL;
     }
 }
 
