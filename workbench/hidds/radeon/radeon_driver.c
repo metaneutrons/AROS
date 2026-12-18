@@ -1592,7 +1592,7 @@ void InitMode(struct ati_staticdata *sd, struct CardState *save,
     RADEONModeInfo info = {
         width, height, bpp, pixelc, base,
         HDisplay, VDisplay, HSyncStart, HSyncEnd, HTotal,
-        VSyncStart, VSyncEnd, VTotal };
+        VSyncStart, VSyncEnd, VTotal, .Flags = 0 };
 
     RADEONInitCommonRegisters(sd, save, &info);
 

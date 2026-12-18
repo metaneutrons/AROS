@@ -890,7 +890,7 @@ int vmw_compat_shader_add(struct vmw_private *dev_priv,
 			  size_t size,
 			  struct list_head *list)
 {
-	struct ttm_operation_ctx ctx = { false, true };
+	struct ttm_operation_ctx ctx = { .interruptible = false, .no_wait_gpu = true };
 	struct vmw_bo *buf;
 	struct ttm_bo_kmap_obj map;
 	bool is_iomem;

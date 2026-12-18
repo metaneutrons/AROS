@@ -61,7 +61,7 @@ static const struct gpu_pt_config_reg GCCACConfig_Polaris10[] = {
 	{   ixGC_CAC_CNTL,                     0xFFFFFFFF,                                         0,                                                  0x02100013, GPU_CONFIGREG_GC_CAC_IND },
 	{   ixGC_CAC_CNTL,                     0xFFFFFFFF,                                         0,                                                  0x02900013, GPU_CONFIGREG_GC_CAC_IND },
 
-	{   0xFFFFFFFF  }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct gpu_pt_config_reg GCCACConfig_Polaris11[] = {
@@ -92,7 +92,7 @@ static const struct gpu_pt_config_reg GCCACConfig_Polaris11[] = {
 	{   ixGC_CAC_CNTL,                     0xFFFFFFFF,                                         0,                                                  0x02100011, GPU_CONFIGREG_GC_CAC_IND },
 	{   ixGC_CAC_CNTL,                     0xFFFFFFFF,                                         0,                                                  0x02900011, GPU_CONFIGREG_GC_CAC_IND },
 
-	{   0xFFFFFFFF  }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct gpu_pt_config_reg DIDTConfig_Polaris10[] = {
@@ -234,7 +234,7 @@ static const struct gpu_pt_config_reg DIDTConfig_Polaris10[] = {
 	{   ixDIDT_TCP_CTRL0,                   DIDT_TCP_CTRL0__DIDT_MAX_STALLS_ALLOWED_LO_MASK,     DIDT_TCP_CTRL0__DIDT_MAX_STALLS_ALLOWED_LO__SHIFT,   0x0010,     GPU_CONFIGREG_DIDT_IND },
 	{   ixDIDT_TCP_CTRL0,                   DIDT_TCP_CTRL0__UNUSED_0_MASK,                       DIDT_TCP_CTRL0__UNUSED_0__SHIFT,                     0x0000,     GPU_CONFIGREG_DIDT_IND },
 
-	{   0xFFFFFFFF  }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct gpu_pt_config_reg DIDTConfig_Polaris11[] = {
@@ -376,7 +376,7 @@ static const struct gpu_pt_config_reg DIDTConfig_Polaris11[] = {
 	{   ixDIDT_TCP_CTRL0,                   DIDT_TCP_CTRL0__DIDT_MAX_STALLS_ALLOWED_LO_MASK,     DIDT_TCP_CTRL0__DIDT_MAX_STALLS_ALLOWED_LO__SHIFT,   0x0010,     GPU_CONFIGREG_DIDT_IND },
 	{   ixDIDT_TCP_CTRL0,                   DIDT_TCP_CTRL0__UNUSED_0_MASK,                       DIDT_TCP_CTRL0__UNUSED_0__SHIFT,                     0x0000,     GPU_CONFIGREG_DIDT_IND },
 
-	{   0xFFFFFFFF  }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct gpu_pt_config_reg DIDTConfig_Polaris12[] = {
@@ -517,7 +517,7 @@ static const struct gpu_pt_config_reg DIDTConfig_Polaris12[] = {
 	{   ixDIDT_TCP_CTRL0,                   DIDT_TCP_CTRL0__DIDT_MAX_STALLS_ALLOWED_HI_MASK,     DIDT_TCP_CTRL0__DIDT_MAX_STALLS_ALLOWED_HI__SHIFT,   0x0010,     GPU_CONFIGREG_DIDT_IND },
 	{   ixDIDT_TCP_CTRL0,                   DIDT_TCP_CTRL0__DIDT_MAX_STALLS_ALLOWED_LO_MASK,     DIDT_TCP_CTRL0__DIDT_MAX_STALLS_ALLOWED_LO__SHIFT,   0x0010,     GPU_CONFIGREG_DIDT_IND },
 	{   ixDIDT_TCP_CTRL0,                   DIDT_TCP_CTRL0__UNUSED_0_MASK,                       DIDT_TCP_CTRL0__UNUSED_0__SHIFT,                     0x0000,     GPU_CONFIGREG_DIDT_IND },
-	{   0xFFFFFFFF  }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct gpu_pt_config_reg DIDTConfig_Polaris11_Kicker[] = {
@@ -662,7 +662,7 @@ static const struct gpu_pt_config_reg DIDTConfig_Polaris11_Kicker[] = {
 	{   ixDIDT_TCP_CTRL0,                   DIDT_TCP_CTRL0__DIDT_MAX_STALLS_ALLOWED_LO_MASK,     DIDT_TCP_CTRL0__DIDT_MAX_STALLS_ALLOWED_LO__SHIFT,   0x0010,     GPU_CONFIGREG_DIDT_IND },
 	{   ixDIDT_TCP_CTRL0,                   DIDT_TCP_CTRL0__UNUSED_0_MASK,                       DIDT_TCP_CTRL0__UNUSED_0__SHIFT,                     0x0000,     GPU_CONFIGREG_DIDT_IND },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct gpu_pt_config_reg GCCACConfig_VegaM[] = {
@@ -698,7 +698,7 @@ static const struct gpu_pt_config_reg GCCACConfig_VegaM[] = {
     {   ixGC_CAC_CNTL,                     0xFFFFFFFF,                                         0,                                                  0x02100013, GPU_CONFIGREG_GC_CAC_IND },
     {   ixGC_CAC_CNTL,                     0xFFFFFFFF,                                         0,                                                  0x02900013, GPU_CONFIGREG_GC_CAC_IND },
 
-    {   0xFFFFFFFF  }  // End of list
+    { .offset = 0xFFFFFFFF }  // End of list
 };
 
 static const struct gpu_pt_config_reg DIDTConfig_VegaM[] = {
@@ -845,7 +845,7 @@ static const struct gpu_pt_config_reg DIDTConfig_VegaM[] = {
     {   ixDIDT_TCP_CTRL0,                   DIDT_TCP_CTRL0__DIDT_MAX_STALLS_ALLOWED_LO_MASK,     DIDT_TCP_CTRL0__DIDT_MAX_STALLS_ALLOWED_LO__SHIFT,   0x0010,     GPU_CONFIGREG_DIDT_IND },
     {   ixDIDT_TCP_CTRL0,                   DIDT_TCP_CTRL0__UNUSED_0_MASK,                       DIDT_TCP_CTRL0__UNUSED_0__SHIFT,                     0x0000,     GPU_CONFIGREG_DIDT_IND },
 
-    {   0xFFFFFFFF  }  // End of list
+    { .offset = 0xFFFFFFFF }  // End of list
 };
 static int smu7_enable_didt(struct pp_hwmgr *hwmgr, const bool enable)
 {

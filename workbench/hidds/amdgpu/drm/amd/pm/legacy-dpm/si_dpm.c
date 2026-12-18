@@ -227,7 +227,7 @@ static const struct si_cac_config_reg cac_weights_tahiti[] =
 	{ 0x1f, 0xffff0000, 16, 0x0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x20, 0x0000ffff, 0, 0x0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x6d, 0x0000ffff, 0, 0x18e, SISLANDS_CACCONFIG_CGIND },
-	{ 0xFFFFFFFF }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct si_cac_config_reg lcac_tahiti[] =
@@ -318,13 +318,13 @@ static const struct si_cac_config_reg lcac_tahiti[] =
 	{ 0x17c, 0x00000001, 0, 0x1, SISLANDS_CACCONFIG_CGIND },
 	{ 0x17f, 0x0001fffe, 1, 0x2, SISLANDS_CACCONFIG_CGIND },
 	{ 0x17f, 0x00000001, 0, 0x1, SISLANDS_CACCONFIG_CGIND },
-	{ 0xFFFFFFFF }
+	{ .offset = 0xFFFFFFFF }
 
 };
 
 static const struct si_cac_config_reg cac_override_tahiti[] =
 {
-	{ 0xFFFFFFFF }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct si_powertune_data powertune_data_tahiti =
@@ -510,7 +510,7 @@ static const struct si_cac_config_reg cac_weights_pitcairn[] =
 	{ 0x1f, 0xffff0000, 16, 0x0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x20, 0x0000ffff, 0, 0x0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x6d, 0x0000ffff, 0, 0x186, SISLANDS_CACCONFIG_CGIND },
-	{ 0xFFFFFFFF }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct si_cac_config_reg lcac_pitcairn[] =
@@ -601,12 +601,12 @@ static const struct si_cac_config_reg lcac_pitcairn[] =
 	{ 0x17c, 0x00000001, 0, 0x1, SISLANDS_CACCONFIG_CGIND },
 	{ 0x17f, 0x0001fffe, 1, 0x2, SISLANDS_CACCONFIG_CGIND },
 	{ 0x17f, 0x00000001, 0, 0x1, SISLANDS_CACCONFIG_CGIND },
-	{ 0xFFFFFFFF }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct si_cac_config_reg cac_override_pitcairn[] =
 {
-    { 0xFFFFFFFF }
+    { .offset = 0xFFFFFFFF }
 };
 
 static const struct si_powertune_data powertune_data_pitcairn =
@@ -774,7 +774,7 @@ static const struct si_cac_config_reg cac_weights_chelsea_pro[] =
 	{ 0x1f, 0xffff0000, 16, 0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x20, 0x0000ffff, 0, 0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x6d, 0x0000ffff, 0, 0x100, SISLANDS_CACCONFIG_CGIND },
-	{ 0xFFFFFFFF }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct si_cac_config_reg cac_weights_chelsea_xt[] =
@@ -839,7 +839,7 @@ static const struct si_cac_config_reg cac_weights_chelsea_xt[] =
 	{ 0x1f, 0xffff0000, 16, 0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x20, 0x0000ffff, 0, 0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x6d, 0x0000ffff, 0, 0x100, SISLANDS_CACCONFIG_CGIND },
-	{ 0xFFFFFFFF }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct si_cac_config_reg cac_weights_heathrow[] =
@@ -904,7 +904,7 @@ static const struct si_cac_config_reg cac_weights_heathrow[] =
 	{ 0x1f, 0xffff0000, 16, 0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x20, 0x0000ffff, 0, 0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x6d, 0x0000ffff, 0, 0x100, SISLANDS_CACCONFIG_CGIND },
-	{ 0xFFFFFFFF }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct si_cac_config_reg cac_weights_cape_verde_pro[] =
@@ -969,7 +969,7 @@ static const struct si_cac_config_reg cac_weights_cape_verde_pro[] =
 	{ 0x1f, 0xffff0000, 16, 0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x20, 0x0000ffff, 0, 0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x6d, 0x0000ffff, 0, 0x100, SISLANDS_CACCONFIG_CGIND },
-	{ 0xFFFFFFFF }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct si_cac_config_reg cac_weights_cape_verde[] =
@@ -1034,7 +1034,7 @@ static const struct si_cac_config_reg cac_weights_cape_verde[] =
 	{ 0x1f, 0xffff0000, 16, 0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x20, 0x0000ffff, 0, 0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x6d, 0x0000ffff, 0, 0x100, SISLANDS_CACCONFIG_CGIND },
-	{ 0xFFFFFFFF }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct si_cac_config_reg lcac_cape_verde[] =
@@ -1093,12 +1093,12 @@ static const struct si_cac_config_reg lcac_cape_verde[] =
 	{ 0x17c, 0x00000001, 0, 0x1, SISLANDS_CACCONFIG_CGIND },
 	{ 0x17f, 0x0001fffe, 1, 0x1, SISLANDS_CACCONFIG_CGIND },
 	{ 0x17f, 0x00000001, 0, 0x1, SISLANDS_CACCONFIG_CGIND },
-	{ 0xFFFFFFFF }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct si_cac_config_reg cac_override_cape_verde[] =
 {
-    { 0xFFFFFFFF }
+    { .offset = 0xFFFFFFFF }
 };
 
 static const struct si_powertune_data powertune_data_cape_verde =
@@ -1266,7 +1266,7 @@ static const struct si_cac_config_reg cac_weights_oland[] =
 	{ 0x1f, 0xffff0000, 16, 0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x20, 0x0000ffff, 0, 0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x6d, 0x0000ffff, 0, 0x100, SISLANDS_CACCONFIG_CGIND },
-	{ 0xFFFFFFFF }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct si_cac_config_reg cac_weights_mars_pro[] =
@@ -1331,7 +1331,7 @@ static const struct si_cac_config_reg cac_weights_mars_pro[] =
 	{ 0x1f, 0xffff0000, 16, 0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x20, 0x0000ffff, 0, 0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x6d, 0x0000ffff, 0, 0xB4, SISLANDS_CACCONFIG_CGIND },
-	{ 0xFFFFFFFF }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct si_cac_config_reg cac_weights_mars_xt[] =
@@ -1396,7 +1396,7 @@ static const struct si_cac_config_reg cac_weights_mars_xt[] =
 	{ 0x1f, 0xffff0000, 16, 0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x20, 0x0000ffff, 0, 0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x6d, 0x0000ffff, 0, 0xB4, SISLANDS_CACCONFIG_CGIND },
-	{ 0xFFFFFFFF }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct si_cac_config_reg cac_weights_oland_pro[] =
@@ -1461,7 +1461,7 @@ static const struct si_cac_config_reg cac_weights_oland_pro[] =
 	{ 0x1f, 0xffff0000, 16, 0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x20, 0x0000ffff, 0, 0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x6d, 0x0000ffff, 0, 0xB4, SISLANDS_CACCONFIG_CGIND },
-	{ 0xFFFFFFFF }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct si_cac_config_reg cac_weights_oland_xt[] =
@@ -1526,7 +1526,7 @@ static const struct si_cac_config_reg cac_weights_oland_xt[] =
 	{ 0x1f, 0xffff0000, 16, 0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x20, 0x0000ffff, 0, 0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x6d, 0x0000ffff, 0, 0xB4, SISLANDS_CACCONFIG_CGIND },
-	{ 0xFFFFFFFF }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct si_cac_config_reg lcac_oland[] =
@@ -1573,7 +1573,7 @@ static const struct si_cac_config_reg lcac_oland[] =
 	{ 0x17c, 0x00000001, 0, 0x1, SISLANDS_CACCONFIG_CGIND },
 	{ 0x17f, 0x0001fffe, 1, 0x1, SISLANDS_CACCONFIG_CGIND },
 	{ 0x17f, 0x00000001, 0, 0x1, SISLANDS_CACCONFIG_CGIND },
-	{ 0xFFFFFFFF }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct si_cac_config_reg lcac_mars_pro[] =
@@ -1620,12 +1620,12 @@ static const struct si_cac_config_reg lcac_mars_pro[] =
 	{ 0x17c, 0x00000001, 0, 0x1, SISLANDS_CACCONFIG_CGIND },
 	{ 0x17f, 0x0001fffe, 1, 0x1, SISLANDS_CACCONFIG_CGIND },
 	{ 0x17f, 0x00000001, 0, 0x1, SISLANDS_CACCONFIG_CGIND },
-	{ 0xFFFFFFFF }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct si_cac_config_reg cac_override_oland[] =
 {
-	{ 0xFFFFFFFF }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct si_powertune_data powertune_data_oland =
@@ -1807,7 +1807,7 @@ static const struct si_cac_config_reg cac_weights_hainan[] =
 	{ 0x1f, 0xffff0000, 16, 0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x20, 0x0000ffff, 0, 0, SISLANDS_CACCONFIG_CGIND },
 	{ 0x6d, 0x0000ffff, 0, 0x1b9, SISLANDS_CACCONFIG_CGIND },
-	{ 0xFFFFFFFF }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static const struct si_powertune_data powertune_data_hainan =
@@ -3458,7 +3458,7 @@ static void si_apply_state_adjust_rules(struct amdgpu_device *adev,
 	u32 max_sclk_vddc, max_mclk_vddci, max_mclk_vddc;
 	u32 max_sclk = 0, max_mclk = 0;
 	u32 high_pixelclock_count = 0;
-	int i;
+	u32 i;
 
 	if (adev->asic_type == CHIP_HAINAN) {
 		if ((adev->pdev->revision == 0x81) ||
@@ -5690,7 +5690,7 @@ static bool si_is_state_ulv_compatible(struct amdgpu_device *adev,
 	const struct si_power_info *si_pi = si_get_pi(adev);
 	const struct si_ulv_param *ulv = &si_pi->ulv;
 	const struct  si_ps *state = si_get_ps(amdgpu_state);
-	int i;
+	u32 i;
 
 	if (state->performance_levels[0].mclk != ulv->pl.mclk)
 		return false;
@@ -7385,17 +7385,17 @@ static int si_parse_power_table(struct amdgpu_device *adev)
 	}
 
 	/* fill in the vce power states */
-	for (i = 0; i < adev->pm.dpm.num_of_vce_states; i++) {
+	for (u32 vce = 0; vce < adev->pm.dpm.num_of_vce_states; vce++) {
 		u32 sclk, mclk;
-		clock_array_index = adev->pm.dpm.vce_states[i].clk_idx;
+		clock_array_index = adev->pm.dpm.vce_states[vce].clk_idx;
 		clock_info = (union pplib_clock_info *)
 			&clock_info_array->clockInfo[clock_array_index * clock_info_array->ucEntrySize];
 		sclk = le16_to_cpu(clock_info->si.usEngineClockLow);
 		sclk |= clock_info->si.ucEngineClockHigh << 16;
 		mclk = le16_to_cpu(clock_info->si.usMemoryClockLow);
 		mclk |= clock_info->si.ucMemoryClockHigh << 16;
-		adev->pm.dpm.vce_states[i].sclk = sclk;
-		adev->pm.dpm.vce_states[i].mclk = mclk;
+		adev->pm.dpm.vce_states[vce].sclk = sclk;
+		adev->pm.dpm.vce_states[vce].mclk = mclk;
 	}
 
 	return 0;
