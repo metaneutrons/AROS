@@ -199,11 +199,13 @@ const LONG CollArray[2*NUM_COLL]=
 };
 
 
+/* InternalLoadSeg stores four distinct register prototypes in LONG_FUNC
+ * slots. Only erase the type here, never when calling the entries. */
 const LONG_FUNC FunctionArray[]=
 {                               /* Note! */
     (LONG_FUNC)AROS_SLIB_ENTRY(ReadFunc, AddDataTypes, 0),
-    (LONG_FUNC)AROS_SLIB_ENTRY(AllocFunc, AddDataTypes, 0),
-    (LONG_FUNC)AROS_SLIB_ENTRY(FreeFunc, AddDataTypes, 0),
+    (LONG_FUNC)(void (*)(void))AROS_SLIB_ENTRY(AllocFunc, AddDataTypes, 0),
+    (LONG_FUNC)(void (*)(void))AROS_SLIB_ENTRY(FreeFunc, AddDataTypes, 0),
     (LONG_FUNC)AROS_SLIB_ENTRY(SeekFunc, AddDataTypes, 0), /* For ELF */
 };
 
@@ -839,7 +841,7 @@ struct CompoundDataType *CreateDataType(struct StackVars *sv,
 
             D(bug("[AddDataTypes] CDT @ 0x%p\n", cdt));
             hook.h_Entry = (HOOKFUNC)HookEntry;
-            hook.h_SubEntry = (HOOKFUNC)MemStreamHook;
+            hook.h_SubEntry = MemStreamHook;
 
             if (ReadStruct(&hook, (APTR *) &fdh, &memptr, FileDataTypeHeaderDesc))
             {
