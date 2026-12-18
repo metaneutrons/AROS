@@ -43,6 +43,8 @@
 #include <aros/features.h>
 #include <aros/system.h>
 
+struct statfs;
+
 #ifdef __USE_BSD
 
 #include <stdint.h>
