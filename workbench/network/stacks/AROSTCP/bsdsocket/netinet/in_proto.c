@@ -294,7 +294,7 @@ in_transport_input(void *arg, ...)
      * returned packets, but icmp_error() - should nobody listen on the
      * port - quotes a header without them.
      */
-    if(hlen > sizeof(struct ip) && (tr->tr_flags & TRF_BAREHDR)) {
+    if(hlen > (int)(sizeof(struct ip)) && (tr->tr_flags & TRF_BAREHDR)) {
         ip_stripoptions(m, (struct mbuf *)0);
         hlen = sizeof(struct ip);
     }

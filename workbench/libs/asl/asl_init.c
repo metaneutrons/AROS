@@ -6,6 +6,12 @@
 
 
 #include <stddef.h>
+#include <aros/text.h>
+
+static UBYTE textEmpty[] = "";
+static UBYTE textValue[] = "#?";
+static UBYTE textTopaz[] = "topaz";
+
 #include <exec/libraries.h>
 #include <exec/lists.h>
 #include <exec/resident.h>
@@ -59,9 +65,9 @@ const struct IntFileReq def_filereq =
         IF_POPTOFRONT
     },
 
-    "",                         /* File                 */
-    "",                         /* Drawer               */
-    "#?",                       /* Pattern              */
+    textEmpty,                         /* File                 */
+    textEmpty,                         /* Drawer               */
+    textValue,                       /* Pattern              */
     NULL,                       /* AcceptPattern        */ /* def. = "#?", but must be ParsePatternNoCase'ed */
     NULL,                       /* RejectPattern        */ /* def. = "~(#?)", but must be ParsePatternNoCase'ed */
     0,                          /* Flags1               */
@@ -150,7 +156,7 @@ const struct IntFontReq def_fontreq =
         DEF_WIDTH, DEF_HEIGHT,          /* Width/Height         */
         IF_POPTOFRONT
     },
-    {"topaz", 8, FS_NORMAL,FPF_ROMFONT},/* Default textattr     */
+    {textTopaz, 8, FS_NORMAL,FPF_ROMFONT},/* Default textattr     */
     1,                                  /* FrontPen             */
     0,                                  /* BackPen              */
     JAM1,                               /* DrawMode             */

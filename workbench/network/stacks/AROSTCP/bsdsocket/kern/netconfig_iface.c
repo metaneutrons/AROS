@@ -46,6 +46,7 @@
  */
 
 #include <conf.h>
+#include <aros/text.h>
 
 #include <exec/errors.h>
 #include <exec/memory.h>
@@ -283,18 +284,18 @@ ssconfig(struct sana_softc *ifp, struct ssconfig *ifc)
         ifp->ss_cflags &= ~(SSF_TRACK);
 
     /* Set up name */
-    ifp->ss_if.if_name = ifp->ss_name;
+    ifp->ss_if.if_name = AROS_CHAR_BUFFER(ifp->ss_name);
     {
         size_t nlen = strnlen(ifc->name, IFNAMSIZ - 1);
         memcpy(ifp->ss_name, ifc->name, nlen);
         ifp->ss_name[nlen] = '\0';
     }
     ifp->ss_if.if_unit = ifc->unit;
-    ifp->ss_execname = (char *)(ifp + 1);
+    ifp->ss_execname = AROS_STRPTR_BUFFER((char *)(ifp + 1));
     /* Buffer after the struct is allocated to strnlen(a_dev, FILENAME_MAX)+1, NOT FILENAME_MAX.
      * Use memcpy with the exact source length to avoid overflowing the allocation. */
     {
-        size_t devlen = strnlen(ifc->args->a_dev, FILENAME_MAX);
+        size_t devlen = strnlen(AROS_CSTR(ifc->args->a_dev), FILENAME_MAX);
         memcpy(ifp->ss_execname, ifc->args->a_dev, devlen + 1);
     }
     ifp->ss_execunit = *ifc->args->a_unit;
@@ -357,7 +358,7 @@ iface_make(struct ssconfig *ifc)
 
                     /* Allocate the interface structure */
                     ssc = (struct sana_softc *)
-                          bsd_malloc(sizeof(*ssc) + strnlen(ifc->args->a_dev, FILENAME_MAX) + 1,
+                          bsd_malloc(sizeof(*ssc) + strnlen(AROS_CSTR(ifc->args->a_dev), FILENAME_MAX) + 1,
                                      M_IFNET, M_WAITOK);
 
                     if(!ssc) {
@@ -562,7 +563,7 @@ iface_fail_timer(struct MsgPort *tport)
 
     if(treq == NULL)
         return NULL;
-    if(OpenDevice(TIMERNAME, UNIT_VBLANK, (struct IORequest *)treq, 0) != 0) {
+    if(OpenDevice(AROS_CONST_STRPTR(TIMERNAME), UNIT_VBLANK, (struct IORequest *)treq, 0) != 0) {
         DeleteIORequest((struct IORequest *)treq);
         return NULL;
     }
@@ -594,14 +595,14 @@ iface_fail_timer(struct MsgPort *tport)
 LONG iface_fail_request(CONST_STRPTR name, CONST_STRPTR device, LONG unit)
 {
     struct IntuitionBase *IntuitionBase =
-        (struct IntuitionBase *)OpenLibrary("intuition.library", 37);
+        (struct IntuitionBase *)OpenLibrary(AROS_CONST_STRPTR("intuition.library"), 37);
     struct EasyStruct es = {
         sizeof(struct EasyStruct),
         0,
-        "AROSTCP",
-        "Interface %s failed to start.\n%s unit %ld could not be opened.\n"
-        "Without an answer it is skipped in %ld seconds.",
-        "Retry|Skip|Shutdown"
+        AROS_CONST_STRPTR("AROSTCP"),
+        AROS_CONST_STRPTR("Interface %s failed to start.\n%s unit %ld could not be opened.\n"
+        "Without an answer it is skipped in %ld seconds."),
+        AROS_CONST_STRPTR("Retry|Skip|Shutdown")
     };
     struct {
         CONST_STRPTR name;

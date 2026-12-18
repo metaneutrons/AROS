@@ -27,6 +27,7 @@
  */
 
 #include <conf.h>
+#include <aros/text.h>
 
 #include <libraries/miami.h>
 #include <sys/param.h>
@@ -761,7 +762,7 @@ arp_dad_log(int pri, const char *what, struct in_ifaddr *ia, caddr_t sha, int le
 
     __log(pri, "%s%d: %s %lu.%lu.%lu.%lu%s%s\n", ia->ia_ifp->if_name, ia->ia_ifp->if_unit, what,
           (a >> 24) & 0xff, (a >> 16) & 0xff, (a >> 8) & 0xff, a & 0xff,
-          sha ? " from " : "", sha ? sana_sprintf(sha, len) : "");
+          sha ? " from " : "", sha ? sana_sprintf(AROS_STRPTR_BUFFER(sha), len) : "");
 }
 
 /* A new address on an ARP interface: probe it before it is used. */
@@ -1262,12 +1263,12 @@ arpinput(struct sana_softc *ssc,
 
     if(ssc->ss_if.if_flags & IFF_NOARP)
         goto out;
-    if(m->m_len < sizeof(struct arphdr))
+    if(m->m_len < (int)(sizeof(struct arphdr)))
         goto out;
     ar = mtod(m, struct arphdr *);
     if(ntohs(ar->ar_hrd) != ssc->ss_arp_hrd)
         goto out;
-    if(m->m_len < sizeof(struct arphdr) + 2 * ar->ar_hln + 2 * ar->ar_pln)
+    if(m->m_len < (int)(sizeof(struct arphdr) + 2 * ar->ar_hln + 2 * ar->ar_pln))
         goto out;
     if(ar->ar_hln != ssc->ss_if.if_addrlen)
         goto out;
@@ -1293,7 +1294,7 @@ arpinput(struct sana_softc *ssc,
     }
     proto = ntohs(ar->ar_pro);
 
-    if(proto == ssc->ss_ip.type) {
+    if((unsigned int)proto == ssc->ss_ip.type) {
         in_arpinput(ssc, m);
         return;
     }
@@ -1561,7 +1562,7 @@ caddr_t data;
      * resolve 0.0.0.0 (it would fail with ENETUNREACH and the cache
      * would never be shown), so walk the whole SANA interface list here.
      */
-    if(cmd == SIOCGARPT && sin->sin_addr.s_addr == INADDR_ANY) {
+    if((unsigned int)cmd == SIOCGARPT && sin->sin_addr.s_addr == INADDR_ANY) {
         register struct arptabreq *atr = (struct arptabreq *)data;
         struct sana_softc *ssc2;
         struct arptable *atb2;
@@ -1624,9 +1625,9 @@ caddr_t data;
 
     ARPTAB_LOCK(atb);
 
-    if(cmd != SIOCGARPT) {
+    if((unsigned int)cmd != SIOCGARPT) {
         at = arptab_look(atb, sin->sin_addr.s_addr);
-        if(at == NULL && cmd != SIOCSARP) {
+        if(at == NULL && (unsigned int)cmd != SIOCSARP) {
             ARPTAB_UNLOCK(atb);
             return (ENXIO);
         }
@@ -1714,7 +1715,7 @@ static char *sana_sprintf(register u_char *ap, int len)
 {
     register int i;
     static char addrbuf[17 * 3];
-    register unsigned char *cp = addrbuf;
+    register unsigned char *cp = AROS_STRPTR_BUFFER(addrbuf);
 
     for(i = 0; i < len;) {
         *cp++ = digits[*ap >> 4];

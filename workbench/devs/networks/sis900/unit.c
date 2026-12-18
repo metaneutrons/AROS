@@ -20,6 +20,7 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/resident.h>
 #include <exec/io.h>
 #include <exec/ports.h>
@@ -919,12 +920,12 @@ D(bug("[%s]: CreateUnit: Rx Ring Buffer Descriptors @ %p [DMA @ %p]\n", unit->si
                 unit->sis900u_touthandler.is_Data = unit;
 
                 unit->sis900u_rx_int.is_Node.ln_Type = NT_INTERRUPT;
-                unit->sis900u_rx_int.is_Node.ln_Name = unit->sis900u_name;
+                unit->sis900u_rx_int.is_Node.ln_Name = AROS_CHAR_BUFFER(unit->sis900u_name);
                 unit->sis900u_rx_int.is_Code = (VOID_FUNC)SiS900_RX_IntF;
                 unit->sis900u_rx_int.is_Data = unit;
 
                 unit->sis900u_tx_int.is_Node.ln_Type = NT_INTERRUPT;
-                unit->sis900u_tx_int.is_Node.ln_Name = unit->sis900u_name;
+                unit->sis900u_tx_int.is_Node.ln_Name = AROS_CHAR_BUFFER(unit->sis900u_name);
                 unit->sis900u_tx_int.is_Code = (VOID_FUNC)SiS900_TX_IntF;
                 unit->sis900u_tx_int.is_Data = unit;
 

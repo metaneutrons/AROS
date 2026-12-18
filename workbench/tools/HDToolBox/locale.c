@@ -1,9 +1,10 @@
 /*
-    Copyright (C) 1995-2001, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #define CATCOMP_ARRAY
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/locale.h>
 #include <proto/alib.h>
 #include <libraries/locale.h>
@@ -64,7 +65,7 @@ CONST_STRPTR MSG_STD(ULONG id) {
     }
     else
     {
-        retval = "Error";
+        retval = AROS_CONST_STRPTR("Error");
     }
     return retval;
 }

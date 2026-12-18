@@ -3,6 +3,11 @@
 */
 
 #include <proto/alib.h>
+#include <aros/text.h>
+#include <intuition/gadgetclass.h>
+#include <intuition/imageclass.h>
+#include <intuition/icclass.h>
+static UBYTE classFrameiclass[] = FRAMEICLASS;
 #include <proto/exec.h>
 #include <proto/graphics.h>
 #include <proto/intuition.h>
@@ -224,7 +229,7 @@ STATIC IPTR pt_new(Class *cl, Object *obj, struct opSet *msg)
     flags = GetTagData(PTCT_Flags, 0, msg->ops_AttrList);
     tags[2].ti_Data = (dri->dri_Resolution.X << 16) + dri->dri_Resolution.Y;
 
-    frame = (struct Image *) NewObjectA(NULL, FRAMEICLASS, tags);
+    frame = (struct Image *) NewObjectA(NULL, classFrameiclass, tags);
     if (!frame)
         return (IPTR)NULL;
 
@@ -675,7 +680,7 @@ ULONG underflow_add(ULONG a, LONG b)
 {
     ULONG result;
 
-    if (a<-b)
+    if (a<(unsigned int)(-b))
         result = 0;
     else
         result = a+b;
