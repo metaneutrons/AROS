@@ -19,6 +19,7 @@ struct Hook;
 
 #define MEMF_PUBLIC 1
 #define MEMF_CLEAR 2
+#define PF_ACTION 3
 #define PA_SIGNAL 0
 #define SIGB_SINGLE 4
 #define AROS_UFH2(result, name, a, b) result name(a, b)
@@ -62,6 +63,7 @@ struct FixtureTimeVal { ULONG tv_secs, tv_micro; };
 #include <devices/inputevent.h>
 #undef timeval
 #include <devices/input.h>
+#include <devices/audio.h>
 
 /* Only the native fields used by the projection are needed for this fixture. */
 struct Window { WORD MouseX, MouseY; };
@@ -84,6 +86,7 @@ static void set_active_window(struct IntuitionBase *base, struct Window *window)
 #include "input_setup.inc"
 
 struct M68KInputHandler;
+struct M68KChild;
 struct InputTestChipset { BOOL irq_active; };
 static BOOL m68k_chipset_irq_active_for(const struct InputTestChipset *chip, struct Task *task)
 {
@@ -93,6 +96,7 @@ static BOOL m68k_chipset_irq_active_for(const struct InputTestChipset *chip, str
 struct M68KEmuContext
 {
     struct M68KIoMap ioreqs[2];
+    struct M68KChild *held_children;
     struct M68KInputHandler *input_handlers;
     struct M68KGil gil;
     struct SignalSemaphore input_control;
@@ -142,7 +146,8 @@ static struct Task *resume_guest;
 static struct IORequest *pending_timer;
 static unsigned lock_wakes;
 static enum { YIELD_FIRST, TIMEOUT_FIRST, TIMEOUT_THEN_GRANT, QUEUED_AHEAD } contention;
-static enum { REWRITE, IDENTITY, BAD_CHAIN, CYCLE, EAT, PAYLOAD, TIMEOUT } mode;
+static enum { REWRITE, IDENTITY, BAD_CHAIN, CYCLE, EAT, PAYLOAD, PAYLOAD_TO_MOUSE, PAYLOAD_DROP,
+              MOUSE_TO_PAYLOAD, TIMEOUT } mode;
 
 static void check(BOOL condition, const char *text)
 {
@@ -382,6 +387,24 @@ static BOOL M68KEmu_CallInputCallback(struct M68KEmuContext *ctx, ULONG code, co
         m68k_write32(ctx, payload + 12, 4321);
         return TRUE;
     }
+    case PAYLOAD_TO_MOUSE:
+        ctx->mem[first + 4] = IECLASS_RAWMOUSE;
+        ctx->mem[first + 5] = 0;
+        m68k_write16(ctx, first + 10, 31);
+        m68k_write16(ctx, first + 12, 47);
+        return TRUE;
+    case PAYLOAD_DROP:
+        m68k_write32(ctx, first + 10, 0);
+        return TRUE;
+    case MOUSE_TO_PAYLOAD:
+        memset(ctx->mem + INSERT, 0, 32);
+        m68k_write32(ctx, INSERT + 12, 77);
+        m68k_write32(ctx, INSERT + 20, 1000);
+        m68k_write32(ctx, INSERT + 24, 2000);
+        ctx->mem[first + 4] = IECLASS_NEWPOINTERPOS;
+        ctx->mem[first + 5] = IESUBCLASS_NEWTABLET;
+        m68k_write32(ctx, first + 10, INSERT);
+        return TRUE;
     case TIMEOUT:
         m68k_write16(ctx, first + 6, 99);
         return FALSE;
@@ -470,6 +493,7 @@ static struct Message *GetMsg(struct MsgPort *port)
     return (struct Message *)REMHEAD(&port->mp_MsgList);
 }
 
+static void Delay(ULONG ticks) { (void)ticks; }
 static void AbortIO(struct IORequest *io)
 {
     struct MsgPort *port = io->io_Message.mn_ReplyPort;
@@ -610,20 +634,59 @@ static void audio_begin(struct M68KEmuContext *ctx, struct M68KIoMap *m, UBYTE f
     abort();
 }
 
-static void audio_close(struct M68KEmuContext *ctx, struct M68KIoMap *m)
-{
-    (void)ctx;
-    (void)m;
-    abort();
-}
-
 static void io_port_task(struct MsgPort *port, struct Task *task)
 {
     (void)port;
     (void)task;
 }
 
+static void audio_close(struct M68KEmuContext *ctx, struct M68KIoMap *m, BOOL teardown)
+{
+    (void)ctx;
+    (void)m;
+    (void)teardown;
+    abort();
+}
+
 static LONG io_wait(struct M68KIoMap *m) { return WaitIO(m->native); }
+
+static void m68k_child_hold_clear(struct M68KEmuContext *ctx, ULONG slot)
+{
+    (void)ctx;
+    (void)slot;
+}
+
+static BOOL m68k_paula_holder(struct M68KEmuContext *ctx, struct IORequest *io)
+{
+    (void)ctx;
+    (void)io;
+    return FALSE;
+}
+
+static void m68k_paula_free(struct M68KEmuContext *ctx)
+{
+    (void)ctx;
+}
+
+static void audio_discard_write_msg(struct Message *msg)
+{
+    (void)msg;
+}
+
+static void audio_mirror_unported_start(struct M68KEmuContext *ctx, struct M68KIoMap *m)
+{
+    (void)ctx;
+    (void)m;
+}
+
+static void io_release(struct M68KEmuContext *ctx, struct M68KIoMap *m)
+{
+    (void)ctx;
+    FreeVec(m->native);
+    if (m->ownport)
+        FreeVec(m->ownport);
+    memset(m, 0, sizeof(*m));
+}
 
 #include "input_bridge.inc"
 
@@ -682,6 +745,8 @@ int main(void)
         .ie_TimeStamp = {0x01020304, 999}
     }, mouse = { .ie_Class = IECLASS_RAWMOUSE }, *out;
     struct IENewTablet tablet = {0};
+    static char hook_storage;
+    struct Hook *tablet_hook = (struct Hook *)&hook_storage;
     struct TagItem tags[] = {{0, 0}};
     struct Screen scr = { .MouseX = 701, .MouseY = -30 };
     struct Window win = { .MouseX = -11, .MouseY = 29 }, unknown = {0};
@@ -880,15 +945,67 @@ int main(void)
     tablet.ient_RangeX = 40000;
     tablet.ient_RangeY = 50000;
     tablet.ient_TagList = tags;
+    tablet.ient_CallBack = tablet_hook;
     mode = PAYLOAD;
     mouse.ie_Class = IECLASS_NEWPOINTERPOS;
     mouse.ie_SubClass = IESUBCLASS_NEWTABLET;
     mouse.ie_EventAddress = &tablet;
     out = forward(&ctx, &mouse);
-    const struct IENewTablet *translated = out ? out->ie_EventAddress : NULL;
-    check(translated && translated != &tablet && translated->ient_TabletX == 4321 &&
-          translated->ient_TagList == tags && tablet.ient_TabletX == 12345,
-          "tablet modifications reach native storage while its native tags stay attached");
+    check(out == &mouse && mouse.ie_Class == IECLASS_NEWPOINTERPOS &&
+          mouse.ie_SubClass == IESUBCLASS_NEWTABLET && mouse.ie_EventAddress == &tablet,
+          "a tablet event keeps the payload address its owner gave it");
+    check(tablet.ient_TabletX == 4321 && tablet.ient_RangeX == 40000 && tablet.ient_RangeY == 50000 &&
+          tablet.ient_TagList == tags && tablet.ient_CallBack == tablet_hook,
+          "tablet modifications reach the native payload while its hook and tags stay attached");
+
+    struct IEPointerPixel pixel = { .iepp_Screen = &scr, .iepp_Position = { 12, 34 } };
+    mode = IDENTITY;
+    mouse.ie_SubClass = IESUBCLASS_PIXEL;
+    mouse.ie_EventAddress = &pixel;
+    out = forward(&ctx, &mouse);
+    check(out == &mouse && mouse.ie_EventAddress == &pixel && pixel.iepp_Screen == &scr &&
+          pixel.iepp_Position.X == 12 && pixel.iepp_Position.Y == 34,
+          "a pixel event keeps its payload address and screen");
+
+    struct IEPointerTablet old_tablet = { .iept_Range = { 640, 480 }, .iept_Value = { 320, 240 }, .iept_Pressure = -5 };
+    mouse.ie_SubClass = IESUBCLASS_TABLET;
+    mouse.ie_EventAddress = &old_tablet;
+    out = forward(&ctx, &mouse);
+    check(out == &mouse && mouse.ie_EventAddress == &old_tablet && old_tablet.iept_Range.X == 640 &&
+          old_tablet.iept_Value.Y == 240 && old_tablet.iept_Pressure == -5,
+          "an old tablet event keeps its payload address and values");
+
+    tablet.ient_TabletX = 12345;
+    mouse.ie_SubClass = IESUBCLASS_NEWTABLET;
+    mouse.ie_EventAddress = &tablet;
+    mode = PAYLOAD_TO_MOUSE;
+    out = forward(&ctx, &mouse);
+    check(out && out != &mouse && out->ie_Class == IECLASS_RAWMOUSE && out->ie_X == 31 && out->ie_Y == 47 &&
+          !out->ie_NextEvent,
+          "a tablet event turned into a mouse event is delivered as a copy");
+    check(mouse.ie_Class == IECLASS_NEWPOINTERPOS && mouse.ie_SubClass == IESUBCLASS_NEWTABLET &&
+          mouse.ie_EventAddress == &tablet && tablet.ient_TabletX == 12345 && tablet.ient_TagList == tags,
+          "the native tablet event and its payload stay as their owner left them");
+
+    mode = PAYLOAD_DROP;
+    out = forward(&ctx, &mouse);
+    check(out && out != &mouse && out->ie_Class == IECLASS_NEWPOINTERPOS && !out->ie_EventAddress &&
+          mouse.ie_EventAddress == &tablet,
+          "a tablet event whose payload the handler dropped is delivered as a copy");
+
+    mode = MOUSE_TO_PAYLOAD;
+    mouse.ie_Class = IECLASS_RAWMOUSE;
+    mouse.ie_SubClass = 0;
+    mouse.ie_X = 5;
+    mouse.ie_Y = 6;
+    out = forward(&ctx, &mouse);
+    const struct IENewTablet *made = out ? out->ie_EventAddress : NULL;
+    check(out && out != &mouse && out->ie_Class == IECLASS_NEWPOINTERPOS &&
+          out->ie_SubClass == IESUBCLASS_NEWTABLET && made && made->ient_TabletX == 77 &&
+          made->ient_RangeX == 1000 && made->ient_RangeY == 2000,
+          "a mouse event turned into a tablet event is delivered as a copy with its own payload");
+    check(mouse.ie_Class == IECLASS_RAWMOUSE && mouse.ie_X == 5 && mouse.ie_Y == 6,
+          "the native mouse event never receives a payload address");
 
     mode = TIMEOUT;
     before = guest_calls;
