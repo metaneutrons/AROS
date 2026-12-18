@@ -6,6 +6,11 @@
  
 
 #include <proto/exec.h>
+#include <aros/text.h>
+#include <intuition/gadgetclass.h>
+#include <intuition/imageclass.h>
+#include <intuition/icclass.h>
+static UBYTE classFrameiclass[] = FRAMEICLASS;
 #include <exec/libraries.h>
 #include <exec/memory.h>
 #include <proto/dos.h>
@@ -289,7 +294,7 @@ STATIC VOID RenderFrame(struct PaletteData *data, struct RastPort *rp, struct IB
             {TAG_DONE}
         };
 
-        data->pd_Frame = NewObjectA(NULL, FRAMEICLASS, frame_tags);
+        data->pd_Frame = NewObjectA(NULL, classFrameiclass, frame_tags);
     }
      
     if (data->pd_Frame)

@@ -2,6 +2,7 @@
     Copyright (C) 1995-2010, The AROS Development Team. All rights reserved.
 */
 #include "gadtools_intern.h"
+#include <aros/text.h>
 
 /*********************************************************************
 
@@ -128,8 +129,8 @@
         menu->TopEdge  = curY;
 
         menu->Width    = TextLength(&vinfo->vi_screen->RastPort,
-                                    menu->MenuName,
-                                    strlen(menu->MenuName)) +
+                                    AROS_STRPTR_BUFFER(menu->MenuName),
+                                    strlen(AROS_CHAR_BUFFER(menu->MenuName))) +
                          vinfo->vi_screen->MenuHBorder * 2;
 
     #if 0

@@ -131,7 +131,7 @@ static BOOL send_to_admission_port(CONST_STRPTR name, struct AdmissionNotice *no
     struct MsgPort *port;
 
 #if defined(__AROSPLATFORM_SMP__)
-    void *ExecLockBase = OpenResource(AROS_CONST_STRPTR("execlock.resource"));
+    struct Library *const ExecLockBase = OpenResource(AROS_CONST_STRPTR("execlock.resource"));
     if (ExecLockBase == NULL)
         return FALSE;
     ObtainSystemLock(&SysBase->PortList, SPINLOCK_MODE_READ, LOCKF_FORBID);

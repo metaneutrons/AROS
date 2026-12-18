@@ -150,7 +150,7 @@ frag6_input(struct mbuf *m, int off)
     spl_t s;
 
     /* pull up fragment header (m_pullup may reallocate) */
-    if(m->m_len < off + sizeof(struct ip6_frag) &&
+    if((unsigned long)m->m_len < off + sizeof(struct ip6_frag) &&
        (m = m_pullup(m, off + sizeof(struct ip6_frag))) == NULL) {
         ip6stat.ip6s_toosmall++;
         return NULL;
@@ -403,7 +403,7 @@ ip6_forward(struct mbuf *m, struct ifnet *srcifp)
     ifp = rt->rt_ifp;
 
     /* Packet too big? Send ICMPv6 Packet Too Big */
-    if(m->m_pkthdr.len > ifp->if_mtu) {
+    if((unsigned long)m->m_pkthdr.len > ifp->if_mtu) {
         icmp6_error(m, ICMP6_PACKET_TOO_BIG, 0,
                     ifp->if_mtu);
         RTFREE(rt);
@@ -655,7 +655,7 @@ ip6_input(struct mbuf *m)
     });
 
     /* pull up to minimum header size */
-    if(m->m_len < sizeof(struct ip6_hdr) &&
+    if(m->m_len < (int)(sizeof(struct ip6_hdr)) &&
             (m = m_pullup(m, sizeof(struct ip6_hdr))) == NULL) {
         ip6stat.ip6s_toosmall++;
         return;
@@ -669,12 +669,12 @@ ip6_input(struct mbuf *m)
     }
 
     plen = ntohs(ip6->ip6_plen);
-    if(m->m_pkthdr.len < sizeof(struct ip6_hdr) + plen) {
+    if(m->m_pkthdr.len < (int)(sizeof(struct ip6_hdr) + plen)) {
         ip6stat.ip6s_tooshort++;
         goto bad;
     }
     /* trim any trailing junk */
-    if(m->m_pkthdr.len > sizeof(struct ip6_hdr) + plen)
+    if(m->m_pkthdr.len > (int)(sizeof(struct ip6_hdr) + plen))
         m_adj(m, sizeof(struct ip6_hdr) + plen - m->m_pkthdr.len);
 
     /*

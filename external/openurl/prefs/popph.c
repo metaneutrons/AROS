@@ -19,6 +19,7 @@
 ***************************************************************************/
 
 #include "openurl.h"
+#include <aros/text.h>
 
 #include <exec/execbase.h>
 #include <libraries/asl.h>
@@ -177,8 +178,8 @@ HOOKPROTO(closeFun, void, Object *list, Object *str)
         pos = xget(str, MUIA_String_BufferPos);
         x = (STRPTR)xget(str, MUIA_String_Contents);
 
-        lx = strlen(x);
-        l  = strlen(data->phs[a]);
+        lx = strlen(AROS_CSTR(x));
+        l  = strlen(AROS_CSTR(data->phs[a]));
 
         if((buf = AllocPooled(g_pool,lx+l+1)) != NULL)
         {
@@ -296,7 +297,7 @@ static IPTR mRequestFile(struct IClass *cl, Object *obj, UNUSED Msg msg)
     file = (STRPTR)FilePart(x);
     if((p = PathPart(x)) != NULL)
     {
-        strlcpy(path, x, p-x+1);
+        strlcpy(AROS_CHAR_BUFFER(path), AROS_CSTR(x), p-x+1);
         p = path;
     }
 
@@ -311,7 +312,7 @@ static IPTR mRequestFile(struct IClass *cl, Object *obj, UNUSED Msg msg)
     {
         TEXT buf[256];
 
-        strlcpy(buf, data->req->fr_Drawer, sizeof(buf));
+        strlcpy(AROS_CHAR_BUFFER(buf), AROS_CSTR(data->req->fr_Drawer), sizeof(buf));
         AddPart(buf, data->req->fr_File, sizeof(buf));
 
         if (*buf) set(data->str,MUIA_String_Contents,buf);

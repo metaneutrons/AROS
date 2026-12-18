@@ -12,6 +12,7 @@
 #endif
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -55,7 +56,7 @@ struct NetInfoMap *InitPasswdMap(struct NetInfoDevice *nid)
         if (nim) {
             nim->nim_Methods = passwd_methods;
             nim->nim_Name = "passwd";
-            nim->nim_Filename = nid->nid_dbuser;
+            nim->nim_Filename = AROS_CONST_STRPTR(nid->nid_dbuser);
         }
     }
 
@@ -83,11 +84,11 @@ static void *CopyEntToPasswd(struct NetInfoReq *req, struct Ent *e)
     }
 
     /* copy strings */
-    to = stpcopy(pw->pw_name   = to, pe->pe_passwd->pw_name);
-    to = stpcopy(pw->pw_passwd = to, pe->pe_passwd->pw_passwd);
-    to = stpcopy(pw->pw_gecos  = to, pe->pe_passwd->pw_gecos);
-    to = stpcopy(pw->pw_dir    = to, pe->pe_passwd->pw_dir);
-    to = stpcopy(pw->pw_shell  = to, pe->pe_passwd->pw_shell);
+    to = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(pw->pw_name   = to), AROS_CSTR(pe->pe_passwd->pw_name)));
+    to = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(pw->pw_passwd = to), AROS_CSTR(pe->pe_passwd->pw_passwd)));
+    to = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(pw->pw_gecos  = to), AROS_CSTR(pe->pe_passwd->pw_gecos)));
+    to = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(pw->pw_dir    = to), AROS_CSTR(pe->pe_passwd->pw_dir)));
+    to = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(pw->pw_shell  = to), AROS_CSTR(pe->pe_passwd->pw_shell)));
 
 #if defined(DEBUG)
     assert(to == (UBYTE *)req->io_Data + actual);
@@ -124,8 +125,8 @@ static struct Ent *CopyPasswdToEnt(struct NetInfoDevice *nid, struct NetInfoReq 
         return NULL;
     }
 
-    txtlen = strlen(pw->pw_name) + strlen(pw->pw_passwd) + strlen(pw->pw_gecos) +
-             strlen(pw->pw_dir) + strlen(pw->pw_shell) + 5;
+    txtlen = strlen(AROS_CSTR(pw->pw_name)) + strlen(AROS_CSTR(pw->pw_passwd)) + strlen(AROS_CSTR(pw->pw_gecos)) +
+             strlen(AROS_CSTR(pw->pw_dir)) + strlen(AROS_CSTR(pw->pw_shell)) + 5;
 
     pe = AllocVec(sizeof(*pe) + txtlen, MEMF_CLEAR);
     if (pe == NULL) {
@@ -140,11 +141,11 @@ static struct Ent *CopyPasswdToEnt(struct NetInfoDevice *nid, struct NetInfoReq 
     pe->pe_passwd->pw_gid = pw->pw_gid;
 
     to = (UBYTE *)(pe + 1);
-    to = stpcopy(pe->pe_passwd->pw_name   = to, pw->pw_name);
-    to = stpcopy(pe->pe_passwd->pw_passwd = to, pw->pw_passwd);
-    to = stpcopy(pe->pe_passwd->pw_gecos  = to, pw->pw_gecos);
-    to = stpcopy(pe->pe_passwd->pw_dir    = to, pw->pw_dir);
-    to = stpcopy(pe->pe_passwd->pw_shell  = to, pw->pw_shell);
+    to = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(pe->pe_passwd->pw_name   = to), AROS_CSTR(pw->pw_name)));
+    to = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(pe->pe_passwd->pw_passwd = to), AROS_CSTR(pw->pw_passwd)));
+    to = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(pe->pe_passwd->pw_gecos  = to), AROS_CSTR(pw->pw_gecos)));
+    to = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(pe->pe_passwd->pw_dir    = to), AROS_CSTR(pw->pw_dir)));
+    to = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(pe->pe_passwd->pw_shell  = to), AROS_CSTR(pw->pw_shell)));
 
 #if defined(DEBUG)
     assert(to == pe->pe_passwd->pw_name + txtlen);
@@ -257,7 +258,7 @@ static struct Ent *ParsePasswd(struct NetInfoDevice *nid, register UBYTE *p)
     D(bug("[NetInfo] %s()\n", __func__));
 
     for (i = 0;
-            i < PASSWDFIELDS && (field[i++] = strsep((char **)&np, "|\n")) && np && *np;)
+            i < PASSWDFIELDS && (field[i++] = AROS_STRPTR_BUFFER(strsep((char **)&np, "|\n"))) && np && *np;)
         ;
 
 #if defined(DEBUG)
@@ -294,11 +295,11 @@ static struct Ent *ParsePasswd(struct NetInfoDevice *nid, register UBYTE *p)
     pe->pe_passwd->pw_gid = gid;
 
     to = (UBYTE *)(pe + 1);
-    to = stpcopy(pe->pe_passwd->pw_name   = to, field[0]);
-    to = stpcopy(pe->pe_passwd->pw_passwd = to, field[1]);
-    to = stpcopy(pe->pe_passwd->pw_gecos  = to, field[4]);
-    to = stpcopy(pe->pe_passwd->pw_dir    = to, field[5]);
-    to = stpcopy(pe->pe_passwd->pw_shell  = to, field[6]);
+    to = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(pe->pe_passwd->pw_name   = to), AROS_CSTR(field[0])));
+    to = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(pe->pe_passwd->pw_passwd = to), AROS_CSTR(field[1])));
+    to = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(pe->pe_passwd->pw_gecos  = to), AROS_CSTR(field[4])));
+    to = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(pe->pe_passwd->pw_dir    = to), AROS_CSTR(field[5])));
+    to = AROS_STRPTR_BUFFER(stpcopy(AROS_CHAR_BUFFER(pe->pe_passwd->pw_shell  = to), AROS_CSTR(field[6])));
 
     D(bug("[NetInfo] %s: <%ld:%ld> '%s'\n", __func__, pe->pe_passwd->pw_uid, pe->pe_passwd->pw_gid, pe->pe_passwd->pw_name));
 

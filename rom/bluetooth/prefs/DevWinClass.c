@@ -3,6 +3,7 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/lists.h>
 #include <exec/memory.h>
 #include <intuition/classusr.h>
@@ -101,7 +102,7 @@ static void Populate(struct DevWinData *data)
     nnset(data->chk_noclassbind,  MUIA_Selected, noclassbind ? TRUE : FALSE);
     nnset(data->chk_autoconnect,  MUIA_Selected, autoconnect ? TRUE : FALSE);
     nnset(data->chk_trusted,      MUIA_Selected, trusted ? TRUE : FALSE);
-    set(data->resetnamebtn, MUIA_Disabled, !(origname && name && strcmp(origname, name)));
+    set(data->resetnamebtn, MUIA_Disabled, !(origname && name && strcmp(AROS_CSTR(origname), AROS_CSTR(name))));
     data->loading = FALSE;
 
     set(data->svclist, MUIA_List_Quiet, TRUE);

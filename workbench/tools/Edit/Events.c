@@ -5,6 +5,7 @@
 **********************************************************/
 
 #include <intuition/intuition.h>            /* Std types */
+#include <aros/text.h>
 #include <devices/inputevent.h>             /* For raw keymap conversion */
 #include <libraries/asl.h>
 #include <dos/dos.h>
@@ -433,7 +434,8 @@ void handle_menu( LONG MenuID )
 static struct MsgPort *port = NULL, *reply;
 static struct JPacket *cmd  = NULL;
 
-UBYTE *PortName = JANO_PORT;
+static UBYTE defaultPortName[] = JANO_PORT;
+UBYTE *PortName = defaultPortName;
 
 /** Look if jano is already running **/
 char find_janoed( StartUpArgs *args )
@@ -465,7 +467,7 @@ ULONG create_port( void )
 	if( ( port = (struct MsgPort *) CreateMsgPort() ) )
 	{
 		/* Set this port public */
-		port->mp_Node.ln_Name = PortName;
+		port->mp_Node.ln_Name = AROS_CHAR_BUFFER(PortName);
 		port->mp_Node.ln_Pri  = 0;
 		AddPort( port );
 
