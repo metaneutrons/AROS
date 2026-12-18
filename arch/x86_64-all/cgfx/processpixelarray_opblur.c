@@ -12,8 +12,6 @@
 
 #include "cybergraphics_intern.h"
 
-#define BLUR_USE_GAUSSIAN
-
 #ifdef __clang__
 _Pragma("clang attribute push(__attribute__((target(\"ssse3\"))), apply_to=function)")
 #elif defined(__GNUC__)
@@ -64,6 +62,7 @@ static int has_avx2(void)
 
 void ProcessPixelArrayBlurFunc_AVX(struct RastPort *opRast, struct Rectangle *opRect, LONG value, struct Library *CyberGfxBase);
 
+#ifndef BLUR_USE_BOX
 static void build_gaussian_kernel(float *kernel, int radius)
 {
     int kernelSize = radius * 2 + 1;
@@ -84,11 +83,7 @@ static void build_gaussian_kernel(float *kernel, int radius)
         kernel[i] /= (float)sum;
 }
 
-/*
- * The SIMD lanes round as the scalar edges do, (int)(v + 0.5): truncating
- * conversion after adding 0.5. (Rounding conversion after adding 0.5 would
- * round twice and make a flat area of odd value one brighter.)
- */
+#endif
 
 /* SSE2 helper to clamp 32-bit signed integers to 0-255 range */
 static inline __m128i clamp_0_255_epi32(__m128i val)
@@ -107,6 +102,13 @@ static inline __m128i clamp_0_255_epi32(__m128i val)
     return val;
 }
 
+/*
+ * The SIMD lanes round as the scalar edges do, (int)(v + 0.5): truncating
+ * conversion after adding 0.5. (Rounding conversion after adding 0.5 would
+ * round twice and make a flat area of odd value one brighter.)
+ */
+
+#ifndef BLUR_USE_BOX
 static void gaussian_horizontal_sse2(ULONG *dst, const ULONG *src, int w, int h, const float *kernel, int radius)
 {
     const __m128i mask = _mm_set1_epi32(0xFF);
@@ -303,6 +305,7 @@ static void gaussian_vertical_sse2(ULONG *dst, const ULONG *src, int w, int h, c
     }
 }
 
+#else
 static void box_blur_sse2(ULONG *dst, const ULONG *src, int w, int h, int radius)
 {
     const __m128i mask = _mm_set1_epi32(0xFF);
@@ -524,6 +527,7 @@ static void box_blur_sse2(ULONG *dst, const ULONG *src, int w, int h, int radius
     FreeMem(countX, sizeof(float) * w);
     FreeMem(countY, sizeof(float) * h);
 }
+#endif
 
 void ProcessPixelArrayBlurFunc(struct RastPort *opRast, struct Rectangle *opRect, LONG value, struct Library *CyberGfxBase)
 {
@@ -552,7 +556,7 @@ void ProcessPixelArrayBlurFunc(struct RastPort *opRast, struct Rectangle *opRect
 
     ReadPixelArray(src, 0, 0, w * 4, opRast, opRect->MinX, opRect->MinY, w, h, RECTFMT_ARGB);
 
-#if defined(BLUR_USE_GAUSSIAN)
+#ifndef BLUR_USE_BOX
     if (value < 0) value = 0;
     if (value > 255) value = 255;
     int radius = 1 + (value * 31) / 255;
