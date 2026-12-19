@@ -18,7 +18,9 @@
 #include "util/u_atomic.h"
 #include "util/u_memory.h"
 
+#if !defined(__AROS__)
 static FILE *nouveau_out = NULL;
+#endif
 static uint32_t nouveau_debug = 0;
 
 #define dbg_on(lvl) (nouveau_debug & (1 << lvl))
@@ -47,7 +49,7 @@ static void
 debug_init(void)
 {
    static bool once = false;
-   const char *debug, *out;
+   const char *debug;
 
    if (once)
       return;
@@ -60,13 +62,15 @@ debug_init(void)
          nouveau_debug = n;
    }
 
+#if !defined(__AROS__)
    nouveau_out = stderr;
-   out = os_get_option("NOUVEAU_LIBDRM_OUT");
+   const char *out = os_get_option("NOUVEAU_LIBDRM_OUT");
    if (out) {
       FILE *fout = fopen(out, "w");
       if (fout)
          nouveau_out = fout;
    }
+#endif
 }
 
 int
@@ -810,7 +814,6 @@ int
 nouveau_bo_map(struct nouveau_bo *bo, uint32_t access, struct nouveau_client *client)
 {
    struct nouveau_drm *drm = nouveau_drm(&bo->device->object);
-   struct nouveau_bo_priv *nvbo = nouveau_bo(bo);
    if (bo->map == NULL) {
       /* AROS: the kernel port hands out the mapping itself */
       bo->map = drmMMap(drm->fd, bo->handle, nouveau_bo_unmapped, bo);
@@ -1186,7 +1189,7 @@ pushbuf_dump(struct nouveau_device *dev,
        * buffer index is outside the list (the kernel rejects them as "buffer
        * not in list"); dereferencing them took the whole system down.
        */
-      if (kpsh->bo_index >= krec->nr_buffer) {
+      if (krec->nr_buffer <= 0 || kpsh->bo_index >= (uint32_t)krec->nr_buffer) {
          err("ch%d: psh %08x outside the %d buffers\n", chid, kpsh->bo_index, krec->nr_buffer);
          continue;
       }
