@@ -22,6 +22,8 @@
 
 #include <conf.h>
 
+#include <aros/text.h>
+
 #include <sys/param.h>
 #include <sys/systm.h>
 #include <sys/synch.h>
@@ -150,6 +152,7 @@ netdiag_count(ULONG got)
 }
 
 UBYTE *taskname = NULL;
+static UBYTE default_taskname[] = "bsdsocket.library";
 /*BPTR db_lock = NULL;*/
 ULONG EnableDebug = 0;
 BOOL  initialized = FALSE;
@@ -174,13 +177,14 @@ UBYTE logfiledefname[FILENAME_MAX];
 TEXT hequiv_path[FILENAME_MAX];
 TEXT inetdconf_path[FILENAME_MAX];
 */
-STRPTR version = "$VER: " STACK_RELEASE;
+static UBYTE version_text[] = "$VER: " STACK_RELEASE;
+STRPTR version = version_text;
 
 int
 main(int argc, char *argv[])
 {
     BYTE oldpri;
-    STRPTR oldname;
+    char *oldname;
     int retval;
     struct Library *TestSocketBase;
 
@@ -190,10 +194,12 @@ main(int argc, char *argv[])
     D(bug("[AROSTCP](amiga_main.c) main()\n"));
 #endif
 
-    TestSocketBase = OpenLibrary("bsdsocket.library", 0);
+    TestSocketBase = OpenLibrary(AROS_CONST_STRPTR("bsdsocket.library"), 0);
     if(TestSocketBase) {
+        UBYTE running_msg[] = "Another TCP/IP stack is running, please quit it first.";
+
         CloseLibrary(TestSocketBase);
-        error_request("Another TCP/IP stack is running, please quit it first.");
+        error_request(running_msg);
         return 21;
     }
 
@@ -251,37 +257,37 @@ main(int argc, char *argv[])
     D(bug("[AROSTCP](amiga_main.c) main: Directory tree root: %s\n", interfaces_path));
 #endif
     D(Printf("Directory tree root: %s\n", interfaces_path);)
-    strncpy(netdb_path, interfaces_path, FILENAME_MAX);
-    strncpy(db_path, interfaces_path, FILENAME_MAX);
-    strncpy(config_path, interfaces_path, FILENAME_MAX);
-    strncpy(logfiledefname, "T:", FILENAME_MAX);             /* NicJA: Default to storing logs in Temp for launching
+    strncpy(AROS_CHAR_BUFFER(netdb_path), AROS_CSTR(interfaces_path), FILENAME_MAX);
+    strncpy(AROS_CHAR_BUFFER(db_path), AROS_CSTR(interfaces_path), FILENAME_MAX);
+    strncpy(AROS_CHAR_BUFFER(config_path), AROS_CSTR(interfaces_path), FILENAME_MAX);
+    strncpy(AROS_CHAR_BUFFER(logfiledefname), "T:", FILENAME_MAX);             /* NicJA: Default to storing logs in Temp for launching
                                                from read only media                          */
     /*strcpy(hequiv_path, interfaces_path);
       strcpy(inetdconf_path, interfaces_path);*/
-    AddPart(interfaces_path, _PATH_DB, FILENAME_MAX);
-    AddPart(netdb_path, _PATH_DB, FILENAME_MAX);
-    AddPart(db_path, _PATH_DB, FILENAME_MAX);
-    AddPart(config_path, _PATH_DB, FILENAME_MAX);
-    AddPart(logfiledefname, _PATH_SYSLOG, FILENAME_MAX);
+    AddPart(interfaces_path, AROS_CONST_STRPTR(_PATH_DB), FILENAME_MAX);
+    AddPart(netdb_path, AROS_CONST_STRPTR(_PATH_DB), FILENAME_MAX);
+    AddPart(db_path, AROS_CONST_STRPTR(_PATH_DB), FILENAME_MAX);
+    AddPart(config_path, AROS_CONST_STRPTR(_PATH_DB), FILENAME_MAX);
+    AddPart(logfiledefname, AROS_CONST_STRPTR(_PATH_SYSLOG), FILENAME_MAX);
     /* DHCP client path/launch is the dhcp service daemon's concern, not ours. */
     /*AddPart(hequiv_path, _PATH_HEQUIV, FILENAME_MAX);
       AddPart(inetdconf_path, _PATH_INETDCONF, FILENAME_MAX);*/
 
     /* NicJA : Allow user specified config location (from Env: variable) */
-    if(GetVar("AROSTCP/Config", tmpconfigpath, 1024, GVF_GLOBAL_ONLY) != -1) {
+    if(GetVar(AROS_CONST_STRPTR("AROSTCP/Config"), AROS_STRPTR_BUFFER(tmpconfigpath), 1024, GVF_GLOBAL_ONLY) != -1) {
         db_path_lock = BNULL;
 #if defined(__AROS__)
         D(bug("[AROSTCP](amiga_main.c) main: Env: Var AROSTCP/Config set.\n"));
         D(bug("[AROSTCP](amiga_main.c) main: Attempting to use '%s' for config location..\n", tmpconfigpath));
 #endif
-        if(db_path_lock = Lock(tmpconfigpath, ACCESS_READ)) {
+        if(db_path_lock = Lock(AROS_CONST_STRPTR(tmpconfigpath), ACCESS_READ)) {
 #if defined(__AROS__)
             D(bug("[AROSTCP](amiga_main.c) main: successfully locked config dir '%s'\n", tmpconfigpath));
 #endif
-            strncpy(interfaces_path, tmpconfigpath, FILENAME_MAX);
-            strncpy(netdb_path, tmpconfigpath, FILENAME_MAX);
-            strncpy(db_path, tmpconfigpath, FILENAME_MAX);
-            strncpy(config_path, tmpconfigpath, FILENAME_MAX);
+            strncpy(AROS_CHAR_BUFFER(interfaces_path), tmpconfigpath, FILENAME_MAX);
+            strncpy(AROS_CHAR_BUFFER(netdb_path), tmpconfigpath, FILENAME_MAX);
+            strncpy(AROS_CHAR_BUFFER(db_path), tmpconfigpath, FILENAME_MAX);
+            strncpy(AROS_CHAR_BUFFER(config_path), tmpconfigpath, FILENAME_MAX);
             /* Done validating the path; release the lock so it isn't leaked. */
             UnLock(db_path_lock);
             db_path_lock = BNULL;
@@ -290,9 +296,9 @@ main(int argc, char *argv[])
         /* TODO: NicJA - and copy defaults if it doesnt currently exist and is possible? */
     }
 
-    AddPart(interfaces_path, _FILE_SANA2CONFIG, FILENAME_MAX);
-    AddPart(netdb_path, _FILE_NETDB, FILENAME_MAX);
-    AddPart(config_path, _FILE_CONFIG, FILENAME_MAX);
+    AddPart(interfaces_path, AROS_CONST_STRPTR(_FILE_SANA2CONFIG), FILENAME_MAX);
+    AddPart(netdb_path, AROS_CONST_STRPTR(_FILE_NETDB), FILENAME_MAX);
+    AddPart(config_path, AROS_CONST_STRPTR(_FILE_CONFIG), FILENAME_MAX);
 
 #if defined(__AROS__)
     D(bug("[AROSTCP](amiga_main.c) main: Log file defaulting to '%s'\n", logfiledefname));
@@ -319,12 +325,12 @@ main(int argc, char *argv[])
                 }
             } else {
 #endif
-                taskname = "bsdsocket.library";
+                taskname = default_taskname;
 #ifdef DEBUG
             }
 #endif
         }
-        if(taskname) AROSTCP_Task->tc_Node.ln_Name = taskname;
+        if(taskname) AROSTCP_Task->tc_Node.ln_Name = AROS_CHAR_BUFFER(taskname);
 
         initialized = TRUE;           /* Global initialization flag */
 
@@ -630,9 +636,9 @@ init_all(void)
     if(!netcore_init())
         return FALSE;
     if(netconfig_acquire() != 0) {
-        Printf("AROSTCP: cannot read the configuration: "
-               NETCONFIG_MODULE NETMODULE_KIND_ATCP " is missing or does not load. "
-               "AROSTCP will quit.\n");
+        Printf(AROS_CONST_STRPTR("AROSTCP: cannot read the configuration: "
+                                 NETCONFIG_MODULE NETMODULE_KIND_ATCP " is missing or does not load. "
+                                 "AROSTCP will quit.\n"));
         return FALSE;
     }
 
@@ -710,8 +716,8 @@ init_all(void)
      * made of, and the stack does not start.
      */
     if(netmodule_protocols_started() == 0) {
-        Printf("AROSTCP: no protocol family could be started (PROTOCOLS=%s). "
-               "See the log; AROSTCP will quit.\n",
+        Printf(AROS_CONST_STRPTR("AROSTCP: no protocol family could be started (PROTOCOLS=%s). "
+                                 "See the log; AROSTCP will quit.\n"),
                netmodule_protocols ? netmodule_protocols
                                    : NETMODULE_PROTOCOLS_DEFAULT);
         return FALSE;
@@ -959,7 +965,7 @@ int taskname_changed(void *p, IPTR newname)
     D(bug("[AROSTCP](amiga_main.c) taskname_changed()\n"));
 #endif
 
-    AROSTCP_Task->tc_Node.ln_Name = (UBYTE *)newname;
+    AROSTCP_Task->tc_Node.ln_Name = (char *)newname;
     if(initialized)
         printf("New task name '%s'\n", (char *)newname);
 

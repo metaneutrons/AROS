@@ -30,6 +30,7 @@
 #include <limits.h>
 
 #include <aros/libcall.h>
+#include <aros/text.h>
 #include <exec/types.h>
 #include <exec/libraries.h>
 #include <proto/exec.h>
@@ -108,7 +109,7 @@ static struct SocketBase *fdh_fd_base(LONG fd, struct socket *so)
     {
         struct SocketBase *b = (struct SocketBase *)n;
 
-        if (b->dTable && (ULONG)fd < b->dTableSize && b->dTable[fd] == so)
+        if (b->dTable && (ULONG)fd < (ULONG)b->dTableSize && b->dTable[fd] == so)
         {
             p = b;
             break;
@@ -245,9 +246,9 @@ static LONG fdh_sock_dup(APTR data, LONG fd, LONG newfd, LONG *perror)
     else
     {
         /* Numbers are system-wide: grow the table as sdFind() does */
-        if ((ULONG)newfd >= p->dTableSize && newfd < 0xFFC0)
+        if ((ULONG)newfd >= (ULONG)p->dTableSize && newfd < 0xFFC0)
             setdtablesize(p, (newfd / 64 + 1) * 64);
-        if ((ULONG)newfd >= p->dTableSize)
+        if ((ULONG)newfd >= (ULONG)p->dTableSize)
             error = EMFILE;
         /* Claim newfd for this socket in the system-wide table. */
         else if ((error = FD_Reserve(newfd, FD_OWNER_BSDSOCKET, so)) == 0)
@@ -326,7 +327,7 @@ static const struct fd_hooks bsdsocket_fd_hooks =
 BOOL fdhooks_setup(void)
 {
     if (FDBase == NULL)
-        FDBase = OpenLibrary("fd.library", 0);
+        FDBase = OpenLibrary(AROS_CONST_STRPTR("fd.library"), 0);
 
     if (FDBase == NULL)
         return FALSE;

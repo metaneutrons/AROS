@@ -1,6 +1,7 @@
 #include <conf.h>
 
 #include <aros/libcall.h>
+#include <aros/text.h>
 #include <libraries/bsdsocket.h>
 #include <utility/tagitem.h>
 #include <proto/utility.h>
@@ -16,7 +17,7 @@ long __QueryInterfaceTagList(STRPTR name, const struct TagItem *tags, struct Soc
     D(bug("[AROSTCP] amiga_netstat.c: __QueryInterfaceTagList()\n"));
 #endif
 
-    ifp = ifunit(name);
+    ifp = ifunit(AROS_CHAR_BUFFER(name));
     if(ifp) {
         struct TagItem *tag;
         while(tag = NextTagItem((struct TagItem **)&tags)) {

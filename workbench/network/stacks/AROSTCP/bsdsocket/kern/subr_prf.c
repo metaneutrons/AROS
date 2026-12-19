@@ -30,6 +30,7 @@
 #include <sys/time.h>
 
 #include <kern/amiga_includes.h>
+#include <aros/text.h>
 #include <api/amiga_api.h>
 #include <api/amiga_libcallentry.h>
 #include <kern/amiga_log.h>
@@ -105,9 +106,9 @@ panic(const char *fmt, ...)
     struct EasyStruct panicES = {
         sizeof(struct EasyStruct),
         0,
-        "TCP/IP PANIC",
-        "panic: %s",
-        "Shut Down TCP/IP"
+        AROS_CONST_STRPTR("TCP/IP PANIC"),
+        AROS_CONST_STRPTR("panic: %s"),
+        AROS_CONST_STRPTR("Shut Down TCP/IP")
     };
     static int in_panic = 0;
     struct CSource cs;
@@ -121,7 +122,7 @@ panic(const char *fmt, ...)
         in_panic++;			/* We're in panic now */
         api_setfunctions();		/* Set libraries to return error code */
 
-        cs.CS_Buffer = buffer;
+        cs.CS_Buffer = AROS_STRPTR_BUFFER(buffer);
         cs.CS_CurChr = 0;
         cs.CS_Length = PANICBUFFERSIZE;
 
@@ -146,7 +147,7 @@ panic(const char *fmt, ...)
          *
          * Open a local IntuitionBase for the EasyRequest()
          */
-        if((IntuitionBase = OpenLibrary("intuition.library", 37L)) != NULL) {
+        if((IntuitionBase = OpenLibrary(AROS_CONST_STRPTR("intuition.library"), 37L)) != NULL) {
             EasyRequest(NULL, &panicES, NULL, (IPTR)buffer);
             CloseLibrary(IntuitionBase);
             IntuitionBase = NULL;

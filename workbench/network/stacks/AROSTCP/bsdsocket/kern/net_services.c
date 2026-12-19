@@ -32,6 +32,7 @@
 #include <sys/syslog.h>
 
 #include <kern/amiga_includes.h>
+#include <aros/text.h>
 
 #include <exec/libraries.h>
 #include <aros/libcall.h>
@@ -126,7 +127,7 @@ AROS_LH1(const struct netcore *, NetCoreServices,
     AROS_LIBFUNC_EXIT
 }
 
-typedef VOID (* f_void)();
+typedef VOID (* f_void)(void);
 
 static const f_void NetCore_FuncTable[] = {
 #ifdef __MORPHOS__
@@ -156,7 +157,7 @@ netcore_init(void)
 
     /* a second stack: the name is taken, and modules could not tell the two apart */
     Forbid();
-    other = FindName(&SysBase->LibList, NETCORE_LIBNAME);
+    other = FindName(&SysBase->LibList, AROS_CONST_STRPTR(NETCORE_LIBNAME));
     Permit();
     if(other != NULL) {
         __log(LOG_ERR, "%s is already there: is another copy of the stack running?",

@@ -38,6 +38,7 @@
 #include <conf.h>
 
 #include <aros/libcall.h>
+#include <aros/text.h>
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -66,7 +67,7 @@ extern int __inet_pton(int af, const char *src, void *dst, struct SocketBase *So
  * The demand slot: the resolver's table while the module runs. Found by
  * the module's name when it puts its table in (netdemand_set()).
  */
-static struct netdemand resolver_demand = { RESOLVER_MODULE };
+static struct netdemand resolver_demand = { RESOLVER_MODULE, NULL, 0, 0 };
 NETDEMAND_SLOT(resolver_demand);
 
 /* longword align (as api/gethostnamadr.c does for the hostent it builds) */
@@ -182,7 +183,7 @@ resolver_literal(struct SocketBase *libPtr, const char *name, int af, struct hos
     *hpp = NULL;
     if(af == AF_INET) {
         if(isipaddr(name)) {
-            if(!__inet_aton(name, &in4)) {
+            if(!__inet_aton(AROS_CONST_STRPTR(name), &in4)) {
                 writeErrnoValue(libPtr, EINVAL);
                 h_errno = 0;
             } else
@@ -342,7 +343,7 @@ AROS_LH5(struct hostent *, RS_gethostbyname_r,
         herr = NETDB_INTERNAL;
     } else if(isipaddr(name) || islocalhost(name)) {
         /* a dotted-quad address, or a localhost name: no look-up */
-        if(isipaddr(name) && !__inet_aton(name, &inaddr)) {
+        if(isipaddr(name) && !__inet_aton(AROS_CONST_STRPTR(name), &inaddr)) {
             writeErrnoValue(libPtr, EINVAL);
             herr = HOST_NOT_FOUND;
         } else {

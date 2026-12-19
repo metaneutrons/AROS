@@ -85,7 +85,8 @@ static inline int itimerfix(struct timeval *tv)
         return (EINVAL);
     /*	if (tv->tv_sec == 0 && tv->tv_usec != 0 && tv->tv_usec < tick)
     		tv->tv_usec = tick;
-    */	return (0);
+    */
+    return (0);
 }
 
 /*
@@ -378,8 +379,8 @@ LONG __WaitSelect(ULONG nfds, fd_set *readfds, fd_set *writefds, fd_set *exeptfd
         return -1;
     }
 
-    if(nfds > libPtr->dTableSize)
-        nfds = libPtr->dTableSize;	/* forgiving; slightly wrong */
+    if(nfds > (ULONG)libPtr->dTableSize)
+        nfds = (ULONG)libPtr->dTableSize;	/* forgiving; slightly wrong */
 
     if(timeout && itimerfix(timeout)) {
         error = EINVAL;
@@ -1225,9 +1226,9 @@ AROS_LH2(LONG, Dup2Socket,
             fd2 = newfd;
     else {
         /* Numbers are system-wide: grow the table as sdFind() does */
-        if((ULONG)fd2 >= libPtr->dTableSize && fd2 < 0xFFC0)
+        if((ULONG)fd2 >= (ULONG)libPtr->dTableSize && fd2 < 0xFFC0)
             setdtablesize(libPtr, (fd2 / 64 + 1) * 64);
-        if((ULONG)fd2 >= libPtr->dTableSize) {
+        if((ULONG)fd2 >= (ULONG)libPtr->dTableSize) {
             error = EBADF;
             goto Return;
         }
