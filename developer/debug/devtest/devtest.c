@@ -17,7 +17,7 @@
 
 #include <aros/isoascii.h>
 
-const char *version = "\0$VER: devtest 1.3 ("__DATE__") " ISOASCII_COPYRIGHT " Chris Hooper";
+const char *version = "\0$VER: devtest 1.4 ("__DATE__") " ISOASCII_COPYRIGHT " Chris Hooper";
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -2523,6 +2523,9 @@ test_hd_scsicmd_tur(struct IOExtTD *tio)
     print_test_name("SCSICMD TUR");
     if (rc == 0) {
         printf("Success  Ready\n");
+    } else if (g_sense_length < 14) {
+        /* No sense data, or too short to hold the ASC and ASCQ */
+        print_fail_nl(rc);
     } else {
         int key = SSD_SENSE_KEY(g_sense_data);
         if (key == SKEY_NOT_READY) {
@@ -3813,10 +3816,9 @@ test_td_rawwrite(struct IOExtTD *tio)
     tio->iotd_Req.io_Flags   = IOTDF_WORDSYNC;   // Sync to 0x4489 pattern
 //    tio->iotd_Req.io_Flags   = IOTDF_INDEXSYNC;  // Sync to index pulse
     tio->iotd_Req.io_Error   = 0xa5;
-    if (rc != 0) {
-        print_test_name("TD_RAWREAD");
-        rc = DoIO((struct IORequest *) tio);
-    }
+    print_test_name("TD_RAWREAD");
+    rc = DoIO((struct IORequest *) tio);
+    print_fail_nl(rc);
     print_test_name("TD_RAWWRITE");
     printf("not implemented yet\n");
 
@@ -4206,7 +4208,7 @@ test_packets(int do_destructive, int test_level,
         }
     }
 
-    if (test_mask == 0) {
+    if (test_count == 0) {
         /*
          * Ignore individual test failures above, since no driver passes all
          * tests. If specific tests were requested, then the failure status
