@@ -204,23 +204,23 @@ AROS_UFH0(void, bPopupTask)
                 {
                     case BPRT_NUMERICCOMPARE:
                         snprintf(buf, sizeof(buf), "Pair with '%s'?\nConfirm this code is shown on the device:\n\33c\33b%06lu\33n",
-                                 name ? name : "device", (unsigned long) pm->bpm_Passkey);
+                                 name ? AROS_CSTR(name) : "device", (unsigned long) pm->bpm_Passkey);
                         break;
                     case BPRT_PASSKEYDISPLAY:
                         snprintf(buf, sizeof(buf), "Enter this passkey on '%s':\n\33c\33b%06lu\33n",
-                                 name ? name : "device", (unsigned long) pm->bpm_Passkey);
+                                 name ? AROS_CSTR(name) : "device", (unsigned long) pm->bpm_Passkey);
                         break;
                     case BPRT_PASSKEYENTRY:
-                        snprintf(buf, sizeof(buf), "Enter the passkey shown on '%s':", name ? name : "device");
+                        snprintf(buf, sizeof(buf), "Enter the passkey shown on '%s':", name ? AROS_CSTR(name) : "device");
                         needinput = TRUE;
                         break;
                     case BPRT_PINCODE:
-                        snprintf(buf, sizeof(buf), "Enter the PIN for '%s':", name ? name : "device");
+                        snprintf(buf, sizeof(buf), "Enter the PIN for '%s':", name ? AROS_CSTR(name) : "device");
                         needinput = TRUE;
                         break;
                     case BPRT_CONSENT:
                     default:
-                        snprintf(buf, sizeof(buf), "Accept pairing with '%s'?", name ? name : "device");
+                        snprintf(buf, sizeof(buf), "Accept pairing with '%s'?", name ? AROS_CSTR(name) : "device");
                         break;
                 }
                 btUnlockBase();

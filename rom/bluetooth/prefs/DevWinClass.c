@@ -78,10 +78,10 @@ static void Populate(struct DevWinData *data)
                BDA_BondFlags, &keys, BDA_InhibitPopup, &inhibitpopup, BDA_InhibitClassBind, &noclassbind,
                BDA_AutoConnect, &autoconnect, BDA_Trusted, &trusted, TAG_END);
     if(devbindcls) btGetAttrs(BGA_BTCLASS, devbindcls, BCA_ClassName, &devbindname, TAG_END);
-    set(data->bindtxt, MUIA_Text_Contents, (IPTR)(devbindname ? devbindname : "-"));
+    set(data->bindtxt, MUIA_Text_Contents, (IPTR)(devbindname ? AROS_CSTR(devbindname) : "-"));
 
-    set(data->nametxt, MUIA_Text_Contents, (IPTR)(name ? name : "?"));
-    set(data->addrtxt, MUIA_Text_Contents, (IPTR)(addr ? addr : "?"));
+    set(data->nametxt, MUIA_Text_Contents, (IPTR)(name ? AROS_CSTR(name) : "?"));
+    set(data->addrtxt, MUIA_Text_Contents, (IPTR)(addr ? AROS_CSTR(addr) : "?"));
     set(data->typetxt, MUIA_Text_Contents, (IPTR)((isc && isl) ? "Dual mode (BR/EDR + LE)" : (isl ? "Low Energy" : "BR/EDR")));
     snprintf(buf, sizeof(buf), "%s%s%s%s", isconn ? "connected " : "", isreg ? "registered " : "",
              isb ? "bonded " : "", isdead ? "unreachable " : "");
@@ -118,9 +118,9 @@ static void Populate(struct DevWinData *data)
                    BSVA_PSM, &psm, BSVA_RFCOMMChannel, &chan, BSVA_StartHandle, &sh, BSVA_EndHandle, &eh,
                    BSVA_BindingClass, &bindcls, TAG_END);
         if(bindcls) btGetAttrs(BGA_BTCLASS, bindcls, BCA_ClassName, &bindname, TAG_END);
-        strncpy(e->binding, bindname ? bindname : "-", sizeof(e->binding)-1);
+        strncpy(e->binding, bindname ? AROS_CSTR(bindname) : "-", sizeof(e->binding)-1);
         e->bsv = bsv;
-        strncpy(e->name, sname ? sname : "?", sizeof(e->name)-1);
+        strncpy(e->name, sname ? AROS_CSTR(sname) : "?", sizeof(e->name)-1);
         snprintf(e->uuid, sizeof(e->uuid), "0x%04lx", (unsigned long)uuid16);
         switch(proto) {
             case BSVP_L2CAP: snprintf(e->proto, sizeof(e->proto), "L2CAP PSM 0x%04lx", (unsigned long)psm); break;
