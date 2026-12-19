@@ -254,7 +254,7 @@ nvkm_falcon_init(struct nvkm_engine *engine)
 		}
 
 		nvkm_kmap(falcon->core);
-		for (i = 0; i < falcon->code.size; i += 4)
+		for (i = 0; (unsigned int)i < falcon->code.size; i += 4)
 			nvkm_wo32(falcon->core, i, falcon->code.data[i / 4]);
 		nvkm_done(falcon->core);
 	}
@@ -279,11 +279,11 @@ nvkm_falcon_init(struct nvkm_engine *engine)
 
 		if (falcon->version < 3) {
 			nvkm_wr32(device, base + 0xff8, 0x00100000);
-			for (i = 0; i < falcon->code.size / 4; i++)
+			for (i = 0; (unsigned)i < falcon->code.size / 4; i++)
 				nvkm_wr32(device, base + 0xff4, falcon->code.data[i]);
 		} else {
 			nvkm_wr32(device, base + 0x180, 0x01000000);
-			for (i = 0; i < falcon->code.size / 4; i++) {
+			for (i = 0; (unsigned)i < falcon->code.size / 4; i++) {
 				if ((i & 0x3f) == 0)
 					nvkm_wr32(device, base + 0x188, i >> 6);
 				nvkm_wr32(device, base + 0x184, falcon->code.data[i]);
@@ -294,15 +294,15 @@ nvkm_falcon_init(struct nvkm_engine *engine)
 	/* upload data segment (if necessary), zeroing the remainder */
 	if (falcon->version < 3) {
 		nvkm_wr32(device, base + 0xff8, 0x00000000);
-		for (i = 0; !falcon->core && i < falcon->data.size / 4; i++)
+		for (i = 0; !falcon->core && (unsigned int)i < falcon->data.size / 4; i++)
 			nvkm_wr32(device, base + 0xff4, falcon->data.data[i]);
-		for (; i < falcon->data.limit; i += 4)
+		for (; (unsigned int)i < falcon->data.limit; i += 4)
 			nvkm_wr32(device, base + 0xff4, 0x00000000);
 	} else {
 		nvkm_wr32(device, base + 0x1c0, 0x01000000);
-		for (i = 0; !falcon->core && i < falcon->data.size / 4; i++)
+		for (i = 0; !falcon->core && (unsigned int)i < falcon->data.size / 4; i++)
 			nvkm_wr32(device, base + 0x1c4, falcon->data.data[i]);
-		for (; i < falcon->data.limit / 4; i++)
+		for (; (unsigned int)i < falcon->data.limit / 4; i++)
 			nvkm_wr32(device, base + 0x1c4, 0x00000000);
 	}
 

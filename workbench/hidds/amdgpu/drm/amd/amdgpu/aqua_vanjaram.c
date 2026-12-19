@@ -640,11 +640,11 @@ static ssize_t aqua_vanjaram_read_pcie_state(struct amdgpu_device *adev,
 
 	reg_data = pcie_regs->smn_reg_values;
 
-	for (r = 0; r < ARRAY_SIZE(pcie_reg_addrs); r++) {
+	for (r = 0; (size_t)r < ARRAY_SIZE(pcie_reg_addrs); r++) {
 		start_addr = pcie_reg_addrs[r].start_addr;
 		incrx = pcie_reg_addrs[r].incrx;
 		num_regs = pcie_reg_addrs[r].num_regs;
-		for (n = 0; n < num_regs; n++) {
+		for (n = 0; (unsigned int)n < num_regs; n++) {
 			aqua_read_smn(adev, reg_data, start_addr + n * incrx);
 			++reg_data;
 		}
@@ -735,12 +735,12 @@ static ssize_t aqua_vanjaram_read_xgmi_state(struct amdgpu_device *adev,
 
 			reg_data = xgmi_regs->smn_reg_values;
 
-			for (r = 0; r < ARRAY_SIZE(xgmi_reg_addrs); r++) {
+			for (r = 0; (size_t)r < ARRAY_SIZE(xgmi_reg_addrs); r++) {
 				start_addr = xgmi_reg_addrs[r].start_addr;
 				incrx = xgmi_reg_addrs[r].incrx;
 				num_regs = xgmi_reg_addrs[r].num_regs;
 
-				for (n = 0; n < num_regs; n++) {
+				for (n = 0; (unsigned int)n < num_regs; n++) {
 					aqua_read_smn_ext(
 						adev, reg_data,
 						XGMI_LINK_REG(start_addr, j) +
@@ -809,11 +809,11 @@ static ssize_t aqua_vanjaram_read_wafl_state(struct amdgpu_device *adev,
 
 			reg_data = wafl_regs->smn_reg_values;
 
-			for (r = 0; r < ARRAY_SIZE(wafl_reg_addrs); r++) {
+			for (r = 0; (size_t)r < ARRAY_SIZE(wafl_reg_addrs); r++) {
 				start_addr = wafl_reg_addrs[r].start_addr;
 				incrx = wafl_reg_addrs[r].incrx;
 				num_regs = wafl_reg_addrs[r].num_regs;
-				for (n = 0; n < num_regs; n++) {
+				for (n = 0; (unsigned int)n < num_regs; n++) {
 					aqua_read_smn_ext(
 						adev, reg_data,
 						WAFL_LINK_REG(start_addr, j) +
@@ -936,7 +936,7 @@ static ssize_t aqua_vanjaram_read_usr_state(struct amdgpu_device *adev,
 			start_addr = reg_addrs[r].start_addr;
 			incrx = reg_addrs[r].incrx;
 			num_regs = reg_addrs[r].num_regs;
-			for (n = 0; n < num_regs; n++) {
+			for (n = 0; (unsigned int)n < num_regs; n++) {
 				aqua_read_smn_ext(adev, reg_data,
 						  start_addr + n * incrx, i);
 				reg_data++;

@@ -193,7 +193,7 @@ static void dce_ipp_program_input_lut(
 	REG_SET(DC_LUT_RW_INDEX, 0,
 		DC_LUT_RW_INDEX, 0);
 
-	for (i = 0; i < gamma->num_entries; i++) {
+	for (i = 0; (unsigned int)i < gamma->num_entries; i++) {
 		REG_SET(DC_LUT_SEQ_COLOR, 0, DC_LUT_SEQ_COLOR,
 				dc_fixpt_round(
 					gamma->entries.red[i]));

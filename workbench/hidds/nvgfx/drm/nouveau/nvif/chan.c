@@ -87,12 +87,12 @@ nvif_chan_gpfifo_wait(struct nvif_chan *chan, u32 gpfifo_nr, u32 push_nr)
 	}
 
 	/* Wait for GPFIFO space. */
-	while (chan->gpfifo.free < gpfifo_nr) {
+	while ((unsigned int)(chan->gpfifo.free) < gpfifo_nr) {
 		chan->gpfifo.free = chan->func->gpfifo.read_get(chan) - chan->gpfifo.cur - 1;
 		if (chan->gpfifo.free < 0)
 			chan->gpfifo.free += chan->gpfifo.max + 1;
 
-		if (chan->gpfifo.free < gpfifo_nr) {
+		if ((unsigned int)(chan->gpfifo.free) < gpfifo_nr) {
 			if (!time--)
 				return -ETIMEDOUT;
 			udelay(1);

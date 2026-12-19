@@ -376,10 +376,10 @@ void precompute_de_pq(void)
 	begin_index = 13 * NUM_PTS_IN_REGION;
 	end_index = begin_index + 12 * NUM_PTS_IN_REGION;
 
-	for (i = 0; i <= begin_index; i++)
+	for (i = 0; (unsigned int)i <= begin_index; i++)
 		de_pq_table[i] = dc_fixpt_zero;
 
-	for (; i <= end_index; i++) {
+	for (; (unsigned int)i <= end_index; i++) {
 		compute_de_pq(coordinates_x[i].x, &y);
 		de_pq_table[i] = dc_fixpt_mul(y, scaling_factor);
 	}
@@ -796,12 +796,12 @@ static struct fixed31_32 calculate_mapped_value(
 	else
 		point = &coeff->b;
 
-	if ((point->left_index < 0) || (point->left_index > max_index)) {
+	if ((point->left_index < 0) || ((unsigned int)point->left_index > max_index)) {
 		BREAK_TO_DEBUGGER();
 		return dc_fixpt_zero;
 	}
 
-	if ((point->right_index < 0) || (point->right_index > max_index)) {
+	if ((point->right_index < 0) || ((unsigned int)point->right_index > max_index)) {
 		BREAK_TO_DEBUGGER();
 		return dc_fixpt_zero;
 	}
@@ -1442,7 +1442,7 @@ static void apply_lut_1d(
 	if (ramp->type != GAMMA_CS_TFM_1D && ramp->type != GAMMA_CUSTOM)
 		return; // this is not expected
 
-	for (i = 0; i < num_hw_points; i++) {
+	for (i = 0; (unsigned int)i < num_hw_points; i++) {
 		for (color = 0; color < 3; color++) {
 			if (color == 0)
 				regamma_y = &tf_pts->red[i];
@@ -1647,7 +1647,7 @@ static bool map_regamma_hw_to_x_user(
 			hw_points_num, tf_pts);
 	} else {
 		/* just copy current rgb_regamma into  tf_pts */
-		while (i <= hw_points_num) {
+		while ((unsigned int)i <= hw_points_num) {
 			tf_pts->red[i] = regamma->r;
 			tf_pts->green[i] = regamma->g;
 			tf_pts->blue[i] = regamma->b;

@@ -57,11 +57,11 @@ gk110b_grctx_init_sm_0[] = {
 
 static const struct gf100_gr_pack
 gk110b_grctx_pack_tpc[] = {
-	{ gf117_grctx_init_pe_0 },
-	{ gk110_grctx_init_tex_0 },
-	{ gk110_grctx_init_mpc_0 },
-	{ gk110_grctx_init_l1c_0 },
-	{ gk110b_grctx_init_sm_0 },
+	{ gf117_grctx_init_pe_0, .type = 0 },
+	{ gk110_grctx_init_tex_0, .type = 0 },
+	{ gk110_grctx_init_mpc_0, .type = 0 },
+	{ gk110_grctx_init_l1c_0, .type = 0 },
+	{ gk110b_grctx_init_sm_0, .type = 0 },
 	{}
 };
 

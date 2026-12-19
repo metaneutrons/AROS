@@ -550,7 +550,7 @@ int vmw_binding_rebind_all(struct vmw_ctx_binding_state *cbs)
 		if (likely(!entry->scrubbed))
 			continue;
 
-		if ((entry->res == NULL || entry->res->id ==
+		if ((entry->res == NULL || (unsigned int)entry->res->id ==
 			    SVGA3D_INVALID_ID))
 			continue;
 

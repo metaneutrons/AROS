@@ -64,7 +64,7 @@ ssize_t drm_dp_dual_mode_read(struct i2c_adapter *adapter,
 			      u8 offset, void *buffer, size_t size)
 {
 	u8 zero = 0;
-	char *tmpbuf = NULL;
+	u8 *tmpbuf = NULL;
 	/*
 	 * As sub-addressing is not supported by all adaptors,
 	 * always explicitly read from the start and discard

@@ -103,7 +103,7 @@ nvkm_ioctl_new(struct nvkm_client *client,
 	if (!(ret = nvif_unpack(ret, &data, &size, args->v0, 0, 0, true))) {
 		nvif_ioctl(parent, "new vers %d handle %08x class %08x object %016llx\n",
 			   args->v0.version, args->v0.handle, args->v0.oclass,
-			   args->v0.object);
+			   (unsigned long long)args->v0.object);
 	} else
 		return ret;
 
@@ -295,7 +295,7 @@ nvkm_ioctl(struct nvkm_client *client, void *data, u32 size, void **hack)
 	if (!(ret = nvif_unpack(ret, &data, &size, args->v0, 0, 0, true))) {
 		nvif_ioctl(object,
 			   "vers %d type %02x object %016llx owner %02x\n",
-			   args->v0.version, args->v0.type, args->v0.object,
+			   args->v0.version, args->v0.type, (unsigned long long)args->v0.object,
 			   args->v0.owner);
 		ret = nvkm_ioctl_path(client, args->v0.object, args->v0.type,
 				      data, size);

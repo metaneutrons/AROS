@@ -658,7 +658,7 @@ void set_p_state_switch_method(
 		/* SubVP */
 		enable_subvp = false;
 
-		for (int i = 0; i < dc->res_pool->pipe_count; i++) {
+		for (int i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 			struct pipe_ctx *pipe = &context->res_ctx.pipe_ctx[i];
 
 			if (pipe->stream && dc_state_get_paired_subvp_stream(context, pipe->stream) &&
@@ -929,7 +929,7 @@ void hwss_execute_sequence(struct dc *dc,
 	union block_sequence_params *params;
 	struct dce_hwseq *hws = dc->hwseq;
 
-	for (i = 0; i < num_steps; i++) {
+	for (i = 0; i < (unsigned int)num_steps; i++) {
 		params = &(block_sequence[i].params);
 		switch (block_sequence[i].func) {
 
@@ -1223,7 +1223,7 @@ void hwss_wait_for_outstanding_hw_updates(struct dc *dc, struct dc_state *dc_con
 	int mpcc_inst;
 	const struct pipe_ctx *pipe_ctx;
 
-	for (pipe_idx = 0; pipe_idx < dc->res_pool->pipe_count; pipe_idx++) {
+	for (pipe_idx = 0; (unsigned int)pipe_idx < dc->res_pool->pipe_count; pipe_idx++) {
 		pipe_ctx = &dc_context->res_ctx.pipe_ctx[pipe_idx];
 
 		if (!pipe_ctx->stream)

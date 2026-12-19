@@ -427,8 +427,8 @@ gf100_clk_prog(struct nvkm_clk *base)
 	};
 	int i, j;
 
-	for (i = 0; i < ARRAY_SIZE(stage); i++) {
-		for (j = 0; j < ARRAY_SIZE(clk->eng); j++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(stage); i++) {
+		for (j = 0; (size_t)j < ARRAY_SIZE(clk->eng); j++) {
 			if (!clk->eng[j].freq)
 				continue;
 			stage[i].exec(clk, j);
@@ -452,18 +452,18 @@ gf100_clk = {
 	.prog = gf100_clk_prog,
 	.tidy = gf100_clk_tidy,
 	.domains = {
-		{ nv_clk_src_crystal, 0xff },
-		{ nv_clk_src_href   , 0xff },
-		{ nv_clk_src_hubk06 , 0x00 },
-		{ nv_clk_src_hubk01 , 0x01 },
-		{ nv_clk_src_copy   , 0x02 },
+		{ nv_clk_src_crystal, 0xff, .flags = 0 },
+		{ nv_clk_src_href   , 0xff, .flags = 0 },
+		{ nv_clk_src_hubk06 , 0x00, .flags = 0 },
+		{ nv_clk_src_hubk01 , 0x01, .flags = 0 },
+		{ nv_clk_src_copy   , 0x02, .flags = 0 },
 		{ nv_clk_src_gpc    , 0x03, NVKM_CLK_DOM_FLAG_VPSTATE, "core", 2000 },
-		{ nv_clk_src_rop    , 0x04 },
+		{ nv_clk_src_rop    , 0x04, .flags = 0 },
 		{ nv_clk_src_mem    , 0x05, 0, "memory", 1000 },
-		{ nv_clk_src_vdec   , 0x06 },
-		{ nv_clk_src_pmu    , 0x0a },
-		{ nv_clk_src_hubk07 , 0x0b },
-		{ nv_clk_src_max }
+		{ nv_clk_src_vdec   , 0x06, .flags = 0 },
+		{ nv_clk_src_pmu    , 0x0a, .flags = 0 },
+		{ nv_clk_src_hubk07 , 0x0b, .flags = 0 },
+		{ nv_clk_src_max, .bios = 0 }
 	}
 };
 

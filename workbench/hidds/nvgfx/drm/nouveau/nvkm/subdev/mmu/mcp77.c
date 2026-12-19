@@ -27,9 +27,9 @@
 static const struct nvkm_mmu_func
 mcp77_mmu = {
 	.dma_bits = 40,
-	.mmu = {{ -1, -1, NVIF_CLASS_MMU_NV50}},
-	.mem = {{ -1,  0, NVIF_CLASS_MEM_NV50}, nv50_mem_new, nv50_mem_map },
-	.vmm = {{ -1, -1, NVIF_CLASS_VMM_NV50}, mcp77_vmm_new, false, 0x0200 },
+	.mmu = {{ -1, -1, NVIF_CLASS_MMU_NV50, .func = NULL }},
+	.mem = {{ -1,  0, NVIF_CLASS_MEM_NV50, .func = NULL }, nv50_mem_new, nv50_mem_map },
+	.vmm = {{ -1, -1, NVIF_CLASS_VMM_NV50, .func = NULL }, mcp77_vmm_new, false, 0x0200 },
 	.kind = nv50_mmu_kind,
 	.kind_sys = true,
 };

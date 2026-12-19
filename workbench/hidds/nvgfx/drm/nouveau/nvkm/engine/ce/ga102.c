@@ -33,8 +33,8 @@ ga102_ce = {
 	.nonstall = ga100_ce_nonstall,
 	.cclass = &gv100_ce_cclass,
 	.sclass = {
-		{ -1, -1, AMPERE_DMA_COPY_A },
-		{ -1, -1, AMPERE_DMA_COPY_B },
+		{ -1, -1, AMPERE_DMA_COPY_A, .func = NULL },
+		{ -1, -1, AMPERE_DMA_COPY_B, .func = NULL },
 		{}
 	}
 };

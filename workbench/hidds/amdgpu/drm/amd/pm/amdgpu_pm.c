@@ -461,12 +461,12 @@ static ssize_t amdgpu_get_pp_cur_state(struct device *dev,
 	if (ret)
 		return ret;
 
-	for (i = 0; i < data.nums; i++) {
+	for (i = 0; (unsigned int)i < data.nums; i++) {
 		if (pm == data.states[i])
 			break;
 	}
 
-	if (i == data.nums)
+	if ((unsigned int)i == data.nums)
 		i = -EINVAL;
 
 	return sysfs_emit(buf, "%d\n", i);
@@ -570,7 +570,7 @@ static ssize_t amdgpu_get_pp_table(struct device *dev,
 	if (size <= 0)
 		return size;
 
-	if (size >= PAGE_SIZE)
+	if ((unsigned long)size >= PAGE_SIZE)
 		size = PAGE_SIZE - 1;
 
 	memcpy(buf, table, size);
@@ -1427,7 +1427,8 @@ static int amdgpu_pm_get_sensor_generic(struct amdgpu_device *adev,
 					enum amd_pp_sensors sensor,
 					void *query)
 {
-	int r, size = sizeof(uint32_t);
+	int r;
+	uint32_t size = sizeof(uint32_t);
 
 	r = amdgpu_pm_get_access_if_active(adev);
 	if (r)
@@ -1784,7 +1785,7 @@ static int amdgpu_show_powershift_percent(struct device *dev,
 		/* sensor not available on dGPU, try to read from APU */
 		adev = NULL;
 		mutex_lock(&mgpu_info.mutex);
-		for (i = 0; i < mgpu_info.num_gpu; i++) {
+		for (i = 0; (unsigned int)i < mgpu_info.num_gpu; i++) {
 			if (mgpu_info.gpu_ins[i].adev->flags & AMD_IS_APU) {
 				adev = mgpu_info.gpu_ins[i].adev;
 				break;
@@ -2120,7 +2121,7 @@ static ssize_t amdgpu_get_baseboard_temp_metrics(struct device *dev,
 	size = amdgpu_dpm_get_temp_metrics(adev, SMU_TEMP_METRIC_BASEBOARD, NULL);
 	if (size <= 0)
 		goto out;
-	if (size >= PAGE_SIZE) {
+	if ((size_t)size >= PAGE_SIZE) {
 		ret = -ENOSPC;
 		goto out;
 	}
@@ -2158,7 +2159,7 @@ static ssize_t amdgpu_get_gpuboard_temp_metrics(struct device *dev,
 	size = amdgpu_dpm_get_temp_metrics(adev, SMU_TEMP_METRIC_GPUBOARD, NULL);
 	if (size <= 0)
 		goto out;
-	if (size >= PAGE_SIZE) {
+	if ((size_t)size >= PAGE_SIZE) {
 		ret = -ENOSPC;
 		goto out;
 	}
@@ -4515,7 +4516,7 @@ static bool amdgpu_od_is_self_contained(struct amdgpu_device *adev,
 	 * here means it has a valid naming and it is visible/supported by
 	 * the ASIC.
 	 */
-	for (i = 0; i < ARRAY_SIZE(container->sub_feature); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(container->sub_feature); i++) {
 		if (container->sub_feature[i].name &&
 		    amdgpu_is_od_feature_supported(adev,
 			&container->sub_feature[i].ops))
@@ -4550,7 +4551,7 @@ static int amdgpu_od_set_init(struct amdgpu_device *adev)
 	INIT_LIST_HEAD(&top_set->attribute);
 	top_set->priv = adev;
 
-	for (i = 0; i < ARRAY_SIZE(amdgpu_od_set.containers); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(amdgpu_od_set.containers); i++) {
 		container = &amdgpu_od_set.containers[i];
 
 		if (!container->name)
@@ -4609,7 +4610,7 @@ static int amdgpu_od_set_init(struct amdgpu_device *adev)
 			INIT_LIST_HEAD(&sub_set->attribute);
 			sub_set->priv = adev;
 
-			for (j = 0; j < ARRAY_SIZE(container->sub_feature); j++) {
+			for (j = 0; (size_t)j < ARRAY_SIZE(container->sub_feature); j++) {
 				feature = &container->sub_feature[j];
 				if (!feature->name)
 					continue;

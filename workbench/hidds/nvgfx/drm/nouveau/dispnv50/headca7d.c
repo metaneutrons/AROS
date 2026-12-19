@@ -268,7 +268,7 @@ headca7d_mode(struct nv50_head *head, struct nv50_head_atom *asyh)
 			  NVDEF(NVCA7D, HEAD_SET_HEAD_USAGE_BOUNDS, OLUT_ALLOWED, TRUE) |
 			  NVDEF(NVCA7D, HEAD_SET_HEAD_USAGE_BOUNDS, OUTPUT_SCALER_TAPS, TAPS_2) |
 			  NVDEF(NVCA7D, HEAD_SET_HEAD_USAGE_BOUNDS, UPSCALING_ALLOWED, TRUE));
-		for (w = i * 2; w < i * 2 + 2; w++) {
+		for (w = i * 2; w < (unsigned int)(i * 2 + 2); w++) {
 			PUSH_MTHD(push, NVCA7D, WINDOW_SET_WINDOW_FORMAT_USAGE_BOUNDS(w),
 				  NVDEF(NVCA7D, WINDOW_SET_WINDOW_FORMAT_USAGE_BOUNDS, RGB_PACKED1BPP, TRUE) |
 				  NVDEF(NVCA7D, WINDOW_SET_WINDOW_FORMAT_USAGE_BOUNDS, RGB_PACKED2BPP, TRUE) |
@@ -290,7 +290,7 @@ headca7d_mode(struct nv50_head *head, struct nv50_head_atom *asyh)
 			PUSH_MTHD(push, NVCA7D, HEAD_SET_TILE_MASK(i), mine);
 		}
 
-		for (w = i * 2; w < i * 2 + 2; w++) {
+		for (w = i * 2; w < (unsigned int)(i * 2 + 2); w++) {
 			u32 pw = coreca7d_armed(core, NVCA7D_WINDOW_SET_PHYSICAL(w)) & 0xff;
 			if (pw)
 				continue;
