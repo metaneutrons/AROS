@@ -224,7 +224,7 @@ static uint32_t atom_get_src_int(atom_exec_context *ctx, uint8_t attr,
 		(*ptr)++;
 		/* get_unaligned_le32 avoids unaligned accesses from atombios
 		 * tables, noticed on a DEC Alpha. */
-		if (idx < ctx->ps_size)
+		if (idx < (unsigned int)ctx->ps_size)
 			val = get_unaligned_le32((u32 *)&ctx->ps[idx]);
 		else
 			pr_info("PS index out of range: %i > %i\n", idx, ctx->ps_size);
@@ -265,7 +265,7 @@ static uint32_t atom_get_src_int(atom_exec_context *ctx, uint8_t attr,
 			val = gctx->reg_block;
 			break;
 		default:
-			if (idx < ctx->ws_size)
+			if (idx < (unsigned int)ctx->ws_size)
 				val = ctx->ws[idx];
 			else
 				pr_info("WS index out of range: %i > %i\n", idx, ctx->ws_size);
@@ -285,7 +285,7 @@ static uint32_t atom_get_src_int(atom_exec_context *ctx, uint8_t attr,
 	case ATOM_ARG_FB:
 		idx = U8(*ptr);
 		(*ptr)++;
-		if ((gctx->fb_base + (idx * 4)) > gctx->scratch_size_bytes) {
+		if ((gctx->fb_base + (idx * 4)) > (unsigned int)gctx->scratch_size_bytes) {
 			DRM_ERROR("ATOM: fb read beyond scratch region: %d vs. %d\n",
 				  gctx->fb_base + (idx * 4), gctx->scratch_size_bytes);
 			val = 0;
@@ -502,7 +502,7 @@ static void atom_put_dst(atom_exec_context *ctx, int arg, uint8_t attr,
 		idx = U8(*ptr);
 		(*ptr)++;
 		DEBUG("PS[0x%02X]", idx);
-		if (idx >= ctx->ps_size) {
+		if (idx >= (unsigned int)ctx->ps_size) {
 			pr_info("PS index out of range: %i > %i\n", idx, ctx->ps_size);
 			return;
 		}
@@ -538,7 +538,7 @@ static void atom_put_dst(atom_exec_context *ctx, int arg, uint8_t attr,
 			gctx->reg_block = val;
 			break;
 		default:
-			if (idx >= ctx->ws_size) {
+			if (idx >= (unsigned int)ctx->ws_size) {
 				pr_info("WS index out of range: %i > %i\n", idx, ctx->ws_size);
 				return;
 			}
@@ -548,7 +548,7 @@ static void atom_put_dst(atom_exec_context *ctx, int arg, uint8_t attr,
 	case ATOM_ARG_FB:
 		idx = U8(*ptr);
 		(*ptr)++;
-		if ((gctx->fb_base + (idx * 4)) > gctx->scratch_size_bytes) {
+		if ((gctx->fb_base + (idx * 4)) > (unsigned int)gctx->scratch_size_bytes) {
 			DRM_ERROR("ATOM: fb write beyond scratch region: %d vs. %d\n",
 				  gctx->fb_base + (idx * 4), gctx->scratch_size_bytes);
 		} else
@@ -759,7 +759,7 @@ static void atom_op_jump(atom_exec_context *ctx, int *ptr, int arg)
 		SDEBUG("   taken: %s\n", str_yes_no(execute));
 	SDEBUG("   target: 0x%04X\n", target);
 	if (execute) {
-		if (ctx->last_jump == (ctx->start + target)) {
+		if (ctx->last_jump == ((unsigned int)(ctx->start + target))) {
 			cjiffies = jiffies;
 			if (time_after(cjiffies, ctx->last_jump_jiffies)) {
 				cjiffies -= ctx->last_jump_jiffies;
@@ -1327,10 +1327,10 @@ static void atom_index_iio(struct atom_context *ctx, int base)
 
 static void atom_get_vbios_name(struct atom_context *ctx)
 {
-	unsigned char *p_rom;
+	char *p_rom;
 	unsigned char str_num;
 	unsigned short off_to_vbios_str;
-	unsigned char *c_ptr;
+	char *c_ptr;
 	int name_size;
 	int i;
 
@@ -1344,7 +1344,7 @@ static void atom_get_vbios_name(struct atom_context *ctx)
 		off_to_vbios_str =
 			*(unsigned short *)(p_rom + OFFSET_TO_GET_ATOMBIOS_STRING_START);
 
-		c_ptr = (unsigned char *)(p_rom + off_to_vbios_str);
+		c_ptr = p_rom + off_to_vbios_str;
 	} else {
 		/* do not know where to find name */
 		memcpy(ctx->name, na, 7);
@@ -1367,7 +1367,7 @@ static void atom_get_vbios_name(struct atom_context *ctx)
 
 	name_size = strnlen(c_ptr, STRLEN_LONG - 1);
 	memcpy(ctx->name, c_ptr, name_size);
-	back = ctx->name + name_size;
+	back = (char *)ctx->name + name_size;
 	while ((*--back) == ' ')
 		;
 	*(back + 1) = '\0';
@@ -1500,8 +1500,8 @@ static void atom_get_vbios_version(struct atom_context *ctx)
 
 static void atom_get_vbios_build(struct atom_context *ctx)
 {
-	unsigned char *atom_rom_hdr;
-	unsigned char *str;
+	const char *atom_rom_hdr;
+	char *str;
 	uint16_t base, len;
 
 	base = CU16(ATOM_ROM_TABLE_PTR);
@@ -1517,7 +1517,7 @@ static void atom_get_vbios_build(struct atom_context *ctx)
 
 	len = min(atom_rom_hdr - str, STRLEN_NORMAL);
 	if (len)
-		strscpy(ctx->build_num, str, len);
+		strscpy((char *)ctx->build_num, str, len);
 }
 
 struct atom_context *amdgpu_atom_parse(struct card_info *card, void *bios)

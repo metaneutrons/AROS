@@ -546,7 +546,7 @@ int vmw_msg_ioctl(struct drm_device *dev, void *data,
 
 	length = strncpy_from_user(msg, (void __user *)((unsigned long)arg->send),
 				   MAX_USER_MSG_LENGTH);
-	if (length < 0 || length >= MAX_USER_MSG_LENGTH) {
+	if (length < 0 || (unsigned long)length >= MAX_USER_MSG_LENGTH) {
 		DRM_ERROR("Userspace message access failure.\n");
 		kfree(msg);
 		return -EINVAL;

@@ -25,14 +25,14 @@
 
 static const struct nvkm_mc_map
 gf100_mc_reset[] = {
-	{ 0x00020000, NVKM_ENGINE_MSPDEC },
-	{ 0x00008000, NVKM_ENGINE_MSVLD },
+	{ 0x00020000, NVKM_ENGINE_MSPDEC, .inst = 0 },
+	{ 0x00008000, NVKM_ENGINE_MSVLD, .inst = 0 },
 	{ 0x00002000, NVKM_SUBDEV_PMU, 0, true },
-	{ 0x00001000, NVKM_ENGINE_GR },
-	{ 0x00000100, NVKM_ENGINE_FIFO },
-	{ 0x00000080, NVKM_ENGINE_CE, 1 },
-	{ 0x00000040, NVKM_ENGINE_CE, 0 },
-	{ 0x00000002, NVKM_ENGINE_MSPPP },
+	{ 0x00001000, NVKM_ENGINE_GR, .inst = 0 },
+	{ 0x00000100, NVKM_ENGINE_FIFO, .inst = 0 },
+	{ 0x00000080, NVKM_ENGINE_CE, 1, .noauto = 0 },
+	{ 0x00000040, NVKM_ENGINE_CE, 0, .noauto = 0 },
+	{ 0x00000002, NVKM_ENGINE_MSPPP, .inst = 0 },
 	{}
 };
 
@@ -41,8 +41,8 @@ gf100_mc_intrs[] = {
 	{ NVKM_ENGINE_DISP    , 0, 0, 0x04000000, true },
 	{ NVKM_ENGINE_MSPDEC  , 0, 0, 0x00020000, true },
 	{ NVKM_ENGINE_MSVLD   , 0, 0, 0x00008000, true },
-	{ NVKM_ENGINE_GR      , 0, 0, 0x00001000 },
-	{ NVKM_ENGINE_FIFO    , 0, 0, 0x00000100 },
+	{ NVKM_ENGINE_GR      , 0, 0, 0x00001000, .legacy = 0 },
+	{ NVKM_ENGINE_FIFO    , 0, 0, 0x00000100, .legacy = 0 },
 	{ NVKM_ENGINE_CE      , 1, 0, 0x00000040, true },
 	{ NVKM_ENGINE_CE      , 0, 0, 0x00000020, true },
 	{ NVKM_ENGINE_MSPPP   , 0, 0, 0x00000001, true },

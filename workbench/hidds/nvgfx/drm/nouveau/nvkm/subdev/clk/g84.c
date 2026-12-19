@@ -30,13 +30,13 @@ g84_clk = {
 	.prog = nv50_clk_prog,
 	.tidy = nv50_clk_tidy,
 	.domains = {
-		{ nv_clk_src_crystal, 0xff },
-		{ nv_clk_src_href   , 0xff },
+		{ nv_clk_src_crystal, 0xff, .flags = 0 },
+		{ nv_clk_src_href   , 0xff, .flags = 0 },
 		{ nv_clk_src_core   , 0xff, 0, "core", 1000 },
 		{ nv_clk_src_shader , 0xff, 0, "shader", 1000 },
 		{ nv_clk_src_mem    , 0xff, 0, "memory", 1000 },
-		{ nv_clk_src_vdec   , 0xff },
-		{ nv_clk_src_max }
+		{ nv_clk_src_vdec   , 0xff, .flags = 0 },
+		{ nv_clk_src_max, .bios = 0 }
 	}
 };
 

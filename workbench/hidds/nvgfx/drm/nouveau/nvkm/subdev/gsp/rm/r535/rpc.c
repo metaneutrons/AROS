@@ -180,9 +180,9 @@ r535_gsp_msgq_wait(struct nvkm_gsp *gsp, u32 gsp_rpc_len, int *ptime)
 		wptr = *gsp->msgq.wptr;
 
 		used = wptr + gsp->msgq.cnt - rptr;
-		if (used >= gsp->msgq.cnt)
+		if ((unsigned int)used >= gsp->msgq.cnt)
 			used -= gsp->msgq.cnt;
-		if (used >= size)
+		if ((unsigned int)used >= size)
 			break;
 
 		usleep_range(1, 2);
@@ -473,7 +473,7 @@ r535_gsp_cmdq_push(struct nvkm_gsp *gsp, void *rpc)
 			compat_dma_sync_for_cpu(gsp->cmdq.rptr, sizeof(*gsp->cmdq.rptr));
 #endif
 			free = *gsp->cmdq.rptr + gsp->cmdq.cnt - wptr - 1;
-			if (free >= gsp->cmdq.cnt)
+			if ((unsigned int)free >= gsp->cmdq.cnt)
 				free -= gsp->cmdq.cnt;
 			if (free >= 1)
 				break;
@@ -542,7 +542,7 @@ r535_gsp_msg_done(struct nvkm_gsp *gsp, struct nvfw_gsp_rpc *msg)
 static void
 r535_gsp_msg_dump(struct nvkm_gsp *gsp, struct nvfw_gsp_rpc *msg, int lvl)
 {
-	if (gsp->subdev.debug >= lvl) {
+	if (gsp->subdev.debug >= (unsigned int)lvl) {
 		nvkm_printk__(&gsp->subdev, lvl, info,
 			      "msg fn:%d len:0x%x/0x%zx res:0x%x resp:0x%x\n",
 			      msg->function, msg->length, msg->length - sizeof(*msg),
@@ -580,7 +580,7 @@ retry:
 
 	r535_gsp_msg_dump(gsp, rpc, NV_DBG_TRACE);
 
-	if (fn && rpc->function == fn) {
+	if (fn && rpc->function == (unsigned int)fn) {
 		if (gsp_rpc_len) {
 			if (rpc->length < gsp_rpc_len) {
 				nvkm_error(subdev, "rpc len %d < %d\n",
@@ -627,7 +627,7 @@ r535_gsp_msg_ntfy_add(struct nvkm_gsp *gsp, u32 fn, nvkm_gsp_msg_ntfy_func func,
 	int ret = 0;
 
 	mutex_lock(&gsp->msgq.mutex);
-	if (WARN_ON(gsp->msgq.ntfy_nr >= ARRAY_SIZE(gsp->msgq.ntfy))) {
+	if (WARN_ON((size_t)(gsp->msgq.ntfy_nr) >= ARRAY_SIZE(gsp->msgq.ntfy))) {
 		ret = -ENOSPC;
 	} else {
 		gsp->msgq.ntfy[gsp->msgq.ntfy_nr].fn = fn;

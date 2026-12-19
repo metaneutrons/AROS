@@ -301,7 +301,7 @@ int amdgpu_xgmi_get_ext_link(struct amdgpu_device *adev, int link_num)
 	switch (amdgpu_ip_version(adev, XGMI_HWIP, 0)) {
 	case IP_VERSION(6, 4, 0):
 	case IP_VERSION(6, 4, 1):
-		if (link_num < ARRAY_SIZE(link_map_6_4_x))
+		if ((size_t)link_num < ARRAY_SIZE(link_map_6_4_x))
 			return link_map_6_4_x[link_num];
 		break;
 	default:
@@ -463,7 +463,7 @@ static ssize_t amdgpu_xgmi_show_num_hops(struct device *dev,
 	struct psp_xgmi_topology_info *top = &adev->psp.xgmi_context.top_info;
 	int i;
 
-	for (i = 0; i < top->num_nodes; i++)
+	for (i = 0; (unsigned int)i < top->num_nodes; i++)
 		sprintf(buf + 3 * i, "%02x ", top->nodes[i].num_hops);
 
 	return sysfs_emit(buf, "%s\n", buf);
@@ -478,7 +478,7 @@ static ssize_t amdgpu_xgmi_show_num_links(struct device *dev,
 	struct psp_xgmi_topology_info *top = &adev->psp.xgmi_context.top_info;
 	int i;
 
-	for (i = 0; i < top->num_nodes; i++)
+	for (i = 0; (unsigned int)i < top->num_nodes; i++)
 		sprintf(buf + 3 * i, "%02x ", top->nodes[i].num_links);
 
 	return sysfs_emit(buf, "%s\n", buf);
@@ -498,17 +498,17 @@ static ssize_t amdgpu_xgmi_show_connected_port_num(struct device *dev,
 	 * it in the port num info output in the sysfs for easy reading.
 	 * it is NOT the one retrieved from xgmi ta.
 	 */
-	for (i = 0; i < top->num_nodes; i++) {
+	for (i = 0; (unsigned int)i < top->num_nodes; i++) {
 		if (top->nodes[i].node_id == adev->gmc.xgmi.node_id) {
 			current_node = i;
 			break;
 		}
 	}
 
-	if (i == top->num_nodes)
+	if ((unsigned int)i == top->num_nodes)
 		return -EINVAL;
 
-	for (i = 0; i < top->num_nodes; i++) {
+	for (i = 0; (unsigned int)i < top->num_nodes; i++) {
 		for (j = 0; j < top->nodes[i].num_links; j++)
 			/* node id in sysfs starts from 1 rather than 0 so +1 here */
 			size += sysfs_emit_at(buf, size, "%02x:%02x ->  %02x:%02x\n", current_node + 1,
@@ -857,7 +857,7 @@ int amdgpu_xgmi_get_hops_count(struct amdgpu_device *adev,
 	if (!adev->gmc.xgmi.supported)
 		return 0;
 
-	for (i = 0 ; i < top->num_nodes; ++i)
+	for (i = 0 ; (unsigned int)i < top->num_nodes; ++i)
 		if (top->nodes[i].node_id == peer_adev->gmc.xgmi.node_id)
 			return top->nodes[i].num_hops & num_hops_mask;
 
@@ -893,7 +893,7 @@ int amdgpu_xgmi_get_bandwidth(struct amdgpu_device *adev, struct amdgpu_device *
 		struct psp_xgmi_topology_info *top = &adev->psp.xgmi_context.top_info;
 		int i;
 
-		for (i = 0 ; i < top->num_nodes; ++i) {
+		for (i = 0 ; (unsigned int)i < top->num_nodes; ++i) {
 			if (top->nodes[i].node_id != peer_adev->gmc.xgmi.node_id)
 				continue;
 
@@ -925,7 +925,7 @@ bool amdgpu_xgmi_get_is_sharing_enabled(struct amdgpu_device *adev,
 	if (!amdgpu_sriov_vf(adev))
 		return true;
 
-	for (i = 0 ; i < top->num_nodes; ++i)
+	for (i = 0 ; (unsigned int)i < top->num_nodes; ++i)
 		if (top->nodes[i].node_id == peer_adev->gmc.xgmi.node_id)
 			return !!top->nodes[i].is_sharing_enabled;
 
@@ -964,9 +964,9 @@ static void amdgpu_xgmi_fill_topology_info(struct amdgpu_device *adev,
 	struct psp_xgmi_topology_info *top_info = &adev->psp.xgmi_context.top_info;
 	struct psp_xgmi_topology_info *peer_info = &peer_adev->psp.xgmi_context.top_info;
 
-	for (int i = 0; i < peer_info->num_nodes; i++) {
+	for (int i = 0; (unsigned int)i < peer_info->num_nodes; i++) {
 		if (peer_info->nodes[i].node_id == adev->gmc.xgmi.node_id) {
-			for (int j = 0; j < top_info->num_nodes; j++) {
+			for (int j = 0; (unsigned int)j < top_info->num_nodes; j++) {
 				if (top_info->nodes[j].node_id == peer_adev->gmc.xgmi.node_id) {
 					peer_info->nodes[i].num_hops = top_info->nodes[j].num_hops;
 					peer_info->nodes[i].is_sharing_enabled =
@@ -1184,7 +1184,7 @@ static int xgmi_v6_4_0_aca_bank_parser(struct aca_handle *handle, struct aca_ban
 	status = bank->regs[ACA_REG_IDX_STATUS];
 	ext_error_code = ACA_REG__STATUS__ERRORCODEEXT(status);
 
-	error_str = ext_error_code < ARRAY_SIZE(xgmi_v6_4_0_ras_error_code_ext) ?
+	error_str = (size_t)ext_error_code < ARRAY_SIZE(xgmi_v6_4_0_ras_error_code_ext) ?
 		xgmi_v6_4_0_ras_error_code_ext[ext_error_code] : NULL;
 	if (error_str)
 		dev_info(adev->dev, "%s detected\n", error_str);
@@ -1316,7 +1316,7 @@ static void xgmi_v6_4_0_reset_error_count(struct amdgpu_device *adev, int xgmi_i
 {
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(xgmi_v6_4_0_mca_base_array); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(xgmi_v6_4_0_mca_base_array); i++)
 		__xgmi_v6_4_0_reset_error_count(adev, xgmi_inst, xgmi_v6_4_0_mca_base_array[i]);
 }
 
@@ -1377,7 +1377,7 @@ static int amdgpu_xgmi_query_pcs_error_status(struct amdgpu_device *adev,
 
 	/* query xgmi/walf pcs error status,
 	 * only ue is supported */
-	for (i = 0; value && i < field_array_size; i++) {
+	for (i = 0; value && (unsigned int)i < field_array_size; i++) {
 		ue_cnt = (value &
 				pcs_ras_fields[i].pcs_err_mask) >>
 				pcs_ras_fields[i].pcs_err_shift;
@@ -1411,14 +1411,14 @@ static void amdgpu_xgmi_legacy_query_ras_error_count(struct amdgpu_device *adev,
 	switch (adev->asic_type) {
 	case CHIP_ARCTURUS:
 		/* check xgmi pcs error */
-		for (i = 0; i < ARRAY_SIZE(xgmi_pcs_err_status_reg_arct); i++) {
+		for (i = 0; (size_t)i < ARRAY_SIZE(xgmi_pcs_err_status_reg_arct); i++) {
 			data = RREG32_PCIE(xgmi_pcs_err_status_reg_arct[i]);
 			if (data)
 				amdgpu_xgmi_query_pcs_error_status(adev, data,
 						mask_data, &ue_cnt, &ce_cnt, true, false);
 		}
 		/* check wafl pcs error */
-		for (i = 0; i < ARRAY_SIZE(wafl_pcs_err_status_reg_arct); i++) {
+		for (i = 0; (size_t)i < ARRAY_SIZE(wafl_pcs_err_status_reg_arct); i++) {
 			data = RREG32_PCIE(wafl_pcs_err_status_reg_arct[i]);
 			if (data)
 				amdgpu_xgmi_query_pcs_error_status(adev, data,
@@ -1427,14 +1427,14 @@ static void amdgpu_xgmi_legacy_query_ras_error_count(struct amdgpu_device *adev,
 		break;
 	case CHIP_VEGA20:
 		/* check xgmi pcs error */
-		for (i = 0; i < ARRAY_SIZE(xgmi_pcs_err_status_reg_vg20); i++) {
+		for (i = 0; (size_t)i < ARRAY_SIZE(xgmi_pcs_err_status_reg_vg20); i++) {
 			data = RREG32_PCIE(xgmi_pcs_err_status_reg_vg20[i]);
 			if (data)
 				amdgpu_xgmi_query_pcs_error_status(adev, data,
 						mask_data, &ue_cnt, &ce_cnt, true, false);
 		}
 		/* check wafl pcs error */
-		for (i = 0; i < ARRAY_SIZE(wafl_pcs_err_status_reg_vg20); i++) {
+		for (i = 0; (size_t)i < ARRAY_SIZE(wafl_pcs_err_status_reg_vg20); i++) {
 			data = RREG32_PCIE(wafl_pcs_err_status_reg_vg20[i]);
 			if (data)
 				amdgpu_xgmi_query_pcs_error_status(adev, data,
@@ -1443,7 +1443,7 @@ static void amdgpu_xgmi_legacy_query_ras_error_count(struct amdgpu_device *adev,
 		break;
 	case CHIP_ALDEBARAN:
 		/* check xgmi3x16 pcs error */
-		for (i = 0; i < ARRAY_SIZE(xgmi3x16_pcs_err_status_reg_aldebaran); i++) {
+		for (i = 0; (size_t)i < ARRAY_SIZE(xgmi3x16_pcs_err_status_reg_aldebaran); i++) {
 			data = RREG32_PCIE(xgmi3x16_pcs_err_status_reg_aldebaran[i]);
 			mask_data =
 				RREG32_PCIE(xgmi3x16_pcs_err_noncorrectable_mask_reg_aldebaran[i]);
@@ -1452,7 +1452,7 @@ static void amdgpu_xgmi_legacy_query_ras_error_count(struct amdgpu_device *adev,
 						mask_data, &ue_cnt, &ce_cnt, true, true);
 		}
 		/* check wafl pcs error */
-		for (i = 0; i < ARRAY_SIZE(walf_pcs_err_status_reg_aldebaran); i++) {
+		for (i = 0; (size_t)i < ARRAY_SIZE(walf_pcs_err_status_reg_aldebaran); i++) {
 			data = RREG32_PCIE(walf_pcs_err_status_reg_aldebaran[i]);
 			mask_data =
 				RREG32_PCIE(walf_pcs_err_noncorrectable_mask_reg_aldebaran[i]);
@@ -1470,7 +1470,7 @@ static void amdgpu_xgmi_legacy_query_ras_error_count(struct amdgpu_device *adev,
 	case IP_VERSION(6, 4, 0):
 	case IP_VERSION(6, 4, 1):
 		/* check xgmi3x16 pcs error */
-		for (i = 0; i < ARRAY_SIZE(xgmi3x16_pcs_err_status_reg_v6_4); i++) {
+		for (i = 0; (size_t)i < ARRAY_SIZE(xgmi3x16_pcs_err_status_reg_v6_4); i++) {
 			data = RREG32_PCIE(xgmi3x16_pcs_err_status_reg_v6_4[i]);
 			mask_data =
 				RREG32_PCIE(xgmi3x16_pcs_err_noncorrectable_mask_reg_v6_4[i]);
@@ -1498,7 +1498,7 @@ static enum aca_error_type xgmi_v6_4_0_pcs_mca_get_error_type(struct amdgpu_devi
 
 	ext_error_code = ACA_REG__STATUS__ERRORCODEEXT(status);
 
-	error_str = ext_error_code < ARRAY_SIZE(xgmi_v6_4_0_ras_error_code_ext) ?
+	error_str = (size_t)ext_error_code < ARRAY_SIZE(xgmi_v6_4_0_ras_error_code_ext) ?
 		xgmi_v6_4_0_ras_error_code_ext[ext_error_code] : NULL;
 	if (error_str)
 		dev_info(adev->dev, "%s detected\n", error_str);
@@ -1547,7 +1547,7 @@ static void xgmi_v6_4_0_query_error_count(struct amdgpu_device *adev, int xgmi_i
 	};
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(xgmi_v6_4_0_mca_base_array); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(xgmi_v6_4_0_mca_base_array); i++)
 		__xgmi_v6_4_0_query_error_count(adev, &mcm_info, xgmi_v6_4_0_mca_base_array[i], err_data);
 }
 
@@ -1698,7 +1698,7 @@ int amdgpu_xgmi_reset_on_init(struct amdgpu_device *adev)
 	mutex_lock(&hive->hive_lock);
 	num_devs = atomic_read(&hive->number_devices);
 	reset_scheduled = false;
-	if (num_devs == adev->gmc.xgmi.num_physical_nodes) {
+	if ((unsigned int)num_devs == adev->gmc.xgmi.num_physical_nodes) {
 		amdgpu_xgmi_schedule_reset_on_init(hive);
 		reset_scheduled = true;
 	}

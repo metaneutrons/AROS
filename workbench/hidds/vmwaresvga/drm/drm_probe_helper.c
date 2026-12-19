@@ -374,7 +374,7 @@ retry:
 	if (WARN_ON(ret < 0))
 		ret = connector_status_unknown;
 
-	if (ret != connector->status)
+	if ((unsigned int)ret != connector->status)
 		connector->epoch_counter += 1;
 
 	drm_modeset_drop_locks(&ctx);
@@ -410,7 +410,7 @@ drm_helper_probe_detect(struct drm_connector *connector,
 
 	ret = detect_connector_status(connector, ctx, force);
 
-	if (ret != connector->status)
+	if ((unsigned int)ret != connector->status)
 		connector->epoch_counter += 1;
 
 	return ret;
