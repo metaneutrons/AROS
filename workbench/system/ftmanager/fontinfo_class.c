@@ -3,6 +3,7 @@
 #define NO_INLINE_STDARG
 
 #include <aros/debug.h>
+#include <aros/text.h>
 #include <exec/types.h>
 #include <diskfont/diskfonttag.h>
 #define MUI_OBSOLETE
@@ -22,17 +23,19 @@
 struct CycleToStringP
 {
     Object *String;
-    int NumValues;
+    IPTR NumValues;
     const UBYTE *Values;
 };
 
-AROS_UFH3(void, CycleToString,
+AROS_UFH3(IPTR, CycleToString,
         AROS_UFHA(struct Hook *, hook, A0),
-        AROS_UFHA(Object *, cycle, A2),
-        AROS_UFHA(struct CycleToStringP *, p, A1))
+        AROS_UFHA(APTR, obj, A2),
+        AROS_UFHA(APTR, msg, A1))
 {
     AROS_USERFUNC_INIT
 
+    Object *cycle = obj;
+    struct CycleToStringP *p = msg;
     IPTR entry = 0;
     Object *str = p->String;
 
@@ -49,17 +52,19 @@ AROS_UFH3(void, CycleToString,
                 TAG_END);
     }
 
+    return 0;
+
     AROS_USERFUNC_EXIT
 }
 
 
-struct Hook CycleToStringHook = { {NULL, NULL}, UFHN(CycleToString) };
+struct Hook CycleToStringHook = { {NULL, NULL}, UFHN(CycleToString), NULL, NULL };
 
 
 struct IntegerBoundsP
 {
-    LONG Min;
-    LONG Max;
+    SIPTR Min;
+    SIPTR Max;
 };
 
 void InitFontSizeArray(UWORD sizes[OT_MAXAVAILSIZES]) {
@@ -71,16 +76,19 @@ void InitFontSizeArray(UWORD sizes[OT_MAXAVAILSIZES]) {
     sizes[5] = AROS_WORD2BE(30);
 }
 
-AROS_UFH3(void, IntegerBounds,
+AROS_UFH3(IPTR, IntegerBounds,
         AROS_UFHA(struct Hook *, hook, A0),
-        AROS_UFHA(Object *, obj, A2),
-        AROS_UFHA(struct IntegerBoundsP *, p, A1))
+        AROS_UFHA(APTR, obj, A2),
+        AROS_UFHA(APTR, msg, A1))
 {
     AROS_USERFUNC_INIT
 
-    IPTR t = 0;
+    struct IntegerBoundsP *p = msg;
+    IPTR value = 0;
+    SIPTR t;
 
-    get(obj, MUIA_String_Integer, &t);
+    get(obj, MUIA_String_Integer, &value);
+    t = (LONG)value;
     if (t < p->Min)
     {
         set(obj, MUIA_String_Integer, p->Min);
@@ -90,20 +98,23 @@ AROS_UFH3(void, IntegerBounds,
         set(obj, MUIA_String_Integer, p->Max);
     }
 
+    return 0;
+
     AROS_USERFUNC_EXIT
 }
 
 
-struct Hook IntegerBoundsHook = { {NULL, NULL}, UFHN(IntegerBounds) };
+struct Hook IntegerBoundsHook = { {NULL, NULL}, UFHN(IntegerBounds), NULL, NULL };
 
 
-AROS_UFH3(void, Metric,
+AROS_UFH3(IPTR, Metric,
         AROS_UFHA(struct Hook *, hook, A0),
-        AROS_UFHA(Object *, obj, A2),
-        AROS_UFHA(Object **, p, A1))
+        AROS_UFHA(APTR, obj, A2),
+        AROS_UFHA(APTR, msg, A1))
 {
     AROS_USERFUNC_INIT
 
+    Object **p = msg;
     IPTR t = 0;
     ULONG state;
     int k;
@@ -115,11 +126,13 @@ AROS_UFH3(void, Metric,
         set(p[k], MUIA_Disabled, state);
     }
 
+    return 0;
+
     AROS_USERFUNC_EXIT
 }
 
 
-struct Hook MetricHook = { {NULL, NULL}, UFHN(Metric) };
+struct Hook MetricHook = { {NULL, NULL}, UFHN(Metric), NULL, NULL };
 
 struct MUI_CustomClass *FontInfoClass = NULL;
 
@@ -748,12 +761,12 @@ ULONG fiWriteFiles(FontInfoData *dat, STRPTR base, STRPTR target_dir, ULONG nr_t
   D(bug("target_dir: %s\n", target_dir));
   if(target_dir)
   {
-      strncpy(path, target_dir, 230); /* hmm */
-      AddPart(path, base, 250); /* leave at least space for .otag and .font */
+      strncpy(path, AROS_CSTR(target_dir), 230); /* hmm */
+      AddPart(AROS_STRPTR_BUFFER(path), base, 250); /* leave at least space for .otag and .font */
   }
   else
   {
-      strncpy(path, base, 250);
+      strncpy(path, AROS_CSTR(base), 250);
   }
 
   olddir = CurrentDir(destdir);
