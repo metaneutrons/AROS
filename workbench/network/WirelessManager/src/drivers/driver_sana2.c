@@ -449,9 +449,13 @@ static int wpa_driver_sana2_associate(
 		{S2INFO_AuthTypes, params->auth_alg},
 		/* The PMK, only for a device that runs the 4-way handshake (see
 		 * get_capa); when we run it ourselves wpa_supplicant leaves psk
-		 * NULL. The passphrase is not sent: the PMK is the key. */
+		 * NULL. For PSK the passphrase is not sent: the PMK is the key. */
 		{(params->psk != NULL) ? S2INFO_PMK : TAG_IGNORE,
 			(UPINT)params->psk},
+		/* The SAE password, only for a device that runs SAE; no PMK then. */
+		{(params->passphrase != NULL &&
+			params->key_mgmt_suite == KEY_MGMT_SAE) ?
+			S2INFO_Passphrase : TAG_IGNORE, (UPINT)params->passphrase},
 		{TAG_END, 0}};
 
 	if (ssid == NULL) {
@@ -554,9 +558,13 @@ static int wpa_driver_sana2_get_capa(void *priv, struct wpa_driver_capa *capa)
 	 * BCME_UNSUPPORTED - which is also how brcmfmac and OpenBSD's bwfm do it. */
 	request->ios2_Req.io_Command = S2_GETWIRELESSCAPS;
 	request->ios2_StatData = &wireless_caps;
-	if (DoIO((APTR)request) == 0
-		&& (wireless_caps & S2WCAPF_4WAY_HANDSHAKE_STA_PSK) != 0)
-		capa->flags |= WPA_DRIVER_FLAGS_PSK_OFFLOAD_STA;
+	if (DoIO((APTR)request) == 0)
+	{
+		if ((wireless_caps & S2WCAPF_4WAY_HANDSHAKE_STA_PSK) != 0)
+			capa->flags |= WPA_DRIVER_FLAGS_PSK_OFFLOAD_STA;
+		if ((wireless_caps & S2WCAPF_SAE_OFFLOAD_STA) != 0)
+			capa->flags |= WPA_DRIVER_FLAGS_SAE_OFFLOAD_STA;
+	}
 	request->ios2_StatData = NULL;
 
 	return 0;
