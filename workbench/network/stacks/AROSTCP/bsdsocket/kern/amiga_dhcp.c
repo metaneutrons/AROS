@@ -1,5 +1,6 @@
 #include <conf.h>
 
+#include <aros/text.h>
 #include <dos/dos.h>
 #include <proto/dos.h>
 #include <kern/amiga_gui.h>
@@ -29,14 +30,14 @@
 void run_dhclient(struct ifnet *ifp)
 {
     if(ifp->if_data.ifi_aros_usedhcp)
-        netservice_resume("dhcp");
+        netservice_resume(AROS_CONST_STRPTR("dhcp"));
 }
 void kill_dhclient(struct ifnet *ifp)       { (void)ifp; }
 #if INET6 && DHCP6
 void run_dhclient6(struct ifnet *ifp)
 {
     if(ifp->if_data.ifi_aros_usedhcp6)
-        netservice_resume("dhcp");
+        netservice_resume(AROS_CONST_STRPTR("dhcp"));
 }
 void kill_dhclient6(struct ifnet *ifp)      { (void)ifp; }
 #endif

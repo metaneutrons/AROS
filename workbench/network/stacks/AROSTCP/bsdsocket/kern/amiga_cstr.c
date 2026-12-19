@@ -123,8 +123,8 @@ LONG
 CS_Alloc(struct CSource *reply, size_t size)
 {
     /* do we have enough space? */
-    if(reply->CS_Length < size) {
-        char *buffer;
+    if((size_t)reply->CS_Length < size) {
+        UBYTE *buffer;
         if((buffer = bsd_malloc(size, M_TEMP, 0)) == NULL) {
             return 0;
         }

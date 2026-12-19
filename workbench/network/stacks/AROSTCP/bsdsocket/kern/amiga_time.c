@@ -22,6 +22,8 @@
 
 #include <conf.h>
 
+#include <aros/text.h>
+
 #include <sys/param.h>
 #include <sys/systm.h>
 #include <sys/synch.h>
@@ -353,7 +355,7 @@ timer_init(void)
              * 70 under load, and the delayed ACKs and the retransmission
              * deadlines with it.
              */
-            error = OpenDevice(TIMERNAME, UNIT_MICROHZ,
+            error = OpenDevice(AROS_CONST_STRPTR(TIMERNAME), UNIT_MICROHZ,
                                (struct IORequest *)timerIORequest, 0);
             if(error == 0) {
                 /*

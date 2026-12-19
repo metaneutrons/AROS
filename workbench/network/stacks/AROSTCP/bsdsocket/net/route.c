@@ -163,8 +163,7 @@ rtinitheads()
  * Packet routing routines.
  */
 void
-rtalloc(ro)
-register struct route *ro;
+rtalloc(register struct route *ro)
 {
     if(ro->ro_rt && ro->ro_rt->rt_ifp && (ro->ro_rt->rt_flags & RTF_UP))
         return;				 /* XXX */
@@ -172,9 +171,7 @@ register struct route *ro;
 }
 
 struct rtentry *
-rtalloc1(dst, report)
-register struct sockaddr *dst;
-int  report;
+rtalloc1(register struct sockaddr *dst, int report)
 {
     register struct radix_node_head *rnh;
     register struct rtentry *rt;
@@ -211,8 +208,7 @@ miss:
 }
 
 void
-rtfree(rt)
-register struct rtentry *rt;
+rtfree(register struct rtentry *rt)
 {
     if(rt == 0)
         panic("rtfree");
@@ -235,10 +231,9 @@ register struct rtentry *rt;
  *
  */
 void
-rtredirect(dst, gateway, netmask, flags, src, rtp)
-struct sockaddr *dst, *gateway, *netmask, *src;
-int flags;
-struct rtentry **rtp;
+rtredirect(struct sockaddr *dst, struct sockaddr *gateway,
+           struct sockaddr *netmask, int flags, struct sockaddr *src,
+           struct rtentry **rtp)
 {
     register struct rtentry *rt = NULL;
     int error = 0;
@@ -322,9 +317,7 @@ done:
 * Routing table ioctl interface.
 */
 int
-rtioctl(req, data)
-int req;
-caddr_t data;
+rtioctl(int req, caddr_t data)
 {
 #if !defined(COMPAT_43) && !defined(AMITCP)
     return (EOPNOTSUPP);
@@ -333,9 +326,9 @@ caddr_t data;
     int error;
     struct sockaddr netmask;
 
-    if(req == SIOCADDRT)
+    if((unsigned int)req == SIOCADDRT)
         req = RTM_ADD;
-    else if(req == SIOCDELRT)
+    else if((unsigned int)req == SIOCDELRT)
         req = RTM_DELETE;
     else
         return (EINVAL);
@@ -402,9 +395,7 @@ caddr_t data;
 }
 
 struct ifaddr *
-ifa_ifwithroute(flags, dst, gateway)
-int	flags;
-struct sockaddr	*dst, *gateway;
+ifa_ifwithroute(int flags, struct sockaddr *dst, struct sockaddr *gateway)
 {
     register struct ifaddr *ifa;
 
@@ -488,10 +479,8 @@ struct sockaddr	*dst, *gateway;
 #define ROUNDUP(a) (a>0 ? (1 + (((a) - 1) | (sizeof(long) - 1))) : sizeof(long))
 
 int
-rtrequest(req, dst, gateway, netmask, flags, ret_nrt)
-int req, flags;
-struct sockaddr *dst, *gateway, *netmask;
-struct rtentry **ret_nrt;
+rtrequest(int req, struct sockaddr *dst, struct sockaddr *gateway,
+          struct sockaddr *netmask, int flags, struct rtentry **ret_nrt)
 {
     int len, error = 0;
     spl_t s = splnet();
@@ -584,8 +573,8 @@ bad:
 }
 
 void
-rt_maskedcopy(src, dst, netmask)
-struct sockaddr *src, *dst, *netmask;
+rt_maskedcopy(struct sockaddr *src, struct sockaddr *dst,
+              struct sockaddr *netmask)
 {
     register u_char *cp1 = (u_char *)src;
     register u_char *cp2 = (u_char *)dst;
@@ -608,9 +597,7 @@ struct sockaddr *src, *dst, *netmask;
  * for an interface.
  */
 int
-rtinit(ifa, cmd, flags)
-register struct ifaddr *ifa;
-int cmd, flags;
+rtinit(register struct ifaddr *ifa, int cmd, int flags)
 {
     register struct rtentry *rt;
     register struct sockaddr *dst;
@@ -669,10 +656,8 @@ int cmd, flags;
  * elsewhere in this file), so the cast below is the same idiom.
  */
 static struct rtentry *
-rt_find_ifroute(rn, ifp, ifa)
-register struct radix_node *rn;
-struct ifnet *ifp;
-struct ifaddr *ifa;
+rt_find_ifroute(register struct radix_node *rn, struct ifnet *ifp,
+                struct ifaddr *ifa)
 {
     struct rtentry *rt;
 
@@ -710,10 +695,7 @@ struct ifaddr *ifa;
  * stops the loop if a route cannot be removed rather than spinning on it.
  */
 static void
-rt_purge(ifp, ifa, af)
-struct ifnet *ifp;
-struct ifaddr *ifa;
-int af;
+rt_purge(struct ifnet *ifp, struct ifaddr *ifa, int af)
 {
     register struct radix_node_head *rnh;
     spl_t s = splnet();
@@ -743,9 +725,7 @@ int af;
 }
 
 void
-rt_purgeif(ifp, af)
-struct ifnet *ifp;
-int af;
+rt_purgeif(struct ifnet *ifp, int af)
 {
     rt_purge(ifp, (struct ifaddr *)0, af);
 }
@@ -756,8 +736,7 @@ int af;
  * behind would call ifa_rtrequest on freed memory when it is deleted.
  */
 void
-rt_purgeifa(ifa)
-struct ifaddr *ifa;
+rt_purgeifa(struct ifaddr *ifa)
 {
     rt_purge((struct ifnet *)0, ifa, AF_UNSPEC);
 }
