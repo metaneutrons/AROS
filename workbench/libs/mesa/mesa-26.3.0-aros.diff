@@ -9152,3 +9152,28 @@ diff -ruN mesa-26.3.0/src/util/libsync.h mesa-26.3.0.aros/src/util/libsync.h
 +#else
 @@ -38,0 +43 @@
 +#endif
+diff -ruN mesa-26.3.0/src/amd/addrlib/src/r800/siaddrlib.cpp mesa-26.3.0.aros/src/amd/addrlib/src/r800/siaddrlib.cpp
+--- mesa-26.3.0/src/amd/addrlib/src/r800/siaddrlib.cpp
++++ mesa-26.3.0.aros/src/amd/addrlib/src/r800/siaddrlib.cpp
+@@ -3233,21 +3233,18 @@
+                 ADDR_ASSERT(numSamples >= 4);
+ 
+                 bpp          = 2;
+-                numSamples   = numSamples;
+             }
+             else if (numFrags == 4)
+             {
+                 ADDR_ASSERT(numSamples >= 4);
+ 
+                 bpp          = 4;
+-                numSamples   = numSamples;
+             }
+             else // numFrags == 8
+             {
+                 ADDR_ASSERT(numSamples == 16);
+ 
+                 bpp          = 4;
+-                numSamples   = numSamples;
+             }
+         }
+         else
