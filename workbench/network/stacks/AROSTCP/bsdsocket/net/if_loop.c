@@ -165,11 +165,8 @@ void loconfig()
 }
 
 int
-looutput(ifp, m, dst, rt)
-struct ifnet *ifp;
-register struct mbuf *m;
-struct sockaddr *dst;
-register struct rtentry *rt;
+looutput(struct ifnet *ifp, register struct mbuf *m, struct sockaddr *dst,
+         register struct rtentry *rt)
 {
     int isr;
     spl_t s;

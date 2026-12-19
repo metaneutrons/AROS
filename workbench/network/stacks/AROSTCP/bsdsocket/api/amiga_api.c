@@ -31,6 +31,7 @@
 
 #include <aros/libcall.h>
 #include <aros/asmcall.h>
+#include <aros/text.h>
 #include <utility/hooks.h>
 #include <libraries/bsdsocket.h>	/* struct ErrorHookMsg */
 
@@ -73,18 +74,18 @@
 /*
  *  Semaphore to prevent simultaneous access to library functions.
  */
-struct SignalSemaphore syscall_semaphore = { {0} };
+struct SignalSemaphore syscall_semaphore = { .ss_NestCount = 0 };
 /* the fence's gate, the calls' lock and its gate (api/amiga_api.h) */
-struct SignalSemaphore syscall_gate = { {0} };
-struct SignalSemaphore api_semaphore = { {0} };
-struct SignalSemaphore api_gate = { {0} };
+struct SignalSemaphore syscall_gate = { .ss_NestCount = 0 };
+struct SignalSemaphore api_semaphore = { .ss_NestCount = 0 };
+struct SignalSemaphore api_gate = { .ss_NestCount = 0 };
 
 /*
  *  Protects socketBaseList and the master bases' lib_OpenCnt. Exec only
  *  Forbid()s around Open/Close, which does not exclude other CPUs.
  *  Leaf lock: take nothing else while holding it.
  */
-struct SignalSemaphore baselist_semaphore = { {0} };
+struct SignalSemaphore baselist_semaphore = { .ss_NestCount = 0 };
 
 /*
  *  some globals.
@@ -198,7 +199,7 @@ static BOOL openSleepTimer(struct SocketWaiter *w)
                CreateIORequest(w->timerPort, sizeof(struct timerequest));
     if(w->timer == NULL)
         return FALSE;
-    if(OpenDevice(TIMERNAME, SLEEP_TIMER_UNIT,
+    if(OpenDevice(AROS_CONST_STRPTR(TIMERNAME), SLEEP_TIMER_UNIT,
                   (struct IORequest *)w->timer, 0) != 0)
         return FALSE;
     /*
@@ -258,7 +259,7 @@ static struct SocketWaiter *newLentWaiter(void)
     w->timer = (struct timerequest *)
                CreateIORequest(w->timerPort, sizeof(struct timerequest));
     if(w->timer == NULL ||
-            OpenDevice(TIMERNAME, SLEEP_TIMER_UNIT, (struct IORequest *)w->timer, 0) != 0) {
+            OpenDevice(AROS_CONST_STRPTR(TIMERNAME), SLEEP_TIMER_UNIT, (struct IORequest *)w->timer, 0) != 0) {
         if(w->timer)
             DeleteIORequest((struct IORequest *)w->timer);
         FreeMem(w->timerPort, sizeof(struct MsgPort));
@@ -644,7 +645,7 @@ static void forgetSocketOwner(struct SocketBase *libPtr)
 #define DRAIN_ROUNDS 100	/* of 50 ms */
 static void drainSharedBase(struct SocketBase *p)
 {
-    static const struct timeval round = { 0, 50000 };
+    static const struct timeval round = { { 0 }, { 50000 } };
     struct Task *me = FindTask(NULL);
     struct SocketWaiter *w;
     int busy, n;
@@ -676,7 +677,7 @@ static void drainSharedBase(struct SocketBase *p)
  */
 static struct MinList closedSharedBases = {
     (struct MinNode *)&closedSharedBases.mlh_Tail, NULL,
-    (struct MinNode *)&closedSharedBases.mlh_Head
+    { (struct MinNode *)&closedSharedBases.mlh_Head }
 };
 
 static void freeSocketBase(struct SocketBase *libPtr)
@@ -999,7 +1000,7 @@ LONG nthLibrary = 0;
 static APTR liblist_lock(BOOL write)
 {
 #if defined(__AROSPLATFORM_SMP__)
-    APTR ExecLockBase = OpenResource("execlock.resource");
+    APTR ExecLockBase = OpenResource(AROS_CONST_STRPTR("execlock.resource"));
 
     if(ExecLockBase) {
         ObtainSystemLock(&SysBase->LibList,
@@ -1025,7 +1026,7 @@ static void liblist_unlock(APTR ExecLockBase)
 BOOL api_show()
 {
     struct Node *libNode;
-    STRPTR libName = SOCLIBNAME;
+    static UBYTE libName[] = SOCLIBNAME;
     APTR lock;
 
 #if defined(__AROS__)
@@ -1040,7 +1041,7 @@ BOOL api_show()
     lock = liblist_lock(FALSE);
     for(libNode = SysBase->LibList.lh_Head; libNode->ln_Succ;
             libNode = libNode->ln_Succ) {
-        if(!strncmp(libNode->ln_Name, libName, sizeof(SOCLIBNAME) - 3)) {
+        if(!strncmp(libNode->ln_Name, AROS_CSTR(libName), sizeof(SOCLIBNAME) - 3)) {
 #ifdef DEBUG
             int i;
             if(libNode->ln_Name[sizeof(SOCLIBNAME) - 3] == '\0')
@@ -1063,7 +1064,7 @@ BOOL api_show()
         libName[sizeof(SOCLIBNAME) - 3] = '.';
         libName[sizeof(SOCLIBNAME) - 2] = '0' + nthLibrary;
         libName[sizeof(SOCLIBNAME) - 1] = '\0';
-        MasterSocketBase->lib_Node.ln_Name = libName;
+        MasterSocketBase->lib_Node.ln_Name = AROS_CHAR_BUFFER(libName);
     }
 #endif
     AddLibrary(MasterSocketBase);

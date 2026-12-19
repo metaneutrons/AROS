@@ -140,11 +140,7 @@ sblock_call(struct sockbuf *sb, struct SocketBase *p, int nowait)
  * switching out to the protocol specific routines.
  */
 int
-socreate(dom, aso, type, proto)
-int dom;
-struct socket **aso;
-register int type;
-int proto;
+socreate(int dom, struct socket **aso, register int type, int proto)
 {
 #ifndef AMITCP
     struct proc *p = (struct proc *)cthread_data(cthread_self());
@@ -187,9 +183,7 @@ int proto;
 }
 
 int
-sobind(so, nam)
-struct socket *so;
-struct mbuf *nam;
+sobind(struct socket *so, struct mbuf *nam)
 {
     spl_t s = splnet();
     int error;
@@ -202,9 +196,7 @@ struct mbuf *nam;
 }
 
 int
-solisten(so, backlog)
-register struct socket *so;
-int backlog;
+solisten(register struct socket *so, int backlog)
 {
     spl_t s = splnet(), error;
 
@@ -225,8 +217,7 @@ int backlog;
 }
 
 void
-sofree(so)
-register struct socket *so;
+sofree(register struct socket *so)
 {
 
     if(so->so_pcb || (so->so_state & SS_NOFDREF) == 0)
@@ -248,8 +239,7 @@ register struct socket *so;
  * Free socket when disconnect complete.
  */
 int
-soclose(so)
-register struct socket *so;
+soclose(register struct socket *so)
 {
     spl_t s = splnet();		/* conservative */
     int error = 0;
@@ -311,8 +301,7 @@ discard:
  * Must be called at splnet...
  */
 int
-soabort(so)
-struct socket *so;
+soabort(struct socket *so)
 {
 
     return (
@@ -321,9 +310,7 @@ struct socket *so;
 }
 
 int
-soaccept(so, nam)
-register struct socket *so;
-struct mbuf *nam;
+soaccept(register struct socket *so, struct mbuf *nam)
 {
     spl_t s = splnet();
     int error;
@@ -338,9 +325,7 @@ struct mbuf *nam;
 }
 
 int
-soconnect(so, nam)
-register struct socket *so;
-struct mbuf *nam;
+soconnect(register struct socket *so, struct mbuf *nam)
 {
     spl_t s;
     int error;
@@ -381,8 +366,7 @@ struct socket *so2;
 #endif
 
 int
-sodisconnect(so)
-register struct socket *so;
+sodisconnect(register struct socket *so)
 {
     spl_t s = splnet();
     int error;
@@ -420,7 +404,7 @@ static inline void uioread(caddr_t cp, int n, struct uio *uio)
             uio->uio_iovcnt--;
             continue;
         }
-        if(cnt > n)
+        if(cnt > (u_int)n)
             cnt = n;
 
         bcopy(iov->iov_base, cp, cnt);
@@ -454,13 +438,7 @@ static inline void uioread(caddr_t cp, int n, struct uio *uio)
  * Data and control buffers are freed on return.
  */
 int
-sosend(so, addr, uio, top, control, flags)
-register struct socket *so;
-struct mbuf *addr;
-struct uio *uio;
-struct mbuf *top;
-struct mbuf *control;
-int flags;
+sosend(register struct socket *so, struct mbuf *addr, struct uio *uio, struct mbuf *top, struct mbuf *control, int flags)
 {
 #ifndef AMITCP /* proc not defined */
     struct proc *p = (struct proc *)cthread_data(cthread_self());
@@ -516,8 +494,8 @@ restart:
             space += 1024;
         if(space < resid + clen &&
                 (atomic || space < so->so_snd.sb_lowat || space < clen)) {
-            if((atomic && resid > so->so_snd.sb_hiwat) ||
-                    clen > so->so_snd.sb_hiwat)
+            if((atomic && (u_long)resid > so->so_snd.sb_hiwat) ||
+                    (u_long)clen > so->so_snd.sb_hiwat)
                 snderr(EMSGSIZE);
             /* a non-blocking socket, or this call only (MSG_DONTWAIT) */
             if((so->so_state & SS_NBIO) || (flags & MSG_DONTWAIT))
@@ -560,19 +538,19 @@ restart:
                         }
                         mlen = MLEN;
                     }
-                    if(resid >= mlen && space >= mbconf.mclbytes) {
+                    if(resid >= mlen && (u_long)space >= mbconf.mclbytes) {
                         MCLGET(m, M_WAIT);
                         if((m->m_flags & M_EXT) == 0)
                             goto nopages;
                         mlen = mbconf.mclbytes;
 #ifdef	MAPPED_MBUFS
-                        len = MIN(mbconf.mclbytes, resid);
+                        len = MIN(mbconf.mclbytes, (u_long)resid);
 #else
                         if(top == 0) {
-                            len = MIN(mbconf.mclbytes - max_hdr, resid);
+                            len = MIN(mbconf.mclbytes - max_hdr, (u_long)resid);
                             m->m_data += max_hdr;
                         } else
-                            len = MIN(mbconf.mclbytes, resid);
+                            len = MIN(mbconf.mclbytes, (u_long)resid);
 #endif
                         space -= mbconf.mclbytes;
                     } else {
@@ -665,7 +643,7 @@ static inline void uiowrite(caddr_t cp, int n, struct uio *uio)
             uio->uio_iovcnt--;
             continue;
         }
-        if(cnt > n)
+        if(cnt > (u_int)n)
             cnt = n;
 
         bcopy(cp, iov->iov_base, cnt);
@@ -696,13 +674,7 @@ static inline void uiowrite(caddr_t cp, int n, struct uio *uio)
  * only for the count in uio_resid.
  */
 int
-soreceive(so, paddr, uio, mp0, controlp, flagsp)
-register struct socket *so;
-struct mbuf **paddr;
-struct uio *uio;
-struct mbuf **mp0;
-struct mbuf **controlp;
-int *flagsp;
+soreceive(register struct socket *so, struct mbuf **paddr, struct uio *uio, struct mbuf **mp0, struct mbuf **controlp, int *flagsp)
 {
 #ifndef AMITCP
     struct proc *p = (struct proc *)cthread_data(cthread_self());
@@ -777,10 +749,10 @@ restart:
      * a short count if a timeout or signal occurs after we start.
      */
 
-    while(m == 0 || (so->so_rcv.sb_cc < uio->uio_resid &&
-                     (so->so_rcv.sb_cc < so->so_rcv.sb_lowat ||
+    while(m == 0 || (so->so_rcv.sb_cc < (u_long)uio->uio_resid &&
+                     (so->so_rcv.sb_cc < (u_long)so->so_rcv.sb_lowat ||
                       ((flags & MSG_WAITALL)
-                       && uio->uio_resid <= so->so_rcv.sb_hiwat)) &&
+                       && (u_long)uio->uio_resid <= so->so_rcv.sb_hiwat)) &&
                      m->m_nextpkt == 0)) {
 #if DIAGNOSTIC
         if(m == 0 && so->so_rcv.sb_cc)
@@ -923,7 +895,7 @@ dontblock:
 
         len = uio->uio_resid;
 
-        if(so->so_oobmark && len > so->so_oobmark - offset)
+        if(so->so_oobmark && (u_long)len > so->so_oobmark - offset)
             len = so->so_oobmark - offset;
         if(len > m->m_len - moff)
             len = m->m_len - moff;
@@ -1058,9 +1030,7 @@ release:
 }
 
 int
-soshutdown(so, how)
-register struct socket *so;
-register int how;
+soshutdown(register struct socket *so, register int how)
 {
     register struct protosw *pr = so->so_proto;
 
@@ -1074,8 +1044,7 @@ register int how;
 }
 
 void
-sorflush(so)
-register struct socket *so;
+sorflush(register struct socket *so)
 {
     register struct sockbuf *sb = &so->so_rcv;
     register struct protosw *pr = so->so_proto;
@@ -1109,17 +1078,14 @@ register struct socket *so;
  */
 
 int
-sosetopt(so, level, optname, m0)
-register struct socket *so;
-int level, optname;
-struct mbuf *m0;
+sosetopt(register struct socket *so, int level, int optname, struct mbuf *m0)
 {
     int error = 0;
     register struct mbuf *m = m0;
 
 #ifdef ENABLE_TTCP_SHUTUP
     if((optname == TCP_NOPUSH) && (level == IPPROTO_TCP)) {
-        if(m == NULL || m->m_len < sizeof(int))
+        if(m == NULL || (size_t)m->m_len < sizeof(int))
             error = EINVAL;
         else {
             if(*mtod(m, int *))
@@ -1173,7 +1139,7 @@ struct mbuf *m0;
         case SO_REUSEPORT:
         case SO_OOBINLINE:
         case SO_NOSIGPIPE:  /* stack never raises SIGPIPE; just record it */
-            if(m == NULL || m->m_len < sizeof(int)) {
+            if(m == NULL || (size_t)m->m_len < sizeof(int)) {
                 error = EINVAL;
                 goto bad;
             }
@@ -1193,7 +1159,7 @@ struct mbuf *m0;
          * datagram comes in, so they change at splnet.
          */
         case SO_TIMESTAMP:
-            if(m == NULL || m->m_len < sizeof(int)) {
+            if(m == NULL || (size_t)m->m_len < sizeof(int)) {
                 error = EINVAL;
                 goto bad;
             }
@@ -1209,7 +1175,7 @@ struct mbuf *m0;
             break;
 
         case SO_TS_CLOCK:
-            if(m == NULL || m->m_len < sizeof(int) ||
+            if(m == NULL || (size_t)m->m_len < sizeof(int) ||
                     *mtod(m, int *) < 0 || *mtod(m, int *) > SO_TS_CLOCK_MAX) {
                 error = EINVAL;
                 goto bad;
@@ -1269,7 +1235,7 @@ struct mbuf *m0;
         case SO_SNDLOWAT:
         case SO_RCVLOWAT:
         case SO_EVENTMASK:
-            if(m == NULL || m->m_len < sizeof(int)) {
+            if(m == NULL || (size_t)m->m_len < sizeof(int)) {
                 error = EINVAL;
                 goto bad;
             }
@@ -1320,7 +1286,7 @@ struct mbuf *m0;
         case SO_RCVTIMEO: {
             struct timeval *tv;
 
-            if(m == NULL || m->m_len < sizeof(*tv)) {
+            if(m == NULL || (size_t)m->m_len < sizeof(*tv)) {
                 error = EINVAL;
                 goto bad;
             }
@@ -1350,10 +1316,7 @@ bad:
 }
 
 int
-sogetopt(so, level, optname, mp)
-register struct socket *so;
-int level, optname;
-struct mbuf **mp;
+sogetopt(register struct socket *so, int level, int optname, struct mbuf **mp)
 {
     register struct mbuf *m;
 
@@ -1459,8 +1422,7 @@ struct mbuf **mp;
 }
 
 void
-sohasoutofband(so)
-register struct socket *so;
+sohasoutofband(register struct socket *so)
 {
 #ifdef AMITCP
     /* a shared base has no task to signal until one sets the mask */

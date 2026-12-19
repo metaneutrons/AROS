@@ -66,6 +66,7 @@
 #include <conf.h>
 
 #include <aros/libcall.h>
+#include <aros/text.h>
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -171,7 +172,8 @@ int sethostname(const char *name, size_t namelen)
     memcpy(host_name, name, namelen);
     host_name[namelen] = '\0';
     host_namelen = namelen;
-    SetVar("HOSTNAME", host_name, namelen, GVF_GLOBAL_ONLY);
+    SetVar(AROS_CONST_STRPTR("HOSTNAME"), AROS_CONST_STRPTR(host_name), namelen,
+           GVF_GLOBAL_ONLY);
     api_sendhostchange();
 
     return 0;
@@ -265,7 +267,7 @@ LONG __gethostname(STRPTR name, LONG namelen, struct SocketBase *libPtr)
      * Copy the name to the user buffer. stccpy() ensures that the buffer
      * is not written over and that it will be null-terminated.
      */
-    if(namelen > host_namelen)
+    if((size_t)namelen > host_namelen)
         namelen = host_namelen;
     else
         namelen--;			/* make space for the trailing '\0' */

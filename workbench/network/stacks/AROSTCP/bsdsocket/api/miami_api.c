@@ -5,6 +5,7 @@
 //#include <clib/debug_protos.h>
 #include <dos/dos.h>
 //#include <emul/emulregs.h>
+#include <aros/text.h>
 #include <exec/libraries.h>
 #include <exec/lists.h>
 #include <exec/resident.h>
@@ -53,8 +54,6 @@ extern int __inet_pton(int af, const char *src, void *dst, struct SocketBase *So
 #undef SocketBase
 #define SocketBase MiamiBase->_SocketBase
 #define UserGroupBase MiamiBase->_UserGroupBase
-
-typedef VOID (* f_void)(APTR args, ...);
 
 extern f_void Miami_UserFuncTable[];
 
@@ -117,7 +116,7 @@ AROS_LH1(struct Library *, Open,
         for(i = (WORD *)((struct Library *)MiamiBase + 1); i < (WORD *)(MiamiBase + 1); i++)
             *i = 0;
         MiamiBase->Lib.lib_OpenCnt = 1;
-        SocketBase = (APTR)OpenLibrary("bsdsocket.library", VERSION);
+        SocketBase = (APTR)OpenLibrary(AROS_CONST_STRPTR("bsdsocket.library"), VERSION);
         if(SocketBase) {
             D(__log(LOG_DEBUG, "miami.library opened: SocketBase = 0x%p, MiamiBase = 0x%p", (IPTR)SocketBase, (IPTR)MiamiBase);)
             ObtainSemaphore(&baselist_semaphore);
@@ -271,7 +270,7 @@ AROS_LH3(APTR, MiamiPFAddHook,
 #ifdef ENABLE_PACKET_FILTER
     DPF(__log(LOG_DEBUG, "MiamiPFAddHook(0x%p, %s) called", hook, interface);)
 
-    ifp = ifunit(interface);
+    ifp = ifunit(AROS_CHAR_BUFFER(interface));
     DPF(__log(LOG_DEBUG, "ifp = 0x%pn");)
     if(ifp) {
         pf = bsd_malloc(sizeof(struct packet_filter_hook), NULL, NULL);
@@ -488,7 +487,7 @@ AROS_LH2(int, Miami_inet_aton,
 #endif
 
     DSYSCALLS(syslog(LOG_DEBUG, "inet_aton(%s) called", (ULONG)strptr);)
-    return __inet_aton(strptr, addrptr);
+    return __inet_aton(AROS_CONST_STRPTR(strptr), addrptr);
 
     AROS_LIBFUNC_EXIT
 }
@@ -646,7 +645,7 @@ AROS_LH0(void, SetSysLogPort,
 #endif
 
     DSYSCALLS(__log(LOG_DEBUG, "SetSysLogPort() called");)
-    ExtLogPort = FindPort("SysLog");
+    ExtLogPort = FindPort(AROS_CONST_STRPTR("SysLog"));
 
     AROS_LIBFUNC_EXIT
 }
@@ -696,7 +695,7 @@ AROS_LH0(struct UserGroupCredentials *, MiamiGetCredentials,
 
     /* We don't want to have this library at all, so we open it only if we really need it */
     if(!UserGroupBase)
-        UserGroupBase = OpenLibrary("usergroup.library", 4);
+        UserGroupBase = OpenLibrary(AROS_CONST_STRPTR("usergroup.library"), 4);
 
     DSYSCALLS(__log(LOG_DEBUG, "MiamiGetCredentials(): UserGroupBase = 0x%p", (IPTR)UserGroupBase);)
     /* TODO: uncomment the following lines once we have a working usergroups.library implemenetation */

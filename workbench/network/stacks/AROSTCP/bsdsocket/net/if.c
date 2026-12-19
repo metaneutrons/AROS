@@ -157,8 +157,7 @@ struct ifaddr **ifnet_addrs;
  * list of "active" interfaces.
  */
 void
-if_attach(ifp)
-struct ifnet *ifp;
+if_attach(struct ifnet *ifp)
 {
     unsigned socksize, ifasize;
     int namelen, unitlen;
@@ -245,8 +244,7 @@ struct ifnet *ifp;
  * index back to this (now freed) ifaddr.
  */
 void
-if_detach(ifp)
-struct ifnet *ifp;
+if_detach(struct ifnet *ifp)
 {
     struct ifnet **p;
     struct ifaddr *ifa, *nifa;
@@ -347,8 +345,7 @@ ret:
 
 /*ARGSUSED*/
 struct ifaddr *
-ifa_ifwithaddr(addr)
-register struct sockaddr *addr;
+ifa_ifwithaddr(register struct sockaddr *addr)
 {
     register struct ifnet *ifp;
     register struct ifaddr *ifa;
@@ -372,8 +369,7 @@ register struct sockaddr *addr;
  */
 /*ARGSUSED*/
 struct ifaddr *
-ifa_ifwithdstaddr(addr)
-register struct sockaddr *addr;
+ifa_ifwithdstaddr(register struct sockaddr *addr)
 {
     register struct ifnet *ifp;
     register struct ifaddr *ifa;
@@ -394,8 +390,7 @@ register struct sockaddr *addr;
  * is first found.
  */
 struct ifaddr *
-ifa_ifwithnet(addr)
-struct sockaddr *addr;
+ifa_ifwithnet(struct sockaddr *addr)
 {
     register struct ifnet *ifp;
     register struct ifaddr *ifa;
@@ -431,8 +426,7 @@ struct sockaddr *addr;
  * Find an interface using a specific address family
  */
 struct ifaddr *
-ifa_ifwithaf(af)
-register int af;
+ifa_ifwithaf(register int af)
 {
     register struct ifnet *ifp;
     register struct ifaddr *ifa;
@@ -449,9 +443,7 @@ register int af;
  * a given address.
  */
 struct ifaddr *
-ifaof_ifpforaddr(addr, ifp)
-struct sockaddr *addr;
-register struct ifnet *ifp;
+ifaof_ifpforaddr(struct sockaddr *addr, register struct ifnet *ifp)
 {
     register struct ifaddr *ifa;
     register char *cp, *cp2, *cp3;
@@ -515,8 +507,7 @@ link_rtrequest(int cmd, struct rtentry *rt, struct sockaddr *sa)
  * NOTE: must be called at splnet or eqivalent.
  */
 void
-if_down(ifp)
-register struct ifnet *ifp;
+if_down(register struct ifnet *ifp)
 {
     register struct ifaddr *ifa;
 
@@ -531,8 +522,7 @@ register struct ifnet *ifp;
  * Flush an interface queue.
  */
 void
-if_qflush(ifq)
-register struct ifqueue *ifq;
+if_qflush(register struct ifqueue *ifq)
 {
     register struct mbuf *m, *n;
 
@@ -622,10 +612,7 @@ ifunit(char *name)
  * Interface ioctls.
  */
 int
-ifioctl(so, cmd, data)
-struct socket *so;
-long cmd;
-caddr_t data;
+ifioctl(struct socket *so, long cmd, caddr_t data)
 {
     register struct ifnet *ifp;
     register struct ifreq *ifr;
@@ -857,9 +844,7 @@ void ifupdown(struct ifnet *ifp, int up)
  * other information.
  */
 int
-ifconf(cmd, data)
-int cmd;
-caddr_t data;
+ifconf(int cmd, caddr_t data)
 {
     register struct ifconf *ifc = (struct ifconf *)data;
     register struct ifnet *ifp = ifnet;
@@ -959,10 +944,7 @@ int aifconf(int cmd, caddr_t data)
 }
 
 static char *
-sprint_d(n, buf, buflen)
-u_int n;
-char *buf;
-int buflen;
+sprint_d(u_int n, char *buf, int buflen)
 {
     register char *cp = buf + buflen - 1;
 
