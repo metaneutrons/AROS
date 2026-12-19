@@ -2,7 +2,7 @@
 
 #define isspace(c) (((c)==' ') || ((c) == '\t') || ((c) == '\n'))
 
-static char rcsid [] = "$Id: config.c,v 3.6 95/12/16 19:02:56 Martin_Apel Rel $";
+static const char rcsid [] __attribute__((used)) = "$Id: config.c,v 3.6 95/12/16 19:02:56 Martin_Apel Rel $";
 
 #define VERSION 3
 #define REVISION 3
@@ -387,9 +387,9 @@ BPTR cfg_file;
 struct TaskEntry *cur_task = NULL;
 struct VMMConfig CurrentConfig;
 IPTR Policy = 0;
-char *tmp;
+char *tmp = "";
 int i;
-IPTR val;
+IPTR val = 0;
 
 AllowVM (FALSE);
 
