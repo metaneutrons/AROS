@@ -779,7 +779,7 @@ bool dce_aux_transfer_with_retries(struct ddc_service *ddc,
 				DC_TRACE_LEVEL_MESSAGE(DAL_TRACE_LEVEL_INFORMATION,
 							LOG_FLAG_I2cAux_DceAux,
 							"dce_aux_transfer_with_retries: AUX_RET_SUCCESS: AUX_TRANSACTION_REPLY_AUX_ACK");
-				if (!payload->write && payload->length != ret) {
+				if (!payload->write && payload->length != (unsigned int)ret) {
 					if (++aux_ack_retries >= AUX_MAX_RETRIES) {
 						DC_TRACE_LEVEL_MESSAGE(DAL_TRACE_LEVEL_ERROR,
 									LOG_FLAG_Error_I2cAux,

@@ -64,9 +64,9 @@ nv50_mmu_kind(struct nvkm_mmu *base, int *count, u8 *invalid)
 static const struct nvkm_mmu_func
 nv50_mmu = {
 	.dma_bits = 40,
-	.mmu = {{ -1, -1, NVIF_CLASS_MMU_NV50}},
-	.mem = {{ -1,  0, NVIF_CLASS_MEM_NV50}, nv50_mem_new, nv50_mem_map },
-	.vmm = {{ -1, -1, NVIF_CLASS_VMM_NV50}, nv50_vmm_new, false, 0x1400 },
+	.mmu = {{ -1, -1, NVIF_CLASS_MMU_NV50, .func = NULL }},
+	.mem = {{ -1,  0, NVIF_CLASS_MEM_NV50, .func = NULL }, nv50_mem_new, nv50_mem_map },
+	.vmm = {{ -1, -1, NVIF_CLASS_VMM_NV50, .func = NULL }, nv50_vmm_new, false, 0x1400 },
 	.kind = nv50_mmu_kind,
 };
 

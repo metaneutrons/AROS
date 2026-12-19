@@ -29,9 +29,9 @@
 static const struct nvkm_mmu_func
 gp100_mmu = {
 	.dma_bits = 47,
-	.mmu = {{ -1, -1, NVIF_CLASS_MMU_GF100}},
-	.mem = {{ -1,  0, NVIF_CLASS_MEM_GF100}, gf100_mem_new, gf100_mem_map },
-	.vmm = {{ -1,  0, NVIF_CLASS_VMM_GP100}, gp100_vmm_new },
+	.mmu = {{ -1, -1, NVIF_CLASS_MMU_GF100, .func = NULL }},
+	.mem = {{ -1,  0, NVIF_CLASS_MEM_GF100, .func = NULL }, gf100_mem_new, gf100_mem_map },
+	.vmm = {{ -1,  0, NVIF_CLASS_VMM_GP100, .func = NULL }, gp100_vmm_new, .global = 0 },
 	.kind = gm200_mmu_kind,
 	.kind_sys = true,
 };

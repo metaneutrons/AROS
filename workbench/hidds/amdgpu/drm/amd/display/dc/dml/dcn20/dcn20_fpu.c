@@ -994,7 +994,7 @@ void dcn20_populate_dml_writeback_from_context(struct dc *dc,
 
 	dc_assert_fp_enabled();
 
-	for (i = 0, pipe_cnt = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0, pipe_cnt = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct dc_writeback_info *wb_info = &res_ctx->pipe_ctx[i].stream->writeback_info[0];
 
 		if (!res_ctx->pipe_ctx[i].stream)
@@ -1035,7 +1035,7 @@ void dcn20_fpu_set_wb_arb_params(struct mcif_arb_params *wb_arb_params,
 
 	dc_assert_fp_enabled();
 
-	for (k = 0; k < sizeof(wb_arb_params->cli_watermark)/sizeof(wb_arb_params->cli_watermark[0]); k++) {
+	for (k = 0; (size_t)k < sizeof(wb_arb_params->cli_watermark)/sizeof(wb_arb_params->cli_watermark[0]); k++) {
 		wb_arb_params->cli_watermark[k] = get_wm_writeback_urgent(&context->bw_ctx.dml, pipes, pipe_cnt) * 1000;
 		wb_arb_params->pstate_watermark[k] = get_wm_writeback_dram_clock_change(&context->bw_ctx.dml, pipes, pipe_cnt) * 1000;
 	}
@@ -1045,7 +1045,7 @@ void dcn20_fpu_set_wb_arb_params(struct mcif_arb_params *wb_arb_params,
 static bool is_dtbclk_required(struct dc *dc, struct dc_state *context)
 {
 	int i;
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		if (!context->res_ctx.pipe_ctx[i].stream)
 			continue;
 		if (dc->link_srv->dp_is_128b_132b_signal(&context->res_ctx.pipe_ctx[i]))
@@ -1060,7 +1060,7 @@ static enum dcn_zstate_support_state  decide_zstate_support(struct dc *dc, struc
 	int i;
 
 	plane_count = 0;
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		if (context->res_ctx.pipe_ctx[i].plane_state)
 			plane_count++;
 	}
@@ -1104,7 +1104,7 @@ static enum dcn_zstate_support_state  decide_zstate_support(struct dc *dc, struc
 }
 
 static void dcn20_adjust_freesync_v_startup(
-		const struct dc_crtc_timing *dc_crtc_timing, int *vstartup_start)
+		const struct dc_crtc_timing *dc_crtc_timing, unsigned int *vstartup_start)
 {
 	struct dc_crtc_timing patched_crtc_timing;
 	uint32_t asic_blank_end   = 0;
@@ -1134,7 +1134,7 @@ static void dcn20_adjust_freesync_v_startup(
 	/* The newVStartUp is 1 line before vsync point */
 	newVstartup = asic_blank_end + 1;
 
-	*vstartup_start = ((newVstartup > *vstartup_start) ? newVstartup : *vstartup_start);
+	*vstartup_start = ((newVstartup > (unsigned int)(*vstartup_start)) ? newVstartup : *vstartup_start);
 }
 
 void dcn20_calculate_dlg_params(struct dc *dc,
@@ -1155,7 +1155,7 @@ void dcn20_calculate_dlg_params(struct dc *dc,
 	context->bw_ctx.bw.dcn.clk.socclk_khz = context->bw_ctx.dml.vba.SOCCLK * 1000;
 	context->bw_ctx.bw.dcn.clk.dramclk_khz = context->bw_ctx.dml.vba.DRAMSpeed * 1000 / 16;
 
-	if (dc->debug.min_dram_clk_khz > context->bw_ctx.bw.dcn.clk.dramclk_khz)
+	if (dc->debug.min_dram_clk_khz > (unsigned int)(context->bw_ctx.bw.dcn.clk.dramclk_khz))
 		context->bw_ctx.bw.dcn.clk.dramclk_khz = dc->debug.min_dram_clk_khz;
 
 	context->bw_ctx.bw.dcn.clk.dcfclk_deep_sleep_khz = context->bw_ctx.dml.vba.DCFCLKDeepSleep * 1000;
@@ -1173,10 +1173,10 @@ void dcn20_calculate_dlg_params(struct dc *dc,
 
 	context->bw_ctx.bw.dcn.clk.dtbclk_en = is_dtbclk_required(dc, context);
 
-	if (context->bw_ctx.bw.dcn.clk.dispclk_khz < dc->debug.min_disp_clk_khz)
+	if ((unsigned int)(context->bw_ctx.bw.dcn.clk.dispclk_khz) < dc->debug.min_disp_clk_khz)
 		context->bw_ctx.bw.dcn.clk.dispclk_khz = dc->debug.min_disp_clk_khz;
 
-	for (i = 0, pipe_idx = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0, pipe_idx = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		if (!context->res_ctx.pipe_ctx[i].stream)
 			continue;
 		if (context->res_ctx.pipe_ctx[i].plane_state)
@@ -1221,7 +1221,7 @@ void dcn20_calculate_dlg_params(struct dc *dc,
 	context->bw_ctx.bw.dcn.compbuf_size_kb = context->bw_ctx.dml.ip.config_return_buffer_size_in_kbytes
 						- context->bw_ctx.dml.ip.det_buffer_size_kbytes * pipe_idx;
 
-	for (i = 0, pipe_idx = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0, pipe_idx = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		bool cstate_en = context->bw_ctx.dml.vba.PrefetchMode[vlevel][context->bw_ctx.dml.vba.maxMpcComb] != 2;
 
 		if (!context->res_ctx.pipe_ctx[i].stream)
@@ -1322,7 +1322,7 @@ int dcn20_populate_dml_pipes_from_context(struct dc *dc,
 
 	dc_assert_fp_enabled();
 
-	for (i = 0, pipe_cnt = -1; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0, pipe_cnt = -1; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		if (!res_ctx->pipe_ctx[i].stream)
 			continue;
 
@@ -1346,7 +1346,7 @@ int dcn20_populate_dml_pipes_from_context(struct dc *dc,
 		}
 	}
 
-	for (i = 0, pipe_cnt = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0, pipe_cnt = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct dc_crtc_timing *timing = &res_ctx->pipe_ctx[i].stream->timing;
 		unsigned int v_total;
 		unsigned int front_porch;
@@ -1738,7 +1738,7 @@ void dcn20_calculate_wm(struct dc *dc, struct dc_state *context,
 
 	dc_assert_fp_enabled();
 
-	for (i = 0, pipe_idx = 0, pipe_cnt = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0, pipe_idx = 0, pipe_cnt = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		if (!context->res_ctx.pipe_ctx[i].stream)
 			continue;
 
@@ -1748,7 +1748,7 @@ void dcn20_calculate_wm(struct dc *dc, struct dc_state *context,
 		if (pipe_split_from[i] < 0) {
 			pipes[pipe_cnt].clks_cfg.dppclk_mhz =
 					context->bw_ctx.dml.vba.RequiredDPPCLK[vlevel][context->bw_ctx.dml.vba.maxMpcComb][pipe_idx];
-			if (context->bw_ctx.dml.vba.BlendingAndTiming[pipe_idx] == pipe_idx)
+			if (context->bw_ctx.dml.vba.BlendingAndTiming[pipe_idx] == (unsigned int)pipe_idx)
 				pipes[pipe_cnt].pipe.dest.odm_combine =
 						context->bw_ctx.dml.vba.ODMCombineEnabled[pipe_idx];
 			else
@@ -1757,7 +1757,7 @@ void dcn20_calculate_wm(struct dc *dc, struct dc_state *context,
 		} else {
 			pipes[pipe_cnt].clks_cfg.dppclk_mhz =
 					context->bw_ctx.dml.vba.RequiredDPPCLK[vlevel][context->bw_ctx.dml.vba.maxMpcComb][pipe_split_from[i]];
-			if (context->bw_ctx.dml.vba.BlendingAndTiming[pipe_split_from[i]] == pipe_split_from[i])
+			if (context->bw_ctx.dml.vba.BlendingAndTiming[pipe_split_from[i]] == (unsigned int)(pipe_split_from[i]))
 				pipes[pipe_cnt].pipe.dest.odm_combine =
 						context->bw_ctx.dml.vba.ODMCombineEnabled[pipe_split_from[i]];
 			else
@@ -1872,7 +1872,7 @@ void dcn20_update_bounding_box(struct dc *dc,
 			min_dcfclk = 506;
 	}
 
-	for (i = 0; i < num_states; i++) {
+	for (i = 0; (unsigned int)i < num_states; i++) {
 		int min_fclk_required_by_uclk;
 		bb->clock_limits[i].state = i;
 		bb->clock_limits[i].dram_speed_mts = uclk_states[i] * 16 / 1000;
@@ -1918,7 +1918,7 @@ void dcn20_cap_soc_clocks(struct _vcs_dpi_soc_bounding_box_st *bb,
 	dc_assert_fp_enabled();
 
 	// First pass - cap all clocks higher than the reported max
-	for (i = 0; i < bb->num_states; i++) {
+	for (i = 0; (unsigned int)i < bb->num_states; i++) {
 		if ((bb->clock_limits[i].dcfclk_mhz > (max_clocks.dcfClockInKhz / 1000.0))
 				&& max_clocks.dcfClockInKhz != 0)
 			bb->clock_limits[i].dcfclk_mhz = (max_clocks.dcfClockInKhz / 1000);
@@ -2163,7 +2163,7 @@ int dcn21_populate_dml_pipes_from_context(struct dc *dc,
 
 	pipe_cnt = dcn20_populate_dml_pipes_from_context(dc, context, pipes, validate_mode);
 
-	for (i = 0; i < pipe_cnt; i++) {
+	for (i = 0; (unsigned int)i < pipe_cnt; i++) {
 
 		pipes[i].pipe.src.hostvm = dc->res_pool->hubbub->riommu_active;
 		pipes[i].pipe.src.gpuvm = 1;
@@ -2211,7 +2211,7 @@ static void calculate_wm_set_for_vlevel(int vlevel,
 {
 	double dram_clock_change_latency_cached = dml->soc.dram_clock_change_latency_us;
 
-	ASSERT(vlevel < dml->soc.num_states);
+	ASSERT((unsigned int)vlevel < dml->soc.num_states);
 	/* only pipe 0 is read for voltage and dcf/soc clocks */
 	pipes[0].clks_cfg.voltage = vlevel;
 	pipes[0].clks_cfg.dcfclk_mhz = dml->soc.clock_limits[vlevel].dcfclk_mhz;
@@ -2248,7 +2248,7 @@ static void dcn21_calculate_wm(struct dc *dc, struct dc_state *context,
 
 	patch_bounding_box(dc, &context->bw_ctx.dml.soc);
 
-	for (i = 0, pipe_idx = 0, pipe_cnt = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0, pipe_idx = 0, pipe_cnt = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 			if (!context->res_ctx.pipe_ctx[i].stream)
 				continue;
 
@@ -2258,7 +2258,7 @@ static void dcn21_calculate_wm(struct dc *dc, struct dc_state *context,
 			if (pipe_split_from[i] < 0) {
 				pipes[pipe_cnt].clks_cfg.dppclk_mhz =
 						context->bw_ctx.dml.vba.RequiredDPPCLK[vlevel_req][context->bw_ctx.dml.vba.maxMpcComb][pipe_idx];
-				if (context->bw_ctx.dml.vba.BlendingAndTiming[pipe_idx] == pipe_idx)
+				if (context->bw_ctx.dml.vba.BlendingAndTiming[pipe_idx] == (unsigned int)pipe_idx)
 					pipes[pipe_cnt].pipe.dest.odm_combine =
 							context->bw_ctx.dml.vba.ODMCombineEnablePerState[vlevel_req][pipe_idx];
 				else
@@ -2267,7 +2267,7 @@ static void dcn21_calculate_wm(struct dc *dc, struct dc_state *context,
 			} else {
 				pipes[pipe_cnt].clks_cfg.dppclk_mhz =
 						context->bw_ctx.dml.vba.RequiredDPPCLK[vlevel_req][context->bw_ctx.dml.vba.maxMpcComb][pipe_split_from[i]];
-				if (context->bw_ctx.dml.vba.BlendingAndTiming[pipe_split_from[i]] == pipe_split_from[i])
+				if (context->bw_ctx.dml.vba.BlendingAndTiming[pipe_split_from[i]] == (unsigned int)(pipe_split_from[i]))
 					pipes[pipe_cnt].pipe.dest.odm_combine =
 							context->bw_ctx.dml.vba.ODMCombineEnablePerState[vlevel_req][pipe_split_from[i]];
 				else
@@ -2482,7 +2482,7 @@ void dcn201_populate_dml_writeback_from_context_fpu(struct dc *dc,
 
 	dc_assert_fp_enabled();
 
-	for (i = 0, pipe_cnt = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0, pipe_cnt = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct dc_stream_state *stream = res_ctx->pipe_ctx[i].stream;
 
 		if (!stream)
@@ -2492,7 +2492,7 @@ void dcn201_populate_dml_writeback_from_context_fpu(struct dc *dc,
 		/* Set writeback information */
 		pipes[pipe_cnt].dout.wb_enable = 0;
 		pipes[pipe_cnt].dout.num_active_wb = 0;
-		for (j = 0; j < stream->num_wb_info; j++) {
+		for (j = 0; (unsigned int)j < stream->num_wb_info; j++) {
 			struct dc_writeback_info *wb_info = &stream->writeback_info[j];
 
 			if (wb_info->wb_enabled && wb_info->writeback_source_plane &&

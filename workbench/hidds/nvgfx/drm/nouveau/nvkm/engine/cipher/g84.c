@@ -94,7 +94,7 @@ g84_cipher_intr(struct nvkm_engine *cipher)
 		nvkm_snprintbf(msg, sizeof(msg), g84_cipher_intr_mask, stat);
 		nvkm_error(subdev,  "%08x [%s] ch %d [%010llx %s] "
 				    "mthd %04x data %08x\n", stat, msg,
-			   chan ? chan->id : -1, (u64)inst << 12,
+			   chan ? chan->id : -1, (unsigned long long)((u64)inst << 12),
 			   chan ? chan->name : "unknown",
 			   mthd, data);
 	}
@@ -120,7 +120,7 @@ g84_cipher = {
 	.intr = g84_cipher_intr,
 	.cclass = &g84_cipher_cclass,
 	.sclass = {
-		{ -1, -1, NV74_CIPHER, &g84_cipher_oclass_func },
+		{ -1, -1, NV74_CIPHER, &g84_cipher_oclass_func, .ctor = NULL },
 		{}
 	}
 };

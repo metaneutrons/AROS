@@ -39,7 +39,7 @@ nvkm_voltgpio_get(struct nvkm_volt *volt)
 	u8 vid = 0;
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(tags); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(tags); i++) {
 		if (volt->vid_mask & (1 << i)) {
 			int ret = nvkm_gpio_get(gpio, 0, tags[i], 0xff);
 			if (ret < 0)
@@ -57,7 +57,7 @@ nvkm_voltgpio_set(struct nvkm_volt *volt, u8 vid)
 	struct nvkm_gpio *gpio = volt->subdev.device->gpio;
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(tags); i++, vid >>= 1) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(tags); i++, vid >>= 1) {
 		if (volt->vid_mask & (1 << i)) {
 			int ret = nvkm_gpio_set(gpio, 0, tags[i], 0xff, vid & 1);
 			if (ret < 0)
@@ -82,7 +82,7 @@ nvkm_voltgpio_init(struct nvkm_volt *volt)
 	 * just touch the existing ones, so let's mask off the invalid
 	 * bits and continue with life
 	 */
-	for (i = 0; i < ARRAY_SIZE(tags); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(tags); i++) {
 		if (volt->vid_mask & (1 << i)) {
 			int ret = nvkm_gpio_find(gpio, 0, tags[i], 0xff, &func);
 			if (ret) {

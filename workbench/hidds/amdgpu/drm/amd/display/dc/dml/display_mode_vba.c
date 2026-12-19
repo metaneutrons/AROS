@@ -373,7 +373,7 @@ static void fetch_socbb_params(struct display_mode_lib *mode_lib)
 	mode_lib->vba.HostVMMinPageSize = soc->hostvm_min_page_size_bytes / 1024;
 	// Set the voltage scaling clocks as the defaults. Most of these will
 	// be set to different values by the test
-	for (i = 0; i < mode_lib->vba.soc.num_states; i++)
+	for (i = 0; (unsigned int)i < mode_lib->vba.soc.num_states; i++)
 		if (soc->clock_limits[i].state == mode_lib->vba.VoltageLevel)
 			break;
 
@@ -391,7 +391,7 @@ static void fetch_socbb_params(struct display_mode_lib *mode_lib)
 	mode_lib->vba.MaxHSCLRatio = 4;
 	mode_lib->vba.MaxVSCLRatio = 4;
 	mode_lib->vba.Cursor64BppSupport = true;
-	for (i = 0; i <= mode_lib->vba.soc.num_states; i++) {
+	for (i = 0; (unsigned int)i <= mode_lib->vba.soc.num_states; i++) {
 		mode_lib->vba.DCFCLKPerState[i] = soc->clock_limits[i].dcfclk_mhz;
 		mode_lib->vba.FabricClockPerState[i] = soc->clock_limits[i].fabricclk_mhz;
 		mode_lib->vba.SOCCLKPerState[i] = soc->clock_limits[i].socclk_mhz;
@@ -948,7 +948,7 @@ static void cache_debug_params(struct display_mode_lib *mode_lib)
 {
 	int k = 0;
 
-	for (k = 0; k < mode_lib->vba.NumberOfActivePlanes; k++)
+	for (k = 0; (unsigned int)k < mode_lib->vba.NumberOfActivePlanes; k++)
 		mode_lib->vba.CachedActiveDRAMClockChangeLatencyMargin[k] = mode_lib->vba.ActiveDRAMClockChangeLatencyMargin[k];
 }
 
@@ -1100,7 +1100,7 @@ void ModeSupportAndSystemConfiguration(struct display_mode_lib *mode_lib)
 	// Total Available Pipes Support Check
 	for (k = 0; k < mode_lib->vba.NumberOfActivePlanes; ++k) {
 		pipe_idx = get_pipe_idx(mode_lib, k);
-		if (pipe_idx == -1) {
+		if (pipe_idx == ~0U) {
 			ASSERT(0);
 			continue; // skip inactive planes
 		}

@@ -151,7 +151,7 @@ int vmw_du_crtc_atomic_check(struct drm_crtc *crtc,
 			       "CRTC without a primary plane will be blank.\n");
 
 
-	if (new_state->connector_mask != connector_mask &&
+	if (new_state->connector_mask != (unsigned int)connector_mask &&
 	    new_state->connector_mask != 0) {
 		DRM_ERROR("Invalid connectors configuration\n");
 		return -EINVAL;
@@ -797,14 +797,14 @@ static int vmw_kms_check_display_memory(struct drm_device *dev,
 	u64 total_pixels = 0, pixel_mem, bb_mem;
 	int i;
 
-	for (i = 0; i < num_rects; i++) {
+	for (i = 0; (unsigned int)i < num_rects; i++) {
 		/*
 		 * For STDU only individual screen (screen target) is limited by
 		 * SCREENTARGET_MAX_WIDTH/HEIGHT registers.
 		 */
 		if (dev_priv->active_display_unit == vmw_du_screen_target &&
-		    (drm_rect_width(&rects[i]) > dev_priv->stdu_max_width ||
-		     drm_rect_height(&rects[i]) > dev_priv->stdu_max_height)) {
+		    ((unsigned int)(drm_rect_width(&rects[i])) > dev_priv->stdu_max_width ||
+		     (unsigned int)(drm_rect_height(&rects[i])) > dev_priv->stdu_max_height)) {
 			VMW_DEBUG_KMS("Screen size not supported.\n");
 			return -EINVAL;
 		}
@@ -1325,7 +1325,7 @@ int vmw_du_crtc_gamma_set(struct drm_crtc *crtc,
 	struct vmw_private *dev_priv = vmw_priv(crtc->dev);
 	int i;
 
-	for (i = 0; i < size; i++) {
+	for (i = 0; (unsigned int)i < size; i++) {
 		DRM_DEBUG("%d r/g/b = 0x%04x / 0x%04x / 0x%04x\n", i,
 			  r[i], g[i], b[i]);
 		vmw_write(dev_priv, SVGA_PALETTE_BASE + i * 3 + 0, r[i] >> 8);
@@ -1441,7 +1441,7 @@ int vmw_kms_update_layout_ioctl(struct drm_device *dev, void *data,
 	drm_rects = (struct drm_rect *)rects;
 
 	VMW_DEBUG_KMS("Layout count = %u\n", arg->num_outputs);
-	for (i = 0; i < arg->num_outputs; i++) {
+	for (i = 0; (unsigned int)i < arg->num_outputs; i++) {
 		struct drm_vmw_rect curr_rect;
 
 		/* Verify user-space for overflow as kernel use drm_rect */
@@ -1469,8 +1469,8 @@ int vmw_kms_update_layout_ioctl(struct drm_device *dev, void *data,
 		 * topology.
 		 */
 		if (drm_rects[i].x1 < 0 ||  drm_rects[i].y1 < 0 ||
-		    drm_rects[i].x2 > mode_config->max_width ||
-		    drm_rects[i].y2 > mode_config->max_height) {
+		    (unsigned int)(drm_rects[i].x2) > mode_config->max_width ||
+		    (unsigned int)(drm_rects[i].y2) > mode_config->max_height) {
 			VMW_DEBUG_KMS("Invalid layout %d %d %d %d\n",
 				      drm_rects[i].x1, drm_rects[i].y1,
 				      drm_rects[i].x2, drm_rects[i].y2);
@@ -1554,7 +1554,7 @@ int vmw_kms_helper_dirty(struct vmw_private *dev_priv,
 			memset(dirty->cmd, 0, dirty->fifo_reserve_size);
 		}
 		dirty->num_hits = 0;
-		for (i = 0; i < num_clips; i++, clips_ptr += increment,
+		for (i = 0; i < (unsigned int)num_clips; i++, clips_ptr += increment,
 		       vclips_ptr += increment) {
 			s32 clip_left;
 			s32 clip_top;

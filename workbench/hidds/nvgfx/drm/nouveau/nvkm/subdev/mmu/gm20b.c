@@ -29,9 +29,9 @@
 static const struct nvkm_mmu_func
 gm20b_mmu = {
 	.dma_bits = 40,
-	.mmu = {{ -1, -1, NVIF_CLASS_MMU_GF100}},
-	.mem = {{ -1, -1, NVIF_CLASS_MEM_GF100}, .umap = gf100_mem_map },
-	.vmm = {{ -1,  0, NVIF_CLASS_VMM_GM200}, gm20b_vmm_new },
+	.mmu = {{ -1, -1, NVIF_CLASS_MMU_GF100, .func = NULL }},
+	.mem = {{ -1, -1, NVIF_CLASS_MEM_GF100, .func = NULL }, .umap = gf100_mem_map },
+	.vmm = {{ -1,  0, NVIF_CLASS_VMM_GM200, .func = NULL }, gm20b_vmm_new, .global = 0 },
 	.kind = gm200_mmu_kind,
 	.kind_sys = true,
 };
@@ -39,9 +39,9 @@ gm20b_mmu = {
 static const struct nvkm_mmu_func
 gm20b_mmu_fixed = {
 	.dma_bits = 40,
-	.mmu = {{ -1, -1, NVIF_CLASS_MMU_GF100}},
-	.mem = {{ -1, -1, NVIF_CLASS_MEM_GF100}, .umap = gf100_mem_map },
-	.vmm = {{ -1, -1, NVIF_CLASS_VMM_GM200}, gm20b_vmm_new_fixed },
+	.mmu = {{ -1, -1, NVIF_CLASS_MMU_GF100, .func = NULL }},
+	.mem = {{ -1, -1, NVIF_CLASS_MEM_GF100, .func = NULL }, .umap = gf100_mem_map },
+	.vmm = {{ -1, -1, NVIF_CLASS_VMM_GM200, .func = NULL }, gm20b_vmm_new_fixed, .global = 0 },
 	.kind = gm200_mmu_kind,
 	.kind_sys = true,
 };
