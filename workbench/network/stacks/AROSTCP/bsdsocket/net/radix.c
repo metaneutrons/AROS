@@ -108,9 +108,7 @@ struct radix_node_head *rt_tables[AF_MAX + 1] = {0};
  */
 
 struct radix_node *
-rn_search(v, head)
-struct radix_node *head;
-register caddr_t v;
+rn_search(register caddr_t v, struct radix_node *head)
 {
     register struct radix_node *x;
 
@@ -124,9 +122,7 @@ register caddr_t v;
 }
 
 struct radix_node *
-rn_search_m(v, head, m)
-struct radix_node *head;
-register caddr_t v, m;
+rn_search_m(register caddr_t v, struct radix_node *head, register caddr_t m)
 {
     register struct radix_node *x;
 
@@ -141,13 +137,10 @@ register caddr_t v, m;
 }
 
 
-static int gotOddMasks = 0;
 static char maskedKey[MAXKEYLEN] = {0};
 
 struct radix_node *
-rn_match(v, head)
-struct radix_node *head;
-caddr_t v;
+rn_match(caddr_t v, struct radix_node *head)
 {
     register struct radix_node *t = head, *x;
     register caddr_t cp = v, cp2, cp3;
@@ -240,10 +233,7 @@ int	rn_saveinfo = 0;
 #endif
 
 struct radix_node *
-rn_newpair(v, b, nodes)
-caddr_t v;
-int b;
-struct radix_node nodes[2];
+rn_newpair(caddr_t v, int b, struct radix_node nodes[2])
 {
     register struct radix_node *tt = nodes, *t = tt + 1;
     t->rn_b = b;
@@ -266,11 +256,8 @@ struct radix_node nodes[2];
 
 int rn_debug =  1;
 struct radix_node *
-rn_insert(v, head, dupentry, nodes)
-caddr_t v;
-struct radix_node *head;
-int *dupentry;
-struct radix_node nodes[2];
+rn_insert(caddr_t v, struct radix_node *head, int *dupentry,
+          struct radix_node nodes[2])
 {
     int head_off = head->rn_off, vlen = (int) * ((u_char *)v);
     register struct radix_node *t = rn_search(v, head);
@@ -304,7 +291,7 @@ on1:
             if(cp[x->rn_off] & x->rn_bmask)
                 x = x->rn_r;
             else x = x->rn_l;
-        } while(b > (unsigned) x->rn_b);  /* x->rn_b < b && x->rn_b >= 0 */
+        } while((unsigned) b > (unsigned) x->rn_b);  /* x->rn_b < b && x->rn_b >= 0 */
 #ifdef RN_DEBUG
         if(rn_debug)
             printf("Going In:\n"), traverse(p);
@@ -332,10 +319,7 @@ on1:
 }
 
 struct radix_node *
-rn_addmask(netmask, search, skip)
-caddr_t netmask;
-int search;
-int skip;
+rn_addmask(caddr_t netmask, int search, int skip)
 {
     register struct radix_node *x;
     register caddr_t cp, cplim;
@@ -374,7 +358,6 @@ int skip;
     b = (cp - netmask) << 3;
     if(cp != cplim) {
         if(*cp != 0) {
-            gotOddMasks = 1;
 #if defined(__GNUC__)
             /*
              * The loop in the #else branch walks *cp from the most
@@ -412,10 +395,8 @@ int skip;
 }
 
 struct radix_node *
-rn_addroute(v, netmask, head, treenodes)
-struct radix_node *head;
-caddr_t netmask, v;
-struct radix_node treenodes[2];
+rn_addroute(caddr_t v, caddr_t netmask, struct radix_node *head,
+            struct radix_node treenodes[2])
 {
     register caddr_t cp;
     register struct radix_node *t, *x = NULL, *tt;
@@ -556,9 +537,7 @@ on2:
 }
 
 struct radix_node *
-rn_delete(v, netmask, head)
-caddr_t v, netmask;
-struct radix_node *head;
+rn_delete(caddr_t v, caddr_t netmask, struct radix_node *head)
 {
     register struct radix_node *t, *p, *x = head;
     register struct radix_node *tt = rn_search(v, x);
@@ -700,10 +679,7 @@ out:
 char rn_zeros[MAXKEYLEN] = {0}, rn_ones[MAXKEYLEN] = {0};
 
 int
-rn_inithead(head, off, af)
-struct radix_node_head **head;
-int off;
-int af;
+rn_inithead(struct radix_node_head **head, int off, int af)
 {
     register struct radix_node_head *rnh;
     register struct radix_node *t, *tt, *ttt;

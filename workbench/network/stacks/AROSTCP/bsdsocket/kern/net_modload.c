@@ -79,6 +79,7 @@
 #include <sys/syslog.h>
 
 #include <kern/amiga_includes.h>
+#include <aros/text.h>
 #include <kern/syscall_fence.h>
 
 #include <exec/libraries.h>
@@ -178,7 +179,7 @@ netmodlib_open(const char *libname)
      * wherever the stack was started from. A caller that is not a
      * process has no DOS at all, and gets what OpenLibrary() finds.
      */
-    if(FilePart((STRPTR)libname) == (STRPTR)libname &&
+    if(FilePart(AROS_CONST_STRPTR(libname)) == AROS_CONST_STRPTR(libname) &&
             FindTask(NULL)->tc_Node.ln_Type == NT_PROCESS) {
         char *path = AllocMem(FILENAME_MAX, MEMF_PUBLIC);
         BPTR prog = (AROSTCP_Task != NULL && AROSTCP_Task->tc_Node.ln_Type == NT_PROCESS)
@@ -187,17 +188,17 @@ netmodlib_open(const char *libname)
 
         if(path != NULL) {
             if(prog != BNULL && (home = ParentDir(prog)) != BNULL) {
-                if(NameFromLock(home, path, FILENAME_MAX) &&
-                        AddPart(path, NETMODULE_LIBDIR, FILENAME_MAX) &&
-                        AddPart(path, (STRPTR)libname, FILENAME_MAX))
-                    base = OpenLibrary(path, 0);
+                if(NameFromLock(home, AROS_STRPTR_BUFFER(path), FILENAME_MAX) &&
+                        AddPart(AROS_STRPTR_BUFFER(path), AROS_CONST_STRPTR(NETMODULE_LIBDIR), FILENAME_MAX) &&
+                        AddPart(AROS_STRPTR_BUFFER(path), AROS_CONST_STRPTR(libname), FILENAME_MAX))
+                    base = OpenLibrary(AROS_CONST_STRPTR(path), 0);
                 UnLock(home);
             }
             FreeMem(path, FILENAME_MAX);
         }
     }
     if(base == NULL)
-        base = OpenLibrary((STRPTR)libname, 0);
+        base = OpenLibrary(AROS_CONST_STRPTR(libname), 0);
     return (base);
 }
 

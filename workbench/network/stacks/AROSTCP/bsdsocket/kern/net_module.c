@@ -26,6 +26,7 @@
 #include <sys/synch.h>
 
 #include <kern/amiga_includes.h>
+#include <aros/text.h>
 #include <aros/debug.h>
 #include <proto/dos.h>
 #include <dos/var.h>
@@ -1136,7 +1137,7 @@ netmodule_leftout(const char *name, int namelen)
     if(FindTask(NULL)->tc_Node.ln_Type != NT_PROCESS)
         return (0);
     netmodule_leaveout_name(name, namelen, var, sizeof(var));
-    return (var[0] != '\0' && GetVar(var, dummy, sizeof(dummy), GVF_GLOBAL_ONLY) != -1);
+    return (var[0] != '\0' && GetVar(AROS_CONST_STRPTR(var), AROS_STRPTR_BUFFER(dummy), sizeof(dummy), GVF_GLOBAL_ONLY) != -1);
 }
 
 /*
@@ -1230,7 +1231,7 @@ netmodule_start_builtin(void)
         if(!netmodule_listed(list, nm->nm_name))
             continue;
         if((nm->nm_leaveout != NULL &&
-                GetVar(nm->nm_leaveout, dummy, sizeof(dummy), GVF_GLOBAL_ONLY) != -1) ||
+                GetVar(AROS_CONST_STRPTR(nm->nm_leaveout), AROS_STRPTR_BUFFER(dummy), sizeof(dummy), GVF_GLOBAL_ONLY) != -1) ||
                 netmodule_leftout(nm->nm_name, strlen(nm->nm_name))) {
             char var[48];
 

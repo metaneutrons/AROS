@@ -172,7 +172,7 @@ AROS_LH2(struct netent *, getnetbyaddr,
     for(entNode = (struct NetentNode *)NDB->ndb_Networks.mlh_Head;
             entNode->nn_Node.mln_Succ;
             entNode = (struct NetentNode *)entNode->nn_Node.mln_Succ)
-        if(entNode->nn_Ent.n_addrtype == type && entNode->nn_Ent.n_net == netw) {
+        if(entNode->nn_Ent.n_addrtype == type && entNode->nn_Ent.n_net == (u_long)netw) {
             net = makenetent(libPtr, entNode);
             UNLOCK_NDB(NDB);
             return net;

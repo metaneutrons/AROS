@@ -22,6 +22,8 @@
 
 #include <conf.h>
 
+#include <aros/text.h>
+
 #include <sys/param.h>
 #include <sys/systm.h>
 #include <sys/time.h>
@@ -67,7 +69,7 @@ static void log_close(struct SysLogPacket *msg);
 static BPTR logOpen(STRPTR name);
 
 static struct SysLogPacket *log_messages = NULL;
-static char *log_buffers = NULL;
+static UBYTE *log_buffers = NULL;
 static LONG log_messages_mem_size, log_buffers_mem_size;
 static int GetLogMsgFail;
 
@@ -94,7 +96,7 @@ BOOL
 log_init(void)
 {
     struct Message *msg;
-    int i;
+    u_long i;
     ULONG sig;
 #if defined(__AROS__)
     D(bug("[AROSTCP](amiga_log.c) log_init()\n"));
@@ -118,7 +120,7 @@ log_init(void)
 
 #if defined(__AROS__)
             DSYSCALLS(__log(LOG_DEBUG, "Set initial SysLogPort");)
-            ExtLogPort = FindPort("SysLog");
+            ExtLogPort = FindPort(AROS_CONST_STRPTR("SysLog"));
 #else
             SetSysLogPort();
 #endif
@@ -290,10 +292,10 @@ log_task(void)
     Nettrace_Task = FindTask(NULL); /* Store task pointer for AmiTCP */
 
     /* We need our own DosBase */
-    if((logDOSBase = OpenLibrary(DOSNAME, 0L)) == NULL)
+    if((logDOSBase = OpenLibrary(AROS_CONST_STRPTR(DOSNAME), 0L)) == NULL)
         goto fail;
 
-    if((logUtilityBase = OpenLibrary("utility.library", 37L)) == NULL)
+    if((logUtilityBase = OpenLibrary(AROS_CONST_STRPTR("utility.library"), 37L)) == NULL)
         goto fail;
 
     /* Allocate message to reply startup */
@@ -359,7 +361,7 @@ log_task(void)
                  * can use socket functions.
                  * This name does not work with the "nthLibrary" system
                  */
-                if(SocketBase = OpenLibrary("bsdsocket.library", SOCKET_VERSION)) {
+                if(SocketBase = OpenLibrary(AROS_CONST_STRPTR("bsdsocket.library"), SOCKET_VERSION)) {
                     /*
                      * Make our ARexx port public
                      */
@@ -501,7 +503,7 @@ void log_msg(struct SysLogPacket *msg)
              clockdata.year,
              levels + 6 * ((msg->Level <= LOG_DEBUG) ? msg->Level : LOG_DEBUG)
             );
-    chars = strnlen(msg->String, log_cnf.log_buf_len);
+    chars = strnlen(AROS_CSTR(msg->String), log_cnf.log_buf_len);
     /* Remove last newline (skip if the string is empty to avoid String[-1]) */
     if(chars > 0 && msg->String[chars - 1] == '\n') {
         msg->String[chars - 1] = '\0';
@@ -530,7 +532,7 @@ void log_msg(struct SysLogPacket *msg)
     if(confile != NULL) {
         int error = FPuts(confile, buffer) == -1;
         if((!error) && msg->Tag)
-            error = FPrintf(confile, "%s: ", msg->Tag) == -1;
+            error = FPrintf(confile, AROS_CONST_STRPTR("%s: "), msg->Tag) == -1;
         error = error ||
                 FPuts(confile, msg->String) == -1 ||
                 FPutC(confile, '\n') == -1;
@@ -559,7 +561,7 @@ void log_msg(struct SysLogPacket *msg)
         if(logfile != BNULL) {
             int error = FPuts(logfile, buffer) == -1;
             if((!error) && msg->Tag)
-                error = FPrintf(logfile, "%s: ", msg->Tag) == -1;
+                error = FPrintf(logfile, AROS_CONST_STRPTR("%s: "), msg->Tag) == -1;
             error = error ||
                     FPuts(logfile, msg->String) == -1 ||
                     FPutC(logfile, '\n') == -1;
@@ -599,7 +601,7 @@ struct SysLogPacket *log_poll()
                     PutMsg(ExtLogPort, (struct Message *)msg);
                 else
                     ReplyMsg((struct Message *)msg);
-                if(GetLogMsgFail != TotalFail) {
+                if((ULONG)GetLogMsgFail != TotalFail) {
                     int t = GetLogMsgFail;    /* Check if we have lost messages */
 
                     __log(LOG_WARNING, "%ld log messages lost (total %ld lost)\n",

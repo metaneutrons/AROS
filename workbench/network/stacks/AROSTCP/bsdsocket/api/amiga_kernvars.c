@@ -1,6 +1,7 @@
 #include <conf.h>
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <sys/types.h>
 #include <api/amiga_kernvars.h>
 #include <kern/amiga_netdb.h>
@@ -16,6 +17,16 @@ extern struct SignalSemaphore spl_semaphore;
 extern spl_t spl_level;
 extern ULONG netisr;
 
+static UBYTE kvname_mbstat[] = "_mbstat";
+static UBYTE kvname_ifnet[] = "_ifnet";
+static UBYTE kvname_rtstat[] = "_rtstat";
+static UBYTE kvname_rt_tables[] = "_rt_tables";
+static UBYTE kvname_netdiag[] = "_netdiag";
+static UBYTE kvname_spl_semaphore[] = "_spl_semaphore";
+static UBYTE kvname_spl_level[] = "_spl_level";
+static UBYTE kvname_syscall_semaphore[] = "_syscall_semaphore";
+static UBYTE kvname_netisr[] = "_netisr";
+
 /*
  * The core's own. What belongs to a module - the statistics of a family
  * ("_ipstat", "_icmpstat", "_ip6stat", "_icmp6stat", ...), the transports'
@@ -25,19 +36,19 @@ extern ULONG netisr;
  * part of the running stack is not found.
  */
 struct kernel_var kvars[] = {
-    { "_mbstat", &mbstat },
-    { "_ifnet", &ifnet },
-    { "_rtstat", &rtstat },
-    { "_rt_tables", &rt_tables },
+    { kvname_mbstat, &mbstat },
+    { kvname_ifnet, &ifnet },
+    { kvname_rtstat, &rtstat },
+    { kvname_rt_tables, &rt_tables },
     /*
      * What a program reads in place when the stack has stopped serving
      * (kern/netdiag.h): addresses only, so a stuck stack need not answer.
      */
-    { "_netdiag", &netdiag },
-    { "_spl_semaphore", &spl_semaphore },
-    { "_spl_level", &spl_level },
-    { "_syscall_semaphore", &syscall_semaphore },
-    { "_netisr", &netisr },
+    { kvname_netdiag, &netdiag },
+    { kvname_spl_semaphore, &spl_semaphore },
+    { kvname_spl_level, &spl_level },
+    { kvname_syscall_semaphore, &syscall_semaphore },
+    { kvname_netisr, &netisr },
     { NULL, NULL }
 };
 
@@ -53,12 +64,12 @@ AROS_LH1(void *, FindKernelVar,
     struct kernel_var *kvar;
 
     for(kvar = kvars; kvar->v_name; kvar++)
-        if(!strcmp(name, kvar->v_name))
+        if(!strcmp(AROS_CSTR(name), AROS_CSTR(kvar->v_name)))
             return kvar->v_addr;
     /* a module's block (statistics, a list of PCBs), under its C name
      * with the underscore */
     if(name[0] == '_') {
-        const struct netvar *nv = netvar_find(name + 1);
+        const struct netvar *nv = netvar_find(AROS_CSTR(name + 1));
 
         if(nv != NULL && nv->nv_type == NVT_STATS)
             return nv->nv_addr;

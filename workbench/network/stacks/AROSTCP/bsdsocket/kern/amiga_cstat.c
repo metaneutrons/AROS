@@ -55,6 +55,8 @@
 
 #include <conf.h>
 
+#include <aros/text.h>
+
 #include <sys/param.h>
 #include <sys/systm.h>
 #include <sys/socket.h>
@@ -238,12 +240,12 @@ read_icmphist(struct CSource *args, UBYTE **errstrp, struct CSource *res)
     icmpstatp = (struct icmpstat *)nv->nv_addr;
 
     for(i = 0; i <= ICMP_MAXTYPE; i++) {
-        p += ultoa(icmpstatp->icps_outhist[i], p);
+        p += ultoa(icmpstatp->icps_outhist[i], AROS_CHAR_BUFFER(p));
         *p++ = ' ';
     }
 
     for(i = 0; i <= ICMP_MAXTYPE; i++) {
-        p += ultoa(icmpstatp->icps_inhist[i], p);
+        p += ultoa(icmpstatp->icps_inhist[i], AROS_CHAR_BUFFER(p));
         *p++ = ' ';
     }
     *--p = '\0';
@@ -308,7 +310,7 @@ getroutes(struct CSource *args, UBYTE **errstrp, struct CSource *res)
     }
     if((af = FindArg(KW_Protocols, Buffer)) < 0) {
         res->CS_CurChr = 0;
-        csprintf(res, ERR_ILLEGAL_VAR, "getroutes", Buffer);
+        csprintf(res, AROS_CSTR(ERR_ILLEGAL_VAR), "getroutes", Buffer);
         *errstrp = res->CS_Buffer;
         return RETURN_WARN;
     }
@@ -523,7 +525,7 @@ LONG
 rexx_gethostname(struct CSource *args, UBYTE **errstrp, struct CSource *res)
 {
     __gethostname(CURRENT(res), SPACE(res), (struct SocketBase *)SocketBase);
-    res->CS_CurChr += strnlen(CURRENT(res), SPACE(res));
+    res->CS_CurChr += strnlen(AROS_CSTR(CURRENT(res)), SPACE(res));
 
     return RETURN_OK;
 }
@@ -533,7 +535,7 @@ rexx_sethostname(struct CSource *args, UBYTE **errstrp, struct CSource *res)
 {
     char Buffer[MAXHOSTNAMELEN + 1];
 
-    if(ReadItem(Buffer, sizeof(Buffer), args) <= 0) {
+    if(ReadItem(AROS_STRPTR_BUFFER(Buffer), sizeof(Buffer), args) <= 0) {
         *errstrp = ERR_SYNTAX;
         return RETURN_ERROR;
     }

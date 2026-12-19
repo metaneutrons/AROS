@@ -46,6 +46,7 @@
 
 #include <kern/amiga_includes.h>
 #include <aros/atomic.h>
+#include <aros/text.h>
 #include <aros/symbolsets.h>
 #include <exec/ports.h>
 #include <exec/memory.h>
@@ -66,7 +67,7 @@ extern struct Task *AROSTCP_Task;                   /* the stack's own (kern/ami
 UBYTE ERR_NOCONFIG[] = "Configuration reader not available";
 
 /* The demand slot: the reader's table while the module runs. */
-static struct netdemand netconfig_demand = { NETCONFIG_MODULE };
+static struct netdemand netconfig_demand = { NETCONFIG_MODULE, NULL, 0, 0 };
 NETDEMAND_SLOT(netconfig_demand);
 
 /*
@@ -193,7 +194,7 @@ netconfig_release(void)
     if((nm = netmodule_known(NETCONFIG_MODULE)) == NULL &&
             netmodule_libname(NETCONFIG_MODULE, sizeof(NETCONFIG_MODULE) - 1, NETMODULE_KIND_ATCP,
                               lib, sizeof(lib)))
-        nm = netmodule_loaded_file(FilePart(lib));
+        nm = netmodule_loaded_file(AROS_CSTR(FilePart(AROS_CONST_STRPTR(lib))));
     if(nm != NULL && nm->nm_library == NULL && (nm->nm_flags & NMF_STARTED))
         error = netmodule_unregister(nm);   /* part of the program: stopped */
     syscall_fence_release();
