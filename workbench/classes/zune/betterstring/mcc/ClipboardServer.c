@@ -21,6 +21,7 @@
 ***************************************************************************/
 
 #include <string.h>
+#include <aros/text.h>
 #include <stdlib.h>
 
 #include <proto/dos.h>
@@ -85,17 +86,17 @@ void StringToClipboard(STRPTR str, LONG length)
   if(str != NULL &&
      AttemptSemaphore(serverLock))
   {
-    struct ServerData sd;
+    struct ServerData sd = { 0 };
 
     // set up the data packet
     sd.sd_Command = SERVER_WRITE;
     sd.sd_String = str;
-    sd.sd_Length = (length > 0) ? length : (LONG)strlen(str);
+    sd.sd_Length = (length > 0) ? length : (LONG)strlen(AROS_CSTR(str));
 
     if(sd.sd_Length > 0)
     {
       // set up the message, send it and wait for a reply
-      msg.mn_Node.ln_Name = (STRPTR)&sd;
+      msg.mn_Node.ln_Name = (char *)&sd;
       replyPort.mp_SigTask = FindTask(NULL);
 
       PutMsg(serverPort, &msg);
@@ -132,13 +133,13 @@ BOOL ClipboardToString(STRPTR *str, LONG *length)
   // lock out other tasks
   if(AttemptSemaphore(serverLock))
   {
-    struct ServerData sd;
+    struct ServerData sd = { 0 };
 
     // set up the data packet
     sd.sd_Command = SERVER_READ;
 
     // set up the message, send it and wait for a reply
-    msg.mn_Node.ln_Name = (STRPTR)&sd;
+    msg.mn_Node.ln_Name = (char *)&sd;
     replyPort.mp_SigTask = FindTask(NULL);
 
     PutMsg(serverPort, &msg);
@@ -374,7 +375,7 @@ static SAVEDS ASM LONG ClipboardServer(UNUSED REG(a0, STRPTR args), UNUSED REG(d
       BOOL running = TRUE;
 
       // return something as a valid reply
-      msg->mn_Node.ln_Name = (STRPTR)mp;
+      msg->mn_Node.ln_Name = (char *)mp;
       ReplyMsg(msg);
 
       D(DBF_CLIPBOARD, "clipboard server main loop");
@@ -498,7 +499,7 @@ BOOL StartClipboardServer(void)
       NewList(&replyPort.mp_MsgList);
 
       msg.mn_ReplyPort = &replyPort;
-      msg.mn_Node.ln_Name = (STRPTR)NULL;
+      msg.mn_Node.ln_Name = (char *)NULL;
 
       // send out the startup message and wait for a reply
       PutMsg(&serverProcess->pr_MsgPort, &msg);
@@ -534,11 +535,11 @@ void ShutdownClipboardServer(void)
 {
   if(serverPort != NULL)
   {
-    struct ServerData sd;
+    struct ServerData sd = { 0 };
 
     sd.sd_Command = SERVER_SHUTDOWN;
 
-    msg.mn_Node.ln_Name = (STRPTR)&sd;
+    msg.mn_Node.ln_Name = (char *)&sd;
     replyPort.mp_SigTask = FindTask(NULL);
 
     PutMsg(serverPort, &msg);

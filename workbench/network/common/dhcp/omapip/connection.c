@@ -648,7 +648,7 @@ static isc_result_t omapi_connection_connect_internal (omapi_object_t *h)
 	}
 	if (c -> state == omapi_connection_connecting ||
 	    c -> state == omapi_connection_unconnected) {
-		if (c -> cptr >= c -> connect_list -> count) {
+		if ((unsigned int)(c -> cptr) >= c -> connect_list -> count) {
 			switch (error) {
 			      case ECONNREFUSED:
 				status = ISC_R_CONNREFUSED;

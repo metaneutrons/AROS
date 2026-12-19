@@ -5,6 +5,18 @@
 ***********************************************************************/
 
 #include <stdio.h>
+#include <aros/text.h>
+
+static UBYTE textTopazFont[] = "topaz.font";
+static UBYTE textSearch[] = "Search...";
+static UBYTE textSearchAlt[] = "SEARCH";
+static UBYTE textSearchNext[] = "Search next";
+static UBYTE textSearchNextAlt[] = "SEARCH_NEXT";
+static UBYTE textSearchPrevious[] = "Search previous";
+static UBYTE textSearchPrev[] = "SEARCH_PREV";
+static UBYTE textClipboard[] = "Clipboard";
+static UBYTE textUnnamed[] = "Unnamed";
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -146,7 +158,8 @@ struct Line *FindLineChar(struct Line *line, int tofind)
   int x = 0;
   while (line)
   {
-    if (x + line->ln_TextLen >= tofind) return line;
+    if ((long long)(x + line->ln_TextLen) >= tofind)
+        return line;
     x += line->ln_TextLen;
     if (line->ln_Flags & LNF_LF) return (struct Line*)Node_Next(&line->ln_Link);
     line = (struct Line*)Node_Next(&line->ln_Link);
@@ -266,7 +279,7 @@ static int InitText(struct Text_Data *td)
     {
 	struct TextFont *font = GfxBase->DefaultFont;
 
-	if ((td->attr.ta_Name = StrCopy(font->tf_Message.mn_Node.ln_Name)))
+	if ((td->attr.ta_Name = StrCopy(AROS_STRPTR_BUFFER(font->tf_Message.mn_Node.ln_Name))))
 	{
 	    td->attr.ta_YSize = font->tf_YSize;
 	    td->attr.ta_Style = td->attr.ta_Flags = 0;
@@ -299,7 +312,7 @@ static int InitText(struct Text_Data *td)
 	td->attr.ta_Name = NULL;
 
 	/* The opening has failed, so try to open the topaz font */
-	td->attr.ta_Name = StrCopy("topaz.font");
+	td->attr.ta_Name = StrCopy(textTopazFont);
 	td->attr.ta_YSize = 8;
 	td->attr.ta_Style = td->attr.ta_Flags = 0;
 
@@ -1231,7 +1244,8 @@ static struct Line *NewFindWordBegin(struct Text_Data *td, LONG x, LONG y, LONG 
 #endif
     if (!line) return NULL;
 
-    if (line_xpos < 0 || line_xpos >= line->ln_TextLen) return line;
+    if (line_xpos < 0 || line_xpos >= (long long)(line->ln_TextLen))
+        return line;
 #ifdef MORPHOS_AG_EXTENSION
         *lxpos = line_xpos;
 #endif
@@ -1282,7 +1296,8 @@ static struct Line *NewFindWordEnd(struct Text_Data *td, LONG x, LONG y, LONG *x
 #endif
     if (!line) return NULL;
 
-    if (line_xpos < 0 || line_xpos >= line->ln_TextLen) return line;
+    if (line_xpos < 0 || line_xpos >= (long long)(line->ln_TextLen))
+        return line;
 #ifdef MORPHOS_AG_EXTENSION
         *lxpos = line_xpos;
 #endif
@@ -1295,7 +1310,7 @@ static struct Line *NewFindWordEnd(struct Text_Data *td, LONG x, LONG y, LONG *x
 //	if (stpchr(td->word_delim,line->ln_Text[line_xpos-1]))
 //	    return line;
 
-    	while(line_xpos < line->ln_TextLen)
+        while(line_xpos < (long long)(line->ln_TextLen))
     	{
     	    if (stpchr(td->word_delim, line->ln_Text[line_xpos]))
     	    {
@@ -1366,7 +1381,7 @@ static int HandleMouse(struct Text_Data *td, struct RastPort *rp, LONG x, LONG y
 		/* An overlong or cross-segment word is not a valid link command. */
 		if (newline != NULL && endline == newline &&
 		    txtstart >= 0 && txtend > txtstart &&
-		    txtend <= newline->ln_TextLen &&
+		    txtend <= (long long)(newline->ln_TextLen) &&
 		    (ULONG)(txtend - txtstart) < sizeof(td->word) - 5)
 		{
 		    ULONG wordlen = (ULONG)(txtend - txtstart);
@@ -2102,9 +2117,9 @@ const static ULONG supported_methods[] =
 
 const static struct DTMethod trigger_methods[] =
 {
-  {"Search...","SEARCH",STM_SEARCH},
-  {"Search next", "SEARCH_NEXT",STM_SEARCH_NEXT},
-  {"Search previous", "SEARCH_PREV",STM_SEARCH_PREV},
+  {textSearch,textSearchAlt,STM_SEARCH},
+  {textSearchNext, textSearchNextAlt,STM_SEARCH_NEXT},
+  {textSearchPrevious, textSearchPrev,STM_SEARCH_PREV},
   {NULL,NULL,0}
 };
 
@@ -2298,7 +2313,7 @@ STATIC struct Gadget *_OM_NEW(struct IClass *cl, Object * o, struct opSet *msg)
 	    {
 		if (st == DTST_CLIPBOARD)
 		{
-		    if (LoadTextAsIFF(td, "Clipboard", (struct IFFHandle *) handle))
+		    if (LoadTextAsIFF(td, textClipboard, (struct IFFHandle *) handle))
 			return g;
 		}
 		else
@@ -2313,7 +2328,7 @@ STATIC struct Gadget *_OM_NEW(struct IClass *cl, Object * o, struct opSet *msg)
 			dt = NULL;
 		    }
 
-		    if (!name) name = "Unnamed";
+		    if (!name) name = textUnnamed;
 		    if (dt) type = dt->dtn_Header->dth_Flags & DTF_TYPE_MASK;
 		    else type = DTF_MISC;
 

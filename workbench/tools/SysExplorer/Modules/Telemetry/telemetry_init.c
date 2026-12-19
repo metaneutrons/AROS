@@ -3,6 +3,7 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/sysexp.h>
 #include <proto/oop.h>
@@ -55,9 +56,9 @@ static int telemetryenum_init(struct SysexpTelemetryBase *SeTelemetryBase)
 {
     const struct OOP_ABDescr telemetry_abd[] =
     {
-        {IID_Hidd                   , &HiddAttrBase         },
-        {IID_HW                     , &HWAttrBase           },
-        {IID_Hidd_Telemetry         , &HiddTelemetryAB      },
+        {AROS_CONST_STRPTR(IID_Hidd)                   , &HiddAttrBase         },
+        {AROS_CONST_STRPTR(IID_HW)                     , &HWAttrBase           },
+        {AROS_CONST_STRPTR(IID_Hidd_Telemetry)         , &HiddTelemetryAB      },
         {NULL                       , NULL                  }
     };
     D(bug("[telemetry.sysexp] %s()\n", __func__));

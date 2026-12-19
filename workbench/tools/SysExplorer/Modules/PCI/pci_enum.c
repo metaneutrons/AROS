@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2020, The AROS Development Team.
+    Copyright (C) 2020-2026, The AROS Development Team.
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/sysexp.h>
 
@@ -72,7 +73,7 @@ AROS_UFH3(void, PCIEnumerator_h,
     if (!Device)
         return;
 
-//    PciBase = GetBase("PCI.Module");
+//    PciBase = GetBase(AROS_CONST_STRPTR("PCI.Module"));
     msg.winClass = PCIDevWindow_CLASS;
     SysexpBase->GlobalCount++;
 
@@ -93,10 +94,7 @@ AROS_UFH3(void, PCIEnumerator_h,
     AROS_USERFUNC_EXIT
 }
 
-static struct SysexpPCIEnum_data privatehookdata =
-{
-    NULL
-};
+static struct SysexpPCIEnum_data privatehookdata = { 0 };
 
 void pciEnum(OOP_Object *obj, struct MUI_NListtree_TreeNode *tn)
 {
@@ -107,7 +105,7 @@ void pciEnum(OOP_Object *obj, struct MUI_NListtree_TreeNode *tn)
     };
     static const struct TagItem Requirements[] =
     {
-        {TAG_DONE }
+        { TAG_DONE, 0 }
     };
     struct pHidd_PCI_EnumDevices enummsg =
     {
@@ -147,15 +145,15 @@ void PCIStartup(struct SysexpBase *SysexpBase)
     struct SysexpPCIBase *PciBase;
     D(bug("[pci.sysexp] %s(%p)\n", __func__, SysexpBase));
 
-    PciBase = GetBase("PCI.Module");
+    PciBase = GetBase(AROS_CONST_STRPTR("PCI.Module"));
     D(bug("[pci.sysexp] %s: PciBase @ %p\n", __func__, PciBase));
 
     privatehookdata.ed_sysexpbase = SysexpBase;
 
-    PciBase->sepb_DevicePageCLASS = GetBase("DevicePage.Class");
-    PciBase->sepb_GenericWindowCLASS = GetBase("GenericWindow.Class");
+    PciBase->sepb_DevicePageCLASS = GetBase(AROS_CONST_STRPTR("DevicePage.Class"));
+    PciBase->sepb_GenericWindowCLASS = GetBase(AROS_CONST_STRPTR("GenericWindow.Class"));
 
-    RegisterClassHandler(CLID_Hidd_PCIDriver, 90, PCIWindow_CLASS, pciEnum, NULL);
+    RegisterClassHandler(AROS_CONST_STRPTR(CLID_Hidd_PCIDriver), 90, PCIWindow_CLASS, pciEnum, NULL);
 //    RegisterClassHandler(CLID_Hidd_PCIDevice, 90, PCIDevWindow_CLASS, NULL, pciValid);
 }
 

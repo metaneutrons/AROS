@@ -8,6 +8,18 @@
 */
 
 #include <devices/ahi.h>
+#include <aros/text.h>
+
+static UBYTE textBtaudioClass[] = "btaudio.class";
+static UBYTE textSinkChangedRateFromLuToLuHz[] = "Sink changed rate from %lu to %lu Hz.";
+static UBYTE textAudioFormatReadyAtLuHz[] = "Audio format ready at %lu Hz.";
+static UBYTE textA2dpSetupFailedSignalLuErrorLu[] = "A2DP setup failed: signal %lu, error %lu.";
+static UBYTE textSignallingReadFailedLdReconnecting[] = "Signalling read failed (%ld); reconnecting.";
+static UBYTE textCannotAllocateTransportChannels[] = "Cannot allocate transport channels.";
+static UBYTE textAudioSessionClosedLuPacketsSent[] = "Audio session closed (%lu packets sent).";
+static UBYTE textBluetoothAudio[] = "Bluetooth audio";
+static UBYTE textCannotNegotiateAudioWithS[] = "Cannot negotiate audio with %s.";
+
 #include <devices/timer.h>
 #include <dos/dostags.h>
 #include <exec/execbase.h>
@@ -75,7 +87,7 @@ static void bPrepareEncoder(struct BtaLink *lk)
     /* An open AHI allocation cannot change its mixer rate. Never send
        its samples at a different rate after reconnecting. */
     if(lk->owner && rate != lk->mixfreq) {
-        btAddErrorMsg(RETURN_ERROR, "btaudio.class", "Sink changed rate from %lu to %lu Hz.", lk->mixfreq, rate);
+        btAddErrorMsg(RETURN_ERROR, textBtaudioClass, textSinkChangedRateFromLuToLuHz, lk->mixfreq, rate);
         lk->broken = TRUE;
         return;
     }
@@ -89,7 +101,7 @@ static void bPrepareEncoder(struct BtaLink *lk)
             lk->framesperpacket = BTA_MAX_FRAMES;
         }
         lk->encoderready = (lk->framesperpacket > 0);
-        btAddErrorMsg(RETURN_OK, "btaudio.class", "Audio format ready at %lu Hz.", rate);
+        btAddErrorMsg(RETURN_OK, textBtaudioClass, textAudioFormatReadyAtLuHz, rate);
     }
 }
 
@@ -106,7 +118,7 @@ static void bStateChanged(void *context, enum bt_a2dp_source_state state)
     if(state == BT_A2DP_STREAMING) {
         bPrepareEncoder(lk);
     } else if(state == BT_A2DP_FAILED) {
-        btAddErrorMsg(RETURN_ERROR, "btaudio.class", "A2DP setup failed: signal %lu, error %lu.",
+        btAddErrorMsg(RETURN_ERROR, textBtaudioClass, textA2dpSetupFailedSignalLuErrorLu,
             (ULONG)lk->source.fail_signal, (ULONG)lk->source.fail_error);
         lk->encoderready = FALSE;
         lk->broken = TRUE;
@@ -319,7 +331,7 @@ static void bHandlePort(struct BtaLink *lk)
                 bPostSigread(lk);
             } else if(err) {
                 /* the sink went away: the link reconnects on demand */
-                btAddErrorMsg(RETURN_WARN, "btaudio.class", "Signalling read failed (%ld); reconnecting.", err);
+                btAddErrorMsg(RETURN_WARN, textBtaudioClass, textSignallingReadFailedLdReconnecting, err);
                 lk->broken = TRUE;
             } else {
                 bPostSigread(lk);
@@ -362,7 +374,7 @@ static void bServiceMedia(struct BtaLink *lk)
         lk->mediaread = bChannel(lk, lk->mediaep, BTPR_READ);
         lk->mediawrite = bChannel(lk, lk->mediaep, BTPR_WRITE);
         if(!lk->mediaread || !lk->mediawrite) {
-            btAddErrorMsg(RETURN_ERROR, "btaudio.class", "Cannot allocate transport channels.");
+            btAddErrorMsg(RETURN_ERROR, textBtaudioClass, textCannotAllocateTransportChannels);
             lk->wantmedia = FALSE;
             return;
         }
@@ -458,7 +470,7 @@ static void bEndSession(struct BtaLink *lk)
     if(!lk->broken && !lk->suspendpending && lk->source.state == BT_A2DP_STREAMING) {
         bt_a2dp_source_suspend(&lk->source);
     }
-    btAddErrorMsg(RETURN_OK, "btaudio.class", "Audio session closed (%lu packets sent).", lk->packetssent);
+    btAddErrorMsg(RETURN_OK, textBtaudioClass, textAudioSessionClosedLuPacketsSent, lk->packetssent);
     bClose(lk);
     lk->session = FALSE;
     lk->encoderready = FALSE;
@@ -512,7 +524,7 @@ BOOL bLinkStart(struct BtaLink *lk)
     if(task) Signal(task, 1UL << lk->wakesig);
     else {
         lk->wakesig = -1;
-        task = btSpawnSubTask("Bluetooth audio", (APTR)bAudioTask, lk);
+        task = btSpawnSubTask(textBluetoothAudio, (APTR)bAudioTask, lk);
     }
     ReleaseSemaphore(&lk->lock);
     if(task) {
@@ -701,7 +713,7 @@ AROS_UFH0(void, bAudioTask)
             lk->preparing = FALSE;
             if(lk->creator) Signal(lk->creator, 1UL << lk->creatorsig);
             if(!lk->ready)
-                btAddErrorMsg(RETURN_ERROR, "btaudio.class", "Cannot negotiate audio with %s.", lk->want_address);
+                btAddErrorMsg(RETURN_ERROR, textBtaudioClass, textCannotNegotiateAudioWithS, lk->want_address);
         }
         /* Keep AHI's clock running during setup, failure and reconnect as
            well as unbind. Catch up from the last deadline after slow sends;

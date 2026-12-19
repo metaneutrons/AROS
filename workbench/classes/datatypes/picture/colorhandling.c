@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <stdio.h>
@@ -885,9 +885,9 @@ static BOOL RemapCM2CM( struct Picture_Data *pd )
     {
         UBYTE *sb = pd->SrcBuffer;
     
-        for( i=0; i<height; i++ )
+        for( i=0; (unsigned int)(i)<height; i++ )
         {
-            for( j=0; j<width; j++ )
+            for( j=0; (unsigned int)(j)<width; j++ )
             {
                 TheHist[sb[j]].Count++;
             }

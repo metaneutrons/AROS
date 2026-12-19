@@ -46,7 +46,7 @@ ULONG find_nbc(LINE *ln, ULONG nbrc)
 {
 	register  LONG rc, nbc;
 	register UBYTE *str;
-	for(str=ln->stream, rc=0, nbc=ln->size; nbc && rc<nbrc; str++, nbc--)
+	for(str=ln->stream, rc=0, nbc=ln->size; nbc && (unsigned int)(rc)<nbrc; str++, nbc--)
 		rc += (*str=='\t' ? tabstop(rc) : 1);
 	return ln->size-nbc;
 }
@@ -121,9 +121,11 @@ void set_cursor_line(Project p, LONG pos, ULONG top)
 	LINE *ln;
 	/* Adjust all related variables */
 	if(pos < 0) pos = 0;
-	if(pos >= p->max_lines) pos = p->max_lines-1;
-	if(pos < p->nbl) for(ln=p->edited; p->nbl!=pos; ln=ln->prev, p->nbl--);
-	else             for(ln=p->edited; p->nbl!=pos; ln=ln->next, p->nbl++);
+	if(pos >= (long long)(p->max_lines)) pos = p->max_lines-1;
+	if(pos < (long long)(p->nbl))
+	    for(ln=p->edited; (long long)(p->nbl)!=pos; ln=ln->prev, p->nbl--);
+	else
+	    for(ln=p->edited; (long long)(p->nbl)!=pos; ln=ln->next, p->nbl++);
 
 	/* Cursor position */
 	p->nbrc   = adjust_rc(p->edited=ln, p->nbrwc, &p->nbc, FALSE);
@@ -159,7 +161,7 @@ void move_cursor(Project p, LONG dx, LONG dy)
 
 	dx = center_horiz(p);
 	/* Don't scroll if top_line changed! (whole redraw instead) */
-	if(dx != p->left_pos && dy == 0)
+	if(dx != (long long)(p->left_pos) && dy == 0)
 		scroll_xy(p, dx, p->top_line, TRUE);
 	else {
 		nb = center_vert(p) - p->top_line;
@@ -228,7 +230,7 @@ void curs_up(Project p)
 		/* If cursor exits edit area due to horizontal **
 		** adjustment, scroll the display accordingly: */
                 newx = center_horiz(p);
-		if((newx != p->left_pos) || scroll)
+		if((newx != (long long)(p->left_pos)) || scroll)
 			scroll_xy(p, newx, p->top_line-scroll, scroll);
 
 		/* Update selection */
@@ -256,7 +258,7 @@ void curs_down(Project p)
 		p->xcurs = (p->nbrc-p->left_pos)*XSIZE + gui.left;
 
 		/* Minimise calls to scroll_xy */
-		if((newx=center_horiz(p))!=p->left_pos || scroll)
+		if((newx=center_horiz(p))!=(long long)(p->left_pos) || scroll)
 			scroll_xy(p, newx, p->top_line+scroll, scroll);
 
 		/* Update selection */
@@ -344,7 +346,7 @@ void jump_horiz(Project p, BYTE dir)
 	p->xcurs = (p->nbrc-p->left_pos)*XSIZE + gui.left;
 	{
 		LONG newleft = center_horiz( p );
-		if( newleft != p->left_pos )
+		if( newleft != (long long)(p->left_pos) )
 			scroll_xy(p, newleft, p->top_line, 0);
 	}
 	/* Move selection or cursor? */
@@ -376,12 +378,12 @@ void jump_vert(Project p, BYTE dir)
 	{
 		/* Move cursor to bottom of display or scroll one page if it's already here */
 		newline=newtop+gui.nbline-1;
-		if( p->nbl==newline )
+		if( (long long)(p->nbl)==newline )
 			newline+=gui.nbline,
 			newtop+=gui.nbline;
 
 		/* Want to jump after the last line? */
-		if(newline>=p->max_lines) {
+		if(newline>=(long long)(p->max_lines)) {
 			newline=p->max_lines-1;
 			newtop=(p->top_line + gui.nbline > p->max_lines ? p->top_line : newline-gui.nbline+1);
 			if(newtop<0) newtop=0;
@@ -389,14 +391,14 @@ void jump_vert(Project p, BYTE dir)
 	}	else {
 		/* Same fight with reverse direction */
 		newline=newtop;
-		if( p->nbl==newline ) {
+		if( (long long)(p->nbl)==newline ) {
 			newtop-=gui.nbline;
 			if(newtop<0) newtop=0;
 			newline=newtop;
 		}
 	}
 	/* Adjust display according to cursor position */
-	if(newline != p->nbl) {
+	if(newline != (long long)(p->nbl)) {
 		inv_curs(p,FALSE);
 		set_cursor_line(p, newline, newtop);
 
@@ -415,10 +417,10 @@ void pg_updown(Project p, BYTE dir)
 
 	if(dir>0)
 		/* One page down */
-		if(newtop+gui.nbline >= p->max_lines) newcrs = p->max_lines-1;
+		if(newtop+gui.nbline >= (long long)(p->max_lines)) newcrs = p->max_lines-1;
 		else {
 			newtop += gui.nbline;
-			if(newtop+gui.nbline >= p->max_lines)
+			if(newtop+gui.nbline >= (long long)(p->max_lines))
 				newtop = p->max_lines - gui.nbline;
 			newcrs = newtop - p->top_line + p->nbl;
 		}
@@ -430,7 +432,7 @@ void pg_updown(Project p, BYTE dir)
 			if(newtop<0) newtop=0;
 			newcrs = newtop - p->top_line + p->nbl;
 		}
-	if(newcrs != p->nbl) inv_curs(p,FALSE),set_cursor_line(p,newcrs,newtop);
+	if(newcrs != (long long)(p->nbl)) inv_curs(p,FALSE),set_cursor_line(p,newcrs,newtop);
 	scroll_xy(p,center_horiz(p),newtop,TRUE);
 	if(p->ccp.select) move_selection(p, p->nbrc, p->nbl);
 	inv_curs(p,TRUE);
@@ -458,6 +460,7 @@ void split_curline( Project p )
 		}
 		/* Go down one line */
 		curs_down(p);
+		draw_line_numbers(p, gui.topcurs, gui.nbline);
 	}	else ThrowError(Wnd, ErrMsg(ERR_NOMEM));
 }
 
@@ -614,8 +617,10 @@ void del(Project p, BYTE word)
 /*** Move the cursor according to mouse click ***/
 void click(Project p, WORD x, WORD y, BYTE update)
 {
-	WORD xp = (x-gui.left) / XSIZE,
-	     yp = (y-gui.top) / YSIZE;
+	WORD xp, yp;
+	if(x < gui.left) x = gui.left;
+	xp = (x-gui.left) / XSIZE;
+	yp = (y-gui.top) / YSIZE;
 	LINE *ln;
 
 	if(!p->ccp.select) inv_curs(p, FALSE);
@@ -628,7 +633,7 @@ void click(Project p, WORD x, WORD y, BYTE update)
 	p->nbrwc  = p->nbrc = xp+p->left_pos;
 
 	xp = curs_visible(p,p->top_line);
-	if(xp!=p->left_pos)
+	if(xp!=(long long)(p->left_pos))
 		scroll_xy(p, xp, p->top_line, FALSE);
 	draw_info( p );
 	RP->Mask = gui.selmask;

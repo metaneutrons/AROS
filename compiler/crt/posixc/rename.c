@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     C99 function rename() with optional Amiga<>Posix file name conversion.
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/dos.h>
 
@@ -64,7 +65,7 @@ int rename (
 ******************************************************************************/
 {
           STRPTR aoldpath = (STRPTR)strdup((const char*)__path_u2a(oldpath));
-    CONST_STRPTR anewpath = __path_u2a(newpath);
+    CONST_STRPTR anewpath = AROS_CONST_STRPTR(__path_u2a(newpath));
     int ret;
 
     /* __path_u2a has resolved paths like /toto/../a */
@@ -78,7 +79,7 @@ int rename (
         }
     }
 
-    ret = __stdcio_rename(aoldpath, anewpath);
+    ret = __stdcio_rename(AROS_CSTR(aoldpath), AROS_CSTR(anewpath));
 
     free(aoldpath);
 

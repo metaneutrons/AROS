@@ -6,6 +6,10 @@
 #define DEBUG 0
 
 #include <proto/exec.h>
+#include <aros/text.h>
+
+static UBYTE textBevelImage[] = "bevel.image";
+
 #include <proto/intuition.h>
 #include <proto/utility.h>
 #include <proto/graphics.h>
@@ -319,7 +323,7 @@ IPTR Button__GM_RENDER(Class *cl, Object *o, struct gpRender *msg)
      * preference controls whether the interior is erased. */
     if (!data->bd_BevelImage && data->bd_BevelStyle != BVS_NONE)
     {
-        data->bd_BevelImage = NewObject(NULL, "bevel.image",
+        data->bd_BevelImage = NewObject(NULL, textBevelImage,
             BEVEL_Style,       data->bd_BevelStyle,
             BEVEL_Transparent, data->bd_Transparent,
             TAG_END);
@@ -360,7 +364,7 @@ IPTR Button__GM_RENDER(Class *cl, Object *o, struct gpRender *msg)
             pen = data->bd_PrefsLabelPen;
         else
             pen = dri->dri_Pens[TEXTPEN];
-        ULONG len = strlen(text);
+        ULONG len = strlen(AROS_CSTR(text));
         struct TextExtent te;
         WORD tx, ty;
         WORD textPixelW;
@@ -499,8 +503,8 @@ IPTR Button__GM_DOMAIN(Class *cl, Object *o, struct gpDomain *msg)
 
         InitRastPort(&rp);
         SetFont(&rp, font);
-        TextExtent(&rp, text, strlen(text), &te);
-        textPixelW = button_text_pixel_width(&rp, text, strlen(text),
+        TextExtent(&rp, text, strlen(AROS_CSTR(text)), &te);
+        textPixelW = button_text_pixel_width(&rp, text, strlen(AROS_CSTR(text)),
             data->bd_Underscore);
 
         /* Pad by twice the bevel thickness (one each side) plus a couple of
@@ -517,9 +521,9 @@ IPTR Button__GM_DOMAIN(Class *cl, Object *o, struct gpDomain *msg)
     else if (text && msg->gpd_RPort)
     {
         ULONG textPixelW = button_text_pixel_width(msg->gpd_RPort, text,
-            strlen(text), data->bd_Underscore);
+            strlen(AROS_CSTR(text)), data->bd_Underscore);
         struct TextExtent te;
-        TextExtent(msg->gpd_RPort, text, strlen(text), &te);
+        TextExtent(msg->gpd_RPort, text, strlen(AROS_CSTR(text)), &te);
         minW = textPixelW   + 16;
         minH = te.te_Height + 6;
     }

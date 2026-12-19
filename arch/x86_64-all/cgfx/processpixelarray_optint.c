@@ -96,7 +96,7 @@ void ProcessPixelArrayTintFunc(struct RastPort *opRast, struct Rectangle *opRect
     if (buf) {
         int y;
         ReadPixelArray(buf, 0, 0, w * 4, opRast, opRect->MinX, opRect->MinY, w, h, RECTFMT_ARGB);
-        for (y = 0; y < h; ++y)
+        for (y = 0; (unsigned int)(y) < h; ++y)
             TintRow_SSE2(buf + y * w, w, tint);
         WritePixelArray(buf, 0, 0, w * 4, opRast, opRect->MinX, opRect->MinY, w, h, RECTFMT_ARGB);
         FreeVec(buf);

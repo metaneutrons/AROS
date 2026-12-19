@@ -5,6 +5,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <exec/memory.h>
@@ -57,8 +58,8 @@ struct PrefsEntry *AddPrefsEntry(struct List *entries, CONST_STRPTR name, CONST_
 
     if (!(e = AllocVec(sizeof(struct PrefsEntry), MEMF_CLEAR | MEMF_PUBLIC)))
         return NULL;
-    strncpy(e->pe_Name, name, PREFS_NAMESIZE - 1);
-    strncpy(e->pe_Path, path, PREFS_PATHSIZE - 1);
+    strncpy(e->pe_Name, AROS_CSTR(name), PREFS_NAMESIZE - 1);
+    strncpy(e->pe_Path, AROS_CSTR(path), PREFS_PATHSIZE - 1);
     e->pe_Active = active;
     e->pe_Node.ln_Name = e->pe_Name;
     AddTail(entries, &e->pe_Node);
@@ -112,7 +113,7 @@ LONG ReadServicesPrefs(CONST_STRPTR filename, struct List *entries)
 
             CopyField(name, sizeof(name), c + ISVC_NAME, PREFS_NAMESIZE);
             CopyField(path, sizeof(path), c + ISVC_PATH, PREFS_PATHSIZE);
-            if (name[0] && AddPrefsEntry(entries, name, path, Get32(c + ISVC_ACTIVE) ? TRUE : FALSE))
+            if (name[0] && AddPrefsEntry(entries, AROS_CONST_STRPTR(name), AROS_CONST_STRPTR(path), Get32(c + ISVC_ACTIVE) ? TRUE : FALSE))
                 count++;
         }
         pos += 8 + ((len + 1) & ~1UL);
@@ -127,7 +128,7 @@ static BOOL EnsureDirectory(CONST_STRPTR filename)
     STRPTR end;
     BPTR lock;
 
-    strncpy(dir, filename, sizeof(dir) - 1);
+    strncpy(dir, AROS_CSTR(filename), sizeof(dir) - 1);
     dir[sizeof(dir) - 1] = '\0';
     end = (STRPTR)PathPart(dir);
     if (end == (STRPTR)dir || *(end - 1) == ':')

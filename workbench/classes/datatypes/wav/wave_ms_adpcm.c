@@ -64,7 +64,7 @@ DEC_SETUPPROTO(SetupMS_ADPCM) {
 	if (fmt->bitsPerSample != 4)
 		return DTERROR_UNKNOWN_COMPRESSION;
 	fmt->numCoefs = read_le16(&fmt->numCoefs);
-	if (4 + (fmt->numCoefs << 2) == data->chunk.size)
+	if (4 + (fmt->numCoefs << 2) == (long long)(data->chunk.size))
 		return NOTOK;
 	/* change endianness of coefsets */
 	for (i = 0; i < fmt->numCoefs; i++) {

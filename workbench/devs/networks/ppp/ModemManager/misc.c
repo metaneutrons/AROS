@@ -5,6 +5,16 @@
 #define DEBUG 1
 
 #include <exec/types.h>
+#include <aros/text.h>
+
+static UBYTE textRRR[] = "\r\r\r";
+static UBYTE textAtzR[] = "ATZ\r";
+static UBYTE textAte0R[] = "ATE 0\r";
+static UBYTE textAtGmmR[] = "AT+GMM\r";
+static UBYTE textAtCsqR[] = "AT+CSQ\r";
+static UBYTE textAtCopsR[] = "AT+COPS?\r";
+static UBYTE textR[] = "\r";
+
 #include <exec/resident.h>
 #include <exec/io.h>
 #include <exec/ports.h>
@@ -107,10 +117,10 @@ BOOL ReadConfig(struct Conf *c){
 	struct at_command  *atc;
 	BOOL result = TRUE;
 	
-	strcpy( c->modemmodel , "Unknow");
-	strcpy( c->username ,   "DummyName");
-	strcpy( c->password ,   "DummyName");
-	strcpy( c->DeviceName , "usbmodem.device");
+	strcpy( AROS_CHAR_BUFFER(c->modemmodel) , "Unknow");
+	strcpy( AROS_CHAR_BUFFER(c->username) ,   "DummyName");
+	strcpy( AROS_CHAR_BUFFER(c->password) ,   "DummyName");
+	strcpy( AROS_CHAR_BUFFER(c->DeviceName) , "usbmodem.device");
 	c->InterfaceName[0] = 0;
 
 	c->SerUnitNum = -1;  // default: test all units
@@ -128,24 +138,24 @@ BOOL ReadConfig(struct Conf *c){
 
 			//  bug("line:%s:\n",linebuff);
 			
-			if( tok = strtok( &linebuff[0]," \t\n") ){
+			if( (tok = AROS_STRPTR_BUFFER(strtok( AROS_CHAR_BUFFER(&linebuff[0])," \t\n"))) != NULL ){
 
-				if( strcasecmp("DEVICE",tok) == 0 ){
-					if( tok = strtok( NULL , " \n" ) ) strcpy( c->DeviceName , tok );
-				}else if( strcasecmp("UNIT",tok) == 0 ){
-					if( tok = strtok( NULL , " \n" ) ) c->SerUnitNum = atoi( tok );
-				}else if( strcasecmp("TIMEOUT",tok) == 0 ){
-					if( tok = strtok( NULL , " \n" ) ) c->CommandTimeOut = atoi( tok );	
-				}else if( strcasecmp("USERNAME",tok) == 0 ){
-					if( tok = strtok( NULL , " \n" ) ) strcpy( c->username , tok );
-				}else if( strcasecmp("PASSWORD",tok) == 0 ){
-					if( tok = strtok( NULL , " \n" ) ) strcpy( c->password , tok );
+				if( strcasecmp("DEVICE",AROS_CSTR(tok)) == 0 ){
+					if( (tok = AROS_STRPTR_BUFFER(strtok( NULL , " \n" ))) != NULL ) strcpy( AROS_CHAR_BUFFER(c->DeviceName) , AROS_CSTR(tok) );
+				}else if( strcasecmp("UNIT",AROS_CSTR(tok)) == 0 ){
+					if( (tok = AROS_STRPTR_BUFFER(strtok( NULL , " \n" ))) != NULL ) c->SerUnitNum = atoi( AROS_CSTR(tok) );
+				}else if( strcasecmp("TIMEOUT",AROS_CSTR(tok)) == 0 ){
+					if( (tok = AROS_STRPTR_BUFFER(strtok( NULL , " \n" ))) != NULL ) c->CommandTimeOut = atoi( AROS_CSTR(tok) );
+				}else if( strcasecmp("USERNAME",AROS_CSTR(tok)) == 0 ){
+					if( (tok = AROS_STRPTR_BUFFER(strtok( NULL , " \n" ))) != NULL ) strcpy( AROS_CHAR_BUFFER(c->username) , AROS_CSTR(tok) );
+				}else if( strcasecmp("PASSWORD",AROS_CSTR(tok)) == 0 ){
+					if( (tok = AROS_STRPTR_BUFFER(strtok( NULL , " \n" ))) != NULL ) strcpy( AROS_CHAR_BUFFER(c->password) , AROS_CSTR(tok) );
 				}
 
-				else if( strcasecmp("SEND",tok) == 0 ){
-					if( tok = strtok( NULL , "\n" ) ){
+				else if( strcasecmp("SEND",AROS_CSTR(tok)) == 0 ){
+					if( (tok = AROS_STRPTR_BUFFER(strtok( NULL , "\n" ))) != NULL ){
 						if(atc = AllocMem(sizeof(struct at_command), MEMF_CLEAR | MEMF_PUBLIC )){
-							strcpy( atc->str , tok );
+							strcpy( AROS_CHAR_BUFFER(atc->str) , AROS_CSTR(tok) );
 							AddTail( &c->atcl , (struct Node*)atc );
 						}
 					}
@@ -163,8 +173,8 @@ BOOL ReadConfig(struct Conf *c){
 		while(FGets(ConfigFile, linebuff, STRSIZE )){
 			if( ( linebuff[0] == '#' ) | ( linebuff[0] == ';' ) ) /* Skip comment lines */
 				continue;
-			if( strcasestr( linebuff , "ppp.device" ) != NULL ){
-				if( tok = strtok( linebuff , " " ) ){ strcpy( c->InterfaceName , tok );
+			if( strcasestr( AROS_CSTR(linebuff) , "ppp.device" ) != NULL ){
+				if( (tok = AROS_STRPTR_BUFFER(strtok( AROS_CHAR_BUFFER(linebuff) , " " ))) != NULL ){ strcpy( AROS_CHAR_BUFFER(c->InterfaceName) , AROS_CSTR(tok) );
 					break;
 				}
 			}
@@ -201,22 +211,23 @@ BOOL TestModem(struct EasySerial *s,struct Conf *c){
 	UBYTE *buf,*tok;
 	BOOL result=FALSE;
 	bug("ModemTest\n");
-    UBYTE delim[] = ": ,\n\r";
 	
 	if( buf = AllocMem(STRSIZE,MEMF_CLEAR|MEMF_PUBLIC)){
 		
+		static const char delim[] = ": ,\n\r";
+
 		result=TRUE;
 		c->signal=-1;
 		c->AccessType=-1;
-		strcpy( c->modemmodel , "Unknow" );
+		strcpy( AROS_CHAR_BUFFER(c->modemmodel) , "Unknow" );
 		
 		do{
 			
-			DoStr( s ,  "\r\r\r" );
+			DoStr( s ,  textRRR );
 
 			// atz 
 			DrainSerial(s);
-			DoStr( s,  "ATZ\r" );
+			DoStr( s,  textAtzR );
 			if( ! GetResponse(s,buf,STRSIZE,5)){
 				bug("ATZ FAIL\n");	
 				result = FALSE; break;
@@ -224,7 +235,7 @@ BOOL TestModem(struct EasySerial *s,struct Conf *c){
 				
 			// echo off 
 			DrainSerial(s);
-			DoStr( s,  "ATE 0\r" );
+			DoStr( s,  textAte0R );
 			if( ! GetResponse(s,buf,STRSIZE,5)){
 				bug("ATE 0 FAIL\n");	
 				result = FALSE; break;
@@ -232,38 +243,38 @@ BOOL TestModem(struct EasySerial *s,struct Conf *c){
 			
 			// Get modem model 
 			DrainSerial(s);
-			DoStr( s,  "AT+GMM\r" );
+			DoStr( s,  textAtGmmR );
 			if( ! GetResponse(s,buf,STRSIZE,5)){
 				bug("AT+GMM FAIL\n");	
 			}
-			else if( tok = strtok( buf , "\n\r" ) ){
-				strcpy( c->modemmodel , tok );		
+			else if( (tok = AROS_STRPTR_BUFFER(strtok( AROS_CHAR_BUFFER(buf) , "\n\r" ))) != NULL ){
+				strcpy( AROS_CHAR_BUFFER(c->modemmodel) , AROS_CSTR(tok) );
 			}
 
 			// ask signal strength 
 			DrainSerial(s);
-			DoStr( s,  "AT+CSQ\r" );
+			DoStr( s,  textAtCsqR );
 			if( ! GetResponse(s,buf,STRSIZE,5)){
 				bug("AT+CSQ FAIL\n");	
 			}
-			else if( tok = strtok( buf , delim ) ){	
-				if( tok = strtok( NULL , delim ) ){
-					if( isdigit( tok[0] ) ) c->signal = atoi( tok );
+			else if( strtok( AROS_CHAR_BUFFER(buf) , delim ) != NULL ){
+				if( (tok = AROS_STRPTR_BUFFER(strtok( NULL , delim ))) != NULL ){
+					if( isdigit( tok[0] ) ) c->signal = atoi( AROS_CSTR(tok) );
 				}			
 			}
 			
 			//  Network Registration Status
 			DrainSerial(s);
-			DoStr( s,  "AT+COPS?\r" );
+			DoStr( s,  textAtCopsR );
 			if( ! GetResponse(s,buf,STRSIZE,5)){
 				bug("AT+COPS? FAIL\n");	
 			}else{
-				if( tok = strtok( buf , delim ) ){
-				if( tok = strtok( NULL , delim ) ){
-				if( tok = strtok( NULL , delim ) ){
-				if( tok = strtok( NULL , delim ) ){
-				if( tok = strtok( NULL , delim ) ){
-					if( isdigit( tok[0] ) ) c->AccessType = atoi( tok );
+				if( strtok( AROS_CHAR_BUFFER(buf) , delim ) != NULL ){
+				if( strtok( NULL , delim ) != NULL ){
+				if( strtok( NULL , delim ) != NULL ){
+				if( strtok( NULL , delim ) != NULL ){
+				if( (tok = AROS_STRPTR_BUFFER(strtok( NULL , delim ))) != NULL ){
+					if( isdigit( tok[0] ) ) c->AccessType = atoi( AROS_CSTR(tok) );
 				}}}}}
 			}	
 		
@@ -288,10 +299,11 @@ BOOL DialUp(struct EasySerial *s,struct Conf *c){
 	ForeachNode(&c->atcl,atc){
 		DrainSerial(s);
 		bug("SEND \"%s\"\n",atc->str);
-		DoStr( s, atc->str);
-		DoStr( s,  "\r" );
+		DoStr( s, AROS_STRPTR_BUFFER(atc->str));
+		DoStr( s,  textR );
 		if( GetResponse( s , buf , PPP_MAXARGLEN , c->CommandTimeOut )){
-			if( strcasestr(buf,"CONNECT") ) return TRUE;
+			if( strcasestr(AROS_CSTR(buf),"CONNECT") )
+			    return TRUE;
 		}else{	
 			bug("FAIL!\n");
 			break;
@@ -364,7 +376,7 @@ struct EasyTimer* OpenTimer(){
 }
 
 VOID DoStr(struct EasySerial *s,const STRPTR str){
-	DoBYTES(s,str,strlen((char*) str));
+	DoBYTES(s,AROS_BYTE_BUFFER(str),strlen((char*) str));
 }
 
 void DoBYTES(struct EasySerial *s, BYTE *p,ULONG len){
@@ -486,15 +498,15 @@ BOOL GetResponse(struct EasySerial *s,UBYTE *Buffer,ULONG maxbuffer,LONG timeout
 						);
 					if( Buffer[len] == '\r' )  Buffer[len] = '\n';
 					Buffer[++len] = 0;
-					if( strcasestr(Buffer,"OK\n") != NULL |
-						strcasestr(Buffer,"CONNECT") != NULL
+					if( strcasestr(AROS_CSTR(Buffer),"OK\n") != NULL ||
+						strcasestr(AROS_CSTR(Buffer),"CONNECT") != NULL
 					){
 						result = TRUE;
 						break;
 					}
-					else if( strcasestr(Buffer,"NO CARRIER\n") != NULL |
-						strcasestr(Buffer,"ERROR\n") != NULL |
-						strcasestr(Buffer,"BUSY\n") != NULL
+					else if( strcasestr(AROS_CSTR(Buffer),"NO CARRIER\n") != NULL ||
+						strcasestr(AROS_CSTR(Buffer),"ERROR\n") != NULL ||
+						strcasestr(AROS_CSTR(Buffer),"BUSY\n") != NULL
 					){
 						result = FALSE;
 						break;
@@ -541,7 +553,7 @@ struct EasySerial *OpenSerial(BYTE *name,ULONG unit){
 		if( ! (s->TxPort = CreateMsgPort())) break;
 		if( ! (s->SerTx = CreateIORequest(s->TxPort,sizeof(struct IOExtSer)))) break;
 
-		if(  OpenDevice( name , unit , (struct IORequest *)s->SerTx,0)){
+		if(  OpenDevice( AROS_STRPTR_BUFFER(name) , unit , (struct IORequest *)s->SerTx,0)){
 			DeleteIORequest(s->SerTx);
 			s->SerTx = NULL;
 			break;
@@ -632,7 +644,7 @@ VOID QueueSerRequest(struct EasySerial *s , LONG maxlength){
 	s->SerRx->IOSer.io_Data = s->RxBuff;
 	s->SerRx->IOSer.io_Length = s->SerRx->IOSer.io_Actual ;
 
-	if( s->SerRx->IOSer.io_Length > maxlength )
+	if( (long long)(s->SerRx->IOSer.io_Length) > maxlength )
 		s->SerRx->IOSer.io_Length = maxlength;
 	/* If the number of bytes available is zero, queue a request
 	   for one byte. */

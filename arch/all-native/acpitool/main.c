@@ -1,8 +1,14 @@
 /*
-    Copyright (C) 2003-2025, The AROS Development Team.
+    Copyright (C) 2003-2026, The AROS Development Team.
 */
 
 #include <proto/acpica.h>
+#include <aros/text.h>
+
+static UBYTE textN[] = "\n";
+static UBYTE textPeriod[] = ".";
+static UBYTE textEmpty[] = "";
+
 #include <proto/alib.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
@@ -37,8 +43,8 @@ struct Library *ACPICABase;
 static void ShowError(Object *application, Object *window, CONST_STRPTR message, BOOL useIOError)
 {
     TEXT   buffer[128];
-    STRPTR newline = "\n",
-           period  = ".",
+    STRPTR newline = textN,
+           period  = textPeriod,
            extra   = buffer;
            
     /* Never use IO error if it is 0 */
@@ -51,9 +57,9 @@ static void ShowError(Object *application, Object *window, CONST_STRPTR message,
     }
     else
     {
-        newline = "";
-        period  = "";
-        extra   = "";
+        newline = textEmpty;
+        period  = textEmpty;
+        extra   = textEmpty;
     }
             
     MUI_Request
@@ -140,7 +146,7 @@ AROS_UFH3(static void, select_function,
     DoMethod(InfoList, MUIM_List_Clear);
 
     GetAttr(MUIA_List_Active, object, &active);
-    if (active != MUIV_List_Active_Off)
+    if (active != (unsigned long)(MUIV_List_Active_Off))
     {
         void (*parser)(const ACPI_TABLE_HEADER *, void (*)(const char *)) = unknown_parser;
 
@@ -172,12 +178,12 @@ static BPTR RequestFile(void)
 
     if (MUI_AslRequest(req, NULL))
     {
-        ULONG len = strlen(req->fr_Drawer) + strlen(req->fr_File) + 2;
+        ULONG len = strlen(AROS_CSTR(req->fr_Drawer)) + strlen(AROS_CSTR(req->fr_File)) + 2;
         STRPTR pathname = AllocMem(len, MEMF_ANY);
 
         if (pathname)
         {
-            strcpy(pathname, req->fr_Drawer);
+            strcpy(AROS_CHAR_BUFFER(pathname), AROS_CSTR(req->fr_Drawer));
             AddPart(pathname, req->fr_File, len);
 
             file = Open(pathname, MODE_NEWFILE);

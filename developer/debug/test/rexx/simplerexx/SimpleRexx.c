@@ -13,6 +13,7 @@
  */
 
 #include	<exec/types.h>
+#include <aros/text.h>
 #include	<exec/nodes.h>
 #include	<exec/lists.h>
 #include	<exec/ports.h>
@@ -171,7 +172,7 @@ void ReplyARexxMsg(AREXXCONTEXT RexxContext,struct RexxMsg *rmsg,
 			 */
 			if (rmsg->rm_Action & (1L << RXFB_RESULT)) if (RString)
 			{
-				rmsg->rm_Result2=(IPTR)CreateArgstring(RString,
+				rmsg->rm_Result2=(IPTR)CreateArgstring(AROS_CONST_STRPTR(RString),
 							(LONG)strlen(RString));
 			}
 		}
@@ -203,7 +204,7 @@ short SetARexxLastError(AREXXCONTEXT RexxContext,struct RexxMsg *rmsg,
 		 * return code, but for this "basic" case, we just care if
 		 * it works or not.
 		 */
-		if (!SetRexxVar(rmsg,RexxContext->ErrorName,ErrorString,
+		if (!SetRexxVar(rmsg,AROS_CONST_STRPTR(RexxContext->ErrorName),ErrorString,
 						(long)strlen(ErrorString)))
 		{
 			OkFlag=TRUE;
@@ -231,12 +232,12 @@ short SendARexxMsg(AREXXCONTEXT RexxContext,char *RString,
 	if (RexxContext) if (RString)
 	{
 		if ((rmsg=CreateRexxMsg(RexxContext->ARexxPort,
-					RexxContext->Extension,
-					RexxContext->PortName)))
+					AROS_STRPTR_BUFFER(RexxContext->Extension),
+					AROS_STRPTR_BUFFER(RexxContext->PortName))))
 		{
 			rmsg->rm_Action=RXCOMM | (StringFile ?
 							(1L << RXFB_STRING):0);
-			if ((rmsg->rm_Args[0]=(IPTR)CreateArgstring(RString,
+			if ((rmsg->rm_Args[0]=(IPTR)CreateArgstring(AROS_CONST_STRPTR(RString),
 							(LONG)strlen(RString))))
 			{
 				/*
@@ -413,7 +414,7 @@ AREXXCONTEXT InitARexx(char *AppName,char *Extension)
 			}
 
 			RexxContext->ARexxPort=CreatePort(
-						RexxContext->PortName,0);
+						AROS_STRPTR_BUFFER(RexxContext->PortName),0);
 			Permit();
 		}
 

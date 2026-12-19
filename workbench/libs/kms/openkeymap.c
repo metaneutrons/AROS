@@ -1,5 +1,6 @@
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/dos.h>
 #include <proto/exec.h>
@@ -92,12 +93,12 @@
 	    return kmn;
 
 	/* Prepend DEVS:Keymaps to the supplied name */
-	buflen = strlen(name) + PREFIX_LEN;
+	buflen = strlen(AROS_CSTR(name)) + PREFIX_LEN;
 	name = AllocMem(buflen, MEMF_ANY);
 	if (!name)
 	    return NULL;
 
-        strcpy(name, PREFIX_STR);
+        strcpy(AROS_CHAR_BUFFER(name), PREFIX_STR);
 	AddPart(name, km_name, buflen);
     }
 

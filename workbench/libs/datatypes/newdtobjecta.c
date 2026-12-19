@@ -1,9 +1,20 @@
 /*
-    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
 #include <proto/intuition.h>
+#include <aros/text.h>
+
+static UBYTE textAnimation[] = "animation";
+static UBYTE textDocument[] = "document";
+static UBYTE textInstrument[] = "instrument";
+static UBYTE textMovie[] = "movie";
+static UBYTE textMusic[] = "music";
+static UBYTE textPicture[] = "picture";
+static UBYTE textSound[] = "sound";
+static UBYTE textAscii[] = "ascii";
+
 #include <proto/utility.h>
 #include <proto/iffparse.h>
 #include <proto/dos.h>
@@ -140,14 +151,14 @@
             D(bug("datatypes.library/NewDTObjectA: SourceType is DTST_RAM and GroupID is != 0\n"));
             switch (GroupID)
             {
-            case GID_ANIMATION:  BaseName="animation";         break;
-            case GID_DOCUMENT:   BaseName="document";          break;
-            case GID_INSTRUMENT: BaseName="instrument";        break;
-            case GID_MOVIE:      BaseName="movie";             break;
-            case GID_MUSIC:      BaseName="music";             break;
-            case GID_PICTURE:    BaseName="picture";           break;
-            case GID_SOUND:      BaseName="sound";             break;
-            case GID_TEXT:       BaseName="ascii";             break;
+            case GID_ANIMATION:  BaseName=textAnimation;         break;
+            case GID_DOCUMENT:   BaseName=textDocument;          break;
+            case GID_INSTRUMENT: BaseName=textInstrument;        break;
+            case GID_MOVIE:      BaseName=textMovie;             break;
+            case GID_MUSIC:      BaseName=textMusic;             break;
+            case GID_PICTURE:    BaseName=textPicture;           break;
+            case GID_SOUND:      BaseName=textSound;             break;
+            case GID_TEXT:       BaseName=textAscii;             break;
                 
             default:             error = ERROR_BAD_NUMBER;   break;
             }
@@ -279,9 +290,9 @@
             struct Library *DTClassBase;
 
             D(bug("datatypes.library/NewDTObjectA: Trying OpenLibrary(datatypes/%s.datatype)\n", BaseName));
-            strcpy(libname, "datatypes/");
-            strcat(libname, BaseName);
-            strcat(libname, ".datatype");
+            strcpy(AROS_CHAR_BUFFER(libname), "datatypes/");
+            strcat(AROS_CHAR_BUFFER(libname), AROS_CSTR(BaseName));
+            strcat(AROS_CHAR_BUFFER(libname), ".datatype");
             
             if(!(DTClassBase = OpenLibrary(libname, 0)))
                 error = DTERROR_UNKNOWN_DATATYPE;

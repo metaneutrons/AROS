@@ -12,6 +12,7 @@
 #endif
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -46,14 +47,14 @@ SAVEDS ASM LONG NetInfoStartup(void)
         dev->nid_WorkerID = GetETaskID(FindTask(NULL));
         D(bug("[NetInfo:Server] %s: device @ 0x%p\n", __func__, dev));
 
-        len = GetVar("SYS/userdb", buf, sizeof(buf), GVF_GLOBAL_ONLY);
+        len = GetVar("SYS/userdb", AROS_STRPTR_BUFFER(buf), sizeof(buf), GVF_GLOBAL_ONLY);
         if (len > 0) {
-            dev->nid_dbuser = StrDup(buf);
+            dev->nid_dbuser = AROS_CSTR(StrDup(AROS_CONST_STRPTR(buf)));
         } else
             dev->nid_dbuser = dbuser_default;
-        len = GetVar("SYS/groupdb", buf, sizeof(buf), GVF_GLOBAL_ONLY);
+        len = GetVar("SYS/groupdb", AROS_STRPTR_BUFFER(buf), sizeof(buf), GVF_GLOBAL_ONLY);
         if (len > 0) {
-            dev->nid_dbgroup = StrDup(buf);
+            dev->nid_dbgroup = AROS_CSTR(StrDup(AROS_CONST_STRPTR(buf)));
         } else
             dev->nid_dbgroup = dbgroup_default;
 
@@ -96,7 +97,7 @@ void NetInfoTask(struct NetInfoDevice *nid, struct Message *ok_message)
     if (ps != -1) {
 
         /* Mr. Death */
-        if (death = CreateIORequest(nid->nid_Port, sizeof(*death))) {
+        if ((death = CreateIORequest(nid->nid_Port, sizeof(*death)))) {
             struct NetInfoMap *maps[NETINFO_UNITS];
             struct NetInfoMap *mapp;
             short map;
@@ -166,14 +167,14 @@ static void NetInfoPoll(struct NetInfoDevice *nid)
 
         Wait(mask);
 
-        while (req = (struct NetInfoReq *)GetMsg(nid->nid_Port)) {
+        while ((req = (struct NetInfoReq *)GetMsg(nid->nid_Port))) {
             if (nid->nid_Death == &req->io_Message)
                 mask = 0;
             else
                 PerformIO(nid, req);
         }
 
-        while (notify = (struct NotifyMessage *)GetMsg(nid->nid_NotifyPort)) {
+        while ((notify = (struct NotifyMessage *)GetMsg(nid->nid_NotifyPort))) {
             struct NetInfoMap *nim = (void *)notify->nm_NReq->nr_UserData;
 
             ReplyMsg((struct Message *)notify);
@@ -196,12 +197,12 @@ static void NetInfoPoll(struct NetInfoDevice *nid)
         ObtainSemaphore(nid->nid_Lock);
 
         for (map = NETINFO_PASSWD_UNIT; map < NETINFO_UNITS; map++) {
-            if (mapp = nid->nid_Maps[map])
+            if ((mapp = nid->nid_Maps[map]))
                 DeInitNetInfoMap(nid, mapp);
             nid->nid_Maps[map] = NULL;
         }
 
-        if (nid->nid_SigBit != -1)
+        if (nid->nid_SigBit != (UBYTE)-1)
             FreeSignal(nid->nid_SigBit), nid->nid_SigBit = (UBYTE)-1;
 
         if (nid->nid_Death)
@@ -257,7 +258,7 @@ void ExpungeUnit(struct NetInfoDevice *nid, struct Unit *u)
     D(bug("[NetInfo:Server] %s: unit map @ 0x%p\n", __func__, nim));
     if (nim == NULL) {
         /* We should do an Alert */
-        InMsg("CloseDevice(): illegal unit pointer %lx", u);
+        InMsg(AROS_CONST_STRPTR("CloseDevice(): illegal unit pointer %lx"), u);
     } else {
         ObtainSemaphore(nim->nim_PointerLock);
         nim->nim_OpenCnt--;

@@ -6,6 +6,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <string.h>
 
 #include "nipc_intern.h"
@@ -33,15 +34,15 @@ static void ResolverDataIn(struct RdpConn *conn, UBYTE *data, ULONG len, APTR us
 
     if (len < 288)
         return;
-    CopyCString(entity, sizeof(entity), data, 80);
-    CopyCString(srcname, sizeof(srcname), data + 80, 80);
-    CopyCString(srchost, sizeof(srchost), data + 160, 128);
+    CopyCString(AROS_STRPTR_BUFFER(entity), sizeof(entity), data, 80);
+    CopyCString(AROS_STRPTR_BUFFER(srcname), sizeof(srcname), data + 80, 80);
+    CopyCString(AROS_STRPTR_BUFFER(srchost), sizeof(srchost), data + 160, 128);
 
     ObtainSemaphore(&NIPCBase->Sem);
-    e = FindPublicEntity(NIPCBase, entity);
+    e = FindPublicEntity(NIPCBase, AROS_CONST_STRPTR(entity));
     ReleaseSemaphore(&NIPCBase->Sem);
     if (e)
-        port = CreateServerLink(NIPCBase, e, srcname, srchost);
+        port = CreateServerLink(NIPCBase, e, AROS_CONST_STRPTR(srcname), AROS_CONST_STRPTR(srchost));
     NLOG(DEBUG_NAME_STR " resolver: '%s' for %s@%s => port %d\n", entity, srcname, srchost, port);
 
     memset(reply, 0, sizeof(reply));

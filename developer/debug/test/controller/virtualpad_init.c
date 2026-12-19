@@ -6,6 +6,7 @@
 
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <aros/symbolsets.h>
 #include <hidd/hidd.h>
@@ -23,9 +24,9 @@ static int VirtualPad_InitClass(struct virtualpadbase *LIBBASE)
 {
     struct OOP_ABDescr attrbases[] =
     {
-        { IID_Hidd,                 &LIBBASE->vsd.hiddAB            },
-        { IID_Hidd_Controller,      &LIBBASE->vsd.hiddControllerAB  },
-        { IID_Hidd_VirtualPad,      &LIBBASE->vsd.hiddVirtualPadAB  },
+        { AROS_CONST_STRPTR(IID_Hidd),                 &LIBBASE->vsd.hiddAB            },
+        { AROS_CONST_STRPTR(IID_Hidd_Controller),      &LIBBASE->vsd.hiddControllerAB  },
+        { AROS_CONST_STRPTR(IID_Hidd_VirtualPad),      &LIBBASE->vsd.hiddVirtualPadAB  },
         { NULL,                     NULL                            }
     };
 
@@ -48,9 +49,9 @@ static int VirtualPad_ExpungeClass(struct virtualpadbase *LIBBASE)
 {
     struct OOP_ABDescr attrbases[] =
     {
-        { IID_Hidd,                 &LIBBASE->vsd.hiddAB            },
-        { IID_Hidd_Controller,      &LIBBASE->vsd.hiddControllerAB  },
-        { IID_Hidd_VirtualPad,      &LIBBASE->vsd.hiddVirtualPadAB  },
+        { AROS_CONST_STRPTR(IID_Hidd),                 &LIBBASE->vsd.hiddAB            },
+        { AROS_CONST_STRPTR(IID_Hidd_Controller),      &LIBBASE->vsd.hiddControllerAB  },
+        { AROS_CONST_STRPTR(IID_Hidd_VirtualPad),      &LIBBASE->vsd.hiddVirtualPadAB  },
         { NULL,                     NULL                            }
     };
 

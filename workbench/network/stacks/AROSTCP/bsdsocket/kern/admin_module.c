@@ -27,6 +27,7 @@
  */
 
 #include <conf.h>
+#include <aros/text.h>
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -65,9 +66,9 @@ static int
 admin_libs_open(void)
 {
     if(UtilityBase == NULL)
-        UtilityBase = (struct UtilityBase *)OpenLibrary("utility.library", 37);
+        UtilityBase = (struct UtilityBase *)OpenLibrary(AROS_CONST_STRPTR("utility.library"), 37);
     if(DOSBase == NULL)
-        DOSBase = (struct DosLibrary *)OpenLibrary("dos.library", 36);
+        DOSBase = (struct DosLibrary *)OpenLibrary(AROS_CONST_STRPTR("dos.library"), 36);
     return (UtilityBase != NULL && DOSBase != NULL);
 }
 

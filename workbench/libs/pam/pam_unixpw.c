@@ -17,6 +17,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <libraries/usergroup.h>
@@ -54,7 +55,7 @@ static BOOL CheckPw(struct Library *UserGroupBase, struct passwd *pw, CONST_STRP
     if (stored[0] == '*' || stored[0] == '!')
         return FALSE;
     c = (STRPTR)ug_crypt(UserGroupBase, (const char *)tok, (const char *)stored);
-    return c && !strcmp(c, stored);
+    return c && !strcmp(AROS_CSTR(c), AROS_CSTR(stored));
 }
 
 static LONG UgAuthenticate(struct PamBase *PamBase, struct PamHandle *h, ULONG flags, LONG argc, CONST_STRPTR *argv)
@@ -80,11 +81,11 @@ static LONG UgAuthenticate(struct PamBase *PamBase, struct PamHandle *h, ULONG f
         CONST_STRPTR stored = pw->pw_passwd ? (CONST_STRPTR)pw->pw_passwd : (CONST_STRPTR)"";
 
         if (!stored[0])
-            res = (!tok[0] && !(flags & PAM_DISALLOW_NULL_AUTHTOK) && PamArgPresent(argc, argv, "nullok")) ? PAM_SUCCESS : PAM_AUTH_ERR;
+            res = (!tok[0] && !(flags & PAM_DISALLOW_NULL_AUTHTOK) && PamArgPresent(argc, argv, AROS_CONST_STRPTR("nullok"))) ? PAM_SUCCESS : PAM_AUTH_ERR;
         else if (stored[0] != '*' && stored[0] != '!')
         {
             STRPTR c = (STRPTR)ug_crypt(UserGroupBase, (const char *)tok, (const char *)stored);
-            if (c && !strcmp(c, stored))
+            if (c && !strcmp(AROS_CSTR(c), AROS_CSTR(stored)))
                 res = PAM_SUCCESS;
         }
         if (res == PAM_SUCCESS)
@@ -159,5 +160,5 @@ static LONG UgChAuthTok(struct PamBase *PamBase, struct PamHandle *h, ULONG flag
 
 const struct PamBuiltin PamBuiltinUnixPw =
 {
-    "unixpw", { UgAuthenticate, UgNothing, UgAcctMgmt, UgNothing, UgNothing, UgChAuthTok }
+    AROS_CONST_STRPTR("unixpw"), { UgAuthenticate, UgNothing, UgAcctMgmt, UgNothing, UgNothing, UgChAuthTok }
 };
