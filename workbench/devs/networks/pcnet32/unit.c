@@ -267,12 +267,6 @@ D(bug("[pcnet32] unit.FlushUnit\n"));
     }
 }
 
-static inline void pci_push(UBYTE *base)
-{
-    /* force out pending posted writes */
-    readl(base);
-}
-
 /*
  * Interrupt handler called whenever pcnet32 NIC interface generates interrupt.
  * It's duty is to iterate throgh RX queue searching for new packets.
