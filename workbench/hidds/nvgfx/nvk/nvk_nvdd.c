@@ -101,14 +101,15 @@ static BOOL nvk_probe(void)
 
 /* ---- the class ---- */
 
-static OOP_Object *NVKVulkan__Root__New(OOP_Class *cl, OOP_Object *o, struct pRoot_New *msg)
+static IPTR NVKVulkan__Root__New(OOP_Class *cl, OOP_Object *o, OOP_Msg message)
 {
+    struct pRoot_New *msg = (void *)message;
     IPTR interfaceVers;
     OOP_Object *obj;
 
     interfaceVers = GetTagData(aHidd_Vulkan_InterfaceVersion, -1, msg->attrList);
     if (interfaceVers != VULKAN_INTERFACE_VERSION)
-        return NULL;
+        return 0;
 
     /* the probe's answer holds for the card: ask NVK once */
     ObtainSemaphore(&nvk_lock);
@@ -120,41 +121,42 @@ static OOP_Object *NVKVulkan__Root__New(OOP_Class *cl, OOP_Object *o, struct pRo
     }
     ReleaseSemaphore(&nvk_lock);
     if (nvk_probe_state < 0)
-        return NULL;
+        return 0;
 
     obj = (OOP_Object *)OOP_DoSuperMethod(cl, o, (OOP_Msg)msg);
     if (obj)
         __sync_fetch_and_add(&nvk_objects, 1);
-    return obj;
+    return (IPTR)obj;
 }
 
-static VOID NVKVulkan__Root__Dispose(OOP_Class *cl, OOP_Object *o, OOP_Msg msg)
+static IPTR NVKVulkan__Root__Dispose(OOP_Class *cl, OOP_Object *o, OOP_Msg msg)
 {
     __sync_fetch_and_sub(&nvk_objects, 1);
     OOP_DoSuperMethod(cl, o, msg);
+    return 0;
 }
 
 /* ---- ICD-style function lookup ---- */
 
-static APTR NVKVulkan__Hidd_Vulkan__GetInstanceProcAddr(OOP_Class *cl, OOP_Object *o,
-    struct pHidd_Vulkan_GetInstanceProcAddr *msg)
+static IPTR NVKVulkan__Hidd_Vulkan__GetInstanceProcAddr(OOP_Class *cl, OOP_Object *o, OOP_Msg message)
 {
+    struct pHidd_Vulkan_GetInstanceProcAddr *msg = (void *)message;
     if (msg->pName == NULL)
-        return NULL;
+        return 0;
 
     if (msg->instance == NULL && strcmp(msg->pName, "vkGetInstanceProcAddr") == 0)
-        return (APTR)vk_icdGetInstanceProcAddr;
+        return (IPTR)vk_icdGetInstanceProcAddr;
 
-    return (APTR)vk_icdGetInstanceProcAddr((VkInstance)msg->instance, msg->pName);
+    return (IPTR)vk_icdGetInstanceProcAddr((VkInstance)msg->instance, msg->pName);
 }
 
-static APTR NVKVulkan__Hidd_Vulkan__GetDeviceProcAddr(OOP_Class *cl, OOP_Object *o,
-    struct pHidd_Vulkan_GetDeviceProcAddr *msg)
+static IPTR NVKVulkan__Hidd_Vulkan__GetDeviceProcAddr(OOP_Class *cl, OOP_Object *o, OOP_Msg message)
 {
+    struct pHidd_Vulkan_GetDeviceProcAddr *msg = (void *)message;
     if (msg->device == NULL || msg->pName == NULL)
-        return NULL;
+        return 0;
 
-    return (APTR)vk_common_GetDeviceProcAddr((VkDevice)msg->device, msg->pName);
+    return (IPTR)vk_common_GetDeviceProcAddr((VkDevice)msg->device, msg->pName);
 }
 
 /* ---- library interface (include/nvdd/nvdd.h) ---- */
@@ -176,23 +178,23 @@ AROS_LH2(OOP_Class *, NVDDInitClass,
     {
         struct OOP_MethodDescr root_descr[] =
         {
-            {(OOP_MethodFunc)NVKVulkan__Root__New, moRoot_New},
-            {(OOP_MethodFunc)NVKVulkan__Root__Dispose, moRoot_Dispose},
+            {NVKVulkan__Root__New, moRoot_New},
+            {NVKVulkan__Root__Dispose, moRoot_Dispose},
             {NULL, 0}
         };
         struct OOP_MethodDescr vulkan_descr[] =
         {
-            {(OOP_MethodFunc)NVKVulkan__Hidd_Vulkan__GetInstanceProcAddr, moHidd_Vulkan_GetInstanceProcAddr},
-            {(OOP_MethodFunc)NVKVulkan__Hidd_Vulkan__GetDeviceProcAddr, moHidd_Vulkan_GetDeviceProcAddr},
+            {NVKVulkan__Hidd_Vulkan__GetInstanceProcAddr, moHidd_Vulkan_GetInstanceProcAddr},
+            {NVKVulkan__Hidd_Vulkan__GetDeviceProcAddr, moHidd_Vulkan_GetDeviceProcAddr},
             {NULL, 0}
         };
         struct OOP_InterfaceDescr ifdescr[] =
         {
-            {root_descr, IID_Root, 2},
-            {vulkan_descr, IID_Hidd_Vulkan, 2},
+            {root_descr, (CONST_STRPTR)IID_Root, 2},
+            {vulkan_descr, (CONST_STRPTR)IID_Hidd_Vulkan, 2},
             {NULL, NULL, 0}
         };
-        OOP_AttrBase MetaAttrBase = OOP_GetAttrBase(IID_Meta);
+        OOP_AttrBase MetaAttrBase = OOP_GetAttrBase((CONST_STRPTR)IID_Meta);
         struct TagItem tags[] =
         {
             {aMeta_SuperPtr, (IPTR)base},
@@ -207,11 +209,11 @@ AROS_LH2(OOP_Class *, NVDDInitClass,
         nvk_host.size = sizeof(nvk_host);
 
         if (!HiddVulkanAttrBase)
-            HiddVulkanAttrBase = OOP_ObtainAttrBase(IID_Hidd_Vulkan);
+            HiddVulkanAttrBase = OOP_ObtainAttrBase((CONST_STRPTR)IID_Hidd_Vulkan);
         if (HiddVulkanAttrBase)
         {
             nvk_drm_set_entry(nvk_host.drm);
-            nvk_class = (OOP_Class *)OOP_NewObject(NULL, CLID_HiddMeta, tags);
+            nvk_class = (OOP_Class *)OOP_NewObject(NULL, (CONST_STRPTR)CLID_HiddMeta, tags);
             if (nvk_class)
                 nvk_class->UserData = LIBBASE;
         }
@@ -252,7 +254,7 @@ AROS_LH0(BOOL, NVDDFreeClass,
             OOP_DisposeObject((OOP_Object *)nvk_class);
         nvk_class = NULL;
         if (HiddVulkanAttrBase)
-            OOP_ReleaseAttrBase(IID_Hidd_Vulkan);
+            OOP_ReleaseAttrBase((CONST_STRPTR)IID_Hidd_Vulkan);
         HiddVulkanAttrBase = 0;
         freed = TRUE;
     }

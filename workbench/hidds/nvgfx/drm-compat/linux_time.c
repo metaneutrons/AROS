@@ -56,7 +56,7 @@ static int init_timerbase(void)
         DeleteMsgPort(timer_init_port);
         return FALSE;
     }
-    if (OpenDevice("timer.device", UNIT_MICROHZ, (struct IORequest *)timer_init_req, 0) != 0) {
+    if (OpenDevice((CONST_STRPTR)"timer.device", UNIT_MICROHZ, (struct IORequest *)timer_init_req, 0) != 0) {
         DeleteIORequest(timer_init_req);
         DeleteMsgPort(timer_init_port);
         return FALSE;
