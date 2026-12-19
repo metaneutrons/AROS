@@ -217,5 +217,5 @@ struct netmodule netmodule_this = {
     demo_start, demo_stop, demo_can_stop,
     0, NULL, NULL,
     NULL,           /* needs no other module */
-    NULL, NULL
+    NULL, NULL, .nm_shutdown = 0
 };

@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2010-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 2010-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -7,6 +7,7 @@
 /*********************************************************************************************/
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/iffparse.h>
@@ -48,7 +49,7 @@ STATIC struct ColorSpec defaultcolor[MAXPENS * 4] =
     {5, 0x5555, 0xDDDD, 0x5555  },
     {6, 0x0000, 0x4444, 0xDDDD  },
     {7, 0xEEEE, 0x9999, 0x0000  },
-    {(WORD)65535                      }
+    {(WORD)65535, .Red = 0 }
 };
 
 /*********************************************************************************************/
@@ -65,7 +66,7 @@ struct PalettePrefs paletteprefs;
 
 /*********************************************************************************************/
 
-static BOOL Prefs_Load(STRPTR from)
+static BOOL Prefs_Load(CONST_STRPTR from)
 {
     BOOL retval = FALSE;
 
@@ -315,20 +316,20 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
     {
         if (!Prefs_Load(from))
         {
-            ShowMessage("Can't read from input file");
+            ShowMessage(AROS_CONST_STRPTR("Can't read from input file"));
             return FALSE;
         }
     }
     else
     {
-        if (!Prefs_Load(PREFS_PATH_ENV))
+        if (!Prefs_Load(AROS_CONST_STRPTR(PREFS_PATH_ENV)))
         {
-            if (!Prefs_Load(PREFS_PATH_ENVARC))
+            if (!Prefs_Load(AROS_CONST_STRPTR(PREFS_PATH_ENVARC)))
             {
                 ShowMessage
                 (
-                    "Can't read from file " PREFS_PATH_ENVARC
-                    ".\nUsing default values."
+                    AROS_CONST_STRPTR("Can't read from file " PREFS_PATH_ENVARC
+                    ".\nUsing default values.")
                 );
                 Prefs_Default();
             }
@@ -345,7 +346,7 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
         }
         else
         {
-            ShowMessage("Cant' open " PREFS_PATH_ENV " for writing.");
+            ShowMessage(AROS_CONST_STRPTR("Cant' open " PREFS_PATH_ENV " for writing."));
         }
     }
     if (save)
@@ -358,7 +359,7 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
         }
         else
         {
-            ShowMessage("Cant' open " PREFS_PATH_ENVARC " for writing.");
+            ShowMessage(AROS_CONST_STRPTR("Cant' open " PREFS_PATH_ENVARC " for writing."));
         }
     }
     return TRUE;
@@ -369,7 +370,7 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
 BOOL Prefs_Default(VOID)
 {
     UWORD pen = 0;
-    int i;
+    size_t i;
 
     paletteprefs.pap_Reserved[0] = 0;
     paletteprefs.pap_Reserved[1] = 0;

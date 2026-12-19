@@ -19,6 +19,7 @@
 ***************************************************************************/
 
 #include "openurl.h"
+#include <aros/text.h>
 
 #include <libraries/openurl.h>
 #include <exec/execbase.h>
@@ -92,7 +93,7 @@ static IPTR mListSetup(struct IClass *cl, Object *obj, Msg msg)
         {
           if((portNode->name = AllocVecShared(strlen(mstate->ln_Name)+1, MEMF_ANY)) != NULL)
           {
-            strcpy(portNode->name, mstate->ln_Name);
+            strcpy(AROS_CHAR_BUFFER(portNode->name), mstate->ln_Name);
             AddTail(portList, &portNode->node);
           }
           else
@@ -196,7 +197,7 @@ HOOKPROTONH(openFun, ULONG, Object *list, Object *str)
             break;
         }
         else
-            if (!stricmp(x,s))
+            if (!stricmp(AROS_CSTR(x),AROS_CSTR(s)))
             {
                 set(list,MUIA_List_Active,i);
                 break;
@@ -219,7 +220,7 @@ HOOKPROTONH(closeFun, void, Object *list, Object *str)
         TEXT buf[PORT_LEN], *digit;
         STRPTR dot;
 
-        dot = strrchr(port,'.');
+        dot = AROS_STRPTR_BUFFER(strrchr(AROS_CSTR(port),'.'));
 
         if (dot)
         {
@@ -234,7 +235,7 @@ HOOKPROTONH(closeFun, void, Object *list, Object *str)
 
             if (dot)
             {
-                strlcpy(buf, port, dot-port);
+                strlcpy(AROS_CHAR_BUFFER(buf), AROS_CSTR(port), dot-port);
                 port = buf;
             }
         }

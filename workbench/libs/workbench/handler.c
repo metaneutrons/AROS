@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     The Workbench Handler process and associated functions.
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <exec/ports.h>
 #include <utility/hooks.h>
@@ -274,7 +275,7 @@ static VOID __HandleLaunch_WB
     struct TagItem *msgTags = (struct TagItem *)message->wbcm_Tags;
     struct TagItem *foundTag = NULL;
 
-    STRPTR            name    = startup->sm_ArgList[0].wa_Name;
+    STRPTR            name    = AROS_STRPTR_BUFFER(startup->sm_ArgList[0].wa_Name);
     BPTR              lock    = startup->sm_ArgList[0].wa_Lock;
     BPTR              home;
     BPTR              cd;

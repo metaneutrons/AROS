@@ -1,4 +1,5 @@
 #include <dos/dos.h>
+#include <aros/text.h>
 #include <dos/dosextens.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
@@ -20,15 +21,15 @@ LONG main()
         IPTR  casesensitive;
         IPTR  norecycled;
         IPTR  showrecycled;
-    } arglist={NULL};
+    } arglist={ 0 };
 
     if((DOSBase=(struct DosLibrary *)OpenLibrary("dos.library",37))!=0)
     {
-        if((readarg=ReadArgs(template,(IPTR *)&arglist,0))!=0)
+        if((readarg=ReadArgs(template,(SIPTR *)&arglist,0))!=0)
         {
             struct MsgPort *msgport;
             struct DosList *dl;
-            UBYTE *devname=arglist.device;
+            UBYTE *devname=AROS_STRPTR_BUFFER(arglist.device);
 
             while(*devname!=0)
             {
@@ -48,9 +49,10 @@ LONG main()
                 msgport=dl->dol_Task;
                 UnLockDosList(LDF_DEVICES|LDF_READ);
                         
-                Printf("About to format drive %s. ", arglist.device);
-                Printf("This will destroy all data on the drive!\n");
-                Printf("Are you sure? (y/N)"); Flush(Output());
+                Printf(AROS_CONST_STRPTR("About to format drive %s. "), arglist.device);
+                Printf(AROS_CONST_STRPTR("This will destroy all data on the drive!\n"));
+                Printf(AROS_CONST_STRPTR("Are you sure? (y/N)"));
+                Flush(Output());
         
                 Read(Input(), &choice, 1);
                 
@@ -110,7 +112,7 @@ LONG main()
                 }
             }
             else {
-                Printf("Unknown device %s\n",arglist.device);
+                Printf(AROS_CONST_STRPTR("Unknown device %s\n"),arglist.device);
                 UnLockDosList(LDF_DEVICES|LDF_READ);
             }
             FreeArgs(readarg);

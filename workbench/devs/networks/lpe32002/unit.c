@@ -25,6 +25,7 @@
  */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/resident.h>
 #include <exec/io.h>
 #include <exec/ports.h>
@@ -54,6 +55,7 @@
 #include "lpe32002.h"
 #include "lpe32002_hw.h"
 #include "unit.h"
+#include "../interruptcode.h"
 #include LC_LIBDEFS_FILE
 
 /* ============================================================
@@ -512,7 +514,7 @@ AROS_UFH3(void, lpe_Scheduler,
 
         if (unit->lpeu_TimerSlowReq)
         {
-            if (!OpenDevice("timer.device", UNIT_VBLANK,
+            if (!OpenDevice(AROS_CONST_STRPTR("timer.device"), UNIT_VBLANK,
                 (struct IORequest *)unit->lpeu_TimerSlowReq, 0))
             {
                 struct Message *msg = AllocVec(sizeof(struct Message), MEMF_PUBLIC | MEMF_CLEAR);
@@ -730,18 +732,18 @@ struct LPe32002Unit *CreateUnit(struct LPe32002Base *LPeBase, OOP_Object *pciDev
             unit->lpeu_irqhandler.is_Node.ln_Type = NT_INTERRUPT;
             unit->lpeu_irqhandler.is_Node.ln_Pri = 100;
             unit->lpeu_irqhandler.is_Node.ln_Name = LIBBASE->lpeb_Device.dd_Library.lib_Node.ln_Name;
-            unit->lpeu_irqhandler.is_Code = (VOID_FUNC)lpe_IntHandler;
+            unit->lpeu_irqhandler.is_Code = InterruptCode(lpe_IntHandler);
             unit->lpeu_irqhandler.is_Data = unit;
 
             unit->lpeu_touthandler.is_Node.ln_Type = NT_INTERRUPT;
             unit->lpeu_touthandler.is_Node.ln_Pri = 100;
             unit->lpeu_touthandler.is_Node.ln_Name = LIBBASE->lpeb_Device.dd_Library.lib_Node.ln_Name;
-            unit->lpeu_touthandler.is_Code = (VOID_FUNC)lpe_WatchdogHandler;
+            unit->lpeu_touthandler.is_Code = InterruptCode(lpe_WatchdogHandler);
             unit->lpeu_touthandler.is_Data = unit;
 
             unit->lpeu_tx_int.is_Node.ln_Type = NT_INTERRUPT;
-            unit->lpeu_tx_int.is_Node.ln_Name = unit->lpeu_name;
-            unit->lpeu_tx_int.is_Code = (VOID_FUNC)lpe_TX_Int;
+            unit->lpeu_tx_int.is_Node.ln_Name = AROS_CHAR_BUFFER(unit->lpeu_name);
+            unit->lpeu_tx_int.is_Code = InterruptCode(lpe_TX_Int);
             unit->lpeu_tx_int.is_Data = unit;
 
             /* Create request ports */

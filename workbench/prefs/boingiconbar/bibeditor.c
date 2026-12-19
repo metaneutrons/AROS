@@ -1,9 +1,10 @@
 /*
-    Copyright (C) 2003-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 2003-2026, The AROS Development Team. All rights reserved.
 */
 
 // #define DEBUG 1
 #include <zune/customclasses.h>
+#include <aros/text.h>
 #include <zune/prefseditor.h>
 
 #include <proto/alib.h>
@@ -63,7 +64,7 @@ AROS_UFH3S(void, add_dock_func,
             data->dock_lst,
             MUIM_List_InsertSingle, newentry, MUIV_List_Insert_Bottom
         );
-        strcpy(bibprefs.docks[dock_count].name, newentry);
+        strcpy(bibprefs.docks[dock_count].name, AROS_CSTR(newentry));
         for (i = 0; i < BIB_MAX_PROGRAMS; i++)
         {
             bibprefs.docks[dock_count].programs[i][0] = '\0';
@@ -212,7 +213,7 @@ AROS_UFH3S(void, add_program_func,
             if ((name = AllocExpandPath(freq->fr_Drawer, freq->fr_File)) != NULL)
             {
                 DoMethod(data->program_lst, MUIM_List_InsertSingle, name, MUIV_List_Insert_Bottom);
-                strcpy(bibprefs.docks[current_dock].programs[program_count], name);
+                strcpy(bibprefs.docks[current_dock].programs[program_count], AROS_CSTR(name));
                 SET(obj, MUIA_PrefsEditor_Changed, TRUE);
             }
             FreeVec((APTR)name);
@@ -362,17 +363,17 @@ Object *BibEditor__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
         data->del_program_btn = del_program_btn;
         data->dock_name_str = dock_name_str;
 
-        data->add_dock_hook.h_Entry = (HOOKFUNC)add_dock_func;
+        data->add_dock_hook.h_Entry = add_dock_func;
         data->add_dock_hook.h_Data = data;
-        data->del_dock_hook.h_Entry = (HOOKFUNC)del_dock_func;
+        data->del_dock_hook.h_Entry = del_dock_func;
         data->del_dock_hook.h_Data = data;
-        data->change_dock_hook.h_Entry = (HOOKFUNC)change_dock_func;
+        data->change_dock_hook.h_Entry = change_dock_func;
         data->change_dock_hook.h_Data = data;
-        data->add_program_hook.h_Entry = (HOOKFUNC)add_program_func;
+        data->add_program_hook.h_Entry = add_program_func;
         data->add_program_hook.h_Data = data;
-        data->del_program_hook.h_Entry = (HOOKFUNC)del_program_func;
+        data->del_program_hook.h_Entry = del_program_func;
         data->del_program_hook.h_Data = data;
-        data->change_program_hook.h_Entry = (HOOKFUNC)change_program_func;
+        data->change_program_hook.h_Entry = change_program_func;
         data->change_program_hook.h_Data = data;
 
         SET(data->del_dock_btn, MUIA_Disabled, TRUE);
@@ -462,12 +463,12 @@ STATIC CONST_STRPTR AllocExpandPath(CONST_STRPTR path, CONST_STRPTR file)
 
     if ((result = AllocVec(BIB_MAX_PATH, MEMF_ANY | MEMF_CLEAR)) != NULL)
     {
-        strlcpy(result, path, BIB_MAX_PATH);
+        strlcpy(AROS_CHAR_BUFFER(result), AROS_CSTR(path), BIB_MAX_PATH);
         if (file && (*file != '\0'))
         {
             AddPart(result, file, BIB_MAX_PATH);
         }
-        if (strchr(result, ':') == NULL) // relative path
+        if (strchr(AROS_CSTR(result), ':') == NULL) // relative path
         {
             if ((lock = Lock(result, ACCESS_READ)) != BNULL)
             {

@@ -224,7 +224,7 @@ static void NotifyGun(Object *obj, struct Coloradjust_DATA *data, ULONG gun)
     struct TagItem tags[] = {
         {0, 0},
         {MUIA_Coloradjust_RGB, 0},
-        {TAG_DONE}
+        { TAG_DONE, 0 }
     };
 
     tags[0].ti_Tag = guntotag[gun];
@@ -246,7 +246,7 @@ static void NotifyAll(Object *obj, struct Coloradjust_DATA *data)
         {MUIA_Coloradjust_Green, 0},
         {MUIA_Coloradjust_Blue, 0},
         {MUIA_Coloradjust_RGB, 0},
-        {TAG_DONE}
+        { TAG_DONE, 0 }
     };
     tags[0].ti_Data = data->rgb[0];
     tags[1].ti_Data = data->rgb[1];

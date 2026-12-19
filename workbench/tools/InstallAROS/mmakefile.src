@@ -39,10 +39,23 @@ ifeq ($(strip $(AROS_TARGET_BOOTLOADER)),grub2gfx)
 USER_CPPFLAGS += -DGRUB=2
 endif
 USER_CPPFLAGS += -DDEBUG=0
+ifeq ($(AROS_TARGET_ARCH)-$(AROS_TARGET_CPU)-$(AROS_TARGET_BOOTLOADER),pc-x86_64-uefi)
+USER_CPPFLAGS += -DINSTALL_NATIVE_EFI
+EFI_MODULES := $(SRCDIR)/arch/x86_64-pc/boot/modules.default
+endif
 
 %build_prog mmake=workbench-tools-installaros \
     progname=InstallAROS targetdir=$(EXEDIR) \
     files=$(FILES)
+
+ifdef EFI_MODULES
+# Use the same ordered payload as the native EFI image.
+$(addprefix $(workbench-tools-installaros_OBJDIR)/,ia_bootloader.o ia_bootloader.d): $(TOP)/$(CURDIR)/efi_files.h
+$(TOP)/$(CURDIR)/efi_files.h: $(EFI_MODULES) $(TOP)/config/make.cfg
+	$(Q)sed -e 's|@arch.dir@|$(AROS_DIR_ARCH)|g' -e 's|@pkg.fmt@|$(AROS_PACKAGE_FMT)|g' \
+	    -e 's|^/|"|' -e 's|$$|",|' $< > $@.tmp
+	$(Q)mv -f $@.tmp $@
+endif
 
 %common
 

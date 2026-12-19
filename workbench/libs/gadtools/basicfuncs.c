@@ -5,6 +5,7 @@
 */
 
 #include <string.h>
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <exec/memory.h>
 #include <intuition/intuition.h>
@@ -73,8 +74,8 @@ struct IntuiText *makeitext(struct GadToolsBase_intern *GadToolsBase,
                                            string never contains */
 
     underscore = (UBYTE)GetTagData(GT_Underscore, underscore, taglist);
-    underscorepos = strchr(ng->ng_GadgetText, underscore);
-    gadgettextlen = strlen(ng->ng_GadgetText);
+    underscorepos = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(ng->ng_GadgetText), underscore));
+    gadgettextlen = strlen(AROS_CSTR(ng->ng_GadgetText));
     
     if (ng->ng_TextAttr)
     {
@@ -90,7 +91,7 @@ struct IntuiText *makeitext(struct GadToolsBase_intern *GadToolsBase,
     } else {
         font = dri->dri_Font;
         
-        fontname  = dri->dri_Font->tf_Message.mn_Node.ln_Name;
+        fontname  = AROS_STRPTR_BUFFER(dri->dri_Font->tf_Message.mn_Node.ln_Name);
         fontysize = dri->dri_Font->tf_YSize;
         fontstyle = dri->dri_Font->tf_Style;
         fontflags = dri->dri_Font->tf_Flags;
@@ -98,7 +99,7 @@ struct IntuiText *makeitext(struct GadToolsBase_intern *GadToolsBase,
     
     if (!fontname) return NULL;
     
-    fontnamelen = strlen(fontname);
+    fontnamelen = strlen(AROS_CSTR(fontname));
     
     alloclen = sizeof(struct GTIText) + fontnamelen + 1 + gadgettextlen + 1 + 2; /* 2 for safety */
                    
@@ -266,7 +267,7 @@ BOOL renderlabel(struct GadToolsBase_intern *GadToolsBase,
 
         if (text)
         {
-            len = strlen(text);
+            len = strlen(AROS_CSTR(text));
             TextExtent(rport, text, len, &te);
             width  = te.te_Width;
             height = te.te_Height;
@@ -377,7 +378,7 @@ Object *gt_newframe(struct GadToolsBase_intern *GadToolsBase,
     tags[4].ti_Data = TRUE;
     tags[5].ti_Tag  = TAG_DONE;
 
-    return NewObjectA(NULL, FRAMEICLASS, tags);
+    return NewObjectA(NULL, ((UBYTE[]){FRAMEICLASS}), tags);
 }
 
 /**********************************************************************************************/

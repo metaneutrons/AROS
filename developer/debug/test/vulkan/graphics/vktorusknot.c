@@ -119,6 +119,7 @@ static ULONG nindices;
 
 /* SWAPCHAIN: presenting through the window system integration */
 static BOOL useswap;
+static struct Window *swapwin;      /* SWAPCHAIN: the window, opened before the instance is used */
 static VkSurfaceKHR surface;
 static VkSwapchainKHR swapchain;
 static VkImage swapimages[8];
@@ -319,7 +320,7 @@ static int memtype(uint32_t bits, VkMemoryPropertyFlags want)
 
 static BOOL bind_memory(VkMemoryRequirements *req, VkMemoryPropertyFlags want, VkDeviceMemory *mem)
 {
-    VkMemoryAllocateInfo ai = { VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO };
+    VkMemoryAllocateInfo ai = { .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO };
     int type = memtype(req->memoryTypeBits, want);
 
     if (type < 0)
@@ -335,7 +336,7 @@ static BOOL bind_memory(VkMemoryRequirements *req, VkMemoryPropertyFlags want, V
 
 static BOOL make_buffer(VkDeviceSize size, VkBufferUsageFlags usage, VkBuffer *buf, VkDeviceMemory *mem)
 {
-    VkBufferCreateInfo bi = { VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO };
+    VkBufferCreateInfo bi = { .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO };
     VkMemoryRequirements req;
     VkMemoryPropertyFlags want = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
 
@@ -367,8 +368,8 @@ static BOOL make_buffer(VkDeviceSize size, VkBufferUsageFlags usage, VkBuffer *b
 static BOOL make_image(VkFormat format, VkImageUsageFlags usage, VkImageAspectFlags aspect,
     VkImage *img, VkDeviceMemory *mem, VkImageView *view)
 {
-    VkImageCreateInfo ii = { VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO };
-    VkImageViewCreateInfo vi = { VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO };
+    VkImageCreateInfo ii = { .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO };
+    VkImageViewCreateInfo vi = { .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO };
     VkMemoryRequirements req;
 
     ii.imageType = VK_IMAGE_TYPE_2D;
@@ -400,28 +401,28 @@ static BOOL make_image(VkFormat format, VkImageUsageFlags usage, VkImageAspectFl
 
 static BOOL make_pipeline(void)
 {
-    VkShaderModuleCreateInfo si = { VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO };
+    VkShaderModuleCreateInfo si = { .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO };
     VkPushConstantRange range = { VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(struct pushc) };
-    VkPipelineLayoutCreateInfo li = { VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO };
+    VkPipelineLayoutCreateInfo li = { .sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO };
     VkPipelineShaderStageCreateInfo stages[2] = {
-        { VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO },
-        { VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO } };
+        { .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO },
+        { .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO } };
     VkVertexInputBindingDescription binding = { 0, sizeof(struct vertex), VK_VERTEX_INPUT_RATE_VERTEX };
     VkVertexInputAttributeDescription attrs[3] = {
         { 0, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(struct vertex, pos) },
         { 1, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(struct vertex, nrm) },
         { 2, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(struct vertex, col) } };
-    VkPipelineVertexInputStateCreateInfo vin = { VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO };
-    VkPipelineInputAssemblyStateCreateInfo ia = { VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO };
+    VkPipelineVertexInputStateCreateInfo vin = { .sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO };
+    VkPipelineInputAssemblyStateCreateInfo ia = { .sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO };
     VkViewport vp = { 0, 0, WIDTH, HEIGHT, 0, 1 };
     VkRect2D sc = { { 0, 0 }, { WIDTH, HEIGHT } };
-    VkPipelineViewportStateCreateInfo vps = { VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO };
-    VkPipelineRasterizationStateCreateInfo rs = { VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO };
-    VkPipelineMultisampleStateCreateInfo ms = { VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO };
-    VkPipelineDepthStencilStateCreateInfo ds = { VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO };
+    VkPipelineViewportStateCreateInfo vps = { .sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO };
+    VkPipelineRasterizationStateCreateInfo rs = { .sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO };
+    VkPipelineMultisampleStateCreateInfo ms = { .sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO };
+    VkPipelineDepthStencilStateCreateInfo ds = { .sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO };
     VkPipelineColorBlendAttachmentState cba = { 0 };
-    VkPipelineColorBlendStateCreateInfo cb = { VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO };
-    VkGraphicsPipelineCreateInfo pi = { VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO };
+    VkPipelineColorBlendStateCreateInfo cb = { .sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO };
+    VkGraphicsPipelineCreateInfo pi = { .sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO };
 
     si.codeSize = sizeof(vktk_vert);
     si.pCode = vktk_vert;
@@ -480,24 +481,24 @@ static BOOL make_pipeline(void)
 
 static BOOL setup(void)
 {
-    VkApplicationInfo app = { VK_STRUCTURE_TYPE_APPLICATION_INFO };
-    VkInstanceCreateInfo ici = { VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO };
+    VkApplicationInfo app = { .sType = VK_STRUCTURE_TYPE_APPLICATION_INFO };
+    VkInstanceCreateInfo ici = { .sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO };
     VkPhysicalDevice devs[16];
     uint32_t ndev = 16, i, family = ~0u;
     VkPhysicalDeviceProperties props;
     float prio = 1.0f;
-    VkDeviceQueueCreateInfo qci = { VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO };
-    VkDeviceCreateInfo dci = { VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO };
+    VkDeviceQueueCreateInfo qci = { .sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO };
+    VkDeviceCreateInfo dci = { .sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO };
     VkAttachmentDescription att[2] = { { 0 }, { 0 } };
     VkAttachmentReference cref = { 0, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL };
     VkAttachmentReference dref = { 1, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL };
     VkSubpassDescription sub = { 0 };
-    VkRenderPassCreateInfo rpi = { VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO };
+    VkRenderPassCreateInfo rpi = { .sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO };
     VkImageView views[2];
-    VkFramebufferCreateInfo fbi = { VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO };
-    VkCommandPoolCreateInfo cpi = { VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO };
-    VkCommandBufferAllocateInfo cai = { VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO };
-    VkFenceCreateInfo fi = { VK_STRUCTURE_TYPE_FENCE_CREATE_INFO };
+    VkFramebufferCreateInfo fbi = { .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO };
+    VkCommandPoolCreateInfo cpi = { .sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO };
+    VkCommandBufferAllocateInfo cai = { .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO };
+    VkFenceCreateInfo fi = { .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO };
     struct vertex *verts;
     UWORD *idx;
     ULONG nverts = SEGMENTS * SIDES;
@@ -521,6 +522,16 @@ static BOOL setup(void)
     VKFUNCS
 #undef F
 
+    /* drawing to a window: the surface comes first, its driver's devices
+       are the ones there are */
+    if (useswap)
+    {
+        VkAROSSurfaceCreateInfoAROS sci = { VK_STRUCTURE_TYPE_AROS_SURFACE_CREATE_INFO_AROS };
+
+        sci.window = swapwin;
+        CHECK(vkCreateAROSSurfaceAROS(instance, &sci, NULL, &surface));
+    }
+
     CHECK(pvkEnumeratePhysicalDevices(instance, &ndev, devs));
     for (i = 0; i < ndev && family == ~0u; i++)
     {
@@ -529,12 +540,18 @@ static BOOL setup(void)
 
         pvkGetPhysicalDeviceQueueFamilyProperties(devs[i], &nfam, fam);
         for (f = 0; f < nfam; f++)
-            if (fam[f].queueFlags & VK_QUEUE_GRAPHICS_BIT)
+        {
+            VkBool32 presents = VK_TRUE;
+
+            if (useswap)
+                vkGetPhysicalDeviceSurfaceSupportKHR(devs[i], f, surface, &presents);
+            if (presents && (fam[f].queueFlags & VK_QUEUE_GRAPHICS_BIT))
             {
                 physical = devs[i];
                 family = f;
                 break;
             }
+        }
     }
     if (family == ~0u)
     {
@@ -668,13 +685,13 @@ static void teardown(void)
 
 static BOOL render(float t)
 {
-    VkCommandBufferBeginInfo bi = { VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO };
+    VkCommandBufferBeginInfo bi = { .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO };
     VkClearValue clears[2];
-    VkRenderPassBeginInfo rbi = { VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO };
+    VkRenderPassBeginInfo rbi = { .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO };
     VkDeviceSize zero = 0;
     VkBufferImageCopy region = { 0 };
-    VkBufferMemoryBarrier hostbar = { VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER };
-    VkSubmitInfo si = { VK_STRUCTURE_TYPE_SUBMIT_INFO };
+    VkBufferMemoryBarrier hostbar = { .sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER };
+    VkSubmitInfo si = { .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO };
     struct pushc pc;
 
     frame_matrices(&pc, t);
@@ -725,7 +742,7 @@ static BOOL render(float t)
     CHECK(pvkWaitForFences(device, 1, &fence, VK_TRUE, FENCE_TIMEOUT));
     if (rbinvalidate)
     {
-        VkMappedMemoryRange range = { VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE };
+        VkMappedMemoryRange range = { .sType = VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE };
 
         range.memory = rbmem;
         range.size = VK_WHOLE_SIZE;
@@ -738,15 +755,12 @@ static BOOL render(float t)
 
 static BOOL swap_setup(struct Window *win)
 {
-    VkAROSSurfaceCreateInfoAROS sci = { VK_STRUCTURE_TYPE_AROS_SURFACE_CREATE_INFO_AROS };
-    VkSwapchainCreateInfoKHR ci = { VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR };
-    VkSemaphoreCreateInfo semi = { VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO };
+    VkSwapchainCreateInfoKHR ci = { .sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR };
+    VkSemaphoreCreateInfo semi = { .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO };
     VkSurfaceCapabilitiesKHR caps;
     VkSurfaceFormatKHR formats[16];
     uint32_t nformats = 16;
 
-    sci.window = win;
-    CHECK(vkCreateAROSSurfaceAROS(instance, &sci, NULL, &surface));
     CHECK(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physical, surface, &caps));
     if (vkGetPhysicalDeviceSurfaceFormatsKHR(physical, surface, &nformats, formats) < 0 || !nformats)
     {
@@ -790,12 +804,12 @@ static void swap_teardown(void)
 /* the frame render() left in the offscreen image, onto the window */
 static BOOL swap_present(void)
 {
-    VkCommandBufferBeginInfo bi = { VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO };
-    VkImageMemoryBarrier bar = { VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER };
-    VkImageBlit blit = { { 0 } };
+    VkCommandBufferBeginInfo bi = { .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO };
+    VkImageMemoryBarrier bar = { .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER };
+    VkImageBlit blit = { 0 };
     VkPipelineStageFlags stage = VK_PIPELINE_STAGE_TRANSFER_BIT;
-    VkSubmitInfo si = { VK_STRUCTURE_TYPE_SUBMIT_INFO };
-    VkPresentInfoKHR pi = { VK_STRUCTURE_TYPE_PRESENT_INFO_KHR };
+    VkSubmitInfo si = { .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO };
+    VkPresentInfoKHR pi = { .sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR };
     uint32_t index = 0;
     VkResult res;
 
@@ -927,9 +941,26 @@ static BOOL check_frame(void)
     return ok;
 }
 
+static struct Window *open_window(void)
+{
+    return OpenWindowTags(NULL,
+        WA_Title, (IPTR)"VKTorusKnot",
+        WA_InnerWidth, WIDTH,
+        WA_InnerHeight, HEIGHT,
+        WA_Left, 80,
+        WA_Top, 80,
+        WA_DragBar, TRUE,
+        WA_DepthGadget, TRUE,
+        WA_CloseGadget, TRUE,
+        WA_Activate, TRUE,
+        WA_GimmeZeroZero, TRUE,
+        WA_IDCMP, IDCMP_CLOSEWINDOW,
+        TAG_DONE);
+}
+
 int main(void)
 {
-    IPTR args[3] = { 0, 0, 0 };
+    SIPTR args[3] = { 0 };
     struct RDArgs *rda = ReadArgs("FRAMES/K/N,NOWINDOW/S,SWAPCHAIN/S", args, NULL);
     ULONG frames = (rda && args[0]) ? *(ULONG *)args[0] : 0;
     BOOL nowindow = args[1] ? TRUE : FALSE;
@@ -943,24 +974,25 @@ int main(void)
     if (rda)
         FreeArgs(rda);
 
+    /* through a swapchain the window is where the driver comes from, so it
+       is there before the device is looked for */
+    if (useswap)
+    {
+        win = swapwin = open_window();
+        if (!win)
+        {
+            tlog("FAIL: no window for the swapchain");
+            return 20;
+        }
+    }
+
     ok = setup() && check_frame();
     tlog("check: %s", ok ? "PASS" : "FAIL");
 
     if (ok && !nowindow)
     {
-        win = OpenWindowTags(NULL,
-            WA_Title, (IPTR)"VKTorusKnot",
-            WA_InnerWidth, WIDTH,
-            WA_InnerHeight, HEIGHT,
-            WA_Left, 80,
-            WA_Top, 80,
-            WA_DragBar, TRUE,
-            WA_DepthGadget, TRUE,
-            WA_CloseGadget, TRUE,
-            WA_Activate, TRUE,
-            WA_GimmeZeroZero, TRUE,
-            WA_IDCMP, IDCMP_CLOSEWINDOW,
-            TAG_DONE);
+        if (!win)
+            win = open_window();
         if (!win && !frames)
         {
             tlog("FAIL: no window, and no FRAMES to stop after");

@@ -24,6 +24,7 @@
 ***************************************************************************/
 
 #include <string.h>
+#include <aros/text.h>
 #include <stdlib.h>
 
 #include <devices/inputevent.h>
@@ -198,6 +199,10 @@ Object *MakeCheck(STRPTR label, STRPTR help, ULONG check)
 
 static DEFAULT_KEYS_ARRAY
 
+static char rightFormat[] = "\033r";
+static char centerEquals[] = "\033c=";
+static char emptyColumn[] = "";
+
 static ULONG keytags[] =
 {
   KEYTAG_QUALIFIER_MULTISELECT    ,
@@ -360,7 +365,7 @@ static LONG DeadKeyConvert(struct NListviews_MCP_Data *data,struct KeyBinding *k
         data->ievent.ie_Code = key->kb_Code;
         data->ievent.ie_Qualifier = 0;
         data->ievent.ie_position.ie_addr = (APTR) &data->ievent;
-        posraw = RawKeyConvert(&data->ievent, keystr, sizeof(keystr), 0L);
+        posraw = RawKeyConvert(&data->ievent, AROS_STRPTR_BUFFER(keystr), sizeof(keystr), 0L);
 
         if (posraw > 0)
         {
@@ -636,24 +641,24 @@ HOOKPROTONH(DisplayFunc, VOID, Object *obj, struct NList_DisplayMessage *ndm)
   {
     LONG i;
 
-    ndm->preparses[0]  = (STRPTR)"\033r";
+    ndm->preparses[0]  = rightFormat;
 
     DeadKeyConvert(data,key);
     ndm->strings[0] = data->rawtext;
 
-    ndm->strings[1] = (STRPTR)"\033c=";
+    ndm->strings[1] = centerEquals;
 
     i = 0;
     while ((keytags[i] > 0) && (keytags[i] != key->kb_KeyTag))
       i++;
-    ndm->strings[2] = (STRPTR)functions_names[i];
+    ndm->strings[2] = AROS_CHAR_BUFFER((STRPTR)functions_names[i]);
   }
   else
   {
-    ndm->preparses[0] = (STRPTR)"\033r";
-    ndm->strings[0] = (STRPTR)tr(MSG_HOTKEYS_KEY);
-    ndm->strings[1] = (STRPTR)"";
-    ndm->strings[2] = (STRPTR)tr(MSG_HOTKEYS_ACTION);
+    ndm->preparses[0] = rightFormat;
+    ndm->strings[0] = AROS_CHAR_BUFFER((STRPTR)tr(MSG_HOTKEYS_KEY));
+    ndm->strings[1] = emptyColumn;
+    ndm->strings[2] = AROS_CHAR_BUFFER((STRPTR)tr(MSG_HOTKEYS_ACTION));
   }
 }
 MakeStaticHook(DisplayHook, DisplayFunc);

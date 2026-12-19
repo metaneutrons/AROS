@@ -5,6 +5,7 @@
 **********************************************************/
 
 #include <intuition/intuition.h>            /* Std types */
+#include <aros/text.h>
 #include <devices/inputevent.h>             /* For raw keymap conversion */
 #include <libraries/asl.h>
 #include <dos/dos.h>
@@ -25,7 +26,7 @@
 #define DEBUG 0
 #include <aros/debug.h>
 
-static struct InputEvent   ie = {0,IECLASS_RAWKEY}; /* Keyboard translation map */
+static struct InputEvent   ie = { .ie_Class = IECLASS_RAWKEY }; /* Keyboard translation map */
 extern struct IntuiMessage msgbuf;
 extern Project edit;
 
@@ -419,6 +420,8 @@ void handle_menu( LONG MenuID )
 		case 501:  ask_new_screen();        break; /* Change screen mode */
 		case 502:  ask_new_font();          break; /* Change text font */
 		case 503:  setup_winpref();         break; /* General prefs */
+		case 507:  prefs.hide_line_numbers = !prefs.hide_line_numbers;
+		           new_size(EDIT_AREA); break; /* Show line numbers */
 		case 505:  save_prefs(&prefs);      break; /* Save prefs */
 
 		case 504:  ask_prefs(edit,0,GetMenuText(504)); break; /* Load prefs */
@@ -431,7 +434,8 @@ void handle_menu( LONG MenuID )
 static struct MsgPort *port = NULL, *reply;
 static struct JPacket *cmd  = NULL;
 
-UBYTE *PortName = JANO_PORT;
+static UBYTE defaultPortName[] = JANO_PORT;
+UBYTE *PortName = defaultPortName;
 
 /** Look if jano is already running **/
 char find_janoed( StartUpArgs *args )
@@ -463,7 +467,7 @@ ULONG create_port( void )
 	if( ( port = (struct MsgPort *) CreateMsgPort() ) )
 	{
 		/* Set this port public */
-		port->mp_Node.ln_Name = PortName;
+		port->mp_Node.ln_Name = AROS_CHAR_BUFFER(PortName);
 		port->mp_Node.ln_Pri  = 0;
 		AddPort( port );
 

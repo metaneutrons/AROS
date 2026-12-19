@@ -27,7 +27,7 @@ static inline BYTE PWrite(struct IORequest *io, CONST_STRPTR buffer, LONG len)
     sio->io_Command = CMD_WRITE;
     sio->io_Data = (APTR)buffer;
     sio->io_Length = len;
-    return (DoIO(io) == 0 && sio->io_Actual == len) ? 1 : 0;
+    return (DoIO(io) == 0 && (long long)(sio->io_Actual) == len) ? 1 : 0;
 }
 
 /* Print a file

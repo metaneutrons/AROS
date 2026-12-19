@@ -797,7 +797,7 @@ int MRns_name_compress_list(const char* buf, int buflen,
 	while (src < src_end) {
 		char *comma = strchr(src, ',');
 		int copylen = ((comma != NULL) ? comma - src : strlen(src));
-		if (copylen > (sizeof(cur_name) - 1)) {
+		if (copylen > ((long long)(sizeof(cur_name) - 1))) {
 			errno = EMSGSIZE;
 			return (-1);
 		}

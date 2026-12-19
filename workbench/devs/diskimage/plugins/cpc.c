@@ -263,7 +263,7 @@ LONG CPC_Read (struct DiskImagePlugin *Self, APTR image_ptr, struct IOStdReq *io
 			io->io_Actual -= size;
 			return IPlugin_DOS2IOErr(IoErr());
 		} else
-		if (status != to_read) {
+		if (status != (long long)(to_read)) {
 			io->io_Actual -= size;
 			return IOERR_BADLENGTH;
 		}
@@ -310,7 +310,7 @@ LONG CPC_Write (struct DiskImagePlugin *Self, APTR image_ptr, struct IOStdReq *i
 
 		to_write = min(size, track_size - to_skip);
 		status = Write(file, buffer, to_write);
-		if (status != to_write) {
+		if (status != (long long)(to_write)) {
 			io->io_Actual -= size;
 			return IPlugin_DOS2IOErr(IoErr());
 		}

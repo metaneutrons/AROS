@@ -308,8 +308,8 @@ IPTR ScreenModeProperties__OM_SET(Class *CLASS, Object *self, struct opSet *mess
     
                 data->DisplayID = id;
 
-                SetAttrs(self, MUIA_Disabled, id == INVALID_ID, TAG_DONE);
-                if (id == INVALID_ID)
+                SetAttrs(self, MUIA_Disabled, id == (ULONG)INVALID_ID, TAG_DONE);
+                if (id == (unsigned int)(INVALID_ID))
                 {
                     nnset(data->def_width, MUIA_Selected, TRUE);
                     nnset(data->def_height, MUIA_Selected, TRUE);
@@ -389,7 +389,7 @@ IPTR ScreenModeProperties__OM_SET(Class *CLASS, Object *self, struct opSet *mess
             case MUIA_ScreenModeProperties_Autoscroll:
 
                 D(bug("[smproperties] Set Autoscroll = %lu\n", tag->ti_Data));
-                if (id != INVALID_ID && !XGET(data->autoscroll, MUIA_Disabled))
+                if (id != (unsigned int)(INVALID_ID) && !XGET(data->autoscroll, MUIA_Disabled))
                     SetAttrs(data->autoscroll, no_notify, TRUE, MUIA_Selected, tag->ti_Data != 0);
                 break;
         }

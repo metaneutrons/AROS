@@ -1,3 +1,4 @@
+#include <aros/text.h>
 /* Automatically generated header! Do not edit! */
 
 #ifndef _INLINE_EXAMPLE_H
@@ -49,7 +50,7 @@ static inline char *__SPrintf_WB(struct Library *___base, char *___buf, char *__
 {
     char *ret;
 
-    AROS_SLOWSTACKFORMAT_PRE(___format);
+    AROS_SLOWSTACKFORMAT_PRE(AROS_CONST_STRPTR(___format));
     ret = __SPrintfA_WB(___base, ___buf, ___format, AROS_SLOWSTACKFORMAT_ARG(___format));
     AROS_SLOWSTACKFORMAT_POST(___format);
 

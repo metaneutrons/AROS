@@ -17,7 +17,6 @@
 #include "transactions.h"
 #include "globals.h"
 
-extern void outputcachebuffer(struct CacheBuffer *cb);
 extern void dumpcachebuffers(void);
 
 extern void setchecksum(struct CacheBuffer *);

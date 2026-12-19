@@ -60,6 +60,16 @@ test-native-returns-sanitize:
 
 .PHONY: test-native-returns test-native-returns-sanitize
 
+test: test-readargs
+
+test-readargs:
+	CC="$(CC)" $(PYTHON) -B "$(TEST_DIR)/regressions/run_readargs.py"
+
+test-readargs-sanitize:
+	CC="$(CC)" $(PYTHON) -B "$(TEST_DIR)/regressions/run_readargs.py" --sanitize
+
+.PHONY: test-readargs test-readargs-sanitize
+
 # input.device guest handler registration, event chains and teardown.
 INPUT_HANDLERS_ARGS ?=
 test: test-input-handlers
@@ -605,6 +615,18 @@ test-windowptr-sanitize:
 
 .PHONY: test-windowptr test-windowptr-sanitize
 
+# Exec tasks created from 68k code.
+EXEC_ADDTASK_ARGS ?=
+test: test-exec-addtask
+
+test-exec-addtask:
+	$(PYTHON) "$(TEST_DIR)/regressions/run_exec_addtask.py" --cxx "$(CXX)" $(EXEC_ADDTASK_ARGS)
+
+test-exec-addtask-sanitize:
+	$(PYTHON) "$(TEST_DIR)/regressions/run_exec_addtask.py" --cxx "$(CXX)" --sanitize $(EXEC_ADDTASK_ARGS)
+
+.PHONY: test-exec-addtask test-exec-addtask-sanitize
+
 # ExecBase lists and scheduler fields kept out of the native SysBase: ordinary fixture in test, sanitizer optional.
 EXECBASE_PRIVATE_ARGS ?=
 test: test-execbase-private
@@ -1072,7 +1094,7 @@ test-audio-native-stop-start-sanitize:
 
 .PHONY: test-audio-native-stop-start test-audio-native-stop-start-sanitize
 
-# audio.device cycles played as short linked AHI writes.
+# audio.device mixer and linked AHI output.
 AUDIO_NATIVE_PERVOL_ARGS ?=
 test: test-audio-native-pervol
 

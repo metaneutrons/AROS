@@ -97,6 +97,7 @@ tcp_input_defaults(void)
 #endif /* TUBA_INCLUDE */
 
 #include <kern/uipc_socket2_protos.h>
+#include <aros/text.h>
 #include <protos/kern/uipc_socket_protos.h>
 #include <net/netcore_map.h>        /* always the last include */
 //#include <netinet/tcp_subr_protos.h>
@@ -389,7 +390,7 @@ struct mbuf *m;
         qlen = 0;
         for(q = tp->t_segq; q; q = q->m_nextpkt)
             qlen++;
-        if(qlen >= MAX(TCP_REASS_MAXQLEN,
+        if((unsigned long)qlen >= MAX(TCP_REASS_MAXQLEN,
                        so->so_rcv.sb_hiwat / MAX(tp->t_maxseg, *tp->t_inpcb->inp_family->inf_mssdflt))) {
             m_freem(m);
             return (0);
@@ -1016,7 +1017,7 @@ tcp_input(struct mbuf *m, int nhlen, const struct inetfamily *inf)
      * Get network and TCP header together in first mbuf.
      * Note: the family leaves its header in first mbuf.
      */
-    if(m->m_len < nhlen + sizeof(struct tcphdr)) {
+    if((unsigned long)m->m_len < nhlen + sizeof(struct tcphdr)) {
         if((m = m_pullup(m, nhlen + sizeof(struct tcphdr))) == 0) {
             tcpstat.tcps_rcvshort++;
             return;
@@ -1052,7 +1053,7 @@ tcp_input(struct mbuf *m, int nhlen, const struct inetfamily *inf)
      * pull out TCP options and adjust length.		XXX
      */
     off = th->th_off << 2;
-    if(off < sizeof(struct tcphdr) || off > tlen) {
+    if(off < (int)(sizeof(struct tcphdr)) || off > tlen) {
         tcpstat.tcps_rcvbadoff++;
         goto drop;
     }
@@ -1067,7 +1068,7 @@ tcp_input(struct mbuf *m, int nhlen, const struct inetfamily *inf)
         tcpstat.tcps_rcvbadoff++;
         goto drop;
     }
-    if(off > sizeof(struct tcphdr)) {
+    if(off > (int)(sizeof(struct tcphdr))) {
         /* the network header stays in front of the TCP header: an answer
          * built from this segment puts its own there (tcp_respond()) */
         if(m->m_len < nhlen + off) {
@@ -1191,7 +1192,7 @@ findpcb:
                 /* A SYN|ACK to a listening socket is invalid. */
                 if(tiflags & TH_ACK)
                     goto dropwithreset;
-                syncache_add(so, inf, &src, &dst, th, optp, optlen, m,
+                syncache_add(so, inf, &src, &dst, th, AROS_STRPTR_BUFFER(optp), optlen, m,
                              reuse ? &reuse_seq : NULL);
                 goto drop;
             }
@@ -1209,7 +1210,7 @@ findpcb:
                  * learns at once rather than by retransmitting until it
                  * times out.
                  */
-                switch(syncache_expand(so, inf, &src, &dst, th, optp, optlen,
+                switch(syncache_expand(so, inf, &src, &dst, th, AROS_STRPTR_BUFFER(optp), optlen,
                                        m, &nso)) {
                 case 1:
                     so = nso;
@@ -1220,7 +1221,7 @@ findpcb:
                      * carried (as FreeBSD's tcp_input()): else the
                      * connection has none until it sends data */
                     if(optp)
-                        tcp_dooptions(tp, optp, optlen, th, &to);
+                        tcp_dooptions(tp, AROS_STRPTR_BUFFER(optp), optlen, th, &to);
                     tcp_ack_rtt(tp, &to, th->th_ack);
                     goto step6;
                 case 0:
@@ -1246,7 +1247,7 @@ findpcb:
      * else do it below (after getting remote address).
      */
     if(optp && tp->t_state != TCPS_LISTEN)
-        tcp_dooptions(tp, optp, optlen, th,
+        tcp_dooptions(tp, AROS_STRPTR_BUFFER(optp), optlen, th,
                       &to);
 
     /*
@@ -1596,7 +1597,7 @@ trimthenstep6:
          * dropping FIN if necessary.
          */
         th->th_seq++;
-        if(tlen > tp->rcv_wnd) {
+        if((unsigned long)tlen > tp->rcv_wnd) {
             todrop = tlen - tp->rcv_wnd;
             m_adj(m, -todrop);
             tlen = tp->rcv_wnd;
@@ -2251,7 +2252,7 @@ process_ACK:
                 tp->snd_cwnd < 2 * (tp->snd_max - tp->snd_una)) {
             CC_ON_ACK(tp, acked);
         }
-        if(acked > so->so_snd.sb_cc) {
+        if((unsigned long)acked > so->so_snd.sb_cc) {
             tp->snd_wnd -= so->so_snd.sb_cc;
             sbdrop(&so->so_snd, (int)so->so_snd.sb_cc);
             ourfinisacked = 1;
@@ -3059,7 +3060,7 @@ int offer;
     if((bufsize = rt->rt_rmx.rmx_sendpipe) == 0)
 #endif
         bufsize = so->so_snd.sb_hiwat;
-    if(bufsize < mss)
+    if(bufsize < (unsigned long)mss)
         mss = bufsize;
     else {
         bufsize = roundup(bufsize, mss);
@@ -3073,7 +3074,7 @@ int offer;
     if((bufsize = rt->rt_rmx.rmx_recvpipe) == 0)
 #endif
         bufsize = so->so_rcv.sb_hiwat;
-    if(bufsize > mss) {
+    if(bufsize > (unsigned long)mss) {
         bufsize = roundup(bufsize, mss);
         if(bufsize > sb_max)
             bufsize = sb_max;
@@ -3096,7 +3097,7 @@ int offer;
          * the slow start threshhold, but set the
          * threshold to no less than 2*mss.
          */
-        tp->snd_ssthresh = MAX(2 * mss, rt->rt_rmx.rmx_ssthresh);
+        tp->snd_ssthresh = MAX(2UL * mss, rt->rt_rmx.rmx_ssthresh);
     }
 #endif
     if(inf->inf_flags & INF_RTREF)

@@ -303,7 +303,7 @@ in6_dgoutput(struct mbuf *m, struct inpcb *inp, const void *faddr,
         int need = sizeof(struct ip6_hdr) +
                    (cksumoff < 0 ? 0 : cksumoff + (int)sizeof(u_int16_t));
 
-        M_PREPEND(m, sizeof(struct ip6_hdr), M_DONTWAIT);
+        M_PREPEND(m, (int)(sizeof(struct ip6_hdr)), M_DONTWAIT);
         if(m == NULL)
             return ENOBUFS;
         /*

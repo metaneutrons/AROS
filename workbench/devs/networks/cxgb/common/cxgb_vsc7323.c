@@ -136,7 +136,7 @@ int t3_vsc7323_init(adapter_t *adap, int nports)
 
 	int i, ret, ing_step, egr_step, ing_bot, egr_bot;
 
-	for (i = 0; i < ARRAY_SIZE(sys_avp); i++)
+	for (i = 0; i < (long long)(ARRAY_SIZE(sys_avp)); i++)
 		if ((ret = t3_elmr_blk_write(adap, sys_avp[i].reg_addr,
 					     &sys_avp[i].val, 1)))
 			return ret;
@@ -165,12 +165,12 @@ int t3_vsc7323_init(adapter_t *adap, int nports)
 		egr_bot += egr_step;
 	}
 
-	for (i = 0; i < ARRAY_SIZE(fifo_avp); i++)
+	for (i = 0; i < (long long)(ARRAY_SIZE(fifo_avp)); i++)
 		if ((ret = t3_elmr_blk_write(adap, fifo_avp[i].reg_addr,
 					     &fifo_avp[i].val, 1)))
 			return ret;
 
-	for (i = 0; i < ARRAY_SIZE(xg_avp); i++)
+	for (i = 0; i < (long long)(ARRAY_SIZE(xg_avp)); i++)
 		if ((ret = t3_elmr_blk_write(adap, xg_avp[i].reg_addr,
 					     &xg_avp[i].val, 1)))
 			return ret;

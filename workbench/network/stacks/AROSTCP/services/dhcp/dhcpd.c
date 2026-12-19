@@ -26,6 +26,7 @@
  */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/libraries.h>
 #include <exec/semaphores.h>
 #include <utility/tagitem.h>
@@ -59,7 +60,9 @@ struct Library *NetServicesBase;
 static char dhclient_path[256];
 
 static const TEXT dhcpv4_name[] = "AROSTCP DHCP client";
+#if INET6
 static const TEXT dhcpv6_name[] = "AROSTCP DHCPv6 client";
+#endif
 static const TEXT dhclient_cmd[] = "dhclient";
 
 /*
@@ -162,7 +165,7 @@ static BOOL launch(struct dhcp_client *c, const char *args, const char *procname
     BPTR seg = LoadSeg((STRPTR)dhclient_path);
 
     if(seg == BNULL) {
-        logln("dhcpd: cannot load dhclient");
+        logln(AROS_CONST_STRPTR("dhcpd: cannot load dhclient"));
         return FALSE;
     }
     c->exited = FALSE;
@@ -182,7 +185,7 @@ static BOOL launch(struct dhcp_client *c, const char *args, const char *procname
     ReleaseSemaphore(&client_lock);
     if(c->proc == NULL) {
         UnLoadSeg(seg);
-        logln("dhcpd: cannot start dhclient");
+        logln(AROS_CONST_STRPTR("dhcpd: cannot start dhclient"));
         return FALSE;
     }
     return TRUE;
@@ -219,8 +222,8 @@ static void dhcp_start(int sock)
     client_stop(&dhcpv4_client);
     n4 = build_args(sock, dhcpv4_args, sizeof(dhcpv4_args), 0);
     if(n4 > 0) {
-        if(launch(&dhcpv4_client, dhcpv4_args, dhcpv4_name))
-            logln("dhcpd: started DHCPv4 client");
+        if(launch(&dhcpv4_client, dhcpv4_args, AROS_CSTR(dhcpv4_name)))
+            logln(AROS_CONST_STRPTR("dhcpd: started DHCPv4 client"));
     }
 
 #if INET6
@@ -255,17 +258,25 @@ int main(void)
     InitSemaphore(&client_lock);
 
     NetServicesBase = OpenLibrary(NETSERVICESNAME, 0);
-    if(!NetServicesBase) { logln("dhcpd: no netservices.library"); return 20; }
+    if (!NetServicesBase)
+    {
+        logln(AROS_CONST_STRPTR("dhcpd: no netservices.library"));
+        return 20;
+    }
 
     /* Which DHCP client to run is THIS service's concern, not the stack's: use
      * our own optional override (ENV:AROSTCP/dhcp/client), else the install
      * default. */
-    if(GetVar("AROSTCP/dhcp/client", dhclient_path, sizeof(dhclient_path),
+    if(GetVar("AROSTCP/dhcp/client", AROS_STRPTR_BUFFER(dhclient_path), sizeof(dhclient_path),
               GVF_GLOBAL_ONLY) <= 0)
         strcpy(dhclient_path, DHCLIENT_FALLBACK);
 
     sock = socket(AF_INET, SOCK_DGRAM, 0);
-    if(sock < 0) { logln("dhcpd: no socket"); goto out; }
+    if (sock < 0)
+    {
+        logln(AROS_CONST_STRPTR("dhcpd: no socket"));
+        goto out;
+    }
 
     sStop  = AllocSignal(-1);
     sBegin = AllocSignal(-1);
@@ -285,16 +296,32 @@ int main(void)
         };
         handle = RegisterNetService(t);
     }
-    if(!handle) { logln("dhcpd: RegisterNetService failed"); goto out2; }
+    if (!handle)
+    {
+        logln(AROS_CONST_STRPTR("dhcpd: RegisterNetService failed"));
+        goto out2;
+    }
 
-    logln("dhcpd: started, registered");
+    logln(AROS_CONST_STRPTR("dhcpd: started, registered"));
     dhcp_start(sock);       /* initial launch for the boot config */
 
     while(running) {
         got = Wait(mStop | mBegin | mEnd | SIGBREAKF_CTRL_C);
-        if(got & mBegin) { logln("dhcpd: reconfigure-begin (stopping clients)"); dhcp_stop(); }
-        if(got & mEnd)   { logln("dhcpd: reconfigure-end (relaunching)");        dhcp_start(sock); }
-        if(got & (mStop | SIGBREAKF_CTRL_C)) { logln("dhcpd: stop"); running = 0; }
+        if (got & mBegin)
+        {
+            logln(AROS_CONST_STRPTR("dhcpd: reconfigure-begin (stopping clients)"));
+            dhcp_stop();
+        }
+        if (got & mEnd)
+        {
+            logln(AROS_CONST_STRPTR("dhcpd: reconfigure-end (relaunching)"));
+            dhcp_start(sock);
+        }
+        if (got & (mStop | SIGBREAKF_CTRL_C))
+        {
+            logln(AROS_CONST_STRPTR("dhcpd: stop"));
+            running = 0;
+        }
     }
 
     dhcp_stop();
@@ -306,6 +333,6 @@ out2:
     CloseSocket(sock);
 out:
     CloseLibrary(NetServicesBase);
-    logln("dhcpd: exited");
+    logln(AROS_CONST_STRPTR("dhcpd: exited"));
     return 0;
 }

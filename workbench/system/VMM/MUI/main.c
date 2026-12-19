@@ -1,5 +1,16 @@
 #define DEBUG 1
 #include "defs.h"
+#include <aros/text.h>
+
+static UBYTE textCxPopup[] = "CX_POPUP";
+static UBYTE textYes[] = "YES";
+static UBYTE textCxPriority[] = "CX_PRIORITY";
+static UBYTE textCxPopkey[] = "CX_POPKEY";
+static UBYTE textQuit[] = "QUIT";
+static UBYTE textValue[] = "?";
+static UBYTE textSettings[] = "SETTINGS";
+static UBYTE textForce[] = "FORCE";
+
 
 char AppWindow [] = "CON:0/0/640/200/VMM Window/CLOSE/AUTO/WAIT";
 static UBYTE **ToolTypes;
@@ -130,13 +141,13 @@ if (ToolTypes == NULL)
   }
 else
   {
-  ShowGUI = (Stricmp (ArgString (ToolTypes, "CX_POPUP", "YES"), "YES") == 0);
-  CXPri = ArgInt (ToolTypes, "CX_PRIORITY", 0L);
-  CXPopKey = ArgString (ToolTypes, "CX_POPKEY", DEFAULT_POPKEY);
-  Quit = (FindToolType (ToolTypes, "QUIT") != NULL);
-  QuestionMark = (FindToolType (ToolTypes, "?") != NULL);
-  CfgName = ArgString (ToolTypes, "SETTINGS", CFG_NAME_USE);
-  ForceOverwrite = (FindToolType (ToolTypes, "FORCE") != NULL);
+  ShowGUI = (Stricmp (ArgString (ToolTypes, textCxPopup, textYes), "YES") == 0);
+  CXPri = ArgInt (ToolTypes, textCxPriority, 0L);
+  CXPopKey = AROS_CHAR_BUFFER(ArgString (ToolTypes, textCxPopkey, AROS_STRPTR_BUFFER(DEFAULT_POPKEY)));
+  Quit = (FindToolType (ToolTypes, textQuit) != NULL);
+  QuestionMark = (FindToolType (ToolTypes, textValue) != NULL);
+  CfgName = AROS_CHAR_BUFFER(ArgString (ToolTypes, textSettings, AROS_STRPTR_BUFFER(CFG_NAME_USE)));
+  ForceOverwrite = (FindToolType (ToolTypes, textForce) != NULL);
   }
 
 if (QuestionMark)

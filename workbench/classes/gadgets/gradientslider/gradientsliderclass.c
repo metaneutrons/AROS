@@ -15,6 +15,11 @@
 #endif
 
 #include <intuition/icclass.h>
+#include <aros/text.h>
+#include <intuition/gadgetclass.h>
+#include <intuition/imageclass.h>
+#include <intuition/icclass.h>
+static UBYTE classFrameiclass[] = FRAMEICLASS;
 #include <intuition/classes.h>
 #include <intuition/classusr.h>
 #include <intuition/cghooks.h>
@@ -69,7 +74,7 @@ STATIC VOID notify_curval(Class *cl, Object *o, struct GadgetInfo *gi, BOOL inte
         {GA_ID                  , EG(o)->GadgetID       },
         {GA_UserInput           , userinput             },
         {GRAD_CurVal            , data->curval          },
-        {TAG_DONE                                       }
+        { TAG_DONE, 0 }
     };
     
     opu.MethodID     = OM_NOTIFY;
@@ -203,10 +208,10 @@ Object *GradientSlider__OM_NEW(Class *cl, Object *o, struct opSet *msg)
         static struct TagItem           fitags[]=
         {
            {IA_FrameType        , FRAME_BUTTON  },
-           {TAG_DONE                            }
+           { TAG_DONE, 0 }
         };
         
-        if ((data->frame = NewObjectA(NULL, FRAMEICLASS, fitags)))
+        if ((data->frame = NewObjectA(NULL, classFrameiclass, fitags)))
         {
             data->maxval     = 0xFFFF;
             data->curval     = 0;
@@ -372,7 +377,7 @@ VOID GradientSlider__GM_RENDER(Class *cl, Object *o, struct gpRender *msg)
                     {
                         {IA_Width       , gbox.Width    },
                         {IA_Height      , gbox.Height   },
-                        {TAG_DONE                       }
+                        { TAG_DONE, 0 }
                     };
 
                     SetAttrsA(data->frame, fitags);
@@ -636,7 +641,7 @@ IPTR GradientSlider__GM_HANDLEINPUT(Class *cl, Object *o, struct gpInput *msg)
                     {
                         new_curval = 0;
                     }
-                    else if (new_curval > data->maxval)
+                    else if ((unsigned int)new_curval > data->maxval)
                     {
                         new_curval = (LONG)data->maxval;
                     }

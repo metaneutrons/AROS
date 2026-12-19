@@ -1,11 +1,12 @@
 /*
-    Copyright (C) 1995-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 /*********************************************************************************************/
 
 #include "global.h"
 #include "version.h"
+#include <aros/text.h>
 
 #include <string.h>
 
@@ -31,60 +32,65 @@ static const char internal_about_tmpl[] = "%s %ld.%ld (%s)\n%s %s\n\n%s %s\n%s %
 
 struct NewMenu nm[] =
 {
-    {NM_TITLE, (STRPTR)MSG_MEN_PROJECT                                                  },      /* 0 */
-     {NM_ITEM, (STRPTR)MSG_MEN_PROJECT_OPEN                                             },
-     {NM_ITEM, NM_BARLABEL                                                              },
-     {NM_ITEM, (STRPTR)MSG_MEN_PROJECT_EXPORT                                           },
-     {NM_ITEM, (STRPTR)MSG_MEN_PROJECT_SAVEAS_IFF                                       },
-     {NM_ITEM, NM_BARLABEL                                                              },
-     {NM_ITEM, (STRPTR)MSG_MEN_PROJECT_PRINT                                            },
-     {NM_ITEM, (STRPTR)MSG_MEN_PROJECT_ABOUT                                            },
-     {NM_ITEM, NM_BARLABEL                                                              },
-     {NM_ITEM, (STRPTR)MSG_MEN_PROJECT_QUIT                                             },
-    {NM_TITLE, (STRPTR)MSG_MEN_EDIT                                                     },      /* 1 */
-     {NM_ITEM, (STRPTR)MSG_MEN_EDIT_MARK                                                },
-     {NM_ITEM, (STRPTR)MSG_MEN_EDIT_COPY                                                },
-     {NM_ITEM, NM_BARLABEL                                                              },
-     {NM_ITEM, (STRPTR)MSG_MEN_EDIT_SELECTALL                                           },
-     {NM_ITEM, (STRPTR)MSG_MEN_EDIT_CLEARSELECTED                                       },
-    {NM_TITLE, (STRPTR)MSG_MEN_WINDOW                                                   },      /* 2 */
-     {NM_ITEM, (STRPTR)MSG_MEN_WINDOW_SEPSCREEN         , 0, CHECKIT | MENUTOGGLE       },
-     {NM_ITEM, NM_BARLABEL                                                              },
-     {NM_ITEM, (STRPTR)MSG_MEN_WINDOW_MINIMIZE                                          },
-     {NM_ITEM, (STRPTR)MSG_MEN_WINDOW_NORMAL                                            },
-     {NM_ITEM, (STRPTR)MSG_MEN_WINDOW_MAXIMIZE                                          },
-    {NM_TITLE, (STRPTR)MSG_MEN_SETTINGS                                                 },      /* 3 */
-     {NM_ITEM, (STRPTR)MSG_MEN_SETTINGS_SAVEDEF                                         },
+    { .nm_Type = NM_TITLE, .nm_Label = (STRPTR)MSG_MEN_PROJECT },      /* 0 */
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_OPEN },
+     { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_EXPORT },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_SAVEAS_IFF },
+     { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_PRINT },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_ABOUT },
+     { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_QUIT },
+    { .nm_Type = NM_TITLE, .nm_Label = (STRPTR)MSG_MEN_EDIT },      /* 1 */
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_EDIT_MARK },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_EDIT_COPY },
+     { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_EDIT_SELECTALL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_EDIT_CLEARSELECTED },
+    { .nm_Type = NM_TITLE, .nm_Label = (STRPTR)MSG_MEN_WINDOW },      /* 2 */
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_WINDOW_SEPSCREEN, .nm_Flags = CHECKIT | MENUTOGGLE },
+     { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_WINDOW_MINIMIZE },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_WINDOW_NORMAL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_WINDOW_MAXIMIZE },
+    { .nm_Type = NM_TITLE, .nm_Label = (STRPTR)MSG_MEN_SETTINGS },      /* 3 */
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_SETTINGS_SAVEDEF },
     {NM_END}
 };
 
 struct NewMenu nmpict[] =
 {
-    {NM_TITLE, (STRPTR)MSG_MEN_PICT                                                      },
-     {NM_ITEM, (STRPTR)MSG_MEN_PICT_ZOOM_IN                                              },
-     {NM_ITEM, (STRPTR)MSG_MEN_PICT_ZOOM_OUT                                             },
-     {NM_ITEM, (STRPTR)MSG_MEN_PICT_RESET                                                },
-     {NM_ITEM, NM_BARLABEL                                                               },
-     {NM_ITEM, (STRPTR)MSG_MEN_PICT_FIT_WIN              , 0, CHECKIT | MENUTOGGLE       },
-     {NM_ITEM, (STRPTR)MSG_MEN_PICT_KEEP_ASPECT          , 0, CHECKIT | MENUTOGGLE       },
-     {NM_ITEM, NM_BARLABEL                                                               },
-     {NM_ITEM, (STRPTR)MSG_MEN_PICT_FORCE_MAP            , 0, CHECKIT | MENUTOGGLE       },
-     {NM_ITEM, (STRPTR)MSG_MEN_PICT_DITHER               , 0, CHECKIT | MENUTOGGLE | CHECKED },
+    { .nm_Type = NM_TITLE, .nm_Label = (STRPTR)MSG_MEN_PICT },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PICT_ZOOM_IN },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PICT_ZOOM_OUT },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PICT_RESET },
+     { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PICT_FIT_WIN, .nm_Flags = CHECKIT | MENUTOGGLE },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PICT_KEEP_ASPECT, .nm_Flags = CHECKIT | MENUTOGGLE },
+     { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PICT_FORCE_MAP, .nm_Flags = CHECKIT | MENUTOGGLE },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PICT_DITHER, .nm_Flags = CHECKIT | MENUTOGGLE | CHECKED },
     {NM_END}
 };
 
 struct NewMenu nmtext[] =
 {
-    {NM_TITLE, (STRPTR)MSG_MEN_TEXT                                                      },
-     {NM_ITEM, (STRPTR)MSG_MEN_TEXT_WORDWRAP             , 0, CHECKIT | MENUTOGGLE       },
-     {NM_ITEM, (STRPTR)MSG_MEN_TEXT_SEARCH                                               },
-     {NM_ITEM, (STRPTR)MSG_MEN_TEXT_SEARCH_PREV                                          },
-     {NM_ITEM, (STRPTR)MSG_MEN_TEXT_SEARCH_NEXT                                          },
+    { .nm_Type = NM_TITLE, .nm_Label = (STRPTR)MSG_MEN_TEXT },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_TEXT_WORDWRAP, .nm_Flags = CHECKIT | MENUTOGGLE },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_TEXT_SEARCH },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_TEXT_SEARCH_PREV },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_TEXT_SEARCH_NEXT },
     {NM_END}
 };
 
 /*********************************************************************************************/
 
+/*
+ * Search the menu titles and their immediate items for the message ID
+ * stored in GadTools user data. Return the matching entry (a menu title
+ * is cast to struct MenuItem *) or NULL. Subitems are not searched.
+ */
 static struct MenuItem * FindMenuItem( struct Menu *menu, ULONG msgid )
 {
     struct MenuItem *item;
@@ -109,6 +115,10 @@ static struct MenuItem * FindMenuItem( struct Menu *menu, ULONG msgid )
 
 /*********************************************************************************************/
                             
+/*
+ * Set or clear ITEMENABLED on the entry identified by msgid in menus.
+ * Leave the menu unchanged if the entry is absent.
+ */
 static void ChangeItemState( ULONG msgid, BOOL state )
 {
     struct MenuItem *item;
@@ -124,6 +134,10 @@ static void ChangeItemState( ULONG msgid, BOOL state )
 
 /*********************************************************************************************/
                             
+/*
+ * Set or clear CHECKED on the entry identified by msgid in menus.
+ * Leave the menu unchanged if the entry is absent.
+ */
 static void SetItemChecked( ULONG msgid, BOOL state )
 {
     struct MenuItem *item;
@@ -139,6 +153,12 @@ static void SetItemChecked( ULONG msgid, BOOL state )
 
 /*********************************************************************************************/
 
+/*
+ * Convert a NewMenu array of message IDs into localized labels and
+ * command keys, retaining each ID in nm_UserData. The array must end
+ * with NM_END; separators are left unchanged. Call once on the original
+ * ID-based array after locale initialization, before creating menus.
+ */
 void InitMenus(struct NewMenu *newm)
 {
     struct NewMenu *actnm;
@@ -169,13 +189,19 @@ void InitMenus(struct NewMenu *newm)
 
 /*********************************************************************************************/
 
+/*
+ * Create and lay out menus from the initialized NewMenu array using vi
+ * and the new-look layout. Return the allocated menu strip; the caller
+ * owns it. On creation or layout failure, call Cleanup, freeing the new
+ * strip first if layout fails. Cleanup does not return to this call.
+ */
 struct Menu * MakeMenus(struct NewMenu *newm)
 {
     struct Menu *menu;
     struct TagItem menu_tags[] =
     {
         {GTMN_NewLookMenus, TRUE},
-        {TAG_DONE               }
+        { TAG_DONE, 0 }
     };
 
     D(bug("[MultiView] %s()\n", __func__));
@@ -193,6 +219,10 @@ struct Menu * MakeMenus(struct NewMenu *newm)
 
 /*********************************************************************************************/
 
+/*
+ * Detach the menu strip from win, if present, and free the allocated
+ * main, picture, and text menus. Clear their global pointers.
+ */
 void KillMenus(void)
 {
     D(bug("[MultiView] %s()\n", __func__));
@@ -209,6 +239,14 @@ void KillMenus(void)
 
 /*********************************************************************************************/
 
+/*
+ * Update the main menu's enabled items from the current datatype's
+ * supported methods and export command. Attach the picture or text menu
+ * as appropriate, update group-specific checks and availability, and
+ * lay out the resulting strip. Detach and reattach it if win exists.
+ * Requires initialized menus and visual information; text objects are
+ * queried for TDTA_WordWrap.
+ */
 void SetMenuFlags(void)
 {
     struct Menu *menu;
@@ -267,7 +305,7 @@ void SetMenuFlags(void)
         struct TagItem menu_tags[] =
         {
             {GTMN_NewLookMenus, TRUE},
-            {TAG_DONE               }
+            { TAG_DONE, 0 }
         };
         
         LayoutMenusA(menus, vi, menu_tags);
@@ -278,6 +316,14 @@ void SetMenuFlags(void)
 
 /*********************************************************************************************/
 
+/*
+ * Open a file requester with the localized title selected by msgtextid,
+ * initializing the drawer and file from filenamebuffer. Return the path
+ * assembled in a static 300-byte buffer, or NULL if the requester is
+ * cancelled or cannot be opened. The returned storage is not owned by
+ * the caller and may be overwritten by the next call. The AddPart
+ * result is not checked.
+ */
 STRPTR GetFileName(ULONG msgtextid)
 {
     static UBYTE         pathbuffer[300];
@@ -290,10 +336,9 @@ STRPTR GetFileName(ULONG msgtextid)
     AslBase = OpenLibrary("asl.library", 39);
     if (AslBase)
     {
-        filebuffer[299] = 0;
         pathbuffer[299] = 0;
         
-        strncpy(filebuffer, FilePart(filenamebuffer), 299);
+        strlcpy(AROS_CHAR_BUFFER(filebuffer), AROS_CSTR(FilePart(filenamebuffer)), sizeof(filebuffer));
         CopyMem(filenamebuffer, pathbuffer, 299);
         filepart = FilePart(pathbuffer);
         *filepart = 0;
@@ -309,7 +354,7 @@ STRPTR GetFileName(ULONG msgtextid)
         {
             if (AslRequest(req, NULL))
             {
-                strncpy(filebuffer, req->fr_Drawer, 299);
+                strlcpy(AROS_CHAR_BUFFER(filebuffer), AROS_CSTR(req->fr_Drawer), sizeof(filebuffer));
                 AddPart(filebuffer, req->fr_File, 299);
                 
                 retval = filebuffer;
@@ -329,6 +374,11 @@ STRPTR GetFileName(ULONG msgtextid)
 
 /*********************************************************************************************/
 
+/*
+ * Look up className in the Exec library list while task switching is
+ * forbidden. Return the matching library base or NULL. This lookup
+ * neither opens the library nor extends its lifetime.
+ */
 static struct Library * FindClassBase(CONST_STRPTR className)
 {
     struct Library *lib;
@@ -342,6 +392,13 @@ static struct Library * FindClassBase(CONST_STRPTR className)
     return lib;
 }
 
+/*
+ * Walk the superclass chain starting at baseClass->cl_Super, stopping
+ * at a class with no superclass or one whose superclass ID begins with
+ * "datatypesclass". Return the selected class without acquiring a
+ * reference. Requires baseClass to have a superclass and the examined
+ * superclass IDs to be valid strings.
+ */
 static struct IClass *FindClassSuper(struct IClass *baseClass)
 {
     struct IClass *tmp = baseClass->cl_Super;
@@ -349,7 +406,7 @@ static struct IClass *FindClassSuper(struct IClass *baseClass)
     D(bug("[MultiView] %s()\n", __func__));
 
     while ((tmp->cl_Super != NULL) &&
-           (strncmp(tmp->cl_Super->cl_ID, "datatypesclass", 14)))
+           (strncmp(AROS_CSTR(tmp->cl_Super->cl_ID), "datatypesclass", 14)))
     {
         tmp = tmp->cl_Super;
     }
@@ -357,23 +414,51 @@ static struct IClass *FindClassSuper(struct IClass *baseClass)
     return tmp;
 }
 
-static char *versToStr(char *version)
+/*
+ * Extract the first version-like token from a NUL-terminated library
+ * ID string. A token must begin with digits followed by a dot and a
+ * digit, or consist only of digits. Tokens are separated by spaces or
+ * tabs; the search does not cross a line ending. Copy from that token
+ * through the first closing parenthesis, line ending, or string end,
+ * up to 99 bytes. Return an empty string if no token matches. The
+ * caller releases the allocated result with FreeVec. The input must
+ * not be NULL; allocation failure is not handled here.
+ */
+static char *versToStr(const char *version)
 {
     UBYTE  stringBuff[100];
     char *tmp;
-    STRPTR              sp;
+    const char *num;
+    const char *sp;
     WORD                i = 0;
 
     D(bug("[MultiView] %s()\n", __func__));
 
-    for(sp = version;
-        (*sp != 0) && ((*sp < '0') || (*sp > '9'));
-        sp++)
+    sp = version;
+    while (*sp && (*sp != '\r') && (*sp != '\n'))
     {
+        if ((*sp >= '0') && (*sp <= '9'))
+        {
+            for (num = sp; (*num >= '0') && (*num <= '9'); num++)
+            {
+            }
+            if ((*num == '.') && (num[1] >= '0') && (num[1] <= '9'))
+                break;
+            if ((*num == 0) || (*num == ' ') || (*num == '\t') ||
+                (*num == '\r') || (*num == '\n'))
+                break;
+        }
+        while (*sp && (*sp != ' ') && (*sp != '\t') &&
+               (*sp != '\r') && (*sp != '\n'))
+            sp++;
+        while ((*sp == ' ') || (*sp == '\t'))
+            sp++;
     }
-    while ((*sp != 0) && (*sp != '\r') && (*sp != '\n') && (*(sp-1) !=')') && (i < 99))
+    while ((*sp != 0) && (*sp != '\r') && (*sp != '\n') && (i < 99))
     {
         stringBuff[i++] = *sp++;
+        if (stringBuff[i-1] == ')')
+            break;
     }
     stringBuff[i] = '\0';
 
@@ -383,6 +468,14 @@ static char *versToStr(char *version)
     return tmp;
 }
 
+/*
+ * Display the About requester for the current datatype object, combining
+ * MultiView and library version information with datatype name, group,
+ * and optional class-specific details. Requires the current object and
+ * DataTypesBase to remain valid. Release temporary strings, class-specific
+ * data, and the requester argument buffers after the requester closes.
+ * Allocation failures are not handled here.
+ */
 void About(void)
 {
     struct Library      *tmpBase;
@@ -412,7 +505,7 @@ void About(void)
         fmtTemplate[tmplLen++] = '\n';
         classInfo->aboutTemplate(&fmtTemplate[tmplLen]);
     }
-    es.es_TextFormat = fmtTemplate;
+    es.es_TextFormat = AROS_CONST_STRPTR(fmtTemplate);
 
     abouttxt = AllocVec(count * sizeof(IPTR), MEMF_ANY | MEMF_CLEAR);
 
@@ -453,7 +546,7 @@ void About(void)
     }
 
     if (!abouttxt[10]) abouttxt[10] = (IPTR)"";
-    if (!abouttxt[11]) abouttxt[11] = (IPTR)StrDup("");
+    if (!abouttxt[11]) abouttxt[11] = (IPTR)StrDup(AROS_CONST_STRPTR(""));
 
     es.es_StructSize   = sizeof(es);
     es.es_Flags        = 0;
@@ -485,6 +578,11 @@ void About(void)
 
 /*********************************************************************************************/
 
+/*
+ * Send DTM_TRIGGER to the current datatype object in win, using what
+ * as the trigger function and no trigger data. Return the result from
+ * DoDTMethodA.
+ */
 ULONG DoTrigger(ULONG what)
 {
     struct dtTrigger msg;
@@ -501,6 +599,13 @@ ULONG DoTrigger(ULONG what)
 
 /*********************************************************************************************/
 
+/*
+ * Send DTM_WRITE with the specified datatype write mode. If name is
+ * non-NULL, open it with MODE_NEWFILE, pass the handle to the method,
+ * and close it afterward. If name is NULL, pass BNULL instead. Return
+ * the method result, or FALSE if the file cannot be opened. Report an
+ * open failure or a zero method result when writing to a named file.
+ */
 ULONG DoWriteMethod(STRPTR name, ULONG mode)
 {
     struct dtWrite msg;
@@ -545,6 +650,13 @@ ULONG DoWriteMethod(STRPTR name, ULONG mode)
 
 /*********************************************************************************************/
 
+/*
+ * Send DTM_PRINT for the current object using printer.device unit 0.
+ * Disable window IDCMP events and show the busy pointer during the
+ * method call, then restore the event flags and clear the pointer.
+ * Release the device, I/O request, and message port. Return the method
+ * result, or PDERR_CANCEL if the print resources cannot be acquired.
+ */
 ULONG DoPrintMethod(VOID)
 {
     struct dtPrint msg;
@@ -590,6 +702,11 @@ ULONG DoPrintMethod(VOID)
 
 /*********************************************************************************************/
 
+/*
+ * Erase the window's interior and send GM_LAYOUT to the current object
+ * with initial as gpl_Initial. Return the method result. Requires a
+ * valid window, RastPort, and datatype object.
+ */
 ULONG DoLayout(ULONG initial)
 {
     ULONG res = 0;
@@ -627,6 +744,12 @@ ULONG DoLayout(ULONG initial)
 
 /*********************************************************************************************/
 
+/*
+ * With GNU C, send PDTM_SCALE to the current object with the requested
+ * width and height, setting PScale_KeepAspect when aspect is true.
+ * Return the method result. Other compilers return zero without sending
+ * the method.
+ */
 ULONG DoScaleMethod(ULONG xsize, ULONG ysize, BOOL aspect)
 {
     D(bug("[MultiView] %s()\n", __func__));
@@ -649,6 +772,13 @@ ULONG DoScaleMethod(ULONG xsize, ULONG ysize, BOOL aspect)
 
 /*********************************************************************************************/
 
+/*
+ * Scale from the original picture dimensions: multiply by a positive
+ * zoomer or divide by its magnitude if negative, then perform initial
+ * layout. The dimensions are stored as UWORD; the caller must supply
+ * a nonzero factor whose computed dimensions fit. Scaling is requested
+ * without PScale_KeepAspect; the scale result is not checked.
+ */
 void DoZoom(WORD zoomer)
 {
     UWORD curwidth, curheight;

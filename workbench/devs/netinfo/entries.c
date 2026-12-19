@@ -12,6 +12,7 @@
 #endif
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -113,7 +114,7 @@ void GetByNameCmd(struct NetInfoDevice *nid, struct NetInfoReq *req, struct NetI
     D(bug("[NetInfo] %s: Ents @ 0x%p\n", __func__, e));
 
     while (e = GetNextEnt(e)) {
-        if (strcmp(e->e_name, name) == 0) {
+        if (strcmp(AROS_CSTR(e->e_name), AROS_CSTR(name)) == 0) {
             if (Method(copy_out, nim)(req, e)) {
                 req->io_Error = 0;
             } else {
@@ -215,7 +216,7 @@ void WriteCmd(struct NetInfoDevice *nid, struct NetInfoReq *req, struct NetInfoM
         e = InternalSetEnts(nid, nim);
 
         while (e = GetNextEnt(e)) {
-            if (strcmp(e->e_name, name) == 0) {
+            if (strcmp(AROS_CSTR(e->e_name), AROS_CSTR(name)) == 0) {
                 /* A match was found - add new */
                 Insert(nim->nim_Ent, (struct Node *)new_e, (struct Node *)e);
 
@@ -281,7 +282,7 @@ void RemoveCmd(struct NetInfoDevice *nid, struct NetInfoReq *req, struct NetInfo
     DbMapLock(nim);
     e = InternalSetEnts(nid, nim);
     while (e = GetNextEnt(e)) {
-        if (strcmp(e->e_name, name) == 0) {
+        if (strcmp(AROS_CSTR(e->e_name), AROS_CSTR(name)) == 0) {
             /* sequential readers positioned on it go on from its predecessor */
             ObtainSemaphore(nim->nim_PointerLock);
             {
@@ -322,12 +323,12 @@ void UpdateCmd(struct NetInfoDevice *nid, struct NetInfoReq *req, struct NetInfo
             goto exit;
 
         newname[sizeof(newname)-1] = '\0';
-        strncpy(newname, nim->nim_Filename, sizeof(newname)-1);
-        strncat(newname, ".new", sizeof(newname)-1);
+        strncpy(AROS_CHAR_BUFFER(newname), AROS_CSTR(nim->nim_Filename), sizeof(newname)-1);
+        strncat(AROS_CHAR_BUFFER(newname), ".new", sizeof(newname)-1);
 
         oldname[sizeof(oldname)-1] = '\0';
-        strncpy(oldname, nim->nim_Filename, sizeof(oldname)-1);
-        strncat(oldname, ".old", sizeof(oldname)-1);
+        strncpy(AROS_CHAR_BUFFER(oldname), AROS_CSTR(nim->nim_Filename), sizeof(oldname)-1);
+        strncat(AROS_CHAR_BUFFER(oldname), ".old", sizeof(oldname)-1);
 
         if (newfile = Open(newname, MODE_NEWFILE)) {
             struct Node *entry, *next;
