@@ -253,6 +253,9 @@ ip6_output(void *args, ...)
         ro = (struct route *)&iproute;
     }
 
+    /* The packet header is packed. IN6 macros may access whole words. */
+    const struct in6_addr ip6dst = ip6->ip6_dst;
+
     /*
      * M_BCAST and M_MCAST tell how a frame was received. A packet made
      * from one - the echo reply to a request sent to a group - must not
@@ -260,14 +263,14 @@ ip6_output(void *args, ...)
      * destination as a multicast (S2_MULTICAST), which the device
      * refuses. As FreeBSD's ip6_output() does, "just in case".
      */
-    if(!IN6_IS_ADDR_MULTICAST(&ip6->ip6_dst))
+    if(!IN6_IS_ADDR_MULTICAST(&ip6dst))
         m->m_flags &= ~(M_BCAST | M_MCAST);
 
     /* Route lookup */
     dst = (struct sockaddr_in6 *)&ro->ro_dst;
 
     /* For multicast destinations, use im6o interface or pick first available */
-    if(IN6_IS_ADDR_MULTICAST(&ip6->ip6_dst)) {
+    if(IN6_IS_ADDR_MULTICAST(&ip6dst)) {
         if(im6o && im6o->im6o_multicast_ifp) {
             ifp = im6o->im6o_multicast_ifp;
         } else if((ifp = ip6_srcifp(ip6)) != NULL) {
@@ -325,13 +328,13 @@ ip6_output(void *args, ...)
      * names, or the one the source address lives on. Our own addresses
      * still take the normal path below, which loops them back.
      */
-    if(IN6_IS_ADDR_LINKLOCAL(&ip6->ip6_dst)) {
+    if(IN6_IS_ADDR_LINKLOCAL(&ip6dst)) {
         struct ifnet *lifp = (im6o && im6o->im6o_multicast_ifp) ?
                              im6o->im6o_multicast_ifp : ip6_srcifp(ip6);
         struct in6_ifaddr *ia6;
 
         for(ia6 = in6_ifaddr; lifp && ia6; ia6 = ia6->ia_next)
-            if(IN6_ARE_ADDR_EQUAL(&ia6->ia_addr.sin6_addr, &ip6->ip6_dst))
+            if(IN6_ARE_ADDR_EQUAL(&ia6->ia_addr.sin6_addr, &ip6dst))
                 lifp = NULL;
         if(lifp != NULL && !(lifp->if_flags & (IFF_LOOPBACK | IFF_POINTOPOINT))) {
             struct in6_addr nbr = ip6->ip6_dst;     /* the header is packed */
@@ -352,7 +355,7 @@ ip6_output(void *args, ...)
     }
 
     if(ro->ro_rt == NULL ||
-            !IN6_ARE_ADDR_EQUAL(&dst->sin6_addr, &ip6->ip6_dst)) {
+            !IN6_ARE_ADDR_EQUAL(&dst->sin6_addr, &ip6dst)) {
         /* flush stale route */
         if(ro->ro_rt) {
             RTFREE(ro->ro_rt);
@@ -380,7 +383,7 @@ ip6_output(void *args, ...)
     if(!(ifp->if_flags & IFF_LOOPBACK)) {
         struct in6_ifaddr *ia6;
         for(ia6 = in6_ifaddr; ia6; ia6 = ia6->ia_next) {
-            if(IN6_ARE_ADDR_EQUAL(&ia6->ia_addr.sin6_addr, &ip6->ip6_dst)) {
+            if(IN6_ARE_ADDR_EQUAL(&ia6->ia_addr.sin6_addr, &ip6dst)) {
                 ifp = &loif;
                 if(IN6_IS_ADDR_LINKLOCAL(&ia6->ia_addr.sin6_addr))
                     rcvifp = ia6->ia6_ifp;

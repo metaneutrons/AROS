@@ -1352,10 +1352,12 @@ nd6_ra_input(struct mbuf *m, int off, int icmp6len)
                 struct nd_opt_prefix_info *pi =
                     (struct nd_opt_prefix_info *)opts;
                 struct nd_prefix *pr;
+                /* the option is packed */
+                const struct in6_addr prefix = pi->nd_opt_pi_prefix;
 
                 /* skip link-local prefixes, and one whose preferred
                  * lifetime exceeds its valid one (RFC 4862 5.5.3 (c)) */
-                if(IN6_IS_ADDR_LINKLOCAL(&pi->nd_opt_pi_prefix) ||
+                if(IN6_IS_ADDR_LINKLOCAL(&prefix) ||
                         ntohl(pi->nd_opt_pi_preferred_time) >
                         ntohl(pi->nd_opt_pi_valid_time))
                     break;
