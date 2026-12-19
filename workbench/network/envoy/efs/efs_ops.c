@@ -7,6 +7,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <string.h>
@@ -154,7 +155,7 @@ static void NameArg(struct Globals *glob, BSTR b, char *dst, ULONG size)
 {
     char tmp[EFS_MAXPATH];
     GetBstrArg(glob, b, tmp, sizeof(tmp));
-    CopyStr(dst, size, StripDevice(tmp));
+    CopyStr(dst, size, StripDevice(AROS_CONST_STRPTR(tmp)));
 }
 
 /* the response of a lock-creating action (LOCATE, CREATE_DIR, COPY_DIR, PARENT) */
@@ -174,7 +175,7 @@ static void LockResult(struct Globals *glob, struct DosPacket *dp, LONG res1, LO
         path[0] = '\0';
     else
     {
-        ULONG n = strnlen((CONST_STRPTR)glob->Buf + EFS_HDR, actual - EFS_HDR);
+        ULONG n = strnlen(AROS_CSTR((CONST_STRPTR)glob->Buf + EFS_HDR), actual - EFS_HDR);
         if (n > sizeof(path) - 1) n = sizeof(path) - 1;
         memcpy(path, glob->Buf + EFS_HDR, n);
         path[n] = '\0';
@@ -185,7 +186,7 @@ static void LockResult(struct Globals *glob, struct DosPacket *dp, LONG res1, LO
         FAIL(dp, ERROR_NO_FREE_STORE);
         return;
     }
-    if (!(l = NewLock(glob, res1, res2, mode, path)))
+    if (!(l = NewLock(glob, res1, res2, mode, AROS_CONST_STRPTR(path))))
     {
         FAIL(dp, ERROR_NO_FREE_STORE);
         return;
@@ -205,7 +206,7 @@ static struct EfsLock *RootScanLock(struct Globals *glob)
         if (l->FL.fl_Key == 0)              /* our marker: not handed out */
             return l;
     HdrSet(glob, glob->Buf, ACTION_LOCATE_OBJECT, ++glob->NextCookie, 0, EFS_HDR, (ULONG)SHARED_LOCK, glob->Flags & 0xFFFF, 1, 0);
-    end = PutBName(glob->Buf, EFS_HDR, "");
+    end = PutBName(glob->Buf, EFS_HDR, AROS_CONST_STRPTR(""));
     if (!Forward(glob, ACTION_LOCATE_OBJECT, end, 1, &res1, &res2) || !res1)
         return NULL;
     if (!(l = NewLock(glob, res1, res2, SHARED_LOCK, (CONST_STRPTR)glob->Buf + EFS_HDR)))
@@ -229,7 +230,7 @@ static void ActLocate(struct Globals *glob, struct DosPacket *dp, ULONG action)
     }
     NameArg(glob, (BSTR)dp->dp_Arg2, name, sizeof(name));
     HdrSet(glob, glob->Buf, action, ++glob->NextCookie, parent, EFS_HDR, (ULONG)mode, glob->Flags & 0xFFFF, 0, 0);
-    end = PutBName(glob->Buf, EFS_HDR, name);
+    end = PutBName(glob->Buf, EFS_HDR, AROS_CONST_STRPTR(name));
     if (!Forward(glob, action, end, 1, &res1, &res2))
     {
         FAIL(dp, res2);
@@ -347,7 +348,7 @@ static void FileResult(struct Globals *glob, struct DosPacket *dp, struct FileHa
     f->Vol = VolumeFor(glob, res2);
     NEWLIST((struct List *)&f->Records);
     {
-        ULONG n = strnlen((CONST_STRPTR)glob->Buf + EFS_HDR, actual - EFS_HDR);
+        ULONG n = strnlen(AROS_CSTR((CONST_STRPTR)glob->Buf + EFS_HDR), actual - EFS_HDR);
         if (n > sizeof(f->Path) - 1) n = sizeof(f->Path) - 1;
         memcpy(f->Path, glob->Buf + EFS_HDR, n);
         f->Path[n] = '\0';
@@ -377,7 +378,7 @@ static void ActOpen(struct Globals *glob, struct DosPacket *dp, ULONG action)
     }
     NameArg(glob, (BSTR)dp->dp_Arg3, name, sizeof(name));
     HdrSet(glob, glob->Buf, action, ++glob->NextCookie, 0, dir, EFS_HDR, glob->Flags & 0xFFFF, 0, 0);
-    PutBName(glob->Buf, EFS_HDR, name);
+    PutBName(glob->Buf, EFS_HDR, AROS_CONST_STRPTR(name));
     if (!Forward(glob, action, EFS_BUFSIZE, 1, &res1, &res2))
     {
         FAIL(dp, res2);
@@ -567,7 +568,7 @@ static void ActNameOp(struct Globals *glob, struct DosPacket *dp, ULONG action)
         if (!LockHandle(glob, (BPTR)dp->dp_Arg1, &h1, &err)) { FAIL(dp, err); return; }
         NameArg(glob, (BSTR)dp->dp_Arg2, name, sizeof(name));
         HdrSet(glob, glob->Buf, EFSACT_DELETE, ++glob->NextCookie, h1, EFS_HDR, 0, 0, 0, 0);
-        PutBName(glob->Buf, EFS_HDR, name);
+        PutBName(glob->Buf, EFS_HDR, AROS_CONST_STRPTR(name));
         wire = EFSACT_DELETE;
         tmult = 4;
         break;
@@ -576,11 +577,11 @@ static void ActNameOp(struct Globals *glob, struct DosPacket *dp, ULONG action)
         if (!LockHandle(glob, (BPTR)dp->dp_Arg1, &h1, &err) || !LockHandle(glob, (BPTR)dp->dp_Arg3, &h2, &err)) { FAIL(dp, err); return; }
         NameArg(glob, (BSTR)dp->dp_Arg2, name, sizeof(name));
         NameArg(glob, (BSTR)dp->dp_Arg4, name2, sizeof(name2));
-        end = PutBName(glob->Buf, EFS_HDR, name);
+        end = PutBName(glob->Buf, EFS_HDR, AROS_CONST_STRPTR(name));
         off2 = Align4(end);
         HdrSet(glob, glob->Buf, action, ++glob->NextCookie, h1, EFS_HDR, h2, off2, 0, 0);
-        PutBName(glob->Buf, EFS_HDR, name);
-        PutBName(glob->Buf, off2, name2);
+        PutBName(glob->Buf, EFS_HDR, AROS_CONST_STRPTR(name));
+        PutBName(glob->Buf, off2, AROS_CONST_STRPTR(name2));
         break;
 
     case ACTION_SET_PROTECT:
@@ -588,7 +589,7 @@ static void ActNameOp(struct Globals *glob, struct DosPacket *dp, ULONG action)
         if (!LockHandle(glob, (BPTR)dp->dp_Arg2, &h1, &err)) { FAIL(dp, err); return; }
         NameArg(glob, (BSTR)dp->dp_Arg3, name, sizeof(name));
         HdrSet(glob, glob->Buf, action, ++glob->NextCookie, 0, h1, EFS_HDR, (ULONG)dp->dp_Arg4, 0, 0);
-        PutBName(glob->Buf, EFS_HDR, name);
+        PutBName(glob->Buf, EFS_HDR, AROS_CONST_STRPTR(name));
         break;
 
     case ACTION_SET_COMMENT:
@@ -597,11 +598,11 @@ static void ActNameOp(struct Globals *glob, struct DosPacket *dp, ULONG action)
         GetBstrArg(glob, (BSTR)dp->dp_Arg4, name2, sizeof(name2));
         if (strlen(name2) > 79)
             name2[79] = '\0';
-        end = PutBName(glob->Buf, EFS_HDR, name);
+        end = PutBName(glob->Buf, EFS_HDR, AROS_CONST_STRPTR(name));
         off2 = Align4(end);
         HdrSet(glob, glob->Buf, action, ++glob->NextCookie, 0, h1, EFS_HDR, off2, 0, 0);
-        PutBName(glob->Buf, EFS_HDR, name);
-        PutBName(glob->Buf, off2, name2);
+        PutBName(glob->Buf, EFS_HDR, AROS_CONST_STRPTR(name));
+        PutBName(glob->Buf, off2, AROS_CONST_STRPTR(name2));
         break;
 
     case ACTION_SET_DATE:
@@ -609,10 +610,10 @@ static void ActNameOp(struct Globals *glob, struct DosPacket *dp, ULONG action)
         struct DateStamp *ds = (struct DateStamp *)dp->dp_Arg4;
         if (!LockHandle(glob, (BPTR)dp->dp_Arg2, &h1, &err)) { FAIL(dp, err); return; }
         NameArg(glob, (BSTR)dp->dp_Arg3, name, sizeof(name));
-        end = PutBName(glob->Buf, EFS_HDR, name);
+        end = PutBName(glob->Buf, EFS_HDR, AROS_CONST_STRPTR(name));
         off2 = Align4(end);
         HdrSet(glob, glob->Buf, action, ++glob->NextCookie, 0, h1, EFS_HDR, off2, 0, 0);
-        PutBName(glob->Buf, EFS_HDR, name);
+        PutBName(glob->Buf, EFS_HDR, AROS_CONST_STRPTR(name));
         PutL(glob->Buf, off2, ds ? ds->ds_Days : 0);
         PutL(glob->Buf, off2 + 4, ds ? ds->ds_Minute : 0);
         PutL(glob->Buf, off2 + 8, ds ? ds->ds_Tick : 0);
@@ -628,7 +629,7 @@ static void ActNameOp(struct Globals *glob, struct DosPacket *dp, ULONG action)
         if (!LockHandle(glob, (BPTR)dp->dp_Arg1, &h1, &err) || !LockHandle(glob, (BPTR)dp->dp_Arg3, &h2, &err)) { FAIL(dp, err); return; }
         NameArg(glob, (BSTR)dp->dp_Arg2, name, sizeof(name));
         HdrSet(glob, glob->Buf, action, ++glob->NextCookie, h1, EFS_HDR, h2, 0, 0, 0);
-        PutBName(glob->Buf, EFS_HDR, name);
+        PutBName(glob->Buf, EFS_HDR, AROS_CONST_STRPTR(name));
         break;
 
     default:
@@ -822,7 +823,7 @@ static void ActExAll(struct Globals *glob, struct DosPacket *dp)
         BOOL hasname = nameoff && nameoff < wire, hascom = comoff && comoff < wire;
         CONST_STRPTR name = hasname ? (CONST_STRPTR)blk + nameoff : (CONST_STRPTR)"";
         CONST_STRPTR com = hascom ? (CONST_STRPTR)blk + comoff : (CONST_STRPTR)"";
-        ULONG nlen = hasname ? strnlen(name, wire - nameoff) : 0, clen = hascom ? strnlen(com, wire - comoff) : 0;
+        ULONG nlen = hasname ? strnlen(AROS_CSTR(name), wire - nameoff) : 0, clen = hascom ? strnlen(AROS_CSTR(com), wire - comoff) : 0;
         ULONG need = Align4(sizeof(struct ExAllData) + nlen + 1 + (type >= ED_COMMENT ? clen + 1 : 0));
         struct ExAllData *ed;
         BOOL take = TRUE;
@@ -1265,9 +1266,9 @@ static void Dispatch(struct Globals *glob, struct DosPacket *dp)
         break;
     case EFSACT_QUERYMOUNT:
         if (dp->dp_Arg1 && dp->dp_Arg3 > 0)
-            CopyStr((char *)dp->dp_Arg1, (ULONG)dp->dp_Arg3, glob->Host);
+            CopyStr((char *)dp->dp_Arg1, (ULONG)dp->dp_Arg3, AROS_CONST_STRPTR(glob->Host));
         if (dp->dp_Arg2 && dp->dp_Arg4 > 0)
-            CopyStr((char *)dp->dp_Arg2, (ULONG)dp->dp_Arg4, glob->Export);
+            CopyStr((char *)dp->dp_Arg2, (ULONG)dp->dp_Arg4, AROS_CONST_STRPTR(glob->Export));
         dp->dp_Res1 = -1;
         dp->dp_Res2 = 0;
         break;

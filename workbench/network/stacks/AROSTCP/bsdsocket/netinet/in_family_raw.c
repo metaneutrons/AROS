@@ -75,7 +75,7 @@ in_rawctloutput(int op, struct socket *so, int level, int optname, struct mbuf *
         return (-1);
 
     if(op == PRCO_SETOPT) {
-        if(m == NULL || *m == NULL || (*m)->m_len < sizeof(int))
+        if(m == NULL || *m == NULL || (*m)->m_len < (int)(sizeof(int)))
             error = EINVAL;
         else if(*mtod(*m, int *))
             inp->inp_flags |= INP_HDRINCL;
@@ -162,7 +162,7 @@ in_rawoutput(struct mbuf *m, struct inpcb *inp, const void *laddr, const void *f
         flags |= IP_RAWOUTPUT;
         ipopts = NULL;
     } else {
-        M_PREPEND(m, sizeof(struct ip), M_WAIT);
+        M_PREPEND(m, (int)(sizeof(struct ip)), M_WAIT);
         if(m == NULL)
             return (ENOBUFS);
         ip = mtod(m, struct ip *);

@@ -21,6 +21,11 @@
 #endif
 
 #include <proto/utility.h>
+#include <aros/text.h>
+#include <intuition/gadgetclass.h>
+#include <intuition/imageclass.h>
+#include <intuition/icclass.h>
+static UBYTE classFrameiclass[] = FRAMEICLASS;
 #include <proto/intuition.h>
 #include <proto/graphics.h>
 #include <proto/colorwheel.h>
@@ -83,7 +88,7 @@ STATIC VOID notify_all(Class *cl, Object *o, struct GadgetInfo *gi, BOOL interim
         {WHEEL_Green            , data->rgb.cw_Green            },
         {WHEEL_Blue             , data->rgb.cw_Blue             },
 #endif
-        {TAG_DONE                                               }
+        { TAG_DONE, 0 }
     };
     
     opu.MethodID     = OM_NOTIFY;
@@ -196,7 +201,7 @@ IPTR ColorWheel__OM_SET(Class *cl, Object *o, struct opSet *msg)
                 break;
 
             case GA_Disabled:
-                if(disabled != tidata)
+                if((unsigned long)disabled != tidata)
                 {
                     retval += 1UL;
                 }
@@ -220,7 +225,7 @@ IPTR ColorWheel__OM_SET(Class *cl, Object *o, struct opSet *msg)
         struct TagItem set_tags[] =
         {
             {GRAD_CurVal , 0    },
-            {TAG_DONE           }
+            { TAG_DONE, 0 }
         };
 
         set_tags[0].ti_Data = 0xFFFF - (data->hsb.cw_Brightness / 0x10000);
@@ -262,10 +267,10 @@ Object *ColorWheel__OM_NEW(Class *cl, Object *o, struct opSet *msg)
             {
                {IA_EdgesOnly    , TRUE          },
                {IA_FrameType    , FRAME_BUTTON  },
-               {TAG_DONE                        }
+               { TAG_DONE, 0 }
             };
 
-            data->frame = NewObjectA(NULL, FRAMEICLASS, fitags);
+            data->frame = NewObjectA(NULL, classFrameiclass, fitags);
         }
         
         if (data->scr)

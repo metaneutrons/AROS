@@ -57,7 +57,7 @@
  * IPv6's packet hook point (net/pfil.h), tested in ip6_input(),
  * ip6_forward() and ip6_output(). Registered while IPv6 runs.
  */
-struct pfil_point in6_pfil = { MIAMIPFBPT_IP6, AF_INET6 };
+struct pfil_point in6_pfil = { MIAMIPFBPT_IP6, AF_INET6, .pp_active = 0 };
 
 /*
  * The transport module's interface (netinet/inet_transport.h), fetched
@@ -171,7 +171,7 @@ struct protosw inet6sw[] = {
 
 struct domain inet6domain = {
     AF_INET6, "internet6", NULL, NULL, NULL,
-    inet6sw, IN6SW_END, NULL
+    inet6sw, IN6SW_END, NULL, .dom_refs = 0
 };
 
 /* where ip6_init() sends the next-header values nobody took */

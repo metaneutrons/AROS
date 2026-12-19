@@ -6,6 +6,7 @@
 #define DEBUG 0
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/utility.h>
 
 #include <exec/memory.h>
@@ -68,7 +69,7 @@ struct RadioButtonNode
         {
             case RBNA_Labels:
                 node->rbn_Text = (STRPTR)tag->ti_Data;
-                node->rbn_Node.ln_Name = (STRPTR)tag->ti_Data;
+                node->rbn_Node.ln_Name = AROS_CHAR_BUFFER((STRPTR)tag->ti_Data);
                 break;
         }
     }
@@ -146,7 +147,7 @@ struct RadioButtonNode
         {
             case RBNA_Labels:
                 rbn->rbn_Text = (STRPTR)tag->ti_Data;
-                rbn->rbn_Node.ln_Name = (STRPTR)tag->ti_Data;
+                rbn->rbn_Node.ln_Name = AROS_CHAR_BUFFER((STRPTR)tag->ti_Data);
                 break;
         }
     }

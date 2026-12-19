@@ -18,6 +18,9 @@ include $(SRCDIR)/config/aros.cfg
 #MM	kernel-fs-pfs3		\
 #MM	kernel-fs-fat
 
+#MM- kernel-fs-xtra : kernel-fs-xtra-$(AROS_TARGET_ARCH)-$(AROS_TARGET_CPU)
+#MM- kernel-fs-xtra-pc-x86_64 : kernel-fs-bfs
+
 #MM kernel-package-fs:		\
 #MM	kernel-fs-xtra	\
 #MM	kernel-fs-core
@@ -25,6 +28,9 @@ include $(SRCDIR)/config/aros.cfg
 FS_LIBS     := partition
 FS_CORE_HANDLERS := afs cdrom
 FS_XTRA_HANDLERS := sfs pfs3 fat
+ifeq ($(AROS_TARGET_ARCH)-$(AROS_TARGET_CPU),pc-x86_64)
+FS_XTRA_HANDLERS += bfs
+endif
 
 %make_package mmake=kernel-package-fs file=$(AROS_BOOT)/aros-fs.pkg packfmt=$(AROS_PACKAGE_FMT) \
 	      handlers="$(FS_CORE_HANDLERS) $(FS_XTRA_HANDLERS)" libs=$(FS_LIBS)

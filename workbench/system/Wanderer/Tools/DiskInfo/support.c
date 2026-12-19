@@ -1,8 +1,14 @@
 /*
-    Copyright (C) 2005-2023, The AROS Development Team. All rights reserved.
+    Copyright (C) 2005-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <exec/memory.h>
+#include <aros/text.h>
+
+static UBYTE textN[] = "\n";
+static UBYTE textPeriod[] = ".";
+static UBYTE textEmpty[] = "";
+
 #include <dos/var.h>
 
 #include <proto/exec.h>
@@ -16,13 +22,13 @@
 
 #include <stdio.h>
 
-static CONST_STRPTR suffixes[] = {"K", "M", "G", "T", "P"};
+static CONST_STRPTR suffixes[] = {AROS_CONST_STRPTR("K"), AROS_CONST_STRPTR("M"), AROS_CONST_STRPTR("G"), AROS_CONST_STRPTR("T"), AROS_CONST_STRPTR("P")};
 
 VOID ShowError(Object *application, Object *window, CONST_STRPTR message, BOOL useIOError)
 {
     TEXT   buffer[128];
-    STRPTR newline = "\n",
-           period  = ".",
+    STRPTR newline = textN,
+           period  = textPeriod,
            extra   = buffer;
            
     /* Never use IO error if it is 0 */
@@ -35,9 +41,9 @@ VOID ShowError(Object *application, Object *window, CONST_STRPTR message, BOOL u
     }
     else
     {
-        newline = "";
-        period  = "";
-        extra   = "";
+        newline = textEmpty;
+        period  = textEmpty;
+        extra   = textEmpty;
     }
             
     MUI_Request
@@ -59,7 +65,7 @@ VOID FormatSize(STRPTR buffer, ULONG bufsize, ULONG size)
         divcount++;
     }
     
-    snprintf(buffer, bufsize, "%u%s", size, suffix);
+    snprintf(AROS_CHAR_BUFFER(buffer), bufsize, "%u%s", size, suffix);
 }
 
 ULONG FormatBlocksSized(STRPTR buffer, ULONG bufsize, ULONG blocks, ULONG totalblocks, ULONG bytesperblock, BOOL showPercentage)
@@ -82,9 +88,9 @@ ULONG FormatBlocksSized(STRPTR buffer, ULONG bufsize, ULONG blocks, ULONG totalb
     }
     
     if (!showPercentage)
-        snprintf(buffer, bufsize, "%.1f%s  (%d %s)", internalsize, suffix, (int)blocks, _(MSG_BLOCKS) );
+        snprintf(AROS_CHAR_BUFFER(buffer), bufsize, "%.1f%s  (%d %s)", internalsize, suffix, (int)blocks, _(MSG_BLOCKS) );
     else
-        snprintf(buffer, bufsize, "%.1f%s  (%d %s, %d%%)", internalsize, suffix, (int)blocks, _(MSG_BLOCKS), (int)percentage);
+        snprintf(AROS_CHAR_BUFFER(buffer), bufsize, "%.1f%s  (%d %s, %d%%)", internalsize, suffix, (int)blocks, _(MSG_BLOCKS), (int)percentage);
     
     return percentage;
 }

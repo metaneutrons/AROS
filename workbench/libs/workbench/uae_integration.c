@@ -15,6 +15,7 @@
  **************************************************************************/
 
 #include <proto/utility.h>
+#include <aros/text.h>
 #include <utility/tagitem.h>
 #include <workbench/workbench.h>
 
@@ -174,7 +175,7 @@ struct TagItem *tag_list_clone(void *mempool, const struct TagItem *in, APTR Wor
         switch(tag->ti_Tag) {
 
           case WBOPENA_ArgLock:
-              NameFromLock((BPTR) tag->ti_Data, name_from_lock, LOCK_NAME_BUFFER_SIZE);
+              NameFromLock((BPTR) tag->ti_Data, AROS_STRPTR_BUFFER(name_from_lock), LOCK_NAME_BUFFER_SIZE);
               UnLock((BPTR) tag->ti_Data); /* do we have to UnLock it? */
               result[t].ti_Tag =WBOPENA_ArgLock;
               result[t].ti_Data=(STACKIPTR) str_dup_vec(mempool, name_from_lock);

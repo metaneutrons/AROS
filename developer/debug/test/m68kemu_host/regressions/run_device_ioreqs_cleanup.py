@@ -68,6 +68,7 @@ def device_functions(task_end):
         'io_task_takes_hold', 'io_task_end_tag', 'io_task_end_proc_port',
         'm68k_devices_task_end', 'm68k_devices_take_hold', 'm68k_devices_busy',
         'm68k_devices_cleanup',
+        'io_do_request',
         'm68k_CloseDevice', 'm68k_DoIO', 'm68k_SendIO', 'm68k_CheckIO',
         'm68k_WaitIO', 'm68k_AbortIO',
     )
@@ -95,6 +96,7 @@ def prepare(root, output):
         constants += definitions(header_text, ('IO_DRAIN_TICKS',))
     else:
         constants += '#define IO_DRAIN_TICKS 50\n'
+    constants += definitions(header_text, ('EXEC_REMOVE_WAIT_TICKS',))
     (output / 'constants.inc').write_text(constants)
 
     iomap = ''
@@ -123,6 +125,8 @@ def prepare(root, output):
     parts.append('IPTR m68k_AbortIO(struct M68KEmuContext *ctx, void *cpu);\n')
     parts.append('BOOL m68k_release_audio_copy(struct M68KEmuContext *ctx, struct M68KIoMap *m);\n')
 
+    index = dev_fns.index('io_wait')
+    dev_fns[index:index] = ['io_wait_polls', 'io_wait_cancel']
     for fn in dev_fns:
         parts.append(extract_function(devices, fn))
 

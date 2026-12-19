@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2017, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
 
 #include <stdarg.h>
+#include <aros/text.h>
 #include <exec/types.h>
 #include <aros/libcall.h>
 #include <proto/dos.h>
@@ -52,7 +53,7 @@ LONG printx(LONG nargs, ...)
 
     if (DOSBase) {
         for (i = 0; i < nargs; i++) {
-            Printf("\t%ld: %ld\n", i, baseval + (LONG)va_arg(args, STACKLONG));
+            Printf(AROS_CONST_STRPTR("\t%ld: %ld\n"), i, baseval + (LONG)va_arg(args, STACKLONG));
         }
     }
 

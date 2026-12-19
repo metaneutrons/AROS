@@ -3,6 +3,7 @@
  */
 
 #include	<exec/types.h>
+#include <aros/text.h>
 #include	<libraries/dos.h>
 #include	<libraries/dosextens.h>
 #include	<intuition/intuition.h>
@@ -79,12 +80,13 @@ int main(int argc,char *argv[])
 {
 short	loopflag=TRUE;
 AREXXCONTEXT	RexxStuff;
-struct	Window	*win=NULL;
 ULONG	signals;
 
 	if ((IntuitionBase=(struct IntuitionBase *)
 					OpenLibrary("intuition.library",0)))
 	{
+        struct Window *win = NULL;
+
 		/*
 		 * Note that SimpleRexx is set up such that you do not
 		 * need to check for an error to initialize your REXX port
@@ -122,7 +124,7 @@ ULONG	signals;
 				char	*result=NULL;
 				long	errlevel=0;
 
-					nextchar=stptok(ARG0(rmsg),
+					nextchar=stptok(AROS_CSTR(ARG0(rmsg)),
 								cBuf,24," ,");
 					if (nextchar && *nextchar) nextchar++;
 
@@ -137,7 +139,7 @@ ULONG	signals;
 							}
 							else
 							{
-								nw.Title=strings[STR_ID_WINDOW_TITLE];
+								nw.Title=AROS_STRPTR_BUFFER(strings[STR_ID_WINDOW_TITLE]);
 								if (!(win=OpenWindow(&nw)))
 								{
 									error=strings[STR_ID_WINDOW_ERROR];
@@ -168,7 +170,7 @@ ULONG	signals;
 					{
 						if (win)
 						{
-							result=win->Title;
+							result=AROS_CHAR_BUFFER(win->Title);
 						}
 						else
 						{

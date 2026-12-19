@@ -7,6 +7,10 @@
 #   define DEBUG 0
 #endif
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE textClassesDatatypesAnimationPrefs[] = "Classes/DataTypes/animation.prefs";
+
 
 /* amigaos prototypes */
 #include <proto/exec.h>
@@ -148,26 +152,26 @@ void ReadENVPrefs(Object *o, struct Animation_Data *animd)
 
     D(bug("[animation.datatype]: %s()\n", __func__);)
 
-    if ((var = GetPrefsVar("Classes/DataTypes/animation.prefs" ) ) != NULL)
+    if ((var = GetPrefsVar(textClassesDatatypesAnimationPrefs ) ) != NULL)
     {
         STRPTR    prefsline      = var,
                   nextprefsline;
         ULONG     linecount      = 1UL;
 
         /* Be sure that "var" contains at least one break-char */
-        strcat( var, "\n" );
+        strcat( AROS_CHAR_BUFFER(var), "\n" );
 
-        while ((nextprefsline = strpbrk( prefsline, "\n" ) ) != NULL)
+        while ((nextprefsline = AROS_STRPTR_BUFFER(strpbrk( AROS_CSTR(prefsline), "\n" )) ) != NULL)
         {
-            stccpy(varbuff, prefsline, (int)MIN((sizeof(varbuff) - 2UL), (((ULONG)(nextprefsline - prefsline)) + 1UL)));
+            stccpy(AROS_CHAR_BUFFER(varbuff), AROS_CSTR(prefsline), (int)MIN((sizeof(varbuff) - 2UL), (((ULONG)(nextprefsline - prefsline)) + 1UL)));
 
             /* be sure that this line isn't a comment line or an empty line */
-            if ((varbuff[ 0 ] != '#') && (varbuff[ 0 ] != ';') && (varbuff[ 0 ] != '\n') && (strlen( varbuff ) > 2UL))
+            if ((varbuff[ 0 ] != '#') && (varbuff[ 0 ] != ';') && (varbuff[ 0 ] != '\n') && (strlen( AROS_CSTR(varbuff) ) > 2UL))
             {
                 /* Prepare ReadArgs processing */
-                strcat( varbuff, "\n" );                                        /* Add NEWLINE-char            */
+                strcat( AROS_CHAR_BUFFER(varbuff), "\n" );                                        /* Add NEWLINE-char            */
                 envvarrda . RDA_Source . CS_Buffer = varbuff;                   /* Buffer                      */
-                envvarrda . RDA_Source . CS_Length = strlen( varbuff ) + 1UL;   /* Set up input buffer length  */
+                envvarrda . RDA_Source . CS_Length = strlen( AROS_CSTR(varbuff) ) + 1UL;   /* Set up input buffer length  */
                 envvarrda . RDA_Source . CS_CurChr = 0L;
                 envvarrda . RDA_Buffer = NULL;
                 envvarrda . RDA_BufSiz = 0L;
@@ -178,7 +182,7 @@ void ReadENVPrefs(Object *o, struct Animation_Data *animd)
                         "STACK/K/N,"
                         "BUFFERTIME/K/N,"
                         "BUFFERSTEP/K/N,"
-                        "NOSKIP/S", (IPTR *)(&animationargs), (&envvarrda)))
+                        "NOSKIP/S", (SIPTR *)(&animationargs), (&envvarrda)))
                 {
                     BOOL noignore = TRUE;
 
@@ -192,7 +196,7 @@ void ReadENVPrefs(Object *o, struct Animation_Data *animd)
 
                     if ((animationargs.matchproject) && (animd->ad_BaseName))
                     {
-                        noignore = matchstr((animationargs.matchproject), (animd->ad_BaseName));
+                        noignore = matchstr((animationargs.matchproject), AROS_STRPTR_BUFFER((animd->ad_BaseName)));
                         D(bug("[animation.datatype] %s: matched project\n", __func__);)
                     }
 

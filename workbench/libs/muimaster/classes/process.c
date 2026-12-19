@@ -508,7 +508,7 @@ IPTR Process__MUIM_Process_Kill(struct IClass *cl, Object *obj,
         delay += DELAYTICKS;
         D(bug("[MUIM_Process_Kill] delay %d maxdelay %d\n", delay,
                 msg->maxdelay));
-        if ((msg->maxdelay != 0) && (delay > msg->maxdelay))
+        if ((msg->maxdelay != 0) && ((long long)(delay) > msg->maxdelay))
         {
             D(bug("[MUIM_Process_Kill] timeout\n"));
             retval = FALSE;
@@ -548,7 +548,7 @@ IPTR Process__MUIM_Process_Launch(struct IClass *cl, Object *obj,
                 (IPTR) data->name},
             {NP_Priority, data->priority},
             {NP_UserData, (IPTR) data},
-            {TAG_DONE}
+            { TAG_DONE, 0 }
         };
 
         data->task = CreateNewProc(tags);

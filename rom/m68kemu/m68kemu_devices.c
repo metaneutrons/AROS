@@ -3,7 +3,7 @@
 
     m68kemu.library — device I/O for m68k programs. The program's IORequest
     (m68k layout) has a native twin; fields are copied in before each call
-    and out after it. io_Device is an m68k device base whose BeginIO and
+    and out after it unless the waiter was stopped. The device base's BeginIO and
     AbortIO vectors (and timer.device's functions) are thunks.
 */
 
@@ -254,7 +254,10 @@ ULONG m68k_ioreq_getmsg(struct M68KEmuContext *ctx, struct Message *msg)
             m68k_ioreq_out(ctx, msg);
         if (m->kind != DEV_AUDIO && !input_handler_command(m))
         {
-            if (m->native == io && m->m68k == addr)
+            /* GetMsg unlinked this reply. Leave the slot hold to the timer waiter. */
+            if (m->kind == DEV_TIMER && m->waiting)
+                msg->mn_Node.ln_Type = NT_FREEMSG;
+            else if (m->native == io && m->m68k == addr)
                 io_slot_done(ctx, m);
             return addr;
         }
@@ -591,25 +594,39 @@ static struct M68KIoMap *audio_open_owner(struct M68KEmuContext *ctx, UWORD key,
    address, whose old twin m68k_port_twins_freed() has disarmed. So look
    the guest port up again each time the request is handed to the device,
    but only while the device does not hold it: not pending (set at submit,
-   cleared when the result is copied out) and complete by CheckIO(). A
+   cleared on copy-out or stopped collection) and complete by CheckIO(). A
    request opened with no reply port keeps the bridge's own port, and a
    guest port that is now zero or outside memory leaves the native one as
    it is. If no native port can be had (no memory, shadow table full) the
-   old one stays: the request still has a live port to be replied to. */
+   old one stays: the request still has a live port to be replied to. A
+   request opened with a port outside the program's memory got the bridge's
+   own port only for want of a real one: it takes the program's port once
+   there is one. */
 static void io_refresh_reply_port(struct M68KEmuContext *ctx, struct M68KIoMap *m)
 {
     struct MsgPort *port;
     ULONG addr;
     BOOL own;
 
-    if (m->ownport || m->pending || !CheckIO(m->native))
+    if ((m->ownport && !m->retry_reply_port) || m->pending || !CheckIO(m->native))
+        return;
+    /* CheckIO can report completion before WaitIO removes a private reply. */
+    if (m->ownport && m->ownport->mp_MsgList.lh_Head == &m->native->io_Message.mn_Node)
         return;
     addr = m68k_read32(ctx, m->m68k + IO_REPLYPORT);
     if (!addr || !m68k_in_mem(ctx, addr, 34))
         return;
     port = m68k_port_twin(ctx, addr, &own);
     if (port && port != m->native->io_Message.mn_ReplyPort)
+    {
         m->native->io_Message.mn_ReplyPort = port;
+        if (m->ownport)
+        {
+            FreeVec(m->ownport);
+            m->ownport = NULL;
+            m->retry_reply_port = FALSE;
+        }
+    }
 }
 
 /* A copied request shares the device open and owns its own native message.
@@ -695,6 +712,7 @@ static struct M68KIoMap *io_submit_map(struct M68KEmuContext *ctx, ULONG addr)
     m->draining = FALSE;
     m->close_deferred = FALSE;
     m->lost_process_port = FALSE;
+    m->retry_reply_port = FALSE;
     m->submitter = NULL;
     m->departed = NULL;
     m->audio_owner = owner;
@@ -1009,7 +1027,7 @@ IPTR m68k_OpenDevice(struct M68KEmuContext *ctx, void *cpu)
     struct MsgPort *port;
     struct M68KIoMap *slot;
     struct IORequest *io;
-    ULONG i, kind, size, devbase;
+    ULONG i, kind, size, devbase, mport;
     BOOL own;
     BYTE err;
 
@@ -1044,7 +1062,12 @@ IPTR m68k_OpenDevice(struct M68KEmuContext *ctx, void *cpu)
         goto fail;
     }
 
-    port = io_reply_port(ctx, m68k_read32(ctx, mio + IO_REPLYPORT), &own);
+    /* A program may store mn_ReplyPort only after the device is open: the
+       field can still hold whatever was in that memory before. A value that
+       is not a port in the program's memory is not followed. */
+    mport = m68k_read32(ctx, mio + IO_REPLYPORT);
+    slot->retry_reply_port = mport && !m68k_in_mem(ctx, mport, 34);
+    port = io_reply_port(ctx, slot->retry_reply_port ? 0 : mport, &own);
     if (!port)
     {
         FreeVec(io);
@@ -1087,10 +1110,10 @@ IPTR m68k_OpenDevice(struct M68KEmuContext *ctx, void *cpu)
     /* the program calls the device through io_Device: an m68k base with thunks */
     devbase = M68KEmu_FindLibBase(ctx, name);
     if (!devbase)
-        devbase = M68KEmu_SetupLibBase(ctx, ctx->num_libs, name, 16,
-                                       kind == DEV_TIMER ? dev_timer_tab :
-                                       kind == DEV_CONSOLE ? dev_console_tab : dev_std_tab,
-                                       kind == DEV_TIMER ? 7 : kind == DEV_CONSOLE ? 3 : 2, NULL, 0);
+        devbase = M68KEmu_SetupDeviceOrResource(ctx, name, 16,
+                    (kind == DEV_TIMER) ? dev_timer_tab :
+                    (kind == DEV_CONSOLE) ? dev_console_tab : dev_std_tab,
+                    (kind == DEV_TIMER) ? 7 : (kind == DEV_CONSOLE) ? 3 : 2);
     if (devbase && io->io_Device)
     {
         m68k_write16(ctx, devbase + M68K_LIB_VERSION,  io->io_Device->dd_Library.lib_Version);
@@ -1127,17 +1150,97 @@ static BOOL io_port_wakes_me(const struct MsgPort *rp)
     return rp && (rp->mp_Flags & PF_ACTION) == PA_SIGNAL && rp->mp_SigTask == FindTask(NULL);
 }
 
-static BYTE io_wait(struct M68KIoMap *m)
+static BOOL io_wait_polls(struct M68KIoMap *m)
 {
     struct MsgPort *rp = m->native->io_Message.mn_ReplyPort;
 
-    /* A reply can arrive on the private queue or a disarmed port twin without
-       waking this task. Let Exec dequeue it once complete, even on another task. */
-    if (m->ownport || (rp && ((rp->mp_Flags & PF_ACTION) == PA_IGNORE ||
-                              rp->mp_SigTask != FindTask(NULL))))
-        while (!CheckIO(m->native))
+    return m->ownport || (rp && ((rp->mp_Flags & PF_ACTION) == PA_IGNORE ||
+                                rp->mp_SigTask != FindTask(NULL)));
+}
+
+/* Keep the request and its buffer alive through cancellation and reply collection. */
+static BYTE io_wait_cancel(struct M68KEmuContext *ctx, struct M68KIoMap *m,
+                           struct IORequest *io)
+{
+    /* Same eligibility as Exec AbortIO, including timer.device unit zero. */
+    if (m->pending && (m->kind == DEV_AUDIO || m->kind == DEV_TIMER || io->io_Unit) &&
+        !CheckIO(io))
+    {
+        m68k_gil_obtain(ctx);
+        m68k_gil_release(ctx);
+        if (!CheckIO(io))
+            AbortIO(io);
+        m68k_gil_obtain(ctx);
+        m68k_gil_release_wait(ctx);
+    }
+    for (unsigned ticks = 0; ticks < EXEC_REMOVE_WAIT_TICKS; ticks++)
+    {
+        if (CheckIO(io))
+        {
+            m68k_gil_obtain(ctx);
+            goto collect;
+        }
+        Delay(1);
+    }
+    m68k_gil_obtain(ctx);
+    if (!CheckIO(io))
+    {
+        /* Let the remover return, but keep the binding until collection. */
+        m68k_exec_detach(ctx, FindTask(NULL));
+        m68k_gil_release_wait(ctx);
+        while (!CheckIO(io))
             Delay(1);
-    return WaitIO(m->native);
+        m68k_gil_obtain(ctx);
+    }
+collect:
+    m68k_gil_release(ctx);
+    return WaitIO(io);
+}
+
+/* A program caller holds the lock on entry and return. A close passes
+   NULL to collect an already completed reply without polling or cancellation. */
+static BYTE io_wait(struct M68KEmuContext *ctx, struct M68KIoMap *m)
+{
+    const BOOL *stop = NULL;
+    const ULONG addr = m->m68k;
+    struct IORequest *io;
+    BYTE err;
+
+    if (ctx)
+    {
+        stop = m68k_task_stop_flag(ctx);
+        if (stop && io_wait_polls(m))
+            m68k_gil_release_wait(ctx);
+        else
+            m68k_gil_release(ctx);
+    }
+
+    /* A disarmed reply port can receive a reply without waking this task. */
+    if (ctx && io_wait_polls(m))
+        for (;;)
+        {
+            if (stop && __atomic_load_n(stop, __ATOMIC_RELAXED))
+            {
+                io = m->native;
+                err = io_wait_cancel(ctx, m, io);
+                goto collected;
+            }
+            if (CheckIO(m->native))
+                break;
+            Delay(1);
+        }
+    io = m->native;
+    err = WaitIO(io);
+collected:
+    if (ctx)
+        m68k_gil_obtain(ctx);
+    if (stop && __atomic_load_n(stop, __ATOMIC_RELAXED) && m->native == io && m->m68k == addr)
+    {
+        /* Collection has happened, even though the stopped task skips copy-out. */
+        m->pending = FALSE;
+        io->io_Message.mn_Node.ln_Type = NT_FREEMSG;
+    }
+    return err;
 }
 
 static BOOL audio_drain(struct M68KIoMap *m, BOOL teardown)
@@ -1154,7 +1257,7 @@ static BOOL audio_drain(struct M68KIoMap *m, BOOL teardown)
     if (!CheckIO(io))
         return FALSE;
     if (io->io_Message.mn_Node.ln_Type == NT_REPLYMSG)
-        WaitIO(io);
+        io_wait(NULL, m);
     m->queued = FALSE;
     m->submitter = NULL;
     audio_discard_write_msg(&((struct IOAudio *)io)->ioa_WriteMsg);
@@ -1183,7 +1286,7 @@ BOOL m68k_release_audio_copy(struct M68KEmuContext *ctx, struct M68KIoMap *m)
     if (m->native != io || m->m68k != addr)
         return FALSE;
     m->draining = FALSE;
-    if (!m->audio_owner || m->waiting || !CheckIO(io))
+    if (m68k_task_removed(ctx) || !m->audio_owner || m->waiting || !CheckIO(io))
         return FALSE;
     if (!audio_drain(m, FALSE))
         return FALSE;
@@ -1249,6 +1352,8 @@ static void audio_close(struct M68KEmuContext *ctx, struct M68KIoMap *m, BOOL te
         m68k_paula_free(ctx);
     if (m->native != io || m->m68k != addr)
         return;
+    if (m68k_task_removed(ctx))
+        goto defer;
 
     if (!m->waiting && !m->lost_process_port && !m->audio_owner)
         for (ULONG i = 0; i < M68KEMU_MAX_IOREQS; i++)
@@ -1256,9 +1361,13 @@ static void audio_close(struct M68KEmuContext *ctx, struct M68KIoMap *m, BOOL te
             struct M68KIoMap *copy = &ctx->ioreqs[i];
 
             if (copy->native && copy->audio_owner == m)
+            {
                 audio_close(ctx, copy, teardown);
-            if (m->native != io || m->m68k != addr)
-                return;
+                if (m->native != io || m->m68k != addr)
+                    return;
+                if (m68k_task_removed(ctx))
+                    goto defer;
+            }
         }
 
     /* A holder check or a child close can release the program lock. */
@@ -1266,6 +1375,7 @@ static void audio_close(struct M68KEmuContext *ctx, struct M68KIoMap *m, BOOL te
         (m->audio_owner || !audio_copy_is_bound(ctx, m, FALSE)) &&
         audio_close_finish(ctx, m, teardown))
         return;
+defer:
     m->draining = FALSE;
 }
 
@@ -2021,13 +2131,14 @@ static void input_payload_commit(struct InputEvent *origin, struct InputEvent *e
 static struct InputEvent *input_dispatch(struct M68KInputHandler *handler, struct InputEvent *head)
 {
     struct M68KEmuContext *ctx = handler->ctx;
-    struct M68KTaskState *owner = m68k_ts_find(ctx, handler->task);
     ULONG regs[15] = {0};
     ULONG in = 0, out = 0, addr, code;
     struct InputEvent *event;
 
-    if (ctx->faulted || !owner ||
-        !(handler->task == ctx->emu_task ? ctx->running : owner->running))
+    if (ctx->faulted || !handler->task)
+        return head;
+    struct M68KTaskState *owner = m68k_ts_find(ctx, handler->task);
+    if (!owner || !((handler->task == ctx->emu_task) ? ctx->running : owner->running))
         return head;
     if (!(code = input_guest_code(ctx, handler->guest)))
         return head;
@@ -2109,23 +2220,34 @@ static struct InputEvent *input_wait_dispatch(struct M68KInputHandler *handler, 
     handler->timer.tr_time.tv_secs = 0;
     handler->timer.tr_time.tv_micro = 20000;
 
-    /* The bid waits in the lock's FIFO queue, which the instruction-boundary
-       yield sees. The timer lets input.device make progress if the guest is
-       in Forbid, Disable, or a native call that itself needs input.device. */
+    /* A grant or an owner waiting for input can end the bid early. */
     SendIO(timer);
-    if (m68k_gil_hold_until(ctx, timer))
+    BOOL held = m68k_gil_hold_until(ctx, timer);
+    if (!CheckIO(timer))
+        AbortIO(timer);
+    WaitIO(timer);
+    if (held)
     {
-        if (!CheckIO(timer))
-            AbortIO(timer);
-        WaitIO(timer);
         head = input_dispatch(handler, head);
         m68k_gil_unhold(ctx);
     }
-    else
-        WaitIO(timer);
     SetSignal(0, SIGF_M68KEMU);
     timer->io_Message.mn_ReplyPort = NULL;
     return head;
+}
+
+/* DoSyncAction waits on SIGF_INTUITION. The input task can also preempt
+   the caller before Wait, or wake it before the device replies. In both
+   cases look for the original event on the caller's native stack. If an
+   earlier handler replaced it, the bid itself rechecks the owner's wait. */
+static BOOL input_can_bid(const struct M68KInputOwner *owner, const struct InputEvent *event)
+{
+    if (owner->waiting)
+        return FALSE;
+    for (ULONG i = 0; event && i < INPUT_CHAIN_LIMIT; i++, event = event->ie_NextEvent)
+        if ((IPTR)event >= owner->lower && (IPTR)event < owner->upper)
+            return FALSE;
+    return event == NULL;  /* input_dispatch cannot deliver a longer chain */
 }
 
 static AROS_UFH2(struct InputEvent *, input_handler_entry,
@@ -2135,15 +2257,15 @@ static AROS_UFH2(struct InputEvent *, input_handler_entry,
     AROS_USERFUNC_INIT
     struct M68KInputHandler *handler = data;
     struct M68KEmuContext *ctx = handler->ctx;
+    struct M68KInputOwner owner;
 
-    /* The device's own task is not a guest task. Take the program's lock
-       without waiting or publishing it as the guest's ThisTask. */
-    if (m68k_gil_try_hold(ctx))
+    /* Never publish the input task as the program's ThisTask. */
+    if (m68k_gil_try_hold(ctx, &owner))
     {
         head = input_dispatch(handler, head);
         m68k_gil_unhold(ctx);
     }
-    else
+    else if (input_can_bid(&owner, head))
         head = input_wait_dispatch(handler, head);
     return head;
     AROS_USERFUNC_EXIT
@@ -2365,6 +2487,43 @@ static BOOL input_request(struct M68KEmuContext *ctx, struct M68KIoMap *m, UBYTE
     return FALSE;
 }
 
+static BYTE io_do_request(struct M68KEmuContext *ctx, struct M68KIoMap *m)
+{
+    struct IORequest *io = m->native;
+    if (m->kind != DEV_TIMER)
+    {
+        m68k_gil_release(ctx);
+        BYTE err = DoIO(io);
+        if (m->ownport)
+            io_port_task(m->ownport, NULL);
+        m68k_gil_obtain(ctx);
+        return err;
+    }
+
+    /* Match Exec DoIO's submission. Once BeginIO has run, even a fallback
+       must wait for that request without starting another one. */
+    ULONG addr = m->m68k;
+
+    io->io_Flags = IOF_QUICK;
+    io->io_Message.mn_Node.ln_Type = 0;
+    if (!io->io_Device)
+        return -1;
+    BeginIO(io);
+    if (io->io_Flags & IOF_QUICK)
+        return io->io_Error;
+
+    m->pending = TRUE;
+    if (m68k_wait_timer(ctx, m))
+        return io->io_Error;
+    if (m->native != io || m->m68k != addr || m->lost_process_port)
+        return IOERR_NOCMD;
+
+    m68k_gil_release(ctx);
+    BYTE err = WaitIO(io);
+    m68k_gil_obtain(ctx);
+    return err;
+}
+
 /* exec -456: DoIO(A1) -> D0 error */
 IPTR m68k_DoIO(struct M68KEmuContext *ctx, void *cpu)
 {
@@ -2392,7 +2551,9 @@ IPTR m68k_DoIO(struct M68KEmuContext *ctx, void *cpu)
                 io_port_task(m->ownport, NULL);
             m->queued = FALSE;
             m->submitter = NULL;
-            if (m->pending)
+            if (m68k_task_removed(ctx))
+                m->pending = FALSE;
+            else if (m->pending)
                 m68k_ioreq_out(ctx, io);
             if (m->native == io && m->m68k == addr)
             {
@@ -2420,17 +2581,23 @@ IPTR m68k_DoIO(struct M68KEmuContext *ctx, void *cpu)
         if (m->ownport)
             io_port_task(m->ownport, FindTask(NULL));
         m->waiting = TRUE;
-        m68k_gil_release(ctx);
-        BYTE err = DoIO(io);
-        if (m->ownport)
-            io_port_task(m->ownport, NULL);
-        m68k_gil_obtain(ctx);
+        BYTE err = io_do_request(ctx, m);
         if (m->native == io && m->m68k == addr)
         {
             m->waiting = FALSE;
+            if (m->kind == DEV_TIMER)
+            {
+                if (m->lost_process_port)
+                    return (IPTR)(LONG)IOERR_NOCMD;
+                if (m->ownport)
+                    io_port_task(m->ownport, NULL);
+            }
             m->queued = FALSE;
             m->submitter = NULL;
-            m68k_ioreq_out(ctx, io);
+            if (m68k_task_removed(ctx))
+                m->pending = FALSE;
+            else
+                m68k_ioreq_out(ctx, io);
             io_slot_done(ctx, m);
         }
         return (IPTR)(LONG)err;
@@ -2475,7 +2642,7 @@ IPTR m68k_WaitIO(struct M68KEmuContext *ctx, void *cpu)
 {
     ULONG addr = M68KEmu_GetA(cpu, 1);
     struct M68KIoMap *m = io_find(ctx, addr);
-    if (!m || m->lost_process_port)
+    if (!m || m->lost_process_port || (m->kind == DEV_TIMER && m->waiting))
         return (IPTR)(LONG)IOERR_NOCMD;
 
     if (m->audio_owner && audio_copy_done(m))
@@ -2498,14 +2665,20 @@ IPTR m68k_WaitIO(struct M68KEmuContext *ctx, void *cpu)
     }
     struct IORequest *io = m->native;
     m->waiting = TRUE;
-    m68k_gil_release(ctx);
-    BYTE err = io_wait(m);
-    m68k_gil_obtain(ctx);
+    BOOL collected = m->kind == DEV_TIMER && m68k_wait_timer(ctx, m);
+    if (m->native != io || m->m68k != addr)
+        return (IPTR)(LONG)IOERR_NOCMD;
+    if (m->lost_process_port)
+    {
+        m->waiting = FALSE;
+        return (IPTR)(LONG)IOERR_NOCMD;
+    }
+    BYTE err = (collected) ? io->io_Error : io_wait(ctx, m);
     if (m->native == io && m->m68k == addr)
     {
         m->queued = FALSE;
         m->submitter = NULL;
-        if (m->kind != DEV_AUDIO || m->pending)
+        if (!m68k_task_removed(ctx) && (m->kind != DEV_AUDIO || m->pending))
             m68k_ioreq_out(ctx, io);
         if (m->native == io && m->m68k == addr)
         {

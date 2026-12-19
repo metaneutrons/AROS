@@ -1,10 +1,15 @@
 /*
-    Copyright (C) 2020, The AROS Development Team.
+    Copyright (C) 2020-2026, The AROS Development Team.
 */
 
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <exec/memory.h>
+#include <aros/text.h>
+
+static UBYTE textGeneral[] = "General";
+static UBYTE textCapabilities[] = "Capabilities";
+
 #include <hidd/hidd.h>
 #include <libraries/mui.h>
 #include <mui/NFloattext_mcc.h>
@@ -37,8 +42,8 @@ static Object *PCIDevWindow__OM_NEW(Class *cl, Object *self, struct opSet *msg)
 {
     static STRPTR pagetitles[3] =
     {
-        "General",
-        "Capabilities",
+        textGeneral,
+        textCapabilities,
         NULL
     };
 

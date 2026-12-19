@@ -1234,7 +1234,7 @@ void state_reboot (cpp)
 	/* If we don't remember an active lease, go straight to INIT. */
 	if (!client -> active ||
 	    client -> active -> is_bootp ||
-	    client -> active -> expiry <= cur_time) {
+	    (unsigned int)(client -> active -> expiry) <= cur_time) {
 		state_init (client);
 		return;
 	}
@@ -1664,13 +1664,13 @@ void dhcpack (packet)
 
 	client -> new -> expiry += cur_time;
 	/* Lease lengths can never be negative. */
-	if (client -> new -> expiry < cur_time)
+	if ((unsigned int)(client -> new -> expiry) < cur_time)
 		client -> new -> expiry = TIME_MAX;
 	client -> new -> renewal += cur_time;
-	if (client -> new -> renewal < cur_time)
+	if ((unsigned int)(client -> new -> renewal) < cur_time)
 		client -> new -> renewal = TIME_MAX;
 	client -> new -> rebind += cur_time;
-	if (client -> new -> rebind < cur_time)
+	if ((unsigned int)(client -> new -> rebind) < cur_time)
 		client -> new -> rebind = TIME_MAX;
 
 	bind_lease (client);
@@ -2333,7 +2333,7 @@ void dhcpoffer (packet)
 	/* If the selecting interval has expired, go immediately to
 	   state_selecting().  Otherwise, time out into
 	   state_selecting at the select interval. */
-	if (stop_selecting <= cur_tv.tv_sec)
+	if ((unsigned int)stop_selecting <= cur_tv.tv_sec)
 		state_selecting (client);
 	else {
 		tv.tv_sec = stop_selecting;
@@ -2618,7 +2618,7 @@ void send_discover (cpp)
 	/* If the backoff would take us to the panic timeout, just use that
 	   as the interval. */
 	if (cur_time + client -> interval >
-	    client -> first_sending + client -> config -> timeout)
+	    (unsigned int)(client -> first_sending + client -> config -> timeout))
 		client -> interval =
 			(client -> first_sending +
 			 client -> config -> timeout) - cur_time + 1;
@@ -2799,7 +2799,7 @@ void state_panic (cpp)
 
 	/* Run through the list of leases and see if one can be used. */
 	while (client -> active) {
-		if (client -> active -> expiry > cur_time) {
+		if ((unsigned int)(client -> active -> expiry) > cur_time) {
 			log_info ("Trying %s lease %s",
 				  (client -> active -> is_static
 				   ? "fallback" : "recorded"),
@@ -2818,7 +2818,7 @@ void state_panic (cpp)
 			   yet need renewal, go into BOUND state and
 			   timeout at the renewal time. */
 			if (!script_go(client)) {
-			    if (cur_time < client -> active -> renewal) {
+			    if (cur_time < (unsigned int)(client -> active -> renewal)) {
 				client -> state = S_BOUND;
 				log_info ("bound: renewal in %ld %s.",
 					  (long)(client -> active -> renewal -
@@ -2949,7 +2949,7 @@ void send_request (cpp)
 	/* If the lease has expired, relinquish the address and go back
 	   to the INIT state. */
 	if (client -> state != S_REQUESTING &&
-	    cur_time > client -> active -> expiry) {
+	    cur_time > (unsigned int)(client -> active -> expiry)) {
 		/* Run the client script with the new parameters. */
 		script_init(client, "EXPIRE", (struct string_list *)0);
 		script_write_params(client, "old_", client -> active);
@@ -2991,7 +2991,7 @@ void send_request (cpp)
 	/* If the backoff would take us to the expiry time, just set the
 	   timeout to the expiry time. */
 	if (client -> state != S_REQUESTING &&
-	    cur_time + client -> interval > client -> active -> expiry)
+	    cur_time + client -> interval > (unsigned int)(client -> active -> expiry))
 		client -> interval =
 			client -> active -> expiry - cur_time + 1;
 
@@ -2999,7 +2999,7 @@ void send_request (cpp)
 	   broadcast the DHCPREQUEST rather than unicasting. */
 	if (client -> state == S_REQUESTING ||
 	    client -> state == S_REBOOTING ||
-	    cur_time > client -> active -> rebind)
+	    cur_time > (unsigned int)(client -> active -> rebind))
 		destination.sin_addr = sockaddr_broadcast.sin_addr;
 	else
 		memcpy (&destination.sin_addr.s_addr,
@@ -3060,6 +3060,11 @@ void send_request (cpp)
 	} else
 #endif
 	if (destination.sin_addr.s_addr != INADDR_BROADCAST &&
+#if defined(__AROS__) && defined(SO_BINDTODEVICE)
+	    /* Renew on the lease's socket. The fallback route may send
+	     * via a different interface on the same subnet. */
+	    client->state != S_RENEWING &&
+#endif
 	    fallback_interface) {
 		result = send_packet(fallback_interface, NULL, &client->packet,
 				     client->packet_length, from, &destination,
@@ -3183,6 +3188,10 @@ void send_release (cpp)
 		}
 	} else
 #endif
+#if defined(__AROS__) && defined(SO_BINDTODEVICE)
+	/* Release on the lease's socket, as a renewal is sent: the fallback
+	 * route may send via a different interface on the same subnet. */
+#else
 	if (fallback_interface) {
 		result = send_packet(fallback_interface, NULL, &client->packet,
 				      client->packet_length, from, &destination,
@@ -3193,7 +3202,9 @@ void send_release (cpp)
 				  client->packet_length,
 				  fallback_interface->name);
 		}
-        } else {
+        } else
+#endif
+	{
 		/* Send out a packet. */
 		result = send_packet(client->interface, NULL, &client->packet,
 				      client->packet_length, from, &destination,
@@ -4714,8 +4725,13 @@ aros_apply_primary(int sock)
 	if (strcmp(aros_applied.name, best->name) == 0 &&
 	    strcmp(aros_applied.gw, best->gw) == 0 &&
 	    strcmp(aros_applied.dns, best->dns) == 0 &&
-	    strcmp(aros_applied.domain, best->domain) == 0)
-		return;		/* nothing changed */
+	    strcmp(aros_applied.domain, best->domain) == 0) {
+		/* Removing a secondary address can purge the gateway route
+		 * on a shared prefix. Add only if missing (EEXIST is OK). */
+		if (best->gw[0])
+			aros_default_route(sock, best->gw, 1);
+		return;
+	}
 
 	bug("[dhclient] aros_apply_lease: primary lease is %s: default route via %s, DNS %s, domain %s\n",
 	    best->name, best->gw[0] ? best->gw : "(none)",
@@ -4802,22 +4818,20 @@ aros_addr_duplicated(int sock, const char *interface, const struct sockaddr_in *
  * - is given up as a DHCPNAK's would be, declined, and a new lease is asked
  * for after decline_wait_time. No routing socket is kept open for it.
  */
-static int aros_lease_flags(struct client_state *client)
+static int
+aros_lease_flags(int sock, struct client_state *client, int *flags)
 {
 	struct ifreq ifr;
 	struct sockaddr_in *sin = (struct sockaddr_in *)&ifr.ifr_addr;
-	int sock = socket(AF_INET, SOCK_DGRAM, 0), r;
-
-	if (sock < 0)
-		return 0;
 	memset(&ifr, 0, sizeof(ifr));
 	snprintf(ifr.ifr_name, sizeof(ifr.ifr_name), "%s", client->interface->name);
 	sin->sin_len = sizeof(*sin);
 	sin->sin_family = AF_INET;
 	memcpy(&sin->sin_addr, client->active->address.iabuf, 4);
-	r = IoctlSocket(sock, SIOCGIFAFLAG_IN, (char *)&ifr);
-	CloseSocket(sock);
-	return r == 0 ? ifr.ifr_addrflags : 0;
+	if (IoctlSocket(sock, SIOCGIFAFLAG_IN, (char *)&ifr) < 0)
+		return errno;
+	*flags = ifr.ifr_addrflags;
+	return 0;
 }
 
 static void aros_lease_lost(struct client_state *client)
@@ -4849,14 +4863,43 @@ aros_addrwatch_signalled(unsigned long sigs)
 {
 	struct interface_info *ip;
 	struct client_state *client;
+	int changed = 0;
+	int sock = socket(AF_INET, SOCK_DGRAM, 0);
 
-	for (ip = interfaces; ip != NULL; ip = ip->next)
-		for (client = ip->client; client != NULL; client = client->next)
-			if (client->active != NULL &&
-			    (client->state == S_BOUND || client->state == S_RENEWING ||
-			     client->state == S_REBINDING) &&
-			    (aros_lease_flags(client) & IN_IFF_DUPLICATED))
+	if (sock < 0)
+		return;
+	for (ip = interfaces; ip != NULL; ip = ip->next) {
+		for (client = ip->client; client != NULL; client = client->next) {
+			struct aros_lease *lease;
+			int flags = 0, error, ready;
+
+			if (client->active == NULL ||
+			    (client->state != S_BOUND && client->state != S_RENEWING &&
+			     client->state != S_REBINDING))
+				continue;
+			error = aros_lease_flags(sock, client, &flags);
+			if (error && error != EADDRNOTAVAIL && error != ENXIO)
+				continue;
+			if (flags & IN_IFF_DUPLICATED) {
 				aros_lease_lost(client);
+				continue;
+			}
+			/* Only an address that is gone withdraws the lease's
+			 * route and name servers. One still being probed keeps
+			 * them: binding a lease adds its address tentative. */
+			if (!error && (flags & IN_IFF_NOTREADY))
+				continue;
+			ready = !error;
+			lease = aros_lease_slot(ip->name);
+			if (lease != NULL && lease->bound != ready) {
+				lease->bound = ready;
+				changed = 1;
+			}
+		}
+	}
+	if (changed)
+		aros_apply_primary(sock);
+	CloseSocket(sock);
 }
 
 static void
@@ -5461,7 +5504,7 @@ int dhcp_option_ev_name (buf, buflen, option)
 
 	do {
 		while (*s) {
-			if (j + 1 == buflen)
+			if ((unsigned long)(j + 1) == buflen)
 				return 0;
 			if (*s == '-')
 				buf [j++] = '_';
@@ -5471,7 +5514,7 @@ int dhcp_option_ev_name (buf, buflen, option)
 		}
 		if (!i) {
 			s = option -> name;
-			if (j + 1 == buflen)
+			if ((unsigned long)(j + 1) == buflen)
 				return 0;
 			buf [j++] = '_';
 		}
@@ -5909,7 +5952,7 @@ isc_result_t dhcp_set_control_state (control_object_state_t oldstate,
 
 		  case server_shutdown:
 		    if (client -> active &&
-			client -> active -> expiry > cur_time) {
+			(unsigned int)(client -> active -> expiry) > cur_time) {
 #if defined (NSUPDATE)
 			    if (client->config->do_forward_update) {
 				    client_dns_remove(client,

@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     C99 function strerror().
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 
 #define __NOBLIBBASE__
 
@@ -67,7 +68,7 @@ static const char * _errstrings[];
             */
             StdCBase->fault_buf = malloc(100);
 
-        Fault(n - MAX_ERRNO, NULL, StdCBase->fault_buf, 100);
+        Fault(n - MAX_ERRNO, NULL, AROS_STRPTR_BUFFER(StdCBase->fault_buf), 100);
 #undef DOSBase
         return StdCBase->fault_buf;
     }

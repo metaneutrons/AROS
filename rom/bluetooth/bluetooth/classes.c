@@ -12,6 +12,21 @@
  */
 
 #include "debug.h"
+#include <aros/text.h>
+
+static UBYTE textEmpty[] = "";
+static UBYTE textAttemptedToAddClassSTwice[] = "Attempted to add class %s twice.";
+static UBYTE textSayHelloToSVLdLdS[] = "Say hello to %s V%ld.%ld (%s).";
+static UBYTE textThisShouldNeverHappenClassSStillInUseCnt[] = "This should never happen! Class %s still in use (cnt=%ld). Could not get rid of it!";
+static UBYTE textRemovedClassS[] = "Removed class %s.";
+static UBYTE textForcedDeviceBindingOfSToSFailed[] = "Forced device binding of %s to %s failed.";
+static UBYTE textForcedServiceBindingOfSToSFailed[] = "Forced service binding of %s to %s failed.";
+static UBYTE textClassscanAttemptedWithNoClassesInstalled[] = "ClassScan attempted with no classes installed!";
+static UBYTE textSReallyWantsToBindToSSoIMLettingTheOldBi[] = "%s really wants to bind to %s, so I'm letting the old binding go.";
+static UBYTE textBluetoothEventBroadcast[] = "Bluetooth Event Broadcast";
+static UBYTE textEventBroadcasterStarted[] = "Event broadcaster started.";
+static UBYTE textDeviceRegistrationsSavedToSysBluetoothPr[] = "Device registrations saved to Sys/bluetooth.prefs.";
+
 
 #include "bluetooth.library.h"
 
@@ -85,7 +100,7 @@ AROS_LH2(struct BtClass *, btAddClass,
     struct Library *cls = NULL;
     struct BtClass *bc;
     IPTR pri = 0;
-    STRPTR desc = "";
+    STRPTR desc = textEmpty;
     STRPTR origname = name;
 
     KPRINTF(5, ("btAddClass(%s, %ld)\n", name, vers));
@@ -106,7 +121,7 @@ AROS_LH2(struct BtClass *, btAddClass,
         if(FindName(&BluetoothBase->bt_Classes, cls->lib_Node.ln_Name)) {
             Permit();
             btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                           "Attempted to add class %s twice.",
+                           textAttemptedToAddClassSTwice,
                            name);
             KPRINTF(20, ("attempt to add class twice!\n"));
             CloseLibrary(cls);
@@ -116,7 +131,7 @@ AROS_LH2(struct BtClass *, btAddClass,
         if((bc = btAllocVec(sizeof(struct BtClass)))) {
             bc->bc_Base = BluetoothBase;
             bc->bc_ClassBase = cls;
-            bc->bc_Node.ln_Name = bc->bc_ClassName = btCopyStr(cls->lib_Node.ln_Name);
+            bc->bc_Node.ln_Name = AROS_CHAR_BUFFER(bc->bc_ClassName = btCopyStr(cls->lib_Node.ln_Name));
             bc->bc_FullPath = btCopyStr(origname);
 
             btcGetAttrs(BCGA_CLASS, NULL,
@@ -130,7 +145,7 @@ AROS_LH2(struct BtClass *, btAddClass,
             btUnlockBase();
 
             btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                           "Say hello to %s V%ld.%ld (%s).",
+                           textSayHelloToSVLdLdS,
                            cls->lib_Node.ln_Name, cls->lib_Version, cls->lib_Revision, desc);
             btSendEvent(BEHMB_ADDCLASS, bc, NULL);
             return(bc);
@@ -223,13 +238,13 @@ AROS_LH1(void, btRemClass,
         btUnlockBase();
         if(bc->bc_UseCnt) {
             btAddErrorMsg(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname),
-                           "This should never happen! Class %s still in use (cnt=%ld). Could not get rid of it!",
+                           textThisShouldNeverHappenClassSStillInUseCnt,
                            bc->bc_ClassBase->lib_Node.ln_Name, bc->bc_UseCnt);
             break;
         }
     }
     btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                   "Removed class %s.",
+                   textRemovedClassS,
                    bc->bc_ClassBase->lib_Node.ln_Name);
     CloseLibrary(bc->bc_ClassBase);
     btFreeVec(bc->bc_ClassName);
@@ -308,7 +323,7 @@ AROS_LH4(struct BtErrorMsg *, btAddErrorMsgA,
         if((bem->bem_Origin = btCopyStr(origin))) {
             if((bem->bem_Msg = btCopyStrFmtA(fmtstr, fmtdata))) {
                 if (BluetoothBase->bt_Flags & BTF_KLOG) {
-                    KPrintF("[%s] %s\n", origin, bem->bem_Msg);
+                    KPrintF(AROS_CONST_STRPTR("[%s] %s\n"), origin, bem->bem_Msg);
                 }
                 if(bHaveDOS(BluetoothBase)) {
                     DateStamp(&bem->bem_DateStamp);
@@ -332,7 +347,7 @@ AROS_LH4(struct BtErrorMsg *, btAddErrorMsgA,
                     BPTR fh = Open("SYS:BluetoothLog.txt", MODE_READWRITE);
                     if(fh) {
                         Seek(fh, 0, OFFSET_END);
-                        FPrintf(fh, "%ld %s: %s\n", (LONG) level, origin, bem->bem_Msg);
+                        FPrintf(fh, AROS_CONST_STRPTR("%ld %s: %s\n"), (LONG) level, origin, bem->bem_Msg);
                         Close(fh);
                     }
                 }
@@ -455,7 +470,7 @@ void bDeviceClassScan(LIBBASETYPEPTR BluetoothBase, struct BtDevice *bd)
         if((!hassvcbinding) && owner) {
             bc = (struct BtClass *) BluetoothBase->bt_Classes.lh_Head;
             while(bc->bc_Node.ln_Succ) {
-                if(!strcmp(owner, bc->bc_ClassName)) {
+                if(!strcmp(AROS_CSTR(owner), AROS_CSTR(bc->bc_ClassName))) {
                     binding = (APTR) btcDoMethod(BCM_ForceDeviceBinding, bd);
                     if(binding) {
                         btLockWriteDevice(bd);
@@ -466,7 +481,7 @@ void bDeviceClassScan(LIBBASETYPEPTR BluetoothBase, struct BtDevice *bd)
                         btSendEvent(BEHMB_ADDBINDING, bd, NULL);
                     } else {
                         btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname),
-                                       "Forced device binding of %s to %s failed.", bd->bd_Name, owner);
+                                       textForcedDeviceBindingOfSToSFailed, bd->bd_Name, owner);
                     }
                     break;
                 }
@@ -488,11 +503,11 @@ void bDeviceClassScan(LIBBASETYPEPTR BluetoothBase, struct BtDevice *bd)
             bc = (struct BtClass *) BluetoothBase->bt_Classes.lh_Head;
             while(bc->bc_Node.ln_Succ) {
                 if(owner) {
-                    if(!strcmp(owner, bc->bc_ClassName)) {
+                    if(!strcmp(AROS_CSTR(owner), AROS_CSTR(bc->bc_ClassName))) {
                         binding = (APTR) btcDoMethod(BCM_ForceServiceBinding, bsv);
                         if(!binding) {
                             btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname),
-                                           "Forced service binding of %s to %s failed.", bd->bd_Name, owner);
+                                           textForcedServiceBindingOfSToSFailed, bd->bd_Name, owner);
                         }
                     }
                     if(!binding) {
@@ -533,11 +548,11 @@ void bDeviceClassScan(LIBBASETYPEPTR BluetoothBase, struct BtDevice *bd)
         while(bc->bc_Node.ln_Succ) {
             binding = NULL;
             if(owner) {
-                if(!strcmp(owner, bc->bc_ClassName)) {
+                if(!strcmp(AROS_CSTR(owner), AROS_CSTR(bc->bc_ClassName))) {
                     binding = (APTR) btcDoMethod(BCM_ForceDeviceBinding, bd);
                     if(!binding) {
                         btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname),
-                                       "Forced device binding of %s to %s failed.", bd->bd_Name, owner);
+                                       textForcedDeviceBindingOfSToSFailed, bd->bd_Name, owner);
                     }
                 }
                 if(!binding) {
@@ -624,7 +639,7 @@ AROS_LH0(void, btClassScan,
 
     bc = (struct BtClass *) BluetoothBase->bt_Classes.lh_Head;
     if(!bc->bc_Node.ln_Succ) {
-        btAddErrorMsg0(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname), "ClassScan attempted with no classes installed!");
+        btAddErrorMsg0(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname), textClassscanAttemptedWithNoClassesInstalled);
         btUnlockBase();
         return;
     }
@@ -724,7 +739,7 @@ AROS_LH1(struct BtAppBinding *, btClaimAppBindingA,
         if(tmpbab.bab_ForceRelease) {
             if(bd->bd_DevBinding) {
                 btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                               "%s really wants to bind to %s, so I'm letting the old binding go.",
+                               textSReallyWantsToBindToSSoIMLettingTheOldBi,
                                FindTask(NULL)->tc_Node.ln_Name,
                                bd->bd_Name);
                 btReleaseDevBinding(bd);
@@ -733,7 +748,7 @@ AROS_LH1(struct BtAppBinding *, btClaimAppBindingA,
                 while(bsv->bsv_Node.ln_Succ) {
                     if(bsv->bsv_SvcBinding) {
                         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                                       "%s really wants to bind to %s, so I'm letting the old binding go.",
+                                       textSReallyWantsToBindToSSoIMLettingTheOldBi,
                                        FindTask(NULL)->tc_Node.ln_Name,
                                        bd->bd_Name);
                         btReleaseSvcBinding(bsv);
@@ -1274,13 +1289,13 @@ BOOL bStartEventHandler(LIBBASETYPEPTR BluetoothBase)
      * task against us. libOpen() (our only caller) is already serialised by the
      * library loader, so no additional guard is needed.
      */
-    if(btSpawnSubTask("Bluetooth Event Broadcast", bEventHandlerTask, BluetoothBase)) {
+    if(btSpawnSubTask(textBluetoothEventBroadcast, bEventHandlerTask, BluetoothBase)) {
         Wait(1UL<<bh->bh_ReadySignal);
     }
     bh->bh_ReadySigTask = NULL;
 
     if(bh->bh_Task) {
-        btAddErrorMsg0(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), "Event broadcaster started.");
+        btAddErrorMsg0(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), textEventBroadcasterStarted);
         return(TRUE);
     }
     return(FALSE);
@@ -1308,6 +1323,7 @@ AROS_UFH0(void, bEventHandlerTask)
     ULONG counter;
     ULONG cfgchanged;
     BOOL classscan;
+    BOOL localname;
 
     thistask = FindTask(NULL);
     BluetoothBase = thistask->tc_UserData;
@@ -1341,6 +1357,7 @@ AROS_UFH0(void, bEventHandlerTask)
                         counter = 0;
                         cfgchanged = 0;
                         classscan = FALSE;
+                        localname = FALSE;
                         do {
                             if(BluetoothBase->bt_CheckConfigReq) {
                                 bCheckCfgChanged(BluetoothBase);
@@ -1355,7 +1372,7 @@ AROS_UFH0(void, bEventHandlerTask)
                                 if(BluetoothBase->bt_ConfigRead && bOpenDOS(BluetoothBase)) {
                                     if(btSaveCfgToDisk(NULL, FALSE)) {
                                         btAddErrorMsg0(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                                                       "Device registrations saved to Sys/bluetooth.prefs.");
+                                                       textDeviceRegistrationsSavedToSysBluetoothPr);
                                     }
                                 }
                             }
@@ -1365,6 +1382,7 @@ AROS_UFH0(void, bEventHandlerTask)
                                     if(!cfgchanged) {
                                         cfgchanged = counter;
                                     }
+                                    localname = TRUE;
                                     break;
 
                                 case BEHMB_DEVICEREGISTERED:
@@ -1410,6 +1428,14 @@ AROS_UFH0(void, bEventHandlerTask)
                                 }
                                 }
                                 ReplyMsg(&ben->ben_Msg);
+                            }
+                            if(localname) {
+                                /* the global configuration changed (loaded,
+                                   imported or set): the running radios take
+                                   the stack's name, which a radio enumerated
+                                   before it took from the defaults */
+                                localname = FALSE;
+                                bApplyLocalNameAll(BluetoothBase);
                             }
                             if(classscan) {
                                 classscan = FALSE;

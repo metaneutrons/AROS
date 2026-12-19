@@ -45,6 +45,36 @@
 ******************************************************************************/
 
 #include "global.h"
+#include <aros/text.h>
+
+static UBYTE textIntuitionLibrary[] = "intuition.library";
+static UBYTE textGraphicsLibrary[] = "graphics.library";
+static UBYTE textUtilityLibrary[] = "utility.library";
+static UBYTE textIffparseLibrary[] = "iffparse.library";
+static UBYTE textLocaleLibrary[] = "locale.library";
+static UBYTE textKeymapLibrary[] = "keymap.library";
+static UBYTE textKmsLibrary[] = "kms.library";
+static UBYTE textLayersLibrary[] = "layers.library";
+static UBYTE textDatatypesLibrary[] = "datatypes.library";
+static UBYTE textDiskfontLibrary[] = "diskfont.library";
+static UBYTE textInput[] = "input";
+static UBYTE textLocale[] = "locale";
+static UBYTE textFont[] = "font";
+static UBYTE textPalette[] = "palette";
+static UBYTE textWbpattern[] = "wbpattern";
+static UBYTE textIcontrol[] = "icontrol";
+static UBYTE textScreenmode[] = "screenmode";
+static UBYTE textSerial[] = "serial";
+static UBYTE textPrinter[] = "printer";
+static UBYTE textPointer[] = "pointer";
+static UBYTE textOverscan[] = "overscan";
+static UBYTE textIprefs[] = "IPrefs";
+static UBYTE textOk[] = "Ok";
+static UBYTE textErrorExpandingEnvToFullName[] = "Error expanding \"ENV:\" to full name!";
+static UBYTE textCanTCreateNotificationMsgPortN[] = "Can't create notification msg port!\n";
+static UBYTE textPrefsFilenameTooLongN[] = "Prefs filename too long!\n";
+static UBYTE textOutOfMemory[] = "Out of memory!";
+
 #include "trackdiskprefs.h"
 
 #include <dos/dostags.h>
@@ -68,17 +98,17 @@ static const struct libinfo
 }
 libtable[] =
 {
-    {&IntuitionBase     , "intuition.library"           , 39, FALSE },
-    {&GfxBase           , "graphics.library"            , 39, FALSE },
-    {&UtilityBase       , "utility.library"             , 39, TRUE  },
-    {&IFFParseBase      , "iffparse.library"            , 39, FALSE },
-    {&LocaleBase        , "locale.library"              , 39, TRUE  },
-    {&KeymapBase        , "keymap.library"              , 39, FALSE },
-    {&KMSBase           , "kms.library"                 , 3,  FALSE, TRUE },
-    {&LayersBase        , "layers.library"              , 39, FALSE },
-    {&DataTypesBase     , "datatypes.library"           , 39, FALSE },
-    {&DiskfontBase      , "diskfont.library"            , 39, FALSE },
-    {NULL                                                           }
+    {&IntuitionBase     , textIntuitionLibrary           , 39, FALSE, .optional = 0 },
+    {&GfxBase           , textGraphicsLibrary            , 39, FALSE, .optional = 0 },
+    {&UtilityBase       , textUtilityLibrary             , 39, TRUE, .optional = 0 },
+    {&IFFParseBase      , textIffparseLibrary            , 39, FALSE, .optional = 0 },
+    {&LocaleBase        , textLocaleLibrary              , 39, TRUE, .optional = 0 },
+    {&KeymapBase        , textKeymapLibrary              , 39, FALSE, .optional = 0 },
+    {&KMSBase           , textKmsLibrary                 , 3,  FALSE, TRUE },
+    {&LayersBase        , textLayersLibrary              , 39, FALSE, .optional = 0 },
+    {&DataTypesBase     , textDatatypesLibrary           , 39, FALSE, .optional = 0 },
+    {&DiskfontBase      , textDiskfontLibrary            , 39, FALSE, .optional = 0 },
+    { 0 }
 };
 
 /*********************************************************************************************/
@@ -93,18 +123,18 @@ static struct prefinfo
 }
 preftable[] =
 {
-    {"input"        , inputprefsname     , InputPrefs_Handler      },
-    {"locale"       , localeprefsname    , LocalePrefs_Handler     }, /* Keep before font */
-    {"font"         , fontprefsname      , FontPrefs_Handler       },
-    {"palette"      , paletteprefsname   , PalettePrefs_Handler    },
-    {"wbpattern"    , patternprefsname   , WBPatternPrefs_Handler  },
-    {"icontrol"     , icontrolprefsname  , IControlPrefs_Handler   },
-    {"screenmode"   , screenmodeprefsname, ScreenModePrefs_Handler },
-    {"serial"       , serialprefsname    , SerialPrefs_Handler     },
-    {"printer"      , printerprefsname   , PrinterPrefs_Handler    },
-    {"pointer"      , pointerprefsname   , PointerPrefs_Handler    },
-    {"overscan"     , overscanprefsname  , NULL                    },
-    {NULL                                                          }
+    {textInput        , inputprefsname     , InputPrefs_Handler, .nr = { 0 } },
+    {textLocale       , localeprefsname    , LocalePrefs_Handler, .nr = { 0 } }, /* Keep before font */
+    {textFont         , fontprefsname      , FontPrefs_Handler, .nr = { 0 } },
+    {textPalette      , paletteprefsname   , PalettePrefs_Handler, .nr = { 0 } },
+    {textWbpattern    , patternprefsname   , WBPatternPrefs_Handler, .nr = { 0 } },
+    {textIcontrol     , icontrolprefsname  , IControlPrefs_Handler, .nr = { 0 } },
+    {textScreenmode   , screenmodeprefsname, ScreenModePrefs_Handler, .nr = { 0 } },
+    {textSerial       , serialprefsname    , SerialPrefs_Handler, .nr = { 0 } },
+    {textPrinter      , printerprefsname   , PrinterPrefs_Handler, .nr = { 0 } },
+    {textPointer      , pointerprefsname   , PointerPrefs_Handler, .nr = { 0 } },
+    {textOverscan     , overscanprefsname  , NULL, .nr = { 0 } },
+    { 0 }
 
 };
 
@@ -139,7 +169,7 @@ static void Cleanup(STRPTR msg)
     {
         if (IntuitionBase /* && !((struct Process *)FindTask(NULL))->pr_CLI */)
         {
-            ShowMessage("IPrefs", msg, "Ok");
+            ShowMessage(textIprefs, msg, textOk);
         }
     }
 
@@ -170,7 +200,7 @@ static void OpenLibs(void)
                       li->version));
                 continue;
             }
-            sprintf(s, "Can't open %s V%d!", li->name, li->version);
+            sprintf(AROS_CHAR_BUFFER(s), "Can't open %s V%d!", li->name, li->version);
             Cleanup(s);
         }
     }
@@ -205,7 +235,7 @@ static void GetENVName(void)
         UnLock(lock);
     }
     
-    if (!ok) Cleanup("Error expanding \"ENV:\" to full name!");
+    if (!ok) Cleanup(textErrorExpandingEnvToFullName);
 }
 
 /*********************************************************************************************/
@@ -215,21 +245,21 @@ static void StartNotifications(void)
     WORD i;
     
     notifyport = CreateMsgPort();
-    if (!notifyport) Cleanup("Can't create notification msg port!\n");
+    if (!notifyport) Cleanup(textCanTCreateNotificationMsgPortN);
     
     notifysig = 1L << notifyport->mp_SigBit;
     
     for(i = 0; preftable[i].filename; i++)
     {
-        strncpy(preftable[i].filenamebuffer, envname, 256);
+        strncpy(AROS_CHAR_BUFFER(preftable[i].filenamebuffer), AROS_CSTR(envname), 256);
         AddPart(preftable[i].filenamebuffer, "Sys", 256);
         AddPart(preftable[i].filenamebuffer, preftable[i].filename, 256);
-        if (strlen(preftable[i].filenamebuffer) < 250)
-            strcat(preftable[i].filenamebuffer, ".prefs");
+        if (strlen(AROS_CSTR(preftable[i].filenamebuffer)) < 250)
+            strcat(AROS_CHAR_BUFFER(preftable[i].filenamebuffer), ".prefs");
         else
         {
             D(bug("Filename too long for %s prefs\n", preftable[i].filename));
-            Cleanup("Prefs filename too long!\n");
+            Cleanup(textPrefsFilenameTooLongN);
         }
 
         preftable[i].nr.nr_Name                 = preftable[i].filenamebuffer;
@@ -284,11 +314,11 @@ static void PreparePatches(void)
     BOOL                   created_sem = FALSE;
 
     sem = AllocVec(sizeof(struct IPrefsSem), MEMF_PUBLIC | MEMF_CLEAR);
-    if (!sem) Cleanup("Out of memory!");
+    if (!sem) Cleanup(textOutOfMemory);
 
     InitSemaphore(&sem->sem);
-    sem->sem.ss_Link.ln_Name = sem->semname;
-    strcpy(sem->semname, IPREFS_SEMAPHORE_NAME);
+    sem->sem.ss_Link.ln_Name = AROS_CHAR_BUFFER(sem->semname);
+    strcpy(AROS_CHAR_BUFFER(sem->semname), IPREFS_SEMAPHORE_NAME);
 
     Forbid();
     if(!(iprefssem = (struct IPrefsSem *)FindSemaphore(IPREFS_SEMAPHORE_NAME)))
@@ -356,7 +386,7 @@ static void HandleAll(void)
 
 
 int __nocommandline = 1;
-STRPTR __detached_name = IPREFS_SEMAPHORE_NAME;
+STRPTR __detached_name = AROS_STRPTR_BUFFER(IPREFS_SEMAPHORE_NAME);
 
 int main(void)
 {

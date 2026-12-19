@@ -5,6 +5,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <aros/config.h>
+#include <aros/text.h>
 #include <aros/debug.h>
 
 #include <libraries/mui.h>
@@ -36,7 +37,7 @@ static void gui_pattern_error(LONG error)
 {
     char buffer[100];
 
-    Fault(error, MSG(MSG_MATCH), buffer, sizeof(buffer));
+    Fault(error, MSG(MSG_MATCH), AROS_STRPTR_BUFFER(buffer), sizeof(buffer));
     MUI_Request(app, window, 0, MSG(MSG_TITLE), MSG(MSG_OK), "%s", buffer);
 }
 

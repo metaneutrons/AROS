@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2022, The AROS Development Team. All rights reserved.
+    Copyright (C) 2022-2026, The AROS Development Team. All rights reserved.
 */
 
 #define DEBUG 0
@@ -27,7 +27,7 @@ CONST_STRPTR _(LONG id)
 
     for (i = 0; CatCompArray[i].cca_Str != (APTR)NULL; i++)
     {
-        if (CatCompArray[i].cca_ID == id)
+        if (CatCompArray[i].cca_ID == (unsigned long)(id))
         {
             _str = CatCompArray[i].cca_Str;
             break;

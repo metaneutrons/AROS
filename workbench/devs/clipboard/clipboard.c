@@ -7,6 +7,11 @@
 /****************************************************************************************/
 
 #include <exec/resident.h>
+#include <aros/text.h>
+
+static UBYTE textRamClipboards[] = "ram:clipboards/";
+static UBYTE textClips[] = "CLIPS:";
+
 #include <devices/clipboard.h>
 #include <devices/newstyle.h>
 #include <exec/io.h>
@@ -158,7 +163,7 @@ AROS_UFH2(void, putchr,
 
 static inline void cb_sprintf(LIBBASETYPEPTR CBBase, char *buffer, const char *format, ...)
 {
-    AROS_SLOWSTACKFORMAT_PRE(format);
+    AROS_SLOWSTACKFORMAT_PRE(AROS_CONST_STRPTR(format));
     RawDoFmt(format, AROS_SLOWSTACKFORMAT_ARG(format), (VOID_FUNC)AROS_ASMSYMNAME(putchr), &buffer);
     AROS_SLOWSTACKFORMAT_POST(format);
 }
@@ -277,12 +282,12 @@ static int GM_UNIQUENAME(Open)
                     }
                 }
             }
-            CBBase->cb_ClipDir = "ram:clipboards/";
+            CBBase->cb_ClipDir = textRamClipboards;
         }
         else
         {
             D(bug("clipboard.device/Found CLIPS:\n"));
-            CBBase->cb_ClipDir = "CLIPS:";
+            CBBase->cb_ClipDir = textClips;
         }
 
         pr->pr_WindowPtr = oldWindowPtr;
@@ -324,7 +329,7 @@ static int GM_UNIQUENAME(Open)
             InitSemaphore(&CBUn->cu_UnitLock);
 
             /* Construct clipboard unit filename. */
-            cb_sprintf(CBBase, CBUn->cu_clipFilename, "%s%lu", (IPTR)CBBase->cb_ClipDir,
+            cb_sprintf(CBBase, AROS_CHAR_BUFFER(CBUn->cu_clipFilename), "%s%lu", (IPTR)CBBase->cb_ClipDir,
                        (ULONG)unitnum);
 
             CBUn->cu_Satisfy.sm_Unit = unitnum;

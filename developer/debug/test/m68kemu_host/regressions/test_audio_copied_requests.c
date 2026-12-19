@@ -279,14 +279,17 @@ ULONG shadow_register(struct M68KEmuContext *ctx, ULONG addr, void *native, UWOR
 static ULONG M68KEmu_GetA(void *cpu, int reg) { return ((struct Cpu *)cpu)->a[reg]; }
 static ULONG M68KEmu_GetD(void *cpu, int reg) { return ((struct Cpu *)cpu)->d[reg]; }
 static ULONG M68KEmu_FindLibBase(struct M68KEmuContext *ctx, CONST_STRPTR name) { return opens ? 0x200 : 0; }
-static ULONG M68KEmu_SetupLibBase(struct M68KEmuContext *ctx, ULONG num, CONST_STRPTR name,
-                                 ULONG vectors, const struct M68KThunkEntry *tab, ULONG count,
-                                 void *extra, ULONG n)
+static ULONG M68KEmu_SetupDeviceOrResource(struct M68KEmuContext *ctx, const char *name,
+                                           UWORD vectors, const struct M68KThunkEntry *tab,
+                                           ULONG count)
 {
+    (void)ctx; (void)name;
+    (void)vectors; (void)tab; (void)count;
     return 0x200;
 }
 static ULONG m68k_bptr_out(struct M68KEmuContext *ctx, BPTR b) { return b; }
 static void m68k_gil_release(struct M68KEmuContext *ctx) {}
+static void m68k_gil_release_wait(struct M68KEmuContext *ctx) { m68k_gil_release(ctx); }
 static void m68k_gil_obtain(struct M68KEmuContext *ctx) {}
 static BOOL m68k_guest_write_guarded(struct M68KEmuContext *ctx, ULONG addr, ULONG size) { return FALSE; }
 static void AddTime(struct timeval *d, const struct timeval *s) {}
@@ -391,6 +394,32 @@ IPTR m68k_AbortIO(struct M68KEmuContext *ctx, void *cpu);
 static void Delay(ULONG ticks)
 {
     /* The fixture only waits for replies it has already completed. */
+    abort();
+}
+
+static BOOL m68k_wait_timer(struct M68KEmuContext *ctx, const struct M68KIoMap *m)
+{
+    (void)ctx;
+    (void)m;
+    return FALSE;  /* No running CPU in this fixture. */
+}
+
+static BOOL m68k_task_removed(struct M68KEmuContext *ctx)
+{
+    (void)ctx;
+    return FALSE;
+}
+
+static const BOOL *m68k_task_stop_flag(struct M68KEmuContext *ctx)
+{
+    (void)ctx;
+    return NULL;
+}
+
+static void m68k_exec_detach(struct M68KEmuContext *ctx, struct Task *task)
+{
+    (void)ctx;
+    (void)task;
     abort();
 }
 

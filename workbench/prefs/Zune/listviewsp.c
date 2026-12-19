@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2002-2006, The AROS Development Team. All rights reserved.
+    Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <graphics/gfx.h>
+#include <aros/text.h>
 #include <graphics/view.h>
 #include <clib/alib_protos.h>
 #include <libraries/asl.h>
@@ -232,10 +233,10 @@ static IPTR ListviewsP_GadgetsToConfig(struct IClass *cl, Object *obj,
     STRPTR str;
 
 /* Font */
-    str = getstring(data->fonts_normal_string);
+    str = AROS_STRPTR_BUFFER(getstring(data->fonts_normal_string));
     DoMethod(msg->configdata, MUIM_Configdata_SetFont, MUICFG_Font_List, (IPTR)str);
 
-    str = getstring(data->fonts_fixed_string);
+    str = AROS_STRPTR_BUFFER(getstring(data->fonts_fixed_string));
     DoMethod(msg->configdata, MUIM_Configdata_SetFont, MUICFG_Font_Fixed, (IPTR)str);
 
 /* Frames */
@@ -307,8 +308,8 @@ BOOPSI_DISPATCHER_END
  * Class descriptor.
  */
 const struct __MUIBuiltinClass _MUIP_Listviews_desc = {
-    "Listviews",
-    MUIC_Group,
+    AROS_CONST_STRPTR("Listviews"),
+    AROS_CONST_STRPTR(MUIC_Group),
     sizeof(struct MUI_ListviewsPData),
     (void*)ListviewsP_Dispatcher
 };

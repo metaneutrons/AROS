@@ -18,6 +18,14 @@
  */
 
 #include "debug.h"
+#include <aros/text.h>
+
+static UBYTE textSIsLookingAtOurGattServices[] = "%s is looking at our GATT services.";
+static UBYTE textSDoesNotConfirmOurIndicationsSendingItNo[] = "%s does not confirm our indications - sending it no more.";
+static UBYTE textSLdAdvertisingToLeDevicesAsS[] = "%s/%ld: advertising to LE devices as '%s'.";
+static UBYTE textSLdTheControllerDoesNotAdvertiseRightNow[] = "%s/%ld: the controller does not advertise right now (HCI status 0x%02lx).";
+static UBYTE textSLdNoLongerAdvertisingToLeDevices[] = "%s/%ld: no longer advertising to LE devices.";
+
 
 #include "hwtask.h"
 
@@ -237,7 +245,7 @@ static void bGattRequest(const uint8_t *pdu, size_t len, uint64_t now_us, void *
 
     if(!cn->cn_GATTSeen) {
         cn->cn_GATTSeen = TRUE;
-        btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), "%s is looking at our GATT services.",
+        btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), textSIsLookingAtOurGattServices,
                        cn->cn_Device->bd_Name);
     }
     cn->cn_GATTWrRec = NULL;
@@ -344,7 +352,7 @@ static void bGattNotifyLink(struct BtHWConn *cn, ULONG newseq)
        ((LONG) (hc->hc_Tick - cn->cn_GATTIndSince) >= GATT_INDICATION_TIMEOUT_MS)) {
         cn->cn_GATTIndDead = TRUE;
         btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                       "%s does not confirm our indications - sending it no more.", cn->cn_Device->bd_Name);
+                       textSDoesNotConfirmOurIndicationsSendingItNo, cn->cn_Device->bd_Name);
     }
     for(bgn = (struct BtGattNotification *) BluetoothBase->bt_GattNotifications.lh_Head;
         bgn->bgn_Node.ln_Succ;
@@ -467,7 +475,7 @@ static void bLEAdvEnabled(struct bt_cmdq_completion *completion, void *user_data
 
     if((completion->result == BT_CMDQ_RESULT_COMPLETE) && !completion->status) {
         if(!hc->hc_LEAdvOn) {
-            btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), "%s/%ld: advertising to LE devices as '%s'.",
+            btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), textSLdAdvertisingToLeDevicesAsS,
                            bth->bth_DevName, bth->bth_Unit,
                            bth->bth_LocalName ? bth->bth_LocalName : (STRPTR) "AROS");
         }
@@ -480,7 +488,7 @@ static void bLEAdvEnabled(struct bt_cmdq_completion *completion, void *user_data
     if(!hc->hc_LEAdvWarned) {
         hc->hc_LEAdvWarned = TRUE;
         btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                       "%s/%ld: the controller does not advertise right now (HCI status 0x%02lx).",
+                       textSLdTheControllerDoesNotAdvertiseRightNow,
                        bth->bth_DevName, bth->bth_Unit, (ULONG) completion->status);
     }
 }
@@ -515,7 +523,7 @@ static void bLEAdvUpdate(struct BtHWCore *hc)
     bSubmitCmd(hc, HC_OP_LE_SET_ADV_ENABLE, p, 1, bIgnoreCompletion, hc);
     if(!BluetoothBase->bt_LEAdvertising) {
         if(hc->hc_LEAdvOn) {
-            btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), "%s/%ld: no longer advertising to LE devices.",
+            btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), textSLdNoLongerAdvertisingToLeDevices,
                            bth->bth_DevName, bth->bth_Unit);
         }
         hc->hc_LEAdvOn = FALSE;

@@ -20,6 +20,7 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/resident.h>
 #include <exec/io.h>
 #include <exec/errors.h>
@@ -87,7 +88,7 @@ D(bug("[SiS900] PCI_Enumerator()\n"));
 D(bug("[SiS900] PCI_Enumerator: Found %s NIC, PCI_ID %04x:%04x Rev:%d\n", CardName, VendorID, DeviceID, RevisionID));
 
         if (HIDD_PCIDevice_Obtain(pciDevice,
-                LIBBASE->sis900b_Device.dd_Library.lib_Node.ln_Name) != NULL)
+                AROS_CONST_STRPTR(LIBBASE->sis900b_Device.dd_Library.lib_Node.ln_Name)) != NULL)
         {
 D(bug("[SiS900] PCI_Enumerator: Device is already owned!\n"));
             return;

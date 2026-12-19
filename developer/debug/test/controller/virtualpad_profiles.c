@@ -10,18 +10,19 @@
 */
 
 #include <hidd/controller.h>
+#include <aros/text.h>
 #include "virtualpad_intern.h"
 
 /* ControlDesc field order: kind, index, flags, usage_page, usage, min, max, flat, fuzz, label, locality, companion, name */
-#define BTN(i, lbl, nm)                 { vHidd_Controller_Ctl_Button, (i), 0, 0x09, (i) + 1, 0, 1, 0, 0, (lbl), 0, 0, (nm) }
-#define AXIS(i, pg, us, mn, mx, fl, loc, nm) { vHidd_Controller_Ctl_Axis, (i), (fl), (pg), (us), (mn), (mx), 0, 0, 0, (loc), 0, (nm) }
-#define HAT(i)                          { vHidd_Controller_Ctl_Hat, (i), vHidd_Controller_CF_Hat8, 0x01, 0x39, 0, 7, 0, 0, 0, 0, 0, "Hat" }
-#define TOUCH(i, nm)                    { vHidd_Controller_Ctl_Touchpad, (i), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (nm) }
-#define SENSOR(i, us, rate, nm)         { vHidd_Controller_Ctl_Sensor, (i), 0, 0, (us), 0, (rate), 0, 0, 0, 0, 0, (nm) }
+#define BTN(i, lbl, nm)                 { vHidd_Controller_Ctl_Button, (i), 0, 0x09, (i) + 1, 0, 1, 0, 0, (lbl), 0, 0, AROS_CONST_STRPTR(nm) }
+#define AXIS(i, pg, us, mn, mx, fl, loc, nm) { vHidd_Controller_Ctl_Axis, (i), (fl), (pg), (us), (mn), (mx), 0, 0, 0, (loc), 0, AROS_CONST_STRPTR(nm) }
+#define HAT(i)                          { vHidd_Controller_Ctl_Hat, (i), vHidd_Controller_CF_Hat8, 0x01, 0x39, 0, 7, 0, 0, 0, 0, 0, AROS_CONST_STRPTR("Hat") }
+#define TOUCH(i, nm)                    { vHidd_Controller_Ctl_Touchpad, (i), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, AROS_CONST_STRPTR(nm) }
+#define SENSOR(i, us, rate, nm)         { vHidd_Controller_Ctl_Sensor, (i), 0, 0, (us), 0, (rate), 0, 0, 0, 0, 0, AROS_CONST_STRPTR(nm) }
 #define CTL_END                         { vHidd_Controller_Ctl_End, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, NULL }
 
 /* OutputDesc field order: kind, index, locality, pad, caps, max, name */
-#define OUT(kind, i, loc, caps, max, nm) { (kind), (i), (loc), 0, (caps), (max), (nm) }
+#define OUT(kind, i, loc, caps, max, nm) { (kind), (i), (loc), 0, (caps), (max), AROS_CONST_STRPTR(nm) }
 #define OUT_END                          { vHidd_Controller_Out_End, 0, 0, 0, 0, 0, NULL }
 
 /* Binding field order: in_kind, in_index, hat_mask, flags, in_min, in_max, out, reserved */
@@ -330,7 +331,7 @@ static const struct Hidd_Controller_ControlDesc cd32_controls[] =
 {
     BTN(0, vHidd_Controller_Label_Red, "Red"), BTN(1, vHidd_Controller_Label_Blue, "Blue"), BTN(2, vHidd_Controller_Label_Green, "Green"), BTN(3, vHidd_Controller_Label_Yellow, "Yellow"),
     BTN(4, vHidd_Controller_Label_Forward, "Forward"), BTN(5, vHidd_Controller_Label_Reverse, "Reverse"), BTN(6, vHidd_Controller_Label_Play, "Play"),
-    { vHidd_Controller_Ctl_Hat, 0, vHidd_Controller_CF_Hat8 | vHidd_Controller_CF_HatMask, 0, 0, 0, 15, 0, 0, 0, 0, 0, "Direction" },
+    { vHidd_Controller_Ctl_Hat, 0, vHidd_Controller_CF_Hat8 | vHidd_Controller_CF_HatMask, 0, 0, 0, 15, 0, 0, 0, 0, 0, AROS_CONST_STRPTR("Direction") },
     CTL_END
 };
 static const struct Hidd_Controller_OutputDesc cd32_outputs[] = { OUT_END };
@@ -362,10 +363,10 @@ static const struct Hidd_Controller_OutputDesc generic_outputs[] = { OUT_END };
 /*****************************************************************************************
     overflow - pathological device exceeding the fixed maxima (70 buttons, 20 axes, 5 hats)
 *****************************************************************************************/
-#define BTN10(b) BTN(b+0, 0, NULL), BTN(b+1, 0, NULL), BTN(b+2, 0, NULL), BTN(b+3, 0, NULL), BTN(b+4, 0, NULL), \
-                 BTN(b+5, 0, NULL), BTN(b+6, 0, NULL), BTN(b+7, 0, NULL), BTN(b+8, 0, NULL), BTN(b+9, 0, NULL)
-#define AX5(a)   AXIS(a+0, 0, 0, -100, 100, 0, 0, NULL), AXIS(a+1, 0, 0, -100, 100, 0, 0, NULL), AXIS(a+2, 0, 0, -100, 100, 0, 0, NULL), \
-                 AXIS(a+3, 0, 0, -100, 100, 0, 0, NULL), AXIS(a+4, 0, 0, -100, 100, 0, 0, NULL)
+#define BTN10(b) BTN(b+0, 0, (const char *)NULL), BTN(b+1, 0, (const char *)NULL), BTN(b+2, 0, (const char *)NULL), BTN(b+3, 0, (const char *)NULL), BTN(b+4, 0, (const char *)NULL), \
+                 BTN(b+5, 0, (const char *)NULL), BTN(b+6, 0, (const char *)NULL), BTN(b+7, 0, (const char *)NULL), BTN(b+8, 0, (const char *)NULL), BTN(b+9, 0, (const char *)NULL)
+#define AX5(a)   AXIS(a+0, 0, 0, -100, 100, 0, 0, (const char *)NULL), AXIS(a+1, 0, 0, -100, 100, 0, 0, (const char *)NULL), AXIS(a+2, 0, 0, -100, 100, 0, 0, (const char *)NULL), \
+                 AXIS(a+3, 0, 0, -100, 100, 0, 0, (const char *)NULL), AXIS(a+4, 0, 0, -100, 100, 0, 0, (const char *)NULL)
 static const struct Hidd_Controller_ControlDesc overflow_controls[] =
 {
     BTN10(0), BTN10(10), BTN10(20), BTN10(30), BTN10(40), BTN10(50), BTN10(60),
@@ -381,47 +382,47 @@ static const struct Hidd_Controller_OutputDesc overflow_outputs[] = { OUT_END };
 
 const struct VirtualPad_Profile vpad_profiles[] =
 {
-    { "x360", "Xbox 360 Controller (XInput)", "Xbox 360 Controller", "Microsoft", NULL,
+    { AROS_CONST_STRPTR("x360"), AROS_CONST_STRPTR("Xbox 360 Controller (XInput)"), AROS_CONST_STRPTR("Xbox 360 Controller"), AROS_CONST_STRPTR("Microsoft"), NULL,
       0x045e, 0x028e, 0x0114, vHidd_Controller_Bus_USB, vHidd_Controller_Family_Proprietary,
       vHidd_Controller_Type_Gamepad, vHidd_Controller_Conn_Wired, x360_controls, x360_outputs, x360_bindings },
 
-    { "xone", "Xbox Wireless Controller over Bluetooth HID", "Xbox Wireless Controller", "Microsoft", "7EED8A1B2C3D",
+    { AROS_CONST_STRPTR("xone"), AROS_CONST_STRPTR("Xbox Wireless Controller over Bluetooth HID"), AROS_CONST_STRPTR("Xbox Wireless Controller"), AROS_CONST_STRPTR("Microsoft"), AROS_CONST_STRPTR("7EED8A1B2C3D"),
       0x045e, 0x02fd, 0x0903, vHidd_Controller_Bus_Bluetooth, vHidd_Controller_Family_HID,
       vHidd_Controller_Type_Gamepad, vHidd_Controller_Conn_Wireless, xone_controls, xone_outputs, xone_bindings },
 
-    { "ds4", "Sony DualShock 4 v2 (USB HID)", "Wireless Controller", "Sony Interactive Entertainment", "1c:66:6d:00:00:01",
+    { AROS_CONST_STRPTR("ds4"), AROS_CONST_STRPTR("Sony DualShock 4 v2 (USB HID)"), AROS_CONST_STRPTR("Wireless Controller"), AROS_CONST_STRPTR("Sony Interactive Entertainment"), AROS_CONST_STRPTR("1c:66:6d:00:00:01"),
       0x054c, 0x09cc, 0x0100, vHidd_Controller_Bus_USB, vHidd_Controller_Family_HID,
       vHidd_Controller_Type_Gamepad, vHidd_Controller_Conn_Wired, ds4_controls, ds4_outputs, ds4_bindings },
 
-    { "ds5", "Sony DualSense (USB HID)", "DualSense Wireless Controller", "Sony Interactive Entertainment", "88:03:4c:00:00:02",
+    { AROS_CONST_STRPTR("ds5"), AROS_CONST_STRPTR("Sony DualSense (USB HID)"), AROS_CONST_STRPTR("DualSense Wireless Controller"), AROS_CONST_STRPTR("Sony Interactive Entertainment"), AROS_CONST_STRPTR("88:03:4c:00:00:02"),
       0x054c, 0x0ce6, 0x0100, vHidd_Controller_Bus_USB, vHidd_Controller_Family_HID,
       vHidd_Controller_Type_Gamepad, vHidd_Controller_Conn_Wired, ds5_controls, ds5_outputs, ds5_bindings },
 
-    { "switchpro", "Nintendo Switch Pro Controller (Bluetooth)", "Pro Controller", "Nintendo Co., Ltd.", "98:b6:e9:00:00:03",
+    { AROS_CONST_STRPTR("switchpro"), AROS_CONST_STRPTR("Nintendo Switch Pro Controller (Bluetooth)"), AROS_CONST_STRPTR("Pro Controller"), AROS_CONST_STRPTR("Nintendo Co., Ltd."), AROS_CONST_STRPTR("98:b6:e9:00:00:03"),
       0x057e, 0x2009, 0x0100, vHidd_Controller_Bus_Bluetooth, vHidd_Controller_Family_Proprietary,
       vHidd_Controller_Type_Gamepad, vHidd_Controller_Conn_Wireless, switchpro_controls, switchpro_outputs, switchpro_bindings },
 
-    { "l3dpro", "Logitech Extreme 3D Pro flight stick", "Logitech Extreme 3D", "Logitech", NULL,
+    { AROS_CONST_STRPTR("l3dpro"), AROS_CONST_STRPTR("Logitech Extreme 3D Pro flight stick"), AROS_CONST_STRPTR("Logitech Extreme 3D"), AROS_CONST_STRPTR("Logitech"), NULL,
       0x046d, 0xc215, 0x0204, vHidd_Controller_Bus_USB, vHidd_Controller_Family_HID,
       vHidd_Controller_Type_FlightStick, vHidd_Controller_Conn_Wired, l3dpro_controls, l3dpro_outputs, NULL },
 
-    { "g29", "Logitech G29 Driving Force racing wheel", "G29 Driving Force Racing Wheel", "Logitech", NULL,
+    { AROS_CONST_STRPTR("g29"), AROS_CONST_STRPTR("Logitech G29 Driving Force racing wheel"), AROS_CONST_STRPTR("G29 Driving Force Racing Wheel"), AROS_CONST_STRPTR("Logitech"), NULL,
       0x046d, 0xc24f, 0x8900, vHidd_Controller_Bus_USB, vHidd_Controller_Family_HID,
       vHidd_Controller_Type_Wheel, vHidd_Controller_Conn_Wired, g29_controls, g29_outputs, g29_bindings },
 
-    { "cd32", "Commodore CD32 gamepad on an Amiga joyport", "CD32 Gamepad", "Commodore", NULL,
+    { AROS_CONST_STRPTR("cd32"), AROS_CONST_STRPTR("Commodore CD32 gamepad on an Amiga joyport"), AROS_CONST_STRPTR("CD32 Gamepad"), AROS_CONST_STRPTR("Commodore"), NULL,
       0, 0, 0, vHidd_Controller_Bus_AmigaPort, vHidd_Controller_Family_Native,
       vHidd_Controller_Type_Gamepad, vHidd_Controller_Conn_Wired, cd32_controls, cd32_outputs, cd32_bindings },
 
-    { "generic", "No-name USB gamepad (DragonRise 0079:0011)", "USB Gamepad", NULL, NULL,
+    { AROS_CONST_STRPTR("generic"), AROS_CONST_STRPTR("No-name USB gamepad (DragonRise 0079:0011)"), AROS_CONST_STRPTR("USB Gamepad"), NULL, NULL,
       0x0079, 0x0011, 0x0110, vHidd_Controller_Bus_USB, vHidd_Controller_Family_HID,
       vHidd_Controller_Type_Gamepad, vHidd_Controller_Conn_Wired, generic_controls, generic_outputs, NULL },
 
-    { "overflow", "Pathological device exceeding the fixed maxima", "Overflow Test Device", "AROS", NULL,
+    { AROS_CONST_STRPTR("overflow"), AROS_CONST_STRPTR("Pathological device exceeding the fixed maxima"), AROS_CONST_STRPTR("Overflow Test Device"), AROS_CONST_STRPTR("AROS"), NULL,
       0, 0, 0, vHidd_Controller_Bus_Virtual, vHidd_Controller_Family_Virtual,
       vHidd_Controller_Type_Other, vHidd_Controller_Conn_Unknown, overflow_controls, overflow_outputs, NULL },
 
-    { NULL }
+    { 0 }
 };
 
 const struct VirtualPad_Profile *vpad_FindProfile(CONST_STRPTR name)
@@ -432,7 +433,7 @@ const struct VirtualPad_Profile *vpad_FindProfile(CONST_STRPTR name)
         return NULL;
     for (p = vpad_profiles; p->name; p++)
     {
-        const char *a = p->name, *b = name;
+        const char *a = AROS_CSTR(p->name), *b = AROS_CSTR(name);
         while (*a && *b && *a == *b) { a++; b++; }
         if (!*a && !*b)
             return p;

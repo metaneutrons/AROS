@@ -5,6 +5,10 @@
 /****************************************************************************************/
 
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE textEmpty[] = "";
+
 
 #include "icon_intern.h"
 
@@ -48,7 +52,7 @@ static BOOL DecodeNI(struct DiskObject *icon, STRPTR *tt, UBYTE *outbuffer, LONG
     }
     else
     {
-        src = ""; /* a dummy start */
+        src = textEmpty; /* a dummy start */
     }
     mask = (1 << bits) - 1;
 
@@ -144,13 +148,14 @@ static BOOL ReadImageNI(struct NativeIcon *icon, WORD which, STRPTR *tooltypes,
     
     tt += 4;
     
-    if (strlen(tt) < 5) return FALSE;
+    if (strlen(AROS_CSTR(tt)) < 5)
+        return FALSE;
     
     width = tt[1] - 0x21;
     height = tt[2] - 0x21;
 
     /* Selected image must have same size as normal image otherwise ignore it. */
-    if (which && ((width != icon->ni_Face.Width) || (height != icon->ni_Face.Height)))
+    if (which && ((width != (long long)(icon->ni_Face.Width)) || (height != (long long)(icon->ni_Face.Height))))
     {
         return FALSE;
     }
@@ -209,7 +214,7 @@ BOOL ReadIconNI(struct NativeIcon *icon, struct Hook *streamhook,
     if ( ! tooltypes) return TRUE;
     while ((tt = *tooltypes))
     {
-        if (strcmp(tt, "*** DON'T EDIT THE FOLLOWING LINES!! ***") == 0)
+        if (strcmp(AROS_CSTR(tt), "*** DON'T EDIT THE FOLLOWING LINES!! ***") == 0)
         {
             break;
         }

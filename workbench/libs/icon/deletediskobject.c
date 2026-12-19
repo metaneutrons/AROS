@@ -1,9 +1,10 @@
 /*
-    Copyright (C) 1995-2007, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
 #include <proto/dos.h>
+#include <aros/text.h>
 #include <proto/workbench.h>
 #include "icon_intern.h"
 
@@ -48,14 +49,14 @@
     BPTR lock, parent;
     LONG ioerr;
 
-    if (!(infofilename = (UBYTE*)AllocVec (strlen(name) + 6,
+    if (!(infofilename = (UBYTE*)AllocVec (strlen(AROS_CSTR(name)) + 6,
         MEMF_ANY | MEMF_CLEAR)
     ) )
        return (FALSE);
 
     /* Construct the icon's name */
-    strcpy (infofilename, name);
-    strcat (infofilename, ".info");
+    strcpy (AROS_CHAR_BUFFER(infofilename), AROS_CSTR(name));
+    strcat (AROS_CHAR_BUFFER(infofilename), ".info");
 
     lock = Lock(infofilename, SHARED_LOCK);
     if (lock) {

@@ -209,7 +209,7 @@ isc_result_t icmp_echoreply (h)
 	struct sockaddr_in from;
 	u_int8_t icbuf [1500];
 	int status;
-	SOCKLEN_T sl;
+	socklen_t sl;
 	int hlen, len;
 	struct iaddr ia;
 	struct icmp_state *state;
@@ -232,7 +232,7 @@ isc_result_t icmp_echoreply (h)
 	hlen = IP_HL (ip);
 
 	/* Short packet? */
-	if (status < hlen + (sizeof *icfrom)) {
+	if ((unsigned long)status < hlen + (sizeof *icfrom)) {
 		return ISC_R_SUCCESS;
 	}
 
