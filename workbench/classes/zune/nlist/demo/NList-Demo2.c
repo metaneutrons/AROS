@@ -117,13 +117,13 @@ HOOKPROTONHNO(DisplayLI_TextFunc, void, struct NList_DisplayMessage *ndm)
   { if (entry->num < 0)
       entry->num = ndm->entry_pos;
 
-    ndm->preparses[0]  = (STRPTR)"\033c";
-    ndm->preparses[1]  = (STRPTR)"\033c";
+    ndm->preparses[0]  = "\033c";
+    ndm->preparses[1]  = "\033c";
 
     if      (entry->num % 20 == 3)
-      ndm->strings[0] = (STRPTR)"\033o[0]";
+      ndm->strings[0] = "\033o[0]";
     else if (entry->num % 20 == 13)
-      ndm->strings[0] = (STRPTR)"\033o[1]";
+      ndm->strings[0] = "\033o[1]";
     else
     {
       snprintf(buf, sizeof(buf), "%d", (unsigned int)entry->num);
@@ -135,12 +135,12 @@ HOOKPROTONHNO(DisplayLI_TextFunc, void, struct NList_DisplayMessage *ndm)
   }
   else
   {
-    ndm->preparses[0] = (STRPTR)"\033c";
-    ndm->preparses[1] = (STRPTR)"\033c";
-    ndm->preparses[2] = (STRPTR)"\033c";
-    ndm->strings[0] = (STRPTR)"Num";
-    ndm->strings[1] = (STRPTR)"Short";
-    ndm->strings[2] = (STRPTR)"This is the list title !\033n\033b   :-)";
+    ndm->preparses[0] = "\033c";
+    ndm->preparses[1] = "\033c";
+    ndm->preparses[2] = "\033c";
+    ndm->strings[0] = "Num";
+    ndm->strings[1] = "Short";
+    ndm->strings[2] = "This is the list title !\033n\033b   :-)";
   }
 }
 MakeHook(DisplayLI_TextHook, DisplayLI_TextFunc);
