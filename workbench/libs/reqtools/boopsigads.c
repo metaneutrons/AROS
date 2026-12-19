@@ -25,6 +25,7 @@
  */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/io.h>
 #include <exec/memory.h>
 #include <exec/execbase.h>
@@ -93,7 +94,7 @@ struct Gadget * REGARGS my_CreateButtonGadget (
     struct Image    *image;
     const char      *label;
 
-    label = ng->ng_GadgetText;
+    label = AROS_CSTR(ng->ng_GadgetText);
     ng->ng_GadgetText = NULL;
 
     if ((gad = myCreateGadget (GENERIC_KIND, gad, ng, TAG_END))) {
@@ -117,7 +118,7 @@ struct Gadget * REGARGS my_CreateButtonGadget (
         gad->GadgetRender = gad->SelectRender = image;
     }
 
-    ng->ng_GadgetText = label;
+    ng->ng_GadgetText = AROS_CONST_STRPTR(label);
 
     return (gad);
 }
@@ -244,8 +245,8 @@ StrEditHookEntry (
 /****************************************************************************************/
 
 struct Hook stredithook = {
-    { NULL },
-    ( HOOKFUNC ) StrEditHookEntry, NULL, ( APTR ) 0xff525421
+    { NULL, NULL },
+    StrEditHookEntry, NULL, ( APTR ) 0xff525421
 };
 
 /****************************************************************************************/
@@ -394,7 +395,7 @@ ULONG REGARGS CheckGadgetKey (int code, int qual, char *key,
     ev.ie_Code = code;
     /* Ignore alt qualifier */
     ev.ie_Qualifier = qual & ~(IEQUALIFIER_LALT|IEQUALIFIER_RALT);
-    RawKeyConvert (&ev, key, 1, NULL);
+    RawKeyConvert (&ev, AROS_STRPTR_BUFFER(key), 1, NULL);
     *key = ToUpper (*key);
 
     if (!(qual & IEQUALIFIER_REPEAT)) {

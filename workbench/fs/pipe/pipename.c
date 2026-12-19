@@ -10,6 +10,7 @@
 **		07-Feb-87	Added conditional compilation for autoname.
 */
 #include   <string.h>	/* For strncpy */
+#include <aros/text.h>
 
 #include   <libraries/dos.h>
 #include   <libraries/dosextens.h>
@@ -151,7 +152,7 @@ unsigned       maxsize;
 
 {
 #ifdef AROS_FAST_BSTR
-  strncpy(str, BSTRp, maxsize);
+  strncpy(str, AROS_CHAR_BUFFER(BSTRp), maxsize);
   str[maxsize-1] = 0;
 #else
   register int   i;
@@ -184,7 +185,7 @@ unsigned       maxsize;
 
 {
 #ifdef AROS_FAST_BSTR
-  strncpy(BSTRp, str, maxsize);
+  strncpy(AROS_CHAR_BUFFER(BSTRp), str, maxsize);
   BSTRp[maxsize-1] = 0;
 #else
   register char  *bp;
@@ -218,7 +219,7 @@ unsigned       maxsize;
   register char  *bp;
   register int   i, limit;
 
-  bp= BSTRp + 1;
+  bp= AROS_CHAR_BUFFER(BSTRp + 1);
 
   limit= maxsize - 1;
 

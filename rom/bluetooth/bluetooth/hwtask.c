@@ -19,6 +19,7 @@
  */
 
 #include "debug.h"
+#include <aros/text.h>
 
 #include "hwtask.h"
 #include "aes128.h"
@@ -238,7 +239,7 @@ static BOOL bSetDeviceName(struct BtHWCore *hc, struct BtDevice *bd, const UBYTE
     if(!len) {
         return(FALSE);
     }
-    if(bd->bd_OrigName && (strlen(bd->bd_OrigName) == len) && !memcmp(bd->bd_OrigName, name, len)) {
+    if(bd->bd_OrigName && (strlen(AROS_CSTR(bd->bd_OrigName)) == len) && !memcmp(bd->bd_OrigName, name, len)) {
         return(FALSE);
     }
     newname = btAllocVec(len + 1);
@@ -248,8 +249,8 @@ static BOOL bSetDeviceName(struct BtHWCore *hc, struct BtDevice *bd, const UBYTE
     CopyMem((APTR) name, newname, len);
     newname[len] = 0;
     bStripString(BluetoothBase, newname);
-    custom = (bd->bd_Name && bd->bd_OrigName && strcmp(bd->bd_Name, bd->bd_OrigName)) ? TRUE : FALSE;
-    if(bd->bd_Name && !bd->bd_OrigName && strcmp(bd->bd_Name, (STRPTR) bd->bd_AddrString)) {
+    custom = (bd->bd_Name && bd->bd_OrigName && strcmp(AROS_CSTR(bd->bd_Name), AROS_CSTR(bd->bd_OrigName))) ? TRUE : FALSE;
+    if(bd->bd_Name && !bd->bd_OrigName && strcmp(AROS_CSTR(bd->bd_Name), AROS_CSTR((STRPTR) bd->bd_AddrString))) {
         /* name came from the config -> custom */
         custom = TRUE;
     }
@@ -258,7 +259,7 @@ static BOOL bSetDeviceName(struct BtHWCore *hc, struct BtDevice *bd, const UBYTE
     if(!custom) {
         btFreeVec(bd->bd_Name);
         bd->bd_Name = btCopyStr(newname);
-        bd->bd_Node.ln_Name = bd->bd_Name;
+        bd->bd_Node.ln_Name = AROS_CHAR_BUFFER(bd->bd_Name);
     }
     return(TRUE);
 }
@@ -319,12 +320,12 @@ static BOOL bNoteDevice(struct BtHWCore *hc, const UBYTE *addr, UBYTE addrtype, 
         CopyMem((APTR) addr, bd->bd_Address.bd_Addr, 6);
         bd->bd_AddrType = addrtype;
         bAddrToStr(bd->bd_Address.bd_Addr, (STRPTR) bd->bd_AddrString);
-        bd->bd_IDString = btCopyStrFmt("BT:%s", bd->bd_AddrString);
+        bd->bd_IDString = btCopyStrFmt(AROS_CONST_STRPTR("BT:%s"), bd->bd_AddrString);
         bApplyDevConfig(BluetoothBase, bd);
         if(!bd->bd_Name) {
             bd->bd_Name = btCopyStr((STRPTR) bd->bd_AddrString);
         }
-        bd->bd_Node.ln_Name = bd->bd_Name;
+        bd->bd_Node.ln_Name = AROS_CHAR_BUFFER(bd->bd_Name);
         isnew = TRUE;
     } else {
         btLockWriteDevice(bd);
@@ -376,7 +377,7 @@ static BOOL bNoteDevice(struct BtHWCore *hc, const UBYTE *addr, UBYTE addrtype, 
     btUnlockBase();
     if(isnew) {
         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                       "Found %s device %s (%s).", isle ? "LE" : "classic",
+                       ((UBYTE[]){"Found %s device %s (%s)."}), isle ? "LE" : "classic",
                        bd->bd_Name, bd->bd_AddrString);
         btSendEvent(BEHMB_ADDDEVICE, bd, NULL);
     } else if(changed) {
@@ -563,7 +564,7 @@ static void bScanDiagDump(struct BtHWCore *hc)
     }
     if(!(fh = Open("SYS:BluetoothScan.log", MODE_READWRITE))) {
         btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                       "%s/%ld: could not open SYS:BluetoothScan.log for the scan diagnostics.",
+                       ((UBYTE[]){"%s/%ld: could not open SYS:BluetoothScan.log for the scan diagnostics."}),
                        bth->bth_DevName, bth->bth_Unit);
         return;
     }
@@ -572,7 +573,7 @@ static void bScanDiagDump(struct BtHWCore *hc)
     snprintf(line, sizeof(line),
              "==== scan on %s/%lu  day %ld %02ld:%02ld  controller %s LMP 0x%04lx  reports: LE legacy=%lu ext=%lu other=%lu scanrsp=%lu classic=%lu  dropped(RPA rule)=%lu  addresses=%u overflow=%lu\n",
              bth->bth_DevName, (unsigned long) bth->bth_Unit, (long) ds.ds_Days, (long)(ds.ds_Minute / 60), (long)(ds.ds_Minute % 60),
-             btNumToStr(BNTS_MANUFACTURER, bth->bth_ManufacturerID, "?"), (unsigned long) bth->bth_LMPSubversion,
+             btNumToStr(BNTS_MANUFACTURER, bth->bth_ManufacturerID, ((UBYTE[]){"?"})), (unsigned long) bth->bth_LMPSubversion,
              (unsigned long) hc->hc_DiagAdvLegacy, (unsigned long) hc->hc_DiagAdvExt, (unsigned long) hc->hc_DiagAdvOther,
              (unsigned long) hc->hc_DiagScanRsp, (unsigned long) hc->hc_DiagInqResults, (unsigned long) hc->hc_DiagDropped,
              (unsigned) hc->hc_ScanDiagCount, (unsigned long) hc->hc_ScanDiagOverflow);
@@ -615,7 +616,7 @@ static void bScanDiagDump(struct BtHWCore *hc)
     FPuts(fh, line);
     Close(fh);
     btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                   "%s/%ld: scan diagnostics: %ld addresses seen, %ld private-address devices unlisted (%ld of them discoverable) - details in SYS:BluetoothScan.log",
+                   ((UBYTE[]){"%s/%ld: scan diagnostics: %ld addresses seen, %ld private-address devices unlisted (%ld of them discoverable) - details in SYS:BluetoothScan.log"}),
                    bth->bth_DevName, bth->bth_Unit, (ULONG) hc->hc_ScanDiagCount, rpa_droppedonly, rpa_discoverable);
 }
 /* \\\ */
@@ -664,8 +665,8 @@ static void bInquiryStatusCB(struct bt_cmdq_completion *completion, void *user_d
     if((completion->result != BT_CMDQ_RESULT_COMPLETE) || completion->status) {
         struct BtBase *BluetoothBase = hc->hc_Base;
         btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                       "Inquiry failed: %s (%ld).",
-                       btNumToStr(BNTS_HCISTATUS, completion->status, "unknown"), completion->status);
+                       ((UBYTE[]){"Inquiry failed: %s (%ld)."}),
+                       btNumToStr(BNTS_HCISTATUS, completion->status, ((UBYTE[]){"unknown"})), completion->status);
         hc->hc_InqActive = FALSE;
         bStartDiscoveryPhase(hc);
     }
@@ -730,7 +731,7 @@ static void bFinishDiscovery(struct BtHWCore *hc)
            All zero => the controller reported nothing (init/transport/firmware);
            adv-ext>0 => it speaks BT 5/6 extended reports. */
         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                       "%s/%ld: discovery finished - %ld known; results: LE legacy=%ld, LE ext=%ld, LE other=%ld, classic=%ld.",
+                       ((UBYTE[]){"%s/%ld: discovery finished - %ld known; results: LE legacy=%ld, LE ext=%ld, LE other=%ld, classic=%ld."}),
                        bth->bth_DevName, bth->bth_Unit, bth->bth_NumDevices,
                        hc->hc_DiagAdvLegacy, hc->hc_DiagAdvExt, hc->hc_DiagAdvOther, hc->hc_DiagInqResults);
         if(BluetoothBase->bt_Flags & BTF_KLOG) {
@@ -753,21 +754,21 @@ static void bScanCmdLog(struct BtHWCore *hc, struct bt_cmdq_completion *completi
     struct BtBase *BluetoothBase = hc->hc_Base;
     if((completion->result != BT_CMDQ_RESULT_COMPLETE) || completion->status) {
         btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                       "%s/%ld: %s FAILED: %s (0x%02lx).",
+                       ((UBYTE[]){"%s/%ld: %s FAILED: %s (0x%02lx)."}),
                        hc->hc_Hardware->bth_DevName, hc->hc_Hardware->bth_Unit, (STRPTR) what,
                        (completion->result == BT_CMDQ_RESULT_TIMEOUT) ? (STRPTR) "timeout" :
-                       btNumToStr(BNTS_HCISTATUS, completion->status, "unknown"),
+                       btNumToStr(BNTS_HCISTATUS, completion->status, ((UBYTE[]){"unknown"})),
                        (ULONG) completion->status);
     } else {
         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                       "%s/%ld: %s ok.",
+                       ((UBYTE[]){"%s/%ld: %s ok."}),
                        hc->hc_Hardware->bth_DevName, hc->hc_Hardware->bth_Unit, (STRPTR) what);
     }
 }
 static void bScanParamCB(struct bt_cmdq_completion *completion, void *user_data)
-{ bScanCmdLog((struct BtHWCore *) user_data, completion, "LE Set Scan Parameters"); }
+{ bScanCmdLog((struct BtHWCore *) user_data, completion, AROS_CONST_STRPTR("LE Set Scan Parameters")); }
 static void bScanEnableCB(struct bt_cmdq_completion *completion, void *user_data)
-{ bScanCmdLog((struct BtHWCore *) user_data, completion, "LE Set Scan Enable"); }
+{ bScanCmdLog((struct BtHWCore *) user_data, completion, AROS_CONST_STRPTR("LE Set Scan Enable")); }
 /* \\\ */
 
 /* *** background LE scan *** */
@@ -780,8 +781,8 @@ static void bBgScanCmdCB(struct bt_cmdq_completion *completion, void *user_data)
         struct BtBase *BluetoothBase = hc->hc_Base;
         hc->hc_BgScanActive = FALSE;
         btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                       "Background LE scan refused by the controller: %s (%ld).",
-                       btNumToStr(BNTS_HCISTATUS, completion->status, "unknown"), completion->status);
+                       ((UBYTE[]){"Background LE scan refused by the controller: %s (%ld)."}),
+                       btNumToStr(BNTS_HCISTATUS, completion->status, ((UBYTE[]){"unknown"})), completion->status);
     }
 }
 /* \\\ */
@@ -897,7 +898,7 @@ static void bLECapsEvaluate(struct BtHWCore *hc)
     bth->bth_LEListsDirty = TRUE;
     if(bth->bth_Flags & BTHF_LE) {
         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                       "%s/%ld: LE reconnect by %s (accept list %ld, resolving list %ld, secure connections %s).",
+                       ((UBYTE[]){"%s/%ld: LE reconnect by %s (accept list %ld, resolving list %ld, secure connections %s)."}),
                        bth->bth_DevName, bth->bth_Unit,
                        (bth->bth_LEReconnect == BTLR_RESOLVING) ? (STRPTR) "the controller, resolving private addresses" :
                        (bth->bth_LEReconnect == BTLR_ACCEPTLIST) ? (STRPTR) "the controller's accept list" :
@@ -1066,7 +1067,7 @@ static void bLEListsStep(struct BtHWCore *hc)
                          hc->hc_ResolvingOn ? "on" : "off"));
             if(hc->hc_ListsSkipped) {
                 btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                               "%s/%ld: accept list full (%ld slots) - %ld bonded device(s) will not reconnect by themselves.",
+                               ((UBYTE[]){"%s/%ld: accept list full (%ld slots) - %ld bonded device(s) will not reconnect by themselves."}),
                                bth->bth_DevName, bth->bth_Unit, (ULONG) bth->bth_AcceptListSize,
                                (ULONG) hc->hc_ListsSkipped);
             }
@@ -1096,9 +1097,9 @@ static void bListsStepCB(struct bt_cmdq_completion *completion, void *user_data)
         hc->hc_ResolvingOn = ok;
         if(!ok) {
             btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                           "%s/%ld: LE address resolution could not be enabled (%s) - private addresses are resolved by the host.",
+                           ((UBYTE[]){"%s/%ld: LE address resolution could not be enabled (%s) - private addresses are resolved by the host."}),
                            bth->bth_DevName, bth->bth_Unit,
-                           btNumToStr(BNTS_HCISTATUS, completion->status, "unknown"));
+                           btNumToStr(BNTS_HCISTATUS, completion->status, ((UBYTE[]){"unknown"})));
         }
         hc->hc_ListsStep = HCLS_CLEAR_WL;
         break;
@@ -1136,9 +1137,9 @@ static void bAutoConnCmdCB(struct bt_cmdq_completion *completion, void *user_dat
         hc->hc_AutoConnCancel = FALSE;
         bth->bth_LastHCIError = completion->status;
         btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                       "%s/%ld: the controller refused the accept-list auto-connect (%s) - falling back to host scanning.",
+                       ((UBYTE[]){"%s/%ld: the controller refused the accept-list auto-connect (%s) - falling back to host scanning."}),
                        bth->bth_DevName, bth->bth_Unit,
-                       btNumToStr(BNTS_HCISTATUS, completion->status, "unknown"));
+                       btNumToStr(BNTS_HCISTATUS, completion->status, ((UBYTE[]){"unknown"})));
         bth->bth_LEReconnect = BTLR_HOST;
         bBgScanSchedule(hc);
     }
@@ -1232,7 +1233,7 @@ static void bAutoConnUpdate(struct BtHWCore *hc)
             if(bAutoConnCandidate(bd) && bd->bd_CurAddrValid) {
                 rpa = TRUE;
                 btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                               "%s uses private addresses this controller cannot resolve - reconnecting by host scanning.",
+                               ((UBYTE[]){"%s uses private addresses this controller cannot resolve - reconnecting by host scanning."}),
                                bd->bd_Name);
                 break;
             }
@@ -1286,7 +1287,7 @@ static void bAutoConnUpdate(struct BtHWCore *hc)
             hc->hc_AutoConnArmed = TRUE;
             hc->hc_AutoConnFast = fast;
             btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                           "%s/%ld: controller auto-connect armed for %ld device(s) (%s duty).",
+                           ((UBYTE[]){"%s/%ld: controller auto-connect armed for %ld device(s) (%s duty)."}),
                            bth->bth_DevName, bth->bth_Unit, (ULONG) hc->hc_AcceptListCount,
                            fast ? (STRPTR) "reconnect" : (STRPTR) "watch");
         }
@@ -1338,12 +1339,12 @@ void bBgScanUpdate(struct BtHWCore *hc)
         hc->hc_BgScanActive = TRUE;
         hc->hc_BgScanFast = fast;
         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                       "%s/%ld: background LE scan on (%s duty).",
+                       ((UBYTE[]){"%s/%ld: background LE scan on (%s duty)."}),
                        bth->bth_DevName, bth->bth_Unit, fast ? (STRPTR) "reconnect" : (STRPTR) "watch");
     } else if(!want && hc->hc_BgScanActive) {
         bBgScanStop(hc);
         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                       "%s/%ld: background LE scan off.", bth->bth_DevName, bth->bth_Unit);
+                       ((UBYTE[]){"%s/%ld: background LE scan off."}), bth->bth_DevName, bth->bth_Unit);
     }
 }
 /* \\\ */
@@ -1447,7 +1448,7 @@ static LONG bStartDiscovery(struct BtHWCore *hc, struct BtDiscoveryParams *bdp)
     hc->hc_ScanDiagCount = 0;
     hc->hc_ScanDiagOverflow = 0;
     btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                   "%s/%ld: discovery started (classic=%s, LE=%s, %lds).",
+                   ((UBYTE[]){"%s/%ld: discovery started (classic=%s, LE=%s, %lds)."}),
                    bth->bth_DevName, bth->bth_Unit,
                    classic ? (STRPTR) "yes" : (STRPTR) "no",
                    le ? (STRPTR) "yes" : (STRPTR) "no", dur);
@@ -1743,7 +1744,7 @@ static void bHandleLEMeta(struct BtHWCore *hc, const UBYTE *params, ULONG len)
     if((subevent < 32) && !(hc->hc_DiagLESubeventMask & (1UL << subevent))) {
         hc->hc_DiagLESubeventMask |= (1UL << subevent);
         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                       "%s/%ld: first LE Meta subevent 0x%02lx (%s).",
+                       ((UBYTE[]){"%s/%ld: first LE Meta subevent 0x%02lx (%s)."}),
                        hc->hc_Hardware->bth_DevName, hc->hc_Hardware->bth_Unit, (ULONG) subevent,
                        (subevent == 0x02) ? (STRPTR) "legacy advertising report" :
                        (subevent == 0x0d) ? (STRPTR) "extended advertising report - BT 5/6" :
@@ -1850,7 +1851,7 @@ static void bHandleEvent(struct BtHWCore *hc, const UBYTE *data, ULONG len)
         struct BtBase *BluetoothBase = hc->hc_Base;
         hc->hc_Hardware->bth_ErrorCount++;
         btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname),
-                       "%s/%ld reported hardware error %02lx.",
+                       ((UBYTE[]){"%s/%ld reported hardware error %02lx."}),
                        hc->hc_Hardware->bth_DevName, hc->hc_Hardware->bth_Unit,
                        hdr.param_len ? params[0] : 0);
         btSendEvent(BEHMB_HARDWAREERROR, hc->hc_Hardware, NULL);
@@ -1895,7 +1896,6 @@ static void bSyncCmdCB(struct bt_cmdq_completion *completion, void *user_data)
 LONG bHciDoSync(struct BtHWCore *hc, UWORD opcode, CONST_APTR params, UWORD plen,
                 UBYTE *status, UBYTE *resp, UWORD *resplen, UWORD respmax)
 {
-    struct BtBase *BluetoothBase = hc->hc_Base;
     struct BtHardware *bth = hc->hc_Hardware;
     struct IOBTHCIReq *req;
     struct BTHCIEventMsg *bem;
@@ -1978,7 +1978,7 @@ static void bBringupCB(struct bt_cmdq_completion *completion, void *user_data)
                 ok ? "ok" : "failed", (ULONG) completion->status));
     if(!ok) {
         btAddErrorMsg(optional ? RETURN_WARN : RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname),
-                       "%s/%ld: init step %ld -> %s (0x%02lx).",
+                       ((UBYTE[]){"%s/%ld: init step %ld -> %s (0x%02lx)."}),
                        bth->bth_DevName, bth->bth_Unit, (ULONG) hc->hc_BringupStep,
                        (completion->result == BT_CMDQ_RESULT_TIMEOUT) ? (STRPTR) "timeout" : (STRPTR) "error",
                        (ULONG) completion->status);
@@ -1987,10 +1987,10 @@ static void bBringupCB(struct bt_cmdq_completion *completion, void *user_data)
         bth->bth_LastHCIError = completion->status;
         if(!optional) {
             btAddErrorMsg(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname),
-                           "%s/%ld: initialisation failed at step %ld (%s).",
+                           ((UBYTE[]){"%s/%ld: initialisation failed at step %ld (%s)."}),
                            bth->bth_DevName, bth->bth_Unit, hc->hc_BringupStep,
                            (completion->result == BT_CMDQ_RESULT_TIMEOUT) ? (STRPTR) "timeout" :
-                           btNumToStr(BNTS_HCISTATUS, completion->status, "unknown"));
+                           btNumToStr(BNTS_HCISTATUS, completion->status, ((UBYTE[]){"unknown"})));
             hc->hc_BringupFailed = TRUE;
             hc->hc_BringupDone = TRUE;
             return;
@@ -2271,7 +2271,7 @@ static void bBringupStep(struct BtHWCore *hc)
             params[0] = ((bth->bth_Flags & BTHF_DISCOVERABLE) ? 1 : 0) | ((bth->bth_Flags & BTHF_CONNECTABLE) ? 2 : 0);
             len = 1;
             btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                           "%s/%ld: %sdiscoverable, %sconnectable.", bth->bth_DevName, bth->bth_Unit,
+                           ((UBYTE[]){"%s/%ld: %sdiscoverable, %sconnectable."}), bth->bth_DevName, bth->bth_Unit,
                            (params[0] & 1) ? (STRPTR) "" : (STRPTR) "not ",
                            (params[0] & 2) ? (STRPTR) "" : (STRPTR) "not ");
             break;
@@ -2283,12 +2283,12 @@ static void bBringupStep(struct BtHWCore *hc)
                 hc->hc_LEACLCredits = bth->bth_LEACLNumPkts;
                 bth->bth_State = BHS_READY;
                 btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                               "%s/%ld: controller re-initialised on the new firmware.",
+                               ((UBYTE[]){"%s/%ld: controller re-initialised on the new firmware."}),
                                bth->bth_DevName, bth->bth_Unit);
             }
             bLECapsEvaluate(hc);
             btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                           "%s/%ld: bring-up complete - HCI %ld.%ld LMP %ld.%ld, %s%s%s, addr %s.",
+                           ((UBYTE[]){"%s/%ld: bring-up complete - HCI %ld.%ld LMP %ld.%ld, %s%s%s, addr %s."}),
                            bth->bth_DevName, bth->bth_Unit,
                            (ULONG) bth->bth_HCIVersion, (ULONG) bth->bth_HCIRevision,
                            (ULONG) bth->bth_LMPVersion, (ULONG) bth->bth_LMPSubversion,
@@ -2379,7 +2379,7 @@ void bHandleChannel(LIBBASETYPEPTR BluetoothBase, struct BtHardware *bth, struct
             }
             memset(params, 0, 248);
             if(name) {
-                strncpy((char *) params, name, 247);
+                strncpy((char *) params, AROS_CSTR(name), 247);
             }
             bSetNameBuf(bth, params);
             bSubmitCmd(hc, HC_OP_WRITE_LOCAL_NAME, params, 248, bIgnoreCompletion, hc);
@@ -2404,7 +2404,7 @@ void bHandleChannel(LIBBASETYPEPTR BluetoothBase, struct BtHardware *bth, struct
             }
             params[0] = (bch->bch_Value ? 1 : 0) | (bch->bch_Index ? 2 : 0);
             btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                           "%s/%ld: %sdiscoverable, %sconnectable.", bth->bth_DevName, bth->bth_Unit,
+                           ((UBYTE[]){"%s/%ld: %sdiscoverable, %sconnectable."}), bth->bth_DevName, bth->bth_Unit,
                            (params[0] & 1) ? (STRPTR) "" : (STRPTR) "not ",
                            (params[0] & 2) ? (STRPTR) "" : (STRPTR) "not ");
             bSubmitCmd(hc, HC_OP_WRITE_SCAN_ENABLE, params, 1, bIgnoreCompletion, hc);
@@ -2442,7 +2442,7 @@ void bHandleChannel(LIBBASETYPEPTR BluetoothBase, struct BtHardware *bth, struct
                 bth->bth_LEListsDirty = TRUE;
                 bStoreDevConfig(BluetoothBase, bd, TRUE);
                 btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                               "Device %s registered.", bd->bd_Name);
+                               ((UBYTE[]){"Device %s registered."}), bd->bd_Name);
                 btSendEvent(BEHMB_DEVICEREGISTERED, bd, NULL);
             } else {
                 btUnlockDevice(bd);
@@ -2464,7 +2464,7 @@ void bHandleChannel(LIBBASETYPEPTR BluetoothBase, struct BtHardware *bth, struct
                 bth->bth_LEListsDirty = TRUE;
                 bStoreDevConfig(BluetoothBase, bd, TRUE);
                 btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                               "Device %s unregistered.", bd->bd_Name);
+                               ((UBYTE[]){"Device %s unregistered."}), bd->bd_Name);
                 /* bindings are released by the event handler task */
                 btSendEvent(BEHMB_DEVICEUNREGISTERED, bd, NULL);
             } else {
@@ -2505,9 +2505,8 @@ void bHandleChannel(LIBBASETYPEPTR BluetoothBase, struct BtHardware *bth, struct
 /* *** task *** */
 
 /* /// "bOpenHCIDevice()" */
-static LONG bOpenHCIDevice(struct BtHWCore *hc)
+static LONG bOpenHCIDevice(const struct BtHWCore *hc)
 {
-    struct BtBase *BluetoothBase = hc->hc_Base;
     struct BtHardware *bth = hc->hc_Hardware;
     STRPTR devname = bth->bth_DevName;
     LONG ioerr = -1;
@@ -2829,9 +2828,9 @@ static void bHandleDevReply(struct BtHWCore *hc, struct IOBTHCIReq *req)
             if(req->iobt_Req.io_Error) {
                 bth->bth_ErrorCount++;
                 btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                               "%s/%ld: HCI command transmission failed: %s (%ld).",
+                               ((UBYTE[]){"%s/%ld: HCI command transmission failed: %s (%ld)."}),
                                bth->bth_DevName, bth->bth_Unit,
-                               btNumToStr(BNTS_IOERR, req->iobt_Req.io_Error, "unknown"), req->iobt_Req.io_Error);
+                               btNumToStr(BNTS_IOERR, req->iobt_Req.io_Error, ((UBYTE[]){"unknown"})), req->iobt_Req.io_Error);
             }
             return;
         }
@@ -2957,7 +2956,7 @@ AROS_UFH0(void, bHWTask)
                 hc->hc_EventPortAdded = hc->hc_CtlReq->iobt_Req.io_Error ? FALSE : TRUE;
                 if(!hc->hc_EventPortAdded) {
                     btAddErrorMsg(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname),
-                                   "%s/%ld does not accept an event message port (%ld).",
+                                   ((UBYTE[]){"%s/%ld does not accept an event message port (%ld)."}),
                                    bth->bth_DevName, bth->bth_Unit, hc->hc_CtlReq->iobt_Req.io_Error);
                 }
 
@@ -2996,7 +2995,7 @@ AROS_UFH0(void, bHWTask)
                         hc->hc_FirmwarePending = FALSE;
                         if(bDoFirmware(hc)) {
                             btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                                           "%s/%ld: firmware loaded during bring-up - re-initialising the controller.",
+                                           ((UBYTE[]){"%s/%ld: firmware loaded during bring-up - re-initialising the controller."}),
                                            bth->bth_DevName, bth->bth_Unit);
                             hc->hc_Reinit = TRUE;
                             hc->hc_BringupStep = HCB_RESET;
@@ -3032,11 +3031,11 @@ AROS_UFH0(void, bHWTask)
                     hc->hc_LEACLCredits = bth->bth_LEACLNumPkts;
                     bth->bth_State = BHS_READY;
                     btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                                   "%s/%ld ready: %s, HCI %s, LMP %s (%s), %s%s.",
+                                   ((UBYTE[]){"%s/%ld ready: %s, HCI %s, LMP %s (%s), %s%s."}),
                                    bth->bth_DevName, bth->bth_Unit, bth->bth_AddrString,
-                                   btNumToStr(BNTS_LMPVERSION, bth->bth_HCIVersion, "?"),
-                                   btNumToStr(BNTS_LMPVERSION, bth->bth_LMPVersion, "?"),
-                                   btNumToStr(BNTS_MANUFACTURER, bth->bth_ManufacturerID, "unknown vendor"),
+                                   btNumToStr(BNTS_LMPVERSION, bth->bth_HCIVersion, ((UBYTE[]){"?"})),
+                                   btNumToStr(BNTS_LMPVERSION, bth->bth_LMPVersion, ((UBYTE[]){"?"})),
+                                   btNumToStr(BNTS_MANUFACTURER, bth->bth_ManufacturerID, ((UBYTE[]){"unknown vendor"})),
                                    (bth->bth_Flags & BTHF_CLASSIC) ? "BR/EDR" : "",
                                    (bth->bth_Flags & BTHF_LE) ? ((bth->bth_Flags & BTHF_CLASSIC) ? " + LE" : "LE") : "");
                     KPRINTF(10, ("%s ready!\n", thistask->tc_Node.ln_Name));
@@ -3079,7 +3078,7 @@ AROS_UFH0(void, bHWTask)
                             hc->hc_FirmwarePending = FALSE;
                             if(bDoFirmware(hc)) {
                                 btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                                               "%s/%ld: firmware loaded during bring-up - re-initialising the controller.",
+                                               ((UBYTE[]){"%s/%ld: firmware loaded during bring-up - re-initialising the controller."}),
                                                bth->bth_DevName, bth->bth_Unit);
                                 hc->hc_Reinit = TRUE;
                                 hc->hc_BringupStep = HCB_RESET;
@@ -3097,7 +3096,7 @@ AROS_UFH0(void, bHWTask)
                                bring-up again from Reset. */
                             if(bDoFirmware(hc)) {
                                 btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                                               "%s/%ld: firmware loaded after bring-up - re-initialising the controller.",
+                                               ((UBYTE[]){"%s/%ld: firmware loaded after bring-up - re-initialising the controller."}),
                                                bth->bth_DevName, bth->bth_Unit);
                                 bth->bth_State = BHS_STARTING;
                                 hc->hc_Reinit = TRUE;
@@ -3156,12 +3155,12 @@ AROS_UFH0(void, bHWTask)
                     btDelayMS(100);
                     if(++cnt == 50) {
                         btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                                       "There are still %ld IORequests pending, before unit can go down. Driver buggy?",
+                                       ((UBYTE[]){"There are still %ld IORequests pending, before unit can go down. Driver buggy?"}),
                                        bth->bth_MsgCount);
                     }
                     if(cnt == 300) {
                         btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                                       "Okay, I've waited long enough, sod these %ld IORequests.",
+                                       ((UBYTE[]){"Okay, I've waited long enough, sod these %ld IORequests."}),
                                        bth->bth_MsgCount);
                         bth->bth_MsgCount = 0;
                         break;
@@ -3176,8 +3175,8 @@ AROS_UFH0(void, bHWTask)
                 CloseDevice((struct IORequest *) bth->bth_RootIOReq);
             } else {
                 btAddErrorMsg(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname),
-                               "Opening %s unit %ld failed %s (%ld).",
-                               bth->bth_DevName, bth->bth_Unit, btNumToStr(BNTS_IOERR, ioerr, "unknown"), ioerr);
+                               ((UBYTE[]){"Opening %s unit %ld failed %s (%ld)."}),
+                               bth->bth_DevName, bth->bth_Unit, btNumToStr(BNTS_IOERR, ioerr, ((UBYTE[]){"unknown"})), ioerr);
             }
             bFreeCore(BluetoothBase, hc);
             bth->bth_Core = NULL;

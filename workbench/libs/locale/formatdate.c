@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
 
 #include "locale_intern.h"
+#include <aros/text.h>
 #include <exec/types.h>
 #include <utility/hooks.h>
 #include <utility/date.h>
@@ -395,5 +396,5 @@ VOID PrintDigits(UWORD number, char fill, UWORD len,
         _WriteChar(fill, hook, locale);
     }
 
-    _WriteString((char *)ptr, hook, locale);
+    _WriteString(AROS_CONST_STRPTR((char *)ptr), hook, locale);
 }

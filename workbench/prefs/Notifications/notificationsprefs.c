@@ -6,6 +6,11 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE text33bpopUps[] = "\33bPop-ups";
+static UBYTE text33bapplication[] = "\33bApplication";
+
 #include <exec/memory.h>
 #include <dos/dos.h>
 #include <libraries/mui.h>
@@ -34,7 +39,7 @@ struct Library *ApplicationBase;
 static CONST_STRPTR positions[] = NPREFS_POSITIONS;
 static CONST_STRPTR position_labels[] =
 {
-    "Bottom right", "Bottom left", "Top right", "Top left", NULL
+    AROS_CONST_STRPTR("Bottom right"), AROS_CONST_STRPTR("Bottom left"), AROS_CONST_STRPTR("Top right"), AROS_CONST_STRPTR("Top left"), NULL
 };
 
 struct AppItem
@@ -98,13 +103,14 @@ static AROS_UFH3(void, AppDisplay,
     (void)h;
     if (item)
     {
-        array[0] = item->ai_Shown ? "Shown" : "\33bHidden";
+        static UBYTE shown[] = "Shown", hidden[] = "\33bHidden";
+        array[0] = item->ai_Shown ? shown : hidden;
         array[1] = item->ai_Name;
     }
     else
     {
-        array[0] = "\33bPop-ups";
-        array[1] = "\33bApplication";
+        array[0] = text33bpopUps;
+        array[1] = text33bapplication;
     }
 
     AROS_USERFUNC_EXIT
@@ -146,7 +152,7 @@ static void AddApp(Object *list, CONST_STRPTR name, BOOL shown)
             return;
     }
     item.ai_Shown = shown;
-    strncpy(item.ai_Name, name, sizeof(item.ai_Name) - 1);
+    strncpy(AROS_CHAR_BUFFER(item.ai_Name), AROS_CSTR(name), sizeof(item.ai_Name) - 1);
     item.ai_Name[sizeof(item.ai_Name) - 1] = '\0';
     DoMethod(list, MUIM_List_InsertSingle, (IPTR)&item, MUIV_List_Insert_Sorted);
 }
@@ -241,16 +247,16 @@ static void Gadgets2Prefs(struct NotifyEditor_DATA *data, PrefsObject *dict)
     struct AppItem *e;
     LONG i;
 
-    SetString(dict, NPK_POSITION, positions[XGET(data->position, MUIA_Cycle_Active)]);
-    SetNumber(dict, NPK_DISPLAYTIME, XGET(data->time, MUIA_Numeric_Value), FALSE);
-    SetNumber(dict, NPK_MAXVISIBLE, XGET(data->maxvisible, MUIA_Numeric_Value), FALSE);
-    SetNumber(dict, NPK_WIDTH, XGET(data->width, MUIA_Numeric_Value), FALSE);
-    SetNumber(dict, NPK_HOLDAWAY, XGET(data->holdaway, MUIA_Selected), TRUE);
-    SetNumber(dict, NPK_DND, XGET(data->dnd, MUIA_Selected), TRUE);
-    SetNumber(dict, NPK_BEEP, XGET(data->beep, MUIA_Selected), TRUE);
-    SetNumber(dict, NPK_SOUNDS, XGET(data->sounds, MUIA_Selected), TRUE);
-    SetString(dict, NPK_DEFSOUND, (STRPTR)XGET(data->defsound, MUIA_String_Contents));
-    SetNumber(dict, NPK_LOG, XGET(data->log, MUIA_Selected), TRUE);
+    SetString(dict, AROS_CONST_STRPTR(NPK_POSITION), positions[XGET(data->position, MUIA_Cycle_Active)]);
+    SetNumber(dict, AROS_CONST_STRPTR(NPK_DISPLAYTIME), XGET(data->time, MUIA_Numeric_Value), FALSE);
+    SetNumber(dict, AROS_CONST_STRPTR(NPK_MAXVISIBLE), XGET(data->maxvisible, MUIA_Numeric_Value), FALSE);
+    SetNumber(dict, AROS_CONST_STRPTR(NPK_WIDTH), XGET(data->width, MUIA_Numeric_Value), FALSE);
+    SetNumber(dict, AROS_CONST_STRPTR(NPK_HOLDAWAY), XGET(data->holdaway, MUIA_Selected), TRUE);
+    SetNumber(dict, AROS_CONST_STRPTR(NPK_DND), XGET(data->dnd, MUIA_Selected), TRUE);
+    SetNumber(dict, AROS_CONST_STRPTR(NPK_BEEP), XGET(data->beep, MUIA_Selected), TRUE);
+    SetNumber(dict, AROS_CONST_STRPTR(NPK_SOUNDS), XGET(data->sounds, MUIA_Selected), TRUE);
+    SetString(dict, AROS_CONST_STRPTR(NPK_DEFSOUND), (STRPTR)XGET(data->defsound, MUIA_String_Contents));
+    SetNumber(dict, AROS_CONST_STRPTR(NPK_LOG), XGET(data->log, MUIA_Selected), TRUE);
 
     /* Only the hidden ones need remembering; anything else is shown. */
     if ((apps = PrefsDictionary(NULL, NULL, ALPO_Alloc, 0, TAG_DONE)))

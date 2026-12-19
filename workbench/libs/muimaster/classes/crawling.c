@@ -165,7 +165,7 @@ IPTR Crawling__MUIM_HandleEvent(struct IClass *cl, Object *obj,
                 get(obj, MUIA_Virtgroup_Top, &virty);
                 get(obj, MUIA_Virtgroup_Height, &virth);
 
-                if (virth >= _mheight(obj))
+                if (_mheight(obj) >= 0 && virth >= (IPTR)_mheight(obj))
                 {
                     virty++;
                     if (virty + _mheight(obj) > virth)

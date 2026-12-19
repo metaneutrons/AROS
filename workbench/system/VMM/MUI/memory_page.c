@@ -1,4 +1,5 @@
 #include "defs.h"
+#include <aros/text.h>
 
 static const char *Policies [4];
 static const char *PagingDevice [4];
@@ -209,19 +210,19 @@ InitHook (&DestructHook, (HOOKFUNC)DestructFunc);
 InitHook (&DisplayHook, (HOOKFUNC)DisplayFunc);
 InitHook (&List2StrHook, (HOOKFUNC)List2StrFunc);
 
-Policies [0] = _(msgFixedSize);
-Policies [1] = _(msgDynamic);
-Policies [2] = _(msgRestrictedDynamic);
+Policies [0] = AROS_CSTR(_(msgFixedSize));
+Policies [1] = AROS_CSTR(_(msgDynamic));
+Policies [2] = AROS_CSTR(_(msgRestrictedDynamic));
 Policies [3] = NULL;
 
-PagingDevice [0] = _(msgFile);
-PagingDevice [1] = _(msgDevice);
-PagingDevice [2] = _(msgPseudoPart);
+PagingDevice [0] = AROS_CSTR(_(msgFile));
+PagingDevice [1] = AROS_CSTR(_(msgDevice));
+PagingDevice [2] = AROS_CSTR(_(msgPseudoPart));
 PagingDevice [3] = NULL;
 
-MemoryOptions [0] = _(msgAny);
-MemoryOptions [1] = _(msgChip);
-MemoryOptions [2] = _(msgFast);
+MemoryOptions [0] = AROS_CSTR(_(msgAny));
+MemoryOptions [1] = AROS_CSTR(_(msgChip));
+MemoryOptions [2] = AROS_CSTR(_(msgFast));
 MemoryOptions [3] = NULL;
 
 GR_File = PopaslObject,

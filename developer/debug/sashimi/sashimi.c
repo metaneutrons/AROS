@@ -14,6 +14,28 @@
 #define __TIMER_NOLIBBASE__
 
 #include <exec/execbase.h>
+#include <aros/text.h>
+
+static UBYTE textVerSashimi162061999RN[] = "$VER: Sashimi 1.6 (20.6.1999)\r\n";
+static UBYTE textSashimiResource[] = "sashimi.resource";
+static UBYTE textTSashimiOut[] = "T:sashimi.out";
+static UBYTE textCon020640100SashimiCtrlEEmptyCtrlFFileCt[] = "CON:0/20/640/100/Sashimi  [Ctrl]+E=Empty  [Ctrl]+F=File  [Ctrl]+D=Reset console/AUTO/CLOSE/WAIT/INACTIVE";
+static UBYTE textLine119[] = "RECOVER/K,"
+    "ON/S,"
+    "BUFK/N,"
+    "BUFFERSIZE/N,"
+    "NOPROMPT/S,"
+    "QUIET/S,"
+    "ASKEXIT/S,"
+    "ASKSAVE/S,"
+    "TIMERON/S,"
+    "CONSOLE/S,"
+    "WINDOW/K,"
+    "OFF/S,"
+    "SAVE/S,"
+    "SAVEAS/K,"
+    "EMPTY/S";
+
 #include <exec/memory.h>
 
 #include <devices/timer.h>
@@ -39,7 +61,7 @@
 
 /****************************************************************************/
 
-STRPTR Version = "$VER: Sashimi 1.6 (20.6.1999)\r\n";
+STRPTR Version = textVerSashimi162061999RN;
 
 /****************************************************************************/
 
@@ -117,21 +139,7 @@ STATIC struct
 } ShellArguments;
 
 STATIC const STRPTR ShellTemplate =
-    "RECOVER/K,"
-    "ON/S,"
-    "BUFK/N,"
-    "BUFFERSIZE/N,"
-    "NOPROMPT/S,"
-    "QUIET/S,"
-    "ASKEXIT/S,"
-    "ASKSAVE/S,"
-    "TIMERON/S,"
-    "CONSOLE/S,"
-    "WINDOW/K,"
-    "OFF/S,"
-    "SAVE/S,"
-    "SAVEAS/K,"
-    "EMPTY/S";
+    textLine119;
 
 /****************************************************************************/
 
@@ -168,7 +176,7 @@ struct SashimiResource
     UBYTE            sr_FIFO[1];            /* The message buffer */
 };
 
-STATIC const STRPTR SashimiResourceName = "sashimi.resource";
+STATIC const STRPTR SashimiResourceName = textSashimiResource;
 STATIC struct SashimiResource * GlobalSashimiResource;
 
 /****************************************************************************/
@@ -250,7 +258,7 @@ ReadFIFOChars(struct SashimiResource * sr,UBYTE * buffer,LONG maxChars)
     {
         LONG howMany;
 
-        if(maxChars > sr->sr_FIFOBytesStored)
+        if(maxChars > 0 && (ULONG)maxChars > sr->sr_FIFOBytesStored)
             maxChars = sr->sr_FIFOBytesStored;
 
         do
@@ -260,7 +268,7 @@ ReadFIFOChars(struct SashimiResource * sr,UBYTE * buffer,LONG maxChars)
              * end of it. We don't read more than these
              * few characters in one go.
              */
-            howMany = min(maxChars,sr->sr_FIFOTotalSize - sr->sr_FIFOReadIndex);
+            howMany = min((ULONG)maxChars,sr->sr_FIFOTotalSize - sr->sr_FIFOReadIndex);
 
             memcpy(buffer,&sr->sr_FIFO[sr->sr_FIFOReadIndex],howMany);
 
@@ -610,19 +618,19 @@ SaveBuffer(const STRPTR name,struct SashimiResource * sr,LONG mode)
         {
             if(mode == MODE_Recovery)
             {
-                if(FPrintf(file,"RECOVERY WARNING - Data may have been damaged\n") < 0)
+                if(FPrintf(file,AROS_CONST_STRPTR("RECOVERY WARNING - Data may have been damaged\n")) < 0)
                     error = IoErr();
             }
 
             if(error == OK && overrun)
             {
-                if(FPrintf(file,"BUFFER WAS OVERRUN - Data may have been lost\n") < 0)
+                if(FPrintf(file,AROS_CONST_STRPTR("BUFFER WAS OVERRUN - Data may have been lost\n")) < 0)
                     error = IoErr();
             }
 
             if(error == OK && wrapped)
             {
-                if(FPrintf(file,"BUFFER WRAPPED - This is the most recent captured data\n\n") < 0)
+                if(FPrintf(file,AROS_CONST_STRPTR("BUFFER WRAPPED - This is the most recent captured data\n\n")) < 0)
                     error = IoErr();
             }
 
@@ -673,7 +681,7 @@ Recover(const STRPTR fileName)
     void *ExecLockBase = OpenResource("execlock.resource");
 #endif
 
-    Printf("Trying to recover old Sashimi buffer... ");
+    Printf(AROS_CONST_STRPTR("Trying to recover old Sashimi buffer... "));
     Flush(Output());
 
 #if defined(__AROSPLATFORM_SMP__)
@@ -735,20 +743,20 @@ Recover(const STRPTR fileName)
         else
             numBytes = sr->sr_FIFOWriteIndex;
 
-        Printf("found something (%ld bytes).\n",numBytes);
+        Printf(AROS_CONST_STRPTR("found something (%ld bytes).\n"),numBytes);
 
         /* If there is anything worth saving, save it. */
         if(numBytes > 0)
         {
             error = SaveBuffer(fileName,sr,MODE_Recovery);
             if(error == OK)
-                Printf("Recovered Sashimi buffer saved as \"%s\".\n",fileName);
+                Printf(AROS_CONST_STRPTR("Recovered Sashimi buffer saved as \"%s\".\n"),fileName);
             else
                 PrintFault(error,fileName);
         }
         else
         {
-            Printf("This is not worth saving.\n");
+            Printf(AROS_CONST_STRPTR("This is not worth saving.\n"));
         }
 
         /* If everything went fine so far and
@@ -765,7 +773,7 @@ Recover(const STRPTR fileName)
     }
     else
     {
-        Printf("sorry.\n");
+        Printf(AROS_CONST_STRPTR("sorry.\n"));
 
         success = FALSE;
     }
@@ -838,7 +846,7 @@ main(int argc,char **argv)
                 if(ShellArguments.SaveAs != NULL)
                     saveFile = ShellArguments.SaveAs;
                 else
-                    saveFile = "T:sashimi.out";
+                    saveFile = textTSashimiOut;
 
                 /* Set up the timer.device interface. */
                 timePort = CreateMsgPort();
@@ -915,7 +923,7 @@ main(int argc,char **argv)
 
                             error = SaveBuffer(saveFile,sr,MODE_Regular);
                             if(error == OK)
-                                Printf("Sashimi buffer saved as \"%s\".\n",saveFile);
+                                Printf(AROS_CONST_STRPTR("Sashimi buffer saved as \"%s\".\n"),saveFile);
                             else
                                 PrintFault(error,saveFile);
                         }
@@ -925,7 +933,7 @@ main(int argc,char **argv)
                         {
                             EmptyFIFO(sr);
 
-                            Printf("Sashimi buffer cleared.\n");
+                            Printf(AROS_CONST_STRPTR("Sashimi buffer cleared.\n"));
                         }
 
                         /* Turn off Sashimi? */
@@ -965,7 +973,7 @@ main(int argc,char **argv)
                             if(ShellArguments.Window != NULL)
                                 consoleWindow = ShellArguments.Window;
                             else
-                                consoleWindow = "CON:0/20/640/100/Sashimi  [Ctrl]+E=Empty  [Ctrl]+F=File  [Ctrl]+D=Reset console/AUTO/CLOSE/WAIT/INACTIVE";
+                                consoleWindow = textCon020640100SashimiCtrlEEmptyCtrlFFileCt;
 
                             /* Open the window and make it the default
                              * I/O stream.
@@ -1024,7 +1032,7 @@ main(int argc,char **argv)
                                 }
                             }
 
-                            Printf("Sashimi installed ([Ctrl]+C or \"Break %ld\" to remove)\n",thisCli);
+                            Printf(AROS_CONST_STRPTR("Sashimi installed ([Ctrl]+C or \"Break %ld\" to remove)\n"),thisCli);
                         }
 
                         GlobalSashimiResource = sr;
@@ -1091,7 +1099,7 @@ main(int argc,char **argv)
 
                                             error = SaveBuffer(saveFile,sr,MODE_Regular);
                                             if(error == OK)
-                                                Printf("Sashimi buffer saved as \"%s\".\n",saveFile);
+                                                Printf(AROS_CONST_STRPTR("Sashimi buffer saved as \"%s\".\n"),saveFile);
                                             else
                                                 PrintFault(error,saveFile);
                                         }
@@ -1101,7 +1109,7 @@ main(int argc,char **argv)
                                         {
                                             EmptyFIFO(sr);
 
-                                            Printf("Sashimi buffer cleared.\n");
+                                            Printf(AROS_CONST_STRPTR("Sashimi buffer cleared.\n"));
                                             filled = 0;
                                         }
 
@@ -1126,7 +1134,7 @@ main(int argc,char **argv)
 
                                 error = SaveBuffer(saveFile,sr,MODE_Regular);
                                 if(error == OK)
-                                    Printf("Sashimi buffer saved as \"%s\".\n",saveFile);
+                                    Printf(AROS_CONST_STRPTR("Sashimi buffer saved as \"%s\".\n"),saveFile);
                                 else
                                     PrintFault(error,saveFile);
                             }
@@ -1136,13 +1144,13 @@ main(int argc,char **argv)
                             {
                                 EmptyFIFO(sr);
 
-                                Printf("Sashimi buffer cleared.\n");
+                                Printf(AROS_CONST_STRPTR("Sashimi buffer cleared.\n"));
                             }
 
                             /* Reset the terminal. */
                             if(signalsReceived & SIGBREAKF_CTRL_D)
                             {
-                                Printf("\033c");
+                                Printf(AROS_CONST_STRPTR("\033c"));
                                 Flush(Output());
                             }
 
@@ -1155,7 +1163,7 @@ main(int argc,char **argv)
                                 {
                                     UBYTE buffer[4];
 
-                                    Printf("\nSashimi: stop signal received -- really exit (y or n)? ");
+                                    Printf(AROS_CONST_STRPTR("\nSashimi: stop signal received -- really exit (y or n)? "));
                                     Flush(Output());
 
                                     buffer[0] = '\0';
@@ -1175,7 +1183,7 @@ main(int argc,char **argv)
                                 {
                                     if(RemoveSashimiResource(sr) == OK)
                                     {
-                                        Printf("Sashimi removed.\n");
+                                        Printf(AROS_CONST_STRPTR("Sashimi removed.\n"));
                                         done = TRUE;
                                     }
                                 }
@@ -1199,7 +1207,7 @@ main(int argc,char **argv)
                         {
                             UBYTE name[256];
 
-                            Printf("Enter name to save the buffer, or hit [Return] to cancel: ");
+                            Printf(AROS_CONST_STRPTR("Enter name to save the buffer, or hit [Return] to cancel: "));
                             Flush(Output());
 
                             name[0] = '\0';
@@ -1209,7 +1217,7 @@ main(int argc,char **argv)
                                 LONG error;
                                 int i;
 
-                                for(i = strlen(name)-1 ; i >= 0 ; i--)
+                                for(i = strlen(AROS_CSTR(name))-1 ; i >= 0 ; i--)
                                 {
                                     if(name[i] == '\n')
                                         name[i] = '\0';
@@ -1217,7 +1225,7 @@ main(int argc,char **argv)
 
                                 error = SaveBuffer(name,sr,MODE_Regular);
                                 if(error == OK)
-                                    Printf("Sashimi buffer saved as \"%s\".\n",name);
+                                    Printf(AROS_CONST_STRPTR("Sashimi buffer saved as \"%s\".\n"),name);
                                 else
                                     PrintFault(error,name);
                             }

@@ -73,7 +73,7 @@ char *quotify_buf (const unsigned char *s, unsigned len, char enclose_char,
 {
 	unsigned nulen = 0;
 	char *buf, *nsp;
-	int i;
+	unsigned int i;
 
 	for (i = 0; i < len; i++) {
 		if (s [i] == ' ')
@@ -135,12 +135,12 @@ char *print_base64 (const unsigned char *buf, unsigned len,
 
 	i = 0;
 	s = b;
-	while (i != len) {
+	while ((unsigned int)i != len) {
 		val = buf [i++];
 		extra = val & 3;
 		val = val >> 2;
 		*s++ = to64 [val];
-		if (i == len) {
+		if ((unsigned int)i == len) {
 			*s++ = to64 [extra << 4];
 			*s++ = '=';
 			break;
@@ -149,7 +149,7 @@ char *print_base64 (const unsigned char *buf, unsigned len,
 		extra = val & 15;
 		val = val >> 4;
 		*s++ = to64 [val];
-		if (i == len) {
+		if ((unsigned int)i == len) {
 			*s++ = to64 [extra << 2];
 			*s++ = '=';
 			break;
@@ -294,7 +294,7 @@ void dump_raw (buf, len)
 	const unsigned char *buf;
 	unsigned len;
 {
-	int i;
+	unsigned int i;
 	char lbuf [80];
 	int lbix = 0;
 
@@ -350,7 +350,7 @@ void hash_dump (table)
 	if (!table)
 		return;
 
-	for (i = 0; i < table -> hash_count; i++) {
+	for (i = 0; (unsigned int)i < table -> hash_count; i++) {
 		if (!table -> buckets [i])
 			continue;
 		log_info ("hash bucket %d:", i);
@@ -395,7 +395,7 @@ void print_hex_only (len, data, limit, buf)
 		return;
 	}
 
-	for ( ; byte < len; ++byte) {
+	for ( ; (unsigned int)byte < len; ++byte) {
 		if (byte > 0) {
 			*bufptr++ = ':';
 		}
@@ -513,8 +513,8 @@ char *print_dotted_quads (len, data)
 		s += strlen (s);
 		i += 4;
 	} while ((s - &dq_buf [0] > DQLEN - 21) &&
-		 i + 3 < len);
-	if (i == len)
+		 (unsigned int)(i + 3) < len);
+	if ((unsigned int)i == len)
 		s [-2] = 0;
 	else
 		strcpy (s, "...");
@@ -1225,13 +1225,13 @@ int token_indent_data_string (FILE *file, int col, int indent,
 	char obuf [3];
 
 	/* See if this is just ASCII. */
-	for (i = 0; i < data -> len; i++)
+	for (i = 0; (unsigned int)i < data -> len; i++)
 		if (!isascii (data -> data [i]) ||
 		    !isprint (data -> data [i]))
 			break;
 
 	/* If we have a purely ASCII string, output it as text. */
-	if (i == data -> len) {
+	if ((unsigned int)i == data -> len) {
 		buf = dmalloc (data -> len + 3, MDL);
 		if (buf) {
 			buf [0] = '"';
@@ -1245,14 +1245,14 @@ int token_indent_data_string (FILE *file, int col, int indent,
 		}
 	}
 
-	for (i = 0; i < data -> len; i++) {
+	for (i = 0; (unsigned int)i < data -> len; i++) {
 		sprintf (obuf, "%2.2x", data -> data [i]);
 		col = token_print_indent (file, col, indent,
 					  i == 0 ? prefix : "",
-					  (i + 1 == data -> len
+					  ((unsigned int)(i + 1) == data -> len
 					   ? suffix
 					   : ""), obuf);
-		if (i + 1 != data -> len)
+		if ((unsigned int)(i + 1) != data -> len)
 			col = token_print_indent (file, col, indent,
 						  prefix, suffix, ":");
 	}
@@ -1341,7 +1341,7 @@ print_time(TIME t)
 			      "# %a %b %d %H:%M:%S %Y",
 			      localtime(&t)) == 0) ||
 		    (snprintf(buf, sizeof(buf), "epoch %lu; %s",
-			      (unsigned long)since_epoch, buf1) >= sizeof(buf)))
+			      (unsigned long)since_epoch, buf1) >= (int)(sizeof(buf))))
 			return NULL;
 
 	} else {

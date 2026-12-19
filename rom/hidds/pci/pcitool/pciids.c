@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2004-2010, The AROS Development Team.
+    Copyright (C) 2004-2026, The AROS Development Team.
 */
 
 #include <exec/memory.h>
+#include <aros/text.h>
 
 #include <proto/dos.h>
 
@@ -66,7 +67,7 @@ static LONG copy_until_eol(STRPTR m, ULONG msize, LONG pos, STRPTR buf,
     LONG j = 0;
 
     m += pos;
-    while ((pos < msize) && (j < bufsize - 1) && (*m != '\n'))
+    while ((pos < (long long)(msize)) && (j < (long long)(bufsize - 1)) && (*m != '\n'))
     {
         buf[j++] = *m++;
     }
@@ -97,7 +98,7 @@ static BOOL computeVendorIndexes(const char *buffer, LONG size)
             vendor_index[j].offset = i;
             //bug("%ld: %x => %ld\n", j, vendor_index[j].vendorID, vendor_index[j].offset);
             j++;
-            if (j >= vi_allocated)
+            if (j >= (long long)(vi_allocated))
             {
                 bug("[pcitool] pciids.c:computeVendorIndexes: vendor_index overflow\n");
                 FreeVec(vendor_index);
@@ -141,20 +142,20 @@ static LONG getDeviceIndex(LONG vendorIndex, UWORD deviceID)
     if (i < 0)
         return i;
 
-    i = skip_line(mem, memsize, i); // skip vendor
-    while ((i < memsize) && ((mem[i] == '\t') || (mem[i] == '#')))
+    i = skip_line(AROS_CSTR(mem), memsize, i); // skip vendor
+    while ((i < (long long)(memsize)) && ((mem[i] == '\t') || (mem[i] == '#')))
     {
         UWORD did;
 
         if (mem[i] != '#')
         {
-            if ((i + 6 < memsize) && (mem[i + 5] == ' ')
-                && (sscanf(mem + i + 1, "%hx", &did) == 1) && (did == deviceID))
+            if ((i + 6 < (long long)(memsize)) && (mem[i + 5] == ' ')
+                && (sscanf(AROS_CSTR(mem + i + 1), "%hx", &did) == 1) && (did == deviceID))
             {
                 return i;
             }
         }
-        i = skip_line(mem, memsize, i);
+        i = skip_line(AROS_CSTR(mem), memsize, i);
     }
     return -1;
 }
@@ -166,25 +167,25 @@ static LONG getSubDeviceIndex(LONG deviceIndex, UWORD subVendorID, UWORD subDevi
     if (i < 0)
         return i;
 
-    i = skip_line(mem, memsize, i);
-    while ((i < memsize) && ((mem[i] == '\t') || (mem[i] == '#')))
+    i = skip_line(AROS_CSTR(mem), memsize, i);
+    while ((i < (long long)(memsize)) && ((mem[i] == '\t') || (mem[i] == '#')))
     {
         UWORD subvid, subdid;
 
-        if ((mem[i] != '#') && (i + 1 < memsize) && (mem[i+1] == '\t'))
+        if ((mem[i] != '#') && (i + 1 < (long long)(memsize)) && (mem[i+1] == '\t'))
         {
-            if ((i + 11 < memsize)
+            if ((i + 11 < (long long)(memsize))
                 && (mem[i + 6] == ' ')
-                && (sscanf(mem + i, "%hx", &subvid) == 1)
+                && (sscanf(AROS_CSTR(mem + i), "%hx", &subvid) == 1)
                 && (subvid == subVendorID)
                 && (mem[i + 11] == ' ')
-                && (sscanf(mem + i + 7, "%hx", &subdid) == 1)
+                && (sscanf(AROS_CSTR(mem + i + 7), "%hx", &subdid) == 1)
                 && (subdid == subDeviceID))
             {
                 return i;
             }
         }
-        i = skip_line(mem, memsize, i);
+        i = skip_line(AROS_CSTR(mem), memsize, i);
     }
     return -1;
 }
@@ -213,7 +214,7 @@ void pciids_Open(void)
     if (Read(fh, mem, memsize) != size)
         goto err_read;
 
-    if (!computeVendorIndexes(mem, memsize))
+    if (!computeVendorIndexes(AROS_CSTR(mem), memsize))
         goto err_index;
 
     // success !
@@ -301,15 +302,15 @@ STRPTR pciids_GetSubDeviceName(UWORD vendorID, UWORD deviceID, UWORD subVendorID
 
     copied = copy_until_eol(mem, memsize, j + 6, buf, bufsize);
 
-    if (copied + 4 < bufsize)
+    if (copied + 4 < (long long)(bufsize))
     {
-        strcpy(buf + copied, " : ");
+        strcpy(AROS_CHAR_BUFFER(buf + copied), " : ");
 
         i = getSubDeviceIndex(i, subVendorID, subDeviceID);
         if (i < 0) // unknown subdevice
         {
             if (bufsize - copied - 3 > 6)
-                sprintf(buf + copied + 3, "0x%04x", subDeviceID);
+                sprintf(AROS_CHAR_BUFFER(buf + copied + 3), "0x%04x", subDeviceID);
             return buf;
         }
 

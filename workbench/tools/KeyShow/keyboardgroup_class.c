@@ -3,6 +3,7 @@
 */
 
 #include <aros/isoascii.h>
+#include <aros/text.h>
 #include <proto/muimaster.h>
 #include <proto/intuition.h>
 #include <proto/keymap.h>
@@ -72,7 +73,7 @@ struct KeyboardGroup_DATA
 
 static void set_immutable_key(struct Key *key, ULONG idx, CONST_STRPTR content)
 {
-    strlcpy(key[idx].alone, content, KBUFSIZE);
+    strlcpy(AROS_CHAR_BUFFER(key[idx].alone), AROS_CSTR(content), KBUFSIZE);
     key[idx].immutable = TRUE;
 }
 
@@ -238,7 +239,7 @@ static void set_dead_key(STRPTR buffer, UBYTE type, IPTR value, BYTE qual)
                     if (result > 31)
                     {
                         // render char. with pen number 5
-                        snprintf(buffer, KBUFSIZE - 1, "\0335%c", result);
+                        snprintf(AROS_CHAR_BUFFER(buffer), KBUFSIZE - 1, "\0335%c", result);
                     }
                 }
                 break;
@@ -250,7 +251,7 @@ static void set_dead_key(STRPTR buffer, UBYTE type, IPTR value, BYTE qual)
                 if (result > 31)
                 {
                     // render char. in bold
-                    snprintf(buffer, KBUFSIZE - 1, "\033b%c", result);
+                    snprintf(AROS_CHAR_BUFFER(buffer), KBUFSIZE - 1, "\033b%c", result);
                 }
                 break;
 
@@ -363,10 +364,10 @@ static struct Key *read_keymap(void)
         set_immutable_key(key, RAWKEY_RALT, _(MSG_KEY_ALT));
         
         // Special keys
-        set_immutable_key(key, RAWKEY_UP, "\033I[6:11]");
-        set_immutable_key(key, RAWKEY_DOWN, "\033I[6:12]");
-        set_immutable_key(key, RAWKEY_RIGHT, "\033I[6:14]");
-        set_immutable_key(key, RAWKEY_LEFT, "\033I[6:13]");
+        set_immutable_key(key, RAWKEY_UP, AROS_CONST_STRPTR("\033I[6:11]"));
+        set_immutable_key(key, RAWKEY_DOWN, AROS_CONST_STRPTR("\033I[6:12]"));
+        set_immutable_key(key, RAWKEY_RIGHT, AROS_CONST_STRPTR("\033I[6:14]"));
+        set_immutable_key(key, RAWKEY_LEFT, AROS_CONST_STRPTR("\033I[6:13]"));
 
 
         set_immutable_key(key, RAWKEY_CAPSLOCK, _(MSG_KEY_LOCK));
@@ -376,18 +377,18 @@ static struct Key *read_keymap(void)
         set_immutable_key(key, RAWKEY_ESCAPE, _(MSG_KEY_ESC));
 
         set_immutable_key(key, RAWKEY_HELP, _(MSG_KEY_HELP));
-        set_immutable_key(key, RAWKEY_F1, "F1");
-        set_immutable_key(key, RAWKEY_F2, "F2");
-        set_immutable_key(key, RAWKEY_F3, "F3");
-        set_immutable_key(key, RAWKEY_F4, "F4");
-        set_immutable_key(key, RAWKEY_F5, "F5");
-        set_immutable_key(key, RAWKEY_F6, "F6");
-        set_immutable_key(key, RAWKEY_F7, "F7");
-        set_immutable_key(key, RAWKEY_F8, "F8");
-        set_immutable_key(key, RAWKEY_F9, "F9");
-        set_immutable_key(key, RAWKEY_F10, "F10");
-        set_immutable_key(key, RAWKEY_F11, "F11");
-        set_immutable_key(key, RAWKEY_F12, "F12");
+        set_immutable_key(key, RAWKEY_F1, AROS_CONST_STRPTR("F1"));
+        set_immutable_key(key, RAWKEY_F2, AROS_CONST_STRPTR("F2"));
+        set_immutable_key(key, RAWKEY_F3, AROS_CONST_STRPTR("F3"));
+        set_immutable_key(key, RAWKEY_F4, AROS_CONST_STRPTR("F4"));
+        set_immutable_key(key, RAWKEY_F5, AROS_CONST_STRPTR("F5"));
+        set_immutable_key(key, RAWKEY_F6, AROS_CONST_STRPTR("F6"));
+        set_immutable_key(key, RAWKEY_F7, AROS_CONST_STRPTR("F7"));
+        set_immutable_key(key, RAWKEY_F8, AROS_CONST_STRPTR("F8"));
+        set_immutable_key(key, RAWKEY_F9, AROS_CONST_STRPTR("F9"));
+        set_immutable_key(key, RAWKEY_F10, AROS_CONST_STRPTR("F10"));
+        set_immutable_key(key, RAWKEY_F11, AROS_CONST_STRPTR("F11"));
+        set_immutable_key(key, RAWKEY_F12, AROS_CONST_STRPTR("F12"));
         set_immutable_key(key, RAWKEY_LAMIGA, _(MSG_KEY_A));
         set_immutable_key(key, RAWKEY_RAMIGA, _(MSG_KEY_A));
 

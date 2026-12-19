@@ -7,6 +7,7 @@
 #define RDB_WRITE 1
 
 #include <aros/config.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
 #include <proto/partition.h>
@@ -136,7 +137,7 @@ static LONG PartitionRDBCheckWriteSize(struct PartitionHandle *root)
          fn->h.ln.ln_Succ; fn = (struct FileSysNode *)fn->h.ln.ln_Succ)
     {
         if (fn->blockbytes != root->de.de_SizeBlock * 4 ||
-            ((!fn->filesystem || !fn->fsblocks) && fn->fhb.fhb_SegListBlocks != (ULONG)-1))
+            ((!fn->filesystem || !fn->fsblocks) && fn->fhb.fhb_SegListBlocks != -1))
             return ERROR_NOT_A_DOS_DISK;
         end += (UQUAD)fn->fsblocks + 1;
     }
@@ -383,7 +384,7 @@ static LONG PartitionRDBSetPartitionAttrs(struct Library *PartitionBase, struct 
             if (de->de_TableSize < DE_NUMBUFFERS || de->de_TableSize >= sizeof(*de) / sizeof(IPTR))
                 return ERROR_BAD_NUMBER;
         }
-        if (tag->ti_Tag == PT_NAME && strlen((STRPTR)tag->ti_Data) >= sizeof(data->pb_DriveName))
+        if (tag->ti_Tag == PT_NAME && strlen(AROS_CSTR((STRPTR)tag->ti_Data)) >= sizeof(data->pb_DriveName))
             return ERROR_BAD_NUMBER;
     }
 
@@ -413,7 +414,7 @@ static LONG PartitionRDBSetPartitionAttrs(struct Library *PartitionBase, struct 
         case PT_NAME:
             {
             STRPTR name = (STRPTR)tag->ti_Data;
-            ULONG len = strlen(name);
+            ULONG len = strlen(AROS_CSTR(name));
 
                 CopyMem(name, ph->ln.ln_Name, len+1);
                 CopyMem(name, data->pb_DriveName+1, len);

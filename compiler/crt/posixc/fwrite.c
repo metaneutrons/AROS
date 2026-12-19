@@ -71,7 +71,7 @@
     else
         cnt = 0;
 
-    if (cnt == -1)
+    if (cnt == (unsigned long)(-1))
     {
         errno = __stdc_ioerr2errno (IoErr ());
         

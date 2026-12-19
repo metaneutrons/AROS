@@ -1,7 +1,7 @@
 /*
  * ntfs.handler - New Technology FileSystem handler
  *
- * Copyright (C) 2012-2025 The AROS Development Team
+ * Copyright (C) 2012-2026 The AROS Development Team
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the same terms as AROS itself.
@@ -10,6 +10,7 @@
  */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/execbase.h>
 #include <dos/dosextens.h>
 #include <dos/filehandler.h>
@@ -89,9 +90,9 @@ void ErrorMessage(CONST_STRPTR fmt, ...)
         struct EasyStruct es = {
             sizeof (struct EasyStruct),
             0,
-            "NTFS filesystem critical error",
+            AROS_CONST_STRPTR("NTFS filesystem critical error"),
             NULL,
-            "Ok"
+            AROS_CONST_STRPTR("Ok")
         };
 
         es.es_TextFormat = fmt;

@@ -5,6 +5,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <exec/memory.h>
+#include <aros/text.h>
 #include <clib/alib_protos.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -105,7 +106,7 @@ static void printSize(STRPTR string, size_t bufsize, UQUAD size)
         unit = 'K';
     }
 
-    snprintf(string, bufsize, "%u%c", (unsigned int)size, unit);
+    snprintf(AROS_CHAR_BUFFER(string), bufsize, "%u%c", (unsigned int)size, unit);
     string[bufsize - 1] = '\0';
 }
 
@@ -249,7 +250,7 @@ IPTR Volumelist__OM_NEW(struct IClass *cl, Object *obj,
 
             entry.type = DLT_DEVICE;
 
-            strncpy(entry.name, AROS_BSTR_ADDR(actdl->dol_Name),
+            strncpy(entry.name, AROS_CSTR(AROS_BSTR_ADDR(actdl->dol_Name)),
                 sizeof(entry.name));
             entry.name[sizeof(entry.name) - 2] = '\0';
             strcat(entry.name, ":");
@@ -273,7 +274,7 @@ IPTR Volumelist__OM_NEW(struct IClass *cl, Object *obj,
 
             entry.type = DLT_VOLUME;
 
-            strncpy(entry.name, AROS_BSTR_ADDR(actdl->dol_Name),
+            strncpy(entry.name, AROS_CSTR(AROS_BSTR_ADDR(actdl->dol_Name)),
                 sizeof(entry.name));
             entry.name[sizeof(entry.name) - 2] = '\0';
             strcat(entry.name, ":");
@@ -296,8 +297,8 @@ IPTR Volumelist__OM_NEW(struct IClass *cl, Object *obj,
                     free =
                         (UQUAD) diskinfo.id_NumBlocks *
                         diskinfo.id_BytesPerBlock - used;
-                    printSize(entry.free, sizeof entry.free, free);
-                    printSize(entry.used, sizeof entry.used, used);
+                    printSize(AROS_STRPTR_BUFFER(entry.free), sizeof entry.free, free);
+                    printSize(AROS_STRPTR_BUFFER(entry.used), sizeof entry.used, used);
                 }
                 UnLock(lock);
             }
@@ -317,7 +318,7 @@ IPTR Volumelist__OM_NEW(struct IClass *cl, Object *obj,
 
             entry.type = DLT_DIRECTORY;
 
-            strncpy(entry.name, AROS_BSTR_ADDR(actdl->dol_Name),
+            strncpy(entry.name, AROS_CSTR(AROS_BSTR_ADDR(actdl->dol_Name)),
                 sizeof(entry.name));
             entry.name[sizeof(entry.name) - 2] = '\0';
             strcat(entry.name, ":");

@@ -6,6 +6,7 @@
 #define DEBUG 0
 
 #include <string.h>
+#include <aros/text.h>
 #include <stdlib.h>
 
 #include <exec/types.h>
@@ -492,7 +493,6 @@ IPTR ListBrowser__GM_RENDER(Class *cl, Object *obj, struct gpRender *msg)
     struct lb_metrics m;
     WORD row_y;
     LONG i;
-    struct Node *node;
     UBYTE bgpen, fgpen;
     struct DrawInfo *dri = gi->gi_DrInfo;
 
@@ -556,7 +556,7 @@ IPTR ListBrowser__GM_RENDER(Class *cl, Object *obj, struct gpRender *msg)
 
             if (data->lbd_ColumnInfo[col].ci_Title)
             {
-                ULONG tlen = strlen(data->lbd_ColumnInfo[col].ci_Title);
+                ULONG tlen = strlen(AROS_CSTR(data->lbd_ColumnInfo[col].ci_Title));
                 WORD tw;
 
                 /* clip title text into the cell */
@@ -608,7 +608,6 @@ IPTR ListBrowser__GM_RENDER(Class *cl, Object *obj, struct gpRender *msg)
 
             if (!lbn)
                 break;
-            node = (struct Node *)lbn;
             selected = (data->lbd_Position + i == data->lbd_Selected) || lbn->lbn_Selected;
 
             if (selected)
@@ -677,7 +676,7 @@ IPTR ListBrowser__GM_RENDER(Class *cl, Object *obj, struct gpRender *msg)
                     if (lbn->lbn_ColumnData[col].lbce_Text)
                     {
                         STRPTR ct = lbn->lbn_ColumnData[col].lbce_Text;
-                        ULONG tlen = strlen(ct);
+                        ULONG tlen = strlen(AROS_CSTR(ct));
 
                         while (tlen && (WORD)TextLength(rp, ct, tlen) > col_w - inset - 2)
                             tlen--;

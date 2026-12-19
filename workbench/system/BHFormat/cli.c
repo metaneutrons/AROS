@@ -73,7 +73,7 @@ int rcCliMain(void)
     BOOL NoDirCache = TRUE;
     char ch;
 
-    prda = ReadArgs(ARGS_TEMPLATE, (IPTR *)&args, 0 );
+    prda = ReadArgs(ARGS_TEMPLATE, (SIPTR *)&args, 0 );
     if( prda == 0 )
     {
 	PrintFault( IoErr(), 0 );

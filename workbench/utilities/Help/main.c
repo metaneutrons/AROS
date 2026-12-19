@@ -48,6 +48,7 @@
 ******************************************************************************/
 
 #include <dos/dos.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 
 #include <string.h>
@@ -73,7 +74,7 @@ static STRPTR section;
 static TEXT docpath[100];
 static TEXT viewpath[256];
 
-static CONST_STRPTR section_arr[] = {"Commands", "System", NULL};
+static CONST_STRPTR section_arr[] = {AROS_CONST_STRPTR("Commands"), AROS_CONST_STRPTR("System"), NULL};
 
 
 /****i* Help/clean_exit ***************************************************
@@ -133,8 +134,8 @@ static LONG clean_exit(CONST_STRPTR s, LONG result)
 
 static LONG show_file(STRPTR buffer, ULONG buflen, CONST_STRPTR path)
 {
-    strlcpy(buffer, "SYS:Utilities/Multiview ", buflen);
-    strlcat(buffer, path, buflen);
+    strlcpy(AROS_CHAR_BUFFER(buffer), "SYS:Utilities/Multiview ", buflen);
+    strlcat(AROS_CHAR_BUFFER(buffer), AROS_CSTR(path), buflen);
     D(bug("[Help/show_file] SystemTags path %s\n", buffer));
     // FIXME: running asynchron?
     LONG error = SystemTags
@@ -189,7 +190,7 @@ static STRPTR find_file
     struct FileInfoBlock *fib = AllocDosObjectTagList(DOS_FIB, NULL);
     if (fib)
     {
-        snprintf(buffer, buflen, "HELP:English/%s/%s.guide", section, name);
+        snprintf(AROS_CHAR_BUFFER(buffer), buflen, "HELP:English/%s/%s.guide", section, name);
         D(bug("[Help/find_file] search for %s\n", buffer));
         BPTR lock = Lock(buffer, ACCESS_READ);
         if (lock)
@@ -216,43 +217,43 @@ int main(int argc, char **argv)
     LONG result = RETURN_OK;
     if (argc) // started from Shell
     {
-        IPTR args[ARG_COUNT] = {0};
+        SIPTR args[ARG_COUNT] = {0};
         
         rda = ReadArgs(ARG_TEMPLATE, args, NULL);
         if (!rda)
         {
             PrintFault(IoErr(), argv[0]);
-            return clean_exit("ReadArgs() failed.\n", RETURN_ERROR);
+            return clean_exit(AROS_CONST_STRPTR("ReadArgs() failed.\n"), RETURN_ERROR);
         }
         
         if (args[ARG_NAME])
         {
             name = (STRPTR)args[ARG_NAME];
-            if (strpbrk(name, ":/()#?~"))
+            if (strpbrk(AROS_CSTR(name), ":/()#?~"))
             {
-                return clean_exit("Illegal characters in argument 'name'.\n", RETURN_ERROR);
+                return clean_exit(AROS_CONST_STRPTR("Illegal characters in argument 'name'.\n"), RETURN_ERROR);
             }
         }
 
         if (args[ARG_SECTION])
         {
             section = (STRPTR)args[ARG_SECTION];
-            if (strpbrk(section, ":/()#?~"))
+            if (strpbrk(AROS_CSTR(section), ":/()#?~"))
             {
-                return clean_exit("Illegal characters in argument 'section'.\n", RETURN_ERROR);
+                return clean_exit(AROS_CONST_STRPTR("Illegal characters in argument 'section'.\n"), RETURN_ERROR);
             }
         }
 
         if (section && !name)
         {
-            return clean_exit("NAME is required when SECTION is specified.\n", RETURN_ERROR);
+            return clean_exit(AROS_CONST_STRPTR("NAME is required when SECTION is specified.\n"), RETURN_ERROR);
         }
 
         D(bug("[Help] name %s section %s\n", name, section));
 
         if (name == NULL && section == NULL)
         {
-            strcpy(docpath, "HELP:English/Index.guide");
+            strcpy(AROS_CHAR_BUFFER(docpath), "HELP:English/Index.guide");
             result = show_file(viewpath, sizeof(viewpath), docpath);
         }
         else if (section == NULL || *section == '\0')
@@ -269,7 +270,7 @@ int main(int argc, char **argv)
             }
             if (found == FALSE)
             {
-                return clean_exit("Can't find help document.\n", RETURN_ERROR);
+                return clean_exit(AROS_CONST_STRPTR("Can't find help document.\n"), RETURN_ERROR);
             }
         }
         else
@@ -280,13 +281,13 @@ int main(int argc, char **argv)
             }
             else
             {
-                return clean_exit("Can't find help document.\n", RETURN_ERROR);
+                return clean_exit(AROS_CONST_STRPTR("Can't find help document.\n"), RETURN_ERROR);
             }
         }
     }
     else // started from Wanderer
     {
-        strcpy(docpath, "HELP:English/Index.guide");
+        strcpy(AROS_CHAR_BUFFER(docpath), "HELP:English/Index.guide");
         result = show_file(viewpath, sizeof(viewpath), docpath);
     }
 

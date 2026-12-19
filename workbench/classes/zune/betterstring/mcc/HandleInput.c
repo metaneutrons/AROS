@@ -21,6 +21,7 @@
 ***************************************************************************/
 
 #include <string.h>
+#include <aros/text.h>
 #include <stdlib.h>
 
 #include <clib/alib_protos.h>
@@ -114,8 +115,8 @@ static WORD AlignOffset(Object *obj, struct InstData *data)
 
   if(data->Alignment != MUIV_String_Format_Left)
   {
-    STRPTR text = data->Contents+data->DisplayPos;
-    UWORD  StrLength = strlen(text);
+    STRPTR text = AROS_STRPTR_BUFFER(data->Contents+data->DisplayPos);
+    UWORD  StrLength = strlen(AROS_CSTR(text));
     UWORD  length, textlength, crsr_width;
     struct TextExtent tExtend;
 
@@ -333,7 +334,7 @@ static void CopyBlock(struct InstData *data)
       Blk_Width = strlen(data->Contents);
     }
 
-    StringToClipboard(&data->Contents[Blk_Start], Blk_Width);
+    StringToClipboard(AROS_STRPTR_BUFFER(&data->Contents[Blk_Start]), Blk_Width);
   }
 
   LEAVE();
@@ -418,9 +419,9 @@ static void UndoRedo(struct InstData *data)
   ENTER();
 
   // swap content and undo pointers
-  oldcontents = data->Contents;
+  oldcontents = AROS_STRPTR_BUFFER(data->Contents);
   data->Contents = data->Undo;
-  data->Undo = oldcontents;
+  data->Undo = AROS_CHAR_BUFFER(oldcontents);
 
   if(isFlagSet(data->Flags, FLG_RedoAvailable))
     clearFlag(data->Flags, FLG_RedoAvailable);
@@ -449,9 +450,9 @@ static void RevertToOriginal(struct InstData *data)
   ENTER();
 
   // swap content and original pointers
-  oldcontents = data->Contents;
+  oldcontents = AROS_STRPTR_BUFFER(data->Contents);
   data->Contents = data->Original;
-  data->Original = oldcontents;
+  data->Original = AROS_CHAR_BUFFER(oldcontents);
 
   setFlag(data->Flags, FLG_Original);
   clearFlag(data->Flags, FLG_BlockEnabled);
@@ -488,7 +489,7 @@ static BOOL ToggleCaseChar(struct InstData *data)
  */
 static BOOL ToggleCaseWord(struct InstData *data)
 {
-  UWORD Stop = NextWord(data->Contents, data->BufferPos, data->locale);
+  UWORD Stop = NextWord(AROS_STRPTR_BUFFER(data->Contents), data->BufferPos, data->locale);
   BOOL result = FALSE;
 
   ENTER();
@@ -531,7 +532,7 @@ static BOOL IncreaseNearNumber(struct InstData *data)
       res++;
       MySPrintf(format, "%%0%ldlu", cut);
       MySPrintf(string, format, res);
-      Overwrite(string, pos, cut, data);
+      Overwrite(AROS_STRPTR_BUFFER(string), pos, cut, data);
       result = TRUE;
     }
   }
@@ -569,7 +570,7 @@ static BOOL DecreaseNearNumber(struct InstData *data)
         MySPrintf(format, "%%0%ldlu", cut);
         res--;
         MySPrintf(string, format, res);
-        Overwrite(string, pos, cut, data);
+        Overwrite(AROS_STRPTR_BUFFER(string), pos, cut, data);
         result = TRUE;
       }
     }
@@ -607,7 +608,7 @@ static BOOL HexToDec(struct InstData *data)
     char string[12];
 
     MySPrintf(string, "%lu", res);
-    Overwrite(string, pos, cut, data);
+    Overwrite(AROS_STRPTR_BUFFER(string), pos, cut, data);
     result = TRUE;
   }
 
@@ -637,7 +638,7 @@ static BOOL DecToHex(struct InstData *data)
       char string[12];
 
       MySPrintf(string, format, res);
-      Overwrite(string, pos, cut, data);
+      Overwrite(AROS_STRPTR_BUFFER(string), pos, cut, data);
       result  = TRUE;
     }
   }
@@ -1007,7 +1008,7 @@ IPTR mHandleInput(struct IClass *cl, Object *obj, struct MUIP_HandleEvent *msg)
                 }
                 else if(isAnyFlagSet(msg->imsg->Qualifier, IEQUALIFIER_RALT|IEQUALIFIER_LALT))
                 {
-                  data->BufferPos = NextWord(data->Contents, data->BufferPos, data->locale);
+                  data->BufferPos = NextWord(AROS_STRPTR_BUFFER(data->Contents), data->BufferPos, data->locale);
                 }
                 else if(BlockEnabled(data) && isFlagClear(msg->imsg->Qualifier, IEQUALIFIER_CONTROL))
                 {
@@ -1033,7 +1034,7 @@ IPTR mHandleInput(struct IClass *cl, Object *obj, struct MUIP_HandleEvent *msg)
                 }
                 else if(isAnyFlagSet(msg->imsg->Qualifier, IEQUALIFIER_RALT|IEQUALIFIER_LALT))
                 {
-                  data->BufferPos = PrevWord(data->Contents, data->BufferPos, data->locale);
+                  data->BufferPos = PrevWord(AROS_STRPTR_BUFFER(data->Contents), data->BufferPos, data->locale);
                 }
                 else
                 {
@@ -1067,7 +1068,7 @@ IPTR mHandleInput(struct IClass *cl, Object *obj, struct MUIP_HandleEvent *msg)
                   }
                   else if(isAnyFlagSet(msg->imsg->Qualifier, IEQUALIFIER_RALT|IEQUALIFIER_LALT))
                   {
-                    UWORD NewPos = PrevWord(data->Contents, data->BufferPos, data->locale);
+                    UWORD NewPos = PrevWord(AROS_STRPTR_BUFFER(data->Contents), data->BufferPos, data->locale);
 
                     AddToUndo(data);
                     memmove(data->Contents+NewPos, data->Contents+data->BufferPos, strlen(data->Contents+data->BufferPos)+1);
@@ -1102,10 +1103,10 @@ IPTR mHandleInput(struct IClass *cl, Object *obj, struct MUIP_HandleEvent *msg)
                   }
                   else if(isAnyFlagSet(msg->imsg->Qualifier, IEQUALIFIER_RALT|IEQUALIFIER_LALT))
                   {
-                    STRPTR start = data->Contents+NextWord(data->Contents, data->BufferPos, data->locale);
+                    STRPTR start = AROS_STRPTR_BUFFER(data->Contents+NextWord(AROS_STRPTR_BUFFER(data->Contents), data->BufferPos, data->locale));
 
                     AddToUndo(data);
-                    memmove(data->Contents+data->BufferPos, start, strlen(start)+1);
+                    memmove(data->Contents+data->BufferPos, start, strlen(AROS_CSTR(start))+1);
                   }
                   else
                   {
@@ -1155,7 +1156,7 @@ IPTR mHandleInput(struct IClass *cl, Object *obj, struct MUIP_HandleEvent *msg)
                     DeleteBlock(data);
 
                     if((data->MaxLength == 0 || (ULONG)data->MaxLength-1 > strlen(data->Contents)) &&
-                       Accept(code, data->Accept) && Reject(code, data->Reject))
+                       Accept(code, AROS_STRPTR_BUFFER(data->Accept)) && Reject(code, AROS_STRPTR_BUFFER(data->Reject)))
                     {
                       if(ExpandContentString(&data->Contents, 1) == TRUE)
                       {

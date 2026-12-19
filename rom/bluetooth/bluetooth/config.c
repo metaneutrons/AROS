@@ -10,6 +10,20 @@
  */
 
 #include "debug.h"
+#include <aros/text.h>
+
+static UBYTE textTriedToReplaceACfgFormWithAChunkOrWithAn[] = "Tried to replace a cfg form with a chunk or with an alien form!";
+static UBYTE textTriedToAddANastyCorruptedFormChunkConfig[] = "Tried to add a nasty corrupted FORM chunk! Configuration is probably b0rken!";
+static UBYTE textEnvSysBluetoothPrefs[] = "ENV:Sys/bluetooth.prefs";
+static UBYTE textEnvarcSysBluetoothPrefs[] = "ENVARC:Sys/bluetooth.prefs";
+static UBYTE textLoadedConfigFromSLdBytes[] = "Loaded config from '%s' (%ld bytes).";
+static UBYTE textFailedToSS[] = "Failed to %s '%s'!";
+static UBYTE textFailedToWriteConfigToS[] = "Failed to write config to '%s'!";
+static UBYTE textSLdLdRegisteredDeviceSRestoredFromTheCon[] = "%s/%ld: %ld registered device(s) restored from the config.";
+static UBYTE textCheckingAfterdos[] = "Checking AfterDOS...";
+static UBYTE textAfterdosTemporarilyReleasingSSBindingToS[] = "AfterDOS: Temporarily releasing %s %s binding to %s.";
+static UBYTE textDelayingFurtherExecutionByLdSecondSBootD[] = "Delaying further execution by %ld second(s) (boot delay).";
+
 #include "bluetooth.library.h"
 
 #include <proto/exec.h>
@@ -111,7 +125,7 @@ AROS_LH2(BOOL, btReadCfg,
         }
     }
     if((bRdBE32(buf) != ID_FORM) || (bRdBE32(&buf[2]) != pic->bic_FormID)) {
-        btAddErrorMsg0(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname), "Tried to replace a cfg form with a chunk or with an alien form!");
+        btAddErrorMsg0(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname), textTriedToReplaceACfgFormWithAChunkOrWithAn);
         bUnlockSem(BluetoothBase, &BluetoothBase->bt_ConfigLock);
         return(FALSE);
     }
@@ -132,7 +146,7 @@ AROS_LH2(BOOL, btReadCfg,
         buf = (ULONG *) (((UBYTE *) buf) + chlen);
     }
     if(len) {
-        btAddErrorMsg0(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname), "Tried to add a nasty corrupted FORM chunk! Configuration is probably b0rken!");
+        btAddErrorMsg0(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname), textTriedToAddANastyCorruptedFormChunkConfig);
         res = 0;
     }
 
@@ -198,12 +212,12 @@ AROS_LH1(BOOL, btLoadCfgFromDisk,
     XPRINTF(10, ("Loading config file: %s\n", filename));
 
     if(!filename) {
-        loaded = btLoadCfgFromDisk("ENV:Sys/bluetooth.prefs");
+        loaded = btLoadCfgFromDisk(textEnvSysBluetoothPrefs);
         if(loaded) {
             return(TRUE);
         }
 
-        loaded = btLoadCfgFromDisk("ENVARC:Sys/bluetooth.prefs");
+        loaded = btLoadCfgFromDisk(textEnvarcSysBluetoothPrefs);
 
         return(loaded);
     }
@@ -232,11 +246,11 @@ AROS_LH1(BOOL, btLoadCfgFromDisk,
                     buf[0] = formhead[0];
                     buf[1] = formhead[1];
                     buf[2] = formhead[2];
-                    if(Read(filehandle, &buf[3], formlen - 4) == formlen - 4) {
+                    if(Read(filehandle, &buf[3], formlen - 4) == (long long)(formlen - 4)) {
                         KPRINTF(1, ("Data read OK\n"));
 
                         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                                       "Loaded config from '%s' (%ld bytes).", filename, formlen + 8);
+                                       textLoadedConfigFromSLdBytes, filename, formlen + 8);
                         btReadCfg(NULL, buf);
                         btParseCfg();
 
@@ -254,7 +268,7 @@ AROS_LH1(BOOL, btLoadCfgFromDisk,
 
     if (level != RETURN_OK) {
         btAddErrorMsg(level, (STRPTR) GM_UNIQUENAME(libname),
-                       "Failed to %s '%s'!", (level == RETURN_ERROR) ? "load config from" : "find config file",
+                       textFailedToSS, (level == RETURN_ERROR) ? "load config from" : "find config file",
                        filename);
     }
     if(loaded) {
@@ -360,8 +374,8 @@ AROS_LH2(BOOL, btSaveCfgToDisk,
     BPTR filehandle;
 
     if(!filename) {
-        saved = btSaveCfgToDisk("ENVARC:Sys/bluetooth.prefs", FALSE);
-        saved &= btSaveCfgToDisk("ENV:Sys/bluetooth.prefs", FALSE);
+        saved = btSaveCfgToDisk(textEnvarcSysBluetoothPrefs, FALSE);
+        saved &= btSaveCfgToDisk(textEnvSysBluetoothPrefs, FALSE);
         if(saved) {
             /* the prefs file now mirrors memory: automatic saves of
                registrations/bonds (bStoreDevConfig) may go ahead */
@@ -387,7 +401,7 @@ AROS_LH2(BOOL, btSaveCfgToDisk,
             saved = TRUE;
         } else {
             btAddErrorMsg(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname),
-                           "Failed to write config to '%s'!",
+                           textFailedToWriteConfigToS,
                            filename);
         }
         btFreeVec(buf);
@@ -1116,7 +1130,7 @@ AROS_LH0(void, btParseCfg,
         ULONG count = bRestoreDevices(BluetoothBase, bth);
         if(count) {
             btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                           "%s/%ld: %ld registered device(s) restored from the config.",
+                           textSLdLdRegisteredDeviceSRestoredFromTheCon,
                            bth->bth_DevName, bth->bth_Unit, count);
         }
     }
@@ -1128,7 +1142,7 @@ AROS_LH0(void, btParseCfg,
         // so unbind those classes that promote themselves as AfterDOS
 
         btLockReadBase();
-        btAddErrorMsg0(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), "Checking AfterDOS...");
+        btAddErrorMsg0(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), textCheckingAfterdos);
         bc = (struct BtClass *) BluetoothBase->bt_Classes.lh_Head;
         while(bc->bc_Node.ln_Succ) {
             restartme = FALSE;
@@ -1146,7 +1160,7 @@ AROS_LH0(void, btParseCfg,
                     if(bd->bd_DevBinding && (bd->bd_ClsBinding == bc) && (!(bd->bd_Flags & BDFF_APPBINDING))) {
                         btUnlockBase();
                         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                                       "AfterDOS: Temporarily releasing %s %s binding to %s.",
+                                       textAfterdosTemporarilyReleasingSSBindingToS,
                                        bc->bc_ClassName, "device", bd->bd_Name);
                         btReleaseDevBinding(bd);
                         btLockReadBase();
@@ -1157,7 +1171,7 @@ AROS_LH0(void, btParseCfg,
                         if(bsv->bsv_SvcBinding && (bsv->bsv_ClsBinding == bc)) {
                             btUnlockBase();
                             btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                                           "AfterDOS: Temporarily releasing %s %s binding to %s.",
+                                           textAfterdosTemporarilyReleasingSSBindingToS,
                                            bc->bc_ClassName, "service", bd->bd_Name);
                             btReleaseSvcBinding(bsv);
                             btLockReadBase();
@@ -1186,7 +1200,7 @@ AROS_LH0(void, btParseCfg,
 
     if(nodos && BluetoothBase->bt_GlobalCfg->bgc_BootDelay) {
         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                       "Delaying further execution by %ld second(s) (boot delay).",
+                       textDelayingFurtherExecutionByLdSecondSBootD,
                        BluetoothBase->bt_GlobalCfg->bgc_BootDelay);
         btDelayMS(BluetoothBase->bt_GlobalCfg->bgc_BootDelay*1000);
     }
@@ -1652,7 +1666,7 @@ AROS_LH3(BOOL, btSetForcedBinding,
     BOOL result = FALSE;
 
     if(owner) {
-        olen = strlen(owner);
+        olen = strlen(AROS_CSTR(owner));
     }
     bLockSemExcl(BluetoothBase, &BluetoothBase->bt_ConfigLock);
     /* Find device config form. It contains all device config data */
@@ -2104,7 +2118,7 @@ struct BtIFFContext * bAddCfgChunk(LIBBASETYPEPTR BluetoothBase, struct BtIFFCon
                 buf = (ULONG *) (((UBYTE *) buf) + chlen);
             }
             if(len) {
-                btAddErrorMsg0(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname), "Tried to add a nasty corrupted FORM chunk! Configuration is probably b0rken!");
+                btAddErrorMsg0(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname), textTriedToAddANastyCorruptedFormChunkConfig);
                 return(NULL);
             }
         } else {
@@ -2218,12 +2232,12 @@ BOOL bCheckCfgChanged(LIBBASETYPEPTR BluetoothBase)
 BOOL bAddStringChunk(LIBBASETYPEPTR BluetoothBase, struct BtIFFContext *pic, ULONG chunkid, CONST_STRPTR str)
 {
     BOOL res = FALSE;
-    ULONG len = strlen(str);
+    ULONG len = strlen(AROS_CSTR(str));
     ULONG *chnk = (ULONG *) btAllocVec((ULONG) len+8+2);
     if(chnk) {
         chnk[0] = AROS_LONG2BE(chunkid);
         chnk[1] = AROS_LONG2BE(len+1);
-        strcpy((STRPTR) &chnk[2], str);
+        strcpy(AROS_CHAR_BUFFER((STRPTR) &chnk[2]), AROS_CSTR(str));
         if(bAddCfgChunk(BluetoothBase, pic, chnk)) {
             res = TRUE;
         }

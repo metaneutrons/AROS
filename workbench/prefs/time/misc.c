@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -15,10 +15,10 @@
 
 struct NewMenu nm[] =
 {
-    {NM_TITLE, (STRPTR)MSG_MEN_PROJECT      },
-    {NM_ITEM,  (STRPTR)MSG_MEN_PROJECT_QUIT },
-    {NM_TITLE, (STRPTR)MSG_MEN_EDIT         },
-    {NM_ITEM,  (STRPTR)MSG_MEN_EDIT_RESTORE },
+    { .nm_Type = NM_TITLE, .nm_Label = (STRPTR)MSG_MEN_PROJECT },
+    { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_QUIT },
+    { .nm_Type = NM_TITLE, .nm_Label = (STRPTR)MSG_MEN_EDIT },
+    { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_EDIT_RESTORE },
     {NM_END                                 }
 };
 

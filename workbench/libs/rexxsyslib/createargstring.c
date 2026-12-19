@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -63,7 +63,7 @@
     /* FIXME: Maybe the next two fields only need to be intialized on m68k? */
     /* Initialize the deprecated fields to a sane value for compatibility under AmigaOS */
     ra->ra_Deprecated1 = 1<<1 | 1<<2 | 1<<6; /* Was ra_Flags = NSF_ALPHA | NSF_EXT */
-    for (i=0; i<length; i++)
+    for (i=0; (unsigned int)(i)<length; i++)
         hash += string[i];
     ra->ra_Deprecated2 = (UBYTE)(hash & 255); /* Was ra_Hash */
     CopyMem(string, ra->ra_Buff, length);

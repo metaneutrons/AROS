@@ -17,6 +17,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/pam.h>
 #include <libraries/pam.h>
 #include <libraries/pam_module.h>
@@ -29,17 +30,17 @@ static BOOL ArgPresent(LONG argc, CONST_STRPTR *argv, CONST_STRPTR word)
     LONG i;
 
     for (i = 0; i < argc; i++)
-        if (!strcmp(argv[i], word))
+        if (!strcmp(AROS_CSTR(argv[i]), AROS_CSTR(word)))
             return TRUE;
     return FALSE;
 }
 
 static CONST_STRPTR ArgValue(LONG argc, CONST_STRPTR *argv, CONST_STRPTR key)
 {
-    LONG i, kl = strlen(key);
+    LONG i, kl = strlen(AROS_CSTR(key));
 
     for (i = 0; i < argc; i++)
-        if (!strncmp(argv[i], key, kl) && argv[i][kl] == '=')
+        if (!strncmp(AROS_CSTR(argv[i]), AROS_CSTR(key), kl) && argv[i][kl] == '=')
             return argv[i] + kl + 1;
     return NULL;
 }
@@ -53,16 +54,16 @@ AROS_LH4(LONG, PAMM_Authenticate,
 {
     AROS_LIBFUNC_INIT
 
-    CONST_STRPTR user, want = ArgValue(argc, argv, "user");
+    CONST_STRPTR user, want = ArgValue(argc, argv, AROS_CONST_STRPTR("user"));
     LONG r;
 
-    if (!ArgPresent(argc, argv, "insecure-test"))
+    if (!ArgPresent(argc, argv, AROS_CONST_STRPTR("insecure-test")))
         return PAM_AUTH_ERR;
     if (!(PamBase = OpenLibrary(PAMNAME, PAMVERSION)))
         return PAM_SYSTEM_ERR;
     r = PamGetUser(handle, &user, NULL);
     if (r == PAM_SUCCESS)
-        r = (want && !strcmp(user, want)) ? PAM_SUCCESS : PAM_AUTH_ERR;
+        r = (want && !strcmp(AROS_CSTR(user), AROS_CSTR(want))) ? PAM_SUCCESS : PAM_AUTH_ERR;
     CloseLibrary(PamBase);
     return r;
 

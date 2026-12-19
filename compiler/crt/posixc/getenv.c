@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     C99 function getenv().
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 
 #include "__posixc_env.h"
@@ -52,7 +53,7 @@
       This will always return 0 if the var exists and EOF if it doesn't,
       then we'll be able to retrieve the var length with IoErr()
     */
-    if (!GetVar((char *)name, &c, 1, GVF_BINARY_VAR))
+    if (!GetVar((char *)name, AROS_STRPTR_BUFFER(&c), 1, GVF_BINARY_VAR))
     {
         LONG len = IoErr();
 
@@ -62,7 +63,7 @@
         {
             /* This should not fail, unless someone stole our variable */
             /* FIXME: maybe this function should be atomic? */
-            GetVar((char *)name, var->value, len+1, GVF_BINARY_VAR);
+            GetVar((char *)name, AROS_STRPTR_BUFFER(var->value), len+1, GVF_BINARY_VAR);
         }
     }
 

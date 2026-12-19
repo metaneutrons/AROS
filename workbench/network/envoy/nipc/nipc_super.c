@@ -7,6 +7,10 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
+
+static UBYTE textEnvEnvoyNipcPrefs[] = "ENV:Envoy/nipc.prefs";
+
 #include <proto/dos.h>
 #include <proto/timer.h>
 #include <dos/dostags.h>
@@ -107,7 +111,7 @@ static void StartPrefsNotify(struct NIPCBase *NIPCBase)
         FreeSignal(bit);
         return;
     }
-    nr->nr_Name = "ENV:Envoy/nipc.prefs";
+    nr->nr_Name = textEnvEnvoyNipcPrefs;
     nr->nr_Flags = NRF_SEND_SIGNAL;
     nr->nr_stuff.nr_Signal.nr_Task = FindTask(NULL);
     nr->nr_stuff.nr_Signal.nr_SignalNum = bit;
