@@ -42,7 +42,8 @@
 	BPTR		handle;
 	AsyncFile	*file = NULL;
 
-	if( handle = Open( fileName, PrivateOpenModes[ mode ] ) )
+	handle = Open( fileName, PrivateOpenModes[ mode ] );
+	if (handle != BNULL)
 	{
 		file = AS_OpenAsyncFH( handle, mode, bufferSize, TRUE );
 	}

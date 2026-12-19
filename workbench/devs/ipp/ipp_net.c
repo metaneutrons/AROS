@@ -135,7 +135,7 @@ BOOL IPP_BeginJob(struct IPPBase *IPPBase, struct IPPUnit *iu, ULONG id)
     struct IPPTarget *t = &iu->iu_Target;
     struct sockaddr_in sin;
     struct hostent *he;
-    struct timeval tv = { IPP_TIMEOUT, 0 };
+    struct timeval tv = { .tv_sec = IPP_TIMEOUT, .tv_usec = 0 };
     LONG one = 1;
 
     iu->iu_Socket = -1;
@@ -285,7 +285,7 @@ BOOL IPP_EndJob(struct IPPBase *IPPBase, struct IPPUnit *iu)
 /* A send failed: a printer that answered early and closed (401, 426) said why. */
 void IPP_ReadRefusal(struct IPPBase *IPPBase, struct IPPUnit *iu)
 {
-    struct timeval tv = { 2, 0 };
+    struct timeval tv = { .tv_sec = 2, .tv_usec = 0 };
     char buf[256];
     LONG got = 0, n, i, http = 0;
 

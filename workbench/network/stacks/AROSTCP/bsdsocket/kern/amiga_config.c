@@ -24,6 +24,8 @@
 
 #include <conf.h>
 
+#include <aros/text.h>
+
 #include <sys/param.h>
 #include <sys/systm.h>
 #include <sys/syslog.h>
@@ -121,6 +123,15 @@ sendbreak(struct CSource *args, UBYTE **errstrp, struct CSource *res)
     return RETURN_OK;
 }
 
+/*
+ * A VAR_FUNC variable keeps its function in the notify field, which is
+ * declared for notification functions; give it its own type back.
+ */
+static inline var_f cfg_var_func(notify_f notify)
+{
+    return (var_f)(void (*)(void))notify;
+}
+
 extern UBYTE *KW_VARS;
 extern struct cfg_variable variables[];
 
@@ -141,7 +152,7 @@ getvalue(struct CSource *args, UBYTE **errstrp, struct CSource *res)
         if((var = FindArg(KW_VARS, Buffer)) < 0 ||
                 (variables[var].flags & VF_READ) != VF_READ) {
             res->CS_CurChr = 0;
-            csprintf(res, ERR_ILLEGAL_VAR, "getvalue", Buffer);
+            csprintf(res, AROS_CSTR(ERR_ILLEGAL_VAR), "getvalue", Buffer);
             *errstrp = res->CS_Buffer;
             return RETURN_WARN;
         } else {
@@ -150,7 +161,7 @@ getvalue(struct CSource *args, UBYTE **errstrp, struct CSource *res)
                 if(ReadItem(Buffer, sizeof(Buffer), args) <= 0 ||
                         (index = FindArg((UBYTE *)variables[var].index, Buffer)) < 0) {
                     res->CS_CurChr = 0;
-                    csprintf(res, ERR_ILLEGAL_IND, "getvalue", Buffer);
+                    csprintf(res, AROS_CSTR(ERR_ILLEGAL_IND), "getvalue", Buffer);
                     *errstrp = res->CS_Buffer;
                     return RETURN_WARN;
                 }
@@ -167,27 +178,27 @@ getvalue(struct CSource *args, UBYTE **errstrp, struct CSource *res)
                     *errstrp = ERR_ILLEGAL_VAR;
                     return RETURN_ERROR;
                 }
-                value = (char *)1; /* successful flag.. */
+                value = (UBYTE *)1; /* successful flag.. */
                 continue; /* while() */
             case VAR_LONG:
             case VAR_FLAG:
-                vlen = ultoa(((LONG *)variables[var].value)[index], Buffer);
+                vlen = ultoa(((LONG *)variables[var].value)[index], AROS_CHAR_BUFFER(Buffer));
                 value = Buffer;
                 break;
             case VAR_ULONG:
-                vlen = ultoa(((u_long *)variables[var].value)[index], Buffer);
+                vlen = ultoa(((u_long *)variables[var].value)[index], AROS_CHAR_BUFFER(Buffer));
                 value = Buffer;
                 break;
             case VAR_STRP:
                 value = ((UBYTE **)variables[var].value)[index];
                 if(value == NULL)		/* unset string variable */
                     value = (UBYTE *)"";
-                vlen  = strnlen(value, KEYWORDLEN);
+                vlen  = strnlen(AROS_CSTR(value), KEYWORDLEN);
                 break;
             case VAR_INET: {
                 ULONG s_addr =
                     ((struct in_addr *)variables[var].value)[index].s_addr;
-                vlen = snprintf(Buffer, sizeof(Buffer), "%ld.%ld.%ld.%ld",
+                vlen = snprintf(AROS_CHAR_BUFFER(Buffer), sizeof(Buffer), "%ld.%ld.%ld.%ld",
                                 (long)(s_addr >> 24) & 0xff, (long)(s_addr >> 16) & 0xff,
                                 (long)(s_addr >> 8) & 0xff, (long)s_addr & 0xff);
                 value = Buffer;
@@ -261,7 +272,7 @@ setvalue(struct CSource *args, UBYTE **errstrp, struct CSource *res)
                 (!(variables[var].flags & VF_WRITE) &&
                  (initialized || !(variables[var].flags & VF_CONF)))) {
             res->CS_CurChr = 0;
-            csprintf(res, (var < 0) ? ERR_ILLEGAL_VAR : ERR_NOWRITE,
+            csprintf(res, AROS_CSTR((var < 0) ? ERR_ILLEGAL_VAR : ERR_NOWRITE),
                      "setvalue", Buffer);
             *errstrp = res->CS_Buffer;
             return RETURN_WARN;
@@ -270,7 +281,7 @@ setvalue(struct CSource *args, UBYTE **errstrp, struct CSource *res)
                 if(ReadItem(Buffer, BufLen, args) <= 0 ||
                         (index = FindArg((UBYTE *)variables[var].index, Buffer)) < 0) {
                     res->CS_CurChr = 0;
-                    csprintf(res, ERR_ILLEGAL_IND, "setvalue", Buffer);
+                    csprintf(res, AROS_CSTR(ERR_ILLEGAL_IND), "setvalue", Buffer);
                     *errstrp = res->CS_Buffer;
                     return RETURN_WARN;
                 }
@@ -298,7 +309,7 @@ setvalue(struct CSource *args, UBYTE **errstrp, struct CSource *res)
             switch(variables[var].type) {
             case VAR_FUNC:
                 if(variables[var].notify) {
-                    if(vlen = (*(var_f)(variables[var].notify))(args, errstrp, res))
+                    if(vlen = (*cfg_var_func(variables[var].notify))(args, errstrp, res))
                         return vlen;
                 } else {
                     *errstrp = ERR_ILLEGAL_VAR;
@@ -329,7 +340,7 @@ setvalue(struct CSource *args, UBYTE **errstrp, struct CSource *res)
             case VAR_STRP:
                 if(ReadItem(Buffer, BufLen, args) <= 0)
                     goto reterr;
-                vlen  = strnlen(Buffer, BufLen) + 1;
+                vlen  = strnlen(AROS_CSTR(Buffer), BufLen) + 1;
                 value = bsd_malloc(vlen, M_CFGVAR, M_WAITOK);
                 if(!value) {
                     *errstrp = ERR_MEMORY;
@@ -387,7 +398,7 @@ reterr:
      * CS_CurChr accumulates across config lines; make sure appending the
      * "Done." reply (plus its terminating NUL) cannot overflow CS_Buffer.
      */
-    if(res->CS_CurChr + sizeof(DONE) >= res->CS_Length) {
+    if(res->CS_CurChr + sizeof(DONE) >= (size_t)res->CS_Length) {
         *errstrp = ERR_TOO_LONG;
         return RETURN_ERROR;
     }
@@ -408,10 +419,12 @@ reterr:
 /*
  * Parse a 'WITH' command
  */
+static UBYTE ERR_READFILE[] = "readfile() is currently unimplemented\n";
+
 LONG
 readfile(struct CSource *args, UBYTE **errstrp, struct CSource *res)
 {
-    *errstrp = "readfile() is currently unimplemented\n";
+    *errstrp = ERR_READFILE;
     return RETURN_WARN;
 }
 
@@ -436,6 +449,8 @@ enum route_template {
 /*
  * Parse route command
  */
+static UBYTE ERR_ROUTE[] = "ROUTE not implemented.\n";
+
 LONG
 parseroute(struct CSource *args, UBYTE **errstrp, struct CSource *res)
 {
@@ -443,7 +458,7 @@ parseroute(struct CSource *args, UBYTE **errstrp, struct CSource *res)
     D(bug("[AROSTCP](amiga_config.c) parseroute()\n"));
 #endif
 #if 1
-    *errstrp = "ROUTE not implemented.\n";
+    *errstrp = ERR_ROUTE;
     return RETURN_FAIL;
 #else
     UBYTE Buffer[KEYWORDLEN];

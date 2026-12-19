@@ -15,9 +15,8 @@
         4. Allocates native-sized structures with proper alignment
         5. Copies and converts all keymap data
 
-        The COPYPTR macro is critical - it ensures zero-extension by starting
-        from (IPTR)0 and adding the 32-bit value, preventing sign-extension
-        that would occur if we cast a negative 32-bit value directly.
+        The pointer fields are decoded as unsigned 32-bit values and then
+        widened to IPTR before converting to native pointers.
 */
 
 #include <proto/exec.h>
@@ -32,49 +31,14 @@
 
 #if !AROS_BIG_ENDIAN || (__WORDSIZE != 32)
 
-#define SKIPLONG(ptr)	ptr += sizeof(LONG);
-
-#define SKIPWORD(ptr)	ptr += sizeof(WORD)
-
-#define SKIPBYTE(ptr)	ptr ++;
-
-#define SKIPPTR(ptr) 	ptr += sizeof(LONG)
-
-#if AROS_BIG_ENDIAN     
-// BE conversion functions.
-#define CONVLONG(ptr, destlong)  \
-destlong = (*((ULONG *)(ptr))); \
-SKIPLONG(ptr);
-
-#define CONVWORD(ptr, destword) \
-destword = (*((UWORD *)(ptr))); \
-SKIPWORD(ptr);
+#define SKIPPTR(ptr) ((ptr) += sizeof(ULONG))
 
 #define CONVBYTE(ptr, destbyte) \
-destbyte = ptr[0]; \
-SKIPBYTE(ptr);
+    do { (destbyte) = *(ptr); (ptr)++; } while (0)
 
 #define COPYPTR(ptr, destptr) \
-(destptr) = (APTR)((IPTR)0 + *((ULONG *)(ptr))); \
-SKIPPTR(ptr);
-#else
-// LE conversion functions.
-#define CONVLONG(ptr, destlong)  \
-destlong = ptr[0] << 24 | ptr[1] << 16 | ptr[2] << 8 | ptr[3]; \
-SKIPLONG(ptr);
+    do { (destptr) = (APTR)(IPTR)AROS_READ_BE_LONG(ptr); SKIPPTR(ptr); } while (0)
 
-#define CONVWORD(ptr, destword) \
-destword = ptr[0] <<  8 | ptr[1]; \
-SKIPWORD(ptr);
-
-#define CONVBYTE(ptr, destbyte) \
-destbyte = ptr[0]; \
-SKIPBYTE(ptr);
-
-#define COPYPTR(ptr, destptr) \
-(destptr) = (APTR)((IPTR)0 + ptr[0] << 24 | ptr[1] << 16 | ptr [2] << 8 | ptr[3]); \
-SKIPPTR(ptr);
-#endif
 
 UWORD countstrdescr(UBYTE *descr, UBYTE cnt)
 {
@@ -139,7 +103,7 @@ BPTR parsekeymapseg(BPTR km_seg)
    {
       ULONG kmsegsize = sizeof(BPTR) + sizeof(struct KeyMapNode);
       APTR alloctmp;
-      UBYTE *ptr, *kmptr, *tmpptr, keyval;
+      UBYTE *ptr, *tmpptr, keyval;
       int i, size;
 
       /* Clear temporary keymap struct */
@@ -154,9 +118,8 @@ BPTR parsekeymapseg(BPTR km_seg)
       CONVBYTE(ptr, tmp_nativekm.kn_Node.ln_Pri);   /* kn_Node.ln_Pri	*/
       COPYPTR(ptr, tmp_nativekm.kn_Node.ln_Name);   /* kn_Node.ln_Name	*/
       D(bug("[KMS] %s: keymap name @ 0x%p = '%s'\n", __func__, tmp_nativekm.kn_Node.ln_Name, tmp_nativekm.kn_Node.ln_Name);)
-      kmsegsize += strlen(tmp_nativekm.kn_Node.ln_Name) + 1;
-      if (!strlen(tmp_nativekm.kn_Node.ln_Name) & 0x1)
-         kmsegsize += 1;
+      size_t name_size = strlen(tmp_nativekm.kn_Node.ln_Name) + 1;
+      kmsegsize += AROS_ROUNDUP2(name_size, 2);
 
       COPYPTR(ptr, tmp_nativekm.kn_KeyMap.km_LoKeyMapTypes);
       D(bug("[KMS] %s: km_LoKeyMapTypes @ 0x%p\n", __func__, tmp_nativekm.kn_KeyMap.km_LoKeyMapTypes);)
@@ -171,24 +134,19 @@ BPTR parsekeymapseg(BPTR km_seg)
             D(bug("[KMS] %s: lktype #%02u = %02x \n", __func__, i, keyval);)
             if (keyval & (KCF_STRING|KCF_DEAD))
             {
-               IPTR keym;
-               ULONG *tmpkeym = (ULONG *)tmp_nativekm.kn_KeyMap.km_LoKeyMap;
-               void **lkptr = (void **)&keym;
-               kmptr = (UBYTE *)&tmpkeym[i];
-               COPYPTR(kmptr, *lkptr);
+               const UBYTE *tmpkeym = (const UBYTE *)tmp_nativekm.kn_KeyMap.km_LoKeyMap;
+               APTR keym = (APTR)(IPTR)AROS_READ_BE_LONG(tmpkeym + i * sizeof(ULONG));
                D(bug("[KMS] %s: %02u: lk descr @ %p\n", __func__, i, keym);)
                tmpptr = (UBYTE *)keym;
                if (keyval & KCF_STRING)
                {
                   size = countstrdescr(tmpptr, __builtin_popcount(keyval));
-                  if (size & 0x1) size += 1;
-                  kmsegsize += size;
+                  kmsegsize += AROS_ROUNDUP2(size, 2);
                }
                else
                {
                   size = countdkdescr(tmpptr, __builtin_popcount(keyval));
-                  if (size & 0x1) size += 1;
-                  kmsegsize += size;
+                  kmsegsize += AROS_ROUNDUP2(size, 2);
                }
             }
          }
@@ -211,17 +169,14 @@ BPTR parsekeymapseg(BPTR km_seg)
             D(bug("[KMS] %s: hktype #%02u = %02x \n", __func__, i, keyval);)
             if (keyval & (KCF_STRING|KCF_DEAD))
             {
-               IPTR keym;
-               ULONG *tmpkeym = (ULONG *)tmp_nativekm.kn_KeyMap.km_HiKeyMap;
-               void **hkptr = (void **)&keym;
-               kmptr = (UBYTE *)&tmpkeym[i];
-               COPYPTR(kmptr, *hkptr);
+               const UBYTE *tmpkeym = (const UBYTE *)tmp_nativekm.kn_KeyMap.km_HiKeyMap;
+               APTR keym = (APTR)(IPTR)AROS_READ_BE_LONG(tmpkeym + i * sizeof(ULONG));
                D(bug("[KMS] %s: %02u: hk descr @ %p\n", __func__, i, keym);)
                tmpptr = (UBYTE *)keym;
                if (keyval & KCF_STRING)
-                  kmsegsize += countstrdescr(tmpptr, __builtin_popcount(keyval));
+                  kmsegsize += AROS_ROUNDUP2(countstrdescr(tmpptr, __builtin_popcount(keyval)), 2);
                else
-                  kmsegsize += countdkdescr(tmpptr, __builtin_popcount(keyval));
+                  kmsegsize += AROS_ROUNDUP2(countdkdescr(tmpptr, __builtin_popcount(keyval)), 2);
             }
          }
       COPYPTR(ptr, tmp_nativekm.kn_KeyMap.km_HiCapsable);
@@ -240,10 +195,10 @@ BPTR parsekeymapseg(BPTR km_seg)
          D(bug("[KMS] %s: data starts @ 0x%p\n", __func__, ptr);)
          kmnative->kn_Node.ln_Pri = tmp_nativekm.kn_Node.ln_Pri;
          kmnative->kn_Node.ln_Type = tmp_nativekm.kn_Node.ln_Type;
-         kmnative->kn_Node.ln_Name = (char *)((IPTR)alloctmp + kmsegsize - (strlen(tmp_nativekm.kn_Node.ln_Name) + 1));
+         kmnative->kn_Node.ln_Name = (char *)((IPTR)alloctmp + kmsegsize - name_size);
          if ((IPTR)kmnative->kn_Node.ln_Name & 0x1)
             kmnative->kn_Node.ln_Name -= 1;
-         strlcpy(kmnative->kn_Node.ln_Name, tmp_nativekm.kn_Node.ln_Name, strlen(tmp_nativekm.kn_Node.ln_Name) + 1);
+         strlcpy(kmnative->kn_Node.ln_Name, tmp_nativekm.kn_Node.ln_Name, name_size);
          kmnative->kn_KeyMap.km_LoKeyMapTypes = ptr;
          CopyMem(tmp_nativekm.kn_KeyMap.km_LoKeyMapTypes, (APTR)kmnative->kn_KeyMap.km_LoKeyMapTypes, 0x40);
          ptr += 0x40;
@@ -272,13 +227,10 @@ BPTR parsekeymapseg(BPTR km_seg)
          /* finally handle the "strings" in km_LoKeyMap & km_HiKeyMap */
          for (i = 0; i < 0x40; i ++)
          {
-            ULONG *tmpkeym = (ULONG *)tmp_nativekm.kn_KeyMap.km_LoKeyMap;
+            const UBYTE *tmpkeym = (const UBYTE *)tmp_nativekm.kn_KeyMap.km_LoKeyMap;
             if (kmnative->kn_KeyMap.km_LoKeyMapTypes[i] & (KCF_STRING|KCF_DEAD))
             {
-               IPTR keym;
-               void **lkptr = (void **)&keym;
-               kmptr = (UBYTE *)&tmpkeym[i];
-               COPYPTR(kmptr, *lkptr);
+               APTR keym = (APTR)(IPTR)AROS_READ_BE_LONG(tmpkeym + i * sizeof(ULONG));
                D(bug("[KMS] %s: lk %02u: %p\n", __func__, i, keym);)
                UWORD descrsize;
                tmpptr = (UBYTE *)keym;
@@ -287,28 +239,22 @@ BPTR parsekeymapseg(BPTR km_seg)
                else
                   descrsize = countdkdescr(tmpptr, __builtin_popcount(kmnative->kn_KeyMap.km_LoKeyMapTypes[i]));
                CopyMem((APTR)tmpptr, ptr, descrsize);
-               lkptr = (void **)&kmnative->kn_KeyMap.km_LoKeyMap[i];
-               *lkptr = ptr;
-               ptr += descrsize;
-               if (descrsize & 0x1)
-                  ptr += 1;
+               ((IPTR *)kmnative->kn_KeyMap.km_LoKeyMap)[i] = (IPTR)ptr;
+               ptr += AROS_ROUNDUP2(descrsize, 2);
                D(bug("[KMS] %s:        -> %p (%d bytes)\n", __func__, kmnative->kn_KeyMap.km_LoKeyMap[i], descrsize);)
             }
             else
             {
                IPTR *tmplk = (IPTR *)&kmnative->kn_KeyMap.km_LoKeyMap[i];
-               *tmplk = (IPTR)AROS_BE2LONG(tmpkeym[i]);
+               *tmplk = (IPTR)AROS_READ_BE_LONG(tmpkeym + i * sizeof(ULONG));
             }
          }
          for (i = 0; i < 0x38; i ++)
          {
-            ULONG *tmpkeym = (ULONG *)tmp_nativekm.kn_KeyMap.km_HiKeyMap;
+            const UBYTE *tmpkeym = (const UBYTE *)tmp_nativekm.kn_KeyMap.km_HiKeyMap;
             if (kmnative->kn_KeyMap.km_HiKeyMapTypes[i] & (KCF_STRING|KCF_DEAD))
             {
-               IPTR keym;
-               void **hkptr = (void **)&keym;
-               kmptr = (UBYTE *)&tmpkeym[i];
-               COPYPTR(kmptr, *hkptr);
+               APTR keym = (APTR)(IPTR)AROS_READ_BE_LONG(tmpkeym + i * sizeof(ULONG));
                D(bug("[KMS] %s: hk %02u: %p\n", __func__, i, keym);)
                UWORD descrsize;
                tmpptr = (UBYTE *)keym;
@@ -317,17 +263,14 @@ BPTR parsekeymapseg(BPTR km_seg)
                else
                   descrsize = countdkdescr(tmpptr, __builtin_popcount(kmnative->kn_KeyMap.km_HiKeyMapTypes[i]));
                CopyMem((APTR)tmpptr, ptr, descrsize);
-               hkptr = (void **)&kmnative->kn_KeyMap.km_HiKeyMap[i];
-               *hkptr = ptr;
-               ptr += descrsize;
-               if (descrsize & 0x1)
-                  ptr += 1;
+               ((IPTR *)kmnative->kn_KeyMap.km_HiKeyMap)[i] = (IPTR)ptr;
+               ptr += AROS_ROUNDUP2(descrsize, 2);
                D(bug("[KMS] %s:        -> %p (%d bytes)\n", __func__, kmnative->kn_KeyMap.km_HiKeyMap[i], descrsize);)
             }
             else
             {
                IPTR *tmplk = (IPTR *)&kmnative->kn_KeyMap.km_HiKeyMap[i];
-               *tmplk = (IPTR)AROS_BE2LONG(tmpkeym[i]);
+               *tmplk = (IPTR)AROS_READ_BE_LONG(tmpkeym + i * sizeof(ULONG));
             }
          }
       }

@@ -23,52 +23,27 @@
 /****************************************************************************************/
 
 #include <aros/debug.h>
+#include <aros/macros.h>
 
 /****************************************************************************************/
 
-#define SKIPLONG(ptr)   ptr += sizeof(LONG);
-
-#define SKIPWORD(ptr)   ptr += sizeof(WORD)
-
-#define SKIPBYTE(ptr)   ptr ++;
-
-#define SKIPPTR(ptr)    ptr += sizeof(LONG)
-
-#if AROS_BIG_ENDIAN
-// BE conversion functions.
-#define CONVLONG(ptr, destlong)  \
-destlong = (*((ULONG *)(ptr))); \
-SKIPLONG(ptr);
-
-#define CONVWORD(ptr, destword) \
-destword = (*((UWORD *)(ptr))); \
-SKIPWORD(ptr);
+#define SKIPLONG(ptr) ((ptr) += sizeof(ULONG))
+#define SKIPWORD(ptr) ((ptr) += sizeof(UWORD))
+#define SKIPBYTE(ptr) ((ptr)++)
+#define SKIPPTR(ptr) ((ptr) += sizeof(ULONG))
 
 #define CONVBYTE(ptr, destbyte) \
-destbyte = ptr[0]; \
-SKIPBYTE(ptr);
+    do { (destbyte) = *(ptr); (ptr)++; } while (0)
 
 #define COPYPTR(ptr, destptr) \
-(destptr) = (APTR)(IPTR)(*((ULONG *)(ptr))); \
-SKIPPTR(ptr);
-#else
-// LE conversion functions.
-#define CONVLONG(ptr, destlong)  \
-destlong = ptr[0] << 24 | ptr[1] << 16 | ptr[2] << 8 | ptr[3]; \
-SKIPLONG(ptr);
+    do { (destptr) = (APTR)(IPTR)AROS_READ_BE_LONG(ptr); SKIPPTR(ptr); } while (0)
+
+#define CONVLONG(ptr, destlong) \
+    do { (destlong) = AROS_READ_BE_LONG(ptr); SKIPLONG(ptr); } while (0)
 
 #define CONVWORD(ptr, destword) \
-destword = ptr[0] <<  8 | ptr[1]; \
-SKIPWORD(ptr);
+    do { (destword) = AROS_READ_BE_WORD(ptr); SKIPWORD(ptr); } while (0)
 
-#define CONVBYTE(ptr, destbyte) \
-destbyte = ptr[0]; \
-SKIPBYTE(ptr);
-
-#define COPYPTR(ptr, destptr) \
-(destptr) = (APTR)((IPTR)0 + ptr[0] << 24 | ptr[1] << 16 | ptr [2] << 8 | ptr[3]); \
-SKIPPTR(ptr);
-#endif
 /****************************************************************************************/
 
 /****************/
@@ -418,7 +393,7 @@ struct DiskFontHeader *ConvDiskFont(BPTR seglist, CONST_STRPTR fontname, BOOL do
         /* Count number of tags w/TAG_DONE */
         do
         {
-            CONVLONG(ptr, tag)
+            CONVLONG(ptr, tag);
             SKIPLONG(ptr);
             numtags ++;
         }

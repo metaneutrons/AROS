@@ -184,7 +184,7 @@ struct soevent {
 
 /* can we read something from so? */
 #define	soreadable(so) \
-    ((so)->so_rcv.sb_cc >= (so)->so_rcv.sb_lowat || \
+    ((so)->so_rcv.sb_cc >= (u_long)(so)->so_rcv.sb_lowat || \
 	((so)->so_state & SS_CANTRCVMORE) || \
 	(so)->so_qlen || (so)->so_error)
 

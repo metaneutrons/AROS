@@ -43,6 +43,7 @@
 #include <mui/NListview_mcc.h>
 #include <mui/NList_mcc.h>
 
+#include <aros/text.h>
 #include <string.h>
 #include <stdio.h>
 #include <time.h>
@@ -299,14 +300,14 @@ HOOKPROTONHNO(confunc, SIPTR, struct MUIP_NListtree_ConstructMessage *msg)
 	/*
 	**	Allocate needed piece of memory for the new entry.
 	*/
-	if((sa = (struct SampleArray *)AllocVec( sizeof( struct SampleArray) + strlen( msg->Name ) + 1, MEMF_CLEAR)))
+	if((sa = (struct SampleArray *)AllocVec( sizeof( struct SampleArray) + strlen( AROS_CSTR(msg->Name) ) + 1, MEMF_CLEAR)))
 	{
 		/*
 		**	Save the user data field right after the
 		**	array structure.
 		*/
-		strcpy( (STRPTR)&sa[1], msg->Name );
-		sa->name = (STRPTR)&sa[1];
+		strcpy( (char *)&sa[1], AROS_CSTR(msg->Name) );
+		sa->name = (const char *)&sa[1];
 
 		sa->flags = (IPTR)msg->UserData;
 	}
@@ -337,7 +338,7 @@ MakeStaticHook(deshook, desfunc);
 */
 HOOKPROTONHNO(compfunc, LONG, struct MUIP_NListtree_CompareMessage *msg)
 {
-	return( stricmp( msg->TreeNode1->tn_Name, msg->TreeNode2->tn_Name ) );
+	return( stricmp( AROS_CSTR(msg->TreeNode1->tn_Name), AROS_CSTR(msg->TreeNode2->tn_Name) ) );
 }
 MakeStaticHook(comphook, compfunc);
 
@@ -360,7 +361,7 @@ MakeStaticHook(mthook, mtfunc);
 */
 HOOKPROTONHNO(dspfunc, LONG, struct MUIP_NListtree_DisplayMessage *msg)
 {
-	STATIC CONST_STRPTR t1 = "Newsgroups", t2 = "Flags", t3 = "subscribed", t4 = "\0", t5 = "Count";
+	STATIC const UBYTE t1[] = "Newsgroups", t2[] = "Flags", t3[] = "subscribed", t4[] = "\0", t5[] = "Count";
 	STATIC char buf[10];
 
 	if ( msg->TreeNode != NULL )
@@ -374,7 +375,7 @@ HOOKPROTONHNO(dspfunc, LONG, struct MUIP_NListtree_DisplayMessage *msg)
 
 		*msg->Array++	= msg->TreeNode->tn_Name;
 		*msg->Array++	= (STRPTR)(( a->flags & 0x8000 ) ? t3 : t4);
-		*msg->Array++	= buf;
+		*msg->Array++	= AROS_STRPTR_BUFFER(buf);
 	}
 	else
 	{
@@ -698,7 +699,7 @@ MakeStaticHook(copykshook, copyksfunc);
 HOOKPROTONHNO(fudf, LONG, struct MUIP_NListtree_FindUserDataMessage *msg)
 {
 	nnset( tx_info1, MUIA_Text_Contents, "FindUserData Hook passed!" );
-	return( strncmp( (STRPTR)msg->User, (STRPTR)msg->UserData, strlen( (STRPTR)msg->User ) ) );
+	return( strncmp( (const char *)msg->User, (const char *)msg->UserData, strlen( (const char *)msg->User ) ) );
 }
 MakeStaticHook(fudh, fudf);
 
@@ -915,7 +916,7 @@ int main(UNUSED int argc, UNUSED char *argv[])
 		*/
 		app = ApplicationObject,
 			MUIA_Application_Title,       "NListtree-Demo",
-			MUIA_Application_Version,     "$VER: NListtree-Demo 1.0 (" __DATE__ ")",
+			MUIA_Application_Version,     "$VER: NListtree-Demo 1.1 (" __DATE__ ")",
 			MUIA_Application_Copyright,   "(C) 2001-2014 NList Open Source Team",
 			MUIA_Application_Author,      "NList Open Source Team",
 			MUIA_Application_Description, "Demonstration program for MUI class NListtree.mcc",

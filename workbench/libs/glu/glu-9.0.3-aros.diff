@@ -309,3 +309,42 @@ diff -ruN glu-9.0.3/src/libnurbs/internals/subdivider.cc glu-9.0.3.aros/src/libn
 @@ -909 +909 @@
 -    	    assert( jarc->check() != 0 );
 +    	    assert( Arc::check( jarc ) != 0 );
+diff -ruN glu-9.0.3/src/libutil/mipmap.c glu-9.0.3.aros/src/libutil/mipmap.c
+--- glu-9.0.3/src/libutil/mipmap.c
++++ glu-9.0.3.aros/src/libutil/mipmap.c
+@@ -5484,7 +5484,7 @@
+ {
+    GLubyte ubyte= *(const GLubyte *)packedPixel;
+ 
+-   isSwap= isSwap;		/* turn off warnings */
++   (void)isSwap;		/* turn off warnings */
+ 
+    /* 11100000 == 0xe0 */
+    /* 00011100 == 0x1c */
+@@ -5520,7 +5520,7 @@
+ {
+    GLubyte ubyte= *(const GLubyte *)packedPixel;
+ 
+-   isSwap= isSwap;		/* turn off warnings */
++   (void)isSwap;		/* turn off warnings */
+ 
+    /* 0000,0111 == 0x07 */
+    /* 0011,1000 == 0x38 */
+@@ -8518,7 +8518,7 @@
+ 
+ static GLdouble extractUbyte(int isSwap, const void *ubyte)
+ {
+-   isSwap= isSwap;		/* turn off warnings */
++   (void)isSwap;		/* turn off warnings */
+ 
+    assert(*((const GLubyte *)ubyte) <= 255);
+ 
+@@ -8534,7 +8534,7 @@
+ 
+ static GLdouble extractSbyte(int isSwap, const void *sbyte)
+ {
+-   isSwap= isSwap;		/* turn off warnings */
++   (void)isSwap;		/* turn off warnings */
+ 
+    assert(*((const GLbyte *)sbyte) <= 127);
+ 

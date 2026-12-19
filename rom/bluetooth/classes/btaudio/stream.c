@@ -568,7 +568,6 @@ void bLinkStop(struct BtaLink *lk)
    so its mix buffer may be freed. The sink stays connected. */
 void bLinkRelease(struct BluetoothAudioBase *BluetoothAudioBase, struct AHIAudioCtrlDrv *AudioCtrl)
 {
-    struct BluetoothAudioBase *AHIsubBase = (struct BluetoothAudioBase *) BluetoothAudioBase;
     struct BtaLink *lk = dd(AudioCtrl)->unit;
 
     if(lk == NULL) {

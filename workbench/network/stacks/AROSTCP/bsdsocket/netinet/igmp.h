@@ -74,6 +74,8 @@ struct igmp {
 #endif
 
 #ifdef KERNEL
+struct in_multi;
+
 void igmp_init(void);
 void igmp_defaults(void);	/* IPv4 stops: IGMP's variables as the file has them */
 void igmp_input(void *, ...);

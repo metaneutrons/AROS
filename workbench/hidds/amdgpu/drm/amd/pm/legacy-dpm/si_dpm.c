@@ -5810,13 +5810,13 @@ static int si_upload_sw_state(struct amdgpu_device *adev,
 			      struct amdgpu_ps *amdgpu_new_state)
 {
 	struct si_power_info *si_pi = si_get_pi(adev);
-	struct  si_ps *new_state = si_get_ps(amdgpu_new_state);
+	const struct si_ps *new_state = si_get_ps(amdgpu_new_state);
 	int ret;
 	u32 address = si_pi->state_table_start +
 		offsetof(SISLANDS_SMC_STATETABLE, driverState);
 	SISLANDS_SMC_SWSTATE *smc_state = &si_pi->smc_statetable.driverState;
-	size_t state_size = struct_size(smc_state, levels,
-					new_state->performance_level_count);
+	size_t state_size = offsetof(SISLANDS_SMC_SWSTATE, levels) +
+		new_state->performance_level_count * sizeof(smc_state->levels[0]);
 	memset(smc_state, 0, state_size);
 
 	ret = si_convert_power_state_to_smc(adev, amdgpu_new_state, smc_state);

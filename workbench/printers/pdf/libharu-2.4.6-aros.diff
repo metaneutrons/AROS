@@ -1,0 +1,7 @@
+--- libharu-2.4.6/src/hpdf_pdfa.c
++++ libharu-2.4.6.aros/src/hpdf_pdfa.c
+@@ -297,3 +297,3 @@
+         /* Add the pdfaid block */
+-        conformanceVersion = HPDF_PDFA_NON_PDFA;
++        conformanceVersion = pdf->pdf_version;
+         switch(pdf->pdfa_type) {

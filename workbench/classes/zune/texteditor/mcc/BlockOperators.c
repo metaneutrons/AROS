@@ -234,7 +234,7 @@ STRPTR GetBlock(struct InstData *data, struct marking *block)
         {
           struct LineColor newColor;
 
-          newColor.column = strlen(startline->line.Contents)-startx+1;
+          newColor.column = strlen(AROS_CSTR(startline->line.Contents))-startx+1;
           newColor.color = 0;
           AddToGrow(&colorGrow, &newColor);
         }
@@ -254,7 +254,7 @@ STRPTR GetBlock(struct InstData *data, struct marking *block)
       else
         emsg.Colors = NULL;
 
-      strlcpy(emsg.Contents, &startline->line.Contents[startx], startline->line.Length-startx+1);
+      strlcpy(AROS_CHAR_BUFFER(emsg.Contents), AROS_CSTR(&startline->line.Contents[startx]), startline->line.Length-startx+1);
       emsg.Length = startline->line.Length - startx;
       emsg.Flow = startline->line.Flow;
       emsg.Separator = startline->line.Separator;
@@ -401,7 +401,7 @@ STRPTR GetBlock(struct InstData *data, struct marking *block)
       else
         emsg.Colors = NULL;
 
-      strlcpy(emsg.Contents, stopline->line.Contents, stopx+1);
+      strlcpy(AROS_CHAR_BUFFER(emsg.Contents), AROS_CSTR(stopline->line.Contents), stopx+1);
       emsg.Length = stopx;
       emsg.Flow = stopline->line.Flow;
       emsg.Separator = stopline->line.Separator;
@@ -589,7 +589,7 @@ STRPTR GetBlock(struct InstData *data, struct marking *block)
       else
         emsg.Colors = NULL;
 
-      strlcpy(emsg.Contents, &startline->line.Contents[startx], stopx-startx+1);
+      strlcpy(AROS_CHAR_BUFFER(emsg.Contents), AROS_CSTR(&startline->line.Contents[startx]), stopx-startx+1);
       emsg.Length = stopx-startx;
       emsg.Flow = startline->line.Flow;
       emsg.Separator = startline->line.Separator;

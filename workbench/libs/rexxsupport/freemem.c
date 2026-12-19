@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2002, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Rexx stub for FreeMem system function
 */
@@ -56,12 +56,12 @@ LONG rxsupp_freemem(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE 
         return ERR10_018;
   
     mem = *(void **)ARG1(msg);
-    size = strtoul(ARG2(msg), &end, 10);
+    size = strtoul(AROS_CSTR(ARG2(msg)), &end, 10);
     while (isspace(*end)) end++;
     if (*end != 0)
         return ERR10_018;
 
     FreeMem(mem, size);
-    *argstring = CreateArgstring("1", 1);
+    *argstring = CreateArgstring(AROS_CONST_STRPTR("1"), 1);
     return 0;
 }

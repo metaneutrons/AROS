@@ -405,8 +405,10 @@ static FLAC__StreamDecoderInitStatus init_stream_internal_(
 
 #if FLAC__HAS_OGG
 	decoder->private_->is_ogg = is_ogg;
-	if(is_ogg && !FLAC__ogg_decoder_aspect_init(&decoder->protected_->ogg_decoder_aspect))
-		return decoder->protected_->state = FLAC__STREAM_DECODER_OGG_ERROR;
+	if(is_ogg && !FLAC__ogg_decoder_aspect_init(&decoder->protected_->ogg_decoder_aspect)) {
+		decoder->protected_->state = FLAC__STREAM_DECODER_OGG_ERROR;
+		return FLAC__STREAM_DECODER_INIT_STATUS_ERROR_OPENING_FILE;
+	}
 #endif
 
 	/*
@@ -539,6 +541,22 @@ FLAC_API FLAC__StreamDecoderInitStatus FLAC__stream_decoder_init_ogg_stream(
 	);
 }
 
+/* Check before accepting ownership of a stream or opening a file. */
+static FLAC__StreamDecoderInitStatus check_file_init_(
+	const FLAC__StreamDecoder *decoder,
+	FLAC__StreamDecoderWriteCallback write_callback,
+	FLAC__StreamDecoderErrorCallback error_callback
+)
+{
+	if(decoder->protected_->state != FLAC__STREAM_DECODER_UNINITIALIZED)
+		return FLAC__STREAM_DECODER_INIT_STATUS_ALREADY_INITIALIZED;
+
+	if(0 == write_callback || 0 == error_callback)
+		return FLAC__STREAM_DECODER_INIT_STATUS_INVALID_CALLBACKS;
+
+	return FLAC__STREAM_DECODER_INIT_STATUS_OK;
+}
+
 static FLAC__StreamDecoderInitStatus init_FILE_internal_(
 	FLAC__StreamDecoder *decoder,
 	FILE *file,
@@ -549,14 +567,14 @@ static FLAC__StreamDecoderInitStatus init_FILE_internal_(
 	FLAC__bool is_ogg
 )
 {
+	FLAC__StreamDecoderInitStatus status;
+
 	FLAC__ASSERT(0 != decoder);
 	FLAC__ASSERT(0 != file);
 
-	if(decoder->protected_->state != FLAC__STREAM_DECODER_UNINITIALIZED)
-		return decoder->protected_->state = FLAC__STREAM_DECODER_INIT_STATUS_ALREADY_INITIALIZED;
-
-	if(0 == write_callback || 0 == error_callback)
-		return decoder->protected_->state = FLAC__STREAM_DECODER_INIT_STATUS_INVALID_CALLBACKS;
+	status = check_file_init_(decoder, write_callback, error_callback);
+	if(status != FLAC__STREAM_DECODER_INIT_STATUS_OK)
+		return status;
 
 	/*
 	 * To make sure that our file does not go unclosed after an error, we
@@ -618,6 +636,7 @@ static FLAC__StreamDecoderInitStatus init_file_internal_(
 )
 {
 	FILE *file;
+	FLAC__StreamDecoderInitStatus status;
 
 	FLAC__ASSERT(0 != decoder);
 
@@ -626,11 +645,9 @@ static FLAC__StreamDecoderInitStatus init_file_internal_(
 	 * have to do the same entrance checks here that are later performed
 	 * in FLAC__stream_decoder_init_FILE() before the FILE* is assigned.
 	 */
-	if(decoder->protected_->state != FLAC__STREAM_DECODER_UNINITIALIZED)
-		return decoder->protected_->state = FLAC__STREAM_DECODER_INIT_STATUS_ALREADY_INITIALIZED;
-
-	if(0 == write_callback || 0 == error_callback)
-		return decoder->protected_->state = FLAC__STREAM_DECODER_INIT_STATUS_INVALID_CALLBACKS;
+	status = check_file_init_(decoder, write_callback, error_callback);
+	if(status != FLAC__STREAM_DECODER_INIT_STATUS_OK)
+		return status;
 
 	file = filename? fopen(filename, "rb") : stdin;
 

@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 2020-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -27,7 +27,6 @@ static LONG stopchunks[] =
 
 void PalettePrefs_Handler(STRPTR filename)
 {
-    struct PalettePrefs paletteprefs;
     struct IFFHandle *iff;
 
     D(bug("[IPrefs:Palette] %s('%s')\n", __func__, filename));

@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2003, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include "mathieeedoubtrans_intern.h"
@@ -46,7 +46,7 @@
     {
         SetSR( Zero_Bit, Zero_Bit | Overflow_Bit | Negative_Bit);
         Set_Value64C(Res, 0x0, 0x0);
-        return Res;
+        return dp_value(Res);
     }
     
     tmpL >>= 23;
@@ -66,7 +66,7 @@
         SetSR( Negative_Bit, Zero_Bit | Overflow_Bit | Negative_Bit);
     }
     
-    return Res;
+    return dp_value(Res);
 
     AROS_LIBFUNC_EXIT
 }

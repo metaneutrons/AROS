@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2002, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Rexx stub for AllocMem system function
 */
@@ -76,7 +76,7 @@ LONG rxsupp_allocmem(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE
             attributes = (ULONG)bytes[0]<<24 | (ULONG)bytes[1]<<16 | (ULONG)bytes[2]<<8 | (ULONG)bytes[3];
         }
     }
-    size = strtoul(ARG1(msg), &end, 10);
+    size = strtoul(AROS_CSTR(ARG1(msg)), &end, 10);
     while (isspace(*end)) end++;
     if (*end != 0)
     {

@@ -176,8 +176,7 @@ domaininit()
 }
 
 struct protosw *
-pffindtype(family, type)
-int family, type;
+pffindtype(int family, int type)
 {
     register struct domain *dp;
     register struct protosw *pr;
@@ -194,8 +193,7 @@ found:
 }
 
 struct protosw *
-pffindproto(family, protocol, type)
-int family, protocol, type;
+pffindproto(int family, int protocol, int type)
 {
     register struct domain *dp;
     register struct protosw *pr;
@@ -220,9 +218,7 @@ found:
 }
 
 void
-pfctlinput(cmd, sa)
-int cmd;
-struct sockaddr *sa;
+pfctlinput(int cmd, struct sockaddr *sa)
 {
     register struct domain *dp;
     register struct protosw *pr;

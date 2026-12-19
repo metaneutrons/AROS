@@ -82,12 +82,11 @@ static void init_table(struct codecvars *d)
 
 static short read_code(GifHandleType *gifhandle, struct codecvars *d)
 {
-    short temp_bits, byte, bytes, ret;
+    short temp_bits, byte, ret;
     long temp;
 
     temp = d->old_temp;
     temp_bits = d->old_bits;
-    bytes =  0;
     byte = 0;
     while (temp_bits < d->code_size)
     {
@@ -113,7 +112,6 @@ static short read_code(GifHandleType *gifhandle, struct codecvars *d)
 	}
 	byte = *(gifhandle->filebufpos)++;
 	d->bytes_unread--;
-	bytes++;
 
 	temp |= byte << temp_bits;
 	temp_bits += 8;
@@ -253,13 +251,12 @@ short DecodeEnd(GifHandleType *gifhandle)
 
 static short write_code(GifHandleType *gifhandle, struct codecvars *d, short code)
 {
-    short temp_bits, bytes;
+    short temp_bits;
     unsigned long temp;
 
     temp_bits = d->old_bits;
     temp =  ( code << temp_bits ) | d->old_temp;
     temp_bits += d->code_size;
-    bytes =  0;
     while (temp_bits >= 8)
     {
 	if ( !d->bytes_unread-- )
@@ -276,7 +273,6 @@ static short write_code(GifHandleType *gifhandle, struct codecvars *d, short cod
 	*(gifhandle->filebufpos)++ = temp & 0xff;
 	temp = temp >> 8;
 	temp_bits -= 8;
-	bytes++;
     }
     
 //  D(bug("gif --- bytes %d, byte x%x, bits %d->%d, csiz %d, temp x%lx->x%lx, ret x%x\n", bytes, byte, d->old_bits, temp_bits, d->code_size, d->old_temp, temp, ret));
