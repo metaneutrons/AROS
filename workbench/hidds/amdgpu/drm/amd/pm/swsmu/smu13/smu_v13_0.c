@@ -328,7 +328,7 @@ static int smu_v13_0_set_pptable_v2_1(struct smu_context *smu, void **table,
 	entries = (struct smc_soft_pptable_entry *)
 		((uint8_t *)v2_1 + le32_to_cpu(v2_1->pptable_entry_offset));
 	pptable_count = le32_to_cpu(v2_1->pptable_count);
-	for (i = 0; i < pptable_count; i++) {
+	for (i = 0; (unsigned int)i < pptable_count; i++) {
 		if (le32_to_cpu(entries[i].id) == pptable_id) {
 			*table = ((uint8_t *)v2_1 + le32_to_cpu(entries[i].ppt_offset_bytes));
 			*size = le32_to_cpu(entries[i].ppt_size_bytes);
@@ -336,7 +336,7 @@ static int smu_v13_0_set_pptable_v2_1(struct smu_context *smu, void **table,
 		}
 	}
 
-	if (i == pptable_count)
+	if ((unsigned int)i == pptable_count)
 		return -EINVAL;
 
 	return 0;
@@ -1934,7 +1934,7 @@ int smu_v13_0_set_single_dpm_table(struct smu_context *smu,
 		}
 	}
 
-	for (i = 0; i < single_dpm_table->count; i++) {
+	for (i = 0; (unsigned int)i < single_dpm_table->count; i++) {
 		ret = smu_v13_0_get_dpm_freq_by_index(smu,
 						      clk_type,
 						      i,
@@ -1949,7 +1949,7 @@ int smu_v13_0_set_single_dpm_table(struct smu_context *smu,
 
 		if (i == 0)
 			single_dpm_table->min = clk;
-		else if (i == single_dpm_table->count - 1)
+		else if ((unsigned int)i == single_dpm_table->count - 1)
 			single_dpm_table->max = clk;
 	}
 
@@ -2465,7 +2465,7 @@ int smu_v13_0_set_wbrf_exclusion_ranges(struct smu_context *smu,
 	int ret, i;
 
 	memset(&wifi_bands, 0, sizeof(wifi_bands));
-	for (i = 0; i < ARRAY_SIZE(wifi_bands.WifiBandEntry); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(wifi_bands.WifiBandEntry); i++) {
 		if (!exclusion_ranges[i].start && !exclusion_ranges[i].end)
 			break;
 

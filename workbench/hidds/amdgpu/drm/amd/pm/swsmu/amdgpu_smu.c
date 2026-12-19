@@ -1273,7 +1273,7 @@ static void smu_swctf_delayed_work_handler(struct work_struct *work)
 					 AMDGPU_PP_SENSOR_HOTSPOT_TEMP,
 					 &hotspot_tmp,
 					 &size) &&
-	    hotspot_tmp / 1000 < range->software_shutdown_temp)
+	    hotspot_tmp / 1000 < (unsigned int)range->software_shutdown_temp)
 		return;
 
 	dev_emerg(adev->dev, "ERROR: GPU over temperature range(SW CTF) detected!\n");
@@ -1309,7 +1309,7 @@ static void smu_init_xgmi_plpd_mode(struct smu_context *smu)
 
 static void smu_init_power_profile(struct smu_context *smu)
 {
-	if (smu->power_profile_mode == PP_SMC_POWER_PROFILE_UNKNOWN)
+	if (smu->power_profile_mode == (unsigned int)PP_SMC_POWER_PROFILE_UNKNOWN)
 		smu->power_profile_mode =
 			PP_SMC_POWER_PROFILE_BOOTUP_DEFAULT;
 	smu_power_profile_mode_get(smu, smu->power_profile_mode);
@@ -1487,7 +1487,7 @@ static int smu_wbrf_handle_exclusion_ranges(struct smu_context *smu)
 	 * We need to do some sortups to eliminate those holes and duplicate entries.
 	 * Expected output: {(2400, 2500), (6117, 6189), (6882, 6962), (0, 0)...}
 	 */
-	for (i = 0; i < num_of_wbrf_ranges; i++) {
+	for (i = 0; (unsigned int)i < num_of_wbrf_ranges; i++) {
 		start = wifi_bands[i].start;
 		end = wifi_bands[i].end;
 
@@ -1509,7 +1509,7 @@ static int smu_wbrf_handle_exclusion_ranges(struct smu_context *smu)
 		}
 
 		/* eliminate duplicate entries */
-		for (j = i + 1; j < num_of_wbrf_ranges; j++) {
+		for (j = i + 1; (unsigned int)j < num_of_wbrf_ranges; j++) {
 			if ((wifi_bands[j].start == start) && (wifi_bands[j].end == end)) {
 				wifi_bands[j].start = 0;
 				wifi_bands[j].end = 0;
@@ -3822,7 +3822,7 @@ struct smu_dpm_policy *smu_get_pm_policy(struct smu_context *smu,
 	if (!policy_ctxt)
 		return NULL;
 
-	for (i = 0; i < hweight32(policy_ctxt->policy_mask); ++i) {
+	for (i = 0; (unsigned int)i < hweight32(policy_ctxt->policy_mask); ++i) {
 		if (policy_ctxt->policies[i].policy_type == p_type)
 			return &policy_ctxt->policies[i];
 	}

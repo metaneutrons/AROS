@@ -150,7 +150,7 @@ static bool dc_dmub_srv_reg_cmd_list_queue_execute(struct dc_dmub_srv *dc_dmub_s
 	dc_ctx = dc_dmub_srv->ctx;
 	dmub = dc_dmub_srv->dmub;
 
-	for (i = 0 ; i < count; i++) {
+	for (i = 0 ; (unsigned int)i < count; i++) {
 		/* confirm no messages pending */
 		do {
 			status = dmub_srv_wait_for_idle(dmub, 100000);
@@ -192,7 +192,7 @@ static bool dc_dmub_srv_fb_cmd_list_queue_execute(struct dc_dmub_srv *dc_dmub_sr
 	dc_ctx = dc_dmub_srv->ctx;
 	dmub = dc_dmub_srv->dmub;
 
-	for (i = 0 ; i < count; i++) {
+	for (i = 0 ; (unsigned int)i < count; i++) {
 		// Queue command
 		if (!cmd_list[i].cmd_common.header.multi_cmd_pending ||
 				dmub_rb_num_free(&dmub->inbox1.rb) >= count - i) {
@@ -425,7 +425,7 @@ static void dc_dmub_srv_populate_fams_pipe_info(struct dc *dc, struct dc_state *
 	int pipe_idx = 0;
 
 	fams_pipe_data->pipe_index[pipe_idx++] = head_pipe->plane_res.hubp->inst;
-	for (j = 0; j < dc->res_pool->pipe_count; j++) {
+	for (j = 0; (unsigned int)j < dc->res_pool->pipe_count; j++) {
 		struct pipe_ctx *split_pipe = &context->res_ctx.pipe_ctx[j];
 
 		if (split_pipe->stream == head_pipe->stream && (split_pipe->top_pipe || split_pipe->prev_odm_pipe)) {
@@ -456,7 +456,7 @@ bool dc_dmub_srv_p_state_delegate(struct dc *dc, bool should_manage_pstate, stru
 	cmd.fw_assisted_mclk_switch.config_data.visual_confirm_enabled = visual_confirm_enabled;
 
 	if (should_manage_pstate) {
-		for (i = 0; i < dc->res_pool->pipe_count; i++) {
+		for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 			struct pipe_ctx *pipe = &context->res_ctx.pipe_ctx[i];
 
 			if (!pipe->stream)
@@ -474,7 +474,7 @@ bool dc_dmub_srv_p_state_delegate(struct dc *dc, bool should_manage_pstate, stru
 		}
 	}
 
-	for (i = 0, k = 0; context && i < dc->res_pool->pipe_count; i++) {
+	for (i = 0, k = 0; context && (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe = &context->res_ctx.pipe_ctx[i];
 
 		if (!resource_is_pipe_type(pipe, OTG_MASTER))

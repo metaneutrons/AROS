@@ -1004,7 +1004,7 @@ __ttm_bo_lru_cursor_next(struct ttm_bo_lru_cursor *curs)
 		 * In that case, just skip it.
 		 */
 		curs->bo = bo;
-		if (!ret && bo->resource && bo->resource->mem_type == mem_type)
+		if (!ret && bo->resource && bo->resource->mem_type == (unsigned int)mem_type)
 			return bo;
 
 		ttm_bo_lru_cursor_cleanup_bo(curs);

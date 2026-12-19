@@ -414,7 +414,7 @@ int drm_property_add_enum(struct drm_property *property,
 		index++;
 	}
 
-	if (WARN_ON(index >= property->num_values))
+	if (WARN_ON((unsigned int)index >= property->num_values))
 		return -EINVAL;
 
 	prop_enum = kzalloc(sizeof(struct drm_property_enum), GFP_KERNEL);
@@ -481,7 +481,7 @@ int drm_mode_getproperty_ioctl(struct drm_device *dev,
 	values_ptr = u64_to_user_ptr(out_resp->values_ptr);
 
 	for (i = 0; i < value_count; i++) {
-		if (i < out_resp->count_values &&
+		if ((unsigned int)i < out_resp->count_values &&
 		    put_user(property->values[i], values_ptr + i)) {
 			return -EFAULT;
 		}
@@ -495,7 +495,7 @@ int drm_mode_getproperty_ioctl(struct drm_device *dev,
 	    drm_property_type_is(property, DRM_MODE_PROP_BITMASK)) {
 		list_for_each_entry(prop_enum, &property->enum_list, head) {
 			enum_count++;
-			if (out_resp->count_enum_blobs < enum_count)
+			if (out_resp->count_enum_blobs < (unsigned int)enum_count)
 				continue;
 
 			if (copy_to_user(&enum_ptr[copied].value,
@@ -786,7 +786,7 @@ int drm_property_replace_blob_from_id(struct drm_device *dev,
 		}
 
 		if (expected_size > 0 &&
-		    new_blob->length != expected_size) {
+		    new_blob->length != (size_t)expected_size) {
 			drm_dbg_atomic(dev,
 				       "[BLOB:%d] length %zu different from expected %zu\n",
 				       new_blob->base.id, new_blob->length, expected_size);
@@ -954,7 +954,7 @@ bool drm_property_change_valid_get(struct drm_property *property,
 	} else if (drm_property_type_is(property, DRM_MODE_PROP_BITMASK)) {
 		uint64_t valid_mask = 0;
 
-		for (i = 0; i < property->num_values; i++)
+		for (i = 0; (unsigned int)i < property->num_values; i++)
 			valid_mask |= (1ULL << property->values[i]);
 		return !(value & ~valid_mask);
 	} else if (drm_property_type_is(property, DRM_MODE_PROP_BLOB)) {
@@ -980,7 +980,7 @@ bool drm_property_change_valid_get(struct drm_property *property,
 		return *ref != NULL;
 	}
 
-	for (i = 0; i < property->num_values; i++)
+	for (i = 0; (unsigned int)i < property->num_values; i++)
 		if (property->values[i] == value)
 			return true;
 	return false;

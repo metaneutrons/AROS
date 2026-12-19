@@ -223,7 +223,7 @@ void dcn35_init_hw(struct dc *dc)
 
 		// we want to turn off edp displays if odm is enabled and no seamless boot
 		if (!dc->caps.seamless_odm) {
-			for (i = 0; i < dc->res_pool->timing_generator_count; i++) {
+			for (i = 0; (unsigned int)i < dc->res_pool->timing_generator_count; i++) {
 				struct timing_generator *tg = dc->res_pool->timing_generators[i];
 				uint32_t num_opps, opp_id_src0, opp_id_src1;
 
@@ -250,7 +250,7 @@ void dcn35_init_hw(struct dc *dc)
 			dc->res_pool->hubbub->funcs->allow_self_refresh_control(dc->res_pool->hubbub,
 					!dc->res_pool->hubbub->ctx->dc->debug.disable_stutter);
 	}
-	for (i = 0; i < res_pool->audio_count; i++) {
+	for (i = 0; (unsigned int)i < res_pool->audio_count; i++) {
 		struct audio *audio = res_pool->audios[i];
 
 		audio->funcs->hw_init(audio);
@@ -265,7 +265,7 @@ void dcn35_init_hw(struct dc *dc)
 		}
 	}
 	if (dc->ctx->dmub_srv) {
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		if (abms[i] != NULL && abms[i]->funcs != NULL)
 			abms[i]->funcs->abm_init(abms[i], backlight, user_level);
 		}
@@ -402,7 +402,7 @@ static void update_dsc_on_stream(struct pipe_ctx *pipe_ctx, bool enable)
 
 // Given any pipe_ctx, return the total ODM combine factor, and optionally return
 // the OPPids which are used
-static unsigned int get_odm_config(struct pipe_ctx *pipe_ctx, unsigned int *opp_instances)
+static unsigned int get_odm_config(struct pipe_ctx *pipe_ctx, int *opp_instances)
 {
 	unsigned int opp_count = 1;
 	struct pipe_ctx *odm_pipe;
@@ -633,7 +633,7 @@ void dcn35_init_pipes(struct dc *dc, struct dc_state *context)
 		}
 	}
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct timing_generator *tg = dc->res_pool->timing_generators[i];
 		struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[i];
 
@@ -660,7 +660,7 @@ void dcn35_init_pipes(struct dc *dc, struct dc_state *context)
 	}
 
 	/* Reset det size */
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[i];
 		struct hubp *hubp = dc->res_pool->hubps[i];
 
@@ -688,7 +688,7 @@ void dcn35_init_pipes(struct dc *dc, struct dc_state *context)
 				dc->res_pool->mpc, i);
 	}
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct timing_generator *tg = dc->res_pool->timing_generators[i];
 		struct hubp *hubp = dc->res_pool->hubps[i];
 		struct dpp *dpp = dc->res_pool->dpps[i];
@@ -752,7 +752,7 @@ void dcn35_init_pipes(struct dc *dc, struct dc_state *context)
 	}
 
 	/* Clean up MPC tree */
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		if (tg_enabled[i]) {
 			if (dc->res_pool->opps[i]->mpc_tree_params.opp_list) {
 				if (dc->res_pool->opps[i]->mpc_tree_params.opp_list->mpcc_bot) {
@@ -778,7 +778,7 @@ void dcn35_init_pipes(struct dc *dc, struct dc_state *context)
 			// not display pipes of the current chip.
 			// Some ASICs would be fused display pipes less than the default setting.
 			// In dcnxx_resource_construct function, driver would obatin real information.
-			for (i = 0; i < dc->res_pool->timing_generator_count; i++) {
+			for (i = 0; (unsigned int)i < dc->res_pool->timing_generator_count; i++) {
 				struct timing_generator *tg = dc->res_pool->timing_generators[i];
 
 				if (tg->funcs->is_tg_enabled(tg)) {
@@ -930,7 +930,7 @@ void dcn35_calc_blocks_to_gate(struct dc *dc, struct dc_state *context,
 
 	memset(update_state, 0, sizeof(struct pg_block_update));
 
-	for (i = 0; i < dc->res_pool->hpo_dp_stream_enc_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->hpo_dp_stream_enc_count; i++) {
 		if (context->res_ctx.is_hpo_dp_stream_enc_acquired[i] &&
 				dc->res_pool->hpo_dp_stream_enc[i]) {
 			hpo_dp_stream_enc_acquired = true;
@@ -943,7 +943,7 @@ void dcn35_calc_blocks_to_gate(struct dc *dc, struct dc_state *context,
 
 	update_state->pg_res_update[PG_DWB] = true;
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[i];
 
 		for (j = 0; j < PG_HW_PIPE_RESOURCES_NUM_ELEMENT; j++)
@@ -970,7 +970,7 @@ void dcn35_calc_blocks_to_gate(struct dc *dc, struct dc_state *context,
 				/* All HUBP/DPP instances must be powered if the DSC inst != HUBP inst */
 				if (!pipe_ctx->top_pipe && pipe_ctx->plane_res.hubp &&
 				    pipe_ctx->plane_res.hubp->inst != pipe_ctx->stream_res.dsc->inst) {
-					for (j = 0; j < dc->res_pool->pipe_count; ++j) {
+					for (j = 0; (unsigned int)j < dc->res_pool->pipe_count; ++j) {
 						update_state->pg_pipe_res_update[PG_HUBP][j] = false;
 						update_state->pg_pipe_res_update[PG_DPP][j] = false;
 					}
@@ -992,7 +992,7 @@ void dcn35_calc_blocks_to_gate(struct dc *dc, struct dc_state *context,
 	}
 
 	/*domain24 controls all the otg, mpc, opp, as long as one otg is still up, avoid enabling OTG PG*/
-	for (i = 0; i < dc->res_pool->timing_generator_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->timing_generator_count; i++) {
 		struct timing_generator *tg = dc->res_pool->timing_generators[i];
 		if (tg && tg->funcs->is_tg_enabled(tg)) {
 			update_state->pg_pipe_res_update[PG_OPTC][i] = false;
@@ -1032,7 +1032,7 @@ void dcn35_calc_blocks_to_ungate(struct dc *dc, struct dc_state *context,
 
 	memset(update_state, 0, sizeof(struct pg_block_update));
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *cur_pipe = &dc->current_state->res_ctx.pipe_ctx[i];
 		struct pipe_ctx *new_pipe = &context->res_ctx.pipe_ctx[i];
 
@@ -1106,7 +1106,7 @@ void dcn35_calc_blocks_to_ungate(struct dc *dc, struct dc_state *context,
 		if (dc->links[i]->type != dc_connection_none)
 			update_state->pg_pipe_res_update[PG_PHYSYMCLK][dc->links[i]->link_enc_hw_inst] = true;
 
-	for (i = 0; i < dc->res_pool->hpo_dp_stream_enc_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->hpo_dp_stream_enc_count; i++) {
 		if (context->res_ctx.is_hpo_dp_stream_enc_acquired[i] &&
 				dc->res_pool->hpo_dp_stream_enc[i]) {
 			hpo_dp_stream_enc_acquired = true;
@@ -1121,7 +1121,7 @@ void dcn35_calc_blocks_to_ungate(struct dc *dc, struct dc_state *context,
 		update_state->pg_pipe_res_update[PG_HDMISTREAM][0] = true;
 
 	if (dc->caps.sequential_ono) {
-		for (i = 0; i < dc->res_pool->pipe_count; i++) {
+		for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 			struct pipe_ctx *new_pipe = &context->res_ctx.pipe_ctx[i];
 
 			if (new_pipe->stream_res.dsc && !new_pipe->top_pipe &&
@@ -1132,7 +1132,7 @@ void dcn35_calc_blocks_to_ungate(struct dc *dc, struct dc_state *context,
 				/* All HUBP/DPP instances must be powered if the DSC inst != HUBP inst */
 				if (new_pipe->plane_res.hubp &&
 				    new_pipe->plane_res.hubp->inst != new_pipe->stream_res.dsc->inst) {
-					for (j = 0; j < dc->res_pool->pipe_count; ++j) {
+					for (j = 0; (unsigned int)j < dc->res_pool->pipe_count; ++j) {
 						update_state->pg_pipe_res_update[PG_HUBP][j] = true;
 						update_state->pg_pipe_res_update[PG_DPP][j] = true;
 					}
@@ -1194,7 +1194,7 @@ void dcn35_hw_block_power_down(struct dc *dc,
 	}
 
 	if (!dc->caps.sequential_ono) {
-		for (i = 0; i < dc->res_pool->pipe_count; i++) {
+		for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 			if (update_state->pg_pipe_res_update[PG_HUBP][i] &&
 			    update_state->pg_pipe_res_update[PG_DPP][i]) {
 				if (pg_cntl->funcs->hubp_dpp_pg_control)
@@ -1277,7 +1277,7 @@ void dcn35_hw_block_power_up(struct dc *dc,
 			}
 	}
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		if (update_state->pg_pipe_res_update[PG_HUBP][i] &&
 			update_state->pg_pipe_res_update[PG_DPP][i]) {
 			if (pg_cntl->funcs->hubp_dpp_pg_control)
@@ -1306,7 +1306,7 @@ void dcn35_root_clock_control(struct dc *dc,
 		return;
 	/*enable root clock first when power up*/
 	if (power_on) {
-		for (i = 0; i < dc->res_pool->pipe_count; i++) {
+		for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 			if (update_state->pg_pipe_res_update[PG_HUBP][i] &&
 				update_state->pg_pipe_res_update[PG_DPP][i]) {
 				if (dc->hwseq->funcs.dpp_root_clock_control)
@@ -1317,7 +1317,7 @@ void dcn35_root_clock_control(struct dc *dc,
 					dc->hwseq->funcs.dpstream_root_clock_control(dc->hwseq, i, power_on);
 		}
 
-		for (i = 0; i < dc->res_pool->dig_link_enc_count; i++)
+		for (i = 0; (unsigned int)i < dc->res_pool->dig_link_enc_count; i++)
 			if (update_state->pg_pipe_res_update[PG_PHYSYMCLK][i])
 				if (dc->hwseq->funcs.physymclk_root_clock_control)
 					dc->hwseq->funcs.physymclk_root_clock_control(dc->hwseq, i, power_on);
@@ -1336,7 +1336,7 @@ void dcn35_root_clock_control(struct dc *dc,
 	}
 	/*disable root clock first when power down*/
 	if (!power_on) {
-		for (i = 0; i < dc->res_pool->pipe_count; i++) {
+		for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 			if (update_state->pg_pipe_res_update[PG_HUBP][i] &&
 				update_state->pg_pipe_res_update[PG_DPP][i]) {
 				if (dc->hwseq->funcs.dpp_root_clock_control)
@@ -1347,7 +1347,7 @@ void dcn35_root_clock_control(struct dc *dc,
 					dc->hwseq->funcs.dpstream_root_clock_control(dc->hwseq, i, power_on);
 		}
 
-		for (i = 0; i < dc->res_pool->dig_link_enc_count; i++)
+		for (i = 0; (unsigned int)i < dc->res_pool->dig_link_enc_count; i++)
 			if (update_state->pg_pipe_res_update[PG_PHYSYMCLK][i])
 				if (dc->hwseq->funcs.physymclk_root_clock_control)
 					dc->hwseq->funcs.physymclk_root_clock_control(dc->hwseq, i, power_on);
@@ -1453,7 +1453,7 @@ void dcn35_set_static_screen_control(struct pipe_ctx **pipe_ctx,
 		triggers |= 0x8;/*bit3*/
 	if (params->triggers.force_trigger)
 		triggers |= 0x1;
-	for (i = 0; i < num_pipes; i++)
+	for (i = 0; i < (unsigned int)num_pipes; i++)
 		pipe_ctx[i]->stream_res.tg->funcs->
 			set_static_screen_control(pipe_ctx[i]->stream_res.tg,
 					triggers, params->num_frames);
@@ -1568,7 +1568,7 @@ static void dcn35_calc_blocks_to_ungate_for_hw_release(struct dc *dc, struct pg_
 
 	memset(update_state, 0, sizeof(struct pg_block_update));
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++)
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++)
 		for (j = 0; j < PG_HW_PIPE_RESOURCES_NUM_ELEMENT; j++)
 			update_state->pg_pipe_res_update[j][i] = true;
 

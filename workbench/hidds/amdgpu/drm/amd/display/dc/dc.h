@@ -649,9 +649,9 @@ enum dcn_zstate_support_state {
  */
 struct dc_clocks {
 	int dispclk_khz;
-	int actual_dispclk_khz;
+	uint32_t actual_dispclk_khz;
 	int dppclk_khz;
-	int actual_dppclk_khz;
+	uint32_t actual_dppclk_khz;
 	int disp_dpp_voltage_level_khz;
 	int dcfclk_khz;
 	int socclk_khz;
@@ -662,7 +662,7 @@ struct dc_clocks {
 	bool p_state_change_support;
 	enum dcn_zstate_support_state zstate_support;
 	bool dtbclk_en;
-	int ref_dtbclk_khz;
+	uint32_t ref_dtbclk_khz;
 	bool fclk_p_state_change_support;
 	enum dcn_pwr_state pwr_state;
 	/*

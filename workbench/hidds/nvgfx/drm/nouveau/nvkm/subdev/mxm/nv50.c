@@ -180,7 +180,7 @@ mxm_show_unmatched(struct nvkm_mxm *mxm, u8 *data, void *info)
 	struct nvkm_subdev *subdev = &mxm->subdev;
 	u64 desc = *(u64 *)data;
 	if ((desc & 0xf0) != 0xf0)
-		nvkm_info(subdev, "unmatched output device %016llx\n", desc);
+		nvkm_info(subdev, "unmatched output device %016llx\n", (unsigned long long)desc);
 	return true;
 }
 

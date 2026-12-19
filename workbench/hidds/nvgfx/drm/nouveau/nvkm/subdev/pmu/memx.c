@@ -22,7 +22,7 @@ memx_out(struct nvkm_memx *memx)
 
 	if (memx->c.mthd) {
 		nvkm_wr32(device, 0x10a1c4, (memx->c.size << 16) | memx->c.mthd);
-		for (i = 0; i < memx->c.size; i++)
+		for (i = 0; (unsigned)i < memx->c.size; i++)
 			nvkm_wr32(device, 0x10a1c4, memx->c.data[i]);
 		memx->c.mthd = 0;
 		memx->c.size = 0;
@@ -176,7 +176,7 @@ nvkm_memx_train_result(struct nvkm_pmu *pmu, u32 *res, int rsize)
 
 	base = reply[0];
 	size = reply[1] >> 2;
-	if (size > rsize)
+	if (size > (unsigned int)rsize)
 		return -ENOMEM;
 
 	/* read the packet */

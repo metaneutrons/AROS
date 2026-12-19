@@ -35,7 +35,7 @@ nv50_bus_hwsq_exec(struct nvkm_bus *bus, u32 *data, u32 size)
 
 	nvkm_mask(device, 0x001098, 0x00000008, 0x00000000);
 	nvkm_wr32(device, 0x001304, 0x00000000);
-	for (i = 0; i < size; i++)
+	for (i = 0; (unsigned)i < size; i++)
 		nvkm_wr32(device, 0x001400 + (i * 4), data[i]);
 	nvkm_mask(device, 0x001098, 0x00000018, 0x00000018);
 	nvkm_wr32(device, 0x00130c, 0x00000003);

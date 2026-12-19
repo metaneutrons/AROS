@@ -35,20 +35,26 @@ void mod_hdcp_dump_binary_message(uint8_t *msg, uint32_t msg_size,
 			terminator_size = 1;
 	uint32_t line_count = msg_size / bytes_per_line,
 			trailing_bytes = msg_size % bytes_per_line;
-	uint32_t target_size = (byte_size * bytes_per_line + newline_size) * line_count +
+	/* Include the line prefix and the final NUL without wrapping the size. */
+	uint64_t target_size = (uint64_t)(byte_size * bytes_per_line + newline_size) * line_count +
 			byte_size * trailing_bytes + newline_size + terminator_size;
+	static const char digits[] = "0123456789ABCDEF";
 	uint32_t buf_pos = 0;
-	uint32_t i = 0;
+	uint32_t i;
 
-	if (buf_size >= target_size) {
-		for (i = 0; i < msg_size; i++) {
-			if (i % bytes_per_line == 0)
-				buf[buf_pos++] = '\n';
-			sprintf(&buf[buf_pos], "%02X ", msg[i]);
-			buf_pos += byte_size;
-		}
-		buf[buf_pos++] = '\0';
+	if (buf_size < target_size)
+		return;
+
+	for (i = 0; i < msg_size; i++) {
+		uint8_t value = msg[i];
+
+		if (i % bytes_per_line == 0)
+			buf[buf_pos++] = '\n';
+		buf[buf_pos++] = digits[value >> 4];
+		buf[buf_pos++] = digits[value & 15];
+		buf[buf_pos++] = ' ';
 	}
+	buf[buf_pos] = '\0';
 }
 
 void mod_hdcp_log_ddc_trace(struct mod_hdcp *hdcp)

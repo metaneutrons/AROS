@@ -103,7 +103,8 @@ static void pp_swctf_delayed_work_handler(struct work_struct *work)
 	struct amdgpu_device *adev = hwmgr->adev;
 	struct amdgpu_dpm_thermal *range =
 				&adev->pm.dpm.thermal;
-	uint32_t gpu_temperature, size = sizeof(gpu_temperature);
+	uint32_t gpu_temperature;
+	int size = sizeof(gpu_temperature);
 	int ret;
 
 	/*
@@ -126,7 +127,7 @@ static void pp_swctf_delayed_work_handler(struct work_struct *work)
 							     AMDGPU_PP_SENSOR_EDGE_TEMP,
 							     &gpu_temperature,
 							     &size);
-		if (!ret && gpu_temperature / 1000 < range->sw_ctf_threshold)
+		if (!ret && gpu_temperature / 1000 < (unsigned int)range->sw_ctf_threshold)
 			return;
 	}
 
@@ -607,7 +608,7 @@ static int pp_dpm_get_pp_num_states(void *handle,
 
 	data->nums = hwmgr->num_ps;
 
-	for (i = 0; i < hwmgr->num_ps; i++) {
+	for (i = 0; (unsigned int)i < hwmgr->num_ps; i++) {
 		struct pp_power_state *state = (struct pp_power_state *)
 				((unsigned long)hwmgr->ps + i * hwmgr->ps_size);
 		switch (state->classification.ui_label) {

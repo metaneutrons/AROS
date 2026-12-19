@@ -54,7 +54,7 @@ nv04_chan_stop(struct nvkm_chan *chan)
 
 	/* if this channel is active, replace it with a null context */
 	chid = nvkm_rd32(device, NV03_PFIFO_CACHE1_PUSH1) & fifo->chid->mask;
-	if (chid == chan->id) {
+	if (chid == (unsigned int)chan->id) {
 		nvkm_mask(device, NV04_PFIFO_CACHE1_DMA_PUSH, 0x00000001, 0);
 		nvkm_wr32(device, NV03_PFIFO_CACHE1_PUSH0, 0);
 		nvkm_mask(device, NV04_PFIFO_CACHE1_PULL0, 0x00000001, 0);
@@ -531,8 +531,8 @@ nv04_fifo = {
 	.runl = &nv04_runl,
 	.engn = &nv04_engn,
 	.engn_sw = &nv04_engn,
-	.cgrp = {{                        }, &nv04_cgrp },
-	.chan = {{ 0, 0, NV03_CHANNEL_DMA }, &nv04_chan },
+	.cgrp = {{                        }, &nv04_cgrp, .force = 0 },
+	.chan = {{ 0, 0, NV03_CHANNEL_DMA, .func = NULL }, &nv04_chan },
 };
 
 int

@@ -711,7 +711,7 @@ void amdgpu_vm_check_compute_bug(struct amdgpu_device *adev)
 				has_compute_vm_bug = true;
 	}
 
-	for (i = 0; i < adev->num_rings; i++) {
+	for (i = 0; (unsigned int)i < adev->num_rings; i++) {
 		ring = adev->rings[i];
 		if (ring->funcs->type == AMDGPU_RING_TYPE_COMPUTE)
 			/* only compute rings */
@@ -1701,7 +1701,7 @@ int amdgpu_vm_flush_compute_tlb(struct amdgpu_device *adev,
 	 * and the worst thing which could happen is that we flush the changes
 	 * into the TLB once more which is harmless.
 	 */
-	if (atomic64_xchg(&vm->kfd_last_flushed_seq, tlb_seq) == tlb_seq)
+	if ((uint64_t)(atomic64_xchg(&vm->kfd_last_flushed_seq, tlb_seq)) == tlb_seq)
 		return 0;
 
 	if (adev->family == AMDGPU_FAMILY_AI ||

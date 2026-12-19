@@ -28,20 +28,20 @@
 
 static const struct nvkm_enum
 gp100_ce_launcherr_report[] = {
-	{ 0x0, "NO_ERR" },
-	{ 0x1, "2D_LAYER_EXCEEDS_DEPTH" },
-	{ 0x2, "INVALID_ALIGNMENT" },
-	{ 0x3, "MEM2MEM_RECT_OUT_OF_BOUNDS" },
-	{ 0x4, "SRC_LINE_EXCEEDS_PITCH" },
-	{ 0x5, "SRC_LINE_EXCEEDS_NEG_PITCH" },
-	{ 0x6, "DST_LINE_EXCEEDS_PITCH" },
-	{ 0x7, "DST_LINE_EXCEEDS_NEG_PITCH" },
-	{ 0x8, "BAD_SRC_PIXEL_COMP_REF" },
-	{ 0x9, "INVALID_VALUE" },
-	{ 0xa, "UNUSED_FIELD" },
-	{ 0xb, "INVALID_OPERATION" },
-	{ 0xc, "NO_RESOURCES" },
-	{ 0xd, "INVALID_CONFIG" },
+	{ 0x0, "NO_ERR", .data = NULL },
+	{ 0x1, "2D_LAYER_EXCEEDS_DEPTH", .data = NULL },
+	{ 0x2, "INVALID_ALIGNMENT", .data = NULL },
+	{ 0x3, "MEM2MEM_RECT_OUT_OF_BOUNDS", .data = NULL },
+	{ 0x4, "SRC_LINE_EXCEEDS_PITCH", .data = NULL },
+	{ 0x5, "SRC_LINE_EXCEEDS_NEG_PITCH", .data = NULL },
+	{ 0x6, "DST_LINE_EXCEEDS_PITCH", .data = NULL },
+	{ 0x7, "DST_LINE_EXCEEDS_NEG_PITCH", .data = NULL },
+	{ 0x8, "BAD_SRC_PIXEL_COMP_REF", .data = NULL },
+	{ 0x9, "INVALID_VALUE", .data = NULL },
+	{ 0xa, "UNUSED_FIELD", .data = NULL },
+	{ 0xb, "INVALID_OPERATION", .data = NULL },
+	{ 0xc, "NO_RESOURCES", .data = NULL },
+	{ 0xd, "INVALID_CONFIG", .data = NULL },
 	{}
 };
 
@@ -89,7 +89,7 @@ static const struct nvkm_engine_func
 gp100_ce = {
 	.intr = gp100_ce_intr,
 	.sclass = {
-		{ -1, -1, PASCAL_DMA_COPY_A },
+		{ -1, -1, PASCAL_DMA_COPY_A, .func = NULL },
 		{}
 	}
 };

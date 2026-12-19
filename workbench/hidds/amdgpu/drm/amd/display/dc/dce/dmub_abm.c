@@ -48,7 +48,7 @@ static unsigned int abm_feature_support(struct abm *abm, unsigned int panel_inst
 	dc_get_edp_links(dc->dc, edp_links, &edp_num);
 
 	for (i = 0; i < edp_num; i++) {
-		if (panel_inst == i)
+		if (panel_inst == (unsigned int)i)
 			break;
 	}
 

@@ -105,7 +105,7 @@ nouveau_gem_object_open(struct drm_gem_object *gem, struct drm_file *file_priv)
 	struct nouveau_vma *vma;
 	int ret;
 
-	if (vmm->vmm.object.oclass < NVIF_CLASS_VMM_NV50)
+	if ((unsigned int)(vmm->vmm.object.oclass) < NVIF_CLASS_VMM_NV50)
 		return 0;
 
 	if (nvbo->no_share && uvmm &&
@@ -197,7 +197,7 @@ nouveau_gem_object_close(struct drm_gem_object *gem, struct drm_file *file_priv)
 	drm_nouveau_drop_mapper(nvbo, file_priv);
 #endif
 
-	if (vmm->vmm.object.oclass < NVIF_CLASS_VMM_NV50)
+	if ((unsigned int)(vmm->vmm.object.oclass) < NVIF_CLASS_VMM_NV50)
 		return;
 
 	if (nouveau_cli_uvmm(cli))
@@ -318,7 +318,7 @@ nouveau_gem_info(struct drm_file *file_priv, struct drm_gem_object *gem,
 	else
 		rep->domain = NOUVEAU_GEM_DOMAIN_VRAM;
 	rep->offset = nvbo->offset;
-	if (vmm->vmm.object.oclass >= NVIF_CLASS_VMM_NV50 &&
+	if ((unsigned int)(vmm->vmm.object.oclass) >= NVIF_CLASS_VMM_NV50 &&
 	    !nouveau_cli_uvmm(cli)) {
 		vma = nouveau_vma_find(nvbo, vmm);
 		if (!vma)
@@ -429,7 +429,7 @@ validate_fini_no_ticket(struct validate_op *op, struct nouveau_channel *chan,
 		if (likely(fence)) {
 			nouveau_bo_fence(nvbo, fence, !!b->write_domains);
 
-			if (chan->vmm->vmm.object.oclass >= NVIF_CLASS_VMM_NV50) {
+			if ((unsigned int)(chan->vmm->vmm.object.oclass) >= NVIF_CLASS_VMM_NV50) {
 				struct nouveau_vma *vma =
 					(void *)(unsigned long)b->user_priv;
 				nouveau_fence_unref(&vma->fence);
@@ -524,7 +524,7 @@ retry:
 			}
 		}
 
-		if (chan->vmm->vmm.object.oclass >= NVIF_CLASS_VMM_NV50) {
+		if ((unsigned int)(chan->vmm->vmm.object.oclass) >= NVIF_CLASS_VMM_NV50) {
 			struct nouveau_vmm *vmm = chan->vmm;
 			struct nouveau_vma *vma = nouveau_vma_find(nvbo, vmm);
 			if (!vma) {
@@ -772,7 +772,7 @@ nouveau_gem_ioctl_pushbuf(struct drm_device *dev, void *data,
 		return nouveau_abi16_put(abi16, -ENOSYS);
 
 	list_for_each_entry(temp, &abi16->channels, head) {
-		if (temp->chan->chid == req->channel) {
+		if ((unsigned int)temp->chan->chid == req->channel) {
 			chan = temp->chan;
 			break;
 		}
@@ -819,7 +819,7 @@ nouveau_gem_ioctl_pushbuf(struct drm_device *dev, void *data,
 	}
 
 	/* Ensure all push buffers are on validate list */
-	for (i = 0; i < req->nr_push; i++) {
+	for (i = 0; (unsigned)i < req->nr_push; i++) {
 		if (push[i].bo_index >= req->nr_buffers) {
 			NV_PRINTK(err, cli, "push %d buffer not in list\n", i);
 			ret = -EINVAL;
@@ -864,7 +864,7 @@ revalidate:
 			goto out;
 		}
 
-		for (i = 0; i < req->nr_push; i++) {
+		for (i = 0; (unsigned)i < req->nr_push; i++) {
 			struct nouveau_vma *vma = (void *)(unsigned long)
 				bo[push[i].bo_index].user_priv;
 			u64 addr = vma->addr + push[i].offset;
@@ -883,7 +883,7 @@ revalidate:
 			goto out;
 		}
 
-		for (i = 0; i < req->nr_push; i++) {
+		for (i = 0; (unsigned)i < req->nr_push; i++) {
 			struct nouveau_bo *nvbo = (void *)(unsigned long)
 				bo[push[i].bo_index].user_priv;
 
@@ -897,7 +897,7 @@ revalidate:
 			goto out;
 		}
 
-		for (i = 0; i < req->nr_push; i++) {
+		for (i = 0; (unsigned)i < req->nr_push; i++) {
 			struct nouveau_bo *nvbo = (void *)(unsigned long)
 				bo[push[i].bo_index].user_priv;
 			uint32_t cmd;
@@ -949,7 +949,7 @@ out:
 		struct drm_nouveau_gem_pushbuf_bo __user *upbbo =
 			u64_to_user_ptr(req->buffers);
 
-		for (i = 0; i < req->nr_buffers; i++) {
+		for (i = 0; (unsigned)i < req->nr_buffers; i++) {
 			if (bo[i].presumed.valid)
 				continue;
 

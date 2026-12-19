@@ -2918,7 +2918,7 @@ nvkm_device_subdev(struct nvkm_device *device, int type, int inst)
 	struct nvkm_subdev *subdev;
 
 	list_for_each_entry(subdev, &device->subdev, head) {
-		if (subdev->type == type && subdev->inst == inst)
+		if (subdev->type == (unsigned int)type && subdev->inst == inst)
 			return subdev;
 	}
 
@@ -2973,7 +2973,7 @@ nvkm_device_fini(struct nvkm_device *device, enum nvkm_suspend_state suspend)
 	nvkm_intr_unarm(device);
 
 	time = ktime_to_us(ktime_get()) - time;
-	nvdev_trace(device, "%s completed in %lldus...\n", action, time);
+	nvdev_trace(device, "%s completed in %lldus...\n", action, (long long)time);
 	return 0;
 
 fail:
@@ -3024,7 +3024,7 @@ nvkm_device_preinit(struct nvkm_device *device)
 		goto fail;
 
 	time = ktime_to_us(ktime_get()) - time;
-	nvdev_trace(device, "preinit completed in %lldus\n", time);
+	nvdev_trace(device, "preinit completed in %lldus\n", (long long)time);
 	return 0;
 
 fail:
@@ -3088,7 +3088,7 @@ nvkm_device_init(struct nvkm_device *device)
 	nvkm_therm_clkgate_enable(device->therm);
 
 	time = ktime_to_us(ktime_get()) - time;
-	nvdev_trace(device, "init completed in %lldus\n", time);
+	nvdev_trace(device, "init completed in %lldus\n", (long long)time);
 	return 0;
 
 fail_subdev:
@@ -3450,7 +3450,7 @@ nvkm_device_ctor(const struct nvkm_device_func *func,
 	}
 #define NVKM_LAYOUT_INST(type,data,ptr,cnt)                                                  \
 	WARN_ON(device->chip->ptr.inst & ~((1 << ARRAY_SIZE(device->ptr)) - 1));             \
-	for (j = 0; device->chip->ptr.inst && j < ARRAY_SIZE(device->ptr); j++) {            \
+	for (j = 0; device->chip->ptr.inst && (unsigned long)j < ARRAY_SIZE(device->ptr); j++) {            \
 		if (device->chip->ptr.inst & BIT(j)) {                                       \
 			ret = device->chip->ptr.ctor(device, (type), (j), &device->ptr[j]);  \
 			subdev = nvkm_device_subdev(device, (type), (j));                    \

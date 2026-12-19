@@ -834,7 +834,7 @@ r535_conn_new(struct nvkm_disp *disp, u32 id)
 	}
 
 	list_for_each_entry(conn, &disp->conns, head) {
-		if (conn->index == ctrl->data[0].index) {
+		if ((unsigned int)conn->index == ctrl->data[0].index) {
 			nvkm_gsp_rm_ctrl_done(&disp->rm.objcom, ctrl);
 			return conn;
 		}
@@ -885,7 +885,7 @@ r535_outp_acquire(struct nvkm_outp *outp, bool hda)
 		return ret;
 	}
 
-	for (or = 0; or < ARRAY_SIZE(ctrl->sorAssignListWithTag); or++) {
+	for (or = 0; (size_t)or < ARRAY_SIZE(ctrl->sorAssignListWithTag); or++) {
 		if (ctrl->sorAssignListWithTag[or].displayMask & BIT(outp->index)) {
 			disp->rm.assigned_sors |= BIT(or);
 			break;
@@ -1217,7 +1217,7 @@ r535_dp_set_indexed_link_rates(struct nvkm_outp *outp)
 	NV0073_CTRL_CMD_DP_CONFIG_INDEXED_LINK_RATES_PARAMS *ctrl;
 	struct nvkm_disp *disp = outp->disp;
 
-	if (WARN_ON(outp->dp.rates > ARRAY_SIZE(ctrl->linkRateTbl)))
+	if (WARN_ON((size_t)(outp->dp.rates) > ARRAY_SIZE(ctrl->linkRateTbl)))
 		return -EINVAL;
 
 	ctrl = nvkm_gsp_rm_ctrl_get(&disp->rm.objcom,

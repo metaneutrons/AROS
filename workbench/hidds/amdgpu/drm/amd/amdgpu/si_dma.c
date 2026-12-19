@@ -131,7 +131,7 @@ static void si_dma_stop(struct amdgpu_device *adev)
 	u32 rb_cntl;
 	unsigned i;
 
-	for (i = 0; i < adev->sdma.num_instances; i++) {
+	for (i = 0; i < (unsigned int)(adev->sdma.num_instances); i++) {
 		/* dma0 */
 		rb_cntl = RREG32(mmDMA_GFX_RB_CNTL + sdma_offsets[i]);
 		rb_cntl &= ~DMA_GFX_RB_CNTL__RB_ENABLE_MASK;
@@ -232,14 +232,14 @@ static int si_dma_ring_test_ring(struct amdgpu_ring *ring)
 	amdgpu_ring_write(ring, 0xDEADBEEF);
 	amdgpu_ring_commit(ring);
 
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		tmp = le32_to_cpu(adev->wb.wb[index]);
 		if (tmp == 0xDEADBEEF)
 			break;
 		udelay(1);
 	}
 
-	if (i >= adev->usec_timeout)
+	if (i >= (unsigned int)adev->usec_timeout)
 		r = -ETIMEDOUT;
 
 error_free_wb:
@@ -574,7 +574,7 @@ static int si_dma_wait_for_idle(struct amdgpu_ip_block *ip_block)
 	unsigned i;
 	struct amdgpu_device *adev = ip_block->adev;
 
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		if (si_dma_is_idle(ip_block))
 			return 0;
 		udelay(1);
@@ -843,7 +843,7 @@ static void si_dma_set_vm_pte_funcs(struct amdgpu_device *adev)
 	unsigned i;
 
 	adev->vm_manager.vm_pte_funcs = &si_dma_vm_pte_funcs;
-	for (i = 0; i < adev->sdma.num_instances; i++) {
+	for (i = 0; i < (unsigned int)(adev->sdma.num_instances); i++) {
 		adev->vm_manager.vm_pte_scheds[i] =
 			&adev->sdma.instance[i].ring.sched;
 	}

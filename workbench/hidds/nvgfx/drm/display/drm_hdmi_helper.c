@@ -354,7 +354,7 @@ static int drm_hdmi_acr_find_tmds_entry(unsigned long tmds_clock_khz)
 	int i;
 
 	/* skip the "other" entry */
-	for (i = 1; i < ARRAY_SIZE(hdmi_acr_n_cts); i++) {
+	for (i = 1; (size_t)i < ARRAY_SIZE(hdmi_acr_n_cts); i++) {
 		if (hdmi_acr_n_cts[i].tmds_clock_khz == tmds_clock_khz)
 			return i;
 	}
