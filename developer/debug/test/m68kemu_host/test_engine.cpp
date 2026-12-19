@@ -1482,8 +1482,11 @@ void t_decline_42()
     ctx->entry_point = words(ctx, prog_42, 2);
     CHK(ctx->entry_point, "alloc failed");
 
+    m68kemu_host_engine_say_calls = m68kemu_host_engine_note_calls = 0;
     LONG result = M68KEmu_Execute(ctx);
     CHK(result == 42, "expected 42");
+    CHK(m68kemu_host_engine_note_calls == 1 && m68kemu_host_engine_say_calls == 0,
+        "the engine start gives one note and no error");
     CHK(d.made == 1 && d.runs == 1 && d.retired == 0, "one engine CPU, one declined run for the RTS, nothing retired");
     CHK(ctx->eng_interp == 2 && !ctx->eng_fault && !ctx->eng_refused, "both instructions were the interpreter's");
 
@@ -1528,6 +1531,29 @@ static void t_decline_pflusha()
     CHK(result == 42 && !ctx->eng_fault && !ctx->eng_refused, "run did not resume");
     CHK(d.runs == 2 && d.retired == 2 && ctx->eng_interp == 3, "PFLUSHA fallback missing");
 
+    M68KEmu_DestroyContext(ctx);
+    OK();
+}
+
+static void t_decline_mmu_movec()
+{
+    TEST("Engine declines MMU MOVEC write and read, then resumes");
+    M68KEmuLibBase base = {};
+    TestDomain d = {};
+    d.moveq = true;
+    auto *ctx = with_engine(&base, &d, M68KCPU_ENGINE);
+    CHK(ctx, "ctx null");
+    /* NOP; MOVEQ #43,D1; MOVEC D1,MMUSR; MOVEC MMUSR,D2;
+       MOVEQ #1,D0; ADD.L D2,D0; RTS */
+    const UWORD prog[] = {0x4E71, 0x722B, 0x4E7B, 0x1805, 0x4E7A, 0x2805, 0x7001, 0xD082, 0x4E75};
+    ctx->entry_point = words(ctx, prog, sizeof(prog) / sizeof(prog[0]));
+    CHK(ctx->entry_point, "alloc failed");
+
+    LONG result = M68KEmu_Execute(ctx);
+    CHK(result == 36 && !ctx->faulted && !ctx->eng_fault && !ctx->eng_refused,
+        "MOVEC readback did not cross the fallback boundary");
+    CHK(d.runs == 4 && d.retired == 2 && ctx->eng_interp == 5 && ctx->last_exc == 0,
+        "MOVEC did not complete as one interpreter step per decline");
     M68KEmu_DestroyContext(ctx);
     OK();
 }
@@ -1582,8 +1608,11 @@ void t_no_cpu_auto()
     CHK(ctx, "ctx null");
     ctx->entry_point = words(ctx, prog_42, 2);
 
+    m68kemu_host_engine_say_calls = m68kemu_host_engine_note_calls = 0;
     LONG result = M68KEmu_Execute(ctx);
     CHK(result == 42, "expected 42");
+    CHK(m68kemu_host_engine_note_calls == 1 && m68kemu_host_engine_say_calls == 0,
+        "the interpreter fallback gives one note and no error");
     CHK(d.runs == 0 && !ctx->eng_run && !ctx->eng_refused && ctx->eng_why, "no engine run, and a reason");
 
     M68KEmu_DestroyContext(ctx);
@@ -1600,9 +1629,12 @@ void t_no_cpu_jit()
     CHK(ctx, "ctx null");
     ctx->entry_point = words(ctx, prog_42, 2);
 
+    m68kemu_host_engine_say_calls = m68kemu_host_engine_note_calls = 0;
     LONG result = M68KEmu_Execute(ctx);
     CHK(ctx->eng_refused && d.runs == 0, "refused before an instruction");
     CHK(result == -1, "a refused run gives -1");
+    CHK(m68kemu_host_engine_note_calls == 0 && m68kemu_host_engine_say_calls > 0,
+        "a refused run gives an error and no note");
 
     M68KEmu_DestroyContext(ctx);
     OK();
@@ -1618,9 +1650,11 @@ void t_run_fails()
     CHK(ctx, "ctx null");
     ctx->entry_point = words(ctx, prog_42, 2);
 
+    m68kemu_host_engine_say_calls = m68kemu_host_engine_note_calls = 0;
     LONG result = M68KEmu_Execute(ctx);
     CHK(ctx->eng_fault, "no fault recorded");
     CHK(result == 20, "a fault of the engine gives 20");
+    CHK(m68kemu_host_engine_say_calls > 0, "a fault of the engine gives an error");
 
     M68KEmu_DestroyContext(ctx);
     CHK(d.cpus == 0 && d.destroyed == 1, "teardown after a fault");
@@ -1633,6 +1667,7 @@ int main()
     t_decline_42();
     t_decline_loop();
     t_decline_pflusha();
+    t_decline_mmu_movec();
     t_moveq_values();
     t_moveq_flags();
     t_no_cpu_auto();
