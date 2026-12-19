@@ -3,6 +3,7 @@
 */
 
 #include <aros/isoascii.h>
+#include <aros/text.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,7 +26,7 @@
 
 static const char *template = "QUIET/S,REMOVE/S";
 const char *version = "$VER: AddBTClasses 1.0 (18.08.2026) " ISOASCII_COPYRIGHT " The AROS Development Team";
-static IPTR ArgsArray[ARGS_SIZEOF];
+static SIPTR ArgsArray[ARGS_SIZEOF];
 static struct RDArgs *ArgsHook = NULL;
 
 void fail(char *str)
@@ -49,7 +50,7 @@ int main(int argc, char *argv[])
     struct Library      *BluetoothBase;
     struct ExAllControl *exall;
     struct ExAllData    *exdata;
-    STRPTR              errmsg = NULL;
+    char                *errmsg = NULL;
     struct List         *bclist;
     struct Node         *bc;
     UBYTE               sbuf[CLASSNAMEMAX];
@@ -73,7 +74,7 @@ int main(int argc, char *argv[])
             {
                 if(!ArgsArray[ARGS_QUIET])
                 {
-                    Printf("Removing class %s...\n", bclist->lh_Head->ln_Name);
+                    Printf(AROS_CONST_STRPTR("Removing class %s...\n"), bclist->lh_Head->ln_Name);
                 }
                 btUnlockBase();
                 btRemClass(bclist->lh_Head);
@@ -97,15 +98,15 @@ int main(int argc, char *argv[])
                         while(ents--)
                         {
                             isvalid = TRUE;
-                            btSafeRawDoFmt(sbuf, CLASSNAMEMAX, CLASSPATH "/%s", exdata->ed_Name);
-                            namelen = strlen(sbuf);
-                            if (((namelen > 4) && (!strcmp(&sbuf[namelen-4], ".dbg"))) || ((namelen > 5) && (!strcmp(&sbuf[namelen-5], ".info"))))
+                            btSafeRawDoFmt(sbuf, CLASSNAMEMAX, AROS_CONST_STRPTR(CLASSPATH "/%s"), exdata->ed_Name);
+                            namelen = strlen(AROS_CSTR(sbuf));
+                            if (((namelen > 4) && (!strcmp(AROS_CSTR(&sbuf[namelen-4]), ".dbg"))) || ((namelen > 5) && (!strcmp(AROS_CSTR(&sbuf[namelen-5]), ".info"))))
                                 isvalid = FALSE;
                             if (isvalid)
                             {
                                 if(namelen > 4)
                                 {
-                                    if(!strcmp(&sbuf[namelen-4], ".elf"))
+                                    if(!strcmp(AROS_CSTR(&sbuf[namelen-4]), ".elf"))
                                     {
                                         sbuf[namelen-4] = 0;
                                     }
@@ -115,7 +116,7 @@ int main(int argc, char *argv[])
                                 bc = bclist->lh_Head;
                                 while(bc->ln_Succ)
                                 {
-                                    if(!strncmp(bc->ln_Name, exdata->ed_Name, strlen(bc->ln_Name)))
+                                    if(!strncmp(bc->ln_Name, AROS_CSTR(exdata->ed_Name), strlen(bc->ln_Name)))
                                     {
                                         break;
                                     }
@@ -126,7 +127,7 @@ int main(int argc, char *argv[])
                                     Permit();
                                     if(!ArgsArray[ARGS_QUIET])
                                     {
-                                        Printf("Skipping class %s...\n", exdata->ed_Name);
+                                        Printf(AROS_CONST_STRPTR("Skipping class %s...\n"), exdata->ed_Name);
                                     }
                                     exdata = exdata->ed_Next;
                                     continue;
@@ -135,7 +136,7 @@ int main(int argc, char *argv[])
 
                                 if(!ArgsArray[ARGS_QUIET])
                                 {
-                                    Printf("Adding class %s...", exdata->ed_Name);
+                                    Printf(AROS_CONST_STRPTR("Adding class %s..."), exdata->ed_Name);
                                 }
                                 if(btAddClass(sbuf, 0))
                                 {
