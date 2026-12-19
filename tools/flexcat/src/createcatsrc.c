@@ -395,7 +395,11 @@ static void WriteString(FILE * fpout, char *str, int32 Len, int lenbytes, int al
       {
         unsigned char c = bytes[bytesread - 1];
 
-        if((c >= 0x20 && c < 0x7f) || c >= 0xa0)
+        /* C sources may be read in any encoding, so keep their string
+           literals ASCII and escape every byte above 0x7e. */
+        if(c >= 0x20 && c < 0x7f)
+          WriteAsciiChar((int)c);
+        else if(c >= 0xa0 && OutputType != TYPE_C)
           WriteAsciiChar((int)c);
         else
           WriteBinChar((int)c);
