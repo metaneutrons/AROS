@@ -2,8 +2,8 @@
 #define WDH 130
 
 #define VERSION  1
-#define REVISION 23
-#define DATE     11.02.2026
+#define REVISION 24
+#define DATE     19.12.2026
 #define BUILD    45
 
 #define NUM2STR(a) NUM2STR_SUB(a)
