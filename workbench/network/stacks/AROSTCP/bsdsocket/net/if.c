@@ -871,7 +871,7 @@ caddr_t data;
 #ifndef AMITCP
     ep = ifr.ifr_name + sizeof(ifr.ifr_name) - 2;
 #endif
-    for(; space > sizeof(ifr) && ifp; ifp = ifp->if_next) {
+    for(; space > (int)sizeof(ifr) && ifp; ifp = ifp->if_next) {
         register struct ifaddr *ifa;
         register char *cp;
 #ifdef AMITCP
@@ -896,7 +896,7 @@ caddr_t data;
             bcopy(&ifr, ifrp, sizeof(ifr));
             space -= sizeof(ifr), ifrp++;
         } else
-            for(; space > sizeof(ifr) && ifa; ifa = ifa->ifa_next) {
+            for(; space > (int)sizeof(ifr) && ifa; ifa = ifa->ifa_next) {
                 register struct sockaddr *sa = ifa->ifa_addr;
 #ifdef COMPAT_43
                 if(cmd == OSIOCGIFCONF) {
@@ -918,7 +918,7 @@ caddr_t data;
                                 (sa->sa_len + sizeof(u_long) - 1) &
                                 ~(sizeof(u_long) - 1);
                         space -= padlen - sizeof(*sa);
-                        if(space < sizeof(ifr))
+                        if(space < (int)sizeof(ifr))
                             break;
 #ifdef AMITCP
                         aligned_bcopy_const((caddr_t)&ifr,
