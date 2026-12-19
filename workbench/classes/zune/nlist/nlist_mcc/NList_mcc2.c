@@ -1410,7 +1410,7 @@ IPTR mNL_HandleEvent(struct IClass *cl, Object *obj, struct MUIP_HandleInput *ms
         data->mouse_x = msg->imsg->MouseX;
         data->mouse_y = msg->imsg->MouseY;
 
-        if ((data->ContextMenu == (LONG)MUIV_NList_ContextMenu_TopOnly) /*&& (data->numcols > 1)*/) /* sba: Contextmenu problem: Disabled */
+        if (data->ContextMenu == (LONG)MUIV_NList_ContextMenu_TopOnly /*&& (data->numcols > 1)*/) /* sba: Contextmenu problem: Disabled */
         { if ((data->NList_Title && (msg->imsg->MouseY >= data->vpos)) || (!data->NList_Title && (msg->imsg->MouseY > data->vpos + data->vinc/3)))
           { if (data->ContextMenuOn)
               notdoset(obj,MUIA_ContextMenu,NULL);
