@@ -706,6 +706,17 @@ enum wpa_cipher cipher_suite2driver(int cipher)
 }
 
 
+/* Keep PSK-only devices on the host handshake for enterprise networks. */
+int wpas_driver_handshake(struct wpa_supplicant *wpa_s)
+{
+	if (wpa_s->key_mgmt == WPA_KEY_MGMT_PSK &&
+	    (wpa_s->drv_flags & WPA_DRIVER_FLAGS_PSK_OFFLOAD_STA))
+		return 1;
+	return (wpa_s->drv_flags & WPA_DRIVER_FLAGS_4WAY_HANDSHAKE) &&
+		wpa_key_mgmt_wpa_psk(wpa_s->key_mgmt);
+}
+
+
 enum wpa_key_mgmt key_mgmt2driver(int key_mgmt)
 {
 	switch (key_mgmt) {
@@ -1217,9 +1228,11 @@ void wpa_supplicant_associate(struct wpa_supplicant *wpa_s,
 	}
 	params.wep_tx_keyidx = ssid->wep_tx_keyidx;
 
-	if ((wpa_s->drv_flags & WPA_DRIVER_FLAGS_4WAY_HANDSHAKE) &&
-	    (params.key_mgmt_suite == KEY_MGMT_PSK ||
-	     params.key_mgmt_suite == KEY_MGMT_FT_PSK)) {
+	if (((wpa_s->drv_flags & WPA_DRIVER_FLAGS_4WAY_HANDSHAKE) &&
+	     (params.key_mgmt_suite == KEY_MGMT_PSK ||
+	      params.key_mgmt_suite == KEY_MGMT_FT_PSK)) ||
+	    ((wpa_s->drv_flags & WPA_DRIVER_FLAGS_PSK_OFFLOAD_STA) &&
+	     params.key_mgmt_suite == KEY_MGMT_PSK)) {
 		params.passphrase = ssid->passphrase;
 		if (ssid->psk_set)
 			params.psk = ssid->psk;
@@ -1744,8 +1757,7 @@ void wpa_supplicant_rx_eapol(void *ctx, const u8 *src_addr,
 	}
 
 	if (wpa_s->eapol_received == 0 &&
-	    (!(wpa_s->drv_flags & WPA_DRIVER_FLAGS_4WAY_HANDSHAKE) ||
-	     !wpa_key_mgmt_wpa_psk(wpa_s->key_mgmt) ||
+	    (!wpas_driver_handshake(wpa_s) ||
 	     wpa_s->wpa_state != WPA_COMPLETED) &&
 	    (wpa_s->current_ssid == NULL ||
 	     wpa_s->current_ssid->mode != IEEE80211_MODE_IBSS)) {
@@ -1784,7 +1796,8 @@ void wpa_supplicant_rx_eapol(void *ctx, const u8 *src_addr,
 	    eapol_sm_rx_eapol(wpa_s->eapol, src_addr, buf, len) > 0)
 		return;
 	wpa_drv_poll(wpa_s);
-	if (!(wpa_s->drv_flags & WPA_DRIVER_FLAGS_4WAY_HANDSHAKE))
+	if (!(wpa_s->drv_flags & WPA_DRIVER_FLAGS_4WAY_HANDSHAKE) &&
+	    !wpas_driver_handshake(wpa_s))
 		wpa_sm_rx_eapol(wpa_s->wpa, src_addr, buf, len);
 	else if (wpa_key_mgmt_wpa_ieee8021x(wpa_s->key_mgmt)) {
 		/*
