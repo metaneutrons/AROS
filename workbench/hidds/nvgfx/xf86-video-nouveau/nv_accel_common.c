@@ -824,5 +824,10 @@ BOOL HIDDNVGfxAccelCommonInit(struct CardData *carddata)
 
 BOOL HIDDNVGfxAccelAllocSurface(struct CardData *carddata, ULONG width, ULONG height, UBYTE bpp, ULONG *pitch, struct nouveau_bo **bo)
 {
-    return nouveau_allocate_surface(carddata, width, height, bpp, NOUVEAU_CREATE_PIXMAP_SCANOUT, pitch, bo);
+    int stride;
+    if (!nouveau_allocate_surface(carddata, width, height, bpp,
+                                  NOUVEAU_CREATE_PIXMAP_SCANOUT, &stride, bo))
+        return FALSE;
+    *pitch = (ULONG)stride;
+    return TRUE;
 }

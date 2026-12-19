@@ -341,34 +341,34 @@ struct nvdec_codec
 
 static const struct nvdec_codec nvdec_codecs[] =
 {
-    { VAProfileH264ConstrainedBaseline, &HIDDNVGfxDecodeH264Ops, 4096, 4096, 16, FMT_8BIT, FALSE },
-    { VAProfileH264Main,                &HIDDNVGfxDecodeH264Ops, 4096, 4096, 16, FMT_8BIT, FALSE },
-    { VAProfileH264High,                &HIDDNVGfxDecodeH264Ops, 4096, 4096, 16, FMT_8BIT, FALSE },
+    { VAProfileH264ConstrainedBaseline, &HIDDNVGfxDecodeH264Ops, 4096, 4096, 16, FMT_8BIT, FALSE, .minclass = 0 },
+    { VAProfileH264Main,                &HIDDNVGfxDecodeH264Ops, 4096, 4096, 16, FMT_8BIT, FALSE, .minclass = 0 },
+    { VAProfileH264High,                &HIDDNVGfxDecodeH264Ops, 4096, 4096, 16, FMT_8BIT, FALSE, .minclass = 0 },
     /* 10-bit H.264: Blackwell's H.264 application (nvgfx_decode_h264.c) */
     { VAProfileH264High10,              &HIDDNVGfxDecodeH264Ops, 4096, 4096, 16, FMT_8BIT | FMT_10BIT, FALSE,
       NVDEC_CLASS_BLACKWELL },
-    { VAProfileMPEG2Simple,             &HIDDNVGfxDecodeMPEG2Ops, 4096, 4096, 3, FMT_8BIT, FALSE },
-    { VAProfileMPEG2Main,               &HIDDNVGfxDecodeMPEG2Ops, 4096, 4096, 3, FMT_8BIT, FALSE },
-    { VAProfileVC1Simple,               &HIDDNVGfxDecodeVC1Ops, 4096, 4096, 3, FMT_8BIT, FALSE },
-    { VAProfileVC1Main,                 &HIDDNVGfxDecodeVC1Ops, 4096, 4096, 3, FMT_8BIT, FALSE },
-    { VAProfileVC1Advanced,             &HIDDNVGfxDecodeVC1Ops, 4096, 4096, 3, FMT_8BIT, FALSE },
-    { VAProfileVP8Version0_3,           &HIDDNVGfxDecodeVP8Ops, 4096, 4096, 4, FMT_8BIT, FALSE },
+    { VAProfileMPEG2Simple,             &HIDDNVGfxDecodeMPEG2Ops, 4096, 4096, 3, FMT_8BIT, FALSE, .minclass = 0 },
+    { VAProfileMPEG2Main,               &HIDDNVGfxDecodeMPEG2Ops, 4096, 4096, 3, FMT_8BIT, FALSE, .minclass = 0 },
+    { VAProfileVC1Simple,               &HIDDNVGfxDecodeVC1Ops, 4096, 4096, 3, FMT_8BIT, FALSE, .minclass = 0 },
+    { VAProfileVC1Main,                 &HIDDNVGfxDecodeVC1Ops, 4096, 4096, 3, FMT_8BIT, FALSE, .minclass = 0 },
+    { VAProfileVC1Advanced,             &HIDDNVGfxDecodeVC1Ops, 4096, 4096, 3, FMT_8BIT, FALSE, .minclass = 0 },
+    { VAProfileVP8Version0_3,           &HIDDNVGfxDecodeVP8Ops, 4096, 4096, 4, FMT_8BIT, FALSE, .minclass = 0 },
     /* VP9: 8 reference slots */
-    { VAProfileVP9Profile0,             &HIDDNVGfxDecodeVP9Ops, 8192, 8192, 8, FMT_8BIT, FALSE },
-    { VAProfileVP9Profile2,             &HIDDNVGfxDecodeVP9Ops, 8192, 8192, 8, FMT_10BIT | FMT_12BIT, FALSE },
+    { VAProfileVP9Profile0,             &HIDDNVGfxDecodeVP9Ops, 8192, 8192, 8, FMT_8BIT, FALSE, .minclass = 0 },
+    { VAProfileVP9Profile2,             &HIDDNVGfxDecodeVP9Ops, 8192, 8192, 8, FMT_10BIT | FMT_12BIT, FALSE, .minclass = 0 },
     /* AV1 profile 0: 8 or 10-bit; 8 reference slots, and with film grain a second picture per frame */
-    { VAProfileAV1Profile0,             &HIDDNVGfxDecodeAV1Ops, 8192, 8192, 15, FMT_8BIT | FMT_10BIT, FALSE },
+    { VAProfileAV1Profile0,             &HIDDNVGfxDecodeAV1Ops, 8192, 8192, 15, FMT_8BIT | FMT_10BIT, FALSE, .minclass = 0 },
     /* HEVC: 16 picture slots at most (the long-term mask and POC differences are 16 wide) */
-    { VAProfileHEVCMain,                &HIDDNVGfxDecodeHEVCOps, 8192, 8192, 15, FMT_8BIT, FALSE },
-    { VAProfileHEVCMain10,              &HIDDNVGfxDecodeHEVCOps, 8192, 8192, 15, FMT_10BIT, FALSE },
+    { VAProfileHEVCMain,                &HIDDNVGfxDecodeHEVCOps, 8192, 8192, 15, FMT_8BIT, FALSE, .minclass = 0 },
+    { VAProfileHEVCMain10,              &HIDDNVGfxDecodeHEVCOps, 8192, 8192, 15, FMT_10BIT, FALSE, .minclass = 0 },
     /* a range-extension profile also carries lower bit depths: FFmpeg picks the surface format by the stream's */
-    { VAProfileHEVCMain12,              &HIDDNVGfxDecodeHEVCOps, 8192, 8192, 15, FMT_8BIT | FMT_10BIT | FMT_12BIT, FALSE },
-    { VAProfileHEVCMain422_10,          &HIDDNVGfxDecodeHEVCOps, 8192, 8192, 15, FMT_422_8 | FMT_422_10, FALSE },
-    { VAProfileHEVCMain422_12,          &HIDDNVGfxDecodeHEVCOps, 8192, 8192, 15, FMT_422_8 | FMT_422_10 | FMT_422_12, FALSE },
-    { VAProfileHEVCMain444,             &HIDDNVGfxDecodeHEVCOps, 8192, 8192, 15, FMT_444_8, FALSE },
-    { VAProfileHEVCMain444_10,          &HIDDNVGfxDecodeHEVCOps, 8192, 8192, 15, FMT_444_8 | FMT_444_10, FALSE },
-    { VAProfileHEVCMain444_12,          &HIDDNVGfxDecodeHEVCOps, 8192, 8192, 15, FMT_444_8 | FMT_444_10 | FMT_444_12, FALSE },
-    { VAProfileNone, NULL, 0, 0, 0, 0, FALSE }
+    { VAProfileHEVCMain12,              &HIDDNVGfxDecodeHEVCOps, 8192, 8192, 15, FMT_8BIT | FMT_10BIT | FMT_12BIT, FALSE, .minclass = 0 },
+    { VAProfileHEVCMain422_10,          &HIDDNVGfxDecodeHEVCOps, 8192, 8192, 15, FMT_422_8 | FMT_422_10, FALSE, .minclass = 0 },
+    { VAProfileHEVCMain422_12,          &HIDDNVGfxDecodeHEVCOps, 8192, 8192, 15, FMT_422_8 | FMT_422_10 | FMT_422_12, FALSE, .minclass = 0 },
+    { VAProfileHEVCMain444,             &HIDDNVGfxDecodeHEVCOps, 8192, 8192, 15, FMT_444_8, FALSE, .minclass = 0 },
+    { VAProfileHEVCMain444_10,          &HIDDNVGfxDecodeHEVCOps, 8192, 8192, 15, FMT_444_8 | FMT_444_10, FALSE, .minclass = 0 },
+    { VAProfileHEVCMain444_12,          &HIDDNVGfxDecodeHEVCOps, 8192, 8192, 15, FMT_444_8 | FMT_444_10 | FMT_444_12, FALSE, .minclass = 0 },
+    { VAProfileNone, NULL, 0, 0, 0, 0, FALSE, .minclass = 0 }
 };
 
 static const struct nvdec_codec *nvdec_codec_for(LONG profile)

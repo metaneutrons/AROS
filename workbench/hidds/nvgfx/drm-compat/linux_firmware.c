@@ -31,7 +31,7 @@ int request_firmware(const struct firmware **fw, const char *name, struct device
 
     snprintf(path, sizeof(path), FIRMWARE_PATH "%s", name);
 
-    file = Open(path, MODE_OLDFILE);
+    file = Open((CONST_STRPTR)path, MODE_OLDFILE);
     if (!file) {
         bug("[nouveau] firmware: cannot open %s\n", path);
         return -ENOENT;

@@ -63,7 +63,7 @@ NV30_GetPictSurfaceFormat(int format)
 {
 	int i;
 
-	for(i=0;i<sizeof(NV30SurfaceFormat)/sizeof(NV30SurfaceFormat[0]);i++)
+	for(i=0;(size_t)i<sizeof(NV30SurfaceFormat)/sizeof(NV30SurfaceFormat[0]);i++)
 	{
 		if (NV30SurfaceFormat[i].pict_fmt == format)
 			return &NV30SurfaceFormat[i];
@@ -135,7 +135,7 @@ NV30_GetPictTextureFormat(int format)
 {
 	int i;
 
-	for(i=0;i<sizeof(NV30TextureFormat)/sizeof(NV30TextureFormat[0]);i++)
+	for(i=0;(size_t)i<sizeof(NV30TextureFormat)/sizeof(NV30TextureFormat[0]);i++)
 	{
 		if (NV30TextureFormat[i].pict_fmt == format)
 			return &NV30TextureFormat[i];
