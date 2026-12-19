@@ -450,7 +450,7 @@ diff -ruN jpeg-9f/jdatadstsrc9e.c jpeg-9f.aros/jdatadstsrc9e.c
 diff -ruN jpeg-9f/jmemamiga.c jpeg-9f.aros/jmemamiga.c
 --- jpeg-9f/jmemamiga.c	1970-01-01 00:00:00.000000000 +0000
 +++ jpeg-9f.aros/jmemamiga.c	2021-01-08 20:47:14.070000000 +0000
-@@ -0,0 +1,124 @@
+@@ -0,0 +1,128 @@
 +/*
 + * jmemamiga.c
 + *
@@ -475,6 +475,10 @@ diff -ruN jpeg-9f/jmemamiga.c jpeg-9f.aros/jmemamiga.c
 +
 +static APTR _mempool = NULL;
 +
++#if defined(__AROS__)
++#undef GLOBAL
++#endif
++
 +#define JPEG_INTERNALS
 +#include "jinclude.h"
 +#include "jpeglib.h"
@@ -482,13 +486,13 @@ diff -ruN jpeg-9f/jmemamiga.c jpeg-9f.aros/jmemamiga.c
 +
 +#include <aros/symbolsets.h>
 +
-+JPEG_GLOBAL(void *)
++GLOBAL(void *)
 +jpeg_get_small (j_common_ptr cinfo, size_t sizeofobject)
 +{
 +    return (void *) AllocPooled(_mempool, sizeofobject);
 +}
 +
-+JPEG_GLOBAL(void)
++GLOBAL(void)
 +jpeg_free_small (j_common_ptr cinfo, void * object, size_t sizeofobject)
 +{
 +    FreePooled(_mempool, object, sizeofobject);
@@ -502,13 +506,13 @@ diff -ruN jpeg-9f/jmemamiga.c jpeg-9f.aros/jmemamiga.c
 + * you probably won't be able to process useful-size images in only 64KB.
 + */
 +
-+JPEG_GLOBAL(void FAR *)
++GLOBAL(void FAR *)
 +jpeg_get_large (j_common_ptr cinfo, size_t sizeofobject)
 +{
 +  return (void FAR *) AllocPooled(_mempool, sizeofobject);
 +}
 +
-+JPEG_GLOBAL(void)
++GLOBAL(void)
 +jpeg_free_large (j_common_ptr cinfo, void FAR * object, size_t sizeofobject)
 +{
 +    FreePooled(_mempool, object, sizeofobject);
@@ -520,7 +524,7 @@ diff -ruN jpeg-9f/jmemamiga.c jpeg-9f.aros/jmemamiga.c
 + * Here we always say, "we got all you want bud!"
 + */
 +
-+JPEG_GLOBAL(long)
++GLOBAL(long)
 +jpeg_mem_available (j_common_ptr cinfo, long min_bytes_needed,
 +		    long max_bytes_needed, long already_allocated)
 +{
@@ -536,7 +540,7 @@ diff -ruN jpeg-9f/jmemamiga.c jpeg-9f.aros/jmemamiga.c
 + * this should never be called and we can just error out.
 + */
 +
-+JPEG_GLOBAL(void)
++GLOBAL(void)
 +jpeg_open_backing_store (j_common_ptr cinfo, backing_store_ptr info,
 +			 long total_bytes_needed)
 +{
@@ -549,13 +553,13 @@ diff -ruN jpeg-9f/jmemamiga.c jpeg-9f.aros/jmemamiga.c
 + * cleanup required.
 + */
 +
-+JPEG_GLOBAL(long)
++GLOBAL(long)
 +jpeg_mem_init (j_common_ptr cinfo)
 +{
 +    return AvailMem(MEMF_LARGEST);
 +}
 +
-+JPEG_GLOBAL(void)
++GLOBAL(void)
 +jpeg_mem_term (j_common_ptr cinfo)
 +{
 +}
@@ -575,21 +579,3 @@ diff -ruN jpeg-9f/jmemamiga.c jpeg-9f.aros/jmemamiga.c
 +
 +ADD2INITLIB(JPEG_Init, 0);
 +ADD2EXPUNGELIB(JPEG_Expunge, 0)
---- jpeg-9f/jmorecfg.h
-+++ jpeg-9f.aros/jmorecfg.h
-@@ -244,5 +244,14 @@
- #define LOCAL(type)		static type
- /* a function referenced thru EXTERNs: */
--#define GLOBAL(type)		type
-+
-+#ifndef JPEG_GLOBAL
-+#define JPEG_GLOBAL(type) type
-+#ifdef __AROS_ALIAS_GLOBAL
-+# undef GLOBAL
-+#else
-+# define __AROS_ALIAS_GLOBAL
-+# define GLOBAL(type) JPEG_GLOBAL(type)
-+#endif
-+#endif
- /* a reference to a GLOBAL function: */
- #define EXTERN(type)		extern type
