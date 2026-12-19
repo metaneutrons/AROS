@@ -2,6 +2,7 @@
     Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
 #include <string.h>
 
 #ifdef __AROS__
@@ -249,7 +250,7 @@ static void muiDataStreamFromFormat(CONST_STRPTR format, APTR dataStream,  ULONG
 
     if (req_wnd)
     {
-        char *gadgs = StrDup(gadgets);
+        char *gadgs = AROS_CHAR_BUFFER(StrDup(gadgets));
         if (gadgs)
         {
             char *current = gadgs;
