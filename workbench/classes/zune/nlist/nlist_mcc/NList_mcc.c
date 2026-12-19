@@ -1507,7 +1507,7 @@ IPTR mNL_Setup(struct IClass *cl,Object *obj,struct MUIP_Setup *msg)
   if (data->ContextMenu != data->ContextMenuOn)
   {
     if (/*(((data->ContextMenu & 0x9d510030) == 0x9d510030) && (data->numcols <= 1)) ||*/ /* sba: Contextmenu problem: Disabled */
-        (data->ContextMenu == (LONG)MUIV_NList_ContextMenu_Never))
+        data->ContextMenu == (LONG)MUIV_NList_ContextMenu_Never)
       notdoset(obj,MUIA_ContextMenu,NULL);
     else
       notdoset(obj,MUIA_ContextMenu,data->ContextMenu);
