@@ -244,11 +244,11 @@ static ULONG M68KEmu_FindLibBase(struct M68KEmuContext *ctx, const char *name)
     return 0;
 }
 
-static ULONG M68KEmu_SetupLibBase(struct M68KEmuContext *ctx, ULONG idx, const char *name,
-                                  UWORD nv, const struct M68KThunkEntry *a, ULONG na,
-                                  const struct M68KThunkEntry *b, ULONG nb)
+static ULONG M68KEmu_SetupDeviceOrResource(struct M68KEmuContext *ctx, const char *name,
+                                           UWORD vectors, const struct M68KThunkEntry *tab,
+                                           ULONG count)
 {
-    (void)ctx; (void)idx; (void)nv; (void)a; (void)na; (void)b; (void)nb;
+    (void)vectors; (void)tab; (void)count;
     return M68KEmu_FindLibBase(ctx, name);
 }
 
@@ -461,6 +461,16 @@ static void m68k_child_hold_clear(struct M68KEmuContext *ctx, ULONG slot)
 { (void)ctx; (void)slot; }
 static BOOL m68k_guest_write_guarded(struct M68KEmuContext *ctx, ULONG addr, ULONG size)
 { (void)ctx; (void)addr; (void)size; return FALSE; }
+
+/* These tasks can leave the program but are not AddTask runners. */
+static BOOL m68k_task_removed(struct M68KEmuContext *ctx)
+{ (void)ctx; return FALSE; }
+static const BOOL *m68k_task_stop_flag(struct M68KEmuContext *ctx)
+{ (void)ctx; return NULL; }
+static void m68k_gil_release_wait(struct M68KEmuContext *ctx)
+{ m68k_gil_release(ctx); }
+static void m68k_exec_detach(struct M68KEmuContext *ctx, struct Task *task)
+{ (void)ctx; (void)task; abort(); }
 
 #include "production.inc"
 
