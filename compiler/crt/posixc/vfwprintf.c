@@ -9,6 +9,11 @@
 
 #include "__wstdio.h"
 
+static wint_t vfwprintf_outwc(wchar_t wc, void *stream)
+{
+    return fputwc((wint_t)wc, stream);
+}
+
 /*****************************************************************************
 
     NAME */
@@ -45,5 +50,5 @@
 
 ******************************************************************************/
 {
-    return __vwformat(stream, (wint_t (*)(wchar_t, void *))fputwc, format, arg);
+    return __vwformat(stream, vfwprintf_outwc, format, arg);
 }
