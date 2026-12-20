@@ -7,7 +7,6 @@
 /***********************************************************************************/
 
 #include <string.h>
-#include <aros/text.h>
 #include <exec/types.h>
 #include <proto/intuition.h>
 #include <proto/graphics.h>
@@ -106,7 +105,7 @@ BOOL renderlabel(struct Gadget *gad, struct RastPort *rport, struct MXData *data
 
         if (text)
         {
-            len = strlen(AROS_CSTR(text));
+            len = strlen(text);
             TextExtent(rport, text, len, &te);
             width  = te.te_Width;
             height = te.te_Height;

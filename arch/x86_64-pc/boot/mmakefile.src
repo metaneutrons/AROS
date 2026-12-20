@@ -3,11 +3,9 @@ include $(SRCDIR)/config/aros.cfg
 
 # The "core" AROS components for a bootable system
 
-#MM- boot-pc-x86_64 : bootloader-$(AROS_TARGET_BOOTLOADER)-pc-x86_64
-#MM- bootloader-grub-pc-x86_64 : kernel-bootstrap-pc-compress
-#MM- bootloader-grub2-pc-x86_64 : kernel-bootstrap-pc-compress
-#MM- bootloader-grub2gfx-pc-x86_64 : kernel-bootstrap-pc-compress
-#MM- bootloader-uefi-pc-x86_64 : kernel-link-pc-x86_64
+#MM- boot-pc-x86_64        :                                    \
+#MM                     bootloader-$(AROS_TARGET_BOOTLOADER)-pc-x86_64 \
+#MM                     kernel-bootstrap-pc-compress
 #MM- kernel-link-pc-x86_64 :                                    \
 #MM                     kernel-pc-x86_64-kernel-compress        \
 #MM                     kernel-bsp-pc-x86_64-compress           \

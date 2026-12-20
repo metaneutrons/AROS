@@ -1,11 +1,10 @@
 /*
-    Copyright (C) 2002-2026, The AROS Development Team.
+    Copyright (C) 2002-2006, The AROS Development Team.
     All rights reserved.
     
 */
 
 #include <exec/types.h>
-#include <aros/text.h>
 #include <exec/libraries.h>
 #include <aros/libcall.h>
 #include <aros/symbolsets.h>
@@ -28,7 +27,7 @@ static int Init(LIBBASETYPEPTR LIBBASE)
     {
         if (!InitCoolButtonClass(CyberGfxBase)) return FALSE;
         
-        cool_buttonclass->cl_ID = AROS_CONST_STRPTR(COOLBUTTONGCLASS);
+        cool_buttonclass->cl_ID = COOLBUTTONGCLASS;
         AddClass(cool_buttonclass);
     }
     
@@ -36,7 +35,7 @@ static int Init(LIBBASETYPEPTR LIBBASE)
     {
         if (!InitCoolImageClass(CyberGfxBase)) return FALSE;
         
-        cool_imageclass->cl_ID = AROS_CONST_STRPTR(COOLIMAGECLASS);
+        cool_imageclass->cl_ID = COOLIMAGECLASS;
         AddClass(cool_imageclass);
     }
     

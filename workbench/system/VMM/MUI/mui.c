@@ -1,5 +1,4 @@
 #include "defs.h"
-#include <aros/text.h>
 
 const char *Pages [4];
 
@@ -63,9 +62,9 @@ BOOL CreateGUI (void)
 
 {
 /* creates the GUI, opens the window and returns an application object */
-Pages [0] = AROS_CSTR(_(msgTasksProgs));
-Pages [1] = AROS_CSTR(_(msgMemory));
-Pages [2] = AROS_CSTR(_(msgMisc));
+Pages [0] = _(msgTasksProgs);
+Pages [1] = _(msgMemory);
+Pages [2] = _(msgMisc);
 Pages [3] = NULL;
 
 Menu [0].nm_Label   = _(msgProject);
@@ -321,13 +320,13 @@ switch (id)
                                ASLFR_DoSaveMode, FALSE,
                                TAG_DONE, 0L))
          {
-         strcpy (directory, AROS_CSTR(AddDirReq->fr_Drawer));
+         strcpy (directory, AddDirReq->fr_Drawer);
          if (index (directory, ':') == 0)
            {
            /* Obtain a fully qualified path */
            DirLock = Lock (directory, ACCESS_READ);
            if (!NameFromLock (DirLock, directory, 300))
-             strcpy (directory, AROS_CSTR(AddDirReq->fr_Drawer));
+             strcpy (directory, AddDirReq->fr_Drawer);
            UnLock (DirLock);
            }
          if (*(directory + strlen (directory) - 1) != ':')

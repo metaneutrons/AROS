@@ -5,7 +5,6 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <exec/memory.h>
-#include <aros/text.h>
 #include <hidd/hidd.h>
 #include <hidd/telemetry.h>
 #include <libraries/mui.h>
@@ -45,25 +44,25 @@ static CONST_STRPTR TelemetryUnitToString(ULONG units)
     switch (units)
     {
         case vHW_TelemetryUnit_Boolean:
-            return AROS_CONST_STRPTR("Boolean");
+            return "Boolean";
         case vHW_TelemetryUnit_Raw:
-            return AROS_CONST_STRPTR("Raw");
+            return "Raw";
         case vHW_TelemetryUnit_Percent:
-            return AROS_CONST_STRPTR("%");
+            return "%";
         case vHW_TelemetryUnit_RPM:
-            return AROS_CONST_STRPTR("RPM");
+            return "RPM";
         case vHW_TelemetryUnit_Celsius:
         case vHW_TelemetryUnit_MilliCelsius:
-            return AROS_CONST_STRPTR("\260C");
+            return "\260C";
         case vHW_TelemetryUnit_Volts:
         case vHW_TelemetryUnit_MilliVolts:
-            return AROS_CONST_STRPTR("V");
+            return "V";
         case vHW_TelemetryUnit_Amps:
         case vHW_TelemetryUnit_MilliAmps:
-            return AROS_CONST_STRPTR("A");
+            return "A";
         case vHW_TelemetryUnit_Watts:
         case vHW_TelemetryUnit_MilliWatts:
-            return AROS_CONST_STRPTR("W");
+            return "W";
         case vHW_TelemetryUnit_Unknown:
         default:
             return NULL;
@@ -112,7 +111,7 @@ static char *Telemetry_FormatMilli(LONG value, CONST_STRPTR unitStr)
 
 static char *Telemetry_FormatValue(LONG value, ULONG units)
 {
-    const char *unitStr = AROS_CSTR(TelemetryUnitToString(units));
+    const char *unitStr = TelemetryUnitToString(units);
 
     if (unitStr)
     {
@@ -121,7 +120,7 @@ static char *Telemetry_FormatValue(LONG value, ULONG units)
         if (units <= vHW_TelemetryUnit_Raw)
             return Telemetry_AllocString("%ld (%s)", value, unitStr);
         if (Telemetry_IsMilliUnit(units))
-            return Telemetry_FormatMilli(value, AROS_CONST_STRPTR(unitStr));
+            return Telemetry_FormatMilli(value, unitStr);
         if (units == vHW_TelemetryUnit_Percent)
             return Telemetry_AllocString("%ld%s", value, unitStr);
         return Telemetry_AllocString("%ld %s", value, unitStr);
@@ -243,7 +242,7 @@ static Object *Telemetry_CreateTelemetryGroup(OOP_Object *dev, struct SysexpTele
 
             {
                 char *accessLabel = Telemetry_FormatLabel("Access", i, valueCount);
-                CONST_STRPTR accessStr = AROS_CONST_STRPTR(readOnly ? "Read-only" : "Read/Write");
+                CONST_STRPTR accessStr = readOnly ? "Read-only" : "Read/Write";
                 if (!accessLabel)
                     accessLabel = (char *)"Access";
                 DoMethod(telemetryGroup, OM_ADDMEMBER, Label(accessLabel));

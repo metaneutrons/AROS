@@ -8,7 +8,6 @@
 */
 
 #include <exec/types.h>
-#include <aros/text.h>
 #include <exec/libraries.h>
 #include <intuition/classusr.h>
 #include <libraries/mui.h>
@@ -73,7 +72,7 @@ int main(int argc, char **argv)
     {
         if((IntuitionBase = (struct IntuitionBase *)OpenLibrary("intuition.library", 39)))
         {
-            struct EasyStruct es = { sizeof(struct EasyStruct), 0, AROS_CONST_STRPTR("Bluetooth"), AROS_CONST_STRPTR("Could not open bluetooth.library."), AROS_CONST_STRPTR("OK") };
+            struct EasyStruct es = { sizeof(struct EasyStruct), 0, "Bluetooth", "Could not open bluetooth.library.", "OK" };
             EasyRequestArgs(NULL, &es, NULL, NULL);
             CloseLibrary((struct Library *)IntuitionBase);
         }

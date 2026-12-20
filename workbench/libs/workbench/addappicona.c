@@ -1,11 +1,10 @@
 /*
-    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2012, The AROS Development Team. All rights reserved.
 
     Desc: Add an icon to Workbench's list of AppIcons.
 */
 
 #include <exec/types.h>
-#include <aros/text.h>
 #include <exec/ports.h>
 #include <utility/tagitem.h>
 #include <dos/dos.h>
@@ -226,7 +225,7 @@
 
     appIcon->ai_ID         = id;
     appIcon->ai_UserData   = userdata;
-    appIcon->ai_Text       = AROS_CONST_STRPTR(text);
+    appIcon->ai_Text       = text;
     appIcon->ai_MsgPort    = msgport;
     appIcon->ai_Flags      = WBAPPICONF_SupportsOpen;
 

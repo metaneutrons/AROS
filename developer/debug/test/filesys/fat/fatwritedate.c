@@ -39,7 +39,6 @@
 */
 
 #include <dos/dos.h>
-#include <aros/text.h>
 #include <dos/dosextens.h>
 #include <exec/memory.h>
 #include <proto/dos.h>
@@ -190,7 +189,7 @@ static LONG run(CONST_STRPTR command)
 
 static BOOL mount(CONST_STRPTR handler)
 {
-    return write_mountlist(handler) && run(AROS_CONST_STRPTR("Mount " VOLUME " FROM " MOUNTLIST)) == 0 && exists(AROS_CONST_STRPTR(VOLUME));
+    return write_mountlist(handler) && run("Mount " VOLUME " FROM " MOUNTLIST) == 0 && exists(VOLUME);
 }
 
 /*
@@ -218,7 +217,7 @@ static void unmount(void)
     }
     if (err)
         printf("NOTE: the handler did not stop: error %ld\n", (long)err);
-    run(AROS_CONST_STRPTR("Assign " VOLUME " DISMOUNT"));
+    run("Assign " VOLUME " DISMOUNT");
 }
 
 static LONG seconds(const struct DateStamp *ds)
@@ -290,7 +289,7 @@ static LONG check_rounding(CONST_STRPTR name, LONG offset, LONG ticks)
 static BOOL put(CONST_STRPTR name, CONST_STRPTR text)
 {
     BPTR fh = Open(name, MODE_NEWFILE);
-    LONG len = strlen(AROS_CSTR(text));
+    LONG len = strlen(text);
     BOOL ok;
 
     if (!fh)
@@ -301,7 +300,7 @@ static BOOL put(CONST_STRPTR name, CONST_STRPTR text)
 
 static BOOL write_at(BPTR fh, LONG pos, LONG mode, CONST_STRPTR text)
 {
-    LONG len = strlen(AROS_CSTR(text));
+    LONG len = strlen(text);
 
     return Seek(fh, pos, mode) != -1 && Write(fh, (APTR)text, len) == len;
 }
@@ -332,7 +331,7 @@ static BOOL done[CASES];                /* prepared and changed */
 /* Performs case i on its file, which holds 16 bytes and the old date */
 static BOOL change(LONG i)
 {
-    CONST_STRPTR name = AROS_CONST_STRPTR(cases[i].name);
+    CONST_STRPTR name = cases[i].name;
     UBYTE buf[16];
     BPTR fh;
     BOOL ok = TRUE;
@@ -342,7 +341,7 @@ static BOOL change(LONG i)
     case 0:
         return TRUE;
     case 1:
-        return put(name, AROS_CONST_STRPTR("BCDEFGHIJKLMNOPQ"));
+        return put(name, "BCDEFGHIJKLMNOPQ");
     case 5:
         if (!(fh = Open(name, MODE_READWRITE)))
             return FALSE;
@@ -356,20 +355,20 @@ static BOOL change(LONG i)
     switch (i)
     {
     case 2:
-        ok = write_at(fh, 0, OFFSET_BEGINNING, AROS_CONST_STRPTR("abcdefghijklmnop"));
+        ok = write_at(fh, 0, OFFSET_BEGINNING, "abcdefghijklmnop");
         break;
     case 3:
-        ok = write_at(fh, 0, OFFSET_END, AROS_CONST_STRPTR("0123456789"));
+        ok = write_at(fh, 0, OFFSET_END, "0123456789");
         break;
     case 4:
         ok = SetFileSize(fh, 8, OFFSET_BEGINNING) == 8;
         break;
     case 6:
-        ok = write_at(fh, 0, OFFSET_BEGINNING, AROS_CONST_STRPTR("abcd")) && set_old_date(name);
+        ok = write_at(fh, 0, OFFSET_BEGINNING, "abcd") && set_old_date(name);
         break;
     case 7:
-        ok = write_at(fh, 0, OFFSET_BEGINNING, AROS_CONST_STRPTR("abcd")) && set_old_date(name)
-            && write_at(fh, 4, OFFSET_BEGINNING, AROS_CONST_STRPTR("efgh"));
+        ok = write_at(fh, 0, OFFSET_BEGINNING, "abcd") && set_old_date(name)
+            && write_at(fh, 4, OFFSET_BEGINNING, "efgh");
         break;
     }
     return Close(fh) && ok;
@@ -378,7 +377,7 @@ static BOOL change(LONG i)
 /* Compares the date of case i with what it should be. 0 or 1 failure */
 static LONG check(LONG i, CONST_STRPTR when)
 {
-    LONG d = file_date(AROS_CONST_STRPTR(cases[i].name));
+    LONG d = file_date(cases[i].name);
 
     if (d < 0)
     {
@@ -429,7 +428,7 @@ static LONG adopted(CONST_STRPTR first, CONST_STRPTR handler)
         printf("FAIL: adopted lock: cannot mount " VOLUME " with the first handler\n");
         return 1;
     }
-    if (!put(AROS_CONST_STRPTR(ADOPTED), AROS_CONST_STRPTR("ABCDEFGHIJKLMNOP")) || !(lock = Lock(ADOPTED, SHARED_LOCK)))
+    if (!put(ADOPTED, "ABCDEFGHIJKLMNOP") || !(lock = Lock(ADOPTED, SHARED_LOCK)))
     {
         printf("FAIL: adopted lock: cannot prepare " ADOPTED ": error %ld\n", (long)IoErr());
         unmount();
@@ -451,14 +450,14 @@ static LONG adopted(CONST_STRPTR first, CONST_STRPTR handler)
     }
     if (fib)
         FreeDosObject(DOS_FIB, fib);
-    if (!set_old_date(AROS_CONST_STRPTR(ADOPTED)))
+    if (!set_old_date(ADOPTED))
     {
         printf("FAIL: adopted lock: SetFileDate() while it is held failed: error %ld\n", (long)IoErr());
         fails++;
     }
     else
     {
-        d = file_date(AROS_CONST_STRPTR(ADOPTED));
+        d = file_date(ADOPTED);
         if (d < old_date - SLACK || d > old_date + SLACK)
         {
             printf("FAIL: adopted lock: the date set while it is held is %ld s off\n", (long)(d - old_date));
@@ -471,7 +470,7 @@ static LONG adopted(CONST_STRPTR first, CONST_STRPTR handler)
     ok = (fh = Open(ADOPTED, MODE_READWRITE)) != BNULL;
     if (ok)
     {
-        ok = write_at(fh, 0, OFFSET_BEGINNING, AROS_CONST_STRPTR("abcd"));
+        ok = write_at(fh, 0, OFFSET_BEGINNING, "abcd");
         if (!Close(fh))
             ok = FALSE;
     }
@@ -482,7 +481,7 @@ static LONG adopted(CONST_STRPTR first, CONST_STRPTR handler)
         unmount();
         return fails + 1;
     }
-    d = file_date(AROS_CONST_STRPTR(ADOPTED));
+    d = file_date(ADOPTED);
     unmount();
     if (d >= old_date - SLACK && d <= old_date + SLACK)
     {
@@ -505,7 +504,7 @@ int main(void)
 {
     struct Process *me = (struct Process *)FindTask(NULL);
     APTR window = me->pr_WindowPtr;
-    SIPTR args[2] = { 0, 0 };
+    IPTR args[2] = { 0, 0 };
     struct RDArgs *rda = ReadArgs("HANDLER/K,FIRST/K", args, NULL);
     int rc;
 
@@ -527,7 +526,7 @@ static int test(CONST_STRPTR handler, CONST_STRPTR first)
     LONG fails = 0, i;
     BPTR lock;
 
-    if (exists(AROS_CONST_STRPTR(VOLUME)) || exists(AROS_CONST_STRPTR("FDSK:")))
+    if (exists(VOLUME) || exists("FDSK:"))
     {
         printf("FAIL: " VOLUME " or FDSK: already exists; remove it first\n");
         return RETURN_FAIL;
@@ -543,27 +542,27 @@ static int test(CONST_STRPTR handler, CONST_STRPTR first)
     if (!write_image())
     {
         printf("FAIL: cannot write the image to " DIR " (needs about 41 MB)\n");
-        run(AROS_CONST_STRPTR("Delete " DIR " ALL QUIET"));
+        run("Delete " DIR " ALL QUIET");
         return RETURN_FAIL;
     }
-    if (run(AROS_CONST_STRPTR("Assign FDSK: " DIR)) != 0 || !mount(handler))
+    if (run("Assign FDSK: " DIR) != 0 || !mount(handler))
     {
         printf("FAIL: cannot mount " VOLUME " through fdsk.device\n");
-        run(AROS_CONST_STRPTR("Assign FDSK: REMOVE"));
-        run(AROS_CONST_STRPTR("Delete " DIR " ALL QUIET"));
+        run("Assign FDSK: REMOVE");
+        run("Delete " DIR " ALL QUIET");
         return RETURN_FAIL;
     }
 
     old_date = (now() - OLD_DAYS * 86400) & ~1;
     for (i = 0; i < CASES; i++)
     {
-        if (!put(AROS_CONST_STRPTR(cases[i].name), AROS_CONST_STRPTR("ABCDEFGHIJKLMNOP")) || !set_old_date(AROS_CONST_STRPTR(cases[i].name)))
+        if (!put(cases[i].name, "ABCDEFGHIJKLMNOP") || !set_old_date(cases[i].name))
         {
             printf("FAIL: cannot prepare %s: error %ld\n", cases[i].name, (long)IoErr());
             fails++;
             continue;
         }
-        if (file_date(AROS_CONST_STRPTR(cases[i].name)) != old_date)
+        if (file_date(cases[i].name) != old_date)
         {
             printf("FAIL: %s: setting an even second changed its value\n", cases[i].name);
             fails++;
@@ -577,22 +576,22 @@ static int test(CONST_STRPTR handler, CONST_STRPTR first)
         }
         changed_at[i][1] = now();
         done[i] = TRUE;
-        fails += check(i, AROS_CONST_STRPTR("after the change"));
+        fails += check(i, "after the change");
     }
 
     /* A fraction of a second and an odd second both round up to the next
        even second, so a stored time is never earlier than the real one */
-    if (!put(AROS_CONST_STRPTR(VOLUME "rounding"), AROS_CONST_STRPTR("ABCD")))
+    if (!put(VOLUME "rounding", "ABCD"))
     {
         printf("FAIL: rounding: cannot write the file: error %ld\n", (long)IoErr());
         fails++;
     }
     else
     {
-        fails += check_rounding(AROS_CONST_STRPTR(VOLUME "rounding"), 0, 1);
-        fails += check_rounding(AROS_CONST_STRPTR(VOLUME "rounding"), 0, TICKS_PER_SECOND - 1);
-        fails += check_rounding(AROS_CONST_STRPTR(VOLUME "rounding"), 1, 0);
-        fails += check_rounding(AROS_CONST_STRPTR(VOLUME "rounding"), 1, TICKS_PER_SECOND - 1);
+        fails += check_rounding(VOLUME "rounding", 0, 1);
+        fails += check_rounding(VOLUME "rounding", 0, TICKS_PER_SECOND - 1);
+        fails += check_rounding(VOLUME "rounding", 1, 0);
+        fails += check_rounding(VOLUME "rounding", 1, TICKS_PER_SECOND - 1);
     }
 
     /* The same against what was written: stop the handler, which must write
@@ -607,13 +606,13 @@ static int test(CONST_STRPTR handler, CONST_STRPTR first)
     {
         for (i = 0; i < CASES; i++)
             if (done[i])
-                fails += check(i, AROS_CONST_STRPTR("after mounting again"));
+                fails += check(i, "after mounting again");
         unmount();
         fails += adopted(first, handler);
     }
 
-    run(AROS_CONST_STRPTR("Assign FDSK: REMOVE"));
-    if (run(AROS_CONST_STRPTR("Delete " DIR " ALL QUIET")) != 0)
+    run("Assign FDSK: REMOVE");
+    if (run("Delete " DIR " ALL QUIET") != 0)
         printf("NOTE: could not delete " DIR "\n");
 
     printf("%s\n", fails ? "FAIL" : "PASS");

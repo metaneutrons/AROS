@@ -19,7 +19,6 @@
 */
 
 #include <proto/exec.h>
-#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <exec/memory.h>
@@ -147,7 +146,7 @@ static BOOL WritePrefs(CONST_STRPTR path, struct List *entries)
         pos += 8 + clen;
     }
     /* make sure the drawer exists */
-    strncpy(dir, AROS_CSTR(path), sizeof(dir) - 1);
+    strncpy(dir, path, sizeof(dir) - 1);
     *PathPart(dir) = '\0';
     if ((lock = CreateDir(dir)))
         UnLock(lock);
@@ -203,7 +202,7 @@ static int ReadConfig(CONST_STRPTR filename, struct List *entries)
 
     if (!(fh = Open(filename, MODE_OLDFILE)))
     {
-        Printf(AROS_CONST_STRPTR("EfsConfig: cannot open %s\n"), filename);
+        Printf("EfsConfig: cannot open %s\n", filename);
         return RETURN_ERROR;
     }
     while (FGets(fh, line, sizeof(line)))
@@ -224,7 +223,7 @@ static int ReadConfig(CONST_STRPTR filename, struct List *entries)
             p = Word(p, e->path, sizeof(e->path));
             if (!e->path[0])
             {
-                Printf(AROS_CONST_STRPTR("EfsConfig: line %lu: EXPORT needs a name and a path\n"), (ULONG)lineno);
+                Printf("EfsConfig: line %lu: EXPORT needs a name and a path\n", (ULONG)lineno);
                 rc = RETURN_WARN;
                 FreeVec(e);
                 continue;
@@ -254,7 +253,7 @@ static int ReadConfig(CONST_STRPTR filename, struct List *entries)
                     }
                     else
                     {
-                        Printf(AROS_CONST_STRPTR("EfsConfig: line %lu: unknown word '%s'\n"), (ULONG)lineno, word);
+                        Printf("EfsConfig: line %lu: unknown word '%s'\n", (ULONG)lineno, word);
                         rc = RETURN_WARN;
                     }
                 }
@@ -271,7 +270,7 @@ static int ReadConfig(CONST_STRPTR filename, struct List *entries)
         }
         else
         {
-            Printf(AROS_CONST_STRPTR("EfsConfig: line %lu: unknown directive '%s'\n"), (ULONG)lineno, word);
+            Printf("EfsConfig: line %lu: unknown directive '%s'\n", (ULONG)lineno, word);
             rc = RETURN_WARN;
         }
     }
@@ -281,7 +280,7 @@ static int ReadConfig(CONST_STRPTR filename, struct List *entries)
 
 int main(void)
 {
-    SIPTR args[3] = { 0 };
+    IPTR args[3] = { 0 };
     struct RDArgs *rda;
     struct List entries;
     struct Entry *e;
@@ -293,15 +292,15 @@ int main(void)
         PrintFault(IoErr(), "EfsConfig");
         return RETURN_FAIL;
     }
-    if (!ReadPrefs(AROS_CONST_STRPTR(PREFS_ENV), &entries))
-        ReadPrefs(AROS_CONST_STRPTR(PREFS_ENVARC), &entries);
+    if (!ReadPrefs(PREFS_ENV, &entries))
+        ReadPrefs(PREFS_ENVARC, &entries);
     if (args[0])
         rc = ReadConfig((CONST_STRPTR)args[0], &entries);
     if (args[1] && rc != RETURN_OK)
         PutStr("EfsConfig: not saved because of the errors above\n");
     else if (args[1])
     {
-        if (!WritePrefs(AROS_CONST_STRPTR(PREFS_ENVARC), &entries) || !WritePrefs(AROS_CONST_STRPTR(PREFS_ENV), &entries))
+        if (!WritePrefs(PREFS_ENVARC, &entries) || !WritePrefs(PREFS_ENV, &entries))
         {
             PutStr("EfsConfig: cannot write the preferences\n");
             rc = RETURN_ERROR;
@@ -311,19 +310,19 @@ int main(void)
     {
         static const struct { ULONG bit; CONST_STRPTR word; } fw[] =
         {
-            { 0x01, AROS_CONST_STRPTR("SNAPSHOT") }, { 0x02, AROS_CONST_STRPTR("LEFTOUT") }, { 0x04, AROS_CONST_STRPTR("MOUNTSFILES") }, { 0x08, AROS_CONST_STRPTR("NOSECURITY") },
-            { 0x10, AROS_CONST_STRPTR("EMULATEEXALL") }, { 0x20, AROS_CONST_STRPTR("READONLY") }, { 0x40, AROS_CONST_STRPTR("REMOVABLE") }, { 0, NULL }
+            { 0x01, "SNAPSHOT" }, { 0x02, "LEFTOUT" }, { 0x04, "MOUNTSFILES" }, { 0x08, "NOSECURITY" },
+            { 0x10, "EMULATEEXALL" }, { 0x20, "READONLY" }, { 0x40, "REMOVABLE" }, { 0, NULL }
         };
         ForeachNode(&entries, e)
         {
             ULONG i;
             /* in the input syntax, so the output can be fed back with CFGFILE */
-            Printf(AROS_CONST_STRPTR("EXPORT \"%s\" \"%s\""), e->name, e->path);
+            Printf("EXPORT \"%s\" \"%s\"", e->name, e->path);
             for (i = 0; fw[i].word; i++)
                 if (e->flags & fw[i].bit)
-                    Printf(AROS_CONST_STRPTR(" %s"), fw[i].word);
+                    Printf(" %s", fw[i].word);
             for (i = 0; i < e->naccess; i++)
-                Printf(AROS_CONST_STRPTR(" %s %lu"), e->acckind[i] ? (CONST_STRPTR)"GROUP" : (CONST_STRPTR)"USER", (ULONG)e->accid[i]);
+                Printf(" %s %lu", e->acckind[i] ? (CONST_STRPTR)"GROUP" : (CONST_STRPTR)"USER", (ULONG)e->accid[i]);
             PutStr("\n");
         }
     }

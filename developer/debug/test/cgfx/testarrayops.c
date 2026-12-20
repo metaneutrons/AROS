@@ -930,7 +930,7 @@ int main(void)
 {
     struct BitMap *bm = NULL, *testbm = NULL;
     struct Window *win = NULL;
-    SIPTR args[3] = { 0, 0, 0 };
+    IPTR args[3] = { 0, 0, 0 };
     struct RDArgs *rda;
     BOOL check = FALSE, ownscreen = FALSE;
 

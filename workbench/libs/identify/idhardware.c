@@ -23,7 +23,6 @@
  */
 
 #include <resources/processor.h>
-#include <aros/text.h>
 
 #include <proto/utility.h>
 #include <proto/processor.h>
@@ -280,7 +279,7 @@ static CONST_STRPTR handle_notavail(BOOL null4na);
     switch(type)
     {
         case IDHW_SYSTEM:
-            result = AROS_CONST_STRPTR("AROS");
+            result = "AROS";
             break;
 
         case IDHW_CPU:
@@ -298,32 +297,30 @@ static CONST_STRPTR handle_notavail(BOOL null4na);
                 GetCPUInfo(tags);
                 switch(cpu)
                 {
-                    case CPUFAMILY_60X: result = AROS_CONST_STRPTR("60X"); break;
-                    case CPUFAMILY_7X0: result = AROS_CONST_STRPTR("7X0"); break;
-                    case CPUFAMILY_74XX: result = AROS_CONST_STRPTR("74XX"); break;
-                    case CPUFAMILY_4XX: result = AROS_CONST_STRPTR("4XX"); break;
-                    case CPUFAMILY_AMD_K5: result = AROS_CONST_STRPTR("AMD_K5"); break;
-                    case CPUFAMILY_AMD_K6: result = AROS_CONST_STRPTR("AMD_K6"); break;
-                    case CPUFAMILY_AMD_K7: result = AROS_CONST_STRPTR("AMD_K7"); break;
-                    case CPUFAMILY_AMD_K8: result = AROS_CONST_STRPTR("AMD_K8"); break;
-                    case CPUFAMILY_AMD_K9: result = AROS_CONST_STRPTR("ADM_K9"); break;
-                    case CPUFAMILY_AMD_K10: result = AROS_CONST_STRPTR("AMD_K10"); break;
-                    case CPUFAMILY_INTEL_486: result = AROS_CONST_STRPTR("INTEL_486"); break;
-                    case CPUFAMILY_INTEL_PENTIUM: result = AROS_CONST_STRPTR("INTEL_PENTIUM"); break;
-                    case CPUFAMILY_INTEL_PENTIUM_PRO: result = AROS_CONST_STRPTR("INTEL_PENTIUM_PRO"); break;
-                    case CPUFAMILY_INTEL_PENTIUM4: result = AROS_CONST_STRPTR("INTEL_PENTIUM4"); break;
-                    case CPUFAMILY_MOTOROLA_68000: result = AROS_CONST_STRPTR("MOTOROLA_68000"); break;
-                    case CPUFAMILY_RISCV: result = AROS_CONST_STRPTR("RISCV"); break;
-                    case CPUFAMILY_RISCV_RV32: result = AROS_CONST_STRPTR("RISCV_RV32"); break;
-                    case CPUFAMILY_RISCV_RV64: result = AROS_CONST_STRPTR("RISCV_RV64"); break;
-                    default:
-                        result = AROS_CONST_STRPTR("unknown");
-                        break;
-                    }
+                    case CPUFAMILY_60X: result = "60X"; break;
+                    case CPUFAMILY_7X0: result = "7X0"; break;
+                    case CPUFAMILY_74XX: result = "74XX"; break;
+                    case CPUFAMILY_4XX: result = "4XX"; break;
+                    case CPUFAMILY_AMD_K5: result = "AMD_K5"; break;
+                    case CPUFAMILY_AMD_K6: result = "AMD_K6"; break;
+                    case CPUFAMILY_AMD_K7: result = "AMD_K7"; break;
+                    case CPUFAMILY_AMD_K8: result = "AMD_K8"; break;
+                    case CPUFAMILY_AMD_K9: result = "ADM_K9"; break;
+                    case CPUFAMILY_AMD_K10: result = "AMD_K10"; break;
+                    case CPUFAMILY_INTEL_486: result = "INTEL_486"; break;
+                    case CPUFAMILY_INTEL_PENTIUM: result = "INTEL_PENTIUM"; break;
+                    case CPUFAMILY_INTEL_PENTIUM_PRO: result = "INTEL_PENTIUM_PRO"; break;
+                    case CPUFAMILY_INTEL_PENTIUM4: result = "INTEL_PENTIUM4"; break;
+                    case CPUFAMILY_MOTOROLA_68000: result = "MOTOROLA_68000"; break;
+                    case CPUFAMILY_RISCV: result = "RISCV"; break;
+                    case CPUFAMILY_RISCV_RV32: result = "RISCV_RV32"; break;
+                    case CPUFAMILY_RISCV_RV64: result = "RISCV_RV64"; break;
+                    default: result = "unknown"; break;
+                }
             }
             else
             {
-                result = AROS_CONST_STRPTR("unknown");
+                result = "unknown";
             }
             break;
         }
@@ -384,15 +381,15 @@ static CONST_STRPTR handle_notavail(BOOL null4na);
             break;
 
         case IDHW_VMMCHIPRAM:
-            result = AROS_CONST_STRPTR("0");
+            result = "0";
             break;
 
         case IDHW_VMMFASTRAM:
-            result = AROS_CONST_STRPTR("0");
+            result = "0";
             break;
 
         case IDHW_VMMRAM:
-            result = AROS_CONST_STRPTR("0");
+            result = "0";
             break;
 
         case IDHW_PLNCHIPRAM:
@@ -454,7 +451,7 @@ static CONST_STRPTR handle_notavail(BOOL null4na);
             break;
 
         case IDHW_PPCCLOCK:
-            result = AROS_CONST_STRPTR("0 MHz");
+            result = "0 MHz";
             break;
 
         case IDHW_CPUREV:
@@ -466,7 +463,7 @@ static CONST_STRPTR handle_notavail(BOOL null4na);
             break;
 
         case IDHW_FPUCLOCK:
-            result = AROS_CONST_STRPTR("0 MHz");
+            result = "0 MHz";
             break;
 
         case IDHW_RAMACCESS:
@@ -542,11 +539,11 @@ static CONST_STRPTR handle_version(TEXT *buffer, Tag tag)
         {
             ULONG version = num & 0xffff;
             ULONG revision = num >> 16;
-            snprintf(buffer, STRBUFSIZE, AROS_CSTR(_(MSG_HW_VERSION)), version, revision);
+            snprintf(buffer, STRBUFSIZE, _(MSG_HW_VERSION), version, revision);
         }
         else
         {
-            strlcpy(buffer, AROS_CSTR(_(MSG_HW_NOVERSION)), STRBUFSIZE);
+            strlcpy(buffer, _(MSG_HW_NOVERSION), STRBUFSIZE);
         }
     }
     return result;
@@ -584,7 +581,7 @@ static CONST_STRPTR handle_size(TEXT *buffer, Tag tag)
         fraction = num % 10;
         num /= 10;
 
-        snprintf(buffer, STRBUFSIZE, AROS_CSTR(format),
+        snprintf(buffer, STRBUFSIZE, format,
             (long unsigned int)num, '0' + fraction);
     }
     return result;

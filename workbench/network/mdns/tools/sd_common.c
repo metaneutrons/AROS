@@ -11,7 +11,6 @@
  */
 
 #include <exec/types.h>
-#include <aros/text.h>
 #include <exec/memory.h>
 #include <exec/rawfmt.h>
 #include <dos/dos.h>
@@ -65,7 +64,7 @@ SDErrorName(LONG code)
 void
 SDAppPrintError(CONST_STRPTR where, LONG code)
 {
-    SDPrintf(AROS_CONST_STRPTR("%s: %s (%ld)\n"), where, SDErrorName(code), code);
+    SDPrintf("%s: %s (%ld)\n", where, SDErrorName(code), code);
 }
 
 /*------------------------------------------------------------------------*/

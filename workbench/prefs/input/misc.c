@@ -1,9 +1,8 @@
 /*
-    Copyright (C) 2003-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2003-2017, The AROS Development Team. All rights reserved.
 */
 
 #include <exec/types.h>
-#include <aros/text.h>
 
 #include <proto/dos.h>
 #include <proto/intuition.h>
@@ -25,7 +24,7 @@ void ShowMessage(CONST_STRPTR msg)
             es.es_Flags        = 0;
             es.es_Title        = (CONST_STRPTR) _(MSG_NAME);
             es.es_TextFormat   = (CONST_STRPTR) msg;
-            es.es_GadgetFormat = AROS_CONST_STRPTR("OK");
+            es.es_GadgetFormat = "OK";
 
             EasyRequestArgs(NULL, &es, NULL, NULL); /* win=NULL -> wb screen */
         }

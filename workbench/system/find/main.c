@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2016-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2016-2018, The AROS Development Team. All rights reserved.
 */
 
 #define MUIMASTER_YES_INLINE_STDARG
@@ -34,7 +34,7 @@ static void cleanup_exit(CONST_STRPTR str);
 static Object *app, *win;
 static struct DiskObject *dobj;
 static struct RDArgs *rda;
-static SIPTR args[ARG_COUNT];
+static IPTR args[ARG_COUNT];
 
 int main(int argc, char **argv)
 {

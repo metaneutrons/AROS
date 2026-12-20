@@ -7,7 +7,6 @@
 */
 
 #include <proto/exec.h>
-#include <aros/text.h>
 #include <string.h>
 
 #include "efs_intern.h"
@@ -57,7 +56,7 @@ void HdrSet(struct Globals *glob, UBYTE *buf, ULONG action, ULONG cookie, ULONG 
 /* BSTR-style name at off; returns the offset after it */
 ULONG PutBName(UBYTE *buf, ULONG off, CONST_STRPTR s)
 {
-    ULONG len = strlen(AROS_CSTR(s));
+    ULONG len = strlen(s);
     if (len > 255)
         len = 255;
     if (off + 1 + len > EFS_BUFSIZE)
@@ -69,7 +68,7 @@ ULONG PutBName(UBYTE *buf, ULONG off, CONST_STRPTR s)
 
 ULONG PutCName(UBYTE *buf, ULONG off, CONST_STRPTR s)
 {
-    ULONG len = strlen(AROS_CSTR(s));
+    ULONG len = strlen(s);
     if (off + len + 1 > EFS_BUFSIZE)
         len = EFS_BUFSIZE - off - 1;
     memcpy(buf + off, s, len);
@@ -79,7 +78,7 @@ ULONG PutCName(UBYTE *buf, ULONG off, CONST_STRPTR s)
 
 void CopyStr(char *dst, ULONG size, CONST_STRPTR src)
 {
-    ULONG len = src ? strlen(AROS_CSTR(src)) : 0;
+    ULONG len = src ? strlen(src) : 0;
     if (len > size - 1)
         len = size - 1;
     if (len)
@@ -108,7 +107,7 @@ void GetBstrArg(struct Globals *glob, BSTR b, char *dst, ULONG size)
 /* names travel relative to the lock: everything up to the first ':' goes */
 CONST_STRPTR StripDevice(CONST_STRPTR name)
 {
-    CONST_STRPTR colon = AROS_CONST_STRPTR(strchr(AROS_CSTR(name), ':'));
+    CONST_STRPTR colon = strchr(name, ':');
     return colon ? colon + 1 : name;
 }
 
@@ -155,7 +154,7 @@ void ExRecToFib(struct Globals *glob, const UBYTE *block, ULONG off, ULONG type,
     ULONG size;
 
     memset(fib, 0, sizeof(*fib));
-    SetBString(fib->fib_FileName, sizeof(fib->fib_FileName), (const UBYTE *)name, strnlen(AROS_CSTR(name), EFS_SCANBLOCK - nameoff));
+    SetBString(fib->fib_FileName, sizeof(fib->fib_FileName), (const UBYTE *)name, strnlen(name, EFS_SCANBLOCK - nameoff));
     if (type >= 2)
     {
         fib->fib_DirEntryType = (LONG)GetL(block, off + 8);
@@ -179,7 +178,7 @@ void ExRecToFib(struct Globals *glob, const UBYTE *block, ULONG off, ULONG type,
     {
         comoff = GetL(block, off + 32);
         if (comoff && comoff < EFS_SCANBLOCK)
-            SetBString(fib->fib_Comment, sizeof(fib->fib_Comment), block + comoff, strnlen(AROS_CSTR((CONST_STRPTR)block + comoff), EFS_SCANBLOCK - comoff));
+            SetBString(fib->fib_Comment, sizeof(fib->fib_Comment), block + comoff, strnlen((CONST_STRPTR)block + comoff, EFS_SCANBLOCK - comoff));
     }
     if (type >= 7)
     {

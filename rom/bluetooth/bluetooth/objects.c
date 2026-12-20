@@ -11,7 +11,6 @@
  */
 
 #include "debug.h"
-#include <aros/text.h>
 
 #include "bluetooth.library.h"
 
@@ -42,7 +41,7 @@ struct BtHardware * bFindHardware(LIBBASETYPEPTR BluetoothBase, STRPTR name, ULO
     while(*name) {
         bth = (struct BtHardware *) BluetoothBase->bt_Hardware.lh_Head;
         while(bth->bth_Node.ln_Succ) {
-            if((bth->bth_Unit == unit) && (!strcmp(AROS_CSTR(bth->bth_DevName), AROS_CSTR(name)))) {
+            if((bth->bth_Unit == unit) && (!strcmp(bth->bth_DevName, name))) {
                 Permit();
                 return(bth);
             }
@@ -129,7 +128,7 @@ AROS_LH2(struct BtHardware *, btAddHardware,
         bth->bth_Base = BluetoothBase;
         bth->bth_State = BHS_OFFLINE;
         if((bth->bth_Node.ln_Name = bth->bth_DevName = btCopyStr(name))) {
-            btSafeRawDoFmt(buf, 64, AROS_CONST_STRPTR("bthw<%s/%ld>"), name, unit);
+            btSafeRawDoFmt(buf, 64, "bthw<%s/%ld>", name, unit);
             bth->bth_ReadySignal = SIGB_SINGLE;
             bth->bth_ReadySigTask = FindTask(NULL);
             SetSignal(0, SIGF_SINGLE); // clear single bit
@@ -301,29 +300,7 @@ AROS_LH1(APTR, btEnumerateHardware,
                 BluetoothBase->bt_GlobalCfg->bgc_Discoverable ? 1 : 0,
                 BluetoothBase->bt_GlobalCfg->bgc_Connectable ? 1 : 0,
                 NULL, 0, &err);
-    if(BluetoothBase->bt_GlobalCfg->bgc_LocalName[0]) {
-        bSubmitCtrl(BluetoothBase, bth, NULL, BTPRI_SETLOCALNAME, 0, 0,
-                    BluetoothBase->bt_GlobalCfg->bgc_LocalName,
-                    strlen((char *) BluetoothBase->bt_GlobalCfg->bgc_LocalName), &err);
-    } else {
-        /* No name configured: never leave the controller's firmware default
-           ("RTK_BT_5.0" and the like) on the air - present the machine.
-           The prefs' Options page overrides this (bgc_LocalName above). */
-        char defname[64];
-        defname[0] = 0;
-        if(bHaveDOS(BluetoothBase) &&
-           (FindTask(NULL)->tc_Node.ln_Type == NT_PROCESS)) {
-            if(GetVar((CONST_STRPTR) "HOSTNAME", (STRPTR) defname,
-                      sizeof(defname), 0) <= 0) {
-                defname[0] = 0;
-            }
-        }
-        if(!defname[0]) {
-            strcpy(defname, "AROS");
-        }
-        bSubmitCtrl(BluetoothBase, bth, NULL, BTPRI_SETLOCALNAME, 0, 0,
-                    (UBYTE *) defname, strlen(defname), &err);
-    }
+    bApplyLocalName(BluetoothBase, bth);
 
     if(count) {
         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
@@ -862,7 +839,7 @@ AROS_LH2(struct BtDevice *, btFindDeviceA,
             }
         }
         if((ti = FindTagItem(BDA_AddressString, tags))) {
-            if(stricmp(AROS_CSTR((STRPTR) ti->ti_Data), AROS_CSTR((STRPTR) bd->bd_AddrString))) {
+            if(stricmp((STRPTR) ti->ti_Data, (STRPTR) bd->bd_AddrString)) {
                 takeit = FALSE;
             }
         }
@@ -892,12 +869,12 @@ AROS_LH2(struct BtDevice *, btFindDeviceA,
             }
         }
         if((ti = FindTagItem(BDA_Name, tags))) {
-            if(!bd->bd_Name || strcmp(AROS_CSTR((STRPTR) ti->ti_Data), AROS_CSTR(bd->bd_Name))) {
+            if(!bd->bd_Name || strcmp((STRPTR) ti->ti_Data, bd->bd_Name)) {
                 takeit = FALSE;
             }
         }
         if((ti = FindTagItem(BDA_IDString, tags))) {
-            if(!bd->bd_IDString || strcmp(AROS_CSTR((STRPTR) ti->ti_Data), AROS_CSTR(bd->bd_IDString))) {
+            if(!bd->bd_IDString || strcmp((STRPTR) ti->ti_Data, bd->bd_IDString)) {
                 takeit = FALSE;
             }
         }
@@ -1038,12 +1015,12 @@ AROS_LH3(struct BtService *, btFindServiceA,
             }
         }
         if((ti = FindTagItem(BSVA_Name, tags))) {
-            if(!bsv->bsv_Name || strcmp(AROS_CSTR((STRPTR) ti->ti_Data), AROS_CSTR(bsv->bsv_Name))) {
+            if(!bsv->bsv_Name || strcmp((STRPTR) ti->ti_Data, bsv->bsv_Name)) {
                 takeit = FALSE;
             }
         }
         if((ti = FindTagItem(BSVA_IDString, tags))) {
-            if(!bsv->bsv_IDString || strcmp(AROS_CSTR((STRPTR) ti->ti_Data), AROS_CSTR(bsv->bsv_IDString))) {
+            if(!bsv->bsv_IDString || strcmp((STRPTR) ti->ti_Data, bsv->bsv_IDString)) {
                 takeit = FALSE;
             }
         }
@@ -1216,7 +1193,7 @@ void bApplyDevConfig(LIBBASETYPEPTR BluetoothBase, struct BtDevice *bd)
                 /* the name the device reported last time */
                 btFreeVec(bd->bd_OrigName);
                 bd->bd_OrigName = name;
-                if(!bd->bd_Name || !strcmp(AROS_CSTR(bd->bd_Name), (char *) bd->bd_AddrString)) {
+                if(!bd->bd_Name || !strcmp(bd->bd_Name, (char *) bd->bd_AddrString)) {
                     btFreeVec(bd->bd_Name);
                     bd->bd_Name = btCopyStr(name);
                     bd->bd_Node.ln_Name = bd->bd_Name;
@@ -1302,7 +1279,7 @@ ULONG bRestoreDevices(LIBBASETYPEPTR BluetoothBase, struct BtHardware *bth)
                     CopyMem(brd->brd_Address, bd->bd_Address.bd_Addr, 6);
                     bd->bd_AddrType = brd->brd_AddressType;
                     bAddrToStr(bd->bd_Address.bd_Addr, (STRPTR) bd->bd_AddrString);
-                    bd->bd_IDString = btCopyStrFmt(AROS_CONST_STRPTR("BT:%s"), bd->bd_AddrString);
+                    bd->bd_IDString = btCopyStrFmt("BT:%s", bd->bd_AddrString);
                     bd->bd_ClassOfDevice = brd->brd_ClassOfDevice;
                     bd->bd_Appearance = brd->brd_Appearance;
                     bd->bd_VendorIDSource = brd->brd_VendorIDSource;
@@ -1374,11 +1351,11 @@ void bRekeyDevice(LIBBASETYPEPTR BluetoothBase, struct BtDevice *bd, const UBYTE
     CopyMem(bd->bd_Address.bd_Addr, bd->bd_CurAddr, 6);
     bd->bd_CurAddrType = bd->bd_AddrType;
     bd->bd_CurAddrValid = TRUE;
-    addrname = bd->bd_Name && !strcmp(AROS_CSTR(bd->bd_Name), (char *) bd->bd_AddrString);
+    addrname = bd->bd_Name && !strcmp(bd->bd_Name, (char *) bd->bd_AddrString);
     CopyMem((APTR) addr, bd->bd_Address.bd_Addr, 6);
     bd->bd_AddrType = addrtype;
     bAddrToStr(bd->bd_Address.bd_Addr, (STRPTR) bd->bd_AddrString);
-    newid = btCopyStrFmt(AROS_CONST_STRPTR("BT:%s"), bd->bd_AddrString);
+    newid = btCopyStrFmt("BT:%s", bd->bd_AddrString);
     if(!newid) {
         return;
     }
@@ -1440,7 +1417,7 @@ void bStoreDevConfig(LIBBASETYPEPTR BluetoothBase, struct BtDevice *bd, BOOL per
         /* NAME: a custom name given by the user; DNAM: the name the device
            reported, so a device restored at boot is listed by name until it
            is heard from again */
-        if(bd->bd_Name && (!bd->bd_OrigName || strcmp(AROS_CSTR(bd->bd_Name), AROS_CSTR(bd->bd_OrigName)))) {
+        if(bd->bd_Name && (!bd->bd_OrigName || strcmp(bd->bd_Name, bd->bd_OrigName))) {
             bAddStringChunk(BluetoothBase, pic, IFFCHNK_NAME, bd->bd_Name);
         } else {
             bRemCfgChunk(BluetoothBase, pic, IFFCHNK_NAME);
@@ -2143,12 +2120,76 @@ AROS_LH1(LONG, btGetChannelError,
 
 /* *** Control requests (synchronous messages to the hardware task) *** */
 
+/* /// "bInitCtrlPort()" */
+/* The port on the caller's stack that control requests are replied to. */
+static void bInitCtrlPort(struct MsgPort *mp)
+{
+    memset(mp, 0, sizeof(*mp));
+    mp->mp_Flags = PA_SIGNAL;
+    mp->mp_SigBit = SIGB_SINGLE;
+    mp->mp_SigTask = FindTask(NULL);
+    NewList(&mp->mp_MsgList);
+    SetSignal(0, SIGF_SINGLE);
+}
+/* \\\ */
+
+/* /// "bSendCtrl()" */
+/*
+ * Builds a control request in bch and sends it to the hardware task, to be
+ * replied to mp (bInitCtrlPort()). When called from within the hardware
+ * task itself the request is executed directly (the task cannot wait for
+ * itself) and FALSE is returned; TRUE means bWaitCtrl() must collect the
+ * reply. Several requests may share one port.
+ */
+static BOOL bSendCtrl(LIBBASETYPEPTR BluetoothBase, struct BtChannel *bch, struct MsgPort *mp,
+                      struct BtHardware *bth, struct BtDevice *bd,
+                      UWORD request, UWORD val, UWORD idx, APTR data, ULONG len)
+{
+    memset(bch, 0, sizeof(*bch));
+    bch->bch_Device = bd;
+    bch->bch_Hardware = bth;
+    bch->bch_Request = request;
+    bch->bch_Value = val;
+    bch->bch_Index = idx;
+    bch->bch_Data = data;
+    bch->bch_Length = len;
+    bch->bch_Msg.mn_Length = sizeof(struct BtChannel);
+
+    if(FindTask(NULL) == bth->bth_Task) {
+        bHandleChannel(BluetoothBase, bth, bch, TRUE);
+        return(FALSE);
+    }
+    bch->bch_MsgPort = mp;
+    bch->bch_Msg.mn_ReplyPort = mp;
+    bch->bch_Msg.mn_Node.ln_Type = NT_MESSAGE;
+    PutMsg(&bth->bth_TaskMsgPort, &bch->bch_Msg);
+    return(TRUE);
+}
+/* \\\ */
+
+/* /// "bWaitCtrl()" */
+/*
+ * Waits for the reply to a request sent by bSendCtrl() and takes it off the
+ * port. A reply's signal consumed while waiting for another request on the
+ * same port is not lost: the message is already marked as replied.
+ */
+static void bWaitCtrl(struct BtChannel *bch)
+{
+    while(bch->bch_Msg.mn_Node.ln_Type == NT_MESSAGE) {
+        Wait(SIGF_SINGLE);
+    }
+    Forbid();
+    if(bch->bch_Msg.mn_Node.ln_Type == NT_REPLYMSG) {
+        Remove(&bch->bch_Msg.mn_Node);
+    }
+    Permit();
+}
+/* \\\ */
+
 /* /// "bSubmitCtrl()" */
 /*
  * Sends a control request to the hardware task and waits for the reply,
- * using a channel and a message port on the stack. When called from within the
- * hardware task itself the request is executed directly (the task cannot
- * wait for itself).
+ * using a channel and a message port on the stack.
  */
 BOOL bSubmitCtrl(LIBBASETYPEPTR BluetoothBase, struct BtHardware *bth, struct BtDevice *bd,
                  UWORD request, UWORD val, UWORD idx, APTR data, ULONG len, LONG *error)
@@ -2162,42 +2203,102 @@ BOOL bSubmitCtrl(LIBBASETYPEPTR BluetoothBase, struct BtHardware *bth, struct Bt
         }
         return(FALSE);
     }
-    memset(&bch, 0, sizeof(bch));
-    memset(&mp, 0, sizeof(mp));
-    bch.bch_Device = bd;
-    bch.bch_Hardware = bth;
-    bch.bch_Request = request;
-    bch.bch_Value = val;
-    bch.bch_Index = idx;
-    bch.bch_Data = data;
-    bch.bch_Length = len;
-    bch.bch_Msg.mn_Length = sizeof(struct BtChannel);
-
-    if(FindTask(NULL) == bth->bth_Task) {
-        bHandleChannel(BluetoothBase, bth, &bch, TRUE);
-    } else {
-        mp.mp_Flags = PA_SIGNAL;
-        mp.mp_SigBit = SIGB_SINGLE;
-        mp.mp_SigTask = FindTask(NULL);
-        NewList(&mp.mp_MsgList);
-        bch.bch_MsgPort = &mp;
-        bch.bch_Msg.mn_ReplyPort = &mp;
-        bch.bch_Msg.mn_Node.ln_Type = NT_MESSAGE;
-        SetSignal(0, SIGF_SINGLE);
-        PutMsg(&bth->bth_TaskMsgPort, &bch.bch_Msg);
-        while(bch.bch_Msg.mn_Node.ln_Type == NT_MESSAGE) {
-            Wait(SIGF_SINGLE);
-        }
-        Forbid();
-        if(bch.bch_Msg.mn_Node.ln_Type == NT_REPLYMSG) {
-            Remove(&bch.bch_Msg.mn_Node);
-        }
-        Permit();
+    bInitCtrlPort(&mp);
+    if(bSendCtrl(BluetoothBase, &bch, &mp, bth, bd, request, val, idx, data, len)) {
+        bWaitCtrl(&bch);
     }
     if(error) {
         *error = bch.bch_Error;
     }
     return(bch.bch_Error ? FALSE : TRUE);
+}
+/* \\\ */
+
+/* /// "bStackLocalName()" */
+/*
+ * The stack's local name for a radio: the configured one (BGCA_LocalName),
+ * else the system's host name (HOSTNAME, as it is), else "AROS" - never the
+ * controller's firmware default ("RTK_BT_5.0" and the like). HOSTNAME is the
+ * global variable only, not a Shell's local one, and is read only from a
+ * process.
+ */
+static void bStackLocalName(LIBBASETYPEPTR BluetoothBase, UBYTE *name, ULONG size)
+{
+    snprintf((char *) name, size, "%s", (char *) BluetoothBase->bt_GlobalCfg->bgc_LocalName);
+    if(!name[0] && bHaveDOS(BluetoothBase) &&
+       (FindTask(NULL)->tc_Node.ln_Type == NT_PROCESS)) {
+        if(GetVar((CONST_STRPTR) "HOSTNAME", (STRPTR) name, size, GVF_GLOBAL_ONLY) <= 0) {
+            name[0] = 0;
+        }
+    }
+    if(!name[0]) {
+        snprintf((char *) name, size, "AROS");
+    }
+}
+/* \\\ */
+
+/* /// "bApplyLocalName()" */
+/* A radio being enumerated takes the stack's local name. */
+void bApplyLocalName(LIBBASETYPEPTR BluetoothBase, struct BtHardware *bth)
+{
+    UBYTE name[sizeof(BluetoothBase->bt_GlobalCfg->bgc_LocalName)];
+    LONG err = 0;
+
+    bStackLocalName(BluetoothBase, name, sizeof(name));
+    bSubmitCtrl(BluetoothBase, bth, NULL, BTPRI_SETLOCALNAME, BTNAME_ENUMERATE, 0,
+                name, strnlen((char *) name, sizeof(name)), &err);
+}
+/* \\\ */
+
+/* /// "bApplyLocalNameAll()" */
+/*
+ * Check the stack name on each radio when the configuration tree changes.
+ * Each hardware task compares it with the last stack name it applied. The
+ * requests are
+ * sent under the base lock, which keeps a listed radio's task there (it
+ * unlinks itself under the write lock), and their replies are waited for
+ * once the lock is released: a radio's task may want the lock exclusively
+ * (a discovery, its own removal), and one that shuts down still replies to
+ * every request it holds.
+ */
+void bApplyLocalNameAll(LIBBASETYPEPTR BluetoothBase)
+{
+    UBYTE name[sizeof(BluetoothBase->bt_GlobalCfg->bgc_LocalName)];
+    ULONG len;
+    struct BtHardware *bth;
+    struct BtChannel *bch = NULL;
+    struct MsgPort mp;
+    ULONG n = 0;
+    ULONG sent = 0;
+
+    bStackLocalName(BluetoothBase, name, sizeof(name));
+    len = strnlen((char *) name, sizeof(name));
+    bInitCtrlPort(&mp);
+
+    btLockReadBase();
+    for(bth = (struct BtHardware *) BluetoothBase->bt_Hardware.lh_Head;
+        bth->bth_Node.ln_Succ; bth = (struct BtHardware *) bth->bth_Node.ln_Succ) {
+        n++;
+    }
+    if(n) {
+        bch = btAllocVec(n * sizeof(struct BtChannel));
+    }
+    if(bch) {
+        for(bth = (struct BtHardware *) BluetoothBase->bt_Hardware.lh_Head;
+            bth->bth_Node.ln_Succ; bth = (struct BtHardware *) bth->bth_Node.ln_Succ) {
+            if(bth->bth_Task &&
+               bSendCtrl(BluetoothBase, &bch[sent], &mp, bth, NULL,
+                         BTPRI_SETLOCALNAME, BTNAME_CONFIG, 0, name, len)) {
+                sent++;
+            }
+        }
+    }
+    btUnlockBase();
+
+    while(sent) {
+        bWaitCtrl(&bch[--sent]);
+    }
+    btFreeVec(bch);
 }
 /* \\\ */
 

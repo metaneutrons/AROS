@@ -3,7 +3,6 @@
 */
 
 #include <aros/debug.h>
-#include <aros/text.h>
 #include <aros/symbolsets.h>
 #include <exec/ports.h>
 #include <devices/timer.h>
@@ -63,11 +62,11 @@ static void cgxv_OpenTimer(struct IntCGXVBase *CGXVideoBase)
 
 static int cgxv_init(struct IntCGXVBase *CGXVideoBase)
 {
-    CGXVideoBase->attrbases[0].interfaceID = AROS_CONST_STRPTR(IID_Hidd_BitMap);
+    CGXVideoBase->attrbases[0].interfaceID = IID_Hidd_BitMap;
     CGXVideoBase->attrbases[0].attrBase    = &CGXVideoBase->cgxv_HiddBitMapAttrBase;
-    CGXVideoBase->attrbases[1].interfaceID = AROS_CONST_STRPTR(IID_Hidd_Display);
+    CGXVideoBase->attrbases[1].interfaceID = IID_Hidd_Display;
     CGXVideoBase->attrbases[1].attrBase    = &CGXVideoBase->cgxv_HiddDisplayAttrBase;
-    CGXVideoBase->attrbases[2].interfaceID = AROS_CONST_STRPTR(IID_Hidd_PixFmt);
+    CGXVideoBase->attrbases[2].interfaceID = IID_Hidd_PixFmt;
     CGXVideoBase->attrbases[2].attrBase    = &CGXVideoBase->cgxv_HiddPixFmtAttrBase;
     CGXVideoBase->attrbases[3].interfaceID = NULL;
 

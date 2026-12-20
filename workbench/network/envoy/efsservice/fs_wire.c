@@ -9,7 +9,6 @@
 */
 
 #include <proto/exec.h>
-#include <aros/text.h>
 #include <string.h>
 
 #include "fs_intern.h"
@@ -37,7 +36,7 @@ void EfsPut16(UBYTE *p, UWORD v)
 /* C string into a fixed, zero-filled field */
 void EfsPutCStr(UBYTE *dst, ULONG size, CONST_STRPTR s)
 {
-    ULONG n = s ? strlen(AROS_CSTR(s)) : 0;
+    ULONG n = s ? strlen(s) : 0;
 
     if (n > size - 1)
         n = size - 1;
@@ -83,7 +82,7 @@ BOOL EfsGetCStr(const UBYTE *buf, ULONG buflen, ULONG off, STRPTR dst, ULONG siz
 
 static void PutBSTRField(UBYTE *dst, ULONG size, CONST_STRPTR s)
 {
-    ULONG n = s ? strlen(AROS_CSTR(s)) : 0;
+    ULONG n = s ? strlen(s) : 0;
 
     if (n > size - 1)
         n = size - 1;
@@ -143,8 +142,8 @@ ULONG EfsPutExAll(UBYTE *dst, ULONG size, const struct ExAllData *ed, LONG type,
     fixed = exallfixed[type];
     while (ed)
     {
-        ULONG namelen = ed->ed_Name ? strlen(AROS_CSTR(ed->ed_Name)) + 1 : 1;
-        ULONG commlen = (type >= ED_COMMENT && ed->ed_Comment) ? strlen(AROS_CSTR(ed->ed_Comment)) + 1 : 1;
+        ULONG namelen = ed->ed_Name ? strlen(ed->ed_Name) + 1 : 1;
+        ULONG commlen = (type >= ED_COMMENT && ed->ed_Comment) ? strlen(ed->ed_Comment) + 1 : 1;
         ULONG need = fixed + namelen + (type >= ED_COMMENT ? commlen : 0);
         UBYTE *rec = dst + pos;
 

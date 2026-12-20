@@ -1,7 +1,6 @@
 /* Copyright (C) 2026, The AROS Development Team. All rights reserved. */
 
 #include <aros/libcall.h>
-#include <aros/text.h>
 #include <aros/symbolsets.h>
 #include <devices/audio.h>
 #include <devices/narrator.h>
@@ -547,7 +546,7 @@ static int GM_UNIQUENAME(Init)(LIBBASETYPEPTR base)
     base->nb_DOSBase = (struct DosLibrary *)OpenLibrary("dos.library", 0);
     memset(&base->nb_Resource, 0, sizeof(base->nb_Resource));
     base->nb_ResourceMemory = LoadSpeechResource(base->nb_DOSBase,
-                                                    AROS_CONST_STRPTR(RESOURCE_PATH),
+                                                    RESOURCE_PATH,
                                                     &base->nb_Resource);
     base->nb_Task = NewCreateTask(TASKTAG_NAME, "narrator.device",
         TASKTAG_PRI, 0, TASKTAG_STACKSIZE, WORKER_STACK,

@@ -18,7 +18,6 @@
 */
 
 #include <proto/exec.h>
-#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <string.h>
@@ -67,7 +66,7 @@ static int ApplyFile(CONST_STRPTR filename, struct List *entries)
 
     if (!(fh = Open(filename, MODE_OLDFILE)))
     {
-        Printf(AROS_CONST_STRPTR("ServicesConfig: cannot open %s\n"), filename);
+        Printf("ServicesConfig: cannot open %s\n", filename);
         return RETURN_ERROR;
     }
     while (FGets(fh, line, sizeof(line)))
@@ -87,7 +86,7 @@ static int ApplyFile(CONST_STRPTR filename, struct List *entries)
 
             if (!name || !path || !name[0] || !path[0])
             {
-                Printf(AROS_CONST_STRPTR("ServicesConfig: line %lu: SERVICE needs a name and a path\n"), (ULONG)lineno);
+                Printf("ServicesConfig: line %lu: SERVICE needs a name and a path\n", (ULONG)lineno);
                 ok = FALSE;
                 continue;
             }
@@ -99,21 +98,21 @@ static int ApplyFile(CONST_STRPTR filename, struct List *entries)
                     active = FALSE;
                 else
                 {
-                    Printf(AROS_CONST_STRPTR("ServicesConfig: line %lu: unknown word '%s'\n"), (ULONG)lineno, flag);
+                    Printf("ServicesConfig: line %lu: unknown word '%s'\n", (ULONG)lineno, flag);
                     ok = FALSE;
                 }
             }
-            if ((e = FindPrefsEntry(entries, AROS_CONST_STRPTR(name))))
+            if ((e = FindPrefsEntry(entries, name)))
             {
                 Remove(&e->pe_Node);
                 FreeVec(e);
             }
-            if (!AddPrefsEntry(entries, AROS_CONST_STRPTR(name), AROS_CONST_STRPTR(path), active))
+            if (!AddPrefsEntry(entries, name, path, active))
                 ok = FALSE;
         }
         else
         {
-            Printf(AROS_CONST_STRPTR("ServicesConfig: line %lu: unknown directive '%s'\n"), (ULONG)lineno, word);
+            Printf("ServicesConfig: line %lu: unknown directive '%s'\n", (ULONG)lineno, word);
             ok = FALSE;
         }
     }
@@ -123,7 +122,7 @@ static int ApplyFile(CONST_STRPTR filename, struct List *entries)
 
 int main(void)
 {
-    SIPTR args[3] = { 0 };
+    IPTR args[3] = { 0 };
     struct RDArgs *rda;
     struct List entries;
     int rc = RETURN_OK;
@@ -134,8 +133,8 @@ int main(void)
         return RETURN_FAIL;
     }
     NEWLIST(&entries);
-    if (ReadServicesPrefs(AROS_CONST_STRPTR(SERVICES_PREFS_ENV), &entries) < 0)
-        ReadServicesPrefs(AROS_CONST_STRPTR(SERVICES_PREFS_ENVARC), &entries);
+    if (ReadServicesPrefs(SERVICES_PREFS_ENV, &entries) < 0)
+        ReadServicesPrefs(SERVICES_PREFS_ENVARC, &entries);
 
     if (args[0])
         rc = ApplyFile((CONST_STRPTR)args[0], &entries);
@@ -143,7 +142,7 @@ int main(void)
         PutStr("ServicesConfig: not saved because of the errors above\n");
     else if (args[1])
     {
-        if (!WriteServicesPrefs(AROS_CONST_STRPTR(SERVICES_PREFS_ENVARC), &entries) || !WriteServicesPrefs(AROS_CONST_STRPTR(SERVICES_PREFS_ENV), &entries))
+        if (!WriteServicesPrefs(SERVICES_PREFS_ENVARC, &entries) || !WriteServicesPrefs(SERVICES_PREFS_ENV, &entries))
         {
             PutStr("ServicesConfig: cannot write the preferences\n");
             rc = RETURN_FAIL;
@@ -154,7 +153,7 @@ int main(void)
         struct PrefsEntry *e;
 
         ForeachNode(&entries, e)
-            Printf(AROS_CONST_STRPTR("SERVICE \"%s\" \"%s\"%s\n"), e->pe_Name, e->pe_Path, e->pe_Active ? (CONST_STRPTR)" Active" : (CONST_STRPTR)"");
+            Printf("SERVICE \"%s\" \"%s\"%s\n", e->pe_Name, e->pe_Path, e->pe_Active ? (CONST_STRPTR)" Active" : (CONST_STRPTR)"");
     }
     FreePrefsEntries(&entries);
     FreeArgs(rda);

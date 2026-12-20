@@ -20,7 +20,6 @@
 */
 
 #include <exec/types.h>
-#include <aros/text.h>
 #include <aros/libcall.h>
 #include <libraries/security.h>
 
@@ -96,7 +95,7 @@ static BOOL Initialize(struct Library *base, secPluginModule *module)
     hwops.ops.HandlerType = ID_PLUGIN_HWAUTH;
     hwops.ops.module = module;
     hwops.Type = secKEY_OTP;
-    hwops.Scheme = AROS_CONST_STRPTR("yubico");
+    hwops.Scheme = "yubico";
     hwops.CheckRegistration = CheckRegistration;
     hwops.MatchCode = MatchCode;
     hwops.VerifyCode = VerifyCode;

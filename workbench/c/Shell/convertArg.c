@@ -3,7 +3,6 @@
  */
 
 #include <string.h>
-#include <aros/text.h>
 
 #include "Shell.h"
 
@@ -55,7 +54,7 @@ LONG convertArg(ShellState *ss, Buffer *in, Buffer *out, BOOL *quoted)
         if (q - s != len)
             continue;
 
-        if (strncmp(AROS_CSTR(s), AROS_CSTR(a->name), len) != 0)
+        if (strncmp(s, a->name, len) != 0)
             continue;
         else
             scriptarg = TRUE;

@@ -5,7 +5,6 @@
 */
 
 #include <aros/symbolsets.h>
-#include <aros/text.h>
 #include <aros/debug.h>
 #include <exec/memory.h>
 #include <dos/dosextens.h>
@@ -81,7 +80,7 @@ STRPTR app_StrDup(CONST_STRPTR s)
 
     if (!s)
         return NULL;
-    len = strlen(AROS_CSTR(s)) + 1;
+    len = strlen(s) + 1;
     if ((d = AllocVec(len, MEMF_ANY)))
         CopyMem((APTR)s, d, len);
     return d;
@@ -120,7 +119,7 @@ BOOL app_Post(struct ApplicationBase *AppBase, struct AppEntry *to, ULONG sender
               ULONG type, CONST_STRPTR text)
 {
     struct ApplicationMsg *am;
-    ULONG size, textlen = text ? strlen(AROS_CSTR(text)) + 1 : 0;
+    ULONG size, textlen = text ? strlen(text) + 1 : 0;
 
     if (!to || !to->ae_Port)
         return FALSE;

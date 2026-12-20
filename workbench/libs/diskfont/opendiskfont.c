@@ -1,11 +1,10 @@
 /*
-    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2007, The AROS Development Team. All rights reserved.
 
     Desc: Diskfont function OpenDiskFont()
 */
 
 #include <string.h>
-#include <aros/text.h>
 #include <graphics/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
@@ -66,9 +65,9 @@
     struct TTextAttr *ttait;
     struct TextFont *tf = NULL;
     STRPTR filepart = FilePart(textAttr->ta_Name), wholename = textAttr->ta_Name;
-    ULONG len = strlen(AROS_CSTR(filepart));
+    ULONG len = strlen(filepart);
     
-    if (len>5 && strcasecmp(AROS_CSTR(filepart+len-5),".font")==0)
+    if (len>5 && strcasecmp(filepart+len-5,".font")==0)
         len -= 5;
 
     D(bug("OpenDiskFont(textAttr=%p)\n", textAttr));
@@ -118,13 +117,13 @@
         {
             while ((ttait = DF_IteratorGetNext(iterator, DFB(DiskfontBase)))!=NULL)
             {
-                ULONG len2 = strlen(AROS_CSTR(ttait->tta_Name)) - 5;
+                ULONG len2 = strlen(ttait->tta_Name) - 5;
 
                 D(bug("OpenDiskFont: Checking font: %s(%d)\n", ttait->tta_Name, ttait->tta_YSize));
 
                 D(bug("len: %d len2: %d\n", len, len2));
                
-                if ((len == len2)  && (strncasecmp(AROS_CSTR(ttait->tta_Name), AROS_CSTR(filepart), len) == 0))
+                if ((len == len2)  && (strncasecmp(ttait->tta_Name, filepart, len) == 0))
                 {
                     new_match_weight = WeighTAMatch(textAttr,
                                                     (struct TextAttr *)ttait,

@@ -3,7 +3,6 @@
 */
 
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -25,7 +24,7 @@
 
 #include "renderer.h"
 
-CONST_STRPTR version = AROS_CONST_STRPTR("$VER: SMP-Smallpt 1.0 (03.03.2017) \xA9 2017 The AROS Development Team");
+CONST_STRPTR version = "$VER: SMP-Smallpt 1.0 (03.03.2017) \xA9 2017 The AROS Development Team";
 
 APTR KernelBase;
 
@@ -94,7 +93,7 @@ struct Window * createMainWindow(int req_width, int req_height)
 int main()
 {
     APTR ProcessorBase;
-    SIPTR args[6] = { 0, 0, 0, 0, 0, 0 };
+    IPTR args[6] = { 0, 0, 0, 0, 0, 0 };
     struct RDArgs *rda;
     int max_cpus = 0;
     int max_iter = 0;
@@ -116,11 +115,11 @@ int main()
             {GCIT_NumberOfProcessors, (IPTR)&coreCount},
             {0, (IPTR)NULL}};
 
-    ProcessorBase = OpenResource(AROS_CONST_STRPTR(PROCESSORNAME));
+    ProcessorBase = OpenResource(PROCESSORNAME);
     if (!ProcessorBase)
         return 0;
 
-    KernelBase = OpenResource(AROS_CONST_STRPTR("kernel.resource"));
+    KernelBase = OpenResource("kernel.resource");
     if (!KernelBase)
         return 0;
 
@@ -133,7 +132,7 @@ int main()
 
     if (tr)
     {
-        if (!OpenDevice(AROS_CONST_STRPTR("timer.device"), UNIT_VBLANK, (struct IORequest *)tr, 0))
+        if (!OpenDevice("timer.device", UNIT_VBLANK, (struct IORequest *)tr, 0))
         {
             TimerBase = (struct TimerBase *)tr->tr_node.io_Device;
         }
@@ -143,7 +142,7 @@ int main()
 
     D(bug("[SMP-Smallpt] %s: detected %d CPU cores\n", __func__, (int)coreCount);)
 
-    rda = ReadArgs(AROS_CONST_STRPTR(ARG_TEMPLATE), args, NULL);
+    rda = ReadArgs(ARG_TEMPLATE, args, NULL);
     if (rda != NULL)
     {
         LONG *ptr = (LONG *)args[ARG_MAXCPU];
@@ -352,12 +351,12 @@ int main()
 
                                 GetSysTime(&now);
                                 SubTime(&now, &start_time);
-                                NewRawDoFmt(AROS_CONST_STRPTR("SMP-Smallpt renderer (%d in work, %d waiting, %d done): %d:%02d:%02d"), RAWFMTFUNC_STRING,
+                                NewRawDoFmt("SMP-Smallpt renderer (%d in work, %d waiting, %d done): %d:%02d:%02d", RAWFMTFUNC_STRING,
                                     tmpbuf, tasksWork, tasksIn, tasksOut,
                                     now.tv_secs / 3600,
                                     (now.tv_secs / 60) % 60,
                                     now.tv_secs % 60);
-                                SetWindowTitles(displayWin, AROS_CONST_STRPTR(tmpbuf), NULL);
+                                SetWindowTitles(displayWin, tmpbuf, NULL);
                                 if ((busyPointer) && (msg->mm_Body.Stats.tasksWork == 0))
                                 {
                                     SetWindowPointer(displayWin, WA_BusyPointer, FALSE, TAG_DONE);

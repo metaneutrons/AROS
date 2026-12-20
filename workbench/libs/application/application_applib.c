@@ -6,7 +6,6 @@
 */
 
 #include <aros/debug.h>
-#include <aros/text.h>
 #include <exec/memory.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -29,7 +28,7 @@ void app_LoadGlobal(struct ApplicationBase *AppBase)
         return;
     if (!AppBase->ab_Global && !(AppBase->ab_Global = po_NewDict()))
         return;
-    prefs_Read(AppBase, AppBase->ab_Global, AROS_CONST_STRPTR(APPLIB_GLOBALPREFS), TRUE, TRUE);
+    prefs_Read(AppBase, AppBase->ab_Global, APPLIB_GLOBALPREFS, TRUE, TRUE);
     AppBase->ab_GlobalLoaded = TRUE;
 }
 
@@ -39,7 +38,7 @@ void app_PreloadGlobal(struct ApplicationBase *AppBase)
 
     if (AppBase->ab_GlobalLoaded || !app_IsProcess() || !(tmp = po_NewDict()))
         return;
-    prefs_Read(AppBase, tmp, AROS_CONST_STRPTR(APPLIB_GLOBALPREFS), TRUE, TRUE);
+    prefs_Read(AppBase, tmp, APPLIB_GLOBALPREFS, TRUE, TRUE);
 
     ObtainSemaphore(&AppBase->ab_Lock);
     if (!AppBase->ab_GlobalLoaded)
@@ -84,7 +83,7 @@ void app_SaveGlobal(struct ApplicationBase *AppBase, BOOL env, BOOL envarc)
     ReleaseSemaphore(&AppBase->ab_Lock);
     if (copy)
     {
-        prefs_Write(AppBase, copy, AROS_CONST_STRPTR(APPLIB_GLOBALPREFS), env, envarc);
+        prefs_Write(AppBase, copy, APPLIB_GLOBALPREFS, env, envarc);
         po_Release(copy);
     }
     ReleaseSemaphore(&AppBase->ab_SaveLock);
@@ -185,7 +184,7 @@ static PrefsObject *lu_Entry(CONST_STRPTR k1, CONST_STRPTR v1, CONST_STRPTR k2, 
 
     if (!(d = po_NewDict()))
         return NULL;
-    if ((date = po_NewNow()) && !po_DictSet(d, AROS_CONST_STRPTR(LUA_OPENDATE_KEY), date))
+    if ((date = po_NewNow()) && !po_DictSet(d, LUA_OPENDATE_KEY, date))
         po_Release(date);
     if (!lu_SetString(d, k1, v1) || !lu_SetString(d, k2, v2) || !lu_SetString(d, k3, v3))
     {
@@ -201,12 +200,12 @@ BOOL app_NoteAppStarted(struct ApplicationBase *AppBase, struct AppEntry *ae)
     PrefsObject *arr, *entry;
 
     app_LoadGlobal(AppBase);
-    if (!(arr = lu_Array(AppBase, AROS_CONST_STRPTR(LUA_BASE_KEY))))
+    if (!(arr = lu_Array(AppBase, LUA_BASE_KEY)))
         return FALSE;
-    if (!(entry = lu_Entry(AROS_CONST_STRPTR(LUA_APPIDENTIFIER_KEY), ae->ae_BaseIdent, AROS_CONST_STRPTR(LUA_APPNAME_KEY), ae->ae_Name,
-                           AROS_CONST_STRPTR(LUA_APPPATH_KEY), ae->ae_FileName)))
+    if (!(entry = lu_Entry(LUA_APPIDENTIFIER_KEY, ae->ae_BaseIdent, LUA_APPNAME_KEY, ae->ae_Name,
+                           LUA_APPPATH_KEY, ae->ae_FileName)))
         return FALSE;
-    lu_Push(arr, entry, AROS_CONST_STRPTR(LUA_APPIDENTIFIER_KEY), ae->ae_BaseIdent, lu_Max(AppBase, AROS_CONST_STRPTR(LU_APPSMAX_KEY)));
+    lu_Push(arr, entry, LUA_APPIDENTIFIER_KEY, ae->ae_BaseIdent, lu_Max(AppBase, LU_APPSMAX_KEY));
     app_BroadcastTo(AppBase, APPF_APPNOTIFY, 0, APPLIBMT_LastAppDocChange);
     return TRUE;
 }
@@ -218,12 +217,12 @@ BOOL app_NoteDocOpened(struct ApplicationBase *AppBase, struct AppEntry *ae, CON
     if (!path || !*path)
         return FALSE;
     app_LoadGlobal(AppBase);
-    if (!(arr = lu_Array(AppBase, AROS_CONST_STRPTR(LUD_BASE_KEY))))
+    if (!(arr = lu_Array(AppBase, LUD_BASE_KEY)))
         return FALSE;
-    if (!(entry = lu_Entry(AROS_CONST_STRPTR(LUD_DOCPATH_KEY), path, AROS_CONST_STRPTR(LUD_APPIDENTIFIER_KEY), ae->ae_BaseIdent,
-                           AROS_CONST_STRPTR(LUD_APPPATH_KEY), ae->ae_FileName)))
+    if (!(entry = lu_Entry(LUD_DOCPATH_KEY, path, LUD_APPIDENTIFIER_KEY, ae->ae_BaseIdent,
+                           LUD_APPPATH_KEY, ae->ae_FileName)))
         return FALSE;
-    lu_Push(arr, entry, AROS_CONST_STRPTR(LUD_DOCPATH_KEY), path, lu_Max(AppBase, AROS_CONST_STRPTR(LU_DOCSMAX_KEY)));
+    lu_Push(arr, entry, LUD_DOCPATH_KEY, path, lu_Max(AppBase, LU_DOCSMAX_KEY));
     app_BroadcastTo(AppBase, APPF_APPNOTIFY, 0, APPLIBMT_LastAppDocChange);
     return TRUE;
 }
@@ -237,11 +236,11 @@ PrefsObject *app_DocsOfApp(struct ApplicationBase *AppBase, struct AppEntry *ae)
     app_LoadGlobal(AppBase);
     if (!(mine = po_NewArray()))
         return NULL;
-    all = po_DictGet(AppBase->ab_Global, AROS_CONST_STRPTR(LUD_BASE_KEY));
+    all = po_DictGet(AppBase->ab_Global, LUD_BASE_KEY);
     for (i = 0; i < po_Count(all); i++)
     {
         PrefsObject *e = po_At(all, i), *c;
-        CONST_STRPTR id = po_DictString(e, AROS_CONST_STRPTR(LUD_APPIDENTIFIER_KEY), NULL);
+        CONST_STRPTR id = po_DictString(e, LUD_APPIDENTIFIER_KEY, NULL);
 
         if (id && Stricmp(id, ae->ae_BaseIdent) == 0 && (c = po_Copy(e)))
         {
@@ -259,10 +258,10 @@ BOOL app_ClearDocsOfApp(struct ApplicationBase *AppBase, struct AppEntry *ae)
     LONG i;
 
     app_LoadGlobal(AppBase);
-    all = po_DictGet(AppBase->ab_Global, AROS_CONST_STRPTR(LUD_BASE_KEY));
+    all = po_DictGet(AppBase->ab_Global, LUD_BASE_KEY);
     for (i = po_Count(all) - 1; i >= 0; i--)
     {
-        CONST_STRPTR id = po_DictString(po_At(all, i), AROS_CONST_STRPTR(LUD_APPIDENTIFIER_KEY), NULL);
+        CONST_STRPTR id = po_DictString(po_At(all, i), LUD_APPIDENTIFIER_KEY, NULL);
 
         if (id && Stricmp(id, ae->ae_BaseIdent) == 0)
         {
@@ -354,18 +353,18 @@ void app_UpdateBlanker(struct ApplicationBase *AppBase)
         case APPLIBATTR_LastUsedAppsArray:
         case APPLIBATTR_LastUsedDocsArray:
             {
-                PrefsObject *arr = lu_Array(AppBase, AROS_CONST_STRPTR(tag->ti_Tag == APPLIBATTR_LastUsedAppsArray
-                                                     ? LUA_BASE_KEY : LUD_BASE_KEY));
+                PrefsObject *arr = lu_Array(AppBase, tag->ti_Tag == APPLIBATTR_LastUsedAppsArray
+                                                     ? LUA_BASE_KEY : LUD_BASE_KEY);
 
                 if (!(*(PrefsObject **)tag->ti_Data = arr ? po_Copy(arr) : po_NewArray()))
                     ok = FALSE;
             }
             break;
         case APPLIBATTR_LastUsedAppsMaxCount:
-            *(ULONG *)tag->ti_Data = lu_Max(AppBase, AROS_CONST_STRPTR(LU_APPSMAX_KEY));
+            *(ULONG *)tag->ti_Data = lu_Max(AppBase, LU_APPSMAX_KEY);
             break;
         case APPLIBATTR_LastUsedDocsMaxCount:
-            *(ULONG *)tag->ti_Data = lu_Max(AppBase, AROS_CONST_STRPTR(LU_DOCSMAX_KEY));
+            *(ULONG *)tag->ti_Data = lu_Max(AppBase, LU_DOCSMAX_KEY);
             break;
         case APPLIBATTR_BlankerIsAllowed:
             *(ULONG *)tag->ti_Data = app_BlankerAllowed(AppBase);
@@ -437,13 +436,13 @@ void app_UpdateBlanker(struct ApplicationBase *AppBase)
                     ok = FALSE;
                     break;
                 }
-                if (!po_DictSet(AppBase->ab_Global, AROS_CONST_STRPTR(apps ? LU_APPSMAX_KEY : LU_DOCSMAX_KEY), n))
+                if (!po_DictSet(AppBase->ab_Global, apps ? LU_APPSMAX_KEY : LU_DOCSMAX_KEY, n))
                 {
                     po_Release(n);
                     ok = FALSE;
                     break;
                 }
-                lu_Trim(lu_Array(AppBase, AROS_CONST_STRPTR(apps ? LUA_BASE_KEY : LUD_BASE_KEY)), tag->ti_Data);
+                lu_Trim(lu_Array(AppBase, apps ? LUA_BASE_KEY : LUD_BASE_KEY), tag->ti_Data);
                 changed = TRUE;
             }
             break;
@@ -451,8 +450,8 @@ void app_UpdateBlanker(struct ApplicationBase *AppBase)
         case APPLIBATTR_ClearLastUsedDocs:
             if (tag->ti_Data)
             {
-                po_Clear(lu_Array(AppBase, AROS_CONST_STRPTR(tag->ti_Tag == APPLIBATTR_ClearLastUsedApps
-                                           ? LUA_BASE_KEY : LUD_BASE_KEY)));
+                po_Clear(lu_Array(AppBase, tag->ti_Tag == APPLIBATTR_ClearLastUsedApps
+                                           ? LUA_BASE_KEY : LUD_BASE_KEY));
                 changed = TRUE;
             }
             break;

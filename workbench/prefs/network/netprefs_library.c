@@ -8,7 +8,6 @@
 */
 
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include <exec/memory.h>
 #include <utility/tagitem.h>
@@ -106,12 +105,12 @@ AROS_LH1(APTR, GetBase,
 
     ForeachNode(&NetPrefsBase->npb_GenericBases, ib)
     {
-        if (!strcmp(ib->npib_Node.ln_Name, AROS_CSTR(BaseID)))
+        if (!strcmp(ib->npib_Node.ln_Name, BaseID))
             return ib->npib_Base;
     }
     ForeachNode(&NetPrefsBase->npb_Modules, im)
     {
-        if (!strcmp(im->npim_Module.npm_Node.ln_Name, AROS_CSTR(BaseID)))
+        if (!strcmp(im->npim_Module.npm_Node.ln_Name, BaseID))
             return im->npim_ModuleBase;
     }
 

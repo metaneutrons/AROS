@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2018-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2018-2023, The AROS Development Team. All rights reserved.
 */
 
 #define INTUITION_NO_INLINE_STDARG
@@ -164,28 +164,46 @@ BOOL myCheckFloppy(struct DosEnvec * DriveEnv)
 
 char *CheckPartition(struct PartitionHandle *part, char **name)
 {
-    struct DosEnvec de = {0};
-    ULONG type;
+    struct PartitionType *type = NULL;
+    struct PartitionType pttype;
+    char *success = NULL;
 
-    GetPartitionAttrsTags(part, PT_DOSENVEC, (IPTR)&de, TAG_DONE);
-    if (de.de_TableSize < DE_DOSTYPE)
-        return NULL;
-
-    type = de.de_DosType;
-    if ((type & 0xffffff00) != 0x444f5300 &&
-        (type & 0xffffff00) != 0x53465300 && type != IA_DOSTYPE_BFS)
-        return NULL;
+    D(bug("[InstallAROS:IO] %s: checking PARTITION\n", __func__));
 
     *name = AllocVec(100, MEMF_CLEAR | MEMF_PUBLIC);
-    if (!*name)
-        return NULL;
-    GetPartitionAttrsTags(part, PT_NAME, (IPTR)*name, TAG_DONE);
-    if (!**name)
+
+    GetPartitionAttrsTags
+        (part,
+        PT_NAME, (IPTR)*name, PT_TYPE, (IPTR) & pttype, TAG_DONE);
+
+    type = &pttype;
+    D(bug("[InstallAROS:IO] %s: Type Len = %u\n", __func__, type->id_len));
+    if (type->id_len == 4)
     {
-        FreeVec(*name);
-        *name = NULL;
+        D(bug("[InstallAROS:IO] %s: Found RDB Partition!\n", __func__));
+        D(bug("[InstallAROS:IO] %s: type '%c%c%c%c'\n", __func__, type->id[0], type->id[1], type->id[2], type->id[3]));
+        if ((type->id[0] == 68) && (type->id[1] == 79)
+            && (type->id[2] == 83))
+        {
+            D(bug("[InstallAROS:IO] %s: Found AFFS Partition! '%s'\n", __func__, *name));
+            success = *name;
+        }
+        else if ((type->id[0] == 83) && (type->id[1] == 70)
+            && (type->id[2] == 83))
+        {
+            D(bug("[InstallAROS:IO] %s: Found SFS Partition! '%s'\n", __func__, *name));
+            success = *name;
+        }
     }
-    return *name;
+    else if (type->id_len == 3)
+    {
+        D(bug("[InstallAROS:IO] %s: type '%c%c%c'\n", __func__, type->id[0], type->id[1], type->id[2]));
+    }
+    else if (type->id_len == 2)
+    {
+        D(bug("[InstallAROS:IO] %s: type '%c%c'\n", __func__, type->id[0], type->id[1]));
+    }
+    return  success;
 }
 
 /* Returns the first AROS-supported filesystem's name */
@@ -277,7 +295,7 @@ struct FileSysStartupMsg *getDiskFSSM(CONST_STRPTR path)
    *maxMB is 0 for a filesystem InstallAROS does not format. Returns FALSE
    if devname is not a mounted disk device. */
 BOOL GetPartitionLimit(CONST_STRPTR devname, UQUAD *sizeMB, ULONG *maxMB,
-    CONST_STRPTR *fsname, ULONG *formatType)
+    CONST_STRPTR *fsname)
 {
     struct DosList *dl;
     struct DeviceNode *dn;
@@ -305,8 +323,6 @@ BOOL GetPartitionLimit(CONST_STRPTR devname, UQUAD *sizeMB, ULONG *maxMB,
             * de->de_Surfaces * de->de_BlocksPerTrack * de->de_SizeBlock * 4)
             >> 20;
         dostype = de->de_TableSize >= DE_DOSTYPE ? de->de_DosType : 0;
-        if (formatType)
-            *formatType = dostype;
         *maxMB = 0;
         *fsname = NULL;
         if ((dostype & 0xffffff00) == 0x444f5300 && (dostype & 0xff) <= 7)
@@ -318,12 +334,6 @@ BOOL GetPartitionLimit(CONST_STRPTR devname, UQUAD *sizeMB, ULONG *maxMB,
         {
             *maxMB = MAX_SFS_SIZE;
             *fsname = "SFS";
-        }
-        else if (dostype == IA_DOSTYPE_BFS)
-        {
-            /* Match the partitioning policy used by C:Partition. */
-            *maxMB = MAX_SFS_SIZE;
-            *fsname = "BFS";
         }
         found = TRUE;
     }
@@ -749,18 +759,9 @@ LONG CopyDirArray(Class * CLASS, Object * self, CONST_STRPTR sourcePath,
     return dir_count / 2;       /* Return no. of copied dirs */
 }
 
-BOOL FormatPartition(CONST_STRPTR device, CONST_STRPTR name)
+BOOL FormatPartition(CONST_STRPTR device, CONST_STRPTR name, ULONG dostype)
 {
     BOOL success = FALSE;
-    UQUAD sizeMB;
-    ULONG maxMB, dostype;
-    CONST_STRPTR fsname;
-
-    /* After the partitioning reboot the device, not the cycle, determines
-     * the filesystem. Only format a supported, mounted target. */
-    if (!GetPartitionLimit(device, &sizeMB, &maxMB, &fsname, &dostype) ||
-        !maxMB || sizeMB > maxMB)
-        return FALSE;
 
     if (Inhibit(device, DOSTRUE))
     {

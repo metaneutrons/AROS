@@ -1,11 +1,10 @@
 /*
-    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2008, The AROS Development Team. All rights reserved.
 
     Desc: english.language description file.
 */
 
 #include <exec/types.h>
-#include <aros/text.h>
 #include <libraries/locale.h>
 
 #include <proto/exec.h>
@@ -1395,78 +1394,78 @@ const ULONG __language_long_order_tab[ __CODE_TABLE_SIZE] =
 const CONST_STRPTR __language_strings[] =
 {
     /* A blank string: */
-    AROS_CONST_STRPTR(""),
+    "",
 
     /*  The days of the week. Starts with the day which is called "Sunday"
         in English. Always used this order: What day the calender actually
         starts a week with is set using Locale->CalendarType.
     */
-    AROS_CONST_STRPTR("Sunday")   ,
-    AROS_CONST_STRPTR("Monday")   ,
-    AROS_CONST_STRPTR("Tuesday")  ,
-    AROS_CONST_STRPTR("Wednesday"),
-    AROS_CONST_STRPTR("Thursday") ,
-    AROS_CONST_STRPTR("Friday")   ,
-    AROS_CONST_STRPTR("Saturday") ,
+    "Sunday"   ,
+    "Monday"   ,
+    "Tuesday"  ,
+    "Wednesday",
+    "Thursday" ,
+    "Friday"   ,
+    "Saturday" ,
 
     /* Abbreviated days of the week: */
-    AROS_CONST_STRPTR("Sun"),
-    AROS_CONST_STRPTR("Mon"),
-    AROS_CONST_STRPTR("Tue"),
-    AROS_CONST_STRPTR("Wed"),
-    AROS_CONST_STRPTR("Thu"),
-    AROS_CONST_STRPTR("Fri"),
-    AROS_CONST_STRPTR("Sat"),
+    "Sun",
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat",
 
     /* Months of the year: */
-    AROS_CONST_STRPTR("January")  ,
-    AROS_CONST_STRPTR("February") ,
-    AROS_CONST_STRPTR("March")    ,
-    AROS_CONST_STRPTR("April")    ,
-    AROS_CONST_STRPTR("May")      ,
-    AROS_CONST_STRPTR("June")     ,
-    AROS_CONST_STRPTR("July")     ,
-    AROS_CONST_STRPTR("August")   ,
-    AROS_CONST_STRPTR("September"),
-    AROS_CONST_STRPTR("October")  ,
-    AROS_CONST_STRPTR("November") ,
-    AROS_CONST_STRPTR("December") ,
+    "January"  ,
+    "February" ,
+    "March"    ,
+    "April"    ,
+    "May"      ,
+    "June"     ,
+    "July"     ,
+    "August"   ,
+    "September",
+    "October"  ,
+    "November" ,
+    "December" ,
 
     /* Abbreviated months of the year: */
-    AROS_CONST_STRPTR("Jan"),
-    AROS_CONST_STRPTR("Feb"),
-    AROS_CONST_STRPTR("Mar"),
-    AROS_CONST_STRPTR("Apr"),
-    AROS_CONST_STRPTR("May"),
-    AROS_CONST_STRPTR("Jun"),
-    AROS_CONST_STRPTR("Jul"),
-    AROS_CONST_STRPTR("Aug"),
-    AROS_CONST_STRPTR("Sep"),
-    AROS_CONST_STRPTR("Oct"),
-    AROS_CONST_STRPTR("Nov"),
-    AROS_CONST_STRPTR("Dec"),
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
 
     /* Yes and No: */
-    AROS_CONST_STRPTR("Yes"),  /* Yes - affirmative response; */
-    AROS_CONST_STRPTR("No") ,  /* No  - negative response;    */
+    "Yes",  /* Yes - affirmative response; */
+    "No" ,  /* No  - negative response;    */
 
     /* AM/PM strings AM 0000 -> 1159, PM 1200 -> 2359: */
-    AROS_CONST_STRPTR("am"),
-    AROS_CONST_STRPTR("pm"),
+    "am",
+    "pm",
 
     /* Soft and hard hyphens: */
-    AROS_CONST_STRPTR("\xad"),  /* Soft; */
-    AROS_CONST_STRPTR("-"),     /* Hard; */
+    "\xad",  /* Soft; */
+    "-",     /* Hard; */
 
     /* Open and close quotes */
-    AROS_CONST_STRPTR("\""),
-    AROS_CONST_STRPTR("\""),
+    "\"",
+    "\"",
 
     /* Days: Relative day names: */
-    AROS_CONST_STRPTR("Yesterday"),  /* Yesterday - the day before the current;  */
-    AROS_CONST_STRPTR("Today")    ,  /* Today     - the current day;             */
-    AROS_CONST_STRPTR("Tomorrow") ,  /* Tomorrow  - the next day;                */
-    AROS_CONST_STRPTR("Future")      /* Future    - all days beyond the current. */
+    "Yesterday",  /* Yesterday - the day before the current;  */
+    "Today"    ,  /* Today     - the current day;             */
+    "Tomorrow" ,  /* Tomorrow  - the next day;                */
+    "Future"      /* Future    - all days beyond the current. */
 };
 
 

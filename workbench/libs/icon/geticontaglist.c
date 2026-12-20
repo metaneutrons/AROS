@@ -1,9 +1,8 @@
 /*
-    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2023, The AROS Development Team. All rights reserved.
 */
 
 #include <aros/debug.h>
-#include <aros/text.h>
 #include <workbench/icon.h>
 
 #include "icon_intern.h"
@@ -281,7 +280,7 @@
         {
             if (name)
             {
-                int namelen = strlen(AROS_CSTR(name));
+                int namelen = strlen(name);
                 if (namelen > 2 && name[namelen - 1] == ':')
                 {
                     iim.iim_SysBase     = (struct Library *) SysBase;
@@ -292,7 +291,7 @@
                     if ((iim.iim_FIB = AllocDosObject(DOS_FIB, TAG_DONE)) != NULL)
                     {
                         iim.iim_FIB->fib_DirEntryType = ST_ROOT;
-                        strncpy(iim.iim_FIB->fib_FileName, AROS_CSTR(name), (namelen < MAXFILENAMELENGTH) ? namelen : MAXFILENAMELENGTH);
+                        strncpy(iim.iim_FIB->fib_FileName, name, (namelen < MAXFILENAMELENGTH) ? namelen : MAXFILENAMELENGTH);
                         icon = FindDeviceIcon(&iim);
                         FreeDosObject(DOS_FIB, iim.iim_FIB);
                     }

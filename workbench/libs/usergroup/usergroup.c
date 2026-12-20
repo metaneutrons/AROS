@@ -160,7 +160,6 @@
 #endif
 #define DEBUG 0
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include <aros/libcall.h>
 #include <dos/dos.h>
@@ -469,7 +468,7 @@ AROS_LH2 (int, ug_SetupContextTagList,
 
     if (UserGroupBase->owner != NULL && UserGroupBase->owner != caller) {
         /* We should */
-        InMsg(AROS_CONST_STRPTR("ug_SetupContextTags: not an UserGroupBase->owner (%lx)"), caller);
+        InMsg("ug_SetupContextTags: not an UserGroupBase->owner (%lx)", caller);
         return -1;
     }
 

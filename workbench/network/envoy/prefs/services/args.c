@@ -7,15 +7,14 @@
 */
 
 #include <dos/rdargs.h>
-#include <aros/text.h>
 #include <workbench/startup.h>
 #include <proto/dos.h>
 #include <proto/icon.h>
 
 #include "args.h"
 
-static CONST_STRPTR TEMPLATE = AROS_CONST_STRPTR("FROM,USE/S,SAVE/S,PUBSCREEN/K");
-static SIPTR args[COUNT];
+static CONST_STRPTR TEMPLATE = "FROM,USE/S,SAVE/S,PUBSCREEN/K";
+static IPTR args[COUNT];
 static struct RDArgs *rdargs;
 static BPTR olddir = (BPTR)-1;
 
@@ -45,7 +44,7 @@ BOOL ReadArguments(int argc, char **argv)
                 olddir = CurrentDir(wbarg->wa_Lock);
                 if ((dobj = GetDiskObject(wbarg->wa_Name)))
                 {
-                    args[FROM] = (SIPTR)wbarg->wa_Name;
+                    args[FROM] = (IPTR)wbarg->wa_Name;
                     if ((tooltype = FindToolType(dobj->do_ToolTypes, "ACTION")))
                     {
                         if (MatchToolValue(tooltype, "USE"))

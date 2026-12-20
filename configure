@@ -938,6 +938,7 @@ MESON
 CMAKE
 MMAKE
 AWK
+HOST_CC_NAME
 PKG_CONFIG_LIBDIR
 PKG_CONFIG_PATH
 PKG_CONFIG
@@ -1033,7 +1034,6 @@ enable_amigaos_compliance
 with_kernel_toolchain_prefix
 with_elf_toolchain_prefix
 with_aros_toolchain
-with_bootloader
 with_grub2_version
 with_grub2_splash
 enable_lzma
@@ -1050,6 +1050,7 @@ with_cpu
 with_fpu
 with_float
 with_portssources
+with_bootloader
 with_iconset
 with_theme
 with_mesagl
@@ -1087,6 +1088,7 @@ CPP
 PKG_CONFIG
 PKG_CONFIG_PATH
 PKG_CONFIG_LIBDIR
+HOST_CC_NAME
 PYTHON
 LZMA_CFLAGS
 LZMA_LIBS
@@ -1826,8 +1828,6 @@ Optional Packages:
   --with-aros-toolchain=PREFIX
                           Specify prebuilt AROS toolchain. Use yes for default
                           name
-  --with-bootloader=NAME  Use a specific bootloader (uefi for native PC x86_64
-                          SMP)
   --with-grub2-version=VERSION
                           Use Grub2-VERSION for building AROS
   --with-grub2-splash=... Specify the splash image to use for grub2 (defaults
@@ -1848,6 +1848,7 @@ Optional Packages:
   --with-float=<spec>     Specify floating point ABI
                           (default=$gcc_default_float_abi).
   --with-portssources=DIR Where to download sourcecode for external ports
+  --with-bootloader=NAME  Use a specific bootloader
   --with-iconset=NAME     Use a specific Icon-set (default=Gorilla).
   --with-theme=NAME       Use a specific GUI Theme
   --with-mesagl=family    Which version of MesaGL to build
@@ -1875,6 +1876,10 @@ Some influential environment variables:
               directories to add to pkg-config's search path
   PKG_CONFIG_LIBDIR
               path overriding pkg-config's built-in search path
+  HOST_CC_NAME
+              program name of the host C compiler, from which the host LLVM
+              tool names are derived (default: the first word of CC that is
+              not an option, without its directory)
   PYTHON      the Python interpreter
   LZMA_CFLAGS C compiler flags for LZMA, overriding pkg-config
   LZMA_LIBS   linker flags for LZMA, overriding pkg-config
@@ -5356,15 +5361,27 @@ if test "$IS_SUN_COMPILER" -ne "0"; then
     HOST_TOOLCHAIN_FAMILY=sun
 fi
 IS_LLVM_COMPILER=`echo $HOST_COMPILER_VERSION | grep -i -c -E 'LLVM|clang'`
-# $CC may carry extra options (newer autoconf appends e.g. -std=gnu23), so
-# only look at the compiler command itself when deriving the tool names.
-CC_BASE_CMD=`echo "$CC_BASE" | sed -e 's| .*||'`
+# $CC may carry extra options (newer autoconf appends e.g. -std=gnu23) and
+# may name the compiler with its directory, so derive the tool names from
+# the compiler's program name alone.
+
+if test -z "$HOST_CC_NAME"; then
+    for aros_cc_word in $CC_BASE; do
+        case "$aros_cc_word" in
+            -*) continue ;;
+        esac
+        HOST_CC_NAME=`basename "$aros_cc_word"`
+        break
+    done
+fi
 if test "$IS_LLVM_COMPILER" -ne "0"; then
-    if test "$CC_BASE_CMD" != "gcc"; then
+    if test "$HOST_CC_NAME" != "gcc"; then
         HOST_TOOLCHAIN_CC=clang
         HOST_TOOLCHAIN_CXX=clang++
         HOST_TOOLCHAIN_PREFIX=llvm-
-        HOST_TOOLCHAIN_SUFFIX="`echo $CC_BASE_CMD | sed -e \"s|clang||g\"`"
+        # The version of a versioned clang, e.g. -18 of clang-18; none for
+        # a clang installed as cc
+        HOST_TOOLCHAIN_SUFFIX=`expr "X$HOST_CC_NAME" : 'X.*clang\(.*\)'`
         HOST_TOOLCHAIN_FAMILY=llvm
     else
         IS_GNU_COMPILER=1
@@ -11586,6 +11603,36 @@ printf "%s\n" "$darwin_sdk_path" >&6; }
         esac
         ;;
 
+    rp2350)
+        aros_flavour="standalone"
+        aros_target_arch="rp2350"
+        aros_isa_flags="$""(ISA_RISCV_FLAGS)"
+        aros_shared_default="no"
+        llvm_target_cpu="RISCV"
+        aros_kernel_toolchain=$aros_toolchain
+        kernel_toolchain_c_compiler=$toolchain_c_compiler
+        kernel_toolchain_cxx_compiler=$toolchain_cxx_compiler
+        if test "$aros_kernel_toolchain" = "llvm"; then
+            aros_kernel_llvmwrapper=yes
+        fi
+                                                gcc_default_cpu="rv32ima_zicsr_zifencei_zba_zbb_zbs_zbkb_zca_zcb_zcmp"
+        gcc_default_mode="ilp32"
+                        aros_enable_mmu=no
+                        PLATFORM_RISCVMMODE="#define __AROSPLATFORM_RISCV_MMODE__"
+        case "$target_cpu" in
+            *riscv64*)
+                as_fn_error $? "\"The RP2350 Hazard3 cores are 32bit - use --target=rp2350-riscv\"" "$LINENO" 5
+                ;;
+            *riscv*)
+                aros_target_cpu="riscv"
+                aros_object_format="riscvelf_aros"
+                ;;
+            *)
+                as_fn_error $? "\"Unsupported CPU '$target_cpu' for RP2350\"" "$LINENO" 5
+                ;;
+        esac
+        ;;
+
     stm32f7_discovery)
         aros_flavour="standalone"
         aros_target_arch="stm32f7_discovery"
@@ -12032,36 +12079,6 @@ else
     esac
 fi
 
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking which bootloader to use" >&5
-printf %s "checking which bootloader to use... " >&6; }
-
-# Check whether --with-bootloader was given.
-if test ${with_bootloader+y}
-then :
-  withval=$with_bootloader; target_bootloader=$withval
-else case e in #(
-  e) target_bootloader=$target_bootloader ;;
-esac
-fi
-
-if test "$target_bootloader" = "none"; then
-    aros_target_bootloader=""
-else
-    aros_target_bootloader="$target_bootloader"
-fi
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $target_bootloader" >&5
-printf "%s\n" "$target_bootloader" >&6; }
-
-if test "$target_bootloader" = uefi; then
-    if test "$aros_target_arch-$aros_target_cpu-$aros_target_variant" != pc-x86_64-smp; then
-        as_fn_error $? "The native UEFI loader requires pc-x86_64 with --enable-target-variant=smp" "$LINENO" 5
-    fi
-    # The GRUB installer commands are normally part of workbench-c.
-    for dir in grub-tools grub2-tools grub2-host grub2-aros; do
-        mmake_ignore_dirs="$mmake_ignore_dirs$export_newline""ignoredir $dir"
-    done
-fi
-
 case "$target_bootloader" in
     grub2*)
         { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking which version of grub2 to build" >&5
@@ -12203,11 +12220,6 @@ fi
           have_lzma=no
         fi
 
-        ;;
-esac
-
-case "$target_bootloader" in
-    grub2*|uefi)
         # Extract the first word of "xorriso", so it can be a program name with args.
 set dummy xorriso; ac_word=$2
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
@@ -12319,11 +12331,6 @@ fi
 "
         fi
 
-        ;;
-esac
-
-case "$target_bootloader" in
-    grub2*)
                for ac_header in libelf.h
 do :
   ac_fn_c_check_header_compile "$LINENO" "libelf.h" "ac_cv_header_libelf_h" "$ac_includes_default"
@@ -13126,6 +13133,26 @@ else
 fi
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $AROS_PORTSSRCDIR" >&5
 printf "%s\n" "$AROS_PORTSSRCDIR" >&6; }
+
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking which bootloader to use" >&5
+printf %s "checking which bootloader to use... " >&6; }
+
+# Check whether --with-bootloader was given.
+if test ${with_bootloader+y}
+then :
+  withval=$with_bootloader; target_bootloader=$withval
+else case e in #(
+  e) target_bootloader=$target_bootloader ;;
+esac
+fi
+
+if test "$target_bootloader" = "none"; then
+    aros_target_bootloader=""
+else
+    aros_target_bootloader="$target_bootloader"
+fi
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $target_bootloader" >&5
+printf "%s\n" "$target_bootloader" >&6; }
 
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking which icon-set to use" >&5
 printf %s "checking which icon-set to use... " >&6; }

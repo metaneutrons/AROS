@@ -1,9 +1,8 @@
 /*
-    Copyright (C) 2013-2026, The AROS Development Team.
+    Copyright (C) 2013-2019, The AROS Development Team.
 */
 
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #define MUIMASTER_YES_INLINE_STDARG
 
@@ -175,14 +174,14 @@ BOOPSI_DISPATCHER_END
 
 int ATAUnitWindow_Initialize(struct SysexpBase *SysexpBase)
 {
-    struct SysexpATABase *AtaBase = GetBase(AROS_CONST_STRPTR("ATA.Module"));
+    struct SysexpATABase *AtaBase = GetBase("ATA.Module");
     struct MUI_CustomClass *SUWClass;
 
     D(bug("[ata.sysexp] %s: AtaBase @ %p\n", __func__, AtaBase));
 
     if (AtaBase)
     {
-        SUWClass = GetBase(AROS_CONST_STRPTR("StorageUnitWindow.Class"));
+        SUWClass = GetBase("StorageUnitWindow.Class");
         D(bug("[ata.sysexp] %s: StorageUnitWindow.Class @ %p\n", __func__, SUWClass));
         AtaBase->seab_ATAUnitWindowCLASS = MUI_CreateCustomClass
         (
@@ -210,6 +209,6 @@ int ATAUnitWindow_Initialize(struct SysexpBase *SysexpBase)
 
 void ATAUnitWindow_Deinitialize(struct SysexpBase *SysexpBase)
 {
-    struct SysexpATABase *AtaBase = GetBase(AROS_CONST_STRPTR("ATA.Module"));
+    struct SysexpATABase *AtaBase = GetBase("ATA.Module");
     MUI_DeleteCustomClass(AtaBase->seab_ATAUnitWindowCLASS);
 }

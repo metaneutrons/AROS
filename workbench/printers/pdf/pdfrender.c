@@ -228,7 +228,7 @@ static void render(void)
 int main(void)
 {
     enum { ARG_JOB, ARG_PDF, ARG_STATS, ARG_COUNT };
-    SIPTR args[ARG_COUNT] = { 0 };
+    IPTR args[ARG_COUNT] = { 0 };
     struct RDArgs *rda;
     volatile int rc = 20;
     const char *job, *pdf;

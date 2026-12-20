@@ -3,7 +3,6 @@
 */
 
 #include "sysmon_intern.h"
-#include <aros/text.h>
 
 #include <clib/alib_protos.h>
 
@@ -27,9 +26,9 @@ static BOOL InitVideo(struct SysMonData *smdata)
 {
     struct OOP_ABDescr attrbases[] =
     {
-        { AROS_CONST_STRPTR(IID_Hidd_Gfx),         &HiddGfxAttrBase        },
-        { AROS_CONST_STRPTR(IID_Hidd_Display),     &HiddDisplayAttrBase    },
-        { AROS_CONST_STRPTR(IID_Hidd_BitMap),      &HiddBitMapAttrBase     },
+        { IID_Hidd_Gfx,         &HiddGfxAttrBase        },
+        { IID_Hidd_Display,     &HiddDisplayAttrBase    },
+        { IID_Hidd_BitMap,      &HiddBitMapAttrBase     },
         { NULL,                 NULL                    }
     };
     struct Screen * wbscreen;
@@ -74,9 +73,9 @@ VOID UpdateVideoStaticInformation(struct SysMonData * smdata)
     DVMEM(bug("[SysMon:Video] %s: memTags @ 0x%p\n", __func__, memTags);)
     OOP_GetAttr(gfxhidd, aHidd_Gfx_MemoryAttribs, (IPTR *)memTags);
 
-    __sprintf(buffer, AROS_CONST_STRPTR("%ld kB"), (ULONG)(memTags[0].ti_Data / 1024));
+    __sprintf(buffer, "%ld kB", (ULONG)(memTags[0].ti_Data / 1024));
     set(smdata->memorysize[MEMORY_VMEM], MUIA_Text_Contents, buffer);
-    __sprintf(buffer, AROS_CONST_STRPTR("%ld kB"), (ULONG)(memTags[1].ti_Data / 1024));
+    __sprintf(buffer, "%ld kB", (ULONG)(memTags[1].ti_Data / 1024));
     set(smdata->memorysize[MEMORY_VMEMWINDOW], MUIA_Text_Contents, buffer);
 }
 
@@ -93,9 +92,9 @@ VOID UpdateVideoInformation(struct SysMonData * smdata)
     DVMEM(bug("[SysMon:Video] %s: memTags @ 0x%p\n", __func__, memTags);)
     OOP_GetAttr(gfxhidd, aHidd_Gfx_MemoryAttribs, (IPTR *)memTags);
 
-    __sprintf(buffer, AROS_CONST_STRPTR("%ld kB"), (ULONG)(memTags[0].ti_Data / 1024));
+    __sprintf(buffer, "%ld kB", (ULONG)(memTags[0].ti_Data / 1024));
     set(smdata->memoryfree[MEMORY_VMEM], MUIA_Text_Contents, buffer);
-    __sprintf(buffer, AROS_CONST_STRPTR("%ld kB"), (ULONG)(memTags[1].ti_Data / 1024));
+    __sprintf(buffer, "%ld kB", (ULONG)(memTags[1].ti_Data / 1024));
     set(smdata->memoryfree[MEMORY_VMEMWINDOW], MUIA_Text_Contents, buffer);
 }
 

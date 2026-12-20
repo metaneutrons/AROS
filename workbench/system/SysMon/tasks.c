@@ -1,9 +1,8 @@
 /*
-    Copyright �2010-2026, The AROS Development Team. All rights reserved.
+    Copyright �2010-2025, The AROS Development Team. All rights reserved.
 */
 
 #include <aros/config.h>
-#include <aros/text.h>
 
 #define DEBUG 0
 #include <aros/debug.h>
@@ -108,8 +107,8 @@ struct Tasklist_DATA
 #define SETUP_TASKLIST_INST_DATA       struct Tasklist_DATA *data = INST_DATA(CLASS, self)
 #define TaskResBase data->tld_taskresBase
 
-CONST_STRPTR badstr_tmpl = AROS_CONST_STRPTR(" " MUIX_PH MUIX_B "%s");
-CONST_STRPTR badval_tmpl = AROS_CONST_STRPTR(MUIX_PH MUIX_B "%d ");
+CONST_STRPTR badstr_tmpl = " " MUIX_PH MUIX_B "%s";
+CONST_STRPTR badval_tmpl = MUIX_PH MUIX_B "%d ";
 
 static inline int refreshRetVal(int val, int a, int b)
 {
@@ -248,7 +247,7 @@ AROS_UFH3(struct TaskInfo *, TasksListConstructFunction,
             ti->ti_Flags |= TIF_VALID;
             if (curTask->tc_Node.ln_Name)
             {
-                ti->ti_Node.ln_Name = StrDup(AROS_CONST_STRPTR(curTask->tc_Node.ln_Name));
+                ti->ti_Node.ln_Name = StrDup(curTask->tc_Node.ln_Name);
                 break;
             }
         default:

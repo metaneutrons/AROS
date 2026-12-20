@@ -1,9 +1,8 @@
 /*
-    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2014, The AROS Development Team. All rights reserved.
 */
 
 #include <devices/trackdisk.h>
-#include <aros/text.h>
 #include <dos/dos.h>
 #include <prefs/trackdisk.h>
 #include <utility/tagitem.h>
@@ -54,7 +53,7 @@ void ReadTDPrefs(void)
     int i;
     struct TDU_PublicUnit *tdu;
 
-    if (FindResident(AROS_CONST_STRPTR(TD_NAME))) {
+    if (FindResident(TD_NAME)) {
         for (i = 0; i < TD_NUMUNITS; i++) {
             TDPrefs[i].PubFlags = 0;
             TDPrefs[i].RetryCnt = 3;

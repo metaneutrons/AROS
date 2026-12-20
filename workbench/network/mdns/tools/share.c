@@ -64,7 +64,6 @@
 ******************************************************************************/
 
 #include <exec/types.h>
-#include <aros/text.h>
 #include <dos/dos.h>
 #include <dos/rdargs.h>
 #include <proto/exec.h>
@@ -103,12 +102,12 @@ ShareRun(CONST_STRPTR name, CONST_STRPTR word, UWORD port,
 
     txtLength = SDTXTFromItems(txt, (LONG)sizeof(txt), (char **)textv);
     if (txtLength < 0) {
-        SDPrintf(AROS_CONST_STRPTR("Share: TEXT is too long, or an escape is not \\xNN.\n"));
+        SDPrintf("Share: TEXT is too long, or an escape is not \\xNN.\n");
         return 20;
     }
     SDItemsText(items, (LONG)sizeof(items), (char **)textv);
     if ((rc = SDSessionOpen(&session, 0)) != DNSSD_OK) {
-        SDAppPrintError(AROS_CONST_STRPTR("advertise"), rc);
+        SDAppPrintError("advertise", rc);
         return 20;
     }
     if (txtLength != 0) {
@@ -119,7 +118,7 @@ ShareRun(CONST_STRPTR name, CONST_STRPTR word, UWORD port,
     }
     if (rc != DNSSD_OK) {
         SDSessionClose(&session);
-        SDAppPrintError(AROS_CONST_STRPTR("advertise"), rc);
+        SDAppPrintError("advertise", rc);
         return 20;
     }
     while (result < 0 && (why = SDSessionWait(&session)) == SD_WAIT_EVENTS) {
@@ -135,20 +134,20 @@ ShareRun(CONST_STRPTR name, CONST_STRPTR word, UWORD port,
                     as[i] = (char)label[i];
                 }
                 as[i] = '\0';
-                SDPrintf(AROS_CONST_STRPTR("Now sharing \"%s\" (%s) on port %ld.\n"),
+                SDPrintf("Now sharing \"%s\" (%s) on port %ld.\n",
                     as, SDTypeFriendly(type), (LONG)port);
-                SDPrintf(AROS_CONST_STRPTR("Others see it as: %s.%s.local\n"), as, type);
+                SDPrintf("Others see it as: %s.%s.local\n", as, type);
                 if (items[0] != '\0') {
-                    SDPrintf(AROS_CONST_STRPTR("Info advertised:  %s\n"), items);
+                    SDPrintf("Info advertised:  %s\n", items);
                 }
-                SDPrintf(AROS_CONST_STRPTR("\nSharing... press Ctrl-C to stop.\n"));
+                SDPrintf("\nSharing... press Ctrl-C to stop.\n");
             } else if (e->de_Kind == DNSSD_EVENT_END) {
-                SDAppPrintError(AROS_CONST_STRPTR("advertise"), e->de_Result);
+                SDAppPrintError("advertise", e->de_Result);
                 result = 20;
             }
         }
         if (result < 0 && rc != DNSSD_ERR_EMPTY) {
-            SDAppPrintError(AROS_CONST_STRPTR("advertise"), rc);
+            SDAppPrintError("advertise", rc);
             result = 20;
         }
     }
@@ -156,7 +155,7 @@ ShareRun(CONST_STRPTR name, CONST_STRPTR word, UWORD port,
     SDSessionClose(&session);
     if (result < 0) {
         if (!quiet) {
-            SDPrintf(AROS_CONST_STRPTR("Stopped sharing \"%s\".\n"), name);
+            SDPrintf("Stopped sharing \"%s\".\n", name);
         }
         result = 0;
     }
@@ -167,7 +166,7 @@ int
 main(void)
 {
     struct RDArgs *rda;
-    SIPTR args[ARG_COUNT];
+    IPTR args[ARG_COUNT];
     LONG portNum;
     int result;
     int i;
@@ -182,12 +181,12 @@ main(void)
     }
     portNum = (args[ARG_PORT] != 0) ? *((LONG *)args[ARG_PORT]) : 0;
     if (portNum < 1 || portNum > 65535) {
-        SDPrintf(AROS_CONST_STRPTR("Share: PORT must be 1-65535.\n"));
+        SDPrintf("Share: PORT must be 1-65535.\n");
         FreeArgs(rda);
         return 20;
     }
     if (!SDAppOpen()) {
-        SDPrintf(AROS_CONST_STRPTR("Cannot open %s version %ld.\n"), DNSSDNAME, (LONG)DNSSD_VERSION);
+        SDPrintf("Cannot open %s version %ld.\n", DNSSDNAME, (LONG)DNSSD_VERSION);
         FreeArgs(rda);
         return 20;
     }

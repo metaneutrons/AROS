@@ -3,7 +3,6 @@
 */
 
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include <dos/dos.h>
 #include <dos/dosextens.h>
@@ -51,10 +50,10 @@ struct DiskObject *__GetDefaultIconFromName_WB(CONST_STRPTR name, const struct T
 struct DiskObject *__GetDefaultIconFromType_WB(LONG type, const struct TagItem *tags, struct IconBase *IconBase);
 LONG __FindDiskType_WB(STRPTR volname, BPTR lock, struct IconBase *IconBase);
 
-CONST_STRPTR    str_disk __attribute__ ((__section__(".rodata,\"a\" " SECTIONCOMMENT))) = AROS_CONST_STRPTR("disk");
-CONST_STRPTR    str_Disk __attribute__ ((__section__(".rodata,\"a\" " SECTIONCOMMENT))) = AROS_CONST_STRPTR("Disk");
-CONST_STRPTR    str_CDROM __attribute__ ((__section__(".rodata,\"a\" " SECTIONCOMMENT))) = AROS_CONST_STRPTR("CDROM");
-CONST_STRPTR    str_Harddisk __attribute__ ((__section__(".rodata,\"a\" " SECTIONCOMMENT))) = AROS_CONST_STRPTR("Harddisk");
+CONST_STRPTR    str_disk __attribute__ ((__section__(".rodata,\"a\" " SECTIONCOMMENT))) = "disk";
+CONST_STRPTR    str_Disk __attribute__ ((__section__(".rodata,\"a\" " SECTIONCOMMENT))) = "Disk";
+CONST_STRPTR    str_CDROM __attribute__ ((__section__(".rodata,\"a\" " SECTIONCOMMENT))) = "CDROM";
+CONST_STRPTR    str_Harddisk __attribute__ ((__section__(".rodata,\"a\" " SECTIONCOMMENT))) = "Harddisk";
 
 /*** Macros *****************************************************************/
 #define FindDeviceName(buffer, length, volume) (__FindDeviceName_WB((buffer), (length), (volume), DOSBase))
@@ -153,12 +152,12 @@ struct DiskObject *GetFSDeviceIcon(char *FS, const char *Dev, const char *DevCla
             fsDev[0] = '\0';
             strcat(fsDev, FS);
             strncat(fsDev, Dev, devlen - 1);
-            strcat(fsDev, AROS_CSTR(str_disk));
-            if (icon = GetDefaultIconFromName(AROS_CONST_STRPTR(fsDev), tags))
+            strcat(fsDev, str_disk);
+            if (icon = GetDefaultIconFromName(fsDev, tags))
                 return icon;
         }
         sprintf(fsDev, "%s%s", FS, DevClass);
-        if (icon = GetDefaultIconFromName(AROS_CONST_STRPTR(fsDev), tags))
+        if (icon = GetDefaultIconFromName(fsDev, tags))
             return icon;
     }
     if (Dev)
@@ -166,12 +165,12 @@ struct DiskObject *GetFSDeviceIcon(char *FS, const char *Dev, const char *DevCla
         int devlen = strnlen(Dev,32);
         fsDev[0] = '\0';
         strncat(fsDev, Dev, devlen - 1);
-        strcat(fsDev, AROS_CSTR(str_disk));
-        if (icon = GetDefaultIconFromName(AROS_CONST_STRPTR(fsDev), tags))
+        strcat(fsDev, str_disk);
+        if (icon = GetDefaultIconFromName(fsDev, tags))
             return icon;
     }
 
-    if (icon = GetDefaultIconFromName(AROS_CONST_STRPTR(DevClass), tags))
+    if (icon = GetDefaultIconFromName(DevClass, tags))
         return icon;
     return NULL;
 }
@@ -325,22 +324,22 @@ struct DiskObject *__GetDeviceIcon_WB
     {
         if (DevPrefix(name, "RAM") &&
              (name[3] == ':'))
-            return GetDefaultIconFromName(AROS_CONST_STRPTR("RAM"), tags);
+            return GetDefaultIconFromName("RAM", tags);
         if (DevPrefix(name, "RAD"))
-            return GetDefaultIconFromName(AROS_CONST_STRPTR("RAD"), tags);
+            return GetDefaultIconFromName("RAD", tags);
         if (DevPrefix(name, "HOME"))
-            return GetDefaultIconFromName(AROS_CONST_STRPTR("Home"), tags);
+            return GetDefaultIconFromName("Home", tags);
         else if (IsFloppyDevice(name))
-            return GetClassDeviceIcon(name, fsid, FSC_FLOPPY, AROS_CSTR(str_Disk), tags, IconBase);
+            return GetClassDeviceIcon(name, fsid, FSC_FLOPPY, str_Disk, tags, IconBase);
     }
     if (IsUSBDevice(name, devnamelen))
-        return GetDefaultIconFromName(AROS_CONST_STRPTR("USB"), tags);
+        return GetDefaultIconFromName("USB", tags);
     else if (IsDiscDevice(name, devnamelen))
-        return GetClassDeviceIcon(name, fsid, FSC_DISC, AROS_CSTR(str_CDROM), tags, IconBase);
+        return GetClassDeviceIcon(name, fsid, FSC_DISC, str_CDROM, tags, IconBase);
     else if (IsHarddiskDevice(name, devnamelen))
-        return GetClassDeviceIcon(name, fsid, FSC_HARDDISK, AROS_CSTR(str_Harddisk), tags, IconBase);
+        return GetClassDeviceIcon(name, fsid, FSC_HARDDISK, str_Harddisk, tags, IconBase);
 
-    return GetDefaultIconFromName(AROS_CONST_STRPTR("UnknownDevice"), tags);
+    return GetDefaultIconFromName("UnknownDevice", tags);
 }
 
 /* The generic icon of a type if there is no icon yet, with the type forced */
@@ -415,7 +414,7 @@ struct DiskObject *__FindDefaultIcon_WB
                 if (lock != BNULL)
                 {
                     NameFromLock(lock, buffer1, MAXFILENAMELENGTH);
-                    if (strcasecmp(AROS_CSTR(buffer), AROS_CSTR(buffer1)) == 0)
+                    if (strcasecmp(buffer, buffer1) == 0)
                     {
                         icon = GetDefaultIconFromType(WBGARBAGE, iim->iim_Tags);
                     }
@@ -466,15 +465,15 @@ struct DiskObject *__FindDefaultIcon_WB
                     {
                         static const struct { ULONG gid; CONST_STRPTR name; } groupnames[] =
                         {
-                            { GID_SYSTEM,     AROS_CONST_STRPTR("System")     },
-                            { GID_TEXT,       AROS_CONST_STRPTR("Text")       },
-                            { GID_DOCUMENT,   AROS_CONST_STRPTR("Document")   },
-                            { GID_SOUND,      AROS_CONST_STRPTR("Sound")      },
-                            { GID_INSTRUMENT, AROS_CONST_STRPTR("Instrument") },
-                            { GID_MUSIC,      AROS_CONST_STRPTR("Music")      },
-                            { GID_PICTURE,    AROS_CONST_STRPTR("Picture")    },
-                            { GID_ANIMATION,  AROS_CONST_STRPTR("Animation")  },
-                            { GID_MOVIE,      AROS_CONST_STRPTR("Movie")      },
+                            { GID_SYSTEM,     "System"     },
+                            { GID_TEXT,       "Text"       },
+                            { GID_DOCUMENT,   "Document"   },
+                            { GID_SOUND,      "Sound"      },
+                            { GID_INSTRUMENT, "Instrument" },
+                            { GID_MUSIC,      "Music"      },
+                            { GID_PICTURE,    "Picture"    },
+                            { GID_ANIMATION,  "Animation"  },
+                            { GID_MOVIE,      "Movie"      },
                         };
                         CONST_STRPTR name = NULL;
                         ULONG g;

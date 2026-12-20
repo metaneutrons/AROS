@@ -1,9 +1,8 @@
 /*
-    Copyright (C) 2022-2026, The AROS Development Team.
+    Copyright (C) 2022, The AROS Development Team.
 */
 
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #define __STORAGE_NOLIBBASE__
 
@@ -40,11 +39,11 @@ extern OOP_MethodID HWBase;
 extern OOP_MethodID HiddPowerBase;
 #endif
 
-CONST_STRPTR powerwindowclass_name = AROS_CONST_STRPTR("PowerWindow.Class");
+CONST_STRPTR powerwindowclass_name = "PowerWindow.Class";
 
-CONST_STRPTR powerenumfunc_name = AROS_CONST_STRPTR("PowerEnum.Func");
-CONST_STRPTR devicepageclass_name = AROS_CONST_STRPTR("DevicePage.Class");
-CONST_STRPTR genericwindowclass_name = AROS_CONST_STRPTR("GenericWindow.Class");
+CONST_STRPTR powerenumfunc_name = "PowerEnum.Func";
+CONST_STRPTR devicepageclass_name = "DevicePage.Class";
+CONST_STRPTR genericwindowclass_name = "GenericWindow.Class";
 
 static void powerHWEnum(OOP_Object *obj, struct MUI_NListtree_TreeNode *tn)
 {
@@ -58,7 +57,7 @@ void PowerStartup(struct SysexpBase *SysexpBase)
 
     D(bug("[power.sysexp] %s(%p)\n", __func__, SysexpBase));
 
-    PowerBase = GetBase(AROS_CONST_STRPTR("Power.Module"));
+    PowerBase = GetBase("Power.Module");
 
     D(bug("[power.sysexp] %s: PowerBase @ %p\n", __func__, PowerBase));
 
@@ -70,5 +69,5 @@ void PowerStartup(struct SysexpBase *SysexpBase)
     RegisterBase(powerenumfunc_name, powerHWEnum);
     RegisterBase(powerwindowclass_name, PowerWindow_CLASS);
 
-    RegisterClassHandler(AROS_CONST_STRPTR(CLID_Hidd_Power), 90, PowerWindow_CLASS, powerHWEnum, NULL);
+    RegisterClassHandler(CLID_Hidd_Power, 90, PowerWindow_CLASS, powerHWEnum, NULL);
 }

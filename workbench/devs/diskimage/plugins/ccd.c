@@ -26,7 +26,6 @@
 
 #define USED_PLUGIN_API_VERSION 8
 #include <devices/diskimage.h>
-#include <aros/text.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
@@ -172,7 +171,7 @@ APTR CCD_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file, CONST_ST
 		error = ccd_parse_ini_line(line_buffer, &section, &attr, &value);
 		if (error != NO_ERROR) break;
 		if (section) {
-			if (!strncmp(AROS_CSTR(section), "TRACK ", 6)) {
+			if (!strncmp(section, "TRACK ", 6)) {
 				if (!isdigit(section[6]) || StrToLong(&section[6], &track_num) == -1) {
 					error = ERROR_BAD_NUMBER;
 					break;
@@ -205,7 +204,7 @@ APTR CCD_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file, CONST_ST
 			}
 		} else {
 			if (track) {
-				if (!strcmp(AROS_CSTR(attr), "MODE") && value) {
+				if (!strcmp(attr, "MODE") && value) {
 					if (StrToLong(value, &mode) == -1) {
 						error = ERROR_BAD_NUMBER;
 						break;
@@ -228,7 +227,7 @@ APTR CCD_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file, CONST_ST
 							break;
 					}
 					if (error != NO_ERROR) break;
-				} else if (!strcmp(AROS_CSTR(attr), "INDEX 1") && value) {
+				} else if (!strcmp(attr, "INDEX 1") && value) {
 					if (StrToLong(value, &index) == -1) {
 						error = ERROR_BAD_NUMBER;
 						break;
@@ -237,7 +236,7 @@ APTR CCD_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file, CONST_ST
 					if (prev_track && !prev_track->index2) {
 						prev_track->index2 = index;
 					}
-				} else if (!strcmp(AROS_CSTR(attr), "INDEX 2") && value) {
+				} else if (!strcmp(attr, "INDEX 2") && value) {
 					if (StrToLong(value, &index) == -1) {
 						error = ERROR_BAD_NUMBER;
 						break;
@@ -313,7 +312,7 @@ error:
 }
 
 static void strip_file_extension (STRPTR name, CONST_STRPTR ext) {
-	LONG len = strlen(AROS_CSTR(name)) - strlen(AROS_CSTR(ext));
+	LONG len = strlen(name) - strlen(ext);
 	if (len >= 0) {
 		name += len;
 		if (!Stricmp(name, ext)) {
@@ -329,7 +328,7 @@ static LONG ccd_get_img_filename (BPTR file, STRPTR buffer, LONG size) {
 	if (fib) {
 		if (ExamineFH(file, fib)) {
 			Strlcpy(buffer, fib->fib_FileName, size);
-			strip_file_extension(buffer, AROS_CONST_STRPTR(".ccd"));
+			strip_file_extension(buffer, ".ccd");
 			Strlcat(buffer, ".img", size);
 		} else {
 			error = IoErr();
@@ -342,7 +341,7 @@ static LONG ccd_get_img_filename (BPTR file, STRPTR buffer, LONG size) {
 }
 
 static void rtrim (STRPTR string) {
-	int len = strlen(AROS_CSTR(string));
+	int len = strlen(string);
 	int i;
 	for (i = len-1; i >= 0; i--) {
 		if (isspace(string[i])) {
@@ -357,12 +356,12 @@ static LONG ccd_parse_ini_line (STRPTR line, STRPTR *section, STRPTR *attr, STRP
 	int len;
 	*section = *attr = *value = NULL;
 	rtrim(line);
-	len = strlen(AROS_CSTR(line));
+	len = strlen(line);
 	if (line[0] == '[' && line[len-1] == ']') {
 		*section = line+1;
 		line[len-1] = 0;
 	} else {
-		*value = strchr(AROS_CSTR(*attr = line), '=');
+		*value = strchr(*attr = line, '=');
 		if (*value) *(*value)++ = 0;
 	}
 	return NO_ERROR;

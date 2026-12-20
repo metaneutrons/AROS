@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2018-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2018-2023, The AROS Development Team. All rights reserved.
 */
 
 #define INTUITION_NO_INLINE_STDARG
@@ -517,111 +517,7 @@ static BOOL EFI_FormatESP(CONST_STRPTR name, CONST_STRPTR path)
     return success;
 }
 
-#ifdef INSTALL_NATIVE_EFI
-static BOOL EFI_CopyRequired(Object *self, CONST_STRPTR esp, CONST_STRPTR file)
-{
-    TEXT src[256] = { 0 }, dst[256] = { 0 };
-    STRPTR slash;
-
-    if (!AddPart(src, source_Path, sizeof(src)) || !AddPart(src, file, sizeof(src))
-        || !AddPart(dst, esp, sizeof(dst)) || !AddPart(dst, file, sizeof(dst)))
-        return FALSE;
-
-    slash = strrchr(dst, '/');
-    if (slash)
-    {
-        BPTR lock;
-        *slash = 0;
-        lock = RecursiveCreateDir(dst);
-        *slash = '/';
-        if (!lock)
-            return FALSE;
-        UnLock(lock);
-    }
-    LOG_Printf("EFI: %s -> %s", src, dst);
-    return DoMethod(self, MUIM_IC_CopyFile, src, dst) != 0;
-}
-
-/* Only an empty ESP may receive the removable-media fallback path.
- * Treat enumeration errors as occupied. */
-static BOOL EFI_IsEmpty(CONST_STRPTR esp)
-{
-    struct FileInfoBlock *fib = AllocDosObject(DOS_FIB, NULL);
-    BPTR lock = Lock(esp, SHARED_LOCK);
-    BOOL empty = FALSE;
-
-    if (lock && fib && Examine(lock, fib))
-        empty = !ExNext(lock, fib) && IoErr() == ERROR_NO_MORE_ENTRIES;
-    if (lock)
-        UnLock(lock);
-    if (fib)
-        FreeDosObject(DOS_FIB, fib);
-    return empty;
-}
-
-static BOOL EFI_CreateVendorDir(STRPTR path, ULONG size, CONST_STRPTR esp)
-{
-    BPTR lock;
-
-    if (!AddPart(path, esp, size) || !AddPart(path, "EFI", size))
-        return FALSE;
-    lock = RecursiveCreateDir(path);
-    if (!lock)
-        return FALSE;
-    UnLock(lock);
-
-    /* Fail rather than replace an existing vendor installation. */
-    if (!AddPart(path, "AROS", size))
-        return FALSE;
-    lock = CreateDir(path);
-    if (!lock)
-        return FALSE;
-    UnLock(lock);
-    return TRUE;
-}
-
-static void EFI_CopyBootFiles(Class * CLASS, Object *self, CONST_STRPTR esp)
-{
-    struct InstallStage_DATA *data = INST_DATA(CLASS, self);
-    static CONST_STRPTR const payload[] = {
-#include "efi_files.h"
-        "aros.cfg",
-        NULL
-    };
-    TEXT vendor[128] = { 0 };
-    CONST_STRPTR dest = esp;
-    CONST_STRPTR loader = "EFI/BOOT/" EFI_STUB_FILE;
-    int i;
-
-    if (!EFI_IsEmpty(esp))
-    {
-        if (!EFI_CreateVendorDir(vendor, sizeof(vendor), esp))
-        {
-            LOG_Printf("ERROR: cannot create a new EFI/AROS directory on %s", esp);
-            data->inst_success = MUIV_Inst_Failed;
-            return;
-        }
-        dest = vendor;
-        loader = "EFI/AROS/" EFI_STUB_FILE;
-    }
-
-    /* Publish the executable last, after its complete payload. */
-    for (i = 0; data->inst_success == MUIV_Inst_InProgress; i++)
-    {
-        CONST_STRPTR file = payload[i] ? payload[i] : loader;
-        if (!EFI_CopyRequired(self, payload[i] ? dest : esp, file))
-        {
-            LOG_Printf("ERROR: required EFI file '%s' was not installed", file);
-            if (data->inst_success == MUIV_Inst_InProgress)
-                data->inst_success = MUIV_Inst_Failed;
-            return;
-        }
-        if (!payload[i])
-            return;
-    }
-}
-#else
-static void EFI_CopyBootFiles(Class * CLASS, Object *self, CONST_STRPTR espDev)
+static void EFI_DoInstall(Class * CLASS, Object * self)
 {
     struct InstallStage_DATA *data = INST_DATA(CLASS, self);
     CONST_STRPTR efi_dirs[] = {
@@ -641,41 +537,12 @@ static void EFI_CopyBootFiles(Class * CLASS, Object *self, CONST_STRPTR espDev)
         "startup.nsh",
         NULL
     };
-    TEXT srcFile[256], dstFile[256];
-    BPTR lock;
-    int i;
-
-    CopyDirArray(CLASS, self, source_Path, espDev, efi_dirs, NULL);
-
-    for (i = 0; efi_files[i]
-        && (data->inst_success == MUIV_Inst_InProgress); i++)
-    {
-        strcpy(srcFile, source_Path);
-        AddPart(srcFile, efi_files[i], sizeof(srcFile));
-        sprintf(dstFile, "%s%s", espDev, efi_files[i]);
-
-        if ((lock = Lock(srcFile, SHARED_LOCK)) == BNULL)
-        {
-            LOG_Printf("EFI: '%s' is not on the install medium - skipped",
-                srcFile);
-            continue;
-        }
-        UnLock(lock);
-
-        LOG_Printf("EFI: %s -> %s", srcFile, dstFile);
-        DoMethod(self, MUIM_IC_CopyFile, srcFile, dstFile);
-    }
-}
-
-#endif
-
-static void EFI_DoInstall(Class * CLASS, Object * self)
-{
-    struct InstallStage_DATA *data = INST_DATA(CLASS, self);
     TEXT espName[64], espDev[66];
-    TEXT dstFile[256];
+    TEXT srcFile[256], dstFile[256];
     BOOL formatted = FALSE;
     IPTR option = FALSE;
+    BPTR lock;
+    int i;
 
     if (!BOOTLOADER_ESPInfo(espName, sizeof(espName), &formatted))
     {
@@ -690,14 +557,6 @@ static void EFI_DoInstall(Class * CLASS, Object * self)
         formatted ? "formatted" : "unformatted");
 
     OPTOGET(optObjCheckFormatESP, MUIA_Selected, &option);
-#ifdef INSTALL_NATIVE_EFI
-    if (option && formatted)
-    {
-        LOG_Printf("ERROR: refusing to format a mounted ESP");
-        data->inst_success = MUIV_Inst_Failed;
-        return;
-    }
-#endif
     if (option)
     {
         LOG_Printf("EFI: formatting %s", espDev);
@@ -730,7 +589,26 @@ static void EFI_DoInstall(Class * CLASS, Object * self)
     }
 
     SET(data->label, MUIA_Text_Contents, __(MSG_COPYBOOT));
-    EFI_CopyBootFiles(CLASS, self, espDev);
+    CopyDirArray(CLASS, self, source_Path, espDev, efi_dirs, NULL);
+
+    for (i = 0; efi_files[i]
+        && (data->inst_success == MUIV_Inst_InProgress); i++)
+    {
+        strcpy(srcFile, source_Path);
+        AddPart(srcFile, efi_files[i], sizeof(srcFile));
+        sprintf(dstFile, "%s%s", espDev, efi_files[i]);
+
+        if ((lock = Lock(srcFile, SHARED_LOCK)) == BNULL)
+        {
+            LOG_Printf("EFI: '%s' is not on the install medium - skipped",
+                srcFile);
+            continue;
+        }
+        UnLock(lock);
+
+        LOG_Printf("EFI: %s -> %s", srcFile, dstFile);
+        DoMethod(self, MUIM_IC_CopyFile, srcFile, dstFile);
+    }
 }
 
 #endif /* INSTALL_BL_EFI */

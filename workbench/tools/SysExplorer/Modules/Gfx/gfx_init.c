@@ -5,7 +5,6 @@
 */
 
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include <proto/sysexp.h>
 #include <proto/oop.h>
@@ -29,9 +28,9 @@ OOP_AttrBase HiddDisplayAttrBase;
 
 const struct OOP_ABDescr gfx_abd[] =
 {
-    {AROS_CONST_STRPTR(IID_Hidd),          &HiddAttrBase    },
-    {AROS_CONST_STRPTR(IID_Hidd_Gfx),      &HiddGfxAttrBase },
-    {AROS_CONST_STRPTR(IID_Hidd_Display),  &HiddDisplayAttrBase },
+    {IID_Hidd,          &HiddAttrBase    },
+    {IID_Hidd_Gfx,      &HiddGfxAttrBase },
+    {IID_Hidd_Display,  &HiddDisplayAttrBase },
     {NULL,              NULL             }
 };
 

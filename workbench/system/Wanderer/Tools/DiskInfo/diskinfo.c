@@ -1,12 +1,11 @@
 /*
-    Copyright (C) 2005-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2005-2023, The AROS Development Team. All rights reserved.
 */
 
 #define MUIMASTER_YES_INLINE_STDARG
 
 #define DEBUG 0
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include <exec/types.h>
 #include <utility/tagitem.h>
@@ -91,47 +90,47 @@ static ULONG dt[] =
 
 static CONST_STRPTR disktypelist[] =
 {
-    AROS_CONST_STRPTR("No Disk"),
-    AROS_CONST_STRPTR("Unreadable"),
-    AROS_CONST_STRPTR("Not DOS"),
-    AROS_CONST_STRPTR("KickStart"),
+    "No Disk",
+    "Unreadable",
+    "Not DOS",
+    "KickStart",
 
-    AROS_CONST_STRPTR("OFS"),
-    AROS_CONST_STRPTR("FFS"),
-    AROS_CONST_STRPTR("OFS-Intl"),
-    AROS_CONST_STRPTR("FFS-Intl"),
-    AROS_CONST_STRPTR("OFS-DC"),
-    AROS_CONST_STRPTR("FFS-DC"),
+    "OFS",
+    "FFS",
+    "OFS-Intl",
+    "FFS-Intl",
+    "OFS-DC",
+    "FFS-DC",
 
-    AROS_CONST_STRPTR("muFS OFS"),
-    AROS_CONST_STRPTR("muFS FFS"),
-    AROS_CONST_STRPTR("muFS OFS-Intl"),
-    AROS_CONST_STRPTR("muFS FFS-Intl"),
-    AROS_CONST_STRPTR("muFS OFS-DC"),
-    AROS_CONST_STRPTR("muFS FFS-DC"),
+    "muFS OFS",
+    "muFS FFS",
+    "muFS OFS-Intl",
+    "muFS FFS-Intl",
+    "muFS OFS-DC",
+    "muFS FFS-DC",
 
-    AROS_CONST_STRPTR("PFS Floppy"),
-    AROS_CONST_STRPTR("PFS1"),
-    AROS_CONST_STRPTR("PFS2"),
-    AROS_CONST_STRPTR("PFS3"),
-    AROS_CONST_STRPTR("muFS PFS2"),
+    "PFS Floppy",
+    "PFS1",
+    "PFS2",
+    "PFS3",
+    "muFS PFS2",
 
-    AROS_CONST_STRPTR("SFS BE"),
-    AROS_CONST_STRPTR("SFS LE"),
+    "SFS BE",
+    "SFS LE",
    
-    AROS_CONST_STRPTR("MSDOS"),
-    AROS_CONST_STRPTR("FAT12"),
-    AROS_CONST_STRPTR("FAT16"),
-    AROS_CONST_STRPTR("FAT32"),
-    AROS_CONST_STRPTR("NTFS"),
+    "MSDOS",
+    "FAT12",
+    "FAT16",
+    "FAT32",
+    "NTFS",
 
-    AROS_CONST_STRPTR("Ext2 FS"),
+    "Ext2 FS",
 
-    AROS_CONST_STRPTR("CD-ROM"),
-    AROS_CONST_STRPTR("High Sierra CDFS"),
-    AROS_CONST_STRPTR("ISO9660 CDFS"),
-    AROS_CONST_STRPTR("ISO9660 + RockRidge CDFS"),
-    AROS_CONST_STRPTR("ISO9660 + Joliet CDFS")
+    "CD-ROM",
+    "High Sierra CDFS",
+    "ISO9660 CDFS",
+    "ISO9660 + RockRidge CDFS",
+    "ISO9660 + Joliet CDFS"
 };
 
 /*** Instance data **********************************************************/
@@ -160,7 +159,7 @@ void GetFSNameFromID(ULONG fsid, STRPTR *fsname_ptr)
     {
         if (fsid == dt[i])
         {
-            int fsnamlen = strlen(AROS_CSTR(disktypelist[i]));
+            int fsnamlen = strlen(disktypelist[i]);
             if (*fsname_ptr)
                 FreeVec(*fsname_ptr);
             if ((*fsname_ptr = AllocVec(fsnamlen + 1, MEMF_ANY)) != NULL)
@@ -246,19 +245,19 @@ Object *DiskInfo__OM_NEW
         return NULL;
     }
 
-    int volname_len = strlen(AROS_CSTR(volname));
+    int volname_len = strlen(volname);
     if ((volicon = AllocVec(volname_len + 5, MEMF_CLEAR)) == NULL)
     {
         if (pubscrn) DisplayBeep(pubscrn);
         SetIoErr(ERROR_DEVICE_NOT_MOUNTED);
         return NULL;
     }
-    strcpy(volicon, AROS_CSTR(volname));
+    strcpy(volicon, volname);
     strcat(volicon, "disk");
-    volname[strlen(AROS_CSTR(volname))-1] = '\0';
+    volname[strlen(volname)-1] = '\0';
     D(bug("[DiskInfo] %s: Volume '%s'\n", __func__, volname));
 
-    volname[strlen(AROS_CSTR(volname))] = ':';
+    volname[strlen(volname)] = ':';
 
     /* Extract volume info from InfoData */
     if (Info(initial, &id) == DOSTRUE)
@@ -267,8 +266,8 @@ Object *DiskInfo__OM_NEW
         GetFSNameFromID(id.id_DiskType, &filesystem);
         if (!filesystem)
         {
-            filesystem = AllocVec(strlen(AROS_CSTR(unknown)) + 1, MEMF_ANY|MEMF_CLEAR);
-            CopyMem(unknown, filesystem, strlen(AROS_CSTR(unknown)));
+            filesystem = AllocVec(strlen(unknown) + 1, MEMF_ANY|MEMF_CLEAR);
+            CopyMem(unknown, filesystem, strlen(unknown));
         }
 
         FormatSize(blocksize, sizeof blocksize, id.id_BytesPerBlock);
@@ -333,8 +332,8 @@ Object *DiskInfo__OM_NEW
 
     if (!filesystem)
     {
-        filesystem = AllocVec(strlen(AROS_CSTR(unknown)) + 1, MEMF_ANY);
-        CopyMem(unknown, filesystem, strlen(AROS_CSTR(unknown)));
+        filesystem = AllocVec(strlen(unknown) + 1, MEMF_ANY);
+        CopyMem(unknown, filesystem, strlen(unknown));
     }
 
     /* Create application and window objects -------------------------------*/
@@ -527,7 +526,7 @@ Object *DiskInfo__OM_NEW
     data->dki_VolumeUsed    = volusedobj;
     data->dki_VolumeFree    = volfreeobj;
 
-    data->dki_DOSDev        = AllocVec(strlen(AROS_CSTR(dosdevname)) +2, MEMF_CLEAR);
+    data->dki_DOSDev        = AllocVec(strlen(dosdevname) +2, MEMF_CLEAR);
     sprintf(data->dki_DOSDev, "%s:", dosdevname);
 
     data->dki_DOSDevInfo = deviceinfo;

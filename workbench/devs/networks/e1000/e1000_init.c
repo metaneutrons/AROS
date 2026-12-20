@@ -20,7 +20,6 @@
 */
 
 #include <exec/types.h>
-#include <aros/text.h>
 #include <exec/resident.h>
 #include <exec/io.h>
 #include <exec/errors.h>
@@ -110,7 +109,7 @@ struct pci_device_ids e1000_devices[] =
 /* Keep order the same as order of IDs in struct e1000Base! */
 static CONST_STRPTR const GM_UNIQUENAME(AttrBaseIDs)[] =
 {
-    AROS_CONST_STRPTR(IID_Hidd_PCIDevice),
+    IID_Hidd_PCIDevice,
     NULL
 };
 #endif
@@ -118,9 +117,9 @@ static CONST_STRPTR const GM_UNIQUENAME(AttrBaseIDs)[] =
 #if defined(__OOP_NOMETHODBASES__)
 static CONST_STRPTR const GM_UNIQUENAME(MethBaseIDs)[] =
 {
-    AROS_CONST_STRPTR(IID_Hidd_PCI),
-    AROS_CONST_STRPTR(IID_Hidd_PCIDevice),
-    AROS_CONST_STRPTR(IID_Hidd_PCIDriver),
+    IID_Hidd_PCI,
+    IID_Hidd_PCIDevice,
+    IID_Hidd_PCIDriver,
     NULL
 };
 #endif
@@ -149,7 +148,7 @@ AROS_UFH3(void, GM_UNIQUENAME(PCI_Enumerator),
             D(bug("[e1000] %s: Found %s e1000 NIC, ProductID = %04x\n", __func__, e1000_devices[devid_count].devicename, DeviceID));
 
             if (HIDD_PCIDevice_Obtain(pciDevice,
-                    AROS_CONST_STRPTR(LIBBASE->e1kb_Device.dd_Library.lib_Node.ln_Name)) != NULL)
+                    LIBBASE->e1kb_Device.dd_Library.lib_Node.ln_Name) != NULL)
             {
                 D(bug("[e1000] %s: Device is already owned!\n", __func__));
                 break;
@@ -187,9 +186,9 @@ static int GM_UNIQUENAME(Init)(LIBBASETYPEPTR LIBBASE)
     }
 
     NEWLIST(&LIBBASE->e1kb_Units);
-    LIBBASE->e1kb_ExecLockBase = OpenResource(AROS_CONST_STRPTR("execlock.resource"));
+    LIBBASE->e1kb_ExecLockBase = OpenResource("execlock.resource");
 #if defined(__OOP_NOLIBBASE__)
-    if ((LIBBASE->e1kb_OOPBase = OpenLibrary(AROS_CONST_STRPTR("oop.library"),0)) == NULL)
+    if ((LIBBASE->e1kb_OOPBase = OpenLibrary("oop.library",0)) == NULL)
     {
         return FALSE;
     }
@@ -211,7 +210,7 @@ static int GM_UNIQUENAME(Init)(LIBBASETYPEPTR LIBBASE)
     }
 #endif
  
-    LIBBASE->e1kb_PCI = OOP_NewObject(NULL, AROS_CONST_STRPTR(CLID_Hidd_PCI), NULL);
+    LIBBASE->e1kb_PCI = OOP_NewObject(NULL, CLID_Hidd_PCI, NULL);
     if (LIBBASE->e1kb_PCI)
     {
         D(bug("[e1000] %s: PCI Subsystem HIDD object @ %p\n", __func__, LIBBASE->e1kb_PCI));

@@ -6,7 +6,6 @@
 //
 
 #include "pmpriv.h"
-#include <aros/text.h>
 
 UWORD PM_ItemHeight(struct PM_Window *a, struct PopupMenu *pm)
 {
@@ -58,7 +57,7 @@ UWORD PM_ItemWidth(struct PM_Window *a, struct PopupMenu *pm)
             IPTR args[] = {(IPTR)pm->TitleID, 123};
             if(GET_TXTMODE(pm)==NPX_TXTLOCALE) title=(STRPTR)CallHookA(a->p->LocaleHook, (Object *)pm, args);
 
-            if(title) tmp=TextLength(&tmprp,title,strlen(AROS_CSTR(title)));
+            if(title) tmp=TextLength(&tmprp,title,strlen(title));
         }
     }
 

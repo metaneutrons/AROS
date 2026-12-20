@@ -6,7 +6,6 @@
 */
 
 #include <exec/types.h>
-#include <aros/text.h>
 #include <proto/locale.h>
 
 #include "locale.h"
@@ -53,10 +52,10 @@ static struct Catalog *catalog;
 CONST_STRPTR _(ULONG id)
 {
     if (id >= MSG_COUNT)
-        return AROS_CONST_STRPTR("");
+        return "";
     if (LocaleBase != NULL && catalog != NULL)
         return GetCatalogStr(catalog, id, builtin[id]);
-    return AROS_CONST_STRPTR(builtin[id]);
+    return builtin[id];
 }
 
 VOID Locale_Initialize(VOID)

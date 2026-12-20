@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2004-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2004-2016, The AROS Development Team. All rights reserved.
 
     Desc: File Identifier/starter
 */
@@ -56,7 +56,6 @@ typedef unsigned long IPTR;
 #include <proto/alib.h>
 #endif
 #include <proto/dos.h>
-#include <aros/text.h>
 #include <proto/datatypes.h>
 #include <datatypes/datatypes.h>
 
@@ -87,7 +86,7 @@ int main(void)
 {
     int            rc              = RETURN_OK;
     struct RDArgs *rdargs          = NULL;
-    SIPTR           args[ARG_COUNT] = { 0 };
+    IPTR           args[ARG_COUNT] = { 0 };
 
     if ((rdargs = ReadArgs(template, args, NULL)) != NULL)
     {
@@ -127,7 +126,7 @@ static LONG identify(CONST_STRPTR filename, BOOL verbose)
 
             if (!verbose)
             {
-                Printf(AROS_CONST_STRPTR("%s:\t%s/%s\n"), filename, gid_str, dth->dth_Name);
+                Printf("%s:\t%s/%s\n", filename, gid_str, dth->dth_Name);
             }
             else
             {
@@ -136,9 +135,9 @@ static LONG identify(CONST_STRPTR filename, BOOL verbose)
                 
                 Printf
                 (
-                    AROS_CONST_STRPTR("File:        %s\n"
+                    "File:        %s\n"
                     "Type:        %s/%s\t(GID: %.4s, ID: %.4s)\n"
-                    "DT Basename: %s\n\n"),
+                    "DT Basename: %s\n\n",
                     filename, gid_str, dth->dth_Name,
                     (CONST_STRPTR) &gid, (CONST_STRPTR) &id,
                     dth->dth_BaseName
@@ -150,7 +149,7 @@ static LONG identify(CONST_STRPTR filename, BOOL verbose)
         else
         {
             FPrintf(ErrorOutput(),
-                AROS_CONST_STRPTR(PROG_NAME ": Could not obtain datatype for file.\n"));
+                PROG_NAME ": Could not obtain datatype for file.\n");
             rc = RETURN_FAIL;
         }
 

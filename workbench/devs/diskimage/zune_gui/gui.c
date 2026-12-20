@@ -28,7 +28,6 @@
 #define __DISKIMAGE_STDLIBBASE__
 
 #include "diskimagegui.h"
-#include <aros/text.h>
 #include <proto/exec.h>
 #include <proto/intuition.h>
 #include <proto/muimaster.h>
@@ -43,16 +42,16 @@ BOOL translate_gui = TRUE;
 
 static struct NewMenu main_newmenu[] = {
 	{ NM_TITLE, STR_ID(-1),                         NULL, 0, 0, MENU_ID(0)                 },
-	{ NM_ITEM,  STR_ID(MSG_PROJECT_ABOUT),          AROS_CONST_STRPTR("?"),  0, 0, MENU_ID(MID_ABOUT)         },
+	{ NM_ITEM,  STR_ID(MSG_PROJECT_ABOUT),          "?",  0, 0, MENU_ID(MID_ABOUT)         },
 	{ NM_ITEM,  NM_BARLABEL,                        NULL, 0, 0, MENU_ID(0)                 },
-	{ NM_ITEM,  STR_ID(MSG_PROJECT_HIDE),           AROS_CONST_STRPTR("H"),  0, 0, MENU_ID(MID_HIDE)          },
-	{ NM_ITEM,  STR_ID(MSG_PROJECT_ICONIFY),        AROS_CONST_STRPTR("I"),  0, 0, MENU_ID(MID_ICONIFY)       },
+	{ NM_ITEM,  STR_ID(MSG_PROJECT_HIDE),           "H",  0, 0, MENU_ID(MID_HIDE)          },
+	{ NM_ITEM,  STR_ID(MSG_PROJECT_ICONIFY),        "I",  0, 0, MENU_ID(MID_ICONIFY)       },
 //	{ NM_ITEM,  STR_ID(MSG_PROJECT_SNAPSHOT),       NULL, 0, 0, MENU_ID(MID_SNAPSHOT)      },
 	{ NM_ITEM,  NM_BARLABEL,                        NULL, 0, 0, MENU_ID(0)                 },
-	{ NM_ITEM,  STR_ID(MSG_PROJECT_QUIT),           AROS_CONST_STRPTR("Q"),  0, 0, MENU_ID(MID_QUIT)          },
+	{ NM_ITEM,  STR_ID(MSG_PROJECT_QUIT),           "Q",  0, 0, MENU_ID(MID_QUIT)          },
 	{ NM_TITLE, STR_ID(MSG_SETTINGS_MENU),          NULL, 0, 0, MENU_ID(0)                 },
 	{ NM_ITEM,  STR_ID(MSG_SETTINGS_CHANGETEMPDIR), NULL, 0, 0, MENU_ID(MID_CHANGETEMPDIR) },
-	{ NM_ITEM,  STR_ID(MSG_SETTINGS_PLUGINS),       AROS_CONST_STRPTR("P"),  0, 0, MENU_ID(MID_PLUGINS)       },
+	{ NM_ITEM,  STR_ID(MSG_SETTINGS_PLUGINS),       "P",  0, 0, MENU_ID(MID_PLUGINS)       },
 	{ NM_ITEM,  NM_BARLABEL,                        NULL, 0, 0, MENU_ID(0)                 },
 	{ NM_ITEM,  STR_ID(MSG_SETTINGS_SAVE),          NULL, 0, 0, MENU_ID(MID_SAVESETTINGS)  },
 	{ NM_END,   STR_ID(-1),                         NULL, 0, 0, MENU_ID(0)                 }
@@ -89,11 +88,11 @@ BOOL CreateGUI (void) {
 	if (translate_gui) {
 		translate_gui = FALSE;
 		TranslateMenus(&LocaleInfo, main_newmenu);
-		main_newmenu[0].nm_Label = AROS_CONST_STRPTR(PROGNAME);
+		main_newmenu[0].nm_Label = PROGNAME;
 		TranslateArray(&LocaleInfo, device_types_array);
 	}
 	
-	popkey = TTString(Icon, AROS_CONST_STRPTR("CX_POPKEY"), NULL);
+	popkey = TTString(Icon, "CX_POPKEY", NULL);
 	if (!popkey || !TrimStr(popkey)[0]) {
 		popkey = NULL;
 	}
@@ -112,7 +111,7 @@ BOOL CreateGUI (void) {
 		MUIA_Application_Description,			GetString(&LocaleInfo, MSG_APPDESCRIPTION),
 		MUIA_Application_Version,				&verstag[1],
 		MUIA_Application_SingleTask,			TRUE,
-		MUIA_Application_BrokerPri,				TTInteger(Icon, AROS_CONST_STRPTR("CX_PRIORITY"), 0),
+		MUIA_Application_BrokerPri,				TTInteger(Icon, "CX_PRIORITY", 0),
 		MUIA_Application_BrokerHook,			&BrokerHook,
 		MUIA_Application_Base,					(IPTR)"DISKIMAGE",
 		MUIA_Application_DiskObject,			Icon,
@@ -126,27 +125,27 @@ BOOL CreateGUI (void) {
 				Child,							HGroup,
 					GroupFrame,
 					Child,						Gui.gad[GID_INSERT] = MakeImageButton(
-												AROS_CONST_STRPTR("Insert"),
+												"Insert",
 												GetString(&LocaleInfo, MSG_INSERT_GAD),
 												TRUE,
 												image_path[0]),
 					Child,						Gui.gad[GID_EJECT] = MakeImageButton(
-												AROS_CONST_STRPTR("Eject"),
+												"Eject",
 												GetString(&LocaleInfo, MSG_EJECT_GAD),
 												TRUE,
 												image_path[1]),
 					Child,						Gui.gad[GID_WRITEPROTECT] = MakeImageButton(
-												AROS_CONST_STRPTR("Protect"),
+												"Protect",
 												GetString(&LocaleInfo, MSG_WRITEPROTECT_GAD),
 												TRUE,
 												image_path[2]),
 					Child,						Gui.gad[GID_SETDEVICETYPE] = MakeImageButton(
-												AROS_CONST_STRPTR("Prefs"),
+												"Prefs",
 												GetString(&LocaleInfo, MSG_SETDEVICETYPE_GAD),
 												TRUE,
 												image_path[3]),
 					Child,						Gui.gad[GID_REFRESH] = MakeImageButton(
-												AROS_CONST_STRPTR("Refresh"),
+												"Refresh",
 												GetString(&LocaleInfo, MSG_REFRESH_GAD),
 												FALSE,
 												image_path[4]),

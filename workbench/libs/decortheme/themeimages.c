@@ -9,7 +9,6 @@
 */
 
 #include <proto/exec.h>
-#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/decorator.h>
 
@@ -101,12 +100,12 @@ static BOOL ThemeFileExists(STRPTR path, CONST_STRPTR name)
 {
     STRPTR  buffer;
     BPTR    lock;
-    LONG    len = strlen(AROS_CSTR(path)) + strlen(AROS_CSTR(name)) + 2;
+    LONG    len = strlen(path) + strlen(name) + 2;
 
     buffer = AllocVec(len, MEMF_ANY | MEMF_CLEAR);
     if (!buffer)
         return FALSE;
-    strcpy(buffer, AROS_CSTR(path));
+    strcpy(buffer, path);
     AddPart(buffer, name, len);
 
     lock = Lock(buffer, ACCESS_READ);
@@ -241,16 +240,16 @@ static struct DecorImage *LoadThemeImage(STRPTR path, struct ThemeImageSizes *ti
     {
         snprintf(dir, sizeof(dir), THEMEIMAGE_DIR "/%lupt", (unsigned long)tis->size[i]);
 
-        if ((di = LoadStateFiles(path, dir, name, AROS_CONST_STRPTR("mf"), cols, rows)) != NULL)
+        if ((di = LoadStateFiles(path, dir, name, "mf", cols, rows)) != NULL)
             break;
-        if ((di = LoadStateFiles(path, dir, name, AROS_CONST_STRPTR("mb"), cols, rows)) != NULL)
+        if ((di = LoadStateFiles(path, dir, name, "mb", cols, rows)) != NULL)
             break;
         snprintf(file, sizeof(file), "%s/%s.mim", dir, name);
         if ((di = LoadThemeFile(path, file, cols, rows)) != NULL)
             break;
-        if ((di = LoadSingleFile(path, dir, name, AROS_CONST_STRPTR("mbr"), cols, rows)) != NULL)
+        if ((di = LoadSingleFile(path, dir, name, "mbr", cols, rows)) != NULL)
             break;
-        di = LoadSingleFile(path, dir, name, AROS_CONST_STRPTR("mi1"), cols, rows);
+        di = LoadSingleFile(path, dir, name, "mi1", cols, rows);
     }
 
     return di;
@@ -296,35 +295,35 @@ struct DecorImages * LoadImages(struct DecorConfig * dc)
 
     FindThemeImageSizes(path, dc->ImageSize, &tis);
 
-    di->img_sdepth = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("ScrDepth"), 2, 1);
-    di->img_stitlebar = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("ScrBar"), 1, 1);
-    di->img_sbarlogo = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("ScrBarLogo"), 1, 1);
+    di->img_sdepth = LoadThemeImage(path, &tis, "ScrDepth", 2, 1);
+    di->img_stitlebar = LoadThemeImage(path, &tis, "ScrBar", 1, 1);
+    di->img_sbarlogo = LoadThemeImage(path, &tis, "ScrBarLogo", 1, 1);
 
-    di->img_size = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("WinSize"), wgsubimagecols, 1);
-    di->img_close = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("WinClose"), wgsubimagecols, 1);
-    di->img_depth = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("WinDepth"), wgsubimagecols, 1);
-    di->img_zoom = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("WinZoom"), wgsubimagecols, 1);
-    di->img_mui = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("WinMUI"), wgsubimagecols, 1);
-    di->img_popup = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("WinPopUp"), wgsubimagecols, 1);
-    di->img_snapshot = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("WinSnapshot"), wgsubimagecols, 1);
-    di->img_iconify = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("WinIconify"), wgsubimagecols, 1);
-    di->img_lock = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("WinLock"), wgsubimagecols, 1);
-    di->img_up = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("ArrowUp"), wgsubimagecols, 1);
-    di->img_down = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("ArrowDown"), wgsubimagecols, 1);
-    di->img_left = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("ArrowLeft"), wgsubimagecols, 1);
-    di->img_right = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("ArrowRight"), wgsubimagecols, 1);
-    di->img_winbar_normal = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("WinBar"), 1, 2);
-    di->img_border_normal = LoadThemeImageState(path, &tis, AROS_CONST_STRPTR("WinBorder"), 0);
-    di->img_border_deactivated = LoadThemeImageState(path, &tis, AROS_CONST_STRPTR("WinBorder"), 1);
-    di->img_verticalcontainer = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("PropBackVert"), 2, 1);
-    di->img_verticalknob = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("PropKnobVert"), 3, 1);
-    di->img_horizontalcontainer = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("PropBackHoriz"), 1, 2);
-    di->img_horizontalknob = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("PropKnobHoriz"), 1, 3);
+    di->img_size = LoadThemeImage(path, &tis, "WinSize", wgsubimagecols, 1);
+    di->img_close = LoadThemeImage(path, &tis, "WinClose", wgsubimagecols, 1);
+    di->img_depth = LoadThemeImage(path, &tis, "WinDepth", wgsubimagecols, 1);
+    di->img_zoom = LoadThemeImage(path, &tis, "WinZoom", wgsubimagecols, 1);
+    di->img_mui = LoadThemeImage(path, &tis, "WinMUI", wgsubimagecols, 1);
+    di->img_popup = LoadThemeImage(path, &tis, "WinPopUp", wgsubimagecols, 1);
+    di->img_snapshot = LoadThemeImage(path, &tis, "WinSnapshot", wgsubimagecols, 1);
+    di->img_iconify = LoadThemeImage(path, &tis, "WinIconify", wgsubimagecols, 1);
+    di->img_lock = LoadThemeImage(path, &tis, "WinLock", wgsubimagecols, 1);
+    di->img_up = LoadThemeImage(path, &tis, "ArrowUp", wgsubimagecols, 1);
+    di->img_down = LoadThemeImage(path, &tis, "ArrowDown", wgsubimagecols, 1);
+    di->img_left = LoadThemeImage(path, &tis, "ArrowLeft", wgsubimagecols, 1);
+    di->img_right = LoadThemeImage(path, &tis, "ArrowRight", wgsubimagecols, 1);
+    di->img_winbar_normal = LoadThemeImage(path, &tis, "WinBar", 1, 2);
+    di->img_border_normal = LoadThemeImageState(path, &tis, "WinBorder", 0);
+    di->img_border_deactivated = LoadThemeImageState(path, &tis, "WinBorder", 1);
+    di->img_verticalcontainer = LoadThemeImage(path, &tis, "PropBackVert", 2, 1);
+    di->img_verticalknob = LoadThemeImage(path, &tis, "PropKnobVert", 3, 1);
+    di->img_horizontalcontainer = LoadThemeImage(path, &tis, "PropBackHoriz", 1, 2);
+    di->img_horizontalknob = LoadThemeImage(path, &tis, "PropKnobHoriz", 1, 3);
 
-    di->img_menu = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("MenuBack"), 1, 1);
-    di->img_amigakey = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("MenuAmigaKey"), 1, 1);
-    di->img_menucheck = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("MenuCheck"), 1, 1);
-    di->img_submenu = LoadThemeImage(path, &tis, AROS_CONST_STRPTR("MenuSubMenu"), 1, 1);
+    di->img_menu = LoadThemeImage(path, &tis, "MenuBack", 1, 1);
+    di->img_amigakey = LoadThemeImage(path, &tis, "MenuAmigaKey", 1, 1);
+    di->img_menucheck = LoadThemeImage(path, &tis, "MenuCheck", 1, 1);
+    di->img_submenu = LoadThemeImage(path, &tis, "MenuSubMenu", 1, 1);
 
     return di;
 }

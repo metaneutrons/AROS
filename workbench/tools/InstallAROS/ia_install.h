@@ -1,7 +1,7 @@
 #ifndef IA_INSTALL_H
 #define IA_INSTALL_H
 /*
-    Copyright (C) 2003-2026, The AROS Development Team. All rights reserved.
+    Copyright © 2003-2023, The AROS Development Team. All rights reserved.
     $Id$
 */
 
@@ -25,10 +25,6 @@
 #define WORK_VOL_NAME         "Work"
 #define USB_SYS_VOL_NAME      "AROS Live Drive"
 #define USB_WORK_VOL_NAME     "Briefcase"
-
-/* Index in the filesystem cycle. FFS and SFS keep their historic indices. */
-enum { IA_FS_FFS, IA_FS_SFS, IA_FS_BFS };
-#define IA_DOSTYPE_BFS 0x42465300UL
 
 #define MAX_FFS_SIZE (4L * 1024)
 #define MAX_SFS_SIZE (124L * 1024)

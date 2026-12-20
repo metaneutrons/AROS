@@ -204,7 +204,6 @@ int main(int argc, char *argv[])
     static char *opt_fstypes[] = {
         "FFS-Intl",
         "SFS",
-        NULL, /* BFS, when resident */
         NULL
     };
 
@@ -425,13 +424,6 @@ int main(int argc, char *argv[])
                 MUIA_Selected, FALSE,
             End),
         TAG_DONE);
-
-    /* The native loader reads the boot package from the ESP. GRUB
-     * would need to read the BFS volume before the handler runs. */
-#ifdef INSTALL_NATIVE_EFI
-    if (FindResident("bfs-handler") && FindResident("efi.resource"))
-        opt_fstypes[IA_FS_BFS] = "BFS";
-#endif
 
     optObjCycleFSTypeSys = Install_MakeOption(InstallObj, 
             MUIA_InstallOption_ID, (IPTR)"sysfstype",

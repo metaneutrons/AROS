@@ -16,7 +16,6 @@
  */
 
 #include <exec/types.h>
-#include <aros/text.h>
 #include <string.h>
 
 #include <proto/exec.h>
@@ -673,7 +672,7 @@ mdnsHostHandleQuery(struct MDNSDaemon *md, struct MDNSQuestion *q)
         return;
     }
     mdnsHostFqdn(md, fqdn, (LONG)sizeof(fqdn));
-    if (Stricmp(AROS_CONST_STRPTR(q->qname), AROS_CONST_STRPTR(fqdn)) != 0) {
+    if (Stricmp(q->qname, fqdn) != 0) {
         return;
     }
     legacy = md->md_QueryPort != MDNS_DNS_PORT;
@@ -766,7 +765,7 @@ mdnsHostHandleProbe(struct MDNSDaemon *md, const struct MDNSRecord *theirs,
         }
     }
     for (i = 0; i < count; i++) {
-        if (Stricmp(AROS_CONST_STRPTR(theirs[i].name), AROS_CONST_STRPTR(fqdn)) == 0 &&
+        if (Stricmp(theirs[i].name, fqdn) == 0 &&
             (theirs[i].rclass & 0x7fff) == DNS_CLASS_IN &&
             ((theirs[i].type == DNS_TYPE_A && theirs[i].rdlength == 4) ||
              (theirs[i].type == DNS_TYPE_AAAA &&
@@ -833,7 +832,7 @@ mdnsHostHandleRecord(struct MDNSDaemon *md, const struct MDNSRecord *r)
         return;
     }
     mdnsHostFqdn(md, fqdn, (LONG)sizeof(fqdn));
-    if (Stricmp(AROS_CONST_STRPTR(fqdn), AROS_CONST_STRPTR(r->name)) != 0) {
+    if (Stricmp(fqdn, r->name) != 0) {
         return;
     }
     if (r->type == DNS_TYPE_A) {

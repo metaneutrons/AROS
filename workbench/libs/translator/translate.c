@@ -1,7 +1,6 @@
 /* Copyright (C) 2026, The AROS Development Team. All rights reserved. */
 
 #include <aros/libcall.h>
-#include <aros/text.h>
 #include <aros/symbolsets.h>
 #include <exec/libraries.h>
 #include <exec/types.h>
@@ -33,7 +32,7 @@ static int GM_UNIQUENAME(Init)(LIBBASETYPEPTR base)
     base->tb_DOSBase = (struct DosLibrary *)OpenLibrary("dos.library", 0);
     memset(&base->tb_Resource, 0, sizeof(base->tb_Resource));
     base->tb_ResourceMemory = LoadSpeechResource(base->tb_DOSBase,
-                                                    AROS_CONST_STRPTR(RESOURCE_PATH),
+                                                    RESOURCE_PATH,
                                                     &base->tb_Resource);
     return TRUE;
 }
@@ -142,7 +141,7 @@ ADD2INITLIB(GM_UNIQUENAME(Init), 0)
 
     return SCTranslateWith(TranslatorBase->tb_Resource.translator != NULL
             ? TranslatorBase->tb_Resource.translator : &SCDefaultTranslator,
-        AROS_CSTR(inputString), (size_t)inputLength,
+        inputString, (size_t)inputLength,
         outputBuffer, (size_t)outputLength);
 
     AROS_LIBFUNC_EXIT

@@ -6,7 +6,6 @@
 
 #define DEBUG 0
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include <exec/memory.h>
 #include <clib/alib_protos.h>
@@ -303,7 +302,7 @@ static void SetText(Object *obj, struct Floattext_DATA *data)
         for (text = data->text; text[0] != '\0'; text += pos)
         {
             stripped_pos = pos = 0;
-            len = MyStrLen(AROS_CSTR(text));
+            len = MyStrLen(text);
 
             if (len > 0)
             {
@@ -347,7 +346,7 @@ static void SetText(Object *obj, struct Floattext_DATA *data)
                         *q++ = *p++;
                 }
                 *q = '\0';
-                stripped_len = MyStrLen(AROS_CSTR(stripped_text));
+                stripped_len = MyStrLen(stripped_text);
 
                 /* Reuse old line buffer, but don't carry over control codes
                  * into new paragraph */
@@ -798,10 +797,10 @@ IPTR Floattext__MUIM_Floattext_Append(struct IClass *cl, Object *obj,
 
     if (msg->Text)
     {
-        ULONG newlen = strlen(AROS_CSTR(msg->Text)) + 1;
+        ULONG newlen = strlen(msg->Text) + 1;
         if (data->text)
         {
-            newlen += strlen(AROS_CSTR(data->text));
+            newlen += strlen(data->text);
         }
         TEXT *newtext = AllocVec(newlen, MEMF_ANY);
         if (newtext)
@@ -809,9 +808,9 @@ IPTR Floattext__MUIM_Floattext_Append(struct IClass *cl, Object *obj,
             newtext[0] = '\0';
             if (data->text)
             {
-                strcpy(newtext, AROS_CSTR(data->text));
+                strcpy(newtext, data->text);
             }
-            strcat(newtext, AROS_CSTR(msg->Text));
+            strcat(newtext, msg->Text);
             FreeVec(data->text);
             data->text = newtext;
             SetText(obj, data);

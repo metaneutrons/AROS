@@ -1,10 +1,9 @@
 /*
-    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
 */
 
 #define DEBUG 0
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include "sysmon_intern.h"
 
@@ -117,10 +116,10 @@ VOID UpdateProcessorInformation(struct SysMonData * smdata)
         {
             ULONG ghz = frequency / 1000;
             ULONG mhz = frequency - (ghz * 1000);
-            __sprintf(buffer, AROS_CONST_STRPTR("%d.%d GHz"), ghz, mhz);
+            __sprintf(buffer, "%d.%d GHz", ghz, mhz);
         }
         else
-            __sprintf(buffer, AROS_CONST_STRPTR("%d MHz"), (ULONG)frequency);
+            __sprintf(buffer, "%d MHz", (ULONG)frequency);
         set(smdata->cpufreqvalues[i], MUIA_Text_Contents, (IPTR)buffer);
     }
 }

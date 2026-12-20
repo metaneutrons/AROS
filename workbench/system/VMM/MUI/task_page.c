@@ -1,5 +1,4 @@
 #include "defs.h"
-#include <aros/text.h>
 
 char *CodeEntries [3];
 char *DataEntries [4];
@@ -111,7 +110,7 @@ if (te == NULL)
   *array++ = (char *)_(msgCode);
   *array++ = (char *)_(msgData);
   strcpy (title_buf, "\33c");
-  strcat (title_buf, AROS_CSTR(_(msgTasksProgs)));
+  strcat (title_buf, _(msgTasksProgs));
   *array++ = title_buf;
   }
 else
@@ -234,7 +233,7 @@ Object *MyButton (IPTR label, IPTR shortcut)
  */
 const char *tmp;
 
-tmp = AROS_CSTR(_(shortcut));
+tmp = _(shortcut);
 return (KeyButton (_(label), *tmp));
 }
 

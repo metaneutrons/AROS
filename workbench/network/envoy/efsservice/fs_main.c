@@ -43,7 +43,7 @@ int main(void)
 {
     struct MsgPort *port;
     struct RDArgs *rda;
-    SIPTR args[1] = { 0 };
+    IPTR args[1] = { 0 };
     APTR handle = NULL;
     BYTE sStop = -1, sBegin = -1, sEnd = -1;
     ULONG mStop = 0, mBegin = 0, mEnd = 0;

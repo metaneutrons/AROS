@@ -5,7 +5,6 @@
  * dnssd_api.c - dnssd.library's calls
  */
 #include <exec/types.h>
-#include <aros/text.h>
 #include <exec/memory.h>
 #include <exec/ports.h>
 #include <exec/lists.h>
@@ -253,8 +252,8 @@ static LONG
 service_parts(CONST_STRPTR type, CONST_STRPTR domain, UBYTE *typeWire,
     UBYTE *domainWire, struct dnssd_ipc_parts *parts)
 {
-    LONG t = text_to_wire(AROS_CSTR(type), typeWire, 0);
-    LONG d = text_to_wire(AROS_CSTR(domain), domainWire, 0);
+    LONG t = text_to_wire(type, typeWire, 0);
+    LONG d = text_to_wire(domain, domainWire, 0);
 
     if (t < 0 || d < 0) {
         return DNSSD_ERR_BADNAME;
@@ -276,7 +275,7 @@ typedef char address_layout_check[
 static LONG
 instance_part(CONST_STRPTR instance, struct dnssd_ipc_parts *parts)
 {
-    ULONG length = strnlen(AROS_CSTR(instance), 64);
+    ULONG length = strnlen(instance, 64);
 
     if (length == 0 || length > 63) {
         return DNSSD_ERR_BADNAME;
@@ -568,7 +567,7 @@ instance_part(CONST_STRPTR instance, struct dnssd_ipc_parts *parts)
         return DNSSD_ERR_BADPARAM;
     }
     *operation = NULL;
-    length = text_to_wire(AROS_CSTR(name), wire, 0);
+    length = text_to_wire(name, wire, 0);
     if (length < 0) {
         return DNSSD_ERR_BADNAME;
     }
@@ -856,7 +855,7 @@ out:
         return rc;
     }
     if (sub != NULL) {
-        LONG length = label_to_wire(AROS_CSTR(sub), subtype, 0);
+        LONG length = label_to_wire(sub, subtype, 0);
 
         if (length < 0) {
             return DNSSD_ERR_BADNAME;
@@ -971,7 +970,7 @@ out:
         return DNSSD_ERR_BADPARAM;
     }
     *operation = NULL;
-    length = text_to_wire(AROS_CSTR(name), wire, 0);
+    length = text_to_wire(name, wire, 0);
     if (length < 0) {
         return DNSSD_ERR_BADNAME;
     }
@@ -1081,7 +1080,7 @@ out:
             LONG next;
 
             if (subtypes++ == DNSSD_IPC_MAX_SUBTYPES ||
-                (next = label_to_wire(AROS_CSTR((CONST_STRPTR)tag->ti_Data),
+                (next = label_to_wire((CONST_STRPTR)tag->ti_Data,
                     scratch->subtypes + at, 0)) < 0) {
                 FreeVec(scratch);
                 return DNSSD_ERR_BADNAME;
@@ -1099,13 +1098,13 @@ out:
     }
     count = host_addresses(tags, scratch->addresses);
     if (count < 0 || (host != NULL) != (count > 0) ||
-        (host != NULL && (host[0] == '\0' || strnlen(AROS_CSTR(host), 64) > 63))) {
+        (host != NULL && (host[0] == '\0' || strnlen(host, 64) > 63))) {
         FreeVec(scratch);
         return DNSSD_ERR_BADPARAM;
     }
     if (host != NULL) {
         parts.host = (const UBYTE *)host;
-        parts.host_size = strnlen(AROS_CSTR(host), 64);
+        parts.host_size = strnlen(host, 64);
         parts.addresses = scratch->addresses;
         parts.address_count = (ULONG)count;
     }

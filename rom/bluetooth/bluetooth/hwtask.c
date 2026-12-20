@@ -19,7 +19,6 @@
  */
 
 #include "debug.h"
-#include <aros/text.h>
 
 #include "hwtask.h"
 #include "aes128.h"
@@ -239,7 +238,7 @@ static BOOL bSetDeviceName(struct BtHWCore *hc, struct BtDevice *bd, const UBYTE
     if(!len) {
         return(FALSE);
     }
-    if(bd->bd_OrigName && (strlen(AROS_CSTR(bd->bd_OrigName)) == len) && !memcmp(bd->bd_OrigName, name, len)) {
+    if(bd->bd_OrigName && (strlen(bd->bd_OrigName) == len) && !memcmp(bd->bd_OrigName, name, len)) {
         return(FALSE);
     }
     newname = btAllocVec(len + 1);
@@ -249,8 +248,8 @@ static BOOL bSetDeviceName(struct BtHWCore *hc, struct BtDevice *bd, const UBYTE
     CopyMem((APTR) name, newname, len);
     newname[len] = 0;
     bStripString(BluetoothBase, newname);
-    custom = (bd->bd_Name && bd->bd_OrigName && strcmp(AROS_CSTR(bd->bd_Name), AROS_CSTR(bd->bd_OrigName))) ? TRUE : FALSE;
-    if(bd->bd_Name && !bd->bd_OrigName && strcmp(AROS_CSTR(bd->bd_Name), AROS_CSTR((STRPTR) bd->bd_AddrString))) {
+    custom = (bd->bd_Name && bd->bd_OrigName && strcmp(bd->bd_Name, bd->bd_OrigName)) ? TRUE : FALSE;
+    if(bd->bd_Name && !bd->bd_OrigName && strcmp(bd->bd_Name, (STRPTR) bd->bd_AddrString)) {
         /* name came from the config -> custom */
         custom = TRUE;
     }
@@ -320,7 +319,7 @@ static BOOL bNoteDevice(struct BtHWCore *hc, const UBYTE *addr, UBYTE addrtype, 
         CopyMem((APTR) addr, bd->bd_Address.bd_Addr, 6);
         bd->bd_AddrType = addrtype;
         bAddrToStr(bd->bd_Address.bd_Addr, (STRPTR) bd->bd_AddrString);
-        bd->bd_IDString = btCopyStrFmt(AROS_CONST_STRPTR("BT:%s"), bd->bd_AddrString);
+        bd->bd_IDString = btCopyStrFmt("BT:%s", bd->bd_AddrString);
         bApplyDevConfig(BluetoothBase, bd);
         if(!bd->bd_Name) {
             bd->bd_Name = btCopyStr((STRPTR) bd->bd_AddrString);
@@ -766,9 +765,9 @@ static void bScanCmdLog(struct BtHWCore *hc, struct bt_cmdq_completion *completi
     }
 }
 static void bScanParamCB(struct bt_cmdq_completion *completion, void *user_data)
-{ bScanCmdLog((struct BtHWCore *) user_data, completion, AROS_CONST_STRPTR("LE Set Scan Parameters")); }
+{ bScanCmdLog((struct BtHWCore *) user_data, completion, "LE Set Scan Parameters"); }
 static void bScanEnableCB(struct bt_cmdq_completion *completion, void *user_data)
-{ bScanCmdLog((struct BtHWCore *) user_data, completion, AROS_CONST_STRPTR("LE Set Scan Enable")); }
+{ bScanCmdLog((struct BtHWCore *) user_data, completion, "LE Set Scan Enable"); }
 /* \\\ */
 
 /* *** background LE scan *** */
@@ -2378,9 +2377,20 @@ void bHandleChannel(LIBBASETYPEPTR BluetoothBase, struct BtHardware *bth, struct
                 bReplyChannel(BluetoothBase, bch, BTIOERR_NOTSUPPORTED, 0);
                 return;
             }
+            /* The application may have named this radio since the last
+               stack update. Keep that name until the stack name changes. */
+            if(bch->bch_Value == BTNAME_CONFIG &&
+               strcmp((char *) bth->bth_StackLocalName, (char *) name) == 0) {
+                bReplyChannel(BluetoothBase, bch, 0, 0);
+                return;
+            }
+            if(bch->bch_Value != BTNAME_APPLICATION) {
+                snprintf((char *) bth->bth_StackLocalName,
+                         sizeof(bth->bth_StackLocalName), "%s", (char *) name);
+            }
             memset(params, 0, 248);
             if(name) {
-                strncpy((char *) params, AROS_CSTR(name), 247);
+                strncpy((char *) params, name, 247);
             }
             bSetNameBuf(bth, params);
             bSubmitCmd(hc, HC_OP_WRITE_LOCAL_NAME, params, 248, bIgnoreCompletion, hc);

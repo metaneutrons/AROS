@@ -1,10 +1,9 @@
 /*
-    Copyright (C) 2012-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2012, The AROS Development Team. All rights reserved.
 */
 
 #define DEBUG 0
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -59,7 +58,7 @@ static BOOL handle_args(struct Req *req, int argc, char **argv)
 {
     if (argc)
     {
-        SIPTR args[ARG_COUNT] = {(SIPTR)"R", 0, 0, 0};
+        IPTR args[ARG_COUNT] = {(IPTR)"R", 0, 0, 0};
         
         req->rda = ReadArgs(ARG_TEMPLATE, args, NULL);
         if (!req->rda)
@@ -122,7 +121,7 @@ static BOOL check_exist(struct Req *req)
     if (req->filename == NULL)
         return FALSE;
 
-    if (strchr(AROS_CSTR(req->filename), ':')) // absolute path
+    if (strchr(req->filename, ':')) // absolute path
     {
         if (is_file(req->filename))
         {
@@ -130,7 +129,7 @@ static BOOL check_exist(struct Req *req)
             retval = TRUE;
         }
     }
-    else if (strchr(AROS_CSTR(req->filename), '/') == NULL) // not in a sub-dir
+    else if (strchr(req->filename, '/') == NULL) // not in a sub-dir
     {
         if (is_file(req->filename)) // in current directory
         {
@@ -180,7 +179,7 @@ static BOOL get_template(struct Req *req)
         goto cleanup;
     }
 
-    cmd_len = strlen(AROS_CSTR(req->filename)) + 20;
+    cmd_len = strlen(req->filename) + 20;
     cmd = AllocPooled(poolmem, cmd_len);
     if (cmd == NULL)
     {
@@ -215,7 +214,7 @@ static BOOL get_template(struct Req *req)
 
     // append "= ?" to the command to make ReadArgs fail so
     // that the command prints the template and stops
-    strlcpy(cmd, AROS_CSTR(req->filename), cmd_len);
+    strlcpy(cmd, req->filename, cmd_len);
     strlcat(cmd, " = ?", cmd_len);
 
     // shut up DOS error message
@@ -388,13 +387,13 @@ static void execute_command(struct Req *req)
     CONST_STRPTR str;
     TEXT *cmd;
 
-    ULONG cmd_size = strlen(AROS_CSTR(req->filename)) + 5;
+    ULONG cmd_size = strlen(req->filename) + 5;
     for (i = 0; i < req->arg_cnt; i++)
     {
-        cmd_size += strlen(AROS_CSTR(req->cargs[i].argname)) + 5;
+        cmd_size += strlen(req->cargs[i].argname) + 5;
         if (!req->cargs[i].s_flag && !req->cargs[i].t_flag)
         {
-            cmd_size += strlen(AROS_CSTR(get_gui_string(&req->cargs[i]))) + 5;
+            cmd_size += strlen(get_gui_string(&req->cargs[i])) + 5;
         }
     }
 
@@ -404,7 +403,7 @@ static void execute_command(struct Req *req)
         return;
     }
 
-    strcpy(cmd, AROS_CSTR(req->filename));
+    strcpy(cmd, req->filename);
 
     for (i = 0; i < req->arg_cnt; i++)
     {
@@ -413,7 +412,7 @@ static void execute_command(struct Req *req)
             if (get_gui_bool(&req->cargs[i]))
             {
                 strcat(cmd, " ");
-                strcat(cmd, AROS_CSTR(req->cargs[i].argname));
+                strcat(cmd, req->cargs[i].argname);
             }
         }
         else if (req->cargs[i].n_flag)
@@ -422,9 +421,9 @@ static void execute_command(struct Req *req)
             if (str[0] != '\0')
             {
                 strcat(cmd, " ");
-                strcat(cmd, AROS_CSTR(req->cargs[i].argname));
+                strcat(cmd, req->cargs[i].argname);
                 strcat(cmd, " ");
-                strcat(cmd, AROS_CSTR(str));
+                strcat(cmd, str);
             }
         }
         else
@@ -436,18 +435,18 @@ static void execute_command(struct Req *req)
                 // do we have a space character in the string?
                 // if yes: quote it.
                 // For /M the quotes are already set by the GUI
-                if (!req->cargs[i].m_flag && strchr(AROS_CSTR(str), ' ') && str[0] != '\"')
+                if (!req->cargs[i].m_flag && strchr(str, ' ') && str[0] != '\"')
                 {
                     quote = TRUE;
                 }
                 strcat(cmd, " ");
-                strcat(cmd, AROS_CSTR(req->cargs[i].argname));
+                strcat(cmd, req->cargs[i].argname);
                 strcat(cmd, " ");
                 if (quote)
                 {
                     strcat(cmd, "\"");
                 }
-                strcat(cmd, AROS_CSTR(str));
+                strcat(cmd, str);
                 if (quote)
                 {
                     strcat(cmd, "\"");

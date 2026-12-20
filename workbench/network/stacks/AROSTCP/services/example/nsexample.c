@@ -20,7 +20,6 @@
  */
 
 #include <exec/types.h>
-#include <aros/text.h>
 #include <exec/libraries.h>
 #include <utility/tagitem.h>
 #include <libraries/netservice.h>
@@ -52,14 +51,14 @@ int main(void)
 
     NetServicesBase = OpenLibrary(NETSERVICESNAME, 0);
     if(!NetServicesBase) {
-        logln(AROS_CONST_STRPTR("example: cannot open netservices.library"));
+        logln("example: cannot open netservices.library");
         return 20;
     }
 
     /* Obtain our own stack binding. */
     SocketBase = OpenLibrary("bsdsocket.library", 4);
     if(!SocketBase) {
-        logln(AROS_CONST_STRPTR("example: cannot open bsdsocket.library"));
+        logln("example: cannot open bsdsocket.library");
         CloseLibrary(NetServicesBase);
         return 20;
     }
@@ -83,22 +82,22 @@ int main(void)
         handle = RegisterNetService(t);
     }
     if(!handle) {
-        logln(AROS_CONST_STRPTR("example: RegisterNetService failed"));
+        logln("example: RegisterNetService failed");
         CloseLibrary(SocketBase);
         CloseLibrary(NetServicesBase);
         return 20;
     }
 
-    logln(AROS_CONST_STRPTR("example: started, registered, bsdsocket base held"));
+    logln("example: started, registered, bsdsocket base held");
 
     while(running) {
         got = Wait(mStop | mBegin | mEnd | SIGBREAKF_CTRL_C);
         if(got & mBegin)
-            logln(AROS_CONST_STRPTR("example: reconfigure-begin (dropping stack bindings)"));
+            logln("example: reconfigure-begin (dropping stack bindings)");
         if(got & mEnd)
-            logln(AROS_CONST_STRPTR("example: reconfigure-end (reacquiring)"));
+            logln("example: reconfigure-end (reacquiring)");
         if(got & (mStop | SIGBREAKF_CTRL_C)) {
-            logln(AROS_CONST_STRPTR("example: stop received"));
+            logln("example: stop received");
             running = 0;
         }
     }
@@ -110,6 +109,6 @@ int main(void)
     if(sStop  >= 0) FreeSignal(sStop);
     if(sBegin >= 0) FreeSignal(sBegin);
     if(sEnd   >= 0) FreeSignal(sEnd);
-    logln(AROS_CONST_STRPTR("example: unregistered, base released, exiting"));
+    logln("example: unregistered, base released, exiting");
     return 0;
 }

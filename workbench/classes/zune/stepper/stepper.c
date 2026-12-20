@@ -5,7 +5,6 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <devices/rawkeycodes.h>
-#include <aros/text.h>
 #include <dos/dos.h>
 #include <intuition/intuition.h>
 
@@ -260,7 +259,7 @@ static void Stepper_CommitIfEdited(Object *obj, struct Stepper_DATA *data)
     get(obj, MUIA_String_Contents, &contents);
     snprintf(text, sizeof(text), "%ld", (long)data->st_Value);
 
-    if (!contents || strcmp(AROS_CSTR(contents), text) != 0)
+    if (!contents || strcmp(contents, text) != 0)
         Stepper_CommitEditor(obj);
 }
 
@@ -693,7 +692,7 @@ IPTR Stepper__MUIM_Numeric_Stringify(struct IClass *cl, Object *obj,
     struct Stepper_DATA *data = INST_DATA(cl, obj);
 
     snprintf(data->st_Stringify, sizeof(data->st_Stringify),
-        AROS_CSTR(data->st_Format ? data->st_Format : (STRPTR) "%ld"), (long)msg->value);
+        data->st_Format ? data->st_Format : (STRPTR) "%ld", (long)msg->value);
     data->st_Stringify[sizeof(data->st_Stringify) - 1] = '\0';
 
     return (IPTR)data->st_Stringify;

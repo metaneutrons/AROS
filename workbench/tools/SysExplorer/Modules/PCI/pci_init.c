@@ -3,7 +3,6 @@
 */
 
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include <proto/sysexp.h>
 #include <proto/oop.h>
@@ -30,9 +29,9 @@ OOP_MethodID HiddPCIDeviceBase;
 
 const struct OOP_ABDescr pci_abd[] =
 {
-    {AROS_CONST_STRPTR(IID_Hidd),  &HiddAttrBase },
-    {AROS_CONST_STRPTR(IID_Hidd_PCIDriver),  &HiddPCIDriverAB },
-    {AROS_CONST_STRPTR(IID_Hidd_PCIDevice),  &HiddPCIDeviceAB},
+    {IID_Hidd,  &HiddAttrBase },
+    {IID_Hidd_PCIDriver,  &HiddPCIDriverAB },
+    {IID_Hidd_PCIDevice,  &HiddPCIDeviceAB},
     {NULL            ,  NULL          }
 };
 

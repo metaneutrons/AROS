@@ -24,7 +24,6 @@
 #define SWSMU_CODE_LAYER_L2
 
 #include <linux/firmware.h>
-#include <aros/text.h>
 #include "amdgpu.h"
 #include "amdgpu_smu.h"
 #include "smu_v13_0_12_pmfw.h"
@@ -216,15 +215,15 @@ static int smu_v13_0_12_fru_get_product_info(struct smu_context *smu,
 	}
 
 	fru_info = adev->fru_info;
-	strscpy(fru_info->product_number, AROS_CSTR(static_metrics->ProductInfo.ModelNumber),
+	strscpy(fru_info->product_number, static_metrics->ProductInfo.ModelNumber,
 		sizeof(fru_info->product_number));
-	strscpy(fru_info->product_name, AROS_CSTR(static_metrics->ProductInfo.Name),
+	strscpy(fru_info->product_name, static_metrics->ProductInfo.Name,
 		sizeof(fru_info->product_name));
-	strscpy(fru_info->serial, AROS_CSTR(static_metrics->ProductInfo.Serial),
+	strscpy(fru_info->serial, static_metrics->ProductInfo.Serial,
 		sizeof(fru_info->serial));
-	strscpy(fru_info->manufacturer_name, AROS_CSTR(static_metrics->ProductInfo.ManufacturerName),
+	strscpy(fru_info->manufacturer_name, static_metrics->ProductInfo.ManufacturerName,
 		sizeof(fru_info->manufacturer_name));
-	strscpy(fru_info->fru_id, AROS_CSTR(static_metrics->ProductInfo.FruId),
+	strscpy(fru_info->fru_id, static_metrics->ProductInfo.FruId,
 		sizeof(fru_info->fru_id));
 
 	return 0;

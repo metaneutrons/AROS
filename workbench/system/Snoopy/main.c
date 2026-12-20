@@ -3,7 +3,6 @@
 */
 
 #include <aros/config.h>
-#include <aros/text.h>
 #include <aros/debug.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -34,9 +33,9 @@ int main(void)
 
 static void prettyprint(CONST_STRPTR str, LONG minlen)
 {
-    if ( ! str) str = AROS_CONST_STRPTR("");
-    LONG len = strlen(AROS_CSTR(str));
-    RawPutChars(AROS_CONST_STRPTR("| "), 2);
+    if ( ! str) str = "";
+    LONG len = strlen(str);
+    RawPutChars("| ", 2);
     RawPutChars(str, len);
     LONG i;
     for (i = len ; i < minlen ; i++)
@@ -91,7 +90,7 @@ void main_output(CONST_STRPTR action, CONST_STRPTR target, CONST_STRPTR option,
     // FIXME: Can Forbid/Permit cause locks?
     Forbid();
 
-    RawPutChars(AROS_CONST_STRPTR("SNOOP "), 7);
+    RawPutChars("SNOOP ", 7);
 
     prettyprint(name, setup.nameLen);
 
@@ -113,8 +112,8 @@ void main_output(CONST_STRPTR action, CONST_STRPTR target, CONST_STRPTR option,
         if (expand)
         {
             //Expand filename to full path
-            target = AROS_CONST_STRPTR(MyNameFromLock(((struct Process *)thistask)->pr_CurrentDir,
-                (char *)target, pathbuf, MAX_STR_LEN));
+            target = MyNameFromLock(((struct Process *)thistask)->pr_CurrentDir,
+                (char *)target, pathbuf, MAX_STR_LEN);
         }
     }
     prettyprint(target, setup.targetLen);

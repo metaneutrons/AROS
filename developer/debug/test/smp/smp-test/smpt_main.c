@@ -4,7 +4,6 @@
 
 #define DEBUG 0
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/processor.h>
@@ -24,7 +23,7 @@
 
 #include "work.h"
 
-CONST_STRPTR version = AROS_CONST_STRPTR("$VER: SMP-Test 1.0 (03.03.2017) \xA9 2017 The AROS Development Team");
+CONST_STRPTR version = "$VER: SMP-Test 1.0 (03.03.2017) \xA9 2017 The AROS Development Team";
 
 //#define SMPTEST_DIEWHENFINISHED
 
@@ -39,7 +38,7 @@ APTR KernelBase;
 int main()
 {
     struct SMPMaster workMaster;
-    SIPTR args[4] = { 0, 0, 0, 0 };
+    IPTR args[4] = { 0, 0, 0, 0 };
     int max_cpus = 0;
 
     APTR ProcessorBase;

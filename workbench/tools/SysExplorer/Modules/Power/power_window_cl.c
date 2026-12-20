@@ -1,9 +1,8 @@
 /*
-    Copyright (C) 2022-2026, The AROS Development Team.
+    Copyright (C) 2022-2025, The AROS Development Team.
 */
 
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #define MUIMASTER_YES_INLINE_STDARG
 
@@ -62,21 +61,21 @@ struct PowerTelemetryEntry
     BOOL readOnly;
 };
 
-CONST_STRPTR    typeUnknown = AROS_CONST_STRPTR("Unknown");
-CONST_STRPTR    typeBattery = AROS_CONST_STRPTR("Battery");
-CONST_STRPTR    typeAC = AROS_CONST_STRPTR("AC Adapter");
+CONST_STRPTR    typeUnknown = "Unknown";
+CONST_STRPTR    typeBattery = "Battery";
+CONST_STRPTR    typeAC = "AC Adapter";
 
-CONST_STRPTR    stateMissing = AROS_CONST_STRPTR("Not Present");
-CONST_STRPTR    stateCharging = AROS_CONST_STRPTR("Charging");
-CONST_STRPTR    stateDisacharging = AROS_CONST_STRPTR("Discharging");
+CONST_STRPTR    stateMissing = "Not Present";
+CONST_STRPTR    stateCharging = "Charging";
+CONST_STRPTR    stateDisacharging = "Discharging";
 
-CONST_STRPTR    levelLow = AROS_CONST_STRPTR("Low");
-CONST_STRPTR    levelHigh = AROS_CONST_STRPTR("High");
-CONST_STRPTR    levelCrit = AROS_CONST_STRPTR("Critical");
-CONST_STRPTR    levelUnknown = AROS_CONST_STRPTR(" --- --- ");
+CONST_STRPTR    levelLow = "Low";
+CONST_STRPTR    levelHigh = "High";
+CONST_STRPTR    levelCrit = "Critical";
+CONST_STRPTR    levelUnknown = " --- --- ";
 
-CONST_STRPTR    unitsMilliAmp = AROS_CONST_STRPTR("mA");
-CONST_STRPTR    unitsMilliWatt = AROS_CONST_STRPTR("mW");
+CONST_STRPTR    unitsMilliAmp = "mA";
+CONST_STRPTR    unitsMilliWatt = "mW";
 
 static CONST_STRPTR PowerWindow_GetTypeString(IPTR value)
 {
@@ -140,9 +139,9 @@ static BOOL PowerWindow_IsPowerRawEntry(CONST_STRPTR id)
     if (!id)
         return FALSE;
 
-    return (strcmp(AROS_CSTR(id), "Capacity") == 0) ||
-        (strcmp(AROS_CSTR(id), "Full Capacity") == 0) ||
-        (strcmp(AROS_CSTR(id), "Rate") == 0);
+    return (strcmp(id, "Capacity") == 0) ||
+        (strcmp(id, "Full Capacity") == 0) ||
+        (strcmp(id, "Rate") == 0);
 }
 
 static char *PowerWindow_AllocString(const char *fmt, ...)
@@ -168,25 +167,25 @@ static CONST_STRPTR PowerWindow_TelemetryUnitToString(ULONG units)
     switch (units)
     {
         case vHW_TelemetryUnit_Boolean:
-            return AROS_CONST_STRPTR("Boolean");
+            return "Boolean";
         case vHW_TelemetryUnit_Raw:
-            return AROS_CONST_STRPTR("Raw");
+            return "Raw";
         case vHW_TelemetryUnit_Percent:
-            return AROS_CONST_STRPTR("%");
+            return "%";
         case vHW_TelemetryUnit_RPM:
-            return AROS_CONST_STRPTR("RPM");
+            return "RPM";
         case vHW_TelemetryUnit_Celsius:
         case vHW_TelemetryUnit_MilliCelsius:
-            return AROS_CONST_STRPTR("\260C");
+            return "\260C";
         case vHW_TelemetryUnit_Volts:
         case vHW_TelemetryUnit_MilliVolts:
-            return AROS_CONST_STRPTR("V");
+            return "V";
         case vHW_TelemetryUnit_Amps:
         case vHW_TelemetryUnit_MilliAmps:
-            return AROS_CONST_STRPTR("A");
+            return "A";
         case vHW_TelemetryUnit_Watts:
         case vHW_TelemetryUnit_MilliWatts:
-            return AROS_CONST_STRPTR("W");
+            return "W";
         case vHW_TelemetryUnit_Unknown:
         default:
             return NULL;
@@ -285,7 +284,7 @@ static BOOL PowerWindow_FindTelemetryEntry(struct PowerWindow_DATA *data, CONST_
     {
         if (!PowerWindow_GetTelemetryEntry(dev, PowerBase, i, entry))
             continue;
-        if (entry->id && strcmp(AROS_CSTR(entry->id), AROS_CSTR(id)) == 0)
+        if (entry->id && strcmp(entry->id, id) == 0)
             return TRUE;
     }
 
@@ -400,7 +399,7 @@ static void PowerWindow_UpdateDetails(struct PowerWindow_DATA *data)
     {
         struct PowerTelemetryEntry entry;
 
-        if (PowerWindow_FindTelemetryEntry(data, AROS_CONST_STRPTR("Capacity"), &entry))
+        if (PowerWindow_FindTelemetryEntry(data, "Capacity", &entry))
         {
             if (unitsStr && unitsStr != typeUnknown)
                 snprintf(data->capacityText, sizeof(data->capacityText), "%ld%s", (long)entry.value, unitsStr);
@@ -410,7 +409,7 @@ static void PowerWindow_UpdateDetails(struct PowerWindow_DATA *data)
         else
             snprintf(data->capacityText, sizeof(data->capacityText), "n/a");
 
-        if (PowerWindow_FindTelemetryEntry(data, AROS_CONST_STRPTR("Rate"), &entry))
+        if (PowerWindow_FindTelemetryEntry(data, "Rate", &entry))
         {
             if (unitsStr && unitsStr != typeUnknown)
                 snprintf(data->rateText, sizeof(data->rateText), "%ld%s", (long)entry.value, unitsStr);
@@ -444,7 +443,7 @@ AROS_UFH3(IPTR, GraphUpdateFunc,
     {
         struct PowerTelemetryEntry entry;
 
-        if (PowerWindow_FindTelemetryEntry(data, AROS_CONST_STRPTR("Charge"), &entry))
+        if (PowerWindow_FindTelemetryEntry(data, "Charge", &entry))
             *storage = entry.value;
         else
             *storage = 0;

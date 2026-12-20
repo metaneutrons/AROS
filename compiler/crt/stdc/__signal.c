@@ -3,7 +3,6 @@
 */
 
 #include <proto/exec.h>
-#include <aros/text.h>
 
 #define __NOBLIBBASE__
 
@@ -182,9 +181,9 @@ void __sig_default(int signum)
             {
                 sizeof(struct EasyStruct),
                 0,
-                AROS_CONST_STRPTR("Caught Signal"),
-                AROS_CONST_STRPTR("%s"),
-                AROS_CONST_STRPTR("OK")
+                "Caught Signal",
+                "%s",
+                "OK"
             };
         stdcEasyRequest(StdCBase->StdCIntuitionBase, NULL, &es, NULL, s);
     }

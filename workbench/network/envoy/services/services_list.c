@@ -8,7 +8,6 @@
 */
 
 #include <proto/exec.h>
-#include <aros/text.h>
 #include <proto/utility.h>
 #include <string.h>
 
@@ -223,8 +222,8 @@ static struct ServiceNode *FirstLive(struct ServicesBase *ServicesBase, struct N
     if (!(n = AllocVec(sizeof(struct ServiceNode), MEMF_CLEAR | MEMF_PUBLIC)))
         return FALSE;
     n->sn_Node.ln_Name = n->sn_Name;
-    strncpy(n->sn_Name, AROS_CSTR(name), SVCNODE_NAMESIZE - 1);
-    strncpy(n->sn_Path, AROS_CSTR(path), SVCNODE_PATHSIZE - 1);
+    strncpy(n->sn_Name, name, SVCNODE_NAMESIZE - 1);
+    strncpy(n->sn_Path, path, SVCNODE_PATHSIZE - 1);
     SetServiceAttrsA(n, tagList);
     n->sn_Flags &= ~SNF_TEMP;
     ObtainSemaphore(&ServicesBase->sb_Sem);

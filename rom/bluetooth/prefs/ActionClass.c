@@ -5,7 +5,6 @@
 */
 
 #include <exec/types.h>
-#include <aros/text.h>
 #include <exec/lists.h>
 #include <exec/memory.h>
 #include <intuition/classusr.h>
@@ -50,12 +49,12 @@
 /* left navigation entries */
 static struct BtNavEntry naventries[] =
 {
-    { AROS_CONST_STRPTR("General"),  BTPAGE_GENERAL,  0 },
-    { AROS_CONST_STRPTR("Hardware"), BTPAGE_HARDWARE, 1 },
-    { AROS_CONST_STRPTR("Devices"),  BTPAGE_DEVICES,  2 },
-    { AROS_CONST_STRPTR("Classes"),  BTPAGE_CLASSES,  3 },
-    { AROS_CONST_STRPTR("Options"),  BTPAGE_OPTIONS,  4 },
-    { AROS_CONST_STRPTR("Config"),   BTPAGE_CONFIG,   4 },
+    { "General",  BTPAGE_GENERAL,  0 },
+    { "Hardware", BTPAGE_HARDWARE, 1 },
+    { "Devices",  BTPAGE_DEVICES,  2 },
+    { "Classes",  BTPAGE_CLASSES,  3 },
+    { "Options",  BTPAGE_OPTIONS,  4 },
+    { "Config",   BTPAGE_CONFIG,   4 },
 };
 
 static const char *errlvlstrings[] = { "Failures", "Errors", "Warnings", "All messages", NULL };
@@ -185,17 +184,17 @@ static void DoHwAdd(struct BtActionData *data)
     get(data->hwdevobj, MUIA_String_Contents, &name);
     get(data->hwunitobj, MUIA_String_Integer, &unit);
     if(!name || !name[0]) {
-        SetStatus(data, AROS_CONST_STRPTR("Enter a device driver name first."));
+        SetStatus(data, "Enter a device driver name first.");
         return;
     }
-    SetStatus(data, AROS_CONST_STRPTR("Adding radio..."));
+    SetStatus(data, "Adding radio...");
     if((bth = btAddHardware(name, (ULONG)unit))) {
         btEnumerateHardware(bth);
         btClassScan();
         RefreshHardware(data);
-        SetStatus(data, AROS_CONST_STRPTR("Radio added."));
+        SetStatus(data, "Radio added.");
     } else {
-        SetStatus(data, AROS_CONST_STRPTR("Could not add that radio."));
+        SetStatus(data, "Could not add that radio.");
     }
 }
 
@@ -205,9 +204,9 @@ static void DoHwRemove(struct BtActionData *data)
     if(bth) {
         btRemHardware(bth);
         RefreshHardware(data);
-        SetStatus(data, AROS_CONST_STRPTR("Radio removed."));
+        SetStatus(data, "Radio removed.");
     } else {
-        SetStatus(data, AROS_CONST_STRPTR("Select a radio to remove."));
+        SetStatus(data, "Select a radio to remove.");
     }
 }
 
@@ -220,8 +219,8 @@ static void AddHwProp(struct BtActionData *data, CONST_STRPTR name, CONST_STRPTR
 {
     struct HwPropEntry *e = AllocVec(sizeof(struct HwPropEntry), MEMF_CLEAR);
     if(!e) return;
-    strncpy(e->name, AROS_CSTR(name), sizeof(e->name)-1);
-    strncpy(e->val, AROS_CSTR(val), sizeof(e->val)-1);
+    strncpy(e->name, name, sizeof(e->name)-1);
+    strncpy(e->val, val, sizeof(e->val)-1);
     AddTail((struct List *)&data->hwpropentries, (struct Node *)e);
     DoMethod(data->hwproplist, MUIM_List_InsertSingle, e, MUIV_List_Insert_Bottom);
 }
@@ -230,22 +229,22 @@ struct HwFeatBit { UBYTE byte; UBYTE bit; CONST_STRPTR name; };
 
 /* LMP features page 0 (curated) and the LE controller feature bits */
 static const struct HwFeatBit lmpfeatbits[] = {
-    { 0, 0, AROS_CONST_STRPTR("3-slot packets") }, { 0, 1, AROS_CONST_STRPTR("5-slot packets") }, { 0, 2, AROS_CONST_STRPTR("encryption") },
-    { 0, 5, AROS_CONST_STRPTR("role switch") }, { 0, 7, AROS_CONST_STRPTR("sniff mode") },
-    { 1, 1, AROS_CONST_STRPTR("RSSI") }, { 1, 3, AROS_CONST_STRPTR("SCO") },
-    { 3, 1, AROS_CONST_STRPTR("EDR 2 Mb/s") }, { 3, 2, AROS_CONST_STRPTR("EDR 3 Mb/s") }, { 3, 7, AROS_CONST_STRPTR("eSCO") },
-    { 4, 5, AROS_CONST_STRPTR("BR/EDR not supported") }, { 4, 6, AROS_CONST_STRPTR("LE (controller)") },
-    { 6, 3, AROS_CONST_STRPTR("Secure Simple Pairing") },
+    { 0, 0, "3-slot packets" }, { 0, 1, "5-slot packets" }, { 0, 2, "encryption" },
+    { 0, 5, "role switch" }, { 0, 7, "sniff mode" },
+    { 1, 1, "RSSI" }, { 1, 3, "SCO" },
+    { 3, 1, "EDR 2 Mb/s" }, { 3, 2, "EDR 3 Mb/s" }, { 3, 7, "eSCO" },
+    { 4, 5, "BR/EDR not supported" }, { 4, 6, "LE (controller)" },
+    { 6, 3, "Secure Simple Pairing" },
     { 0, 0, NULL }
 };
 static const struct HwFeatBit lefeatbits[] = {
-    { 0, 0, AROS_CONST_STRPTR("encryption") }, { 0, 1, AROS_CONST_STRPTR("connection parameters request") },
-    { 0, 2, AROS_CONST_STRPTR("extended reject") }, { 0, 3, AROS_CONST_STRPTR("peripheral feature exchange") },
-    { 0, 4, AROS_CONST_STRPTR("ping") }, { 0, 5, AROS_CONST_STRPTR("data length extension") },
-    { 0, 6, AROS_CONST_STRPTR("LL privacy (resolving list)") }, { 0, 7, AROS_CONST_STRPTR("ext. scanner filter policies") },
-    { 1, 0, AROS_CONST_STRPTR("2M PHY") }, { 1, 3, AROS_CONST_STRPTR("coded PHY (long range)") },
-    { 1, 4, AROS_CONST_STRPTR("extended advertising") }, { 1, 5, AROS_CONST_STRPTR("periodic advertising") },
-    { 1, 6, AROS_CONST_STRPTR("channel selection #2") }, { 1, 7, AROS_CONST_STRPTR("power class 1") },
+    { 0, 0, "encryption" }, { 0, 1, "connection parameters request" },
+    { 0, 2, "extended reject" }, { 0, 3, "peripheral feature exchange" },
+    { 0, 4, "ping" }, { 0, 5, "data length extension" },
+    { 0, 6, "LL privacy (resolving list)" }, { 0, 7, "ext. scanner filter policies" },
+    { 1, 0, "2M PHY" }, { 1, 3, "coded PHY (long range)" },
+    { 1, 4, "extended advertising" }, { 1, 5, "periodic advertising" },
+    { 1, 6, "channel selection #2" }, { 1, 7, "power class 1" },
     { 0, 0, NULL }
 };
 
@@ -262,9 +261,9 @@ static void AddHwFeatures(struct BtActionData *data, CONST_STRPTR name, const UB
     for(; tab->name; tab++) {
         ULONG len;
         if(!(feat[tab->byte] & (1 << tab->bit))) continue;
-        len = strlen(AROS_CSTR(tab->name));
+        len = strlen(tab->name);
         if(pos && (pos + len + 2 >= sizeof(buf) - 1)) {
-            AddHwProp(data, first ? name : "", AROS_CONST_STRPTR(buf));
+            AddHwProp(data, first ? name : "", buf);
             first = FALSE;
             pos = 0;
             buf[0] = 0;
@@ -273,7 +272,7 @@ static void AddHwFeatures(struct BtActionData *data, CONST_STRPTR name, const UB
         any = TRUE;
     }
     if(pos || !any) {
-        AddHwProp(data, first ? name : "", AROS_CONST_STRPTR(any ? buf : (char *)"none"));
+        AddHwProp(data, first ? name : "", any ? buf : (char *)"none");
     }
 }
 
@@ -309,25 +308,25 @@ static void PopulateHwWin(struct BtActionData *data, APTR bth)
                TAG_END);
 
     snprintf(buf, sizeof(buf), "%s unit %ld", name ? name : (STRPTR)"?", (long)unit);
-    AddHwProp(data, AROS_CONST_STRPTR("Driver"), AROS_CONST_STRPTR(buf));
-    AddHwProp(data, AROS_CONST_STRPTR("Product"), prod ? prod : (STRPTR)"?");
-    if(manu && manu[0]) AddHwProp(data, AROS_CONST_STRPTR("Manufacturer"), manu);
-    if(desc && desc[0]) AddHwProp(data, AROS_CONST_STRPTR("Description"), desc);
+    AddHwProp(data, "Driver", buf);
+    AddHwProp(data, "Product", prod ? prod : (STRPTR)"?");
+    if(manu && manu[0]) AddHwProp(data, "Manufacturer", manu);
+    if(desc && desc[0]) AddHwProp(data, "Description", desc);
     snprintf(buf, sizeof(buf), "%ld.%ld (driver API %ld)", (long)ver, (long)rev, (long)drv);
-    AddHwProp(data, AROS_CONST_STRPTR("Version"), AROS_CONST_STRPTR(buf));
-    AddHwProp(data, AROS_CONST_STRPTR("State"), btNumToStr(BNTS_HWSTATE, state, "?"));
-    AddHwProp(data, AROS_CONST_STRPTR("Address"), addr ? addr : (STRPTR)"?");
-    if(lname && lname[0]) AddHwProp(data, AROS_CONST_STRPTR("Local name"), lname);
+    AddHwProp(data, "Version", buf);
+    AddHwProp(data, "State", btNumToStr(BNTS_HWSTATE, state, "?"));
+    AddHwProp(data, "Address", addr ? addr : (STRPTR)"?");
+    if(lname && lname[0]) AddHwProp(data, "Local name", lname);
     snprintf(buf, sizeof(buf), "0x%06lx", (unsigned long)cod);
-    AddHwProp(data, AROS_CONST_STRPTR("Class of device"), AROS_CONST_STRPTR(buf));
+    AddHwProp(data, "Class of device", buf);
     snprintf(buf, sizeof(buf), "%s%s%s", isc ? "BR/EDR" : "", (isc && isl) ? " + " : "", isl ? "Low Energy" : "");
-    AddHwProp(data, AROS_CONST_STRPTR("Transports"), AROS_CONST_STRPTR(buf[0] ? buf : (char *)"none"));
+    AddHwProp(data, "Transports", buf[0] ? buf : (char *)"none");
     snprintf(buf, sizeof(buf), "HCI %s (revision %ld), LMP %s (subversion %ld)",
              btNumToStr(BNTS_LMPVERSION, hciv, "?"), (long)hcir,
              btNumToStr(BNTS_LMPVERSION, lmpv, "?"), (long)lmps);
-    AddHwProp(data, AROS_CONST_STRPTR("Bluetooth version"), AROS_CONST_STRPTR(buf));
+    AddHwProp(data, "Bluetooth version", buf);
     snprintf(buf, sizeof(buf), "%s (0x%04lx)", chip ? chip : (STRPTR)"unknown", (unsigned long)manid);
-    AddHwProp(data, AROS_CONST_STRPTR("Chip vendor"), AROS_CONST_STRPTR(buf));
+    AddHwProp(data, "Chip vendor", buf);
     if(isc) {
         snprintf(buf, sizeof(buf), "ACL %ld bytes x %ld%s", (long)aclsz, (long)aclnum,
                  sconum ? "" : ", no SCO buffers");
@@ -335,33 +334,33 @@ static void PopulateHwWin(struct BtActionData *data, APTR bth)
             ULONG p = strlen(buf);
             snprintf(buf + p, sizeof(buf) - p, ", SCO %ld bytes x %ld", (long)scosz, (long)sconum);
         }
-        AddHwProp(data, AROS_CONST_STRPTR("Buffers"), AROS_CONST_STRPTR(buf));
+        AddHwProp(data, "Buffers", buf);
     }
     if(isl) {
         if(lesz) snprintf(buf, sizeof(buf), "LE ACL %ld bytes x %ld", (long)lesz, (long)lenum);
         else     snprintf(buf, sizeof(buf), "shared with BR/EDR");
-        AddHwProp(data, AROS_CONST_STRPTR("LE buffers"), AROS_CONST_STRPTR(buf));
+        AddHwProp(data, "LE buffers", buf);
     }
     if(isl) {
         /* what the stack made of the capabilities: the reconnect "rung" */
         snprintf(buf, sizeof(buf), "%s",
                  (lerc == BHLR_RESOLVING) ? "controller (accept list + resolving list)" :
                  (lerc == BHLR_ACCEPTLIST) ? "controller (accept list)" : "host scanning");
-        AddHwProp(data, AROS_CONST_STRPTR("LE reconnect"), AROS_CONST_STRPTR(buf));
+        AddHwProp(data, "LE reconnect", buf);
         snprintf(buf, sizeof(buf), "accept list %ld, resolving list %ld, secure connections %s, extended advertising %s",
                  (long)wlsz, (long)rlsz,
                  (lecaps & BHLC_SECURECONN) ? "yes" : "no",
                  (lecaps & BHLC_EXTADV) ? "yes" : "no");
-        AddHwProp(data, AROS_CONST_STRPTR("LE capabilities"), AROS_CONST_STRPTR(buf));
+        AddHwProp(data, "LE capabilities", buf);
     }
-    if(isc) AddHwFeatures(data, AROS_CONST_STRPTR("BR/EDR features"), feat, lmpfeatbits);
-    if(isl) AddHwFeatures(data, AROS_CONST_STRPTR("LE features"), lefeat, lefeatbits);
+    if(isc) AddHwFeatures(data, "BR/EDR features", feat, lmpfeatbits);
+    if(isl) AddHwFeatures(data, "LE features", lefeat, lefeatbits);
     snprintf(buf, sizeof(buf), "%ld known", (long)num);
-    AddHwProp(data, AROS_CONST_STRPTR("Devices"), AROS_CONST_STRPTR(buf));
+    AddHwProp(data, "Devices", buf);
     if(errs || lasterr) {
         snprintf(buf, sizeof(buf), "%ld transport error(s), last HCI status %s (0x%02lx)",
                  (long)errs, btNumToStr(BNTS_HCISTATUS, lasterr, "none"), (unsigned long)lasterr);
-        AddHwProp(data, AROS_CONST_STRPTR("Errors"), AROS_CONST_STRPTR(buf));
+        AddHwProp(data, "Errors", buf);
     }
     btUnlockBase();
     set(data->hwproplist, MUIA_List_Quiet, FALSE);
@@ -370,11 +369,7 @@ static void PopulateHwWin(struct BtActionData *data, APTR bth)
 static void DoHwInfo(struct BtActionData *data)
 {
     APTR bth = SelectedHardware(data);
-    if (!bth)
-    {
-        SetStatus(data, AROS_CONST_STRPTR("Select a radio first."));
-        return;
-    }
+    if(!bth) { SetStatus(data, "Select a radio first."); return; }
     if(!data->hwwin) return;
     PopulateHwWin(data, bth);
     set(data->hwwin, MUIA_Window_Open, TRUE);
@@ -475,31 +470,23 @@ static void DoClsConfigure(struct BtActionData *data)
 {
     APTR bc = SelectedClass(data);
     struct Library *BtClsBase = NULL;
-    if (!bc)
-    {
-        SetStatus(data, AROS_CONST_STRPTR("Select a class first."));
-        return;
-    }
+    if(!bc) { SetStatus(data, "Select a class first."); return; }
     btGetAttrs(BGA_BTCLASS, bc, BCA_ClassBase, &BtClsBase, TAG_END);
     if(BtClsBase && btcDoMethod(BCM_OpenCfgWindow)) {
-        SetStatus(data, AROS_CONST_STRPTR("Class settings window opened."));
+        SetStatus(data, "Class settings window opened.");
     } else {
-        SetStatus(data, AROS_CONST_STRPTR("This class has no settings window."));
+        SetStatus(data, "This class has no settings window.");
     }
 }
 
 static void DoDevSettings(struct BtActionData *data)
 {
     APTR bd = SelectedDevice(data);
-    if (!bd)
-    {
-        SetStatus(data, AROS_CONST_STRPTR("Select a device first."));
-        return;
-    }
+    if(!bd) { SetStatus(data, "Select a device first."); return; }
     if(OpenDeviceSettings(bd)) {
-        SetStatus(data, AROS_CONST_STRPTR("Device settings window opened."));
+        SetStatus(data, "Device settings window opened.");
     } else {
-        SetStatus(data, AROS_CONST_STRPTR("No class with a settings window is bound to this device."));
+        SetStatus(data, "No class with a settings window is bound to this device.");
     }
 }
 
@@ -671,8 +658,7 @@ static void RefreshHardware(struct BtActionData *data)
         e->icon = disc ? ICON_LED_ORANGE : ICON_LED_GREEN;
         snprintf(e->name, sizeof(e->name), "%s/%ld", name ? FilePart(name) : "?", (long)unit);
         strncpy(e->addr, addr ? addr : "?", sizeof(e->addr)-1);
-        UBYTE unknownState[] = "?";
-        strncpy(e->state, AROS_CSTR(btNumToStr(BNTS_HWSTATE, state, unknownState)), sizeof(e->state)-1);
+        strncpy(e->state, btNumToStr(BNTS_HWSTATE, state, "?"), sizeof(e->state)-1);
         strncpy(e->prod, prod ? prod : "?", sizeof(e->prod)-1);
         snprintf(e->info, sizeof(e->info), "%s%s%s, %ld dev%s", isc ? "BR/EDR" : "", (isc&&isl) ? "+" : "",
                  isl ? "LE" : "", (long)num, disc ? ", scanning" : "");
@@ -771,8 +757,8 @@ static void AddCfgEntry(struct BtActionData *data, ULONG formid, ULONG parentid,
     e->formid = formid;
     e->parentid = parentid;
     e->size = size;
-    strncpy(e->type, AROS_CSTR(type), sizeof(e->type)-1);
-    strncpy(e->desc, AROS_CSTR(desc), sizeof(e->desc)-1);
+    strncpy(e->type, type, sizeof(e->type)-1);
+    strncpy(e->desc, desc, sizeof(e->desc)-1);
     strncpy(e->owner, owner ? owner : "Bluetooth", sizeof(e->owner)-1);
     strncpy(e->devid, devid ? devid : "", sizeof(e->devid)-1);
     AddTail((struct List *)&data->cfgentries, (struct Node *)e);
@@ -792,7 +778,7 @@ static void WalkCfgForm(struct BtActionData *data, const UBYTE *form, ULONG pare
         case IFFFORM_BTCFG:
             break;   /* the root itself is not listed, its children are */
         case IFFFORM_BTSTACKCFG:
-            AddCfgEntry(data, formid, parentid, size, AROS_CONST_STRPTR("Stack"), AROS_CONST_STRPTR("Global stack configuration (radios, classes, options)"), AROS_CONST_STRPTR("Bluetooth"), NULL);
+            AddCfgEntry(data, formid, parentid, size, "Stack", "Global stack configuration (radios, classes, options)", "Bluetooth", NULL);
             break;
         case IFFFORM_BTDEVICECFG: {
             const UBYTE *dreg = FindChunkData(form, IFFCHNK_REGDEVICE);
@@ -801,38 +787,38 @@ static void WalkCfgForm(struct BtActionData *data, const UBYTE *form, ULONG pare
             s = FindChunkData(form, IFFCHNK_DEVID);
             strncpy(mydevid, s ? (const char *)s : "?", sizeof(mydevid)-1);
             mydevid[sizeof(mydevid)-1] = 0;
-            devid = AROS_CONST_STRPTR(mydevid);
+            devid = mydevid;
             snprintf(desc, sizeof(desc), "%s (%s)%s%s%s%s%s", name ? name : mydevid, mydevid,
                      dreg ? " - registered" : "",
                      keys ? ", bonded:" : "",
                      (keys && (keys[0] & BDKF_LINKKEY)) ? " link key" : "",
                      (keys && (keys[0] & BDKF_LTK)) ? ((keys[0] & BDKF_SC) ? " LE key (SC)" : " LE key") : "",
                      (keys && (keys[0] & BDKF_IRK)) ? " IRK" : "");
-            AddCfgEntry(data, formid, parentid, size, AROS_CONST_STRPTR("Device"), AROS_CONST_STRPTR(desc), AROS_CONST_STRPTR("Bluetooth"), AROS_CONST_STRPTR(mydevid));
+            AddCfgEntry(data, formid, parentid, size, "Device", desc, "Bluetooth", mydevid);
             break;
         }
         case IFFFORM_BTCLASSCFG:
             snprintf(desc, sizeof(desc), "Default prefs for %s", owner ? owner : "?");
-            AddCfgEntry(data, formid, parentid, size, AROS_CONST_STRPTR("Class"), AROS_CONST_STRPTR(desc), owner, NULL);
+            AddCfgEntry(data, formid, parentid, size, "Class", desc, owner, NULL);
             break;
         case IFFFORM_BTDEVCFGDATA:
             snprintf(desc, sizeof(desc), "%s prefs for this device", owner ? owner : "?");
-            AddCfgEntry(data, formid, parentid, size, AROS_CONST_STRPTR("  Device prefs"), AROS_CONST_STRPTR(desc), owner, devid);
+            AddCfgEntry(data, formid, parentid, size, "  Device prefs", desc, owner, devid);
             break;
         case IFFFORM_BTSVCCFGDATA:
             s = FindChunkData(form, IFFCHNK_SVCID);
             snprintf(desc, sizeof(desc), "%s prefs for service %s", owner ? owner : "?", s ? (const char *)s : "?");
-            AddCfgEntry(data, formid, parentid, size, AROS_CONST_STRPTR("  Service prefs"), AROS_CONST_STRPTR(desc), owner, devid);
+            AddCfgEntry(data, formid, parentid, size, "  Service prefs", desc, owner, devid);
             break;
         case IFFFORM_BTCLASSDATA:
         case IFFFORM_BTDEVCLSDATA:
         case IFFFORM_BTSVCCLSDATA:
             snprintf(desc, sizeof(desc), "%s private data", owner ? owner : "?");
-            AddCfgEntry(data, formid, parentid, size, AROS_CONST_STRPTR("  Private data"), AROS_CONST_STRPTR(desc), owner, devid);
+            AddCfgEntry(data, formid, parentid, size, "  Private data", desc, owner, devid);
             break;
         default:
             snprintf(desc, sizeof(desc), "Unknown form %c%c%c%c", (int)form[8], (int)form[9], (int)form[10], (int)form[11]);
-            AddCfgEntry(data, formid, parentid, size, AROS_CONST_STRPTR("Unknown"), AROS_CONST_STRPTR(desc), owner, devid);
+            AddCfgEntry(data, formid, parentid, size, "Unknown", desc, owner, devid);
             break;
     }
 
@@ -845,7 +831,7 @@ static void WalkCfgForm(struct BtActionData *data, const UBYTE *form, ULONG pare
             WalkCfgForm(data, p, formid, depth + 1, devid);
         } else if((cid == IFFCHNK_FORCEDBIND) && (formid == IFFFORM_BTDEVICECFG)) {
             snprintf(desc, sizeof(desc), "Forced binding to %s", (const char *)(p + 8));
-            AddCfgEntry(data, cid, formid, clen + 8, AROS_CONST_STRPTR("  Binding"), AROS_CONST_STRPTR(desc), (CONST_STRPTR)(p + 8), devid);
+            AddCfgEntry(data, cid, formid, clen + 8, "  Binding", desc, (CONST_STRPTR)(p + 8), devid);
         }
         p += 8 + ((clen + 1) & ~1UL);
     }
@@ -934,9 +920,9 @@ static void DoCfgRemove(struct BtActionData *data)
     }
     if((pic = CfgFormFor(e))) {
         btRemCfgForm(pic);
-        SetStatus(data, AROS_CONST_STRPTR("Configuration entry removed."));
+        SetStatus(data, "Configuration entry removed.");
     } else {
-        SetStatus(data, AROS_CONST_STRPTR("Could not find that configuration entry."));
+        SetStatus(data, "Could not find that configuration entry.");
     }
     RefreshConfig(data);
     RefreshDevices(data);
@@ -958,23 +944,19 @@ static void DoCfgExport(struct BtActionData *data)
     char path[256];
     BPTR fh;
 
-    if (!e || !(pic = CfgFormFor(e)))
-    {
-        SetStatus(data, AROS_CONST_STRPTR("Select an entry to export."));
-        return;
-    }
+    if(!e || !(pic = CfgFormFor(e))) { SetStatus(data, "Select an entry to export."); return; }
     if(!(aslreq = (struct FileRequester *) MUI_AllocAslRequest(ASL_FileRequest, asltags))) return;
     if(MUI_AslRequest(aslreq, TAG_END)) {
-        strncpy(path, AROS_CSTR(aslreq->fr_Drawer), sizeof(path) - 1);
+        strncpy(path, aslreq->fr_Drawer, sizeof(path) - 1);
         path[sizeof(path) - 1] = '\0';
         AddPart((STRPTR) path, aslreq->fr_File, sizeof(path));
         if((buf = btWriteCfg(pic))) {
             if((fh = Open((STRPTR) path, MODE_NEWFILE))) {
                 Write(fh, buf, (RdBE(buf + 4) + 9) & ~1UL);
                 Close(fh);
-                SetStatus(data, AROS_CONST_STRPTR("Configuration entry exported."));
+                SetStatus(data, "Configuration entry exported.");
             } else {
-                SetStatus(data, AROS_CONST_STRPTR("Could not open the file for writing."));
+                SetStatus(data, "Could not open the file for writing.");
             }
             btFreeVec(buf);
         }
@@ -995,7 +977,7 @@ static void DoCfgImport(struct BtActionData *data)
 
     if(!(aslreq = (struct FileRequester *) MUI_AllocAslRequest(ASL_FileRequest, asltags))) return;
     if(MUI_AslRequest(aslreq, TAG_END)) {
-        strncpy(path, AROS_CSTR(aslreq->fr_Drawer), sizeof(path) - 1);
+        strncpy(path, aslreq->fr_Drawer, sizeof(path) - 1);
         path[sizeof(path) - 1] = '\0';
         AddPart((STRPTR) path, aslreq->fr_File, sizeof(path));
         if((fh = Open((STRPTR) path, MODE_OLDFILE))) {
@@ -1009,33 +991,29 @@ static void DoCfgImport(struct BtActionData *data)
                         switch(RdBE(head + 8)) {
                             case IFFFORM_BTCFG:
                                 /* a whole prefs file: replaces the running config */
-                                if (btReadCfg(NULL, buf))
-                                {
-                                    btParseCfg();
-                                    SetStatus(data, AROS_CONST_STRPTR("Configuration imported."));
-                                }
-                                else SetStatus(data, AROS_CONST_STRPTR("The file could not be read as a Bluetooth configuration."));
+                                if(btReadCfg(NULL, buf)) { btParseCfg(); SetStatus(data, "Configuration imported."); }
+                                else SetStatus(data, "The file could not be read as a Bluetooth configuration.");
                                 break;
                             case IFFFORM_BTDEVICECFG:
                             case IFFFORM_BTCLASSCFG:
-                                if(btAddCfgEntry(NULL, buf)) SetStatus(data, AROS_CONST_STRPTR("Configuration entry imported."));
-                                else SetStatus(data, AROS_CONST_STRPTR("The entry could not be added."));
+                                if(btAddCfgEntry(NULL, buf)) SetStatus(data, "Configuration entry imported.");
+                                else SetStatus(data, "The entry could not be added.");
                                 break;
                             default:
-                                SetStatus(data, AROS_CONST_STRPTR("Not a Bluetooth configuration, device or class entry."));
+                                SetStatus(data, "Not a Bluetooth configuration, device or class entry.");
                                 break;
                         }
                     } else {
-                        SetStatus(data, AROS_CONST_STRPTR("The file is truncated."));
+                        SetStatus(data, "The file is truncated.");
                     }
                     FreeVec(buf);
                 }
             } else {
-                SetStatus(data, AROS_CONST_STRPTR("Not an IFF configuration file."));
+                SetStatus(data, "Not an IFF configuration file.");
             }
             Close(fh);
         } else {
-            SetStatus(data, AROS_CONST_STRPTR("Could not open that file."));
+            SetStatus(data, "Could not open that file.");
         }
     }
     MUI_FreeAslRequest(aslreq);
@@ -1127,14 +1105,7 @@ static void ApplyOptions(struct BtActionData *data)
 static void DoForget(struct BtActionData *data)
 {
     APTR bd = SelectedDevice(data);
-    if (bd)
-    {
-        btUnregisterDevice(bd);
-        btUnpairDevice(bd);
-        btFreeDevice(bd);
-        RefreshDevices(data);
-        SetStatus(data, AROS_CONST_STRPTR("Device forgotten."));
-    }
+    if(bd) { btUnregisterDevice(bd); btUnpairDevice(bd); btFreeDevice(bd); RefreshDevices(data); SetStatus(data, "Device forgotten."); }
 }
 static void DoFlush(struct BtActionData *data)
 {
@@ -1164,7 +1135,7 @@ static void DoSaveLog(struct BtActionData *data)
     {
         if(MUI_AslRequest(aslreq, TAG_END))
         {
-            strncpy(path, AROS_CSTR(aslreq->fr_Drawer), sizeof(path) - 1);
+            strncpy(path, aslreq->fr_Drawer, sizeof(path) - 1);
             path[sizeof(path) - 1] = '\0';
             AddPart((STRPTR) path, aslreq->fr_File, sizeof(path));
             if((fh = Open((STRPTR) path, MODE_NEWFILE)))
@@ -1184,9 +1155,9 @@ static void DoSaveLog(struct BtActionData *data)
                 }
                 btUnlockBase();
                 Close(fh);
-                SetStatus(data, AROS_CONST_STRPTR("Message log saved."));
+                SetStatus(data, "Message log saved.");
             } else {
-                SetStatus(data, AROS_CONST_STRPTR("Could not open the log file for writing."));
+                SetStatus(data, "Could not open the log file for writing.");
             }
         }
         MUI_FreeAslRequest(aslreq);
@@ -1230,8 +1201,8 @@ static void HandleEvents(struct BtActionData *data)
                 /* the stack's config changed (a pairing was stored, options
                  * set elsewhere, a save): mirror it */
                 LoadOptions(data); RefreshConfig(data); break;
-            case BEHMB_DISCOVERYSTART: SetStatus(data, AROS_CONST_STRPTR("Discovering...")); RefreshHardware(data); break;
-            case BEHMB_DISCOVERYSTOP: SetStatus(data, AROS_CONST_STRPTR("Discovery finished.")); RefreshHardware(data); break;
+            case BEHMB_DISCOVERYSTART: SetStatus(data, "Discovering..."); RefreshHardware(data); break;
+            case BEHMB_DISCOVERYSTOP: SetStatus(data, "Discovery finished."); RefreshHardware(data); break;
             case BEHMB_PAIRINGREQUEST: {
                 RefreshDevices(data);
                 STRPTR name = NULL;
@@ -1264,12 +1235,12 @@ static void HandleEvents(struct BtActionData *data)
                 data->pairdev = NULL;
                 RefreshDevices(data);
                 if((IPTR)p2) {
-                    SetStatus(data, AROS_CONST_STRPTR("Pairing failed."));
+                    SetStatus(data, "Pairing failed.");
                 } else {
                     /* a device paired successfully: it now belongs on the
                      * Devices page, so dismiss the Add Device window. */
                     if(data->scanwin) set(data->scanwin, MUIA_Window_Open, FALSE);
-                    SetStatus(data, AROS_CONST_STRPTR("Pairing complete."));
+                    SetStatus(data, "Pairing complete.");
                 }
                 RefreshDevices(data);
                 break;
@@ -1648,227 +1619,94 @@ AROS_UFH3(IPTR, ActionDispatcher,
 
     switch(msg->MethodID)
     {
-    case MUIM_BtA_Register:
-    {
-        APTR b = SelectedDevice(data);
-        if (b && btRegisterDevice(b))
-            SetStatus(data, AROS_CONST_STRPTR("Device registered."));
-    }
-        return 0;
-    case MUIM_BtA_Unregister:
-    {
-        APTR b = SelectedDevice(data);
-        if (b && btUnregisterDevice(b))
-            SetStatus(data, AROS_CONST_STRPTR("Device unregistered."));
-    }
-        return 0;
-    case MUIM_BtA_Pair:
-    {
-        APTR b = SelectedDevice(data);
-        if (b && btPairDevice(b, TAG_END))
-            SetStatus(data, AROS_CONST_STRPTR("Pairing started..."));
-        else
-            SetStatus(data, AROS_CONST_STRPTR("Pairing failed to start."));
-    }
-        return 0;
-    case MUIM_BtA_Connect:
-    {
-        APTR b = SelectedDevice(data);
-        SetStatus(data, AROS_CONST_STRPTR("Connecting..."));
-        if (b)
-        {
-            if (btConnectDevice(b))
-                SetStatus(data, AROS_CONST_STRPTR("Connected."));
-            else
-                SetStatus(data, AROS_CONST_STRPTR("Connection failed."));
-        }
-    }
-        return 0;
-    case MUIM_BtA_Disconnect:
-    {
-        APTR b = SelectedDevice(data);
-        if (b)
-            btDisconnectDevice(b);
-        SetStatus(data, AROS_CONST_STRPTR("Disconnected."));
-    }
-        return 0;
-    case MUIM_BtA_Forget:
-        DoForget(data);
-        return 0;
-    case MUIM_BtA_ClsScan:
-        btClassScan();
-        SetStatus(data, AROS_CONST_STRPTR("Class scan requested."));
-        return 0;
-    case MUIM_BtA_HwAdd:
-        DoHwAdd(data);
-        return 0;
-    case MUIM_BtA_HwInfo:
-        DoHwInfo(data);
-        return 0;
-    case MUIM_BtA_HwRemove:
-        DoHwRemove(data);
-        return 0;
-    case MUIM_BtA_AddDevice:
-        if (data->scanwin)
-        {
-            DoMethod(data->scanwin, MUIM_ScanWin_Refresh);
-            set(data->scanwin, MUIA_Window_Open, TRUE);
-            SetStatus(data, AROS_CONST_STRPTR("Scanning for devices..."));
-        }
-        return 0;
-    case MUIM_BtA_DevInfo:
-    {
-        APTR b = SelectedDevice(data);
-        if (b && data->devwin)
-            DoMethod(data->devwin, MUIM_DevWin_Show, b);
-    }
-        return 0;
-    case MUIM_BtA_FlushLog:
-        DoFlush(data);
-        return 0;
-    case MUIM_BtA_SaveLog:
-        DoSaveLog(data);
-        return 0;
-    case MUIM_BtA_Save:
-        /* ENVARC: and ENV:, like Trident's Save */
-        if (btSaveCfgToDisk(NULL, FALSE))
-            SetStatus(data, AROS_CONST_STRPTR("Configuration saved to ENVARC:Sys/bluetooth.prefs."));
-        else
-            SetStatus(data, AROS_CONST_STRPTR("Saving failed."));
-        RefreshConfig(data);
-        return 0;
-    case MUIM_BtA_Use:
-        /* ENV: only: in use until the next reboot */
-        if (btSaveCfgToDisk("ENV:Sys/bluetooth.prefs", FALSE))
-            SetStatus(data, AROS_CONST_STRPTR("Configuration in use (ENV: only, not saved permanently)."));
-        else
-            SetStatus(data, AROS_CONST_STRPTR("Writing ENV:Sys/bluetooth.prefs failed."));
-        RefreshConfig(data);
-        return 0;
-    case MUIM_BtA_OptChanged:
-        ApplyOptions(data);
-        return 0;
-    case MUIM_BtA_DevActive:
-        UpdateDevButtons(data);
-        return 0;
-    case MUIM_BtA_ClsActive:
-        UpdateClsButtons(data);
-        return 0;
-    case MUIM_BtA_DevSettings:
-        DoDevSettings(data);
-        return 0;
-    case MUIM_BtA_ClsConfigure:
-        DoClsConfigure(data);
-        return 0;
-    case MUIM_BtA_CfgActive:
-        DoCfgActive(data);
-        return 0;
-    case MUIM_BtA_CfgExport:
-        DoCfgExport(data);
-        return 0;
-    case MUIM_BtA_CfgImport:
-        DoCfgImport(data);
-        return 0;
-    case MUIM_BtA_CfgRemove:
-        DoCfgRemove(data);
-        return 0;
-    case MUIM_BtA_AllOnline:
-        RefreshHardware(data);
-        return 0;
-    case MUIM_BtA_AllOffline:
-        RefreshHardware(data);
-        return 0;
-    case MUIM_BtA_Restart:
-        RefreshHardware(data);
-        RefreshDevices(data);
-        RefreshClasses(data);
-        RefreshErrors(data);
-        SetStatus(data, AROS_CONST_STRPTR("Refreshed."));
-        return 0;
-    case MUIM_BtA_HandleEvents:
-        HandleEvents(data);
-        return 0;
-    case MUIM_BtA_PairReply:
-        DoPairReply(data, ((struct MUIP_BtA_Reply *)msg)->yes);
-        return 0;
+        case MUIM_BtA_Register:    { APTR b = SelectedDevice(data); if(b && btRegisterDevice(b)) SetStatus(data,"Device registered."); } return 0;
+        case MUIM_BtA_Unregister:  { APTR b = SelectedDevice(data); if(b && btUnregisterDevice(b)) SetStatus(data,"Device unregistered."); } return 0;
+        case MUIM_BtA_Pair:        { APTR b = SelectedDevice(data); if(b && btPairDevice(b, TAG_END)) SetStatus(data,"Pairing started..."); else SetStatus(data,"Pairing failed to start."); } return 0;
+        case MUIM_BtA_Connect:     { APTR b = SelectedDevice(data); SetStatus(data,"Connecting..."); if(b) { if(btConnectDevice(b)) SetStatus(data,"Connected."); else SetStatus(data,"Connection failed."); } } return 0;
+        case MUIM_BtA_Disconnect:  { APTR b = SelectedDevice(data); if(b) btDisconnectDevice(b); SetStatus(data,"Disconnected."); } return 0;
+        case MUIM_BtA_Forget:      DoForget(data); return 0;
+        case MUIM_BtA_ClsScan:     btClassScan(); SetStatus(data,"Class scan requested."); return 0;
+        case MUIM_BtA_HwAdd:       DoHwAdd(data); return 0;
+        case MUIM_BtA_HwInfo:      DoHwInfo(data); return 0;
+        case MUIM_BtA_HwRemove:    DoHwRemove(data); return 0;
+        case MUIM_BtA_AddDevice:
+            if(data->scanwin) { DoMethod(data->scanwin, MUIM_ScanWin_Refresh); set(data->scanwin, MUIA_Window_Open, TRUE); SetStatus(data,"Scanning for devices..."); }
+            return 0;
+        case MUIM_BtA_DevInfo:
+            { APTR b = SelectedDevice(data); if(b && data->devwin) DoMethod(data->devwin, MUIM_DevWin_Show, b); }
+            return 0;
+        case MUIM_BtA_FlushLog:    DoFlush(data); return 0;
+        case MUIM_BtA_SaveLog:     DoSaveLog(data); return 0;
+        case MUIM_BtA_Save:
+            /* ENVARC: and ENV:, like Trident's Save */
+            if(btSaveCfgToDisk(NULL, FALSE)) SetStatus(data,"Configuration saved to ENVARC:Sys/bluetooth.prefs."); else SetStatus(data,"Saving failed.");
+            RefreshConfig(data);
+            return 0;
+        case MUIM_BtA_Use:
+            /* ENV: only: in use until the next reboot */
+            if(btSaveCfgToDisk("ENV:Sys/bluetooth.prefs", FALSE)) SetStatus(data,"Configuration in use (ENV: only, not saved permanently)."); else SetStatus(data,"Writing ENV:Sys/bluetooth.prefs failed.");
+            RefreshConfig(data);
+            return 0;
+        case MUIM_BtA_OptChanged:  ApplyOptions(data); return 0;
+        case MUIM_BtA_DevActive:   UpdateDevButtons(data); return 0;
+        case MUIM_BtA_ClsActive:   UpdateClsButtons(data); return 0;
+        case MUIM_BtA_DevSettings: DoDevSettings(data); return 0;
+        case MUIM_BtA_ClsConfigure: DoClsConfigure(data); return 0;
+        case MUIM_BtA_CfgActive:   DoCfgActive(data); return 0;
+        case MUIM_BtA_CfgExport:   DoCfgExport(data); return 0;
+        case MUIM_BtA_CfgImport:   DoCfgImport(data); return 0;
+        case MUIM_BtA_CfgRemove:   DoCfgRemove(data); return 0;
+        case MUIM_BtA_AllOnline:   RefreshHardware(data); return 0;
+        case MUIM_BtA_AllOffline:  RefreshHardware(data); return 0;
+        case MUIM_BtA_Restart:     RefreshHardware(data); RefreshDevices(data); RefreshClasses(data); RefreshErrors(data); SetStatus(data,"Refreshed."); return 0;
+        case MUIM_BtA_HandleEvents: HandleEvents(data); return 0;
+        case MUIM_BtA_PairReply:   DoPairReply(data, ((struct MUIP_BtA_Reply *)msg)->yes); return 0;
 
-    case MUIM_Setup:
-        if (!DoSuperMethodA(cl, obj, msg))
-            return FALSE;
-        if (data->scanwin)
-            DoMethod(_app(obj), OM_ADDMEMBER, data->scanwin);
-        if (data->devwin)
-            DoMethod(_app(obj), OM_ADDMEMBER, data->devwin);
-        if (data->hwwin)
-            DoMethod(_app(obj), OM_ADDMEMBER, data->hwwin);
-        if ((data->eventport = CreateMsgPort()))
-        {
-            data->eventhandler = btAddEventHandler(data->eventport, ~0);
-            data->ihnode.ihn_Object = obj;
-            data->ihnode.ihn_Method = MUIM_BtA_HandleEvents;
-            data->ihnode.ihn_Signals = 1UL << data->eventport->mp_SigBit;
-            data->ihnode.ihn_Flags = 0;
-            DoMethod(_app(obj), MUIM_Application_AddInputHandler, (IPTR)&data->ihnode);
-            data->ihadded = TRUE;
-        }
-        RefreshHardware(data);
-        RefreshDevices(data);
-        RefreshClasses(data);
-        RefreshErrors(data);
-        LoadOptions(data);
-        RefreshConfig(data);
-        return TRUE;
+        case MUIM_Setup:
+            if(!DoSuperMethodA(cl, obj, msg)) return FALSE;
+            if(data->scanwin) DoMethod(_app(obj), OM_ADDMEMBER, data->scanwin);
+            if(data->devwin)  DoMethod(_app(obj), OM_ADDMEMBER, data->devwin);
+            if(data->hwwin)   DoMethod(_app(obj), OM_ADDMEMBER, data->hwwin);
+            if((data->eventport = CreateMsgPort())) {
+                data->eventhandler = btAddEventHandler(data->eventport, ~0);
+                data->ihnode.ihn_Object = obj;
+                data->ihnode.ihn_Method = MUIM_BtA_HandleEvents;
+                data->ihnode.ihn_Signals = 1UL << data->eventport->mp_SigBit;
+                data->ihnode.ihn_Flags = 0;
+                DoMethod(_app(obj), MUIM_Application_AddInputHandler, (IPTR)&data->ihnode);
+                data->ihadded = TRUE;
+            }
+            RefreshHardware(data);
+            RefreshDevices(data);
+            RefreshClasses(data);
+            RefreshErrors(data);
+            LoadOptions(data);
+            RefreshConfig(data);
+            return TRUE;
 
-    case MUIM_Cleanup:
-        if (data->ihadded)
-        {
-            DoMethod(_app(obj), MUIM_Application_RemInputHandler, (IPTR)&data->ihnode);
-            data->ihadded = FALSE;
-        }
-        if (data->eventhandler)
-        {
-            btRemEventHandler(data->eventhandler);
-            data->eventhandler = NULL;
-        }
-        if (data->eventport)
-        {
-            DeleteMsgPort(data->eventport);
-            data->eventport = NULL;
-        }
-        if (data->scanwin)
-            DoMethod(_app(obj), OM_REMMEMBER, data->scanwin);
-        if (data->devwin)
-            DoMethod(_app(obj), OM_REMMEMBER, data->devwin);
-        if (data->hwwin)
-        {
-            set(data->hwwin, MUIA_Window_Open, FALSE);
-            DoMethod(_app(obj), OM_REMMEMBER, data->hwwin);
-        }
-        break;
+        case MUIM_Cleanup:
+            if(data->ihadded) {
+                DoMethod(_app(obj), MUIM_Application_RemInputHandler, (IPTR)&data->ihnode);
+                data->ihadded = FALSE;
+            }
+            if(data->eventhandler) { btRemEventHandler(data->eventhandler); data->eventhandler = NULL; }
+            if(data->eventport) { DeleteMsgPort(data->eventport); data->eventport = NULL; }
+            if(data->scanwin) DoMethod(_app(obj), OM_REMMEMBER, data->scanwin);
+            if(data->devwin)  DoMethod(_app(obj), OM_REMMEMBER, data->devwin);
+            if(data->hwwin)   { set(data->hwwin, MUIA_Window_Open, FALSE); DoMethod(_app(obj), OM_REMMEMBER, data->hwwin); }
+            break;
 
-    case OM_DISPOSE:
-        if (data->scanwin)
-        {
-            MUI_DisposeObject(data->scanwin);
-            data->scanwin = NULL;
-        }
-        if (data->devwin)
-        {
-            MUI_DisposeObject(data->devwin);
-            data->devwin = NULL;
-        }
-        if (data->hwwin)
-        {
-            MUI_DisposeObject(data->hwwin);
-            data->hwwin = NULL;
-        }
-        FREELIST(data->hwentries);
-        FREELIST(data->deventries);
-        FREELIST(data->clsentries);
-        FREELIST(data->errentries);
-        FREELIST(data->cfgentries);
-        FREELIST(data->hwpropentries);
-        break;
+        case OM_DISPOSE:
+            if(data->scanwin) { MUI_DisposeObject(data->scanwin); data->scanwin = NULL; }
+            if(data->devwin)  { MUI_DisposeObject(data->devwin);  data->devwin = NULL; }
+            if(data->hwwin)   { MUI_DisposeObject(data->hwwin);   data->hwwin = NULL; }
+            FREELIST(data->hwentries);
+            FREELIST(data->deventries);
+            FREELIST(data->clsentries);
+            FREELIST(data->errentries);
+            FREELIST(data->cfgentries);
+            FREELIST(data->hwpropentries);
+            break;
     }
     return DoSuperMethodA(cl, obj, msg);
     AROS_USERFUNC_EXIT

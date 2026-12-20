@@ -6,7 +6,6 @@
 */
 
 #include <proto/exec.h>
-#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/gadtools.h>
 #include <proto/locale.h>
@@ -50,7 +49,7 @@ CONST_STRPTR GetStr(int num)
     if (LocaleBase)
         return GetCatalogStr(Catalog,num,cca->cca_Str);
 
-    return AROS_CONST_STRPTR((char *)cca->cca_Str);
+    return (char *)cca->cca_Str;
 }
 
 /****************************************************************************************/
@@ -484,8 +483,8 @@ int main(int argc, char *argv[])
     if (msg)
     {
         CONST_STRPTR str = GetStr(msg);
-        const char *c = strchr(AROS_CSTR(str),'(');
-        Write(Output(),str,strlen(AROS_CSTR(str)));
+        char *c = strchr(str,'(');
+        Write(Output(),str,strlen(str));
         res = c ? atol(c+1) : RETURN_OK;
         if (argc == 0)
             Delay(100);

@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
 */
 
 /*
@@ -24,7 +24,6 @@
 */
 
 #include <stdlib.h>
-#include <aros/text.h>
 #include <string.h>
 
 #include <exec/types.h>
@@ -79,11 +78,11 @@ BOOL ReadPrefs(struct Picture_Data *pd)
                 while(FGets(fh,buf,sizeof(buf)))
                 {
                         // D(bug("picture.datatype/ReadPrefs: Line: %s",buf));
-                        i=strlen(AROS_CSTR(buf));
+                        i=strlen(buf);
                         if( i>1 && (buf[i-1]=='\n' && (rdargs=(struct RDArgs *)AllocDosObject(DOS_RDARGS,NULL))) )
                         {
                                 rdargs->RDA_Source.CS_Buffer = buf;
-                                rdargs->RDA_Source.CS_Length = strlen(AROS_CSTR(buf));
+                                rdargs->RDA_Source.CS_Length = strlen(buf);
 
                                 for(i=0 ; i<ARG_MAX ; i++)
                                         para[i]=0;

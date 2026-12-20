@@ -34,7 +34,6 @@
 */
 
 #include <dos/dos.h>
-#include <aros/text.h>
 #include <dos/dosextens.h>
 #include <dos/notify.h>
 #include <exec/memory.h>
@@ -191,9 +190,9 @@ static BOOL write_mountlist(CONST_STRPTR handler)
         return FALSE;
     ok = FPuts(fh, VOLUME "\n") == 0;
     if (ok && handler)
-        ok = FPrintf(fh, AROS_CONST_STRPTR("    FileSystem     = %s\n"), (IPTR)handler) >= 0;
+        ok = FPrintf(fh, "    FileSystem     = %s\n", (IPTR)handler) >= 0;
     ok = ok && FPrintf(fh,
-        AROS_CONST_STRPTR("    Device         = fdsk.device\n"
+        "    Device         = fdsk.device\n"
         "    Unit           = 0\n"
         "    DosType        = 0x%08lx\n"
         "    SectorSize     = 512\n"
@@ -205,7 +204,7 @@ static BOOL write_mountlist(CONST_STRPTR handler)
         "    Buffers        = 20\n"
         "    StackSize      = 16384\n"
         "    Activate       = 1\n"
-        "#\n"), (IPTR)format->dos_type, (IPTR)(format->sectors / 32 - 1)) >= 0;
+        "#\n", (IPTR)format->dos_type, (IPTR)(format->sectors / 32 - 1)) >= 0;
     return Close(fh) && ok;
 }
 
@@ -268,7 +267,7 @@ static void unmount(void)
     }
     if (err)
         printf("NOTE: the handler did not stop: error %ld\n", (long)err);
-    run(AROS_CONST_STRPTR("Assign " VOLUME " DISMOUNT"));
+    run("Assign " VOLUME " DISMOUNT");
 }
 
 /* Watches ---------------------------------------------------------------- */
@@ -433,46 +432,46 @@ static void changes_in_w(CONST_STRPTR base, CONST_STRPTR how, BOOL root)
     snprintf(w, sizeof(w), "%sW/", (const char *)base);
     snprintf(other, sizeof(other), "%sOther/", (const char *)base);
 
-    expect(put(p(AROS_CONST_STRPTR(w), AROS_CONST_STRPTR("new")), NULL, MODE_NEWFILE), WD, AROS_CONST_STRPTR("create and close a file"), how);
-    expect(put(p(AROS_CONST_STRPTR(w), AROS_CONST_STRPTR("new")), AROS_CONST_STRPTR("data"), MODE_READWRITE), WD, AROS_CONST_STRPTR("write and close a file"), how);
-    expect(append(p(AROS_CONST_STRPTR(w), AROS_CONST_STRPTR("new")), AROS_CONST_STRPTR("more")), WD, AROS_CONST_STRPTR("append to a file"), how);
-    expect(put(p(AROS_CONST_STRPTR(w), AROS_CONST_STRPTR("new")), NULL, MODE_NEWFILE), WD, AROS_CONST_STRPTR("truncate a file without writing"), how);
-    expect(SetProtection(p(AROS_CONST_STRPTR(w), AROS_CONST_STRPTR("new")), FIBF_ARCHIVE), WD, AROS_CONST_STRPTR("set a file's protection"), how);
-    expect(set_date(p(AROS_CONST_STRPTR(w), AROS_CONST_STRPTR("new"))), WD, AROS_CONST_STRPTR("set a file's date"), how);
-    expect(Rename(p(AROS_CONST_STRPTR(w), AROS_CONST_STRPTR("new")), p(AROS_CONST_STRPTR(w), AROS_CONST_STRPTR("renamed"))), WD, AROS_CONST_STRPTR("rename a file within W"), how);
-    expect(Rename(p(AROS_CONST_STRPTR(w), AROS_CONST_STRPTR("renamed")), p(AROS_CONST_STRPTR(other), AROS_CONST_STRPTR("moved"))), WD, AROS_CONST_STRPTR("rename a file out of W"), how);
-    expect(Rename(p(AROS_CONST_STRPTR(other), AROS_CONST_STRPTR("moved")), p(AROS_CONST_STRPTR(w), AROS_CONST_STRPTR("back"))), WD, AROS_CONST_STRPTR("rename a file into W"), how);
-    expect(DeleteFile(p(AROS_CONST_STRPTR(w), AROS_CONST_STRPTR("back"))), WD, AROS_CONST_STRPTR("delete a file"), how);
-    expect(make_dir(p(AROS_CONST_STRPTR(w), AROS_CONST_STRPTR("Dir"))), WD, AROS_CONST_STRPTR("create a directory"), how);
-    expect(Rename(p(AROS_CONST_STRPTR(w), AROS_CONST_STRPTR("Dir")), p(base, AROS_CONST_STRPTR("Dir"))), WD | in_base, AROS_CONST_STRPTR("move a directory to W's parent"), how);
-    expect(Rename(p(base, AROS_CONST_STRPTR("Dir")), p(AROS_CONST_STRPTR(w), AROS_CONST_STRPTR("Dir"))), WD | in_base, AROS_CONST_STRPTR("move a directory back into W"), how);
-    expect(DeleteFile(p(AROS_CONST_STRPTR(w), AROS_CONST_STRPTR("Dir"))), WD, AROS_CONST_STRPTR("delete a directory"), how);
-    expect(put(p(AROS_CONST_STRPTR(w), AROS_CONST_STRPTR("Sub/inner")), AROS_CONST_STRPTR("x"), MODE_NEWFILE), 0, AROS_CONST_STRPTR("write a file in W's subdirectory"), how);
-    expect(DeleteFile(p(AROS_CONST_STRPTR(w), AROS_CONST_STRPTR("Sub/inner"))), 0, AROS_CONST_STRPTR("delete a file in W's subdirectory"), how);
-    expect(put(p(AROS_CONST_STRPTR(other), AROS_CONST_STRPTR("file")), AROS_CONST_STRPTR("x"), MODE_NEWFILE), 0, AROS_CONST_STRPTR("write a file in W's sibling"), how);
-    expect(DeleteFile(p(AROS_CONST_STRPTR(other), AROS_CONST_STRPTR("file"))), 0, AROS_CONST_STRPTR("delete a file in W's sibling"), how);
-    expect(put(p(base, AROS_CONST_STRPTR("top")), AROS_CONST_STRPTR("x"), MODE_NEWFILE), in_base, AROS_CONST_STRPTR("write a file next to W"), how);
-    expect(DeleteFile(p(base, AROS_CONST_STRPTR("top"))), in_base, AROS_CONST_STRPTR("delete a file next to W"), how);
+    expect(put(p(w, "new"), NULL, MODE_NEWFILE), WD, "create and close a file", how);
+    expect(put(p(w, "new"), "data", MODE_READWRITE), WD, "write and close a file", how);
+    expect(append(p(w, "new"), "more"), WD, "append to a file", how);
+    expect(put(p(w, "new"), NULL, MODE_NEWFILE), WD, "truncate a file without writing", how);
+    expect(SetProtection(p(w, "new"), FIBF_ARCHIVE), WD, "set a file's protection", how);
+    expect(set_date(p(w, "new")), WD, "set a file's date", how);
+    expect(Rename(p(w, "new"), p(w, "renamed")), WD, "rename a file within W", how);
+    expect(Rename(p(w, "renamed"), p(other, "moved")), WD, "rename a file out of W", how);
+    expect(Rename(p(other, "moved"), p(w, "back")), WD, "rename a file into W", how);
+    expect(DeleteFile(p(w, "back")), WD, "delete a file", how);
+    expect(make_dir(p(w, "Dir")), WD, "create a directory", how);
+    expect(Rename(p(w, "Dir"), p(base, "Dir")), WD | in_base, "move a directory to W's parent", how);
+    expect(Rename(p(base, "Dir"), p(w, "Dir")), WD | in_base, "move a directory back into W", how);
+    expect(DeleteFile(p(w, "Dir")), WD, "delete a directory", how);
+    expect(put(p(w, "Sub/inner"), "x", MODE_NEWFILE), 0, "write a file in W's subdirectory", how);
+    expect(DeleteFile(p(w, "Sub/inner")), 0, "delete a file in W's subdirectory", how);
+    expect(put(p(other, "file"), "x", MODE_NEWFILE), 0, "write a file in W's sibling", how);
+    expect(DeleteFile(p(other, "file")), 0, "delete a file in W's sibling", how);
+    expect(put(p(base, "top"), "x", MODE_NEWFILE), in_base, "write a file next to W", how);
+    expect(DeleteFile(p(base, "top")), in_base, "delete a file next to W", how);
 }
 
 static BOOL make_tree(CONST_STRPTR base)
 {
-    return make_dir(p(base, AROS_CONST_STRPTR("W"))) && make_dir(p(base, AROS_CONST_STRPTR("W/Sub"))) && make_dir(p(base, AROS_CONST_STRPTR("Other")));
+    return make_dir(p(base, "W")) && make_dir(p(base, "W/Sub")) && make_dir(p(base, "Other"));
 }
 
 /* The same on RAM:, for comparison */
 static void test_reference(void)
 {
     printf("RAM: (for comparison)\n");
-    if (!make_dir(AROS_CONST_STRPTR(DIR "/ram")) || !make_tree(AROS_CONST_STRPTR(REFERENCE)))
+    if (!make_dir(DIR "/ram") || !make_tree(REFERENCE))
     {
         printf("FAIL: cannot create the reference tree in " REFERENCE "\n");
         fails++;
         return;
     }
     reference = TRUE;
-    if (start_watch(0, AROS_CONST_STRPTR(REFERENCE "W")))
-        changes_in_w(AROS_CONST_STRPTR(REFERENCE), AROS_CONST_STRPTR("RAM:"), FALSE);
+    if (start_watch(0, REFERENCE "W"))
+        changes_in_w(REFERENCE, "RAM:", FALSE);
     end_watches();
     reference = FALSE;
 }
@@ -489,15 +488,15 @@ static void test_format(CONST_STRPTR handler)
         fails++;
         return;
     }
-    if (!write_mountlist(handler) || run(AROS_CONST_STRPTR("Mount " VOLUME " FROM " MOUNTLIST)) != 0 || !exists(AROS_CONST_STRPTR(VOLUME)))
+    if (!write_mountlist(handler) || run("Mount " VOLUME " FROM " MOUNTLIST) != 0 || !exists(VOLUME))
     {
         printf("FAIL: cannot mount the FAT%u image through fdsk.device\n", format->bits);
         fails++;
-        run(AROS_CONST_STRPTR("Assign " VOLUME " DISMOUNT"));
+        run("Assign " VOLUME " DISMOUNT");
         DeleteFile(IMAGE);
         return;
     }
-    if (!make_tree(AROS_CONST_STRPTR(VOLUME)))
+    if (!make_tree(VOLUME))
     {
         printf("FAIL: cannot create the test tree on FAT%u\n", format->bits);
         fails++;
@@ -506,8 +505,8 @@ static void test_format(CONST_STRPTR handler)
     {
         /* W and the root not locked: the handler finds them by name */
         snprintf(how, sizeof(how), "FAT%u, not locked:", format->bits);
-        if (start_watch(0, AROS_CONST_STRPTR(VOLUME "W")) && start_watch(1, AROS_CONST_STRPTR(VOLUME)))
-            changes_in_w(AROS_CONST_STRPTR(VOLUME), AROS_CONST_STRPTR(how), TRUE);
+        if (start_watch(0, VOLUME "W") && start_watch(1, VOLUME))
+            changes_in_w(VOLUME, how, TRUE);
         end_watches();
 
         /* The same while a lock is held on each: the handler finds them by
@@ -522,8 +521,8 @@ static void test_format(CONST_STRPTR handler)
                 printf("FAIL: cannot lock W and the root on FAT%u\n", format->bits);
                 fails++;
             }
-            else if (start_watch(0, AROS_CONST_STRPTR(VOLUME "W")) && start_watch(1, AROS_CONST_STRPTR(VOLUME)))
-                changes_in_w(AROS_CONST_STRPTR(VOLUME), AROS_CONST_STRPTR(how), TRUE);
+            else if (start_watch(0, VOLUME "W") && start_watch(1, VOLUME))
+                changes_in_w(VOLUME, how, TRUE);
             end_watches();
             if (root)
                 UnLock(root);
@@ -540,7 +539,7 @@ int main(void)
 {
     struct Process *me = (struct Process *)FindTask(NULL);
     APTR window = me->pr_WindowPtr;
-    SIPTR args[1] = { 0 };
+    IPTR args[1] = { 0 };
     struct RDArgs *rda = ReadArgs("HANDLER/K", args, NULL);
     CONST_STRPTR handler;
     BPTR lock;
@@ -557,7 +556,7 @@ int main(void)
     /* No "insert volume" requesters while probing for the volume */
     me->pr_WindowPtr = (APTR)-1;
 
-    if (exists(AROS_CONST_STRPTR(VOLUME)) || exists(AROS_CONST_STRPTR("FDSK:")) || exists(AROS_CONST_STRPTR(DIR)))
+    if (exists(VOLUME) || exists("FDSK:") || exists(DIR))
         printf("FAIL: " VOLUME ", FDSK: or " DIR " already exists; remove it first\n");
     else if (handler && !exists(handler))
         printf("FAIL: handler %s not found\n", handler);
@@ -573,7 +572,7 @@ int main(void)
         {
             UnLock(lock);
             test_reference();
-            if (run(AROS_CONST_STRPTR("Assign FDSK: " DIR)) != 0)
+            if (run("Assign FDSK: " DIR) != 0)
             {
                 printf("FAIL: cannot assign FDSK: to " DIR "\n");
                 fails++;
@@ -585,13 +584,13 @@ int main(void)
                     format = &formats[i];
                     test_format(handler);
                 }
-                run(AROS_CONST_STRPTR("Assign FDSK: REMOVE"));
+                run("Assign FDSK: REMOVE");
             }
         }
         for (w = 0; w < WATCHES; w++)
             if (signals[w] >= 0)
                 FreeSignal(signals[w]);
-        if (run(AROS_CONST_STRPTR("Delete " DIR " ALL QUIET")) != 0)
+        if (run("Delete " DIR " ALL QUIET") != 0)
             printf("NOTE: could not delete " DIR "\n");
         printf("dirnotify: %ld checks, %ld failed\n", (long)checks, (long)fails);
         printf("%s\n", fails ? "FAIL" : "PASS");

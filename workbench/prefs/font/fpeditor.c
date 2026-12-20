@@ -1,11 +1,10 @@
 /*
-    Copyright (C) 2003-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2003-2011, The AROS Development Team. All rights reserved.
 */
 
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <libraries/asl.h>
-#include <aros/text.h>
 #include <libraries/mui.h>
 #include <zune/customclasses.h>
 #include <zune/prefseditor.h>
@@ -44,7 +43,7 @@ static VOID FontPrefs2FontString
     snprintf
     (
         buffer, buffersize, "%.*s/%d",
-        (int)strlen(AROS_CSTR(fp->fp_TextAttr.ta_Name)) - 5 /* strlen(".font") */,
+        (int)strlen(fp->fp_TextAttr.ta_Name) - 5 /* strlen(".font") */,
         fp->fp_TextAttr.ta_Name, fp->fp_TextAttr.ta_YSize
     );
 }

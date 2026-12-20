@@ -1,9 +1,8 @@
 /*
-    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2019, The AROS Development Team. All rights reserved.
 */
 
 #include <stdio.h>
-#include <aros/text.h>
 #include "icon_intern.h"
 
 /*****************************************************************************
@@ -53,20 +52,20 @@
 
     oldnameptr = oldname;
 
-    if (!strncmp (AROS_CSTR(oldname), "copy_", 5))
+    if (!strncmp (oldname, "copy_", 5))
     {
         /* Just a  usual filename */
         strcpy (tempstr, "copy_of_");
-        strcpy (tempstr + 8, AROS_CSTR(oldname));
+        strcpy (tempstr + 8, oldname);
     }
     else
     {
         /* Possible double or multiple-copy */
-        if (!strncmp (AROS_CSTR(oldname),"copy_of_", 8)) /* Is this a first copy ?*/
+        if (!strncmp (oldname,"copy_of_", 8)) /* Is this a first copy ?*/
         {
             /* A double copy */
             strcpy (tempstr, "copy_2_of_");
-            strcat (tempstr, AROS_CSTR(oldname + 8));
+            strcat (tempstr, oldname + 8);
         }
         else
         {
@@ -86,7 +85,7 @@
 
             /* Valid ?  (multiple copy or rubbish ?) */
 
-            if (((!strncmp(AROS_CSTR(oldnameptr),"_of_",4)) && founddigit))
+            if (((!strncmp(oldnameptr,"_of_",4)) && founddigit))
             {
                 /* convert back from num to text, but first increase copycount */
                 copy_number ++;
@@ -102,7 +101,7 @@
             {
                 /* Rubbish, add copy_of_ and move into tempstr */
                 strcpy (tempstr, "copy_of_");
-                strcpy (tempstr + 8, AROS_CSTR(oldname));
+                strcpy (tempstr + 8, oldname);
             }
         }
     }

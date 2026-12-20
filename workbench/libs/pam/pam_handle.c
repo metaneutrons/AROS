@@ -5,7 +5,6 @@
 */
 
 #include <proto/exec.h>
-#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <proto/pam.h>
@@ -20,7 +19,7 @@ STRPTR PamStrDup(struct PamBase *PamBase, CONST_STRPTR s)
 
     if (!s)
         return NULL;
-    len = strlen(AROS_CSTR(s)) + 1;
+    len = strlen(s) + 1;
     if ((d = AllocVec(len, MEMF_ANY)))
         CopyMem((APTR)s, d, len);
     return d;
@@ -31,7 +30,7 @@ void PamStrFree(struct PamBase *PamBase, STRPTR s, BOOL wipe)
     if (!s)
         return;
     if (wipe)
-        memset(s, 0, strlen(AROS_CSTR(s)));
+        memset(s, 0, strlen(s));
     FreeVec(s);
 }
 
@@ -51,7 +50,7 @@ BOOL PamArgPresent(LONG argc, CONST_STRPTR *argv, CONST_STRPTR word)
     LONG i;
 
     for (i = 0; i < argc; i++)
-        if (!strcmp(AROS_CSTR(argv[i]), AROS_CSTR(word)))
+        if (!strcmp(argv[i], word))
             return TRUE;
     return FALSE;
 }
@@ -59,10 +58,10 @@ BOOL PamArgPresent(LONG argc, CONST_STRPTR *argv, CONST_STRPTR word)
 /* "key=value" -> value */
 CONST_STRPTR PamArgValue(LONG argc, CONST_STRPTR *argv, CONST_STRPTR key)
 {
-    LONG i, kl = strlen(AROS_CSTR(key));
+    LONG i, kl = strlen(key);
 
     for (i = 0; i < argc; i++)
-        if (!strncmp(AROS_CSTR(argv[i]), AROS_CSTR(key), kl) && argv[i][kl] == '=')
+        if (!strncmp(argv[i], key, kl) && argv[i][kl] == '=')
             return argv[i] + kl + 1;
     return NULL;
 }
@@ -379,8 +378,8 @@ static const char * const ErrorTexts[] =
     AROS_LIBFUNC_INIT
 
     if (code < 0 || code >= (LONG)(sizeof(ErrorTexts) / sizeof(ErrorTexts[0])))
-        return AROS_CONST_STRPTR("Unknown PAM error");
-    return AROS_CONST_STRPTR(ErrorTexts[code]);
+        return "Unknown PAM error";
+    return ErrorTexts[code];
 
     AROS_LIBFUNC_EXIT
 }
@@ -416,7 +415,7 @@ static const char * const ErrorTexts[] =
 
     ForeachNode(&h->Data, d)
     {
-        if (!strcmp(AROS_CSTR(d->Name), AROS_CSTR(name)))
+        if (!strcmp(d->Name, name))
         {
             if (d->Cleanup)
                 d->Cleanup(h, d->Data, PAM_SUCCESS);
@@ -470,7 +469,7 @@ static const char * const ErrorTexts[] =
         return PAM_SYSTEM_ERR;
     ForeachNode(&h->Data, d)
     {
-        if (!strcmp(AROS_CSTR(d->Name), AROS_CSTR(name)))
+        if (!strcmp(d->Name, name))
         {
             *data = d->Data;
             return PAM_SUCCESS;

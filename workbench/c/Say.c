@@ -13,7 +13,6 @@
 */
 
 #include <devices/audio.h>
-#include <aros/text.h>
 #include <devices/narrator.h>
 #include <dos/dos.h>
 #include <dos/rdargs.h>
@@ -219,7 +218,7 @@ static LONG WriteWav(struct SayOutput *output, CONST_STRPTR phonemes)
     int result;
 
     result = SCSynthWith(output->voice, (const uint8_t *)phonemes,
-                         strlen(AROS_CSTR(phonemes)), &output->params, &sink, &error);
+                         strlen(phonemes), &output->params, &sink, &error);
     if (result == SC_OK)
         return RETURN_OK;
     if (result == SC_ERR_CANCELLED)
@@ -227,7 +226,7 @@ static LONG WriteWav(struct SayOutput *output, CONST_STRPTR phonemes)
         PrintFault(ERROR_BREAK, NULL);
         return RETURN_WARN;
     }
-    Printf(AROS_CONST_STRPTR("Say: synthesis failed at byte %lu (error %ld)\n"),
+    Printf("Say: synthesis failed at byte %lu (error %ld)\n",
            (ULONG)error, (LONG)result);
     return RETURN_FAIL;
 }
@@ -248,7 +247,7 @@ static LONG BeginPlayback(struct SayOutput *output)
     if (OpenDevice(NARRATORNAME, 0,
                    (struct IORequest *)&output->request->message, 0) != 0)
     {
-        Printf(AROS_CONST_STRPTR("Say: cannot open %s\n"), NARRATORNAME);
+        Printf("Say: cannot open %s\n", NARRATORNAME);
         DeleteIORequest((struct IORequest *)&output->request->message);
         DeleteMsgPort(output->port);
         output->request = NULL;
@@ -284,7 +283,7 @@ static LONG Play(struct SayOutput *output, CONST_STRPTR phonemes)
 
     request->message.io_Command = CMD_WRITE;
     request->message.io_Data = (APTR)phonemes;
-    request->message.io_Length = strlen(AROS_CSTR(phonemes));
+    request->message.io_Length = strlen(phonemes);
     request->message.io_Actual = 0;
     request->message.io_Error = 0;
     SendIO((struct IORequest *)&request->message);
@@ -299,7 +298,7 @@ static LONG Play(struct SayOutput *output, CONST_STRPTR phonemes)
         return RETURN_OK;
     if (request->message.io_Error != IOERR_ABORTED)
     {
-        Printf(AROS_CONST_STRPTR("Say: narrator error %ld at byte %lu\n"),
+        Printf("Say: narrator error %ld at byte %lu\n",
                (LONG)request->message.io_Error, request->message.io_Actual);
     }
     return request->message.io_Error == IOERR_ABORTED
@@ -342,7 +341,7 @@ static LONG SpeakSegment(struct SayOutput *output, const UBYTE *text,
     else if (Translate((CONST_STRPTR)text + begin, end - begin,
                        phonemes, output_size) != 0)
     {
-        Printf(AROS_CONST_STRPTR("Say: translation failed\n"));
+        Printf("Say: translation failed\n");
         FreeVec(phonemes);
         return RETURN_FAIL;
     }
@@ -495,7 +494,7 @@ static LONG ApplyArguments(const struct SayArguments *arguments,
     {
         if (arguments->rate < MINRATE || arguments->rate > MAXRATE)
         {
-            Printf(AROS_CONST_STRPTR("Say: rate must be %ld..%ld\n"), (LONG)MINRATE,
+            Printf("Say: rate must be %ld..%ld\n", (LONG)MINRATE,
                    (LONG)MAXRATE);
             return RETURN_ERROR;
         }
@@ -505,7 +504,7 @@ static LONG ApplyArguments(const struct SayArguments *arguments,
     {
         if (arguments->pitch < MINPITCH || arguments->pitch > MAXPITCH)
         {
-            Printf(AROS_CONST_STRPTR("Say: pitch must be %ld..%ld\n"), (LONG)MINPITCH,
+            Printf("Say: pitch must be %ld..%ld\n", (LONG)MINPITCH,
                    (LONG)MAXPITCH);
             return RETURN_ERROR;
         }
@@ -516,7 +515,7 @@ static LONG ApplyArguments(const struct SayArguments *arguments,
         if (arguments->sample_frequency < MINFREQ ||
             arguments->sample_frequency > MAXFREQ)
         {
-            Printf(AROS_CONST_STRPTR("Say: sample rate must be %ld..%ld\n"), (LONG)MINFREQ,
+            Printf("Say: sample rate must be %ld..%ld\n", (LONG)MINFREQ,
                    (LONG)MAXFREQ);
             return RETURN_ERROR;
         }
@@ -526,7 +525,7 @@ static LONG ApplyArguments(const struct SayArguments *arguments,
     {
         if (arguments->volume > MAXVOL)
         {
-            Printf(AROS_CONST_STRPTR("Say: volume must be 0..%ld\n"), (LONG)MAXVOL);
+            Printf("Say: volume must be 0..%ld\n", (LONG)MAXVOL);
             return RETURN_ERROR;
         }
         params->volume = (UWORD)arguments->volume;
@@ -541,7 +540,7 @@ static LONG ApplyArguments(const struct SayArguments *arguments,
 static int Tokenize(CONST_STRPTR text, char ***argv_out, char **storage_out,
                     int *argc_out)
 {
-    size_t length = text != NULL ? strlen(AROS_CSTR(text)) : 0;
+    size_t length = text != NULL ? strlen(text) : 0;
     size_t capacity;
     char **items;
     char *storage;
@@ -550,7 +549,7 @@ static int Tokenize(CONST_STRPTR text, char ***argv_out, char **storage_out,
         length + 2 > (size_t)-1 / sizeof(*items))
         return 0;
     if (text == NULL)
-        text = AROS_CONST_STRPTR("");
+        text = "";
     capacity = length + 2;
     items = AllocVec(capacity * sizeof(*items), MEMF_ANY);
     storage = AllocVec(length + 1, MEMF_ANY);
@@ -563,7 +562,7 @@ static int Tokenize(CONST_STRPTR text, char ***argv_out, char **storage_out,
             FreeVec(storage);
         return 0;
     }
-    if (!SayTokenize(AROS_CSTR(text), items, capacity, storage, length + 1, argc_out))
+    if (!SayTokenize(text, items, capacity, storage, length + 1, argc_out))
     {
         FreeVec(storage);
         FreeVec(items);
@@ -585,7 +584,7 @@ int main(int argc, char **argv)
     char **parsed_argv = NULL;
     char *argument_storage = NULL;
     struct RDArgs *rdargs = NULL;
-    SIPTR readargs[ARG_COUNT] = { 0 };
+    IPTR readargs[ARG_COUNT] = { 0 };
     int parsed_argc = 0;
     char error[128];
     LONG result;
@@ -602,7 +601,7 @@ int main(int argc, char **argv)
     if (!Tokenize((CONST_STRPTR)readargs[ARG_TEXT], &parsed_argv,
                   &argument_storage, &parsed_argc))
     {
-        Printf(AROS_CONST_STRPTR("Say: could not parse command text\n"));
+        Printf("Say: could not parse command text\n");
         result = RETURN_FAIL;
         goto out;
     }
@@ -617,13 +616,13 @@ int main(int argc, char **argv)
                      parsed_argc > 1 ? parsed_argc - 1 : 1);
     if (readargs[ARG_MALE] && readargs[ARG_FEMALE])
     {
-        Printf(AROS_CONST_STRPTR("Say: MALE and FEMALE are mutually exclusive\n"));
+        Printf("Say: MALE and FEMALE are mutually exclusive\n");
         result = RETURN_ERROR;
         goto out;
     }
     if (readargs[ARG_NATURAL] && readargs[ARG_ROBOTIC])
     {
-        Printf(AROS_CONST_STRPTR("Say: NATURAL and ROBOTIC are mutually exclusive\n"));
+        Printf("Say: NATURAL and ROBOTIC are mutually exclusive\n");
         result = RETURN_ERROR;
         goto out;
     }
@@ -652,12 +651,12 @@ int main(int argc, char **argv)
     if (readargs[ARG_NATURAL] || readargs[ARG_ROBOTIC])
         arguments.mode = readargs[ARG_ROBOTIC] ? ROBOTICF0 : NATURALF0;
     arguments.phoneme_input = readargs[ARG_PHONEMES] != 0;
-    arguments.wav_path = AROS_CSTR((CONST_STRPTR)readargs[ARG_OUT]);
-    arguments.input_path = AROS_CSTR((CONST_STRPTR)readargs[ARG_FROM]);
+    arguments.wav_path = (CONST_STRPTR)readargs[ARG_OUT];
+    arguments.input_path = (CONST_STRPTR)readargs[ARG_FROM];
     if (!SayParseArguments(parsed_argc, parsed_argv, &arguments,
                            error, sizeof(error)))
     {
-        Printf(AROS_CONST_STRPTR("Say: %s\n"), error);
+        Printf("Say: %s\n", error);
         Usage();
         result = RETURN_ERROR;
         goto out;
@@ -692,7 +691,7 @@ int main(int argc, char **argv)
         TranslatorBase = OpenLibrary("translator.library", 0);
         if (TranslatorBase == NULL)
         {
-            Printf(AROS_CONST_STRPTR("Say: cannot open translator.library\n"));
+            Printf("Say: cannot open translator.library\n");
             result = RETURN_FAIL;
             goto out;
         }
@@ -700,11 +699,11 @@ int main(int argc, char **argv)
     if (arguments.wav_path != NULL)
     {
         resource_memory = LoadSpeechResource(DOSBase,
-                                             AROS_CONST_STRPTR("DEVS:Speech/speech.iff"),
+                                             "DEVS:Speech/speech.iff",
                                              &resource);
         output->voice = resource.voice != NULL ? resource.voice
                                                : &SCDefaultVoice;
-        result = BeginWav(output, AROS_CONST_STRPTR(arguments.wav_path));
+        result = BeginWav(output, arguments.wav_path);
         if (result != RETURN_OK)
             goto out;
     }
@@ -718,7 +717,7 @@ int main(int argc, char **argv)
     stream->output = output;
     stream->phoneme_input = arguments.phoneme_input;
     result = arguments.input_path != NULL
-        ? FeedFile(stream, AROS_CONST_STRPTR(arguments.input_path))
+        ? FeedFile(stream, arguments.input_path)
         : FeedWords(stream, arguments.words, arguments.word_count);
 
 out:

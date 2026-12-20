@@ -1,4 +1,3 @@
-#include <aros/text.h>
 #ifndef USERGROUP_ASSERT_H
 #define USERGROUP_ASSERT_H
 
@@ -17,7 +16,7 @@ static inline void __inline_InMsg(struct IntuitionBase *IntuitionBase, CONST_STR
     libraryES.es_Flags = 0;
     libraryES.es_Title = (STRPTR)MOD_NAME_STRING;
     libraryES.es_TextFormat = (STRPTR)__arg1;
-    libraryES.es_GadgetFormat = AROS_CONST_STRPTR("Continue");
+    libraryES.es_GadgetFormat = "Continue";
     EasyRequestArgs(NULL, &libraryES, NULL, AROS_SLOWSTACKFORMAT_ARG(__arg1));
     AROS_SLOWSTACKFORMAT_POST(__arg1);
 }

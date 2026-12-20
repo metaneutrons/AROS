@@ -1,5 +1,4 @@
 #include "async.h"
-#include <aros/text.h>
 
 /*****************************************************************************
 
@@ -47,7 +46,7 @@
 
 	return( WriteAsync( file, line, i ) );
 #else
-	return( WriteAsync( file, line, strlen( AROS_CSTR(line) ) ) );
+	return( WriteAsync( file, line, strlen( line ) ) );
 #endif
 
         AROS_LIBFUNC_EXIT

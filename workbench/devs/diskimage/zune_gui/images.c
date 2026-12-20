@@ -25,7 +25,6 @@
 */
 
 #include "diskimagegui.h"
-#include <aros/text.h>
 #include <proto/utility.h>
 #include <proto/dos.h>
 #include <proto/muimaster.h>
@@ -40,9 +39,9 @@ static BPTR FileExists (CONST_STRPTR dir, CONST_STRPTR file, STRPTR path, int32 
 }
 
 BOOL FindImage (CONST_STRPTR image, STRPTR path, int32 path_size) {
-	return FileExists(AROS_CONST_STRPTR("PROGDIR:"), image, path, path_size)
-		|| FileExists(AROS_CONST_STRPTR("PROGDIR:Images/digfx"), image, path, path_size)
-            || FileExists(AROS_CONST_STRPTR("IMAGES:digfx"), image, path, path_size);
+	return FileExists("PROGDIR:", image, path, path_size)
+		|| FileExists("PROGDIR:Images/digfx", image, path, path_size)
+            || FileExists("IMAGES:digfx", image, path, path_size);
 }
 
 Object *LoadImage (CONST_STRPTR image, STRPTR image_path, const struct TagItem *tags) {

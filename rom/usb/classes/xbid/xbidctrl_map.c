@@ -6,15 +6,14 @@
 */
 
 #include "xbidctrl_map.h"
-#include <aros/text.h>
 
 /* ControlDesc field order: kind, index, flags, usage_page, usage, min, max, flat, fuzz, label, locality, companion, name */
-#define BTN(i, lbl, nm)                 { vHidd_Controller_Ctl_Button, (i), 0, 0x09, (i) + 1, 0, 1, 0, 0, (lbl), 0, 0, AROS_CONST_STRPTR(nm) }
-#define AXIS(i, us, mn, mx, fl, loc, nm) { vHidd_Controller_Ctl_Axis, (i), (fl), 0x01, (us), (mn), (mx), 0, 0, 0, (loc), 0, AROS_CONST_STRPTR(nm) }
+#define BTN(i, lbl, nm)                 { vHidd_Controller_Ctl_Button, (i), 0, 0x09, (i) + 1, 0, 1, 0, 0, (lbl), 0, 0, (nm) }
+#define AXIS(i, us, mn, mx, fl, loc, nm) { vHidd_Controller_Ctl_Axis, (i), (fl), 0x01, (us), (mn), (mx), 0, 0, 0, (loc), 0, (nm) }
 #define CTL_END                         { vHidd_Controller_Ctl_End, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, NULL }
 
 /* OutputDesc field order: kind, index, locality, pad, caps, max, name */
-#define OUT(kind, i, loc, max, nm)      { (kind), (i), (loc), 0, 0, (max), AROS_CONST_STRPTR(nm) }
+#define OUT(kind, i, loc, max, nm)      { (kind), (i), (loc), 0, 0, (max), (nm) }
 #define OUT_END                         { vHidd_Controller_Out_End, 0, 0, 0, 0, 0, NULL }
 
 /* Binding field order: in_kind, in_index, hat_mask, flags, in_min, in_max, out, reserved */

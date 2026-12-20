@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2020-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2020-2025, The AROS Development Team. All rights reserved.
 
     Code to parse the command line options for the mkkeymap program
 */
@@ -7,7 +7,6 @@
 #define __USE_XOPEN
 
 #include <string.h>
-#include <aros/text.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -35,7 +34,7 @@ struct config *initconfig(int argc, char **argv)
     cfg = malloc(sizeof(struct config));
     if (cfg == NULL)
     {
-        CONSERR(AROS_CONST_STRPTR("Out of memory\n"));
+        CONSERR("Out of memory\n");
         exit(20);
     }
 
@@ -60,11 +59,11 @@ struct config *initconfig(int argc, char **argv)
 
         case '?':
             if ((optopt == 'd') || (optopt == 'k'))
-                CONSERR(AROS_CONST_STRPTR("Option -%c requires an argument.\n"), optopt);
+                CONSERR("Option -%c requires an argument.\n", optopt);
             else if (isprint (optopt))
-                CONSERR(AROS_CONST_STRPTR("Unknown option `-%c'.\n"), optopt);
+                CONSERR("Unknown option `-%c'.\n", optopt);
             else
-                CONSERR(AROS_CONST_STRPTR("Unknown option character `\\x%x'.\n"), optopt);
+                CONSERR("Unknown option character `\\x%x'.\n", optopt);
             exit(20);
 
         default:
@@ -74,7 +73,7 @@ struct config *initconfig(int argc, char **argv)
 
     if (((!cfg->descriptor) && (!cfg->keymap)) || (optind < 3)  || (optind != argc))
     {
-        CONSERR(AROS_CONST_STRPTR("Wrong number of arguments.\n%s"), usage);
+        CONSERR("Wrong number of arguments.\n%s", usage);
         exit(20);
     }
 

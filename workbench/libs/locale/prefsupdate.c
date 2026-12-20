@@ -5,7 +5,6 @@
 */
 
 #include <aros/isoascii.h>
-#include <aros/text.h>
 #include <string.h>
 #include <exec/types.h>
 #include <proto/exec.h>
@@ -93,7 +92,7 @@ static const char *langlist[] =
 
         /* Let's be mean to save some hassle */
         language = locale->loc_LanguageName;
-        if ((dotptr = strchr(AROS_CSTR(language), '.')))
+        if ((dotptr = strchr(language, '.')))
             *dotptr = 0;
 
         /* Update ENV:Language */
@@ -102,7 +101,7 @@ static const char *langlist[] =
         /* Update UtilityBase->ub_Language */
         while (langlist[index] != NULL)
         {
-            if (strcmp(AROS_CSTR(language), langlist[index++]) == 0)
+            if (strcmp(language, langlist[index++]) == 0)
             {
                 /* Check for american-english */
                 if (index == 1 && locale->loc_MeasuringSystem == MS_AMERICAN)

@@ -3,7 +3,6 @@
 */
 
 #include <aros/debug.h>
-#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
 #include <proto/icon.h>
@@ -126,7 +125,7 @@ AROS_LH1(BPTR, New_CreateDir,
 
     if (patches[PATCH_CreateDir].enabled)
     {
-        main_output(AROS_CONST_STRPTR("CreateDir"), name, 0, (IPTR)result, TRUE, TRUE);
+        main_output("CreateDir", name, 0, (IPTR)result, TRUE, TRUE);
     }
 
     return result;
@@ -152,7 +151,7 @@ AROS_LH1(BPTR, New_CurrentDir,
     if (patches[PATCH_CurrentDir].enabled)
     {
         lockpath = MyNameFromLock(lock, NULL, lockbuf, MAX_LOCK_LEN);
-        main_output(AROS_CONST_STRPTR("CurrentDir"), AROS_CONST_STRPTR(lockpath), 0, TRUE, TRUE, FALSE);
+        main_output("CurrentDir", lockpath, 0, TRUE, TRUE, FALSE);
     }
 
     return result;
@@ -175,7 +174,7 @@ AROS_LH1(BOOL, New_DeleteFile,
 
     if (patches[PATCH_DeleteFile].enabled)
     {
-        main_output(AROS_CONST_STRPTR("Delete"), name, 0, result, TRUE, TRUE);
+        main_output("Delete", name, 0, result, TRUE, TRUE);
     }
 
     return result;
@@ -206,7 +205,7 @@ AROS_LH2(LONG, New_DeleteVar,
         else if ((flags & 7) == LV_ALIAS) opt = MSG(MSG_ALIAS);
         else                              opt = MSG(MSG_UNKNOWN);
 
-        main_output(AROS_CONST_STRPTR("DeleteVar"), name, opt, result, TRUE, FALSE);
+        main_output("DeleteVar", name, opt, result, TRUE, FALSE);
     }
 
     return result;
@@ -233,7 +232,7 @@ AROS_LH3(LONG, New_Execute,
 
     if (patches[PATCH_Execute].enabled)
     {
-        main_output(AROS_CONST_STRPTR("Execute"), string ,0 , result, TRUE, FALSE);
+        main_output("Execute", string ,0 , result, TRUE, FALSE);
     }
 
     return result;
@@ -263,7 +262,7 @@ AROS_LH2(struct LocalVar *, New_FindVar,
         else if ((type & 7) == LV_ALIAS) opt = MSG(MSG_ALIAS);
         else                             opt = MSG(MSG_UNKNOWN);
 
-        main_output(AROS_CONST_STRPTR("FindVar"), name, opt, (IPTR)result, TRUE, FALSE);
+        main_output("FindVar", name, opt, (IPTR)result, TRUE, FALSE);
     }
 
     return result;
@@ -298,7 +297,7 @@ AROS_LH4(LONG, New_GetVar,
         else if (flags & GVF_LOCAL_ONLY)  opt = MSG(MSG_LOCAL);
         else                              opt = MSG(MSG_ANY);
 
-        main_output(AROS_CONST_STRPTR("GetVar"), name, opt, result != -1, TRUE, FALSE);
+        main_output("GetVar", name, opt, result != -1, TRUE, FALSE);
     }
 
     return result;
@@ -321,7 +320,7 @@ AROS_LH1(BPTR, New_LoadSeg,
 
     if (patches[PATCH_LoadSeg].enabled)
     {
-        main_output(AROS_CONST_STRPTR("LoadSeg"), name, 0, (IPTR)result, TRUE, TRUE);
+        main_output("LoadSeg", name, 0, (IPTR)result, TRUE, TRUE);
     }
 
     return result;
@@ -354,14 +353,14 @@ AROS_LH2(BPTR, New_Lock,
         CONST_STRPTR curname = name;
         if ( ! curname)
         {
-            curname=AROS_CONST_STRPTR("NULL");
+            curname="NULL";
         }
         else if ( ! setup.showPaths &&  *curname == '\0')
         {
-            curname = AROS_CONST_STRPTR("\"\"");
+            curname = "\"\"";
         }
 
-        main_output(AROS_CONST_STRPTR("Lock"), curname, opt, (IPTR)result, TRUE, FALSE);
+        main_output("Lock", curname, opt, (IPTR)result, TRUE, FALSE);
     }
 
     return result;
@@ -374,7 +373,7 @@ AROS_LH2(BPTR, New_Lock,
 static int MakeLinkAppend(char *buffer, int pos, CONST_STRPTR text, BOOL *truncated)
 {
     if (!text)
-        text = AROS_CONST_STRPTR("(NULL)");
+        text = "(NULL)";
 
     while ((pos < MAX_STR_LEN) && *text)
         buffer[pos++] = *text++;
@@ -393,7 +392,7 @@ static void MakeLinkFormat(char *buffer, CONST_STRPTR name, CONST_STRPTR dest)
 
     buffer[0] = '\0';
     pos = MakeLinkAppend(buffer, pos, name, &truncated);
-    pos = MakeLinkAppend(buffer, pos, AROS_CONST_STRPTR(" --> "), &truncated);
+    pos = MakeLinkAppend(buffer, pos, " --> ", &truncated);
     MakeLinkAppend(buffer, pos, dest, &truncated);
 
     if (truncated)
@@ -429,26 +428,26 @@ AROS_LH3(LONG, New_MakeLink,
         char destbuf[MAX_STR_LEN + 1];
         char namestr[MAX_STR_LEN + 1];
 
-        if (soft) opt = AROS_CONST_STRPTR("Softlink");
-        else      opt = AROS_CONST_STRPTR("Hardlink");
+        if (soft) opt = "Softlink";
+        else      opt = "Hardlink";
 
         if (setup.showPaths && name)
         {
             struct Process *myproc = (struct Process *)FindTask(NULL);
-            shownname = AROS_CONST_STRPTR(MyNameFromLock(myproc->pr_CurrentDir,
-                        (char *)name, namebuf, sizeof(namebuf)));
+            shownname = MyNameFromLock(myproc->pr_CurrentDir,
+                        (char *)name, namebuf, sizeof(namebuf));
         }
 
         if (soft)
             showndest = (CONST_STRPTR)dest;
         else if (dest)
-            showndest = AROS_CONST_STRPTR(MyNameFromLock((BPTR)dest, NULL,
-                        destbuf, sizeof(destbuf)));
+            showndest = MyNameFromLock((BPTR)dest, NULL,
+                        destbuf, sizeof(destbuf));
         else
             showndest = NULL;
 
         MakeLinkFormat(namestr, shownname, showndest);
-        main_output(AROS_CONST_STRPTR("MakeLink"), AROS_CONST_STRPTR(namestr), opt, result, TRUE, FALSE);
+        main_output("MakeLink", namestr, opt, result, TRUE, FALSE);
     }
 
     return result;
@@ -473,7 +472,7 @@ AROS_LH2(BPTR, New_NewLoadSeg,
 
     if (patches[PATCH_NewLoadSeg].enabled)
     {
-        main_output(AROS_CONST_STRPTR("NewLoadSeg"), file, 0, (IPTR)result, TRUE, TRUE);
+        main_output("NewLoadSeg", file, 0, (IPTR)result, TRUE, TRUE);
     }
 
     return result;
@@ -506,7 +505,7 @@ AROS_LH2(BPTR, New_Open,
         else
             opt = MSG(MSG_UNKNOWN);
 
-        main_output(AROS_CONST_STRPTR("Open"), name, opt ? opt : (STRPTR)optstr, (IPTR)result, TRUE, TRUE);
+        main_output("Open", name, opt ? opt : (STRPTR)optstr, (IPTR)result, TRUE, TRUE);
     }
 
     return result;
@@ -531,8 +530,8 @@ AROS_LH2(LONG, New_Rename,
 
     if (patches[PATCH_Rename].enabled)
     {
-        main_output(AROS_CONST_STRPTR("Rename"), oldName, 0, result, FALSE, TRUE);
-        main_output(AROS_CONST_STRPTR("to -->"), newName, 0, result, TRUE, TRUE);
+        main_output("Rename", oldName, 0, result, FALSE, TRUE);
+        main_output("to -->", newName, 0, result, TRUE, TRUE);
     }
     
     return result;
@@ -572,7 +571,7 @@ AROS_LH4(LONG, New_RunCommand,
         }
 
         argstr[pos] = 0;
-        main_output(AROS_CONST_STRPTR("RunCommand"), AROS_CONST_STRPTR(argstr), 0, result != -1, TRUE, FALSE);
+        main_output("RunCommand", argstr, 0, result != -1, TRUE, FALSE);
     }
     
     return result;
@@ -629,14 +628,14 @@ AROS_LH4(BOOL, New_SetVar,
         {
             if (!value)
             {
-                CONST_STRPTR text = AROS_CONST_STRPTR("(NULL)");
+                CONST_STRPTR text = "(NULL)";
                 while (pos < MAX_STR_LEN && text[i] != '\0')
                     varstr[pos++] = text[i++];
                 truncated = text[i] != '\0';
             }
             else if (size < -1)
             {
-                CONST_STRPTR text = AROS_CONST_STRPTR("(invalid size)");
+                CONST_STRPTR text = "(invalid size)";
                 while (pos < MAX_STR_LEN && text[i] != '\0')
                     varstr[pos++] = text[i++];
                 truncated = text[i] != '\0';
@@ -707,7 +706,7 @@ AROS_LH4(BOOL, New_SetVar,
             pos = MAX_STR_LEN;
         }
         varstr[pos] = '\0';
-        main_output(AROS_CONST_STRPTR("SetVar"), AROS_CONST_STRPTR(varstr), opt, result, TRUE, FALSE);
+        main_output("SetVar", varstr, opt, result, TRUE, FALSE);
     }
 
     return result;
@@ -733,8 +732,8 @@ AROS_LH2(LONG, New_SystemTagList,
     if (patches[PATCH_SystemTagList].enabled)
     {
         TEXT optstr[20];
-        __sprintf(optstr, AROS_CONST_STRPTR("%d"), (LONG)result);
-        main_output(AROS_CONST_STRPTR("SystemTagList"), command, optstr, result != -1, TRUE, FALSE);
+        __sprintf(optstr, "%d", (LONG)result);
+        main_output("SystemTagList", command, optstr, result != -1, TRUE, FALSE);
     }
 
     return result;
@@ -757,7 +756,7 @@ AROS_LH1(struct MsgPort *, New_FindPort,
 
     if (patches[PATCH_FindPort].enabled)
     {
-        main_output(AROS_CONST_STRPTR("FindPort"), name, 0, (IPTR)result, TRUE, FALSE);
+        main_output("FindPort", name, 0, (IPTR)result, TRUE, FALSE);
     }
     
     return result;
@@ -780,7 +779,7 @@ AROS_LH1(struct Resident *, New_FindResident,
 
     if (patches[PATCH_FindResident].enabled)
     {
-        main_output(AROS_CONST_STRPTR("FindResident"), name, 0, (IPTR)result, TRUE, FALSE);
+        main_output("FindResident", name, 0, (IPTR)result, TRUE, FALSE);
     }
     
     return result;
@@ -803,7 +802,7 @@ AROS_LH1(struct SignalSemaphore *, New_FindSemaphore,
 
     if (patches[PATCH_FindSemaphore].enabled)
     {
-        main_output(AROS_CONST_STRPTR("FindSemaphore"), name, 0, (IPTR)result, TRUE, FALSE);
+        main_output("FindSemaphore", name, 0, (IPTR)result, TRUE, FALSE);
     }
     
     return result;
@@ -826,7 +825,7 @@ AROS_LH1(struct Task *, New_FindTask,
 
     if ((name != NULL) && patches[PATCH_FindTask].enabled)
     {
-        main_output(AROS_CONST_STRPTR("FindTask"), name, 0, (IPTR)result, TRUE, FALSE);
+        main_output("FindTask", name, 0, (IPTR)result, TRUE, FALSE);
     }
     
     return result;
@@ -857,8 +856,8 @@ AROS_LH4(LONG, New_OpenDevice,
     {
         TEXT unitstr[20];
         // FIXME: unitNumber can be a pointer
-        __sprintf(unitstr, AROS_CONST_STRPTR("Unit %d"), (IPTR)unitNumber);
-        main_output(AROS_CONST_STRPTR("OpenDevice"), devName, unitstr, !result, TRUE, FALSE);
+        __sprintf(unitstr, "Unit %d", (IPTR)unitNumber);
+        main_output("OpenDevice", devName, unitstr, !result, TRUE, FALSE);
     }
     
     return result;
@@ -885,7 +884,7 @@ AROS_LH2(struct Library *, New_OpenLibrary,
     {
         TEXT verstr[20];
         __sprintf(verstr, MSG(MSG_VERSION), version);
-        main_output(AROS_CONST_STRPTR("OpenLibrary"), libName, verstr, (IPTR)result, TRUE, FALSE);
+        main_output("OpenLibrary", libName, verstr, (IPTR)result, TRUE, FALSE);
     }
     
     return result;
@@ -908,7 +907,7 @@ AROS_LH1(APTR, New_OpenResource,
 
     if (patches[PATCH_OpenResource].enabled)
     {
-        main_output(AROS_CONST_STRPTR("OpenResource"), resName, 0, (IPTR)result, TRUE, FALSE);
+        main_output("OpenResource", resName, 0, (IPTR)result, TRUE, FALSE);
     }
     
     return result;
@@ -931,7 +930,7 @@ AROS_LH1(struct Screen *, New_LockPubScreen,
 
     if (patches[PATCH_LockPubScreen].enabled)
     {
-        main_output(AROS_CONST_STRPTR("LockPubScreen"), name, 0, (IPTR)result, TRUE, FALSE);
+        main_output("LockPubScreen", name, 0, (IPTR)result, TRUE, FALSE);
     }
     
     return result;
@@ -964,7 +963,7 @@ AROS_LH1(struct TextFont *, New_OpenFont,
             *sizestr = '\0';
             name = "\"\"";
         }
-        main_output(AROS_CONST_STRPTR("OpenFont"), name, sizestr, (IPTR)result, TRUE, FALSE);
+        main_output("OpenFont", name, sizestr, (IPTR)result, TRUE, FALSE);
     }
 
     return result;
@@ -989,7 +988,7 @@ AROS_LH2(UBYTE *, New_FindToolType,
 
     if (patches[PATCH_FindToolType].enabled)
     {
-        main_output(AROS_CONST_STRPTR("FindToolType"), typeName, 0, (IPTR)result, TRUE, FALSE);
+        main_output("FindToolType", typeName, 0, (IPTR)result, TRUE, FALSE);
     }
 
     return result;
@@ -1013,7 +1012,7 @@ AROS_LH2(BOOL, New_MatchToolValue,
 
     if (patches[PATCH_MatchToolValue].enabled)
     {
-        main_output(AROS_CONST_STRPTR("MatchToolValue"), typeString, value, result, TRUE, FALSE);
+        main_output("MatchToolValue", typeString, value, result, TRUE, FALSE);
     }
 
     return result;
@@ -1281,7 +1280,7 @@ void GetVolName(BPTR lock, char *buf, int maxlen)
     UnLockDosList(LDF_DEVICES | LDF_READ);
 
     if (!gotdev)
-        PathCopyString(buf, maxlen, AROS_CONST_STRPTR("???:"));
+        PathCopyString(buf, maxlen, "???:");
 }
 
 /*
@@ -1374,8 +1373,8 @@ char *MyNameFromLock(BPTR lock, char *filename, char *buf, int maxlen)
         if (*filename == ':')
         {
             GetVolName(lock, buf, maxlen);
-            len = PathStringLength(AROS_CONST_STRPTR(buf));
-            PathAppendString(buf, maxlen, len, AROS_CONST_STRPTR(filename + 1));
+            len = PathStringLength(buf);
+            PathAppendString(buf, maxlen, len, filename + 1);
             SetIoErr(savedioerr);
             return buf;
         }
@@ -1397,9 +1396,9 @@ char *MyNameFromLock(BPTR lock, char *filename, char *buf, int maxlen)
         GetVolName(lock, buf, maxlen);
         if (filename)
         {
-            len = PathStringLength(AROS_CONST_STRPTR(buf));
-            len = PathAppendString(buf, maxlen, len, AROS_CONST_STRPTR(".../"));
-            PathAppendString(buf, maxlen, len, AROS_CONST_STRPTR(filename));
+            len = PathStringLength(buf);
+            len = PathAppendString(buf, maxlen, len, ".../");
+            PathAppendString(buf, maxlen, len, filename);
         }
         myproc->pr_WindowPtr = savewinptr;
         SetIoErr(savedioerr);
@@ -1422,13 +1421,13 @@ char *MyNameFromLock(BPTR lock, char *filename, char *buf, int maxlen)
             }
         }
 
-        len = PathStringLength(AROS_CONST_STRPTR(filename));
+        len = PathStringLength(filename);
         if (len > (pos - 2))
         {
             int copylen = pos - 2;
 
             buf[0] = buf[1] = '.';
-            PathCopyBytes(buf + 2, AROS_CONST_STRPTR(filename + len - copylen), copylen);
+            PathCopyBytes(buf + 2, filename + len - copylen, copylen);
             pos = 0;
 
             if (curlock)
@@ -1440,7 +1439,7 @@ char *MyNameFromLock(BPTR lock, char *filename, char *buf, int maxlen)
         else
         {
             pos -= len;
-            PathCopyBytes(buf + pos, AROS_CONST_STRPTR(filename), len);
+            PathCopyBytes(buf + pos, filename, len);
         }
     }
 
@@ -1502,7 +1501,7 @@ char *MyNameFromLock(BPTR lock, char *filename, char *buf, int maxlen)
         if (pos >= 4)
         {
             pos -= 4;
-            PathCopyBytes(buf + pos, AROS_CONST_STRPTR(".../"), 4);
+            PathCopyBytes(buf + pos, ".../", 4);
         }
         else
         {
@@ -1519,7 +1518,7 @@ char *MyNameFromLock(BPTR lock, char *filename, char *buf, int maxlen)
         char volname[20];
 
         GetVolName(curlock, volname, sizeof(volname));
-        len = PathStringLength(AROS_CONST_STRPTR(volname));
+        len = PathStringLength(volname);
 
         if (len > pos)
         {
@@ -1532,7 +1531,7 @@ char *MyNameFromLock(BPTR lock, char *filename, char *buf, int maxlen)
         }
 
         pos -= len;
-        PathCopyBytes(buf + pos, AROS_CONST_STRPTR(p), len);
+        PathCopyBytes(buf + pos, p, len);
     }
 
     if (curlock)

@@ -8,7 +8,6 @@
 */
 
 #include <proto/exec.h>
-#include <aros/text.h>
 #include <proto/dos.h>
 #include <exec/memory.h>
 #include <string.h>
@@ -182,7 +181,7 @@ static BOOL SaveFile(CONST_STRPTR name)
     BOOL ok = FALSE;
 
     /* ENV:Envoy may not exist yet */
-    strncpy(dir, AROS_CSTR(name), sizeof(dir) - 1);
+    strncpy(dir, name, sizeof(dir) - 1);
     dir[sizeof(dir) - 1] = '\0';
     *PathPart(dir) = '\0';
     if ((lock = Lock(dir, SHARED_LOCK)))
@@ -203,22 +202,16 @@ BOOL EfsPrefs_HandleArgs(CONST_STRPTR from, BOOL use, BOOL save)
     {
         if (!LoadFile(from))
         {
-            ShowMessage(AROS_CONST_STRPTR("Cannot read the input file."));
+            ShowMessage("Cannot read the input file.");
             return FALSE;
         }
     }
-    else if (!LoadFile(AROS_CONST_STRPTR(EFS_PREFS_ENV)))
-        LoadFile(AROS_CONST_STRPTR(EFS_PREFS_ENVARC));             /* none at all: no exports */
+    else if (!LoadFile(EFS_PREFS_ENV))
+        LoadFile(EFS_PREFS_ENVARC);             /* none at all: no exports */
 
-    if ((use || save) && !SaveFile(AROS_CONST_STRPTR(EFS_PREFS_ENV)))
-    {
-        static const UBYTE message[] = "Cannot write " EFS_PREFS_ENV ".";
-        ShowMessage(message);
-    }
-    if (save && !SaveFile(AROS_CONST_STRPTR(EFS_PREFS_ENVARC)))
-    {
-        static const UBYTE message[] = "Cannot write " EFS_PREFS_ENVARC ".";
-        ShowMessage(message);
-    }
+    if ((use || save) && !SaveFile(EFS_PREFS_ENV))
+        ShowMessage("Cannot write " EFS_PREFS_ENV ".");
+    if (save && !SaveFile(EFS_PREFS_ENVARC))
+        ShowMessage("Cannot write " EFS_PREFS_ENVARC ".");
     return TRUE;
 }

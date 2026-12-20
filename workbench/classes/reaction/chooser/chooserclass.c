@@ -6,7 +6,6 @@
 #define DEBUG 0
 
 #include <proto/exec.h>
-#include <aros/text.h>
 #include <proto/intuition.h>
 #include <proto/utility.h>
 #include <proto/graphics.h>
@@ -313,14 +312,14 @@ IPTR Chooser__GM_RENDER(Class *cl, Object *o, struct gpRender *msg)
     if (label)
     {
         WORD area = w - 18 - 2;
-        WORD tw = TextLength(rp, label, strlen(AROS_CSTR(label)));
+        WORD tw = TextLength(rp, label, strlen(label));
         WORD tx = x + 1 + (tw < area ? (area - tw) / 2 : 3);
         WORD ty = y + (h - rp->TxHeight) / 2 + rp->TxBaseline;
 
         SetAPen(rp, text_pen);
         SetDrMd(rp, JAM1);
         Move(rp, tx, ty);
-        Text(rp, label, strlen(AROS_CSTR(label)));
+        Text(rp, label, strlen(label));
     }
 
     /* Glyph box on the right: a down arrow for a drop-down menu, the
@@ -406,7 +405,7 @@ static void chooser_popup_draw(Class *cl, struct ChooserData *data, struct DrawI
             SetAPen(rp, i == data->cd_Hot ? filltext : text);
             SetDrMd(rp, JAM1);
             Move(rp, 6, y + 1 + rp->TxBaseline);
-            Text(rp, cn->cn_Text, strlen(AROS_CSTR(cn->cn_Text)));
+            Text(rp, cn->cn_Text, strlen(cn->cn_Text));
         }
         if (cn->cn_Disabled)
         {
@@ -437,7 +436,7 @@ static BOOL chooser_popup_open(Class *cl, Object *o, struct ChooserData *data,
         struct ChooserNode *cn = (struct ChooserNode *)node;
         if (cn->cn_Text)
         {
-            WORD tw = TextLength(wrp, cn->cn_Text, strlen(AROS_CSTR(cn->cn_Text))) + 12;
+            WORD tw = TextLength(wrp, cn->cn_Text, strlen(cn->cn_Text)) + 12;
             if (tw > w) w = tw;
         }
     }
@@ -693,13 +692,13 @@ IPTR Chooser__GM_DOMAIN(Class *cl, Object *o, struct gpDomain *msg)
                 struct ChooserNode *cn = (struct ChooserNode *)node;
                 if (cn->cn_Text)
                 {
-                    UWORD w = TextLength(&rp, cn->cn_Text, strlen(AROS_CSTR(cn->cn_Text)));
+                    UWORD w = TextLength(&rp, cn->cn_Text, strlen(cn->cn_Text));
                     if (w > textW) textW = w;
                 }
             }
         if (data->cd_Title)
         {
-            UWORD w = TextLength(&rp, data->cd_Title, strlen(AROS_CSTR(data->cd_Title)));
+            UWORD w = TextLength(&rp, data->cd_Title, strlen(data->cd_Title));
             if (w > textW) textW = w;
         }
         /* text, its margins and the arrow box */
