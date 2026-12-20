@@ -113,7 +113,6 @@ mesa3d-generate-aco-headers :
 	@$(ECHO) "Generating ACO headers..."
 	@$(MKDIR) -p $(ACO_GENDIR)
 	@cd $(top_srcdir)/$(CUR_MESADIR) && python3 aco_opcodes_h.py > $(ACO_GENDIR)/aco_opcodes.h
-	@sed -i '/^enum class Format/i #ifdef GLOBAL\n#undef GLOBAL\n#endif' $(ACO_GENDIR)/aco_opcodes.h
 	@cd $(top_srcdir)/$(CUR_MESADIR) && python3 aco_opcodes_cpp.py > $(ACO_GENDIR)/aco_opcodes.cpp
 	@cd $(top_srcdir)/$(CUR_MESADIR) && python3 aco_builder_h.py > $(ACO_GENDIR)/aco_builder.h
 	@$(ECHO) "ACO headers generated."
