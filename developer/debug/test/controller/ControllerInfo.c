@@ -300,7 +300,7 @@ static void watch(OOP_Object *hw)
 
 int main(void)
 {
-    IPTR args[4] = { 0 };
+    SIPTR args[4] = { 0 };
     struct RDArgs *rda;
     struct Library *ControllerHiddBase = NULL;
     OOP_Object *hw;

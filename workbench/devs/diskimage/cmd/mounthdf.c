@@ -138,7 +138,7 @@ int main (int argc, char **argv) {
 		blocksize = TTInteger(icon, "BLOCKSIZE", blocksize);
 		reserved = TTInteger(icon, "RESERVED", TTInteger(icon, "BOOTBLOCKS", reserved));
 	} else {
-		IPTR args[MAX_ARGS];
+        SIPTR args[MAX_ARGS];
 		ClearMem(args, sizeof(args));
 		rdargs = ReadArgs(TEMPLATE, args, NULL);
 		if (!rdargs) {

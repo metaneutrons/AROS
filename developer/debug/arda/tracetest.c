@@ -71,7 +71,7 @@ const char version[] = "$VER: tracetest 1.0 (25.10.2026)";
 
 int main(void)
 {
-    IPTR args[4] = { 0, 0, 0, 0 };
+    SIPTR args[4] = { 0, 0, 0, 0 };
     struct RDArgs *rda = ReadArgs("COUNT/N,NAME/K,TEXT/K,VALUE/N", args, NULL);
     LONG count = 5, base = 0, i;
     const char *name = "tracetest", *text = "hello from tracetest";

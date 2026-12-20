@@ -165,7 +165,7 @@ int main(void)
     struct NotifyRequest notify;
     struct MsgPort *port = NULL;
     struct RDArgs *rda;
-    IPTR args[1] = { 0 };
+    SIPTR args[1] = { 0 };
     ULONG esig = 0;
     BYTE nsig = -1;
     BOOL notifying = FALSE;

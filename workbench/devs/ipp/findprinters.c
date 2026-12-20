@@ -190,7 +190,7 @@ static BOOL contains(const char *hay, const char *needle)
 
 int main(void)
 {
-    IPTR args[ARG_COUNT] = { 0 };
+    SIPTR args[ARG_COUNT] = { 0 };
     struct RDArgs *rda;
     struct MsgPort *port;
     struct timerequest *tr = NULL;

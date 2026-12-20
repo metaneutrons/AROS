@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2022, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 //#define DEBUG 1
@@ -106,7 +106,7 @@ static void GetArguments(int argc, char **argv)
 #       define TMPSIZE 256
         TEXT           tmp[TMPSIZE];
         struct RDArgs *rdargs = NULL;
-        IPTR           args[NUM_ARGS];
+        SIPTR           args[NUM_ARGS];
 
         memset(args, 0, sizeof(args));
         rdargs = ReadArgs(ARG_TEMPLATE, args, NULL);

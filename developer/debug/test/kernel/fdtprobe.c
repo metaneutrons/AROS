@@ -135,7 +135,7 @@ static void showprops(fdt_node_t n)
 
 int main(void)
 {
-    IPTR args[ARG_COUNT] = { 0 };
+    SIPTR args[ARG_COUNT] = { 0 };
     struct RDArgs *rda;
     APTR KernelBase;
     struct TagItem *bootinfo;

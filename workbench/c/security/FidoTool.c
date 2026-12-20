@@ -502,7 +502,7 @@ static BOOL Test(struct Token *t, CONST_STRPTR appid)
 
 int main(void)
 {
-    IPTR args[ARG_COUNT] = { 0 };
+    SIPTR args[ARG_COUNT] = { 0 };
     struct RDArgs *rda;
     struct Token t;
     ULONG unit, first = 0, last = MAXUNITS - 1, found = 0;

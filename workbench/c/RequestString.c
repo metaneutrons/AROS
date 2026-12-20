@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2009-2010, The AROS Development Team. All rights reserved.
+    Copyright (C) 2009-2026, The AROS Development Team. All rights reserved.
 
     Desc: Request string from user
 */
@@ -101,7 +101,7 @@ const char version[] = "\0$VER: RequestString 40.0 (24.10.2010)";
 
 int main(void)
 {
-    IPTR                args[ARG_COUNT] = {0};
+    SIPTR                args[ARG_COUNT] = {0};
     struct RDArgs      *rdargs = NULL;
     Object             *app, *win, *string;
     TEXT                cbuffer[12], uname[48];

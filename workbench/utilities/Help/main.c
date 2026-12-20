@@ -216,7 +216,7 @@ int main(int argc, char **argv)
     LONG result = RETURN_OK;
     if (argc) // started from Shell
     {
-        IPTR args[ARG_COUNT] = {0};
+        SIPTR args[ARG_COUNT] = {0};
         
         rda = ReadArgs(ARG_TEMPLATE, args, NULL);
         if (!rda)

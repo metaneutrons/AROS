@@ -140,7 +140,7 @@ int main (int argc, char **argv) {
 		}
 		plugin = TTString(icon, "PLUGIN", NULL);
 	} else {
-		IPTR args[MAX_ARGS];
+        SIPTR args[MAX_ARGS];
 		ClearMem(args, sizeof(args));
 		rdargs = ReadArgs(TEMPLATE, args, NULL);
 		if (!rdargs) {
