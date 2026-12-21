@@ -7,7 +7,6 @@
 /**************************************************************************************************/
 
 #include <stdio.h>
-#include <aros/text.h>
 #include <string.h>
 
 #include <proto/exec.h>
@@ -76,7 +75,7 @@ BOOL is_menubarlabelclass_image(struct Image *im, struct GadToolsBase_intern *Ga
                 DEBUG_FREEMENUS(bug("is_menubarlabelclass_image: ID %p\n",cl->cl_ID));
                 if (cl->cl_ID)
                 {
-                    if (strcmp(AROS_CSTR(cl->cl_ID), MENUBARLABELCLASS) == 0)
+                    if (strcmp(cl->cl_ID, MENUBARLABELCLASS) == 0)
                     {
                         DEBUG_FREEMENUS(bug("is_menubarlabelclass_image: barlabel\n"));
                         is_barlabel = TRUE;
@@ -516,7 +515,7 @@ static WORD MyIntuiTextLength(struct VisualInfo *vi, struct IntuiText *it,
     }
     else
     {
-        width = TextLength(&vi->vi_screen->RastPort, it->IText, strlen(AROS_CSTR(it->IText)));
+        width = TextLength(&vi->vi_screen->RastPort, it->IText, strlen(it->IText));
     }
 
     return width;

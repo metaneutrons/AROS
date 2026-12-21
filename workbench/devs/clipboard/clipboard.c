@@ -7,7 +7,6 @@
 /****************************************************************************************/
 
 #include <exec/resident.h>
-#include <aros/text.h>
 #include <devices/clipboard.h>
 #include <devices/newstyle.h>
 #include <exec/io.h>
@@ -159,7 +158,7 @@ AROS_UFH2(void, putchr,
 
 static inline void cb_sprintf(LIBBASETYPEPTR CBBase, char *buffer, const char *format, ...)
 {
-    AROS_SLOWSTACKFORMAT_PRE(AROS_CONST_STRPTR(format));
+    AROS_SLOWSTACKFORMAT_PRE(format);
     RawDoFmt(format, AROS_SLOWSTACKFORMAT_ARG(format), (VOID_FUNC)AROS_ASMSYMNAME(putchr), &buffer);
     AROS_SLOWSTACKFORMAT_POST(format);
 }

@@ -5,7 +5,6 @@
 **************************************************************/
 
 #include <intuition/intuition.h>
-#include <aros/text.h>
 #include <libraries/asl.h>
 #include <exec/memory.h>
 #include <dos/dos.h>
@@ -57,8 +56,7 @@ BYTE get_full_path( STRPTR filename, STRPTR *dest )
 
 	/* Can't get lock, surely because file does not exist */
 	if( lock == BNULL ) {
-		file = (STRPTR) FilePart(filename);
-        len += strlen(AROS_CSTR(file));
+		file = (STRPTR) FilePart(filename); len += strlen(file);
 		if(file != filename) {
 			char svg = *file; *file = 0;
 			lock = (BPTR) Lock(filename, SHARED_LOCK); *file = svg;
@@ -119,7 +117,7 @@ void split_path(AskArgs *src, STRPTR *dir, STRPTR *file)
 		} else Len = 0;
 
 		/* Copy file name */
-		*file = BufTxt+Len+1; Len = strlen( AROS_CSTR(src->file) );
+		*file = BufTxt+Len+1; Len = strlen( src->file );
 		CopyMem(src->file, *file, Len); (*file)[Len] = '\0';
 	}
 	else

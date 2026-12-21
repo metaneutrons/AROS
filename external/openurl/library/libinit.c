@@ -19,7 +19,6 @@
 ***************************************************************************/
 
 #include "lib.h"
-#include <aros/text.h>
 #include "version.h"
 
 #include <exec/resident.h>
@@ -332,8 +331,8 @@ static const USED_VAR struct Resident ROMTag =
   LIB_VERSION,
   NT_LIBRARY,
   0,
-  AROS_CONST_STRPTR((char *)UserLibName),
-  AROS_CONST_STRPTR((char *)UserLibID+6),          // +6 to skip '$VER: '
+  (char *)UserLibName,
+  (char *)UserLibID+6,          // +6 to skip '$VER: '
   #if defined(__amigaos4__)
   (APTR)libCreateTags           // This table is for initializing the Library.
   #else

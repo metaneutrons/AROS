@@ -7,7 +7,6 @@
 */
 
 #include <proto/exec.h>
-#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <string.h>
@@ -99,10 +98,10 @@ BOOL DoMount(struct Globals *glob)
 
     memset(b, 0, EFS_BUFSIZE);
     PutL(b, 0, 1);                              /* capability: absolute positions in READ/WRITE */
-    off = PutCName(b, 16, AROS_CONST_STRPTR(glob->Export));
-    off = PutCName(b, off, AROS_CONST_STRPTR(glob->DevName));
-    off = PutCName(b, off, AROS_CONST_STRPTR(glob->User));
-    PutCName(b, off, AROS_CONST_STRPTR(glob->Password));
+    off = PutCName(b, 16, glob->Export);
+    off = PutCName(b, off, glob->DevName);
+    off = PutCName(b, off, glob->User);
+    PutCName(b, off, glob->Password);
 
     err = Transact(glob, EFSCMD_MOUNT, EFS_BUFSIZE, 1);
     if (err)
@@ -264,7 +263,7 @@ static void AddDosVolume(struct Globals *glob, struct EfsVolume *v)
     struct DosList *dl;
     int n = 0;
 
-    CopyStr(name, sizeof(name), AROS_CONST_STRPTR(v->Name));
+    CopyStr(name, sizeof(name), v->Name);
     dl = LockDosList(LDF_VOLUMES | LDF_READ);
     while (FindDosEntry(dl, name, LDF_VOLUMES) && n < 100)
     {
@@ -333,7 +332,7 @@ void ProcessVolumeBlock(struct Globals *glob, const UBYTE *blk)
     ds.ds_Days = GetL(blk, 8);
     ds.ds_Minute = GetL(blk, 12);
     ds.ds_Tick = GetL(blk, 16);
-    nlen = strnlen(AROS_CSTR((CONST_STRPTR)blk + 20), 107);
+    nlen = strnlen((CONST_STRPTR)blk + 20, 107);
     memcpy(name, blk + 20, nlen);
     name[nlen] = '\0';
 
@@ -354,7 +353,7 @@ void ProcessVolumeBlock(struct Globals *glob, const UBYTE *blk)
     v->ID = id;
     v->Flags = flags;
     v->Date = ds;
-    CopyStr(v->Name, sizeof(v->Name), AROS_CONST_STRPTR(name));
+    CopyStr(v->Name, sizeof(v->Name), name);
     AddDosVolume(glob, v);
     AddTail(&glob->Volumes, &v->Node);
     glob->CurVol = v;
@@ -373,7 +372,7 @@ BOOL RefreshLock(struct Globals *glob, struct EfsLock *l)
     if (!glob->Connected)
         return FALSE;
     HdrSet(glob, glob->Buf, ACTION_LOCATE_OBJECT, 0xFFFFFFFFUL, 0, EFS_HDR, l->Mode, glob->Flags & 0xFFFF, 0, 0);
-    end = PutBName(glob->Buf, EFS_HDR, AROS_CONST_STRPTR(l->Path));
+    end = PutBName(glob->Buf, EFS_HDR, l->Path);
     err = Transact(glob, EFSCMD_PACKET, end, 1);
     if (err || !(res1 = (LONG)GetL(glob->Buf, WH_RES1)))
         return FALSE;
@@ -396,7 +395,7 @@ BOOL RefreshFile(struct Globals *glob, struct EfsFile *f)
     if (!glob->Connected)
         return FALSE;
     HdrSet(glob, glob->Buf, action, 0xFFFFFFFFUL, 0, 0, EFS_HDR, glob->Flags & 0xFFFF, 0, 0);
-    PutBName(glob->Buf, EFS_HDR, AROS_CONST_STRPTR(f->Path));
+    PutBName(glob->Buf, EFS_HDR, f->Path);
     if (Transact(glob, EFSCMD_PACKET, EFS_BUFSIZE, 1) || !(res1 = (LONG)GetL(glob->Buf, WH_RES1)))
         return FALSE;
     f->Handle = res1;

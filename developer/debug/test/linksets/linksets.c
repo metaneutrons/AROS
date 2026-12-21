@@ -16,7 +16,6 @@
 */
 
 #include <proto/dos.h>
-#include <aros/text.h>
 #include <dos/dos.h>
 
 int setuser_value(void);
@@ -25,7 +24,7 @@ int main(void)
 {
     int called = (setuser_value() == 1);
 
-    Printf(AROS_CONST_STRPTR("init set function called: %s\n"), (IPTR)(called ? "yes" : "NO"));
+    Printf("init set function called: %s\n", (IPTR)(called ? "yes" : "NO"));
 
     return called ? RETURN_OK : RETURN_FAIL;
 }

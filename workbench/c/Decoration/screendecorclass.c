@@ -4,7 +4,6 @@
 
 #define DEBUG 0
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include <clib/alib_protos.h>
 
@@ -372,7 +371,7 @@ static IPTR scrdecor_draw_screenbar(Class *cl, Object *obj, struct sdpDrawScreen
     {
         struct TextExtent te;
 
-        len = strlen(AROS_CSTR(scr->Title));
+        len = strlen(scr->Title);
 
         if ((len = TextFit(rp, scr->Title, len, &te, NULL, 1, right - data->dc->STitleOffset, scr->BarHeight)) != 0)
         {

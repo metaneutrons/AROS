@@ -1,5 +1,5 @@
 /*
-   Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
+   Copyright (C) 1995-2011, The AROS Development Team. All rights reserved.
 
 Desc:
  */
@@ -9,7 +9,6 @@ Desc:
 // #define MUIMASTER_YES_INLINE_STDARG
 
 #include <cybergraphx/cybergraphics.h>
-#include <aros/text.h>
 
 //#define DEBUG 1
 #include <zune/customclasses.h>
@@ -596,7 +595,7 @@ static Object *handle_New_error(Object *obj, struct IClass *cl, char *error)
     struct Timezone_DATA *data;
 
     D(bug("[Timezone class] %s\n",error));
-    ShowMessage(AROS_CONST_STRPTR(error));
+    ShowMessage(error);
 
     if(!obj)
         return NULL;

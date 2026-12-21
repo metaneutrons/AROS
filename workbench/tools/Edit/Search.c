@@ -5,7 +5,6 @@
 *********************************************************/
 
 #include <aros/isoascii.h>
-#include <aros/text.h>
 #include <intuition/intuition.h>
 #include <intuition/sghooks.h>
 #include <libraries/gadtools.h>
@@ -128,7 +127,7 @@ BYTE setup_winsearch(Project p, UBYTE replace)
 		UBYTE **str;
 		for(str=SWinTxt+(replace ? 6:8), sum=0, wid=Wid; *str; str++)
 		{
-			len=TextLength(&RPT,*str,strlen(AROS_CSTR(*str)))+20;
+			len=TextLength(&RPT,*str,strlen(*str))+20;
 			if( replace ) *wid++ = len, sum += len;
 			else if( sum < len ) sum = len;
 		}
@@ -150,7 +149,7 @@ BYTE setup_winsearch(Project p, UBYTE replace)
 	NewSWin.Title    = SWinTxt[replace ? 1 : 0];
 
 	/** Compute iconified window dimensions **/
-	SWinZoom[2] = TextLength(&RPT,NewSWin.Title,strlen(AROS_CSTR(NewSWin.Title)))+100;
+	SWinZoom[2] = TextLength(&RPT,NewSWin.Title,strlen(NewSWin.Title))+100;
 	SWinZoom[0] = Scr->Width-SWinZoom[2]-gui.depthwid;
 	SWinZoom[3] = Scr->BarHeight+1;
 	SWinZoom[1] = 0;
@@ -179,8 +178,8 @@ BYTE setup_winsearch(Project p, UBYTE replace)
 #endif
 
 		/** `Search' string gadget **/
-		if( (NG.ng_LeftEdge = TextLength(&RPT,SWinTxt[2],strlen(AROS_CSTR(SWinTxt[2])))) <
-		    (I              = TextLength(&RPT,SWinTxt[3],strlen(AROS_CSTR(SWinTxt[3])))) )
+		if( (NG.ng_LeftEdge = TextLength(&RPT,SWinTxt[2],strlen(SWinTxt[2]))) <
+		    (I              = TextLength(&RPT,SWinTxt[3],strlen(SWinTxt[3]))) )
 			NG.ng_LeftEdge = I;
 		NG.ng_TopEdge    = swin->BorderTop+5;
 		NG.ng_Width      = swin->Width-swin->BorderLeft-swin->BorderRight-(NG.ng_LeftEdge += 20);
@@ -560,7 +559,7 @@ char HilitePattern(Project p, STRPTR pattern, BYTE direction, BYTE quiet)
 	ln     = p->edited;
 	search = ln->stream + p->nbc + direction;
 	pat    = pattern;
-	len    = strlen( AROS_CSTR(pat) );
+	len    = strlen( pat );
 	nb     = (direction>=0 ? ln->size - p->nbc - len + 1 : p->nbc);
 	nbl    = p->nbl;
 	{

@@ -1,9 +1,8 @@
 /*
-    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2006, The AROS Development Team. All rights reserved.
 */
 
 #include <aros/debug.h>
-#include <aros/text.h>
 #include <dos/dosextens.h>
 #include <proto/exec.h>
 #include <proto/nvdisk.h>
@@ -92,8 +91,8 @@
     if(appName == NULL || itemName == NULL)
         return NVERR_BADNAME;
 
-    if(strpbrk(AROS_CSTR(appName), ":/") != NULL ||
-       strpbrk(AROS_CSTR(itemName), ":/") != NULL)
+    if(strpbrk(appName, ":/") != NULL ||
+       strpbrk(itemName, ":/") != NULL)
         return NVERR_BADNAME;
 
     if(killRequesters)

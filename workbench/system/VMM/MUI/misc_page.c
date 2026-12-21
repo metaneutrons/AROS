@@ -1,5 +1,4 @@
 #include "defs.h"
-#include <aros/text.h>
 
 Object *MyLLabel1 (const char *name)
 
@@ -98,9 +97,9 @@ GR_Misc = ColGroup (2),
             Child, MyLLabel1 (_(msgCacheZ2RAM)),
             Child, CM_CacheZ2RAM = CheckMark (TRUE),
 #endif
-            Child, MyLLabel1 (AROS_CSTR(_(msgPatchWB))),
+            Child, MyLLabel1 (_(msgPatchWB)),
             Child, CM_WBPatch = CheckMark (FALSE),
-            Child, MyLLabel1 (AROS_CSTR(_(msgMemTracking))),
+            Child, MyLLabel1 (_(msgMemTracking)),
             Child, CM_MemTracking = CheckMark (FALSE),
 #if defined(PLATFORM_HASFASTROM)
             Child, MyLLabel1 (_(msgFastROM)),
@@ -108,13 +107,13 @@ GR_Misc = ColGroup (2),
 #endif
             Child, HVSpace,
             Child, HVSpace,
-            Child, MyLLabel2 (AROS_CSTR(_(msgMinVMAlloc))),
+            Child, MyLLabel2 (_(msgMinVMAlloc)),
             Child, ST_MinVMAlloc = NumberString (10),
             Child, HVSpace,
             Child, HVSpace,
-            Child, MyLLabel2 (AROS_CSTR(_(msgEnableHotkey))),
+            Child, MyLLabel2 (_(msgEnableHotkey)),
             Child, ST_EnableHotkey = String (NULL, 40),
-            Child, MyLLabel2 (AROS_CSTR(_(msgDisableHotkey))),
+            Child, MyLLabel2 (_(msgDisableHotkey)),
             Child, ST_DisableHotkey = String (NULL, 40),
           End;
 

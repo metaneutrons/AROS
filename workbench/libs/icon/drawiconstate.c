@@ -3,7 +3,6 @@
 */
 
 #include <aros/debug.h>
-#include <aros/text.h>
 #include <workbench/icon.h>
 #include <intuition/imageclass.h>
 
@@ -119,7 +118,7 @@
 
     if (label != NULL) {
         struct TextExtent extent;
-        LONG txtlen = strlen(AROS_CSTR(label));
+        LONG txtlen = strlen(label);
 
         if (txtlen > IconBase->ib_MaxNameLength)
             txtlen = IconBase->ib_MaxNameLength;

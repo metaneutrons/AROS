@@ -7,7 +7,6 @@
 #define DTT(x)
 
 #include <datatypes/datatypes.h>
-#include <aros/text.h>
 #include <intuition/intuition.h>
 
 #include <proto/dos.h>
@@ -325,7 +324,7 @@ BOOL ReadIconPNG(struct DiskObject *dobj, BPTR file, struct IconBase *IconBase)
 {
     static CONST_STRPTR const chunknames[] =
     {
-        AROS_CONST_STRPTR("icOn"),
+        "icOn",
         NULL
     };
     APTR chunkpointer[] =

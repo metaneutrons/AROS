@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2007, The AROS Development Team. All rights reserved.
 
     Desc: Eval CLI command
 */
@@ -121,11 +121,11 @@ int main(void)
 {
     int  retval = RETURN_OK;
 
-    SIPTR args[] = { (SIPTR)NULL,
-                    (SIPTR)NULL,
-                    (SIPTR)NULL,
-                    (SIPTR)NULL,
-                    (SIPTR)NULL };
+    IPTR args[] = { (IPTR)NULL,
+                    (IPTR)NULL,
+                    (IPTR)NULL,
+                    (IPTR)NULL,
+                    (IPTR)NULL };
 
     struct RDArgs *rda;
         

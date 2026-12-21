@@ -1,10 +1,9 @@
 /*
-    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2007, The AROS Development Team. All rights reserved.
 
     Desc:
 */
 #include "icon_intern.h"
-#include <aros/text.h>
 #include <proto/utility.h>
 
 /*****************************************************************************
@@ -64,7 +63,7 @@
     while (*typeString)
     {
         /* Are they alike ? */
-        value_len = strlen (AROS_CSTR(value));
+        value_len = strlen (value);
 
         if (!Strnicmp (typeString, value, value_len))
         {

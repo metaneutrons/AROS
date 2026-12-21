@@ -22,7 +22,6 @@
 */
 
 #include <proto/exec.h>
-#include <aros/text.h>
 #include <proto/utility.h>
 #include <proto/security.h>
 #include <libraries/security.h>
@@ -217,11 +216,11 @@ static int NiGet(struct Library *ugBase, ULONG unit, const char *name, LONG id, 
     {
         out->uid = pw->pw_uid;
         out->gid = pw->pw_gid;
-        Copy(out->name, AROS_CSTR(pw->pw_name));
-        Copy(out->passwd, AROS_CSTR(pw->pw_passwd));
-        Copy(out->gecos, AROS_CSTR(pw->pw_gecos));
-        Copy(out->dir, AROS_CSTR(pw->pw_dir));
-        Copy(out->shell, AROS_CSTR(pw->pw_shell));
+        Copy(out->name, pw->pw_name);
+        Copy(out->passwd, pw->pw_passwd);
+        Copy(out->gecos, pw->pw_gecos);
+        Copy(out->dir, pw->pw_dir);
+        Copy(out->shell, pw->pw_shell);
     }
     return 0;
 }

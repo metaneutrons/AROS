@@ -1,5 +1,4 @@
 #include <stdio.h>
-#include <aros/text.h>
 #include <stdlib.h>
 #include <string.h>
 #include <proto/dos.h>
@@ -112,7 +111,7 @@ LONG pnum;
 STRPTR newpos;
 struct PartitionHandle *ph;
 
-	pnum=strtol(AROS_CSTR(partition), (char **)&newpos, 0);
+	pnum=strtol(partition, (char **)&newpos, 0);
 	if (pnum>=0)
 	{
 		if (newpos != partition)
@@ -258,9 +257,9 @@ LONG listHDs(STRPTR device) {
 LONG retval = RETURN_OK;
 WORD i,max;
 
-	if (strcmp(AROS_CSTR(device), "ide.device") == 0)
+	if (strcmp(device, "ide.device") == 0)
 		max=4;
-	else if (strcmp(AROS_CSTR(device), "scsi.devce") == 0)
+	else if (strcmp(device, "scsi.devce") == 0)
 		max=6;
 	else
 		max=1;
@@ -278,9 +277,9 @@ WORD i,max;
 
 LONG list(char *name, STRPTR args) {
 BOOL retval = RETURN_FAIL;
-SIPTR myargs[]={0,0,0,0};
+IPTR myargs[]={0,0,0,0};
 struct RDArgs *rdargs;
-struct RDArgs rda = {{args, strlen(AROS_CSTR(args)), 0}, 0, 0, 0, NULL, 0};
+struct RDArgs rda = {{args, strlen(args), 0}, 0, 0, 0, NULL, 0};
 
 	rda.RDA_Source.CS_Buffer[rda.RDA_Source.CS_Length]='\n';
 	rdargs = ReadArgs(listtemplate,myargs, &rda);

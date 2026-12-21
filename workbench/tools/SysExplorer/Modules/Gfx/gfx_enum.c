@@ -5,7 +5,6 @@
 */
 
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include <stdio.h>
 
@@ -40,16 +39,16 @@ extern OOP_AttrBase HiddDisplayAttrBase;
 static CONST_STRPTR const connectorNames[] =
 {
     NULL,           /* unknown - omit the prefix */
-    AROS_CONST_STRPTR("VGA"),
-    AROS_CONST_STRPTR("DVI"),
-    AROS_CONST_STRPTR("HDMI"),
-    AROS_CONST_STRPTR("DP"),
-    AROS_CONST_STRPTR("eDP"),
-    AROS_CONST_STRPTR("LVDS"),
-    AROS_CONST_STRPTR("TV"),
-    AROS_CONST_STRPTR("DSI"),
-    AROS_CONST_STRPTR("Virtual"),
-    AROS_CONST_STRPTR("USB-C"),
+    "VGA",
+    "DVI",
+    "HDMI",
+    "DP",
+    "eDP",
+    "LVDS",
+    "TV",
+    "DSI",
+    "Virtual",
+    "USB-C",
 };
 
 static struct SysexpBase *gfxSysexpBase = NULL;
@@ -75,15 +74,11 @@ static void addGfxDisplay(OOP_Object *obj, struct MUI_NListtree_TreeNode *parent
     {
         snprintf(label, sizeof(label), "%s%lu: %s", connectorNames[contype],
                  (unsigned long)conid, name ? name : (CONST_STRPTR)"Display");
-    }
-    else
-    {
-        label[0] = 0;
+        name = label;
     }
 
     SysexpBase->GlobalCount++;
-    DoMethod(SysexpBase->sesb_Tree, MUIM_NListtree_Insert,
-             label[0] ? AROS_CONST_STRPTR(label) : name, &msg,
+    DoMethod(SysexpBase->sesb_Tree, MUIM_NListtree_Insert, name, &msg,
              parent, MUIV_NListtree_Insert_PrevNode_Tail, 0);
 }
 
@@ -129,5 +124,5 @@ void GfxStartup(struct SysexpBase *SysexpBase)
 
     gfxSysexpBase = SysexpBase;
 
-    RegisterClassHandler(AROS_CONST_STRPTR(CLID_Hidd_Gfx), 60, GfxWindow_CLASS, gfxEnum, gfxValid);
+    RegisterClassHandler(CLID_Hidd_Gfx, 60, GfxWindow_CLASS, gfxEnum, gfxValid);
 }

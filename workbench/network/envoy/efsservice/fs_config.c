@@ -9,7 +9,6 @@
 */
 
 #include <proto/exec.h>
-#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <exec/memory.h>
@@ -50,7 +49,7 @@ static void ExportVolume(struct FSServer *srv, struct Export *e)
     }
     if (e->Name[0] && e->Name[0] != ':' && !(e->Flags & EXPF_REMOVABLE))
     {
-        EfsPutCStr((UBYTE *)e->VolName, sizeof(e->VolName), AROS_CONST_STRPTR(e->Name));
+        EfsPutCStr((UBYTE *)e->VolName, sizeof(e->VolName), e->Name);
         return;
     }
     strcpy(e->VolName, "Unnamed");
@@ -156,7 +155,7 @@ struct Export *ConfigFindExport(struct FSServer *srv, CONST_STRPTR name)
     ForeachNode(&srv->Exports, e)
     {
         /* the match name: the export name, or the path when there is no usable name (§5.2) */
-        CONST_STRPTR match = AROS_CONST_STRPTR((e->Name[0] && e->Name[0] != ':' && !(e->Flags & EXPF_REMOVABLE)) ? e->Name : e->Path);
+        CONST_STRPTR match = (e->Name[0] && e->Name[0] != ':' && !(e->Flags & EXPF_REMOVABLE)) ? e->Name : e->Path;
         if (!Stricmp(match, name))
             return e;
     }
@@ -170,8 +169,8 @@ void ConfigLoad(struct FSServer *srv)
     struct Mount *m;
 
     NEWLIST((struct List *)&fresh);
-    if (!LoadFile(srv, &fresh, AROS_CONST_STRPTR(FS_PREFS_ENV)))
-        LoadFile(srv, &fresh, AROS_CONST_STRPTR(FS_PREFS_ENVARC));
+    if (!LoadFile(srv, &fresh, FS_PREFS_ENV))
+        LoadFile(srv, &fresh, FS_PREFS_ENVARC);
 
     /* take over the volume identity of unchanged exports */
     ForeachNode(&fresh, e)

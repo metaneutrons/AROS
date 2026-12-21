@@ -6,33 +6,32 @@
 */
 
 #include <proto/locale.h>
-#include <aros/text.h>
 
 #include "envoy_intern.h"
 
 static const struct { ULONG id; CONST_STRPTR text; } builtin[] =
 {
-    { MSG_CANCEL_GAD,            AROS_CONST_STRPTR("Cancel") },
-    { MSG_OK_GAD,                AROS_CONST_STRPTR("OK") },
-    { MSG_ELIB_HOST,             AROS_CONST_STRPTR("Host:") },
-    { MSG_ELIB_HOST_REQUEST,     AROS_CONST_STRPTR("Host Request") },
-    { MSG_ELIB_USERNAME,         AROS_CONST_STRPTR("Name:") },
-    { MSG_ELIB_PASSWORD,         AROS_CONST_STRPTR("Password:") },
-    { MSG_ELIB_LOGIN_REQUEST,    AROS_CONST_STRPTR("Login Request") },
-    { MSG_ELIB_GROUPTAG,         AROS_CONST_STRPTR(" <Group>") },
-    { MSG_ELIB_GROUPLISTFMT,     AROS_CONST_STRPTR("%%-%ld.%lds <Group>") },
-    { MSG_ELIB_USER_REQUEST,     AROS_CONST_STRPTR("User Request") },
-    { MSG_ELIB_REALMS,           AROS_CONST_STRPTR("Realms") },
-    { MSG_ELIB_PASSWORD_REQUEST, AROS_CONST_STRPTR("Password Request") },
-    { MSG_ELIB_OLDPASSWORD,      AROS_CONST_STRPTR("Old Password:") },
-    { MSG_ELIB_PASSWORD1,        AROS_CONST_STRPTR("New Password:") },
-    { MSG_ELIB_PASSWORD2,        AROS_CONST_STRPTR("Repeat it:") },
+    { MSG_CANCEL_GAD,            "Cancel" },
+    { MSG_OK_GAD,                "OK" },
+    { MSG_ELIB_HOST,             "Host:" },
+    { MSG_ELIB_HOST_REQUEST,     "Host Request" },
+    { MSG_ELIB_USERNAME,         "Name:" },
+    { MSG_ELIB_PASSWORD,         "Password:" },
+    { MSG_ELIB_LOGIN_REQUEST,    "Login Request" },
+    { MSG_ELIB_GROUPTAG,         " <Group>" },
+    { MSG_ELIB_GROUPLISTFMT,     "%%-%ld.%lds <Group>" },
+    { MSG_ELIB_USER_REQUEST,     "User Request" },
+    { MSG_ELIB_REALMS,           "Realms" },
+    { MSG_ELIB_PASSWORD_REQUEST, "Password Request" },
+    { MSG_ELIB_OLDPASSWORD,      "Old Password:" },
+    { MSG_ELIB_PASSWORD1,        "New Password:" },
+    { MSG_ELIB_PASSWORD2,        "Repeat it:" },
     { 0, NULL }
 };
 
 CONST_STRPTR EnvoyStr(struct EnvoyBase *EnvoyBase, ULONG id)
 {
-    CONST_STRPTR def = AROS_CONST_STRPTR("");
+    CONST_STRPTR def = "";
     int i;
 
     for (i = 0; builtin[i].text; i++)

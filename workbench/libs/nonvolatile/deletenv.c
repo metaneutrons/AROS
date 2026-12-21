@@ -7,7 +7,6 @@
 #endif
 
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include <dos/dosextens.h>
 #include <proto/nvdisk.h>
@@ -77,8 +76,8 @@
     if(appName == NULL || itemName == NULL)
         return FALSE;
 
-    if(strpbrk(AROS_CSTR(appName), ":/") != NULL ||
-       strpbrk(AROS_CSTR(itemName), ":/") != NULL)
+    if(strpbrk(appName, ":/") != NULL ||
+       strpbrk(itemName, ":/") != NULL)
         return FALSE;
 
     if(killRequesters)

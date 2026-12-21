@@ -9,7 +9,6 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <proto/exec.h>
-#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/intuition.h>
 #include <proto/muimaster.h>
@@ -40,7 +39,7 @@ static void Status(CONST_STRPTR fmt, ...)
     va_list ap;
 
     va_start(ap, fmt);
-    vsnprintf(statusbuf, sizeof(statusbuf), AROS_CSTR(fmt), ap);
+    vsnprintf(statusbuf, sizeof(statusbuf), fmt, ap);
     va_end(ap);
     set(status, MUIA_Text_Contents, (IPTR)statusbuf);
 }
@@ -61,7 +60,7 @@ static void GetHost(STRPTR buf, ULONG size)
     buf[0] = '\0';
     if (s)
     {
-        strncpy(buf, AROS_CSTR((CONST_STRPTR)s), size - 1);
+        strncpy(buf, (CONST_STRPTR)s, size - 1);
         buf[size - 1] = '\0';
     }
 }
@@ -98,7 +97,7 @@ static void ListVolumes(void)
         return;
     }
     user[0] = password[0] = '\0';
-    snprintf(title, sizeof(title), AROS_CSTR(_(MSG_LOGINTITLE)), host);
+    snprintf(title, sizeof(title), _(MSG_LOGINTITLE), host);
     if (!LoginRequest(LREQ_NameBuff, (IPTR)user, LREQ_NameBuffLen, sizeof(user),
                       LREQ_PassBuff, (IPTR)password, LREQ_PassBuffLen, sizeof(password),
                       lastuser[0] ? LREQ_UserName : TAG_IGNORE, (IPTR)lastuser,
@@ -113,15 +112,15 @@ static void ListVolumes(void)
     set(app, MUIA_Application_Sleep, TRUE);
 
     NEWLIST(&list);
-    rc = Imp_ListExports(AROS_CONST_STRPTR(host), AROS_CONST_STRPTR(user), AROS_CONST_STRPTR(password), &list);
-    Imp_MakeLogin(&login, AROS_CONST_STRPTR(user), AROS_CONST_STRPTR(password));      /* keep only the encrypted form */
+    rc = Imp_ListExports(host, user, password, &list);
+    Imp_MakeLogin(&login, user, password);      /* keep only the encrypted form */
     memset(password, 0, sizeof(password));
     strcpy(lastuser, user);
 
     set(app, MUIA_Application_Sleep, FALSE);
     if (rc)
     {
-        Status(AROS_CONST_STRPTR("%s: %s"), host, Imp_ErrorText(rc, err, sizeof(err)));
+        Status("%s: %s", host, Imp_ErrorText(rc, err, sizeof(err)));
         return;
     }
     for (n = list.lh_Head; n->ln_Succ; n = n->ln_Succ, count++)
@@ -148,10 +147,10 @@ static void Connect(void)
         return;
     }
     get(mode, MUIA_Cycle_Active, &location);
-    Imp_DeviceName(dev, sizeof(dev), AROS_CONST_STRPTR(listedhost), export);
+    Imp_DeviceName(dev, sizeof(dev), listedhost, export);
     Status(_(MSG_STATUS_MOUNTING), export);
     set(app, MUIA_Application_Sleep, TRUE);
-    err = Imp_Mount(AROS_CONST_STRPTR(listedhost), export, &login, (LONG)location, path, sizeof(path), vol, sizeof(vol));
+    err = Imp_Mount(listedhost, export, &login, (LONG)location, path, sizeof(path), vol, sizeof(vol));
     set(app, MUIA_Application_Sleep, FALSE);
     if (err == ERROR_OBJECT_EXISTS)
         Status(_(MSG_STATUS_ALREADY), dev);
@@ -161,8 +160,8 @@ static void Connect(void)
     {
         if (err == IMP_ERR_REFUSED)
         {
-            UBYTE tmp[64];
-            strncpy(reason, AROS_CSTR(Imp_ErrorText(err, tmp, sizeof(tmp))), sizeof(reason) - 1);
+            char tmp[64];
+            strncpy(reason, Imp_ErrorText(err, tmp, sizeof(tmp)), sizeof(reason) - 1);
             reason[sizeof(reason) - 1] = '\0';
         }
         else
@@ -193,7 +192,7 @@ int Gui_Run(CONST_STRPTR host, CONST_STRPTR user, CONST_STRPTR pubscreen)
     modes[3] = NULL;
     if (user)
     {
-        strncpy(lastuser, AROS_CSTR(user), sizeof(lastuser) - 1);
+        strncpy(lastuser, user, sizeof(lastuser) - 1);
         lastuser[sizeof(lastuser) - 1] = '\0';
     }
     if (pubscreen)

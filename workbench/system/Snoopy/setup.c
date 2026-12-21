@@ -4,7 +4,6 @@
 
 //#define DEBUG 1
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include "setup.h"
 
@@ -59,45 +58,45 @@ enum
 // must be same order than previous enum
 static CONST_STRPTR opts[] =
 {
-    AROS_CONST_STRPTR("ShowFails"),
-    AROS_CONST_STRPTR("DeviceNames"),
-    AROS_CONST_STRPTR("Paths"),
-    AROS_CONST_STRPTR("CliNr"),
-    AROS_CONST_STRPTR("IgnoreWB"),
-    AROS_CONST_STRPTR("BreakPoint"),
+    "ShowFails",
+    "DeviceNames",
+    "Paths",
+    "CliNr",
+    "IgnoreWB",
+    "BreakPoint",
 
-    AROS_CONST_STRPTR("ChangeDir"),
-    AROS_CONST_STRPTR("Delete"),
-    AROS_CONST_STRPTR("Execute"),
-    AROS_CONST_STRPTR("GetVar"),
-    AROS_CONST_STRPTR("LoadSeg"),
-    AROS_CONST_STRPTR("LockOpt"),
-    AROS_CONST_STRPTR("MakeDir"),
-    AROS_CONST_STRPTR("MakeLink"),
-    AROS_CONST_STRPTR("OpenOpt"),
-    AROS_CONST_STRPTR("RenameOpt"),
-    AROS_CONST_STRPTR("RunCommandOpt"),
-    AROS_CONST_STRPTR("SetVarOpt"),
-    AROS_CONST_STRPTR("SystemOpt"),
+    "ChangeDir",
+    "Delete",
+    "Execute",
+    "GetVar",
+    "LoadSeg",
+    "LockOpt",
+    "MakeDir",
+    "MakeLink",
+    "OpenOpt",
+    "RenameOpt",
+    "RunCommandOpt",
+    "SetVarOpt",
+    "SystemOpt",
 
-    AROS_CONST_STRPTR("FindPort"),
-    AROS_CONST_STRPTR("FindResident"),
-    AROS_CONST_STRPTR("FindSemaphore"),
-    AROS_CONST_STRPTR("FindTask"),
-    AROS_CONST_STRPTR("LockScreen"),
-    AROS_CONST_STRPTR("OpenDevice"),
-    AROS_CONST_STRPTR("OpenFont"),
-    AROS_CONST_STRPTR("OpenLibrary"),
-    AROS_CONST_STRPTR("OpenResource"),
-    AROS_CONST_STRPTR("ReadToolTypes"),
+    "FindPort",
+    "FindResident",
+    "FindSemaphore",
+    "FindTask",
+    "LockScreen",
+    "OpenDevice",
+    "OpenFont",
+    "OpenLibrary",
+    "OpenResource",
+    "ReadToolTypes",
 
-    AROS_CONST_STRPTR("NameLen"),
-    AROS_CONST_STRPTR("ActionLen"),
-    AROS_CONST_STRPTR("TargetLen"),
-    AROS_CONST_STRPTR("OptionLen")
+    "NameLen",
+    "ActionLen",
+    "TargetLen",
+    "OptionLen"
 };
 
-static CONST_STRPTR patternOpt = AROS_CONST_STRPTR("Pattern");
+static CONST_STRPTR patternOpt = "Pattern";
 
 static BOOL setup_write_parameter(BPTR fh, int argindex, int value)
 {
@@ -321,7 +320,7 @@ BOOL setup_open(void)
         {
             ULONG len;
 
-            if (!setup_line_length(AROS_CONST_STRPTR(buffer), sizeof(buffer), &len))
+            if (!setup_line_length(buffer, sizeof(buffer), &len))
             {
                 retval = FALSE;
                 continue;
@@ -330,7 +329,7 @@ BOOL setup_open(void)
             D(bug("Snoopy: %s read\n", buffer));
 
             if ((len >= 8) &&
-                (strnicmp(buffer, AROS_CSTR(patternOpt), 7) == 0) &&
+                (strnicmp(buffer, patternOpt, 7) == 0) &&
                 (buffer[7] == ' '))
             {
                 ULONG start = 8;
@@ -366,7 +365,7 @@ BOOL setup_open(void)
 
                 for (i = 0; i < sizeof(opts) / sizeof(opts[0]); i++)
                 {
-                    if (!stricmp(option, AROS_CSTR(opts[i])))
+                    if (!stricmp(option, opts[i]))
                     {
                         argindex = i;
                         break;

@@ -1,9 +1,8 @@
 /*
-    Copyright (C) 2016-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2016-2018, The AROS Development Team. All rights reserved.
 */
 
 #include <proto/dos.h>
-#include <aros/text.h>
 #include <proto/muimaster.h>
 #include <proto/intuition.h>
 #include <proto/asl.h>
@@ -83,7 +82,7 @@ static BOOL checkfile(Object *app, struct AnchorPath *anchorpath, STRPTR pattern
             D(bug("[Find::checkfile] content search\n"));
 
             BPTR fh;
-            LONG searchlen = strlen(AROS_CSTR(content));
+            LONG searchlen = strlen(content);
             LONG textlen = anchorpath->ap_Info.fib_Size;
             TEXT *text, *oldtext;
             LONG i;
@@ -163,7 +162,7 @@ AROS_UFH3(APTR, list_constr_func,
     ULONG buflen;
     if (newentry)
     {
-        buflen = strlen(AROS_CSTR(li->fullname)) + 1;
+        buflen = strlen(li->fullname) + 1;
         newentry->fullname = AllocPooled(pool, buflen);
         if (newentry->fullname)
         {
@@ -264,7 +263,7 @@ AROS_UFH3(LONG, list_compare_func,
 {
     AROS_USERFUNC_INIT
 
-    return stricmp(AROS_CSTR(li2->fullname), AROS_CSTR(li1->fullname));
+    return stricmp(li2->fullname, li1->fullname);
 
     AROS_USERFUNC_EXIT
 }
@@ -678,7 +677,7 @@ IPTR FindGroup__MUIM_Process_Process(Class *CLASS, Object *self, struct MUIP_Pro
     STRPTR srcpattern = (STRPTR)XGET(data->str_pattern, MUIA_String_Contents);
     STRPTR content = (STRPTR)XGET(data->str_contents, MUIA_String_Contents);
 
-    destlen = strlen(AROS_CSTR(srcpattern)) * 2 + 2;
+    destlen = strlen(srcpattern) * 2 + 2;
     destpattern = AllocVec(destlen, MEMF_ANY);
     if (destpattern)
     {

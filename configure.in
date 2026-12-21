@@ -2633,25 +2633,6 @@ else
     esac
 fi
 
-AC_MSG_CHECKING([which bootloader to use])
-AC_ARG_WITH(bootloader,AS_HELP_STRING([--with-bootloader=NAME],[Use a specific bootloader (uefi for native PC x86_64 SMP)]),target_bootloader=$withval,target_bootloader=$target_bootloader)
-if test "$target_bootloader" = "none"; then
-    aros_target_bootloader=""
-else
-    aros_target_bootloader="$target_bootloader"
-fi
-AC_MSG_RESULT($target_bootloader)
-
-if test "$target_bootloader" = uefi; then
-    if test "$aros_target_arch-$aros_target_cpu-$aros_target_variant" != pc-x86_64-smp; then
-        AC_MSG_ERROR([The native UEFI loader requires pc-x86_64 with --enable-target-variant=smp])
-    fi
-    # The GRUB installer commands are normally part of workbench-c.
-    for dir in grub-tools grub2-tools grub2-host grub2-aros; do
-        mmake_ignore_dirs="$mmake_ignore_dirs$export_newline""ignoredir $dir"
-    done
-fi
-
 case "$target_bootloader" in
     grub2*)
         AC_MSG_CHECKING([which version of grub2 to build])
@@ -2689,11 +2670,6 @@ case "$target_bootloader" in
           have_lzma=no
         fi
 
-        ;;
-esac
-
-case "$target_bootloader" in
-    grub2*|uefi)
         AC_PATH_PROG([XORRISO], [xorriso], [no])
         if test "$XORRISO" != "no"; then
             have_xorriso=yes
@@ -2712,11 +2688,6 @@ case "$target_bootloader" in
             AROS_CONFIG_WARNING([xorriso and/or mtools not found - the boot ISO will not have EFI boot support])
         fi
 
-        ;;
-esac
-
-case "$target_bootloader" in
-    grub2*)
         AC_CHECK_HEADERS([libelf.h], have_libelf_h=yes, have_libelf_h=no)
 
         AC_CHECK_LIB([elf], [elf_version], have_libelf_lib=yes, have_libelf_lib=no)
@@ -3247,6 +3218,15 @@ else
     AROS_PORTSSRCDIR="$with_portssrcdir"
 fi
 AC_MSG_RESULT($AROS_PORTSSRCDIR)
+
+AC_MSG_CHECKING([which bootloader to use])
+AC_ARG_WITH(bootloader,AS_HELP_STRING([--with-bootloader=NAME],[Use a specific bootloader]),target_bootloader=$withval,target_bootloader=$target_bootloader)
+if test "$target_bootloader" = "none"; then
+    aros_target_bootloader=""
+else
+    aros_target_bootloader="$target_bootloader"
+fi
+AC_MSG_RESULT($target_bootloader)
 
 AC_MSG_CHECKING([which icon-set to use])
 AC_ARG_WITH(iconset,AS_HELP_STRING([--with-iconset=NAME],[Use a specific Icon-set (default=Gorilla).]),target_iconset=$withval,target_iconset="default")

@@ -1,11 +1,10 @@
 /*
-    Copyright ©2012-20265, The AROS Development Team. All rights reserved.
+    Copyright © 2012-2025, The AROS Development Team. All rights reserved.
     $Id$
 */
 
 #define INTUITION_NO_INLINE_STDARG
 #include	<aros/debug.h>
-#include <aros/text.h>
 
 #include	<proto/expansion.h>
 #include	<proto/exec.h>
@@ -61,7 +60,7 @@
 #define SETUP_INST_DATA struct QPFree_DATA *data = INST_DATA(CLASS, self)
 extern struct   MUI_CustomClass      *mcc_qptxt;
 
-CONST_STRPTR str_unused = AROS_CONST_STRPTR("Unused");
+CONST_STRPTR str_unused = "Unused";
 
 /** Standard Class Methods **/
 static IPTR QPFree__OM_NEW

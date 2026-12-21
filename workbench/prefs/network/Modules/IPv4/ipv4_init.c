@@ -6,7 +6,6 @@
 */
 
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include <proto/netprefs.h>
 
@@ -31,17 +30,17 @@ extern void Net4_Display(struct ProtocolAddress *pa, STRPTR buf, ULONG buflen);
 static void IPv4Startup(struct NetPrefsBase *NetPrefsBase)
 {
     struct NetPrefsIPv4Base *IPv4Base =
-        (struct NetPrefsIPv4Base *)GetBase(AROS_CONST_STRPTR("IPv4.Module"));
+        (struct NetPrefsIPv4Base *)GetBase("IPv4.Module");
 
     D(bug("[net4.netprefs] %s: IPv4Base @ %p\n", __func__, IPv4Base));
 
     struct MUI_CustomClass *PAWinCl =
-        (struct MUI_CustomClass *)GetBase(AROS_CONST_STRPTR("PAWin.Class"));
+        (struct MUI_CustomClass *)GetBase("PAWin.Class");
 
     if (PAWinCl && Net4Win_InitClass(PAWinCl))
     {
         IPv4Base->npv4_WinClass = Net4WinClass;
-        RegisterProtoHandler(AROS_CONST_STRPTR("IPv4"), PROTO_FAMILY_IPV4,
+        RegisterProtoHandler("IPv4", PROTO_FAMILY_IPV4,
                              Net4WinClass, Net4_WriteTokens,
                              Net4_ReadTokens, Net4_Display);
     }

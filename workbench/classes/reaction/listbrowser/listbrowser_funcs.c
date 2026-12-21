@@ -6,7 +6,6 @@
 #define DEBUG 0
 
 #include <string.h>
-#include <aros/text.h>
 #include <stdlib.h>
 
 #include <aros/libcall.h>
@@ -116,7 +115,7 @@ AROS_LH2(struct Node *, AllocListBrowserNodeA,
                         STRPTR text = (STRPTR)tag->ti_Data;
                         if (lbn->lbn_ColumnData[cur_column].lbce_CopyText && text)
                         {
-                            ULONG len = strlen(AROS_CSTR(text)) + 1;
+                            ULONG len = strlen(text) + 1;
                             lbn->lbn_ColumnData[cur_column].lbce_Text = AllocVec(len, MEMF_PUBLIC);
                             if (lbn->lbn_ColumnData[cur_column].lbce_Text)
                                 CopyMem(text, lbn->lbn_ColumnData[cur_column].lbce_Text, len);
@@ -254,7 +253,7 @@ AROS_LH2(void, SetListBrowserNodeAttrsA,
                     STRPTR text = (STRPTR)tag->ti_Data;
                     if (lbn->lbn_ColumnData[cur_column].lbce_CopyText && text)
                     {
-                        ULONG len = strlen(AROS_CSTR(text)) + 1;
+                        ULONG len = strlen(text) + 1;
                         lbn->lbn_ColumnData[cur_column].lbce_Text = AllocVec(len, MEMF_PUBLIC);
                         if (lbn->lbn_ColumnData[cur_column].lbce_Text)
                             CopyMem(text, lbn->lbn_ColumnData[cur_column].lbce_Text, len);

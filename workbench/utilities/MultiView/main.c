@@ -89,7 +89,7 @@ static struct libinfo
 static struct TextAttr  textattr;
 static struct TextFont  *font;
 static struct RDArgs    *myargs;
-static SIPTR             args[NUM_ARGS];
+static IPTR             args[NUM_ARGS];
 static UBYTE            fontname[256];
 static WORD             winwidth, winheight;
 static WORD             sizeimagewidth, sizeimageheight;

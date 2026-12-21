@@ -1,9 +1,8 @@
 /*
-    Copyright (C) 2003-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2003-2017, The AROS Development Team. All rights reserved.
 */
 
 #include <exec/types.h>
-#include <aros/text.h>
 
 #include <proto/dos.h>
 #include <proto/intuition.h>
@@ -28,7 +27,7 @@ VOID ShowMessage(CONST_STRPTR msg)
         }
         else
         {
-            Printf(AROS_CONST_STRPTR("%s: %s\n"), _(MSG_NAME), msg);
+            Printf("%s: %s\n", _(MSG_NAME), msg);
         }
     }
 }

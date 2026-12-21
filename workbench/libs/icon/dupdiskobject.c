@@ -1,11 +1,10 @@
 /*
-    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2013, The AROS Development Team. All rights reserved.
 
     Desc:
 */
 
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include <workbench/icon.h>
 #include <graphics/gfx.h>
@@ -18,8 +17,8 @@ STATIC STRPTR StrDupIcon(struct DiskObject *dobj, STRPTR str, APTR IconBase)
 {
     char *newstr;
     if (!str) return NULL;
-    newstr = AllocMemIcon(dobj, strlen(AROS_CSTR(str))+1, MEMF_PUBLIC, IconBase);
-    if (newstr) strcpy(newstr,AROS_CSTR(str));
+    newstr = AllocMemIcon(dobj, strlen(str)+1, MEMF_PUBLIC, IconBase);
+    if (newstr) strcpy(newstr,str);
     return newstr;
 }
 

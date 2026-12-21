@@ -4,7 +4,6 @@
 
 #define DEBUG 0
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include <clib/alib_protos.h>
 
@@ -184,7 +183,7 @@ static ULONG HasTitleBarChanged(struct CachedTitleBar *cached, struct Window *wi
 
     /* If the window title/title contents has changed */
     if (window->Title)
-        len = strlen(AROS_CSTR(window->Title));
+        len = strlen(window->Title);
 
     if (cached->titlelen != len)
         return CHANGE_NO_SIZE_CHANGE;
@@ -215,7 +214,7 @@ static VOID CacheTitleBar(struct CachedTitleBar *cached, struct Window *window, 
     
     /* Cache the title */
     if (window->Title)
-        len = strlen(AROS_CSTR(window->Title));
+        len = strlen(window->Title);
 
     if (cached->titlelen != len)
     {
@@ -224,7 +223,7 @@ static VOID CacheTitleBar(struct CachedTitleBar *cached, struct Window *window, 
         cached->title = AllocVec(len + 1, MEMF_ANY | MEMF_CLEAR);
     }
     cached->titlelen    = len;
-    strncpy(cached->title, AROS_CSTR(window->Title), len);
+    strncpy(cached->title, window->Title, len);
 }
 
 static ULONG HasTitleBarShapeChanged(struct CachedTitleBarShape *cached, struct Window *window)
@@ -391,7 +390,7 @@ static void DrawShapePartialTitleBar(struct WindowData *wd, struct DecorImageLUT
  
     if (hastitle)
     {
-        titlelen = strlen(AROS_CSTR(window->Title));
+        titlelen = strlen(window->Title);
         textlen = TextFit(rp, window->Title, titlelen, &te, NULL, 1, window->Width-defwidth, window->BorderTop - 2);
         if (textlen)
         {
@@ -570,7 +569,7 @@ static VOID DrawPartialTitleBar(struct WindowData *wd, struct windecor_data *dat
 
     if (hastitle)
     {
-        titlelen = strlen(AROS_CSTR(window->Title));
+        titlelen = strlen(window->Title);
         textlen = TextFit(rp, window->Title, titlelen, &te, NULL, 1, window->Width-defwidth, window->BorderTop - 2);
         if (textlen)
         {

@@ -61,7 +61,6 @@
 ******************************************************************************/
 
 #include <proto/exec.h>
-#include <aros/text.h>
 #include <proto/dos.h>
 
 #include <stdio.h>
@@ -72,15 +71,15 @@ const char version[] = "$VER: tracetest 1.0 (25.10.2026)";
 
 int main(void)
 {
-    SIPTR args[4] = { 0, 0, 0, 0 };
-    struct RDArgs *rda = ReadArgs(AROS_CONST_STRPTR("COUNT/N,NAME/K,TEXT/K,VALUE/N"), args, NULL);
+    IPTR args[4] = { 0, 0, 0, 0 };
+    struct RDArgs *rda = ReadArgs("COUNT/N,NAME/K,TEXT/K,VALUE/N", args, NULL);
     LONG count = 5, base = 0, i;
     const char *name = "tracetest", *text = "hello from tracetest";
     struct ArdaTraceRing *ring;
 
     if (!rda)
     {
-        PrintFault(IoErr(), AROS_CONST_STRPTR("tracetest"));
+        PrintFault(IoErr(), "tracetest");
         return RETURN_ERROR;
     }
     if (args[0]) count = *(LONG *)args[0];

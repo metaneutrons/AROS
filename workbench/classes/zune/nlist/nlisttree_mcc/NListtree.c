@@ -117,7 +117,6 @@
 **  Includes
 */
 #include <string.h>
-#include <aros/text.h>
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -2603,11 +2602,11 @@ struct MUI_NListtree_TreeNode *DuplicateNode( struct NListtree_Data *data, struc
     */
     if(isFlagSet(data->Flags, NLTF_DUPNODENAMES))
     {
-      int len = strlen(AROS_CSTR(nodetodup->tn_Name)) + 1;
+      int len = strlen(nodetodup->tn_Name) + 1;
 
       if((new->ln_Name = (STRPTR)AllocVecPooled(data->TreePool, len)) != NULL)
       {
-        strlcpy(new->ln_Name, AROS_CSTR(nodetodup->tn_Name), len);
+        strlcpy(new->ln_Name, nodetodup->tn_Name, len);
         SET_FLAG(new->ln_IFlags, TNIF_ALLOCATED);
       }
     }
@@ -2973,11 +2972,11 @@ HOOKPROTONHNO(_ConstructFunc, APTR, struct MUIP_NListtree_ConstructMessage *msg)
   */
   if ( msg->UserData )
   {
-    int len = strlen(AROS_CSTR((STRPTR)msg->UserData) ) + 1;
+    int len = strlen((STRPTR)msg->UserData ) + 1;
 
     if((retdata = AllocVecPooled(msg->MemPool, len)))
     {
-      strlcpy( (STRPTR)retdata, AROS_CSTR((STRPTR)msg->UserData), len );
+      strlcpy( (STRPTR)retdata, (STRPTR)msg->UserData, len );
 
       D(DBF_LISTTREE, "Internal CostructHook ==> Data: '%s'", (STRPTR)msg->UserData);
 
@@ -3117,7 +3116,7 @@ struct MUI_NListtree_ListNode *ListNode_Sort( struct MUI_NListtree_ListNode *ln,
 
 HOOKPROTONHNO(_FindNameFunc_CaseSensitive, LONG, struct MUIP_NListtree_FindNameMessage *msg)
 {
-  return( strcmp( AROS_CSTR(msg->Name), AROS_CSTR(msg->NodeName) ) );
+  return( strcmp( msg->Name, msg->NodeName ) );
 }
 MakeStaticHook(_FindNameHook_CaseSensitive, _FindNameFunc_CaseSensitive);
 
@@ -3129,13 +3128,13 @@ MakeStaticHook(_FindNameHook_CaseInsensitive, _FindNameFunc_CaseInsensitive);
 
 HOOKPROTONHNO(_FindNameFunc_Part, LONG, struct MUIP_NListtree_FindNameMessage *msg)
 {
-  return( strncmp( AROS_CSTR(msg->Name), AROS_CSTR(msg->NodeName), strlen( AROS_CSTR(msg->Name) ) ) );
+  return( strncmp( msg->Name, msg->NodeName, strlen( msg->Name ) ) );
 }
 MakeStaticHook(_FindNameHook_Part, _FindNameFunc_Part);
 
 HOOKPROTONHNO(_FindNameFunc_PartCaseInsensitive, LONG, struct MUIP_NListtree_FindNameMessage *msg)
 {
-  return( Strnicmp( msg->Name, msg->NodeName, strlen( AROS_CSTR(msg->Name) ) ) );
+  return( Strnicmp( msg->Name, msg->NodeName, strlen( msg->Name ) ) );
 }
 MakeStaticHook(_FindNameHook_PartCaseInsensitive, _FindNameFunc_PartCaseInsensitive);
 
@@ -3147,7 +3146,7 @@ MakeStaticHook(_FindNameHook_PointerCompare, _FindNameFunc_PointerCompare);
 
 HOOKPROTONHNO(_FindUserDataFunc_CaseSensitive, LONG, struct MUIP_NListtree_FindUserDataMessage *msg)
 {
-  return( strcmp( AROS_CSTR((STRPTR)msg->User), AROS_CSTR((STRPTR)msg->UserData) ) );
+  return( strcmp( (STRPTR)msg->User, (STRPTR)msg->UserData ) );
 }
 MakeStaticHook(_FindUserDataHook_CaseSensitive, _FindUserDataFunc_CaseSensitive);
 
@@ -3159,13 +3158,13 @@ MakeStaticHook(_FindUserDataHook_CaseInsensitive, _FindUserDataFunc_CaseInsensit
 
 HOOKPROTONHNO(_FindUserDataFunc_Part, LONG, struct MUIP_NListtree_FindUserDataMessage *msg)
 {
-  return( strncmp( AROS_CSTR((STRPTR)msg->User), AROS_CSTR((STRPTR)msg->UserData), strlen( AROS_CSTR((STRPTR)msg->User) ) ) );
+  return( strncmp( (STRPTR)msg->User, (STRPTR)msg->UserData, strlen( (STRPTR)msg->User ) ) );
 }
 MakeStaticHook(_FindUserDataHook_Part, _FindUserDataFunc_Part);
 
 HOOKPROTONHNO(_FindUserDataFunc_PartCaseInsensitive, LONG, struct MUIP_NListtree_FindUserDataMessage *msg)
 {
-  return( Strnicmp( (STRPTR)msg->User, (STRPTR)msg->UserData, strlen( AROS_CSTR((STRPTR)msg->User) ) ) );
+  return( Strnicmp( (STRPTR)msg->User, (STRPTR)msg->UserData, strlen( (STRPTR)msg->User ) ) );
 }
 MakeStaticHook(_FindUserDataHook_PartCaseInsensitive, _FindUserDataFunc_PartCaseInsensitive);
 
@@ -4850,11 +4849,11 @@ static VOID SetAttributes( struct NListtree_Data *data, struct opSet *msg, BOOL 
         /*
         **  Save raw list format.
         */
-        len = strlen(AROS_CSTR((STRPTR)tag->ti_Data)) + 1;
+        len = strlen((STRPTR)tag->ti_Data) + 1;
 
         if((data->Format = AllocVecPooled( data->MemoryPool, len)))
         {
-          strlcpy( data->Format, AROS_CSTR((STRPTR)tag->ti_Data), len );
+          strlcpy( data->Format, (STRPTR)tag->ti_Data, len );
 
           if ( !initial )
             nnset( data->Obj, MUIA_NList_Format, data->Format );
@@ -5528,18 +5527,18 @@ IPTR _Setup(struct IClass *cl, Object *obj, struct MUIP_Setup *msg)
     **  Set values
     */
     if ( DoMethod( obj, MUIM_GetConfigItem, MUICFG_NListtree_LineType, &d ) )
-      data->LineType = atoi( AROS_CSTR((STRPTR)d) );
+      data->LineType = atoi( (STRPTR)d );
     else
       data->LineType = MUICFGV_NListtree_LineType_Default;
 
 
     if ( DoMethod( obj, MUIM_GetConfigItem, MUICFG_NListtree_IndentWidth, &d ) )
-      data->IndentWidth = atoi( AROS_CSTR((STRPTR)d) );
+      data->IndentWidth = atoi( (STRPTR)d );
     else
       data->IndentWidth = MUICFGV_NListtree_IndentWidth_Default;
 
     if ( DoMethod( obj, MUIM_GetConfigItem, MUICFG_NListtree_RememberStatus, &d ) )
-      x = atoi( AROS_CSTR((STRPTR)d) );
+      x = atoi( (STRPTR)d );
     else
       x = MUICFGV_NListtree_RememberStatus_Default;
 
@@ -5550,7 +5549,7 @@ IPTR _Setup(struct IClass *cl, Object *obj, struct MUIP_Setup *msg)
 
 
     if ( DoMethod( obj, MUIM_GetConfigItem, MUICFG_NListtree_OpenAutoScroll, &d ) )
-      x = atoi( AROS_CSTR((STRPTR)d) );
+      x = atoi( (STRPTR)d );
     else
       x = MUICFGV_NListtree_OpenAutoScroll_Default;
 
@@ -5560,7 +5559,7 @@ IPTR _Setup(struct IClass *cl, Object *obj, struct MUIP_Setup *msg)
       CLEAR_FLAG(data->Flags, NLTF_OPENAUTOSCROLL);
 
     if ( DoMethod( obj, MUIM_GetConfigItem, MUICFG_NListtree_UseFolderImage, &d ) )
-      data->UseFolderImage = atoi( AROS_CSTR((STRPTR)d) );
+      data->UseFolderImage = atoi( (STRPTR)d );
     else
       data->UseFolderImage = MUICFGV_NListtree_UseFolderImage_Default;
 
@@ -6463,9 +6462,9 @@ IPTR _NList_Display(struct IClass *cl, Object *obj, struct MUIP_NList_Display *m
       DrawImages(tn, tn, data, 0);
 
     if(msg->preparses[data->TreeColumn] != NULL)
-      strlcat(data->buf, AROS_CSTR(msg->preparses[data->TreeColumn]), DATA_BUF_SIZE);
+      strlcat(data->buf, msg->preparses[data->TreeColumn], DATA_BUF_SIZE);
 
-    strlcat(data->buf, AROS_CSTR(msg->strings[data->TreeColumn]), DATA_BUF_SIZE);
+    strlcat(data->buf, msg->strings[data->TreeColumn], DATA_BUF_SIZE);
 
     D(DBF_DRAW, "%s - %s", isFlagSet(data->Flags, NLTF_QUIET) ? "QUIET" : "RUN", data->buf);
 
@@ -7110,9 +7109,9 @@ IPTR _NListtree_Insert(struct IClass *cl, Object *obj, struct MUIP_NListtree_Ins
     */
     if(isFlagSet(data->Flags, NLTF_DUPNODENAMES))
     {
-      int len = strlen( AROS_CSTR(msg->Name) ) + 1;
+      int len = strlen( msg->Name ) + 1;
       tn->tn_Name = (STRPTR)AllocVecPooled( data->TreePool, len );
-      strlcpy( tn->tn_Name, AROS_CSTR(msg->Name), len );
+      strlcpy( tn->tn_Name, msg->Name, len );
       SET_FLAG(tn->tn_IFlags, TNIF_ALLOCATED);
     }
     else
@@ -7392,7 +7391,7 @@ INLINE STRPTR mystrtok( STRPTR string, STRPTR buf, ULONG bufsize, STRPTR delimit
     {
       if ( *str == *del )
       {
-        strncpy( buf, AROS_CSTR(string), MIN( (LONG)bufsize - 1, ( str - string ) ) );
+        strncpy( buf, string, MIN( (LONG)bufsize - 1, ( str - string ) ) );
         buf[MIN( (LONG)bufsize - 1, ( str - string ) )] = 0;
 
         return( &str[1] );
@@ -7404,7 +7403,7 @@ INLINE STRPTR mystrtok( STRPTR string, STRPTR buf, ULONG bufsize, STRPTR delimit
     str++;
   }
 
-  strncpy( buf, AROS_CSTR(string), MIN( (LONG)bufsize - 1, ( str - string ) ) );
+  strncpy( buf, string, MIN( (LONG)bufsize - 1, ( str - string ) ) );
   buf[MIN( (LONG)bufsize - 1, ( str - string ) )] = 0;
 
   return( str );
@@ -7423,7 +7422,7 @@ IPTR _NListtree_InsertStruct(struct IClass *cl, Object *obj, struct MUIP_NListtr
   if ( !msg->Name )
     msg->Name = (char *)np;
 
-  if((token = AllocVecPooled(data->MemoryPool, len = (strlen(AROS_CSTR(msg->Name)) + 1))))
+  if((token = AllocVecPooled(data->MemoryPool, len = (strlen(msg->Name) + 1))))
   {
     p = msg->Name;
 
@@ -8688,12 +8687,12 @@ IPTR _NListtree_Rename(struct IClass *cl, Object *obj, struct MUIP_NListtree_Ren
     */
     if(isFlagSet(data->Flags, NLTF_DUPNODENAMES))
     {
-      int len = strlen( AROS_CSTR(msg->NewName) ) + 1;
+      int len = strlen( msg->NewName ) + 1;
 
       FreeVecPooled( data->TreePool, tn->tn_Name );
 
       tn->tn_Name = (STRPTR)AllocVecPooled( data->TreePool, len );
-      strlcpy( tn->tn_Name, AROS_CSTR(msg->NewName), len );
+      strlcpy( tn->tn_Name, msg->NewName, len );
       SET_FLAG(tn->tn_IFlags, TNIF_ALLOCATED);
     }
     else
@@ -10048,7 +10047,7 @@ IPTR _NListtree_CopyToClip(struct IClass *cl, Object *obj, struct MUIP_NListtree
       STRPTR str;
 
       string = msg->TreeNode->tn_Name;
-      if((str = AllocVecPooled(data->MemoryPool, strlen(AROS_CSTR(string)) + 1)) != NULL)
+      if((str = AllocVecPooled(data->MemoryPool, strlen(string) + 1)) != NULL)
       {
         STRPTR s = string;
 

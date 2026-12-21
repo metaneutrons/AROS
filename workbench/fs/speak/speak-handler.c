@@ -1,7 +1,6 @@
 /* Copyright (C) 2026, The AROS Development Team. All rights reserved. */
 
 #include <devices/narrator.h>
-#include <aros/text.h>
 #include <devices/speech.h>
 #include <dos/dos.h>
 #include <dos/dosextens.h>
@@ -379,8 +378,8 @@ static LONG SpeechWrite(struct SpeakBase *base,
     struct IOSpeech *request;
     struct TagItem tags[8];
     ULONG count = 0;
-    CONST_STRPTR voice = AROS_CONST_STRPTR(options->voice);
-    CONST_STRPTR style = AROS_CONST_STRPTR(options->style);
+    CONST_STRPTR voice = options->voice;
+    CONST_STRPTR style = options->style;
     BOOL explicit_narrator = options->engine_set &&
         strcmp(options->engine, "narrator") == 0;
     LONG result;
@@ -393,14 +392,14 @@ static LONG SpeechWrite(struct SpeakBase *base,
     if (voice[0] || (explicit_narrator && options->sex_set))
     {
         if (!voice[0])
-            voice = AROS_CONST_STRPTR(options->sex == FEMALE ? "female" : "male");
+            voice = options->sex == FEMALE ? "female" : "male";
         tags[count].ti_Tag = SPEECHA_Voice;
         tags[count++].ti_Data = (IPTR)voice;
     }
     if (style[0] || (explicit_narrator && options->mode_set))
     {
-        if (!style[0]) style = AROS_CONST_STRPTR(options->mode == ROBOTICF0
-            ? "robotic" : "natural");
+        if (!style[0]) style = options->mode == ROBOTICF0
+            ? "robotic" : "natural";
         tags[count].ti_Tag = SPEECHA_Style;
         tags[count++].ti_Data = (IPTR)style;
     }
@@ -783,7 +782,7 @@ static struct SpeakHandle *OpenHandle(struct SpeakBase *base, BSTR name,
     if (length != 0)
     {
         *error = ParseOptions(&handle->options,
-            AROS_CSTR((CONST_STRPTR)AROS_BSTR_ADDR(name)), length);
+            (CONST_STRPTR)AROS_BSTR_ADDR(name), length);
         ResetLine(handle);
         if (*error != 0)
         {

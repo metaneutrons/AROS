@@ -150,7 +150,6 @@
 /******************************************************************************/
 
 #include <string.h>
-#include <aros/text.h>
 
 #ifdef __MORPHOS__
 #include <emul/emulinterface.h>
@@ -553,8 +552,8 @@ STATIC const USED_VAR struct Resident ROMTag =
   VERSION,
   NT_LIBRARY,
   0,
-  AROS_CONST_STRPTR((char *)UserLibName),
-  AROS_CONST_STRPTR((char *)UserLibID+6),          // +6 to skip '$VER: '
+  (char *)UserLibName,
+  (char *)UserLibID+6,          // +6 to skip '$VER: '
   #if defined(__amigaos4__)
   (APTR)libCreateTags,          // This table is for initializing the Library.
   #else

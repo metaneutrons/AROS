@@ -26,7 +26,6 @@
 */
 
 #include <proto/exec.h>
-#include <aros/text.h>
 #include <proto/dos.h>
 #include <dos/dos.h>
 #include <dos/dos64.h>
@@ -128,9 +127,9 @@ static void note(const char *a, const char *b)
 
     if (err == BNULL || err == out)
         return;
-    FPuts(err, AROS_CONST_STRPTR(a));
-    FPuts(err, AROS_CONST_STRPTR(b));
-    FPuts(err, AROS_CONST_STRPTR("\n"));
+    FPuts(err, a);
+    FPuts(err, b);
+    FPuts(err, "\n");
 }
 
 static int ack(void)
@@ -212,7 +211,7 @@ static int read_ack(void)
 
 static int is_dir(const char *path)
 {
-    BPTR lock = Lock(AROS_CONST_STRPTR(path), SHARED_LOCK);
+    BPTR lock = Lock(path, SHARED_LOCK);
     struct FileInfoBlock *fib;
     int dir = 0;
 
@@ -239,7 +238,7 @@ static void set_date(const char *path, ULONG unixtime)
     ds.ds_Days = t / 86400;
     ds.ds_Minute = (t % 86400) / 60;
     ds.ds_Tick = (t % 60) * TICKS_PER_SECOND;
-    SetFileDate(AROS_CONST_STRPTR(path), &ds);
+    SetFileDate(path, &ds);
 }
 
 /* A name from the other end may not climb out of the target */
@@ -319,7 +318,7 @@ static int sink(const char *target, int depth)
         }
 
         if (snprintf(path, SCP_LINE, "%s", target) >= SCP_LINE ||
-            (target_dir && !AddPart(path, AROS_CONST_STRPTR(name), SCP_LINE)))
+            (target_dir && !AddPart(path, name, SCP_LINE)))
         {
             report(1, "path too long", name);
             return 0;
@@ -344,7 +343,7 @@ static int sink(const char *target, int depth)
             {
                 /* A warning, not the end: the sender sees it as the answer
                    to its D line and leaves this directory out */
-                BPTR lock = CreateDir(AROS_CONST_STRPTR(path));
+                BPTR lock = CreateDir(path);
 
                 if (lock == BNULL)
                 {
@@ -376,7 +375,7 @@ static int sink(const char *target, int depth)
                 continue;
             }
             left = (unsigned long)size;
-            fh = Open(AROS_CONST_STRPTR(path), MODE_NEWFILE);
+            fh = Open(path, MODE_NEWFILE);
             int failed = 0;
             char err[80] = "";
 
@@ -479,16 +478,16 @@ static int send_dir(const char *path, const char *as, BPTR lock,
 
             if (entry->fib_DirEntryType == ST_SOFTLINK)
             {
-                report(0, "soft link omitted", AROS_CSTR(entry->fib_FileName));
+                report(0, "soft link omitted", entry->fib_FileName);
                 continue;
             }
 
             path_len = snprintf(child, SCP_LINE, "%s", path);
             if (path_len >= 0 && path_len < SCP_LINE &&
                 AddPart(child, entry->fib_FileName, SCP_LINE))
-                ok = source(child, AROS_CSTR(entry->fib_FileName), depth + 1);
+                ok = source(child, entry->fib_FileName, depth + 1);
             else
-                report(0, "path too long", AROS_CSTR(entry->fib_FileName));
+                report(0, "path too long", entry->fib_FileName);
         }
     }
     FreeDosObject(DOS_FIB, entry);
@@ -518,7 +517,7 @@ static int source(const char *path, const char *as, int depth)
         report(0, "name contains a line end, left out", path);
         return 1;
     }
-    lock = Lock(AROS_CONST_STRPTR(path), SHARED_LOCK);
+    lock = Lock(path, SHARED_LOCK);
     struct FileInfoBlock *fib;
     int ok = 1;
 
@@ -773,10 +772,10 @@ int main(void)
 
     if (ac < 0 || to == from || (to && ac - i != 1) || (from && i >= ac))
     {
-        PutStr(AROS_CONST_STRPTR("usage: scp -t [-r] [-p] [-d] <target>\n"
+        PutStr("usage: scp -t [-r] [-p] [-d] <target>\n"
                "       scp -f [-r] [-p] <source>...\n"
                "The remote end of scp, run through sshd. From another machine:\n"
-               "  scp -O file user@host:RAM:   (OpenSSH 9+ needs -O)\n"));
+               "  scp -O file user@host:RAM:   (OpenSSH 9+ needs -O)\n");
         return RETURN_ERROR;
     }
 
@@ -787,7 +786,7 @@ int main(void)
         return result;
     }
 
-    DOS64Base = OpenLibrary(AROS_CONST_STRPTR("dos64.library"), 51);
+    DOS64Base = OpenLibrary("dos64.library", 51);
     if (read_ack() != 0)                /* the receiver is ready */
     {
         if (DOS64Base != NULL)

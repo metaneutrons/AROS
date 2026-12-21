@@ -4,7 +4,6 @@
 
 #define DEBUG 0
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include <proto/utility.h>
 #include <proto/intuition.h>
@@ -295,7 +294,7 @@ IPTR ProcessorGraph__MUIM_ProcessorGrp_Update(Class *CLASS, Object *self, Msg me
         
         if (!(data->pg_Flags & PROCGF_SINGLE))
         {
-            __sprintf(buffer, AROS_CONST_STRPTR("CPU %d\n%d.%d %%"), i, usage / 10, usage % 10);
+            __sprintf(buffer, "CPU %d\n%d.%d %%", i, usage / 10, usage % 10);
             SET(data->pg_Graphs[i], MUIA_Graph_InfoText, (IPTR)buffer);
         }
         else
@@ -305,7 +304,7 @@ IPTR ProcessorGraph__MUIM_ProcessorGrp_Update(Class *CLASS, Object *self, Msg me
     if (data->pg_Flags & PROCGF_SINGLE)
     {
         totaluse /= data->pg_CPUCount;
-        __sprintf(buffer, AROS_CONST_STRPTR("%d CPU's\n%d.%d %%"), data->pg_CPUCount, totaluse / 10, totaluse % 10);
+        __sprintf(buffer, "%d CPU's\n%d.%d %%", data->pg_CPUCount, totaluse / 10, totaluse % 10);
         SET((Object *)data->pg_Graphs, MUIA_Graph_InfoText, (IPTR)buffer);
     }
     return 0;

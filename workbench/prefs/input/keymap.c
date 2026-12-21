@@ -1,5 +1,4 @@
 #include <libraries/mui.h>
-#include <aros/text.h>
 #include <zune/customclasses.h>
 
 #include <proto/alib.h>
@@ -45,7 +44,7 @@ static IPTR Keymap__OM_SET(Class *cl, Object *obj, struct opSet *msg)
 
 	    	if (data->keymap->displayflag[0] != '\0')
 	    	{
-                    unsigned int len = strlen(AROS_CSTR(data->keymap->displayflag));
+	    	    unsigned int len = strlen(data->keymap->displayflag);
 	    	    
 	    	    CopyMem(data->keymap->displayflag, data->buf, len);
 	    	    dst = data->buf + len;

@@ -4,7 +4,6 @@
  */
 
 #include "dnssd_link_aros.h"
-#include <aros/text.h>
 
 #include <bsdsocket/socketbasetags.h>
 #include <exec/types.h>
@@ -189,7 +188,7 @@ int main(void)
               DNSSD_LINK_BAD_ARGUMENT,
           "reject missing inventory and stack base");
 
-    SocketBase = OpenLibrary(AROS_CONST_STRPTR("bsdsocket.library"), 4u);
+    SocketBase = OpenLibrary("bsdsocket.library", 4u);
     CHECK(SocketBase != NULL, "open bsdsocket.library");
     if (SocketBase == NULL)
         goto done;

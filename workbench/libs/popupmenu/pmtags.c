@@ -6,7 +6,6 @@
 //
 
 #include "pmpriv.h"
-#include <aros/text.h>
 
 #ifdef __AROS__
 void PM_FreeIDList(struct PM_IDLst *list);
@@ -124,9 +123,9 @@ LONG __saveds ASM PM_SetItemAttrsA(
             case PM_Title:
                 PM_FreeTitle(p);
                 if(tag->ti_Data) {
-                    p->Title=PM_Mem_Alloc(strlen(AROS_CSTR((STRPTR)tag->ti_Data))+1);
+                    p->Title=PM_Mem_Alloc(strlen((STRPTR)tag->ti_Data)+1);
                     if(p->Title) {
-                        strcpy(p->Title, AROS_CSTR((STRPTR)tag->ti_Data));
+                        strcpy(p->Title, (STRPTR)tag->ti_Data);
                         count++;
                     } else {
                         p->Title=0L;
@@ -157,9 +156,9 @@ LONG __saveds ASM PM_SetItemAttrsA(
                 if((p->Flags&NPM_UDATASTRING) && p->UserData)
                     PM_Mem_Free(p->UserData);
                 p->Flags|=NPM_UDATASTRING;
-                p->UserData=PM_Mem_Alloc(strlen(AROS_CSTR((STRPTR)tag->ti_Data))+1);
+                p->UserData=PM_Mem_Alloc(strlen((STRPTR)tag->ti_Data)+1);
                 if(p->UserData) {
-                    strcpy(p->UserData, AROS_CSTR((STRPTR)tag->ti_Data));
+                    strcpy(p->UserData, (STRPTR)tag->ti_Data);
                     count++;
                 }
                 break;

@@ -6,7 +6,6 @@
 */
 
 #include <aros/debug.h>
-#include <aros/text.h>
 #include <exec/memory.h>
 #include <dos/dos.h>
 #include <utility/date.h>
@@ -215,7 +214,7 @@ static LONG po_KeyIndex(struct PObj *o, CONST_STRPTR key)
         return -1;
     for (i = 0; i < o->u.con.count; i++)
     {
-        if (strcmp(AROS_CSTR(o->u.con.keys[i]), AROS_CSTR(key)) == 0)
+        if (strcmp(o->u.con.keys[i], key) == 0)
             return i;
     }
     return -1;
@@ -238,9 +237,9 @@ static ULONG po_SetString(struct PObj *o, CONST_STRPTR s, LONG len)
     STRPTR copy;
 
     if (!s)
-        s = AROS_CONST_STRPTR("");
+        s = "";
     if (len < 0)
-        len = strlen(AROS_CSTR(s));
+        len = strlen(s);
     if (!(copy = AllocVec(len + 1, MEMF_ANY)))
         return ALPOEF_MEMORY;
     CopyMem((APTR)s, copy, len);
@@ -473,7 +472,7 @@ void po_FormatLong(STRPTR buf, LONG v)
     while (u /= 10);
     if (v < 0)
         *--p = '-';
-    strcpy(buf, AROS_CSTR(p));
+    strcpy(buf, p);
 }
 
 #define PO_DBL_MAX      1.7976931348623157e308
@@ -844,7 +843,7 @@ static ULONG po_GetAsString(struct PObj *o, struct ALPOString *as)
     default:
         return ALPOEF_IMPOSSIBLE_OP;
     }
-    len = strlen(AROS_CSTR(src));
+    len = strlen(src);
     if (len > as->length - 1)
         len = as->length - 1;
     CopyMem((APTR)src, as->string, len);
@@ -862,7 +861,7 @@ static ULONG po_StringMethod(struct PObj *o, struct TagItem *tag)
     switch (tag->ti_Tag)
     {
     case ALPOSTR_Clear:
-        return po_SetString(o, AROS_CONST_STRPTR(""), 0);
+        return po_SetString(o, "", 0);
     case ALPOSTR_GetLength:
         if (tag->ti_Data)
             *(LONG *)tag->ti_Data = o->u.str.len;
@@ -1087,7 +1086,7 @@ static ULONG po_ArrayMethod(struct PObj *o, struct TagItem *tag)
 
 static LONG po_KeyCmp(struct PObj *o, LONG a, LONG b)
 {
-    return strcmp(AROS_CSTR(o->u.con.keys[a]), AROS_CSTR(o->u.con.keys[b]));
+    return strcmp(o->u.con.keys[a], o->u.con.keys[b]);
 }
 
 static void po_SortDict(struct PObj *o, BOOL descending)

@@ -1,5 +1,4 @@
 #include "defs.h"
-#include <aros/text.h>
 
 /**********************************************************************/
 /*                            Menu functions                          */
@@ -23,7 +22,7 @@ if (MUI_AslRequestTags (OpenReq, ASLFR_Window, VMMWindow,
                     ASLFR_RejectIcons, TRUE,
                     TAG_DONE, 0L))
   {
-  strcpy (path, AROS_CSTR(OpenReq->fr_Drawer));
+  strcpy (path, OpenReq->fr_Drawer);
   AddPart (path, OpenReq->fr_File, 80);
   ReadConfigFileMUI (path);
   }
@@ -55,7 +54,7 @@ if (MUI_AslRequestTags (SaveReq, ASLFR_Window, VMMWindow,
                     ASLFR_DoSaveMode, TRUE,
                     TAG_DONE, 0L))
   {
-  strcpy (path, AROS_CSTR(SaveReq->fr_Drawer));
+  strcpy (path, SaveReq->fr_Drawer);
   AddPart (path, SaveReq->fr_File, 80);
   WriteConfigFile (path);
   }

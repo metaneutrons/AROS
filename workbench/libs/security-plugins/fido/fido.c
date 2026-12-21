@@ -23,7 +23,6 @@
 */
 
 #include <exec/types.h>
-#include <aros/text.h>
 #include <exec/io.h>
 #include <exec/ports.h>
 #include <exec/memory.h>
@@ -86,7 +85,7 @@ static LONG HexVal(char c)
 /* -1 if not hex, an odd length, or too long for out */
 static LONG HexDecode(CONST_STRPTR in, UBYTE *out, ULONG outsize)
 {
-    ULONG n = strlen(AROS_CSTR(in)), i;
+    ULONG n = strlen(in), i;
 
     if (!n || (n & 1) || n / 2 > outsize)
         return -1;
@@ -169,7 +168,7 @@ static ULONG VerifyAssertion(CONST_STRPTR publicid, const UBYTE *keydata, ULONG 
     if (!(assertion[0] & U2F_PRESENCE))
         return secpiFALSE;                      /* the key was not touched */
 
-    Sha256((const UBYTE *)appid, strlen(AROS_CSTR(appid)), signed_data);
+    Sha256((const UBYTE *)appid, strlen(appid), signed_data);
     memcpy(signed_data + U2F_PARAMSIZE, assertion, 5);
     Sha256(challenge, challengelen, signed_data + U2F_PARAMSIZE + 5);
     Sha256(signed_data, sizeof(signed_data), hash);
@@ -497,7 +496,7 @@ static ULONG GetAssertion(struct secKeyClient *ctx, CONST_STRPTR *publicids, ULO
     w.TicksLeft = (ctx->Timeout ? ctx->Timeout : 30) * TICKS_PER_SECOND;
     w.Status = secKS_WAIT;
     Sha256(challenge, challengelen, req);                               /* challenge parameter   */
-    Sha256((const UBYTE *)ctx->AppID, strlen(AROS_CSTR(ctx->AppID)), req + U2F_PARAMSIZE);  /* application parameter */
+    Sha256((const UBYTE *)ctx->AppID, strlen(ctx->AppID), req + U2F_PARAMSIZE);  /* application parameter */
 
     while (w.TicksLeft)
     {
@@ -612,7 +611,7 @@ static ULONG Enrol(struct secKeyClient *ctx, STRPTR publicid, ULONG publicidsize
     w.Status = secKS_WAIT;
     /* the challenge parameter only matters to the attestation, which is not kept */
     Sha256((const UBYTE *)"aros:enrol", 10, req);
-    Sha256((const UBYTE *)ctx->AppID, strlen(AROS_CSTR(ctx->AppID)), req + U2F_PARAMSIZE);
+    Sha256((const UBYTE *)ctx->AppID, strlen(ctx->AppID), req + U2F_PARAMSIZE);
 
     if ((r = WaitForToken(&t, &w, ctx->DeviceName)) != 1)
         return (r < 0) ? secKCERR_CANCELLED : secKCERR_NOTOKEN;
@@ -673,7 +672,7 @@ static BOOL Initialize(struct Library *base, secPluginModule *module)
     hwops.ops.HandlerType = ID_PLUGIN_HWAUTH;
     hwops.ops.module = module;
     hwops.Type = secKEY_CHALLENGE;
-    hwops.Scheme = AROS_CONST_STRPTR(SCHEME);
+    hwops.Scheme = SCHEME;
     hwops.CheckRegistration = CheckRegistration;
     hwops.VerifyAssertion = VerifyAssertion;
     hwops.GetAssertion = GetAssertion;

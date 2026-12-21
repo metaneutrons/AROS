@@ -5,7 +5,6 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <exec/types.h>
-#include <aros/text.h>
 #include <utility/tagitem.h>
 #include <libraries/asl.h>
 #include <libraries/locale.h>
@@ -43,7 +42,7 @@
 static CONST_STRPTR NetworkTabs[] = { NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
 static CONST_STRPTR EncCycle[] = { NULL, NULL, NULL, NULL };
 static CONST_STRPTR KeyCycle[] = { NULL, NULL, NULL };
-static CONST_STRPTR TunnelTypeCycle[] = { AROS_CONST_STRPTR("6in4"), NULL };
+static CONST_STRPTR TunnelTypeCycle[] = { "6in4", NULL };
 static const TEXT max_ip_str[] = "255.255.255.255 ";
 
 /* -----------------------------------------------------------------------
@@ -243,7 +242,7 @@ AROS_UFHA(struct Interface *, entry, A1))
         if (hook->h_Data)
             sprintf(namebuffer, "\33O[%p] %s", hook->h_Data, entry->name);
         else
-            strcpy(namebuffer, AROS_CSTR(entry->name));
+            strcpy(namebuffer, entry->name);
 
         *array++ = namebuffer;
         *array++ = entry->up ? "*" : "";
@@ -672,7 +671,7 @@ BOOL Gadgets2NetworkPrefs(struct NetPEditor_DATA *data)
     for(i = 0 ; i < MAXATCOMMANDS; i++)
     {
         GET(data->netped_MBBInitString[i], MUIA_String_Contents, &str);
-        if( strlen(AROS_CSTR(str)) > 0 ) SetMobile_atcommand( a++ , str );
+        if( strlen(str) > 0 ) SetMobile_atcommand( a++ , str );
     }
     GET(data->netped_MBBDeviceString, MUIA_String_Contents, &str);
     SetMobile_devicename(str);
@@ -700,12 +699,12 @@ BOOL Gadgets2NetworkPrefs(struct NetPEditor_DATA *data)
         share = AddShare(shareentry->ms_node.ln_Type);
         if (share == NULL)
             continue;
-        strlcpy(share->ms_device, AROS_CSTR(shareentry->ms_device), sizeof(share->ms_device));
-        strlcpy(share->ms_host,   AROS_CSTR(shareentry->ms_host),   sizeof(share->ms_host));
-        strlcpy(share->ms_volume, AROS_CSTR(shareentry->ms_volume), sizeof(share->ms_volume));
-        strlcpy(share->ms_user,   AROS_CSTR(shareentry->ms_user),   sizeof(share->ms_user));
-        strlcpy(share->ms_secret, AROS_CSTR(shareentry->ms_secret), sizeof(share->ms_secret));
-        strlcpy(share->ms_extra,  AROS_CSTR(shareentry->ms_extra),  sizeof(share->ms_extra));
+        strlcpy(share->ms_device, shareentry->ms_device, sizeof(share->ms_device));
+        strlcpy(share->ms_host,   shareentry->ms_host,   sizeof(share->ms_host));
+        strlcpy(share->ms_volume, shareentry->ms_volume, sizeof(share->ms_volume));
+        strlcpy(share->ms_user,   shareentry->ms_user,   sizeof(share->ms_user));
+        strlcpy(share->ms_secret, shareentry->ms_secret, sizeof(share->ms_secret));
+        strlcpy(share->ms_extra,  shareentry->ms_extra,  sizeof(share->ms_extra));
         share->ms_active = shareentry->ms_active;
     }
 
@@ -886,19 +885,19 @@ void DisplayErrorMessage(Object * obj, enum ErrorCode errorcode)
             break;
         case NOT_SAVED_PREFS_ENV:
             errormessage = _(MSG_ERR_NOT_SAVED_PREFS);
-            additionaldata = AROS_CONST_STRPTR(PREFS_PATH_ENV);
+            additionaldata = PREFS_PATH_ENV;
             break;
         case NOT_SAVED_PREFS_ENVARC:
             errormessage = _(MSG_ERR_NOT_SAVED_PREFS);
-            additionaldata = AROS_CONST_STRPTR(PREFS_PATH_ENVARC);
+            additionaldata = PREFS_PATH_ENVARC;
             break;
         case NOT_COPIED_FILES_ENV:
             errormessage = _(MSG_ERR_NOT_COPIED_FILES);
-            additionaldata = AROS_CONST_STRPTR(PREFS_PATH_ENV);
+            additionaldata = PREFS_PATH_ENV;
             break;
         case NOT_COPIED_FILES_ENVARC:
             errormessage = _(MSG_ERR_NOT_COPIED_FILES);
-            additionaldata = AROS_CONST_STRPTR(PREFS_PATH_ENVARC);
+            additionaldata = PREFS_PATH_ENVARC;
             break;
         case MULTIPLE_IFACES:
             errormessage = _(MSG_WARN_MULTIPLE_IFACES);
@@ -913,7 +912,7 @@ void DisplayErrorMessage(Object * obj, enum ErrorCode errorcode)
 }
 
 /*** Module loading **********************************************************/
-static CONST_STRPTR NetModuleDir = AROS_CONST_STRPTR("PROGDIR:NetModules");
+static CONST_STRPTR NetModuleDir = "PROGDIR:NetModules";
 
 extern void netprefs_initlib(struct NetPrefsBase **basePtr);
 extern void NetPrefs_SetBase(struct NetPrefsBase *base);
@@ -938,14 +937,14 @@ static void LoadNetModules(struct NetPrefsBase *NetPrefsBase)
     {
         while (ExNext(dirLock, fib))
         {
-            int namelen = strlen(AROS_CSTR(fib->fib_FileName));
+            int namelen = strlen(fib->fib_FileName);
             char *path;
 
             /* Skip .dbg debug-symbol files */
             if ((namelen > 4) &&
-                (strcmp(AROS_CSTR(&fib->fib_FileName[namelen - 4]), ".dbg")))
+                (strcmp(&fib->fib_FileName[namelen - 4], ".dbg")))
             {
-                path = AllocVec(strlen(AROS_CSTR(NetModuleDir)) + 1 + namelen + 1,
+                path = AllocVec(strlen(NetModuleDir) + 1 + namelen + 1,
                                 MEMF_CLEAR);
                 if (path)
                 {
@@ -998,7 +997,7 @@ struct NetPrefsBase *NetPrefs_Bootstrap(void)
 
     /* Register PAWinClass so modules can retrieve it via GetBase() */
     AROS_LC2(void, RegisterBase,
-        AROS_LCA(CONST_STRPTR, AROS_CONST_STRPTR("PAWin.Class"), A0),
+        AROS_LCA(CONST_STRPTR, "PAWin.Class", A0),
         AROS_LCA(APTR, PAWinClass, A1),
         struct NetPrefsBase *, NetPrefsBase, 6, NetPrefs);
 
@@ -1445,10 +1444,10 @@ Object * NetPEditor__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
     static char tunOuterFrame[64], tunInnerFrame[64],
                 tunRemoteLabel[64], tunLocalLabel[64];
     CONST_STRPTR outerProto = _(MSG_PROTO_IPV4), innerProto = _(MSG_PROTO_IPV6);
-    snprintf(tunOuterFrame,  sizeof(tunOuterFrame),  AROS_CSTR(_(MSG_TUN_OUTER)),  outerProto);
-    snprintf(tunInnerFrame,  sizeof(tunInnerFrame),  AROS_CSTR(_(MSG_TUN_INNER)),  innerProto);
-    snprintf(tunRemoteLabel, sizeof(tunRemoteLabel), AROS_CSTR(_(MSG_TUN_REMOTE)), outerProto);
-    snprintf(tunLocalLabel,  sizeof(tunLocalLabel),  AROS_CSTR(_(MSG_TUN_LOCAL)),  outerProto);
+    snprintf(tunOuterFrame,  sizeof(tunOuterFrame),  _(MSG_TUN_OUTER),  outerProto);
+    snprintf(tunInnerFrame,  sizeof(tunInnerFrame),  _(MSG_TUN_INNER),  innerProto);
+    snprintf(tunRemoteLabel, sizeof(tunRemoteLabel), _(MSG_TUN_REMOTE), outerProto);
+    snprintf(tunLocalLabel,  sizeof(tunLocalLabel),  _(MSG_TUN_LOCAL),  outerProto);
 
     tunnelWindow = (Object *)WindowObject,
         MUIA_Window_Title, __(MSG_TUNWINDOW_TITLE),
@@ -2376,7 +2375,7 @@ static void NetPEditor_AddEntry(Class *CLASS, Object *self, STRPTR devicename)
     {
         struct Interface iface;
         InitInterface(&iface);
-        iface.name[strlen(AROS_CSTR(iface.name)) - 1] += entries;
+        iface.name[strlen(iface.name) - 1] += entries;
         SetUp(&iface, TRUE);    // new entries are UP
         if (devicename != NULL)
             SetDevice(&iface, devicename);
@@ -2398,7 +2397,7 @@ static void NetPEditor_AddTunnel(Class *CLASS, Object *self)
     {
         struct Interface iface;
         InitTunnel(&iface);
-        iface.name[strlen(AROS_CSTR(iface.name)) - 1] += entries;  // sit0 -> sit1 ...
+        iface.name[strlen(iface.name) - 1] += entries;  // sit0 -> sit1 ...
         DoMethod
         (
             data->netped_interfaceList,
@@ -2554,10 +2553,10 @@ IPTR NetPEditor__MUIM_NetPEditor_ApplyTunnelEntry
         slot.pa_mode   = IP_MODE_MANUAL;
         slot.pa_prefix = XGET(data->netped_tunPrefixString, MUIA_String_Integer);
         strlcpy(slot.pa_addr,
-                AROS_CSTR((STRPTR)XGET(data->netped_tunIP6String, MUIA_String_Contents)),
+                (STRPTR)XGET(data->netped_tunIP6String, MUIA_String_Contents),
                 sizeof(slot.pa_addr));
         strlcpy(slot.pa_gate,
-                AROS_CSTR((STRPTR)XGET(data->netped_tunGate6String, MUIA_String_Contents)),
+                (STRPTR)XGET(data->netped_tunGate6String, MUIA_String_Contents),
                 sizeof(slot.pa_gate));
 
         proto_build_list(&iface, &slot, 1);
@@ -2870,8 +2869,8 @@ static void UniquifyShareDevice(Object *list, struct MountedShare *share)
     TEXT base[MOUNT_DEVBUFLEN];
     LONG n = 0, len;
 
-    strlcpy(base, AROS_CSTR(share->ms_device), sizeof(base));
-    len = strlen(AROS_CSTR(base));
+    strlcpy(base, share->ms_device, sizeof(base));
+    len = strlen(base);
     while (len > 0 && base[len - 1] >= '0' && base[len - 1] <= '9')
         base[--len] = '\0';
 
@@ -2885,7 +2884,7 @@ static void UniquifyShareDevice(Object *list, struct MountedShare *share)
             struct MountedShare *e = NULL;
 
             DoMethod(list, MUIM_List_GetEntry, i, &e);
-            if (e != NULL && strcasecmp(AROS_CSTR(e->ms_device), AROS_CSTR(share->ms_device)) == 0)
+            if (e != NULL && strcasecmp(e->ms_device, share->ms_device) == 0)
             {
                 used = TRUE;
                 break;
@@ -2964,7 +2963,7 @@ IPTR NetPEditor__MUIM_NetPEditor_EditShareEntry
                         sizeof(gadgets));
                 strlcat(gadgets, "|", sizeof(gadgets));
             }
-            strlcat(gadgets, AROS_CSTR(_(MSG_BUTTON_CANCEL)), sizeof(gadgets));
+            strlcat(gadgets, _(MSG_BUTTON_CANCEL), sizeof(gadgets));
 
             res = MUI_Request(_app(self), NULL, 0,
                               _(MSG_SERVICE_TYPES), gadgets,
@@ -3112,7 +3111,7 @@ IPTR NetPEditor__MUIM_NetPEditor_SetServicePri
     if (e == NULL)
         return 0;
     strlcpy(e->nse_Order,
-            AROS_CSTR((STRPTR)XGET(data->netped_svcOrder, MUIA_String_Contents)),
+            (STRPTR)XGET(data->netped_svcOrder, MUIA_String_Contents),
             sizeof(e->nse_Order));
     DoMethod(data->netped_serviceList, MUIM_List_Redraw, MUIV_List_Redraw_Active);
     SET(self, MUIA_PrefsEditor_Changed, TRUE);

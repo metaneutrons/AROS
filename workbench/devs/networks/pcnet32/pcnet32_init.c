@@ -20,7 +20,6 @@
 */
 
 #include <exec/types.h>
-#include <aros/text.h>
 #include <exec/resident.h>
 #include <exec/io.h>
 #include <exec/errors.h>
@@ -71,7 +70,7 @@ D(bug("[pcnet32] init.PCI_Enumerator()\n"));
 D(bug("[pcnet32] Found PCNet32 NIC, ProductID = %04x\n", DeviceID));
 
         if (HIDD_PCIDevice_Obtain(pciDevice,
-                AROS_CONST_STRPTR(LIBBASE->pcnb_Device.dd_Library.lib_Node.ln_Name)) != NULL)
+                LIBBASE->pcnb_Device.dd_Library.lib_Node.ln_Name) != NULL)
         {
             D(bug("[pcnet32] Device is already owned!\n"));
         }

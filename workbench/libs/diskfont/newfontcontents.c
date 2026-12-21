@@ -1,12 +1,11 @@
 /*
-    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2025, The AROS Development Team. All rights reserved.
 */
 
 /****************************************************************************************/
 
 #define DEBUG 0
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include "diskfont_intern.h"
 
@@ -108,17 +107,17 @@ struct contentsBuffer
 
     (void) DiskfontBase;
 
-    if (strlen(AROS_CSTR(fontName)) >= sizeof(name))
+    if (strlen(fontName) >= sizeof(name))
         return NULL;
 
     NEWLIST(&contentsList);
     oldDir = CurrentDir(fontsLock);
 
-    strcpy((char *)&name, AROS_CSTR(fontName));
+    strcpy((char *)&name, fontName);
     suffix = strrchr(name, '.');
 
     if ((suffix == NULL) ||
-        (strcmp(AROS_CSTR(suffix), ".font") != 0))
+        (strcmp(suffix, ".font") != 0))
     {
         CurrentDir(oldDir);
         return NULL;
@@ -159,7 +158,7 @@ struct contentsBuffer
                         continue;
 
                     /* Skip NextSegment and ReturnCode */
-                    dfh = ConvDiskFont(fontSeg, AROS_CONST_STRPTR("test"), FALSE, (struct DiskfontBase *)DiskfontBase);
+                    dfh = ConvDiskFont(fontSeg, "test", FALSE, (struct DiskfontBase *)DiskfontBase);
                     UnLoadSeg(fontSeg);
                     
                     if(dfh == NULL)
@@ -188,7 +187,7 @@ struct contentsBuffer
                     
                     strcpy(cNode->fc.fc_FileName, name);
                     strcat(cNode->fc.fc_FileName, "/");
-                    strcat(cNode->fc.fc_FileName, AROS_CSTR(fib->fib_FileName));
+                    strcat(cNode->fc.fc_FileName, fib->fib_FileName);
 
                     /* Embedded tags? */
                     if((dfh->dfh_TF.tf_Style & FSF_TAGGED) && (dfh->dfh_TagList != 0))

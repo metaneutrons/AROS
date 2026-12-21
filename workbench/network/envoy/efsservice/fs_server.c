@@ -10,7 +10,6 @@
 */
 
 #include <proto/exec.h>
-#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <exec/memory.h>
@@ -144,7 +143,7 @@ void ServerBuildVolumeInfo(struct FSServer *srv, struct Mount *m, UBYTE *dst)
     EfsPut32(dst + 8, e->VolDate.ds_Days);
     EfsPut32(dst + 12, e->VolDate.ds_Minute);
     EfsPut32(dst + 16, e->VolDate.ds_Tick);
-    EfsPutCStr(dst + 20, 108, AROS_CONST_STRPTR(e->VolName));
+    EfsPutCStr(dst + 20, 108, e->VolName);
 }
 
 /* ---- server -> client transactions (§4.5, §2.9) ------------------------------ */
@@ -311,10 +310,10 @@ static void HandleMount(struct FSServer *srv, struct Transaction *t)
     EfsGetCStr(req, len, pos, password, sizeof(password));
     FSLOG(srv, "mount request: export '%s', device '%s', user '%s', caps 0x%lx\n", export, devname, user, (unsigned long)caps);
 
-    e = AuthSelectExport(srv, AROS_CONST_STRPTR(export), AROS_CONST_STRPTR(user), AROS_CONST_STRPTR(password), &ui, &authenticated, &credfail);
+    e = AuthSelectExport(srv, export, user, password, &ui, &authenticated, &credfail);
     if (!e)
     {
-        struct Export *named = ConfigFindExport(srv, AROS_CONST_STRPTR(export));
+        struct Export *named = ConfigFindExport(srv, export);
         EfsPut32(resp, 0);
         t->trans_RespDataActual = 4;
         /* 0x8000 "credentials rejected" where that is the reason (§1.4 recommendation), 0x8001 otherwise */
@@ -334,8 +333,8 @@ static void HandleMount(struct FSServer *srv, struct Transaction *t)
     NEWLIST((struct List *)&m->Notifies);
     if (!GetHostName(t->trans_SourceEntity, m->Host, sizeof(m->Host)))
         strcpy(m->Host, "?");
-    EfsPutCStr((UBYTE *)m->DevName, sizeof(m->DevName), AROS_CONST_STRPTR(devname));
-    EfsPutCStr((UBYTE *)m->User, sizeof(m->User), AROS_CONST_STRPTR(user));
+    EfsPutCStr((UBYTE *)m->DevName, sizeof(m->DevName), devname);
+    EfsPutCStr((UBYTE *)m->User, sizeof(m->User), user);
     m->Source = t->trans_SourceEntity;
     m->Export = e;
     m->Authenticated = authenticated;
@@ -382,14 +381,14 @@ static void HandleList(struct FSServer *srv, struct Transaction *t)
 
     EfsGetCStr(req, t->trans_ReqDataActual, 0, user, sizeof(user));
     EfsGetCStr(req, t->trans_ReqDataActual, 64, password, sizeof(password));
-    authenticated = AuthVerify(srv, AROS_CONST_STRPTR(user), AROS_CONST_STRPTR(password), &ui);
+    authenticated = AuthVerify(srv, user, password, &ui);
     ForeachNode(&srv->Exports, e)
     {
         if (!e->RootLock || !AuthMayMount(srv, e, &ui, authenticated))
             continue;
         if ((n + 1) * 64 > t->trans_RespDataLength)
             break;
-        EfsPutCStr(resp + n * 64, 64, AROS_CONST_STRPTR((e->Name[0] && e->Name[0] != ':' && !(e->Flags & EXPF_REMOVABLE)) ? e->Name : e->Path));
+        EfsPutCStr(resp + n * 64, 64, (e->Name[0] && e->Name[0] != ':' && !(e->Flags & EXPF_REMOVABLE)) ? e->Name : e->Path);
         n++;
     }
     FSLOG(srv, "list exports for '%s': %lu entries%s\n", user, (unsigned long)n, authenticated ? "" : " (login failed)");
@@ -515,7 +514,7 @@ static void MgrHandleRequest(struct FSServer *srv, struct Transaction *t)
         name[n] = '\0';
 
         if (!Stricmp(name, FS_SERVICE_NAME))
-            EfsPutCStr(t->trans_ResponseData, 64, AROS_CONST_STRPTR(FS_ENTITY_NAME));
+            EfsPutCStr(t->trans_ResponseData, 64, FS_ENTITY_NAME);
         else
         {
             FSLOG(srv, "manager request for unknown service '%s'\n", name);

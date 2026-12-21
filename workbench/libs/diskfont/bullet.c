@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2011, The AROS Development Team. All rights reserved.
 
     Functions for reading .font files
 */
@@ -7,7 +7,6 @@
 /****************************************************************************************/
 
 #include <dos/dos.h>
-#include <aros/text.h>
 #include <diskfont/diskfont.h>
 #include <diskfont/diskfonttag.h>
 #include <diskfont/oterrors.h>
@@ -39,7 +38,7 @@ STRPTR OTAG_MakeFileName(CONST_STRPTR filename, struct DiskfontBase *DiskfontBas
     STRPTR  retval;
     LONG    l;
 
-    l = strlen(AROS_CSTR(filename)) + 1;
+    l = strlen(filename) + 1;
     if (l < 7) return NULL;
 
     retval = AllocVec(l, MEMF_ANY);
@@ -544,7 +543,7 @@ struct AADiskFontHeader *OTAG_AllocFontStruct(STRPTR name, UWORD numchars, LONG 
                         dfh->dfh_DF.ln_Name = dfh->dfh_Name;
                         dfh->dfh_Segment    = MAKE_REAL_SEGMENT(dfh);
 
-                        i = strlen(AROS_CSTR(FilePart(name))) + 1;
+                        i = strlen(FilePart(name)) + 1;
                         if (i >= sizeof(dfh->dfh_Name)) i = sizeof(dfh->dfh_Name) - 1;
                         CopyMem(FilePart(name), dfh->dfh_Name, i);
 
@@ -912,10 +911,10 @@ struct TextFont *OTAG_ReadOutlineFont(struct TTextAttr *attr, struct TTextAttr *
     enginename = (STRPTR)GetTagData(OT_Engine, (IPTR) NULL, otag->tags);
     if (!enginename) return NULL;
 
-    enginenamebuf = AllocVec(strlen(AROS_CSTR(enginename)) + sizeof(".library") + 1, MEMF_ANY);
+    enginenamebuf = AllocVec(strlen(enginename) + sizeof(".library") + 1, MEMF_ANY);
     if (!enginenamebuf) return NULL;
 
-    strcpy(enginenamebuf, AROS_CSTR(enginename));
+    strcpy(enginenamebuf, enginename);
     strcat(enginenamebuf, ".library");
 
     BulletBase = OpenLibrary(enginenamebuf, 0);

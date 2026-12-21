@@ -3,7 +3,6 @@
 */
 
 #include <string.h>
-#include <aros/text.h>
 #include <graphics/gfx.h>
 #include <graphics/view.h>
 #include <clib/alib_protos.h>
@@ -44,37 +43,37 @@ static IPTR FramesP_New(struct IClass *cl, Object *obj, struct opSet *msg)
                 Child, ColGroup(4),
                     GroupFrameT(_(MSG_CUSTOMFRAMES)),
                     Child, (IPTR) Label("#1"),
-                    Child, (IPTR) (d.frames_config_string[0] = MakePopfile(FALSE, AROS_CONST_STRPTR("#?.config"))),
+                    Child, (IPTR) (d.frames_config_string[0] = MakePopfile(FALSE, "#?.config")),
                     Child, (IPTR) Label("#2"),
-                    Child, (IPTR) (d.frames_config_string[1] = MakePopfile(FALSE, AROS_CONST_STRPTR("#?.config"))),
+                    Child, (IPTR) (d.frames_config_string[1] = MakePopfile(FALSE, "#?.config")),
                     Child, (IPTR) Label("#3"),
-                    Child, (IPTR) (d.frames_config_string[2] = MakePopfile(FALSE, AROS_CONST_STRPTR("#?.config"))),
+                    Child, (IPTR) (d.frames_config_string[2] = MakePopfile(FALSE, "#?.config")),
                     Child, (IPTR) Label("#4"),
-                    Child, (IPTR) (d.frames_config_string[3] = MakePopfile(FALSE, AROS_CONST_STRPTR("#?.config"))),
+                    Child, (IPTR) (d.frames_config_string[3] = MakePopfile(FALSE, "#?.config")),
                     Child, (IPTR) Label("#5"),
-                    Child, (IPTR) (d.frames_config_string[4] = MakePopfile(FALSE, AROS_CONST_STRPTR("#?.config"))),
+                    Child, (IPTR) (d.frames_config_string[4] = MakePopfile(FALSE, "#?.config")),
                     Child, (IPTR) Label("#6"),
-                    Child, (IPTR) (d.frames_config_string[5] = MakePopfile(FALSE, AROS_CONST_STRPTR("#?.config"))),
+                    Child, (IPTR) (d.frames_config_string[5] = MakePopfile(FALSE, "#?.config")),
                     Child, (IPTR) Label("#7"),
-                    Child, (IPTR) (d.frames_config_string[6] = MakePopfile(FALSE, AROS_CONST_STRPTR("#?.config"))),
+                    Child, (IPTR) (d.frames_config_string[6] = MakePopfile(FALSE, "#?.config")),
                     Child, (IPTR) Label("#8"),
-                    Child, (IPTR) (d.frames_config_string[7] = MakePopfile(FALSE, AROS_CONST_STRPTR("#?.config"))),
+                    Child, (IPTR) (d.frames_config_string[7] = MakePopfile(FALSE, "#?.config")),
                     Child, (IPTR) Label("#9"),
-                    Child, (IPTR) (d.frames_config_string[8] = MakePopfile(FALSE, AROS_CONST_STRPTR("#?.config"))),
+                    Child, (IPTR) (d.frames_config_string[8] = MakePopfile(FALSE, "#?.config")),
                     Child, (IPTR) Label("#10"),
-                    Child, (IPTR) (d.frames_config_string[9] = MakePopfile(FALSE, AROS_CONST_STRPTR("#?.config"))),
+                    Child, (IPTR) (d.frames_config_string[9] = MakePopfile(FALSE, "#?.config")),
                     Child, (IPTR) Label("#11"),
-                    Child, (IPTR) (d.frames_config_string[10] = MakePopfile(FALSE, AROS_CONST_STRPTR("#?.config"))),
+                    Child, (IPTR) (d.frames_config_string[10] = MakePopfile(FALSE, "#?.config")),
                     Child, (IPTR) Label("#12"),
-                    Child, (IPTR) (d.frames_config_string[11] = MakePopfile(FALSE, AROS_CONST_STRPTR("#?.config"))),
+                    Child, (IPTR) (d.frames_config_string[11] = MakePopfile(FALSE, "#?.config")),
                     Child, (IPTR) Label("#13"),
-                    Child, (IPTR) (d.frames_config_string[12] = MakePopfile(FALSE, AROS_CONST_STRPTR("#?.config"))),
+                    Child, (IPTR) (d.frames_config_string[12] = MakePopfile(FALSE, "#?.config")),
                     Child, (IPTR) Label("#14"),
-                    Child, (IPTR) (d.frames_config_string[13] = MakePopfile(FALSE, AROS_CONST_STRPTR("#?.config"))),
+                    Child, (IPTR) (d.frames_config_string[13] = MakePopfile(FALSE, "#?.config")),
                     Child, (IPTR) Label("#15"),
-                    Child, (IPTR) (d.frames_config_string[14] = MakePopfile(FALSE, AROS_CONST_STRPTR("#?.config"))),
+                    Child, (IPTR) (d.frames_config_string[14] = MakePopfile(FALSE, "#?.config")),
                     Child, (IPTR) Label("#16"),
-                    Child, (IPTR) (d.frames_config_string[15] = MakePopfile(FALSE, AROS_CONST_STRPTR("#?.config"))),
+                    Child, (IPTR) (d.frames_config_string[15] = MakePopfile(FALSE, "#?.config")),
                 End,
                 Child, (IPTR) VSpace(0),
 
@@ -162,8 +161,8 @@ BOOPSI_DISPATCHER_END
  * Class descriptor.
  */
 const struct __MUIBuiltinClass _MUIP_Frames_desc = {
-    AROS_CONST_STRPTR("Frames"),
-    AROS_CONST_STRPTR(MUIC_Group),
+    "Frames",
+    MUIC_Group,
     sizeof(struct MUI_FramesPData),
     (void*)FramesP_Dispatcher
 };

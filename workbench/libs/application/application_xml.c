@@ -17,7 +17,6 @@
 */
 
 #include <aros/debug.h>
-#include <aros/text.h>
 #include <exec/memory.h>
 #include <dos/dos.h>
 #include <proto/exec.h>
@@ -62,16 +61,16 @@ static void w_Text(struct ALPOPutProcInfo *pi, CONST_STRPTR s, ULONG len)
 
         switch (c)
         {
-        case '<':   w_Str(pi, AROS_CONST_STRPTR("&lt;")); break;
-        case '>':   w_Str(pi, AROS_CONST_STRPTR("&gt;")); break;
-        case '&':   w_Str(pi, AROS_CONST_STRPTR("&amp;")); break;
+        case '<':   w_Str(pi, "&lt;"); break;
+        case '>':   w_Str(pi, "&gt;"); break;
+        case '&':   w_Str(pi, "&amp;"); break;
         default:
             if (c < 0x20 && c != '\t' && c != '\n' && c != '\r')
             {
                 TEXT num[12];
 
                 po_FormatLong(num, c);
-                w_Str(pi, AROS_CONST_STRPTR("&#"));
+                w_Str(pi, "&#");
                 w_Str(pi, num);
                 w_Ch(pi, ';');
             }
@@ -94,9 +93,9 @@ static void w_Element(struct ALPOPutProcInfo *pi, CONST_STRPTR name, CONST_STRPT
     w_Str(pi, name);
     w_Ch(pi, '>');
     w_Text(pi, text, len);
-    w_Str(pi, AROS_CONST_STRPTR("</"));
+    w_Str(pi, "</");
     w_Str(pi, name);
-    w_Str(pi, AROS_CONST_STRPTR(">\n"));
+    w_Str(pi, ">\n");
 }
 
 static void w_Base64(struct ALPOPutProcInfo *pi, CONST UBYTE *data, LONG size)
@@ -131,57 +130,57 @@ ULONG xml_Serialize(PrefsObject *obj, struct ALPOPutProcInfo *pi)
     switch (o->po_Type)
     {
     case ALPOT_String:
-        w_Element(pi, AROS_CONST_STRPTR("string"), o->u.str.s, o->u.str.len);
+        w_Element(pi, "string", o->u.str.s, o->u.str.len);
         break;
 
     case ALPOT_Number:
         if (o->u.num.type == ALPONUMT_Bool)
-            w_Element(pi, AROS_CONST_STRPTR("bool"), AROS_CONST_STRPTR(o->u.num.l ? "TRUE" : "FALSE"), o->u.num.l ? 4 : 5);
+            w_Element(pi, "bool", o->u.num.l ? "TRUE" : "FALSE", o->u.num.l ? 4 : 5);
         else if (o->u.num.type == ALPONUMT_Double)
         {
             po_FormatDouble(buf, o->u.num.d);
-            w_Element(pi, AROS_CONST_STRPTR("real"), buf, strlen(AROS_CSTR(buf)));
+            w_Element(pi, "real", buf, strlen(buf));
         }
         else
         {
             po_FormatLong(buf, o->u.num.l);
-            w_Element(pi, AROS_CONST_STRPTR("integer"), buf, strlen(AROS_CSTR(buf)));
+            w_Element(pi, "integer", buf, strlen(buf));
         }
         break;
 
     case ALPOT_Date:
         po_FormatDate(buf, o->u.date.secs);
-        w_Element(pi, AROS_CONST_STRPTR("date"), buf, strlen(AROS_CSTR(buf)));
+        w_Element(pi, "date", buf, strlen(buf));
         break;
 
     case ALPOT_Binary:
         w_Indent(pi);
-        w_Str(pi, AROS_CONST_STRPTR("<data>"));
+        w_Str(pi, "<data>");
         w_Base64(pi, o->u.bin.data, o->u.bin.size);
-        w_Str(pi, AROS_CONST_STRPTR("</data>\n"));
+        w_Str(pi, "</data>\n");
         break;
 
     case ALPOT_Array:
     case ALPOT_Dictionary:
         {
-            CONST_STRPTR name = AROS_CONST_STRPTR(o->po_Type == ALPOT_Array ? "array" : "dict");
+            CONST_STRPTR name = o->po_Type == ALPOT_Array ? "array" : "dict";
 
             w_Indent(pi);
             w_Ch(pi, '<');
             w_Str(pi, name);
-            w_Str(pi, AROS_CONST_STRPTR(">\n"));
+            w_Str(pi, ">\n");
             pi->tabDepth++;
             for (i = 0; i < o->u.con.count; i++)
             {
                 if (o->u.con.keys)
-                    w_Element(pi, AROS_CONST_STRPTR("key"), o->u.con.keys[i], strlen(AROS_CSTR(o->u.con.keys[i])));
+                    w_Element(pi, "key", o->u.con.keys[i], strlen(o->u.con.keys[i]));
                 xml_Serialize((PrefsObject *)o->u.con.items[i], pi);
             }
             pi->tabDepth--;
             w_Indent(pi);
-            w_Str(pi, AROS_CONST_STRPTR("</"));
+            w_Str(pi, "</");
             w_Str(pi, name);
-            w_Str(pi, AROS_CONST_STRPTR(">\n"));
+            w_Str(pi, ">\n");
         }
         break;
 
@@ -195,12 +194,12 @@ static void w_Document(PrefsObject *dict, struct ALPOPutProcInfo *pi, ULONG *err
 {
     LONG depth = pi->tabDepth;
 
-    w_Str(pi, AROS_CONST_STRPTR(pi->encoding == ALPOENC_UTF8
+    w_Str(pi, pi->encoding == ALPOENC_UTF8
               ? "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-              : "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>\n"));
-    w_Str(pi, AROS_CONST_STRPTR("<pobjects version=\"1\">\n"));
+              : "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>\n");
+    w_Str(pi, "<pobjects version=\"1\">\n");
     *err |= xml_Serialize(dict, pi);
-    w_Str(pi, AROS_CONST_STRPTR("</pobjects>\n"));
+    w_Str(pi, "</pobjects>\n");
     pi->tabDepth = depth;
 }
 
@@ -232,7 +231,7 @@ static LONG r_SkipSpace(struct ALPOGetProcInfo *pi)
    last strlen(end) characters read are compared, so "--->" ends too. */
 static BOOL r_SkipPast(struct ALPOGetProcInfo *pi, CONST_STRPTR end)
 {
-    ULONG len = strlen(AROS_CSTR(end)), n = 0;
+    ULONG len = strlen(end), n = 0;
     TEXT last[8];
     LONG c;
 
@@ -271,7 +270,7 @@ static ULONG r_Tag(struct ALPOGetProcInfo *pi, STRPTR buf)
         c = r_Ch(pi);
         if (c == '?')
         {
-            if (!r_SkipPast(pi, AROS_CONST_STRPTR("?>")))
+            if (!r_SkipPast(pi, "?>"))
                 return ALPOEF_XMLERROR;
             continue;
         }
@@ -281,10 +280,10 @@ static ULONG r_Tag(struct ALPOGetProcInfo *pi, STRPTR buf)
 
             if (c2 == '-')
             {
-                if (r_Ch(pi) != '-' || !r_SkipPast(pi, AROS_CONST_STRPTR("-->")))
+                if (r_Ch(pi) != '-' || !r_SkipPast(pi, "-->"))
                     return ALPOEF_XMLERROR;
             }
-            else if (!r_SkipPast(pi, AROS_CONST_STRPTR(">")))
+            else if (!r_SkipPast(pi, ">"))
                 return ALPOEF_XMLERROR;
             continue;
         }
@@ -370,11 +369,11 @@ static ULONG r_Entity(struct ALPOGetProcInfo *pi, struct TextBuf *tb)
     if (c != ';')
         return ALPOEF_XMLERROR;
 
-    if (strcmp(AROS_CSTR(name), "lt") == 0)            code = '<';
-    else if (strcmp(AROS_CSTR(name), "gt") == 0)       code = '>';
-    else if (strcmp(AROS_CSTR(name), "amp") == 0)      code = '&';
-    else if (strcmp(AROS_CSTR(name), "quot") == 0)     code = '"';
-    else if (strcmp(AROS_CSTR(name), "apos") == 0)     code = '\'';
+    if (strcmp(name, "lt") == 0)            code = '<';
+    else if (strcmp(name, "gt") == 0)       code = '>';
+    else if (strcmp(name, "amp") == 0)      code = '&';
+    else if (strcmp(name, "quot") == 0)     code = '"';
+    else if (strcmp(name, "apos") == 0)     code = '\'';
     else if (name[0] == '#')
     {
         STRPTR p = name + 1;
@@ -452,7 +451,7 @@ static ULONG r_CloseTag(struct ALPOGetProcInfo *pi, CONST_STRPTR name)
 
     if (err)
         return err;
-    if (pi->key_otag[0] != '/' || strcmp(AROS_CSTR(pi->key_otag + 1), AROS_CSTR(name)) != 0)
+    if (pi->key_otag[0] != '/' || strcmp(pi->key_otag + 1, name) != 0)
         return ALPOEF_WRONG_CTAG;
     return 0;
 }
@@ -460,26 +459,26 @@ static ULONG r_CloseTag(struct ALPOGetProcInfo *pi, CONST_STRPTR name)
 static ULONG xml_TypeOf(CONST_STRPTR tag)
 {
     TEXT name[16];
-    ULONG len = strlen(AROS_CSTR(tag));
+    ULONG len = strlen(tag);
 
     if (len >= sizeof(name))
         return ALPOT_None;
-    strcpy(name, AROS_CSTR(tag));
+    strcpy(name, tag);
     if (len && name[len - 1] == '/')
         name[len - 1] = '\0';
 
-    if (strcmp(AROS_CSTR(name), "string") == 0)
+    if (strcmp(name, "string") == 0)
         return ALPOT_String;
-    if (strcmp(AROS_CSTR(name), "integer") == 0 || strcmp(AROS_CSTR(name), "real") == 0 || strcmp(AROS_CSTR(name), "bool") == 0
-        || strcmp(AROS_CSTR(name), "true") == 0 || strcmp(AROS_CSTR(name), "false") == 0)
+    if (strcmp(name, "integer") == 0 || strcmp(name, "real") == 0 || strcmp(name, "bool") == 0
+        || strcmp(name, "true") == 0 || strcmp(name, "false") == 0)
         return ALPOT_Number;
-    if (strcmp(AROS_CSTR(name), "date") == 0)
+    if (strcmp(name, "date") == 0)
         return ALPOT_Date;
-    if (strcmp(AROS_CSTR(name), "data") == 0)
+    if (strcmp(name, "data") == 0)
         return ALPOT_Binary;
-    if (strcmp(AROS_CSTR(name), "array") == 0)
+    if (strcmp(name, "array") == 0)
         return ALPOT_Array;
-    if (strcmp(AROS_CSTR(name), "dict") == 0)
+    if (strcmp(name, "dict") == 0)
         return ALPOT_Dictionary;
     return ALPOT_None;
 }
@@ -542,10 +541,10 @@ static ULONG xml_DeserializeDepth(PrefsObject *obj, struct ALPOGetProcInfo *pi, 
     if (depth > XML_MAXDEPTH)
         return ALPOEF_XMLERROR | ALPOEF_DESERIALIZATION;
 
-    len = strlen(AROS_CSTR(pi->key_otag));
+    len = strlen(pi->key_otag);
     if (xml_TypeOf(pi->key_otag) != o->po_Type || len >= sizeof(tag))
         return ALPOEF_WRONG_OTAG;
-    strcpy(tag, AROS_CSTR(pi->key_otag));
+    strcpy(tag, pi->key_otag);
     empty = (tag[len - 1] == '/');
     if (empty)
         tag[len - 1] = '\0';
@@ -563,18 +562,18 @@ static ULONG xml_DeserializeDepth(PrefsObject *obj, struct ALPOGetProcInfo *pi, 
                 break;
             if (pi->key_otag[0] == '/')
             {
-                if (strcmp(AROS_CSTR(pi->key_otag + 1), AROS_CSTR(tag)) != 0)
+                if (strcmp(pi->key_otag + 1, tag) != 0)
                     err = ALPOEF_WRONG_CTAG;
                 break;
             }
             if (o->po_Type == ALPOT_Dictionary)
             {
-                if (strcmp(AROS_CSTR(pi->key_otag), "key") != 0)
+                if (strcmp(pi->key_otag, "key") != 0)
                 {
                     err = ALPOEF_WRONG_OTAG;
                     break;
                 }
-                if ((err = r_Text(pi, &tb)) || (err = r_CloseTag(pi, AROS_CONST_STRPTR("key"))))
+                if ((err = r_Text(pi, &tb)) || (err = r_CloseTag(pi, "key")))
                     break;
                 FreeVec(key);
                 if (!(key = app_StrDup(tb.tb_Buf)))
@@ -643,12 +642,12 @@ static ULONG xml_DeserializeDepth(PrefsObject *obj, struct ALPOGetProcInfo *pi, 
         break;
 
     case ALPOT_Number:
-        if (strcmp(AROS_CSTR(tag), "true") == 0 || strcmp(AROS_CSTR(tag), "false") == 0)
+        if (strcmp(tag, "true") == 0 || strcmp(tag, "false") == 0)
         {
             o->u.num.type = ALPONUMT_Bool;
             o->u.num.l = (tag[0] == 't');
         }
-        else if (strcmp(AROS_CSTR(tag), "bool") == 0)
+        else if (strcmp(tag, "bool") == 0)
         {
             CONST_STRPTR s = tb.tb_Buf;
 
@@ -705,7 +704,7 @@ ULONG xml_Begin(struct ALPOGetProcInfo *pi)
         return ALPOT_None;
     if (r_Tag(pi, pi->key_otag))
         return ALPOT_None;
-    if (strcmp(AROS_CSTR(pi->key_otag), "pobjects") == 0 && r_Tag(pi, pi->key_otag))
+    if (strcmp(pi->key_otag, "pobjects") == 0 && r_Tag(pi, pi->key_otag))
         return ALPOT_None;
     return xml_TypeOf(pi->key_otag);
 }
@@ -777,9 +776,9 @@ ULONG xml_ReadFile(PrefsObject *dict, CONST_STRPTR path)
            the new copy */
         TEXT tmp[APP_PATHMAX];
 
-        if (strlen(AROS_CSTR(path)) + 5 > sizeof(tmp))
+        if (strlen(path) + 5 > sizeof(tmp))
             return ALPOEF_FILEERROR;
-        strcpy(tmp, AROS_CSTR(path));
+        strcpy(tmp, path);
         strcat(tmp, ".new");
         if (!(fio.fio_File = Open(tmp, MODE_OLDFILE)))
             return ALPOEF_FILEERROR;
@@ -801,9 +800,9 @@ static void xml_MakeDrawers(CONST_STRPTR path)
     TEXT buf[APP_PATHMAX];
     STRPTR p;
 
-    if (strlen(AROS_CSTR(path)) >= sizeof(buf))
+    if (strlen(path) >= sizeof(buf))
         return;
-    strcpy(buf, AROS_CSTR(path));
+    strcpy(buf, path);
     for (p = buf; *p; p++)
     {
         if (*p == '/')
@@ -825,9 +824,9 @@ ULONG xml_WriteFile(PrefsObject *dict, CONST_STRPTR path)
     TEXT tmp[APP_PATHMAX];
     ULONG err = 0;
 
-    if (strlen(AROS_CSTR(path)) + 5 > sizeof(tmp))
+    if (strlen(path) + 5 > sizeof(tmp))
         return ALPOEF_ILLEGAL_PARAMETER;
-    strcpy(tmp, AROS_CSTR(path));
+    strcpy(tmp, path);
     strcat(tmp, ".new");
 
     xml_MakeDrawers(path);
@@ -853,10 +852,10 @@ ULONG xml_WriteFile(PrefsObject *dict, CONST_STRPTR path)
 
 static BOOL prefs_Path(STRPTR buf, CONST_STRPTR dir, CONST_STRPTR name)
 {
-    if (strlen(AROS_CSTR(dir)) + strlen(AROS_CSTR(name)) >= APP_PATHMAX)
+    if (strlen(dir) + strlen(name) >= APP_PATHMAX)
         return FALSE;
-    strcpy(buf, AROS_CSTR(dir));
-    strcat(buf, AROS_CSTR(name));
+    strcpy(buf, dir);
+    strcat(buf, name);
     return TRUE;
 }
 
@@ -874,11 +873,11 @@ ULONG prefs_Read(struct ApplicationBase *AppBase, PrefsObject *dict, CONST_STRPT
     if (!name || !app_IsProcess())
         return ALPOEF_ILLEGAL_PARAMETER;
 
-    if (strchr(AROS_CSTR(name), ':'))
+    if (strchr(name, ':'))
         return xml_ReadFile(dict, name);
-    if (env && prefs_Path(path, AROS_CONST_STRPTR("ENV:"), name))
+    if (env && prefs_Path(path, "ENV:", name))
         err = xml_ReadFile(dict, path);
-    if (err && envarc && prefs_Path(path, AROS_CONST_STRPTR("ENVARC:"), name))
+    if (err && envarc && prefs_Path(path, "ENVARC:", name))
         err = xml_ReadFile(dict, path);
     return err;
 }
@@ -895,12 +894,12 @@ ULONG prefs_Write(struct ApplicationBase *AppBase, PrefsObject *dict, CONST_STRP
     if (!name || !app_IsProcess())
         return ALPOEF_ILLEGAL_PARAMETER;
 
-    if (strchr(AROS_CSTR(name), ':'))
+    if (strchr(name, ':'))
         return xml_WriteFile(dict, name);
     if (env)
-        err |= prefs_Path(path, AROS_CONST_STRPTR("ENV:"), name) ? xml_WriteFile(dict, path) : ALPOEF_ILLEGAL_PARAMETER;
+        err |= prefs_Path(path, "ENV:", name) ? xml_WriteFile(dict, path) : ALPOEF_ILLEGAL_PARAMETER;
     if (envarc)
-        err |= prefs_Path(path, AROS_CONST_STRPTR("ENVARC:"), name) ? xml_WriteFile(dict, path) : ALPOEF_ILLEGAL_PARAMETER;
+        err |= prefs_Path(path, "ENVARC:", name) ? xml_WriteFile(dict, path) : ALPOEF_ILLEGAL_PARAMETER;
     return err;
 }
 

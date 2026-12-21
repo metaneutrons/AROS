@@ -2,7 +2,6 @@
 #define __OOP_NOATTRBASES__
 
 #include <aros/asmcall.h>
-#include <aros/text.h>
 
 #include <hidd/hidd.h>
 #include <hidd/storage.h>
@@ -26,7 +25,7 @@ OOP_MethodID HiddStorageUnitBase;
 
 static const struct OOP_ABDescr storage_abd[] =
 {
-    { AROS_CONST_STRPTR(IID_Hidd_StorageUnit), &HiddStorageUnitAB },
+    { IID_Hidd_StorageUnit, &HiddStorageUnitAB },
     { NULL, NULL }
 };
 

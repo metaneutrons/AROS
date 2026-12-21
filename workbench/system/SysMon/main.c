@@ -4,7 +4,6 @@
 
 #define DEBUG 0
 #include <aros/isoascii.h>
-#include <aros/text.h>
 #include <aros/debug.h>
 
 #include <proto/alib.h>
@@ -22,7 +21,7 @@
 
 #define VERSION "$VER: SysMon 1.10 (19.04.2019) \xA9 2011-2019 The AROS Development Team"
 
-CONST_STRPTR CPU_DEFSTR  = AROS_CONST_STRPTR("CPU --\n--.- %");
+CONST_STRPTR CPU_DEFSTR  = "CPU --\n--.- %";
 
 //#define NOTYET_USED
 
@@ -140,7 +139,7 @@ BOOL CreateApplication(struct SysMonData * smdata)
                     End;
     }
 
-    sprintf(videowinstr, AROS_CSTR(_(MSG_VIDEO_WINDOW_TMPL)), _(MSG_WINDOW_GART));
+    sprintf(videowinstr, _(MSG_VIDEO_WINDOW_TMPL), _(MSG_WINDOW_GART));
 
     smdata->application = ApplicationObject,
         MUIA_Application_Title, __(MSG_APP_NAME),

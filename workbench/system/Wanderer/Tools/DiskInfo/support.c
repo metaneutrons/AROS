@@ -1,9 +1,8 @@
 /*
-    Copyright (C) 2005-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2005-2023, The AROS Development Team. All rights reserved.
 */
 
 #include <exec/memory.h>
-#include <aros/text.h>
 #include <dos/var.h>
 
 #include <proto/exec.h>
@@ -17,7 +16,7 @@
 
 #include <stdio.h>
 
-static CONST_STRPTR suffixes[] = {AROS_CONST_STRPTR("K"), AROS_CONST_STRPTR("M"), AROS_CONST_STRPTR("G"), AROS_CONST_STRPTR("T"), AROS_CONST_STRPTR("P")};
+static CONST_STRPTR suffixes[] = {"K", "M", "G", "T", "P"};
 
 VOID ShowError(Object *application, Object *window, CONST_STRPTR message, BOOL useIOError)
 {

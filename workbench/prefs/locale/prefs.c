@@ -5,7 +5,6 @@
 /*********************************************************************************************/
 
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -208,8 +207,8 @@ STATIC VOID ScanDirectory(char *pattern, struct List *list, LONG entrysize)
         if(ap.ap_Info.fib_DirEntryType < 0) {
             entry = (struct ListviewEntry *)AllocPooled(mempool, entrysize);
             if(entry) {
-                entry->node.ln_Name = AllocVecPooled(mempool, strlen(AROS_CSTR(ap.ap_Info.fib_FileName)) + 1);
-                strcpy(entry->node.ln_Name, AROS_CSTR(ap.ap_Info.fib_FileName));
+                entry->node.ln_Name = AllocVecPooled(mempool, strlen(ap.ap_Info.fib_FileName) + 1);
+                strcpy(entry->node.ln_Name, ap.ap_Info.fib_FileName);
 
                 if((sp = strchr(entry->node.ln_Name, '.')) != NULL)
                     sp[0] = '\0';
@@ -516,7 +515,7 @@ static CONST_STRPTR Prefs_CurrentLanguage(void)
     int i;
 
     for(i = 0; i < 10 && localeprefs.lp_PreferredLanguages[i][0]; i++) {
-        CONST_STRPTR lang = AROS_CONST_STRPTR(localeprefs.lp_PreferredLanguages[i]);
+        CONST_STRPTR lang = localeprefs.lp_PreferredLanguages[i];
         BPTR lock;
 
         if(Stricmp(lang, "english") == 0)
@@ -527,7 +526,7 @@ static CONST_STRPTR Prefs_CurrentLanguage(void)
             return lang;
         }
     }
-    return AROS_CONST_STRPTR("english");
+    return "english";
 }
 
 /* The language's entry in charsets.prefs (or the default entry), which
@@ -559,7 +558,7 @@ static void Prefs_LanguageCharset(void)
 
     if(CodesetsBase) {
         if(name[0])
-            cs = CodesetsFind(AROS_CONST_STRPTR(name), CSA_FallbackToDefault, FALSE, TAG_DONE);
+            cs = CodesetsFind(name, CSA_FallbackToDefault, FALSE, TAG_DONE);
         if(!cs && mibenum)
             cs = CodesetsFind(NULL, CSA_MIBenum, mibenum, CSA_FallbackToDefault, FALSE, TAG_DONE);
     }
@@ -574,7 +573,7 @@ static void Prefs_LanguageCharset(void)
             char plain[CHARACTER_SET_LEN];
 
             strlcpy(plain, cs->name, plus - cs->name + 1);
-            if(CodesetsFind(AROS_CONST_STRPTR(plain), CSA_FallbackToDefault, FALSE, TAG_DONE))
+            if(CodesetsFind(plain, CSA_FallbackToDefault, FALSE, TAG_DONE))
                 strlcpy(character_set, plain, sizeof(character_set));
         }
     } else
@@ -625,7 +624,7 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
 
     if(from) {
         if(!Prefs_Load(from)) {
-            ShowMessage(AROS_CONST_STRPTR("Can't read from input file"));
+            ShowMessage("Can't read from input file");
             return FALSE;
         }
     } else {
@@ -633,8 +632,8 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
             if(!Prefs_Load(PREFS_PATH_ENVARC)) {
                 ShowMessage
                 (
-                    AROS_CONST_STRPTR("Can't read from file " PREFS_PATH_ENVARC
-                    ".\nUsing default values.")
+                    "Can't read from file " PREFS_PATH_ENVARC
+                    ".\nUsing default values."
                 );
                 Prefs_Default();
             }
@@ -648,7 +647,7 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
             Prefs_ExportFH(fh);
             Close(fh);
         } else {
-            ShowMessage(AROS_CONST_STRPTR("Cant' open " PREFS_PATH_ENV " for writing."));
+            ShowMessage("Cant' open " PREFS_PATH_ENV " for writing.");
         }
     }
     if(save) {
@@ -657,7 +656,7 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
             Prefs_ExportFH(fh);
             Close(fh);
         } else {
-            ShowMessage(AROS_CONST_STRPTR("Cant' open " PREFS_PATH_ENVARC " for writing."));
+            ShowMessage("Cant' open " PREFS_PATH_ENVARC " for writing.");
         }
     }
     if(use || save)
@@ -676,7 +675,7 @@ BOOL Prefs_Initialize(VOID)
 
     mempool = CreatePool(MEMF_PUBLIC | MEMF_CLEAR, 2048, 2048);
     if(!mempool) {
-        ShowMessage(AROS_CONST_STRPTR("Out of memory!"));
+        ShowMessage("Out of memory!");
         return FALSE;
     }
 

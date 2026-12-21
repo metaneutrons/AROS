@@ -29,7 +29,6 @@
 */
 
 #include <exec/types.h>
-#include <aros/text.h>
 #include <exec/libraries.h>
 #include <exec/resident.h>
 #include <dos/dos.h>
@@ -486,7 +485,7 @@ static const USED_VAR struct Resident ROMTag =
   NT_LIBRARY,
   0,
   (APTR)UserLibName,
-  AROS_CONST_STRPTR(VSTRING),
+  VSTRING,
   #if defined(__amigaos4__)
   (APTR)LibCreateTags           // This table is for initializing the Library.
   #else

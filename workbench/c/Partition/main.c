@@ -26,7 +26,7 @@
         Partitions created by this command must be formatted before they can
         be used.
 
-        By default, a single FFSIntl System partition is created using the
+        By default, a single SFS System partition is created using the
         largest amount of free space possible. A smaller size can be chosen
         using the SYSSIZE argument. To also create a Work partition, either
         WORKSIZE or MAXWORK must additionally be specified. The WORKSIZE
@@ -36,13 +36,11 @@
 
         The filesystems used by the System and Work partitions may be
         specified using the SYSTYPE and WORKTYPE arguments respectively.
-        Use FFSIntl (System default), SFS (Work default) or BFS. Selecting
-        BFS requires SCHEME=gpt and a resident BFS handler. System and
-        Work then use direct AROS GPT entries. Booting BFS requires a
-        loader that can obtain the kernel independently of System.
+        The available options are "SFS" (Smart Filesystem, the default), and
+        "FFSIntl" (the traditional so-called Fast Filesystem).
 
-        Partition applies these size limits:
-        124 GB (126976 MB) for SFS and BFS and 4 GB (4096 MB) for FFSIntl. Partitions
+        A partition is never made larger than its filesystem supports:
+        124 GB (126976 MB) for SFS and 4 GB (4096 MB) for FFSIntl. Partitions
         sized automatically are limited to that, and a larger SYSSIZE or
         WORKSIZE is refused. A BOOTSIZE partition must hold a FAT32 volume:
         at least about 33 MB with 512-byte sectors, and fewer than 2^32
@@ -70,14 +68,14 @@
                     master when using ata.device)
         SYSSIZE  -- The System (boot) partition size in megabytes.
         SYSTYPE  -- The file system to use for the system partition, either
-                    "SFS", "FFSIntl" or "BFS".
+                    "SFS" (the default) or "FFSIntl".
         SYSNAME  -- The name to use for the system partition (defaults to DH0).
         WORKSIZE -- The Work (secondary) partition size in megabytes. To use
                     this option, SYSSIZE must also be specified.
         MAXWORK  -- Make the Work partition as large as possible. To use this
                     option, SYSSIZE must also be specified.
         WORKTYPE -- The file system to use for the work partition, either
-                    "SFS", "FFSIntl" or "BFS".
+                    "SFS" (the default) or "FFSIntl".
         WORKNAME -- The name to use for the work partition (defaults to DH1).
         WIPE     -- Destroy all other partitions on the drive, including those
                     used by other operating systems (CAUTION!).
@@ -116,7 +114,6 @@
 ******************************************************************************/
 
 #include <utility/tagitem.h>
-#include <aros/text.h>
 #include <libraries/partition.h>
 #include <devices/trackdisk.h>
 #include <proto/exec.h>
@@ -135,15 +132,14 @@
 #define MIN_SIZE 50 /* Minimum disk space allowed in MBs */
 #define MAX_FFS_SIZE (4L * 1024)
 #define MAX_SFS_SIZE (124L * 1024)
-#define MAX_SIZE(A) (((A) == &dos3) ? MAX_FFS_SIZE : MAX_SFS_SIZE)
+#define MAX_SIZE(A) (((A) == &sfs0) ? MAX_SFS_SIZE : MAX_FFS_SIZE)
 
 const TEXT version_string[] = "$VER: Partition 42.4 (08.11.2026)";
 
+static const struct PartitionType fat32 = { "FAT\2", 4 };
 static const struct PartitionType dos3 = { "DOS\3", 4 };
 static const struct PartitionType sfs0 = { "SFS\0", 4 };
 
-
-static const struct PartitionType bfs = { "BFS\0", 4 };
 
 /*** Prototypes *************************************************************/
 static VOID FindLargestGap(struct PartitionHandle *root, QUAD *gapLowBlock,
@@ -155,9 +151,6 @@ static struct PartitionHandle *CreateMBRPartition(
 static struct PartitionHandle *CreateRDBPartition(
     struct PartitionHandle *parent, ULONG lowcyl, ULONG highcyl,
     CONST_STRPTR name, BOOL bootable, const struct PartitionType *type);
-static BOOL AddNativeVolume(struct PartitionHandle *root, UQUAD start,
-    UQUAD blocks, CONST_STRPTR name, const struct PartitionType *type,
-    BOOL bootable);
 static ULONG MBsToCylinders(ULONG size, struct DosEnvec *de);
 static LONG RecurviseDestroyPartitions(struct PartitionHandle *root);
 
@@ -176,25 +169,9 @@ static BOOL FAT32SizeOK(UQUAD sectors, ULONG sectorSize)
     return 2 * fatSize < data && data - 2 * fatSize >= 65525;
 }
 
-static const struct PartitionType *ParseFilesystem(CONST_STRPTR name,
-    const struct PartitionType *fallback)
-{
-    if (!name)
-        return fallback;
-    if (!Stricmp(name, "FFSIntl"))
-        return &dos3;
-    if (!Stricmp(name, "SFS"))
-        return &sfs0;
-    if (!Stricmp(name, "BFS"))
-        return &bfs;
-    return NULL;
-}
-
 static const TEXT *TypeName(const struct PartitionType *type)
 {
-    if (type == &bfs)
-        return AROS_CONST_STRPTR("BFS");
-    return AROS_CONST_STRPTR(type == &sfs0 ? "SFS" : "FFSIntl");
+    return type == &sfs0 ? "SFS" : "FFSIntl";
 }
 
 static LONG BlockToCyl(struct DosEnvec *de, QUAD block)
@@ -207,7 +184,8 @@ static UQUAD CylToBlock(struct DosEnvec *de, LONG cyl)
     return (UQUAD)(cyl * (de->de_Surfaces * de->de_BlocksPerTrack));
 }
 
-/* Use sector units so the GPT entry describes the exact requested extent. */
+/* GPT holds an RDB container plus optional firmware/boot partitions.
+ * SYS and Work retain the same RDB filesystem settings as MBR installs. */
 static struct PartitionHandle *CreateGPTPartition(struct PartitionHandle *root,
     UQUAD first, UQUAD blocks, CONST_STRPTR name, const uuid_t *id, BOOL bootable)
 {
@@ -228,10 +206,6 @@ static struct PartitionHandle *CreateGPTPartition(struct PartitionHandle *root,
         PT_NAME, (IPTR)name, PT_BOOTABLE, bootable, PT_AUTOMOUNT, TRUE, TAG_DONE);
 }
 
-#ifndef BIOS_BOOT_MIB
-#define BIOS_BOOT_MIB 1
-#endif
-
 static LONG CreateGPTLayout(struct PartitionHandle *root, ULONG sysSize,
     ULONG workSize, const struct PartitionType *sysType, const struct PartitionType *workType)
 {
@@ -242,7 +216,6 @@ static LONG CreateGPTLayout(struct PartitionHandle *root, ULONG sysSize,
     UQUAD first = 0, last = 0, low = 0, high = 0, candidate;
     UQUAD blocksize = root->de.de_SizeBlock << 2;
     UQUAD align, biosblocks, bootblocks = 0, sysblocks, workblocks, available;
-    BOOL direct = sysType == &bfs || (workType == &bfs && (workSize || ARG(MAXWORK)));
     BOOL hasBIOS = FALSE, hasESP = FALSE;
     LONG error;
     ULONG reserved = 0;
@@ -276,7 +249,7 @@ static LONG CreateGPTLayout(struct PartitionHandle *root, ULONG sysSize,
                 hasESP = TRUE;
         }
     }
-    biosblocks = hasBIOS ? 0 : BIOS_BOOT_MIB * align;
+    biosblocks = hasBIOS ? 0 : align;
 
     /* Find the largest aligned gap; handles need not be ordered by LBA. */
     candidate = first;
@@ -323,13 +296,10 @@ static LONG CreateGPTLayout(struct PartitionHandle *root, ULONG sysSize,
     if (available <= biosblocks || bootblocks > available - biosblocks)
         return ERROR_DISK_FULL;
     available -= biosblocks + bootblocks;
-    if (!direct)
-    {
-        /* Reserve one aligned MiB for the RDB. */
-        if (available <= align)
-            return ERROR_DISK_FULL;
-        available -= align;
-    }
+    /* One aligned MiB includes the RDB metadata reserved area. */
+    if (available <= align)
+        return ERROR_DISK_FULL;
+    available -= align;
     sysblocks = sysSize ? (UQUAD)sysSize * MB / blocksize : available;
     if (sysblocks > (UQUAD)MAX_SIZE(sysType) * MB / blocksize)
         sysblocks = (UQUAD)MAX_SIZE(sysType) * MB / blocksize;
@@ -343,7 +313,7 @@ static LONG CreateGPTLayout(struct PartitionHandle *root, ULONG sysSize,
 
     if (biosblocks)
     {
-        ph = CreateGPTPartition(root, low, biosblocks, AROS_CONST_STRPTR("BIOS boot"), &bios, FALSE);
+        ph = CreateGPTPartition(root, low, biosblocks, "BIOS boot", &bios, FALSE);
         if (!ph)
             return ERROR_NO_FREE_STORE;
         low += biosblocks;
@@ -356,19 +326,8 @@ static LONG CreateGPTLayout(struct PartitionHandle *root, ULONG sysSize,
             return ERROR_NO_FREE_STORE;
         low += bootblocks;
     }
-    if (direct)
-    {
-        if (!AddNativeVolume(root, low, sysblocks, (CONST_STRPTR)ARG(SYSNAME),
-                sysType, TRUE))
-            return ERROR_NO_FREE_STORE;
-        if (workblocks && !AddNativeVolume(root, low + sysblocks, workblocks,
-                (CONST_STRPTR)ARG(WORKNAME), workType, FALSE))
-            return ERROR_NO_FREE_STORE;
-        return WritePartitionTable(root);
-    }
-
     ph = CreateGPTPartition(root, low, align + sysblocks + workblocks,
-        AROS_CONST_STRPTR("AROS RDB"), &rdbID, FALSE);
+        "AROS RDB", &rdbID, FALSE);
     if (!ph)
         return ERROR_NO_FREE_STORE;
     SetPartitionAttrsTags(ph, PT_AUTOMOUNT, FALSE, TAG_DONE);
@@ -392,17 +351,6 @@ static LONG CreateGPTLayout(struct PartitionHandle *root, ULONG sysSize,
     if (!error)
         error = WritePartitionTable(root);
     return error;
-}
-
-/* AROS GPT type UUIDs encode the four DosType bytes in time_low. */
-static BOOL AddNativeVolume(struct PartitionHandle *root, UQUAD start,
-    UQUAD blocks, CONST_STRPTR name, const struct PartitionType *type,
-    BOOL bootable)
-{
-    uuid_t id = MAKE_UUID(0, 0xBB67, 0x46C5, 0xAA4A, 0xF502CA018E5EULL);
-
-    id.time_low = AROS_MAKE_ID(type->id[0], type->id[1], type->id[2], type->id[3]);
-    return CreateGPTPartition(root, start, blocks, name, &id, bootable) != NULL;
 }
 
 /*** Functions **************************************************************/
@@ -459,11 +407,19 @@ int main(void)
             error = ERROR_REQUIRED_ARG_MISSING;
         }
 
-        sysType = ParseFilesystem((CONST_STRPTR)ARG(SYSTYPE), &dos3);
-        workType = ParseFilesystem((CONST_STRPTR)ARG(WORKTYPE), &sfs0);
-        if (!sysType || !workType)
+        if (ARG(SYSTYPE) != (IPTR)NULL &&
+            Stricmp((CONST_STRPTR)ARG(SYSTYPE), "FFSIntl") != 0 &&
+            Stricmp((CONST_STRPTR)ARG(SYSTYPE), "SFS") != 0)
         {
-            PutStr("ERROR: SYSTYPE and WORKTYPE must be 'FFSIntl', 'SFS' or 'BFS'.\n");
+            PutStr("ERROR: SYSTYPE must be either 'FFSIntl' or 'SFS'.\n");
+            error = ERROR_REQUIRED_ARG_MISSING;
+        }
+
+        if (ARG(WORKTYPE) != (IPTR)NULL &&
+            Stricmp((CONST_STRPTR)ARG(WORKTYPE), "FFSIntl") != 0 &&
+            Stricmp((CONST_STRPTR)ARG(WORKTYPE), "SFS") != 0)
+        {
+            PutStr("ERROR: WORKTYPE must be either 'FFSIntl' or 'SFS'.\n");
             error = ERROR_REQUIRED_ARG_MISSING;
         }
     }
@@ -485,13 +441,18 @@ int main(void)
                 scheme = PHPTT_GPT;
         }
 
-        /* Reject unsupported layouts before opening or wiping the disk. */
-        if ((sysType == &bfs || workType == &bfs) &&
-            (scheme != PHPTT_GPT || !FindResident(AROS_CONST_STRPTR("bfs-handler"))))
-        {
-            PutStr("ERROR: BFS requires SCHEME=gpt and the resident bfs-handler.\n");
-            error = ERROR_OBJECT_WRONG_TYPE;
-        }
+        /* Get DOSType for each partition */
+        if (ARG(SYSTYPE) == (IPTR)NULL ||
+            Stricmp((CONST_STRPTR)ARG(SYSTYPE), "SFS") != 0)
+            sysType = &dos3;
+        else
+            sysType = &sfs0;
+
+        if (ARG(WORKTYPE) == (IPTR)NULL ||
+            Stricmp((CONST_STRPTR)ARG(WORKTYPE), "FFSIntl") != 0)
+            workType = &sfs0;
+        else
+            workType = &dos3;
 
         device = (CONST_STRPTR) ARG(DEVICE);
         unit   = *(LONG *)ARG(UNIT);
@@ -503,13 +464,13 @@ int main(void)
         /* Refuse sizes the chosen filesystems cannot hold */
         if (sysSize < 0 || sysSize > MAX_SIZE(sysType))
         {
-            Printf(AROS_CONST_STRPTR("ERROR: SYSSIZE must be at most %ld MB for %s.\n"),
+            Printf("ERROR: SYSSIZE must be at most %ld MB for %s.\n",
                 MAX_SIZE(sysType), TypeName(sysType));
             error = ERROR_BAD_NUMBER;
         }
         if (workSize < 0 || workSize > MAX_SIZE(workType))
         {
-            Printf(AROS_CONST_STRPTR("ERROR: WORKSIZE must be at most %ld MB for %s.\n"),
+            Printf("ERROR: WORKSIZE must be at most %ld MB for %s.\n",
                 MAX_SIZE(workType), TypeName(workType));
             error = ERROR_BAD_NUMBER;
         }
@@ -526,11 +487,10 @@ int main(void)
     {
         if (!ARG(FORCE))
         {
-            Printf(AROS_CONST_STRPTR("About to partition %s unit %d.\n"), device, unit);
+            Printf("About to partition %s unit %d.\n", device, unit);
             if (ARG(WIPE))
-                Printf(AROS_CONST_STRPTR("This will DESTROY ALL DATA on the drive!\n"));
-            Printf(AROS_CONST_STRPTR("Are you sure? (y/N)"));
-            Flush(Output());
+                Printf("This will DESTROY ALL DATA on the drive!\n");
+            Printf("Are you sure? (y/N)"); Flush(Output());
 
             Read(Input(), &choice, 1);
         }
@@ -543,7 +503,7 @@ int main(void)
 
         if (!ARG(QUIET))
         {
-            Printf(AROS_CONST_STRPTR("Partitioning drive..."));
+            Printf("Partitioning drive...");
             Flush(Output());
         }
 
@@ -556,7 +516,7 @@ int main(void)
         if ((root = OpenRootPartition(device, unit)) == NULL)
         {
             error = ERROR_UNKNOWN;
-            Printf(AROS_CONST_STRPTR("*** Could not open root partition of device %s, unit %d!\n"), device, unit);
+            Printf("*** Could not open root partition of device %s, unit %d!\n", device, unit);
             PutStr("Make sure that you provided correct device name and unit number.\n");
             PutStr("For example primary master IDE device will most likely map to\n");
             PutStr("ata.device, unit 0 and secondary slave to ata.device, unit 3\n");
@@ -616,7 +576,7 @@ int main(void)
         ClosePartitionTable(root);
         CloseRootPartition(root);
         if (!ARG(QUIET) && !error)
-            Printf(AROS_CONST_STRPTR("Partitioning completed\n"));
+            Printf("Partitioning completed\n");
         PrintFault(error, NULL);
         return error ? RETURN_FAIL : RETURN_OK;
     }
@@ -926,7 +886,7 @@ int main(void)
         CloseRootPartition(root);
     }
 
-    if (!ARG(QUIET) && error == 0) Printf(AROS_CONST_STRPTR("Partitioning completed\n"));
+    if (!ARG(QUIET) && error == 0) Printf("Partitioning completed\n");
 
     PrintFault(error, NULL);
     return (error == 0) ? RETURN_OK : RETURN_FAIL;

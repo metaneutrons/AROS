@@ -5,7 +5,6 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <exec/memory.h>
-#include <aros/text.h>
 #include <clib/alib_protos.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -108,7 +107,7 @@ LONG PoplistStrObjFunc(struct Hook *hook, Object *popup, Object *str)
             break;
         }
 
-        if (stricmp(AROS_CSTR(strtext), AROS_CSTR(listentry)) == 0)
+        if (stricmp(strtext, listentry) == 0)
         {
             set(data->list, MUIA_List_Active, index);
             break;

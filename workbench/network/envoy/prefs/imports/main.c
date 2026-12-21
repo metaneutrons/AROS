@@ -106,7 +106,7 @@ static int CliMount(CONST_STRPTR host, CONST_STRPTR export, CONST_STRPTR user, C
 
 int main(void)
 {
-    SIPTR args[ARG_COUNT] = { 0 };
+    IPTR args[ARG_COUNT] = { 0 };
     struct RDArgs *rda;
     int rc = RETURN_FAIL;
 

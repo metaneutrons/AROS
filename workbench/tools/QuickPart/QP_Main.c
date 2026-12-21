@@ -5,7 +5,6 @@
 
 #define INTUITION_NO_INLINE_STDARG
 #include <aros/isoascii.h>
-#include <aros/text.h>
 #include   <aros/debug.h>
 
 #include   <proto/exec.h>
@@ -151,7 +150,7 @@ OOP_AttrBase HiddStorageUnitAB;
 
 const struct OOP_ABDescr storage_abd[] =
 {
-    {AROS_CONST_STRPTR(IID_Hidd_StorageUnit) ,  &HiddStorageUnitAB },
+    {IID_Hidd_StorageUnit ,  &HiddStorageUnitAB },
     {NULL            ,  NULL          }
 };
 
@@ -722,7 +721,7 @@ int main(int argc,char *argv[])
             }
             else
             {
-                printf( AROS_CSTR(_(MSG_GUIFAILED)));
+                printf( _(MSG_GUIFAILED));
                 error = RETURN_ERROR;
             }
         }

@@ -11,7 +11,6 @@
 */
 
 #include <aros/macros.h>
-#include <aros/text.h>
 #include <string.h>
 
 #include "include/fdt.h"
@@ -210,7 +209,7 @@ CONST_STRPTR FDT_NodeName(fdt_node_t node)
         buf[i] = name[i];
     buf[i] = 0;
 
-    return AROS_CONST_STRPTR(buf);
+    return buf;
 }
 
 /*
@@ -234,7 +233,7 @@ CONST_APTR FDT_GetProp(fdt_node_t node, CONST_STRPTR name, ULONG *len)
             ULONG plen = be32(CELL(off + 1));
             const char *pname = fdt_strings + be32(CELL(off + 2));
 
-            if (!strcmp(pname, AROS_CSTR(name)))
+            if (!strcmp(pname, name))
             {
                 if (len)
                     *len = plen;
@@ -334,14 +333,14 @@ CONST_STRPTR FDT_GetPropStr(fdt_node_t node, CONST_STRPTR name)
 BOOL FDT_IsCompatible(fdt_node_t node, CONST_STRPTR compat)
 {
     ULONG len = 0, o = 0;
-    const char *list = FDT_GetProp(node, AROS_CONST_STRPTR("compatible"), &len);
+    const char *list = FDT_GetProp(node, "compatible", &len);
 
     if (!list || !compat)
         return FALSE;
 
     while (o < len)
     {
-        if (!strcmp(&list[o], AROS_CSTR(compat)))
+        if (!strcmp(&list[o], compat))
             return TRUE;
         o += strlen(&list[o]) + 1;
     }
@@ -473,20 +472,20 @@ ULONG FDT_ParentAddressCells(fdt_node_t node)
     fdt_node_t p = FDT_Parent(node);
 
     /* The specification's default when nobody says otherwise */
-    return (p == FDT_NONE) ? 2 : FDT_GetPropU32(p, AROS_CONST_STRPTR("#address-cells"), 2);
+    return (p == FDT_NONE) ? 2 : FDT_GetPropU32(p, "#address-cells", 2);
 }
 
 ULONG FDT_ParentSizeCells(fdt_node_t node)
 {
     fdt_node_t p = FDT_Parent(node);
 
-    return (p == FDT_NONE) ? 1 : FDT_GetPropU32(p, AROS_CONST_STRPTR("#size-cells"), 1);
+    return (p == FDT_NONE) ? 1 : FDT_GetPropU32(p, "#size-cells", 1);
 }
 
 BOOL FDT_GetReg(fdt_node_t node, ULONG index, UQUAD *addr, UQUAD *size)
 {
     ULONG len = 0, ac, sc, stride;
-    const ULONG *reg = FDT_GetProp(node, AROS_CONST_STRPTR("reg"), &len);
+    const ULONG *reg = FDT_GetProp(node, "reg", &len);
 
     if (!reg)
         return FALSE;
@@ -510,14 +509,14 @@ BOOL FDT_GetRegNamed(fdt_node_t node, CONST_STRPTR name, UQUAD *addr,
                      UQUAD *size)
 {
     ULONG len = 0, o = 0, index = 0;
-    const char *names = FDT_GetProp(node, AROS_CONST_STRPTR("reg-names"), &len);
+    const char *names = FDT_GetProp(node, "reg-names", &len);
 
     if (!names || !name)
         return FALSE;
 
     while (o < len)
     {
-        if (!strcmp(&names[o], AROS_CSTR(name)))
+        if (!strcmp(&names[o], name))
             return FDT_GetReg(node, index, addr, size);
         o += strlen(&names[o]) + 1;
         index++;

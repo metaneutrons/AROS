@@ -1,12 +1,11 @@
 /*
-    Copyright (C) 2003-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2003-2020, The AROS Development Team. All rights reserved.
 */
 
 #define MUIMASTER_YES_INLINE_STDARG
 #define DEBUG 0
 
 #include <exec/rawfmt.h>
-#include <aros/text.h>
 #include <libraries/mui.h>
 #include <utility/hooks.h>
 
@@ -71,7 +70,7 @@ AROS_UFHA(STRPTR, entry, A1))
         static char modeid_str[9];
     
         RawDoFmt("%08lx", (RAWARG)&modeid, RAWFMTFUNC_STRING, modeid_str);
-        array[0] = AROS_CONST_STRPTR(modeid_str);
+        array[0] = modeid_str;
         array[1] = entry;
     }
     else

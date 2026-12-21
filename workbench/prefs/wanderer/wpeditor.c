@@ -25,7 +25,6 @@
 #define       DEBUG_CHANGESCREENTITLE
 
 #include <exec/types.h>
-#include <aros/text.h>
 #include <utility/tagitem.h>
 #include <libraries/mui.h>
 #include <zune/customclasses.h>
@@ -200,7 +199,7 @@ static STRPTR        _wpeditor_intern_AdvancedPageNames[4];
 static Class         *_wpeditor_intern_CLASS = NULL;
 static struct List   _wpeditor_intern_ViewSettings;
 
-static CONST_STRPTR  toolbar_PrefsFile = AROS_CONST_STRPTR("SYS/Wanderer/toolbar.prefs");
+static CONST_STRPTR  toolbar_PrefsFile = "SYS/Wanderer/toolbar.prefs";
 #define TOOLBAR_PREFSSIZE 1024
 
 /*** Macros *****************************************************************/
@@ -266,7 +265,7 @@ IPTR GetRenderModePage(char *rendermode_name, STRPTR __RenderModeNames[], IPTR _
 
     for (i = 0; i < WP_MAX_RENDER_MODES; i++)
     {
-        if (strcmp(AROS_CSTR(__RenderModeNames[i]), rendermode_name) == 0)
+        if (strcmp(__RenderModeNames[i], rendermode_name) == 0)
         {
             return __DrawModePages[i];
         }
@@ -316,10 +315,10 @@ AROS_UFH3(
 
     GET(_viewSettings_Current->wpedbo_ImageSpecObject, MUIA_Imagedisplay_Spec, &ImageSelector_Spec);
 
-    Image_Spec = AllocVec(strlen(AROS_CSTR(ImageSelector_Spec)) + 1, MEMF_ANY|MEMF_CLEAR);
+    Image_Spec = AllocVec(strlen(ImageSelector_Spec) + 1, MEMF_ANY|MEMF_CLEAR);
     if (Image_Spec)
     {
-        strcpy(Image_Spec, AROS_CSTR(ImageSelector_Spec));
+        strcpy(Image_Spec, ImageSelector_Spec);
         /* This "reloads" the dynamic controls by calling WandererPrefs_Hook_CheckImageFunc */
         SET(_viewSettings_Current->wpedbo_ImageSpecObject, MUIA_Imagedisplay_Spec, Image_Spec);
 
@@ -2107,12 +2106,12 @@ D(bug("[WPEditor] WPEditor_ProccessViewSettingsChunk: Failed to create objects .
         }
     }
 
-    if ((_viewSettings_Node->wpedbo_AdvancedOptionsObject) && (chunk_size > (strlen(AROS_CSTR(_viewSettings_Chunk)) + 1)))
+    if ((_viewSettings_Node->wpedbo_AdvancedOptionsObject) && (chunk_size > (strlen(_viewSettings_Chunk) + 1)))
     {
 D(bug("[WPEditor] WPEditor_ProccessViewSettingsChunk: Chunk has options Tag data ..\n"));
-        UBYTE _viewSettings_TagOffset = ((strlen(AROS_CSTR(_viewSettings_Chunk))  + 1)/4);
+        UBYTE _viewSettings_TagOffset = ((strlen(_viewSettings_Chunk)  + 1)/4);
 
-        if ((_viewSettings_TagOffset * 4) != (strlen(AROS_CSTR(_viewSettings_Chunk))  + 1))
+        if ((_viewSettings_TagOffset * 4) != (strlen(_viewSettings_Chunk)  + 1))
         {
             _viewSettings_TagOffset = (_viewSettings_TagOffset + 1) * 4;
 D(bug("[WPEditor] WPEditor_ProccessViewSettingsChunk: String length unalined - rounding up (length %d, rounded %d) \n", strlen(_viewSettings_Chunk) + 1, _viewSettings_TagOffset ));
@@ -2303,7 +2302,7 @@ D(bug("[WPEditor] Failed to open stream!, returncode %ld!\n", error));
     {
         SETUP_WPEDITOR_INST_DATA;
 
-        if ((strcasecmp(AROS_CSTR(buffer), "True")) == 0)
+        if ((strcasecmp(buffer, "True")) == 0)
         {
             SET(data->wped_cm_ToolbarEnabled, MUIA_Selected, TRUE);
         }
@@ -2509,7 +2508,7 @@ D(bug("[WPEditor] WPEditor__MUIM_PrefsEditor_ExportFH: Write 'screentitle' Wande
 
                 GET(data->wped_s_screentitle, MUIA_String_Contents, &screentitlestr);
 
-                wanderer_chunkdata.wpIFFch_ChunkSize = AROS_LONG2LE(strlen(AROS_CSTR(screentitlestr)) + 1);
+                wanderer_chunkdata.wpIFFch_ChunkSize = AROS_LONG2LE(strlen(screentitlestr) + 1);
 
                 WriteChunkBytes(handle, &wanderer_chunkdata, sizeof(struct WandererPrefsIFFChunkHeader));
                 
@@ -2533,7 +2532,7 @@ D(bug("[WPEditor] WPEditor__MUIM_PrefsEditor_ExportFH: Write 'screentitle' Wande
 
                 GET(data->wped_s_screentitle, MUIA_String_Contents, &screentitlestr);
 D(bug("[WPEditor] WPEditor__MUIM_PrefsEditor_ExportFH: 'screentitle' string to write %s\n", screentitlestr));
-                error = WriteChunkBytes(handle, screentitlestr, strlen(AROS_CSTR(screentitlestr)) + 1);
+                error = WriteChunkBytes(handle, screentitlestr, strlen(screentitlestr) + 1);
 D(bug("[WPEditor] WPEditor__MUIM_PrefsEditor_ExportFH: 'screentitle' string written %s\n", screentitlestr));
 D(bug("[WPEditor] WPEditor__MUIM_PrefsEditor_ExportFH: 'screentitle' Data Chunk | Wrote %d bytes\n", error));
                 if ((error = PopChunk(handle)) != 0)

@@ -22,7 +22,6 @@
 
 /* ansi includes */
 #include <string.h>
-#include <aros/text.h>
 
 /* system includes */
 #include <clib/alib_protos.h>
@@ -81,9 +80,9 @@ static VOID setstr(STRPTR *dest, STRPTR str)
   {
     ULONG len;
 
-    len = strlen(AROS_CSTR(str)) + 1;
+    len = strlen(str) + 1;
     if((*dest = AllocVecShared(len, MEMF_ANY)) != NULL)
-      strlcpy(*dest, AROS_CSTR(str), len);
+      strlcpy(*dest, str, len);
   }
 
   LEAVE();
@@ -492,7 +491,7 @@ static IPTR NBitmap_AskMinMax(struct IClass *cl, Object *obj, struct MUIP_AskMin
       memcpy(&rp, &_screen(obj)->RastPort, sizeof(rp));
 
       SetFont(&rp, _font(obj));
-      TextExtent(&rp, (STRPTR)data->label, strlen(AROS_CSTR(data->label)), &data->labelte);
+      TextExtent(&rp, (STRPTR)data->label, strlen(data->label), &data->labelte);
 
       if(data->width < (uint32)data->labelte.te_Width)
         data->border_horiz += (data->labelte.te_Width - data->width);

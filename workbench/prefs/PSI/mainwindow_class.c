@@ -6,7 +6,6 @@
 */
 
 #include <proto/dos.h>
-#include <aros/text.h>
 #include <proto/alib.h>
 #include <proto/asl.h>
 #include <proto/muimaster.h>
@@ -28,17 +27,17 @@ enum { MEN_OPEN=1, MEN_APPEND, MEN_SAVEAS, MEN_ABOUT, MEN_QUIT, MEN_LASTSAVED, M
 struct NewMenu MainMenu[] =
 {
     { NM_TITLE, (STRPTR)MSG_MENU_PROJECT          , 0 ,0,0,(APTR)0             },
-    { NM_ITEM , (STRPTR)MSG_MENU_PROJECT_OPEN     ,AROS_CONST_STRPTR("O"),0,0,(APTR)MEN_OPEN      },
-    { NM_ITEM , (STRPTR)MSG_MENU_PROJECT_APPEND   ,AROS_CONST_STRPTR("P"),0,0,(APTR)MEN_APPEND    },
-    { NM_ITEM , (STRPTR)MSG_MENU_PROJECT_SAVEAS   ,AROS_CONST_STRPTR("A"),0,0,(APTR)MEN_SAVEAS    },
+    { NM_ITEM , (STRPTR)MSG_MENU_PROJECT_OPEN     ,"O",0,0,(APTR)MEN_OPEN      },
+    { NM_ITEM , (STRPTR)MSG_MENU_PROJECT_APPEND   ,"P",0,0,(APTR)MEN_APPEND    },
+    { NM_ITEM , (STRPTR)MSG_MENU_PROJECT_SAVEAS   ,"A",0,0,(APTR)MEN_SAVEAS    },
     { NM_ITEM , (STRPTR)NM_BARLABEL               , 0 ,0,0,(APTR)0             },
-    { NM_ITEM , (STRPTR)MSG_MENU_PROJECT_ABOUT    ,AROS_CONST_STRPTR("?"),0,0,(APTR)MEN_ABOUT     },
+    { NM_ITEM , (STRPTR)MSG_MENU_PROJECT_ABOUT    ,"?",0,0,(APTR)MEN_ABOUT     },
     { NM_ITEM , (STRPTR)NM_BARLABEL               , 0 ,0,0,(APTR)0             },
-    { NM_ITEM , (STRPTR)MSG_MENU_PROJECT_QUIT     ,AROS_CONST_STRPTR("Q"),0,0,(APTR)MEN_QUIT      },
+    { NM_ITEM , (STRPTR)MSG_MENU_PROJECT_QUIT     ,"Q",0,0,(APTR)MEN_QUIT      },
 
     { NM_TITLE, (STRPTR)MSG_MENU_EDIT             , 0 ,0,0,(APTR)0             },
-    { NM_ITEM , (STRPTR)MSG_MENU_EDIT_LASTSAVED   ,AROS_CONST_STRPTR("L"),0,0,(APTR)MEN_LASTSAVED },
-    { NM_ITEM , (STRPTR)MSG_MENU_EDIT_RESTORE     ,AROS_CONST_STRPTR("R"),0,0,(APTR)MEN_RESTORE   },
+    { NM_ITEM , (STRPTR)MSG_MENU_EDIT_LASTSAVED   ,"L",0,0,(APTR)MEN_LASTSAVED },
+    { NM_ITEM , (STRPTR)MSG_MENU_EDIT_RESTORE     ,"R",0,0,(APTR)MEN_RESTORE   },
 
     { NM_TITLE, (STRPTR)MSG_MENU_SETTINGS         , 0 ,0,0,(APTR)0             },
     { NM_ITEM , (STRPTR)MSG_MENU_SETTINGS_MUI     , 0 ,0,0,(APTR)MEN_MUI       },
@@ -144,7 +143,7 @@ CONST_STRPTR getfilename(Object *win, CONST_STRPTR title, BOOL save)
             if (*req->fr_File)
             {
                 res = buf;
-                stccpy(buf, AROS_CSTR(req->fr_Drawer), sizeof(buf));
+                stccpy(buf, req->fr_Drawer, sizeof(buf));
                 AddPart(buf, req->fr_File, sizeof(buf));
             }
             left   = req->fr_LeftEdge;
@@ -156,7 +155,7 @@ CONST_STRPTR getfilename(Object *win, CONST_STRPTR title, BOOL save)
         set(app, MUIA_Application_Sleep, FALSE);
     }
 
-    return AROS_CONST_STRPTR(res);
+    return res;
 }
 
 /****************************************************************************************/

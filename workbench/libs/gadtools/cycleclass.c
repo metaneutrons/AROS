@@ -6,7 +6,6 @@
  
 
 #include <proto/exec.h>
-#include <aros/text.h>
 #include <exec/libraries.h>
 #include <exec/memory.h>
 #include <proto/dos.h>
@@ -44,7 +43,7 @@ STATIC VOID rendercyclelabel(Class *cl, struct Gadget *gad, STRPTR string,
 {
     UWORD   *pens = ginfo->gi_DrInfo->dri_Pens;
     WORD    x,y,h;
-    int     len = strlen(AROS_CSTR(string));
+    int     len = strlen(string);
 
     SetABPenDrMd(rp, pens[TEXTPEN], pens[BACKGROUNDPEN], JAM1);
     Move(rp,

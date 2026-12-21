@@ -1,12 +1,11 @@
 /*
-    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2016, The AROS Development Team. All rights reserved.
 
     Desc: Main fileof diskfont function AvailFonts()
 */
 
 
 #include "diskfont_intern.h"
-#include <aros/text.h>
 #include <string.h>
 
 #include <aros/debug.h>
@@ -175,14 +174,14 @@ STATIC struct BufferInfo *BufferInfoCreate(STRPTR buffer, LONG bufBytes, BOOL ta
 STATIC VOID BufferInfoAdd(struct BufferInfo *bi, UWORD type, struct TTextAttr *tattr, BOOL tagged, struct DiskfontBase *DiskfontBase)
 {
     if (tagged && tattr->tta_Tags!=NULL)
-        bi->space -= sizeof(struct TAvailFonts) + strlen(AROS_CSTR(tattr->tta_Name))+1 + NumTags(tattr->tta_Tags, DiskfontBase)*sizeof(struct TagItem);
+        bi->space -= sizeof(struct TAvailFonts) + strlen(tattr->tta_Name)+1 + NumTags(tattr->tta_Tags, DiskfontBase)*sizeof(struct TagItem);
     else
-        bi->space -= sizeof(struct AvailFonts) + strlen(AROS_CSTR(tattr->tta_Name))+1;
+        bi->space -= sizeof(struct AvailFonts) + strlen(tattr->tta_Name)+1;
     
     if (bi->space >= 0)
     {
-        bi->endptr -= strlen(AROS_CSTR(tattr->tta_Name))+1;
-        strcpy(bi->endptr, AROS_CSTR(tattr->tta_Name));
+        bi->endptr -= strlen(tattr->tta_Name)+1;
+        strcpy(bi->endptr, tattr->tta_Name);
         
         if (tagged)
         {

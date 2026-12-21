@@ -21,7 +21,6 @@
 ***************************************************************************/
 
 #include <string.h>
-#include <aros/text.h>
 #include <stdlib.h>
 
 #include <proto/dos.h>
@@ -91,7 +90,7 @@ void StringToClipboard(STRPTR str, LONG length)
     // set up the data packet
     sd.sd_Command = SERVER_WRITE;
     sd.sd_String = str;
-    sd.sd_Length = (length > 0) ? length : (LONG)strlen(AROS_CSTR(str));
+    sd.sd_Length = (length > 0) ? length : (LONG)strlen(str);
 
     if(sd.sd_Length > 0)
     {

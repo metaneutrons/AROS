@@ -21,7 +21,6 @@
 ***************************************************************************/
 
 #include <string.h>
-#include <aros/text.h>
 
 #include <clib/alib_protos.h>
 #include <proto/intuition.h>
@@ -71,7 +70,7 @@ void InitConfig(Object *obj, struct InstData *data)
     // don't remember the string from the configuration but copy it
     // with MUI4's realtime prefs the configuration might change upon
     // canceling MUI prefs and hence we would operate on invalid data.
-    strlcpy(data->InactiveBackgroundBuffer, AROS_CSTR((STRPTR)setting), sizeof(data->InactiveBackgroundBuffer));
+    strlcpy(data->InactiveBackgroundBuffer, (STRPTR)setting, sizeof(data->InactiveBackgroundBuffer));
     data->InactiveBackground = data->InactiveBackgroundBuffer;
   }
   else
@@ -82,7 +81,7 @@ void InitConfig(Object *obj, struct InstData *data)
     // don't remember the string from the configuration but copy it
     // with MUI4's realtime prefs the configuration might change upon
     // canceling MUI prefs and hence we would operate on invalid data.
-    strlcpy(data->ActiveBackgroundBuffer, AROS_CSTR((STRPTR)setting), sizeof(data->ActiveBackgroundBuffer));
+    strlcpy(data->ActiveBackgroundBuffer, (STRPTR)setting, sizeof(data->ActiveBackgroundBuffer));
     data->ActiveBackground = data->ActiveBackgroundBuffer;
   }
   else

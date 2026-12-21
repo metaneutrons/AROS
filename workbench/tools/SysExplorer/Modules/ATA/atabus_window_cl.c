@@ -1,10 +1,9 @@
 /*
-    Copyright (C) 2013-2026, The AROS Development Team.
+    Copyright (C) 2013-2019, The AROS Development Team.
     $Id: ata_window_cl.c 51417 2016-01-25 18:10:16Z NicJA $
 */
 
 #include <aros/debug.h>
-#include <aros/text.h>
 
 #define MUIMASTER_YES_INLINE_STDARG
 
@@ -41,6 +40,13 @@ struct ATABusWindow_DATA
 {
     /* Nothing to add */
 };
+
+static inline void SetCheckState(Object *img, OOP_Object *dev, ULONG attr)
+{
+    LONG state = OOP_GET(dev, attr) ? IDS_SELECTED : IDS_NORMAL;
+
+    SET(img, MUIA_Image_State, state);
+}
 
 static Object *ATABusWindow__OM_NEW(Class *cl, Object *self, struct opSet *msg)
 {
@@ -127,14 +133,14 @@ BOOPSI_DISPATCHER_END
 
 int ATABusWindow_Initialize(struct SysexpBase *SysexpBase)
 {
-    struct SysexpATABase *AtaBase = GetBase(AROS_CONST_STRPTR("ATA.Module"));
+    struct SysexpATABase *AtaBase = GetBase("ATA.Module");
     struct MUI_CustomClass *SBWClass;
 
     D(bug("[ata.sysexp] %s: AtaBase @ %p\n", __func__, AtaBase));
 
     if (AtaBase)
     {
-        SBWClass = GetBase(AROS_CONST_STRPTR("StorageBusWindow.Class"));
+        SBWClass = GetBase("StorageBusWindow.Class");
         D(bug("[ata.sysexp] %s: StorageBusWindow.Class @ %p\n", __func__, SBWClass));
         AtaBase->seab_ATABusWindowCLASS = MUI_CreateCustomClass
         (
@@ -162,6 +168,6 @@ int ATABusWindow_Initialize(struct SysexpBase *SysexpBase)
 
 void ATABusWindow_Deinitialize(struct SysexpBase *SysexpBase)
 {
-    struct SysexpATABase *AtaBase = GetBase(AROS_CONST_STRPTR("ATA.Module"));
+    struct SysexpATABase *AtaBase = GetBase("ATA.Module");
     MUI_DeleteCustomClass(AtaBase->seab_ATABusWindowCLASS);
 }

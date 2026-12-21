@@ -63,7 +63,7 @@ static void Serve(struct AccStore *s, struct Transaction *t)
 
 int main(void)
 {
-    SIPTR args[2] = { 0, 0 };
+    IPTR args[2] = { 0, 0 };
     struct RDArgs *rda;
     struct MsgPort *port, *existing;
     struct Entity *me;

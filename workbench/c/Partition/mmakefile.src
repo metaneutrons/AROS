@@ -8,9 +8,6 @@ FILES := main args
 #MM workbench-c-partition : includes linklibs linklibs-ptedit
 
 USER_LDFLAGS := -static
-ifeq ($(AROS_TARGET_ARCH)-$(AROS_TARGET_CPU)-$(AROS_TARGET_BOOTLOADER),pc-x86_64-uefi)
-USER_CPPFLAGS += -DBIOS_BOOT_MIB=0
-endif
 
 %build_prog mmake=workbench-c-partition \
     progname=Partition targetdir=$(AROS_C) \
