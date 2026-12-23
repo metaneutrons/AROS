@@ -3,7 +3,6 @@
 */
 
 #include <stdio.h>
-#include <aros/text.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -12,6 +11,7 @@
 #include <dos/doshunks.h>
 #include <arpa/inet.h>
 
+#include <aros/text.h>
 #include "mkamikeymap.h"
 #include "debug.h"
 

@@ -7,7 +7,6 @@
 #define __USE_XOPEN
 
 #include <string.h>
-#include <aros/text.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -15,6 +14,7 @@
 #include <limits.h>
 #include <ctype.h>
 
+#include <aros/text.h>
 #include "config.h"
 #include "debug.h"
 

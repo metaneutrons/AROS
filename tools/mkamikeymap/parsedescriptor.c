@@ -6,7 +6,6 @@
 */
 
 #include <string.h>
-#include <aros/text.h>
 #include <stdio.h>
 #include <stdlib.h>
 #if !defined(__USE_XOPEN)
@@ -17,6 +16,7 @@
 #include <limits.h>
 #include <ctype.h>
 
+#include <aros/text.h>
 #include "mkamikeymap.h"
 #include "debug.h"
 
