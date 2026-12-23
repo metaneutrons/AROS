@@ -45,10 +45,12 @@
 	if( --numBytes <= 0 )
 	{
 		/* Handle senseless cases */
+		*len = 0;
 		return( NULL );
 	}
 
-	while( TRUE )
+	/* The read of a single char below may use up the last free byte */
+	while( numBytes > 0 )
 	{
 		UBYTE	*ptr;
 		LONG	i, count;
@@ -96,8 +98,16 @@
 		 * for \n\0, in case we read \n.
 		 */
 
-		if( ReadAsync( file, p, 1 ) < 1 )
+		if( ( i = ReadAsync( file, p, 1 ) ) < 1 )
 		{
+			if( i < 0 )
+			{
+				/* Read error */
+				*p = '\0';
+				*len = -1;
+				return( NULL );
+			}
+
 			break;
 		}
 
