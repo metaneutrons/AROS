@@ -37,7 +37,7 @@ typedef struct {
 	ULONG TargetSize;
 } SNPrintfStream;
 
-static APTR SNPrintfPutCh(APTR data, UBYTE c)
+APTR SNPrintfPutCh(APTR data, UBYTE c)
 {
 	SNPrintfStream *s = data;
 	if (s->TargetSize > 0) {
