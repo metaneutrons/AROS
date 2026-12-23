@@ -354,7 +354,7 @@ typedef struct pthread_mutex pthread_mutex_t;
 #ifdef __cplusplus
 #define __PTHREAD_NULL_SEMAPHOREREQUEST {}
 #else
-#define __PTHREAD_NULL_SEMAPHOREREQUEST {0}
+#define __PTHREAD_NULL_SEMAPHOREREQUEST {.sr_Waiter = 0}
 #endif
 #define __PTHREAD_NULL_SEMAPHORE {__PTHREAD_NULL_NODE, 0, __PTHREAD_NULL_MINLIST, __PTHREAD_NULL_SEMAPHOREREQUEST, 0, 0}
 
