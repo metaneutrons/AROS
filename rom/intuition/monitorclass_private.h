@@ -1,5 +1,7 @@
 /* System-private methods and attributes of monitorclass */
 
+#include <intuition/monitorclass.h>
+
 /* Attributes */
 
 #define MA_AROS_PRIVATE             (TAG_USER + 0x00020000)
@@ -17,15 +19,7 @@
 #define MM_SetScreenGamma           0x2405 /* Set screen-specific gamma correction table            */
 #define MM_FindBest3dDepth          0x2406 /* Find best depth with 3D support                       */
 #define MM_Calc3dCapability         0x2407 /* Calculate 3D capability index                         */
-#define MM_GetDisplayBounds         0x2408 /*                                                       */
 #define MM_DisplayToScreenCoords    0x2409 /*                                                       */
-#define MM_ScreenToDisplayCoords    0x240A /*                                                       */
-
-struct msGetDisplayBounds
-{
-    STACKED ULONG                   MethodID;
-    STACKED struct Rectangle        *Bounds;
-};
 
 struct msDisplayToScreenCoords
 {
@@ -35,16 +29,6 @@ struct msDisplayToScreenCoords
     STACKED UWORD                   DispY;
     STACKED UWORD                   *ScrX;
     STACKED UWORD                   *ScrY;
-};
-
-struct msScreenToDisplayCoords
-{
-    STACKED ULONG                   MethodID;
-    STACKED struct Screen           *Screen;
-    STACKED UWORD                   ScrX;
-    STACKED UWORD                   ScrY;
-    STACKED UWORD                   *DispX;
-    STACKED UWORD                   *DispY;
 };
 
 struct msGetCompositionFlags
