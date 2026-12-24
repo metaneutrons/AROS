@@ -1120,8 +1120,14 @@ APTR InternalAllocPooled(APTR poolHeader, IPTR memSize, ULONG flags, struct Trac
     APTR ret = NULL;
     IPTR origSize;
     struct MemHeader *mh;
+    /* What is added to the size below, page alignment included */
+    IPTR overhead = MEMPOOL_WORSTALIGN + MUNGWALL_TOTAL_SIZE + MEMHEADER_TOTAL
+        + mhac_GetCtxSize() + PrivExecBase(SysBase)->PageSize;
 
     D(bug("[exec] InternalAllocPooled(0x%p, %u, 0x%08X), header 0x%p\n", poolHeader, memSize, flags, pool));
+
+    if (memSize > ~(IPTR)0 - overhead)
+        return NULL;
 
     /*
      * Memory blocks allocated from the pool store pointers to the MemHeader they were

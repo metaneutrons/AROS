@@ -13,6 +13,7 @@ EXECPUBLICFILES :=		\
     alert		\
     allocabs		\
     allocmem		\
+    allocsize		\
     allocxxx        \
     childstatus		\
     childwait		\
