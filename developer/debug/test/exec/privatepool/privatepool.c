@@ -672,6 +672,10 @@ static void system_pool(void)
         if (p)
             Deallocate(&f.header, p, a * 3);
         restored(&f);
+        check(nommu_AllocAbs(f.base, (IPTR)-1, &sys) == NULL &&
+              nommu_AllocAbs(f.base + a, -a, &sys) == NULL,
+              "absolute allocation beyond the address range fails");
+        restored(&f);
         check(allocator_alerts == before, "valid NOMMU operations raise no alerts");
         teardown(&f);
     }

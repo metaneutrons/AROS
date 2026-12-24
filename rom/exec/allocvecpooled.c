@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2003-2013, The AROS Development Team. All rights reserved.
+    Copyright (C) 2003-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <aros/libcall.h>
@@ -70,6 +70,10 @@
         IPTR *memory;
 
         if (poolHeader == NULL) return NULL;
+
+        /* There must be room for the stored size */
+        if (memSize > ~(IPTR)0 - sizeof(IPTR))
+            return NULL;
 
         memSize   += sizeof(IPTR);
         memory  = AllocPooled(poolHeader, memSize);

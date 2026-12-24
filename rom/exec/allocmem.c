@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2015, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Allocate some memory
 */
@@ -102,7 +102,8 @@
        size (byteSize) param. So it is possible in FreeMem to check, if freemem size
        matches allocmem size or not.
     */
-    if (PrivExecBase(SysBase)->IntFlags & EXECF_MungWall)
+    if ((PrivExecBase(SysBase)->IntFlags & EXECF_MungWall)
+            && byteSize <= ~(IPTR)0 - MUNGWALL_TOTAL_SIZE)
         byteSize += MUNGWALL_TOTAL_SIZE;
 
     cmhs.cmhs_CurNode                = (struct Node *)SysBase->ex_MemHandlers.mlh_Head;
