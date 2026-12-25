@@ -40,9 +40,9 @@ static void bthci_fail_list(struct MinList *list, BYTE error)
     }
 }
 
-/* Copy a packet without its H4 type byte into a waiting read request. */
-static void bthci_complete_read(struct IOBTHCIReq *ioreq,
-                                const UBYTE *packet, ULONG length)
+/* Copy a packet without its H4 type byte into a read request. */
+static void bthci_fill_read(struct IOBTHCIReq *ioreq,
+                            const UBYTE *packet, ULONG length)
 {
     ULONG body = length - 1;
 
@@ -55,7 +55,53 @@ static void bthci_complete_read(struct IOBTHCIReq *ioreq,
     }
     if (ioreq->iobt_Data && ioreq->iobt_Actual)
         CopyMem((APTR)(packet + 1), ioreq->iobt_Data, ioreq->iobt_Actual);
+}
+
+static void bthci_complete_read(struct IOBTHCIReq *ioreq,
+                                const UBYTE *packet, ULONG length)
+{
+    bthci_fill_read(ioreq, packet, length);
     ReplyMsg(&ioreq->iobt_Req.io_Message);
+}
+
+/* Caller holds qlock. */
+static void bthci_backlog_add(struct esphostedbthci_unit *unit,
+                              const UBYTE *packet, ULONG length)
+{
+    struct esphostedbthci_packet *item = NULL;
+
+    if (unit->backlog_count < BTHCI_ACL_BACKLOG_MAX)
+        item = AllocVec(sizeof(*item) + length, MEMF_PUBLIC);
+    if (!item) {
+        if (unit->dropped_acl++ == 0)
+            bug("[BTHCI] ACL packet dropped, nobody reads\n");
+        return;
+    }
+    item->length = length;
+    CopyMem((APTR)packet, item->bytes, length);
+    AddTail((struct List *)&unit->backlog, (struct Node *)&item->node);
+    ++unit->backlog_count;
+}
+
+/* Caller holds qlock. */
+static struct esphostedbthci_packet *
+bthci_backlog_take(struct esphostedbthci_unit *unit)
+{
+    struct esphostedbthci_packet *item =
+        (struct esphostedbthci_packet *)RemHead((struct List *)&unit->backlog);
+
+    if (item)
+        --unit->backlog_count;
+    return item;
+}
+
+/* Caller holds qlock. */
+static void bthci_backlog_flush(struct esphostedbthci_unit *unit)
+{
+    struct esphostedbthci_packet *item;
+
+    while ((item = bthci_backlog_take(unit)))
+        FreeVec(item);
 }
 
 /* Owner task, under the resource's client_lock. */
@@ -100,7 +146,7 @@ static void bthci_cb_packet(APTR client, const UBYTE *packet, ULONG length)
         if (ioreq)
             bthci_complete_read(ioreq, packet, length);
         else
-            ++unit->dropped_acl;    /* nobody reading, as on USB */
+            bthci_backlog_add(unit, packet, length);
     }
     ReleaseSemaphore(&unit->qlock);
 }
@@ -149,6 +195,7 @@ static void bthci_cb_stopped(APTR client)
     unit->ready = FALSE;
     unit->stopped = TRUE;
     bthci_fail_list(&unit->writes, BTIOERR_BTOFFLINE);
+    bthci_backlog_flush(unit);
     bthci_wake_waiter(unit);
     ReleaseSemaphore(&unit->qlock);
 }
@@ -168,9 +215,10 @@ static int GM_UNIQUENAME(Init)(LIBBASETYPEPTR base)
 }
 
 /*
- * One unit for the one controller. It is created and attached on the first
- * open and kept: the resource's callbacks may run at any time, so the unit
- * must outlive every close. Close only drops the caller's requests.
+ * One unit for the one controller. It is created on the first open and kept.
+ * It is attached to the resource only while somebody has the device open: the
+ * resource runs the C6 controller for an attached client and switches it off
+ * otherwise.
  */
 static struct esphostedbthci_unit *bthci_unit_get(LIBBASETYPEPTR base)
 {
@@ -184,11 +232,25 @@ static struct esphostedbthci_unit *bthci_unit_get(LIBBASETYPEPTR base)
     NEWLIST(&unit->unit.unit_MsgPort.mp_MsgList);
     NEWLIST((struct List *)&unit->events);
     NEWLIST((struct List *)&unit->acl);
+    NEWLIST((struct List *)&unit->backlog);
     NEWLIST((struct List *)&unit->writes);
     NEWLIST((struct List *)&unit->listeners);
     InitSemaphore(&unit->qlock);
     base->unit = unit;
     return unit;
+}
+
+/* Caller holds base->lock and not qlock: detach waits for a running callback,
+ * and callbacks take qlock. None runs after it returns. */
+static void bthci_unit_detach(struct esphostedbthci_unit *unit)
+{
+    unit->radio->hci_detach(unit->radio, unit);
+    ObtainSemaphore(&unit->qlock);
+    unit->attached = FALSE;
+    unit->ready = FALSE;
+    unit->stopped = FALSE;
+    bthci_backlog_flush(unit);
+    ReleaseSemaphore(&unit->qlock);
 }
 
 /* Wait until the C6 transport is up, or the radio has ended. The resource
@@ -250,6 +312,8 @@ static int GM_UNIQUENAME(Open)(LIBBASETYPEPTR base, struct IOBTHCIReq *ioreq,
         ok = bthci_wait_ready(unit);
         if (ok)
             ++unit->opens;
+        else if (unit->opens == 0)
+            bthci_unit_detach(unit);    /* the next open tries again */
     }
     ReleaseSemaphore(&base->lock);
 
@@ -279,6 +343,7 @@ static int GM_UNIQUENAME(Close)(LIBBASETYPEPTR base, struct IOBTHCIReq *ioreq)
                         RemHead((struct List *)&unit->listeners)))
                 FreeVec(listener);
             ReleaseSemaphore(&unit->qlock);
+            bthci_unit_detach(unit);
         }
         ReleaseSemaphore(&base->lock);
     }
@@ -341,12 +406,23 @@ static LONG bthci_request(struct esphostedbthci_unit *unit,
                           struct IOBTHCIReq *ioreq)
 {
     struct esphostedbthci_listener *listener;
+    struct esphostedbthci_packet *item;
     struct MinNode *node;
-    struct MinList *queue;
 
     switch (ioreq->iobt_Req.io_Command) {
     case BTCMD_QUERYDEVICE:
         bthci_query(ioreq);
+        return 0;
+
+    /* bluetooth.library flushes before it closes the device and then waits
+     * for all its requests to come back. */
+    case CMD_FLUSH:
+        ObtainSemaphore(&unit->qlock);
+        bthci_fail_list(&unit->events, IOERR_ABORTED);
+        bthci_fail_list(&unit->acl, IOERR_ABORTED);
+        bthci_fail_list(&unit->writes, IOERR_ABORTED);
+        bthci_backlog_flush(unit);
+        ReleaseSemaphore(&unit->qlock);
         return 0;
 
     case BTCMD_WRITEHCI:
@@ -371,14 +447,24 @@ static LONG bthci_request(struct esphostedbthci_unit *unit,
         return -1;
 
     case BTCMD_READEVENT:
-    case BTCMD_READACL:
-        queue = ioreq->iobt_Req.io_Command == BTCMD_READEVENT ?
-            &unit->events : &unit->acl;
         ObtainSemaphore(&unit->qlock);
-        AddTail((struct List *)queue,
+        AddTail((struct List *)&unit->events,
                 (struct Node *)&ioreq->iobt_Req.io_Message.mn_Node);
         ReleaseSemaphore(&unit->qlock);
         return -1;
+
+    case BTCMD_READACL:
+        ObtainSemaphore(&unit->qlock);
+        item = bthci_backlog_take(unit);
+        if (!item)
+            AddTail((struct List *)&unit->acl,
+                    (struct Node *)&ioreq->iobt_Req.io_Message.mn_Node);
+        ReleaseSemaphore(&unit->qlock);
+        if (!item)
+            return -1;
+        bthci_fill_read(ioreq, item->bytes, item->length);
+        FreeVec(item);
+        return 0;
 
     case BTCMD_ADDMSGPORT:
         listener = AllocVec(sizeof(*listener), MEMF_PUBLIC | MEMF_CLEAR);
