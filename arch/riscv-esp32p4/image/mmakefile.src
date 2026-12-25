@@ -87,6 +87,8 @@ WB_THEME     := AROSDefault
 # class and the preferences that pair devices
 BASE_BT_C    := AddBTClasses AddBTHardware BTCtrl BTDevLister BTErrorLog \
                 BTStackLoader
+BUILD_BLUETOOTH := $(if $(filter ab,$(P4_FLASH_LAYOUT)),$(if $(filter sd,$(P4_SYSTEM_VOLUME)),1))
+#MM- kernel-basevolume-esp32p4-riscv : kernel-bluetooth-esp32p4-riscv
 BUILD_DESKTOP := $(if $(filter sd,$(P4_SYSTEM_VOLUME)),1,$(if $(filter factory,$(P4_FLASH_LAYOUT)),1))
 
 # Network drivers
@@ -130,8 +132,6 @@ ifeq ($(P4_FLASH_LAYOUT),ab)
 ifeq ($(P4_SYSTEM_VOLUME),sd)
 # The 64 MB card keeps the everyday commands above
 BASE_C += FlashDeploy Run WirelessManager
-BUILD_BLUETOOTH := 1
-#MM- kernel-basevolume-esp32p4-riscv : kernel-bluetooth-esp32p4-riscv
 else
 BASE_C := Assign Copy Delete FlashDeploy Info List MakeDir Reboot Run scp Type
 endif
@@ -269,11 +269,12 @@ endif
 	@# Debug information alone would not fit the volume; the symbols the
 	@# loader relocates against stay
 	@for f in $(BASESTAGE)/C/* $(BASESTAGE)/Libs/* \
+	          $(BASESTAGE)/Classes/Bluetooth/* $(BASESTAGE)/Devs/Bluetooth/* \
+	          $(BASESTAGE)/Prefs/Bluetooth \
 	          $(BASESTAGE)/Devs/Networks/* \
 	          $(BASESTAGE)/Classes/Zune/* $(BASESTAGE)/Classes/DataTypes/* \
 	          $(BASESTAGE)/System/Wanderer/Wanderer \
-	          $(BASESTAGE)/Classes/Bluetooth/* $(BASESTAGE)/Devs/Bluetooth/* \
-	          $(BASESTAGE)/Prefs/Touchscreen $(BASESTAGE)/Prefs/Bluetooth ; do \
+	          $(BASESTAGE)/Prefs/Touchscreen ; do \
 	    [ -f $$f ] || continue ; \
 	    $(TARGET_STRIP) --strip-debug $$f || exit 1 ; \
 	done
