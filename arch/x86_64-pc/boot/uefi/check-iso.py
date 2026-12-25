@@ -9,17 +9,40 @@ import sys
 import tempfile
 
 
-def check_native(iso, base, fat, report):
+def check_partitions(iso, report, fat):
+    # Partition 1 names the ISO 9660 filesystem, partition 2 the EFI files.
+    found = {int(n): (int(kind, 16), int(start), int(size)) for n, kind, start, size in re.findall(
+        r"MBR partition\s*:\s*(\d+)\s+0x\w+\s+(0x\w+)\s+(\d+)\s+(\d+)", report)}
+    if set(found) != {1, 2} or found[1][:2] != (0xCD, 64) or found[2][0] != 0xEF:
+        raise ValueError(f"Unexpected partition table: {found}")
     # The USB firmware must see the same ESP as the CD firmware.
-    esp = re.search(r"GPT start and size\s*:\s*2\s+(\d+)\s+(\d+)", report)
-    if not esp or int(esp[2]) * 512 != fat.stat().st_size:
-        raise ValueError("Missing or incorrectly sized GPT EFI partition")
+    image = re.search(r"El Torito boot img\s*:\s*\d+\s+UEFI\s+y\s+none\s+\S+\s+\S+\s+(\d+)\s+(\d+)",
+                      report)
+    if not image or (int(image[2]) * 4, int(image[1])) != found[2][1:]:
+        raise ValueError("EFI partition differs from the El Torito image")
     with Path(iso).open("rb") as stream:
-        if any(stream.read(440)):
+        stream.seek((64 + 16 * 4) * 512)
+        if stream.read(6) != b"\x01CD001":
+            raise ValueError("Missing volume descriptor in the ISO 9660 partition")
+        # macOS finds the filesystem through the Apple partition map.
+        stream.seek(0)
+        if stream.read(4) != b"ER\x08\x00":
+            raise ValueError("Missing Apple driver descriptor")
+        stream.seek(2 * 2048)
+        entry = stream.read(80)
+        if entry[:2] != b"PM" or entry[8:12] != b"\0\0\0\x10" \
+                or entry[48:].rstrip(b"\0") != b"CD_ROM_Mode_2_Form_1":
+            raise ValueError("Unexpected Apple partition map")
+        stream.seek(found[2][1] * 512)
+        fat.write_bytes(stream.read(found[2][2] * 512))
+
+
+def check_native(iso, base):
+    with Path(iso).open("rb") as stream:
+        # The first eight bytes hold the driver descriptor of the Apple map.
+        stream.seek(8)
+        if any(stream.read(432)):
             raise ValueError("Unexpected MBR boot code")
-        stream.seek(int(esp[1]) * 512)
-        if stream.read(fat.stat().st_size) != fat.read_bytes():
-            raise ValueError("GPT partition differs from the El Torito image")
     paths = subprocess.check_output(
         base + ["-find", "/", "-exec", "echo"], stderr=subprocess.DEVNULL, text=True,
     )
@@ -62,21 +85,21 @@ def check(iso, directory, native, installed=None, before=None):
         raise ValueError("Missing x86_64 boot signature")
     fat = directory / "efi.img"
     result = subprocess.run(
-        base + ["-report_el_torito", "plain", "-report_system_area", "plain",
-                "-extract", "/efi.img", fat],
+        base + ["-report_el_torito", "plain", "-report_system_area", "plain"],
         check=True, capture_output=True, text=True,
     )
     entries = dict(re.findall(r"El Torito boot img\s*:\s*(\d+)\s+(BIOS|UEFI)\s+y\b",
                               result.stdout))
     paths = dict(re.findall(r"El Torito img path\s*:\s*(\d+)\s+(\S+)", result.stdout))
-    expected = {"UEFI": "/efi.img"}
+    expected = {"UEFI": None}
     if not native:
         expected["BIOS"] = "/boot/grub/i386-pc/grub2_eltorito"
     count = result.stdout.count("El Torito boot img")
     if count != len(expected) or {fw: paths.get(i) for i, fw in entries.items()} != expected:
         raise ValueError(f"Unexpected boot catalog, expected {expected}")
+    check_partitions(iso, result.stdout, fat)
     if native:
-        check_native(iso, base, fat, result.stdout)
+        check_native(iso, base)
 
     def iso_file(name):
         target = directory / "readback"

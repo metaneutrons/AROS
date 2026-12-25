@@ -58,21 +58,25 @@ mcopy -s -i "$fat" "$work/esp/"* ::/
 # Only the hybrid variant needs a BIOS entry and executable MBR.
 # Exclude stale legacy files if a previous build used the same tree.
 if [ -n "$bios" ]; then
-    set -- --grub2-mbr "$tree/${bios%/*}/boot_hybrid.img" \
+    set -- --grub2-mbr "$tree/${bios%/*}/boot_hybrid.img" --mbr-force-bootable \
         -c boot.catalog -b "$bios" -no-emul-boot -boot-load-size 4 \
         -boot-info-table --grub2-boot-info -eltorito-alt-boot
 else
     set -- -c boot.catalog -m "$tree/boot/grub" -m "$tree/boot/*/bootstrap*" \
         -m "$tree/C/Install-grub" -m "$tree/C/Install-grub2"
 fi
+# The MBR names both filesystems. Partition 1 is ISO 9660 with its own
+# volume descriptors, partition 2 the FAT image of the UEFI boot entry.
 "$xorriso" -as mkisofs -o "$work/live.iso" \
     -V "AROS Live CD" -publisher "The AROS Dev Team" \
     -p "The AROS Dev Team (www.aros.org)" -sysid AROS-x86_64-pc \
     -allow-leading-dots -iso-level 4 -l -J -r \
-    "$@" -e efi.img -no-emul-boot \
-    -efi-boot-part --efi-boot-image \
+    -partition_offset 16 -iso_mbr_part_type 0xcd \
+    -append_partition 2 0xef "$fat" \
+    "$@" -e --interval:appended_partition_2:all:: -no-emul-boot \
     -m "$tree/efi" -m "$tree/EFI" -m "$tree/efi.img" \
-    -graft-points "/=$tree" "/efi.img=$fat" \
+    -graft-points "/=$tree" \
     "/EFI=$work/esp/EFI" "/aros.cfg=$work/esp/aros.cfg" \
     "/EFI/AROS/BOOTX64.EFI=$work/shared.efi"
+sh "$src/../iso/apple-map.sh" "$work/live.iso"
 mv -f "$work/live.iso" "$output"

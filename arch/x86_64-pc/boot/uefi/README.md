@@ -44,8 +44,9 @@ done
 
 The boot target builds the PC kernel packages without the 32-bit
 Multiboot bootstrap or GRUB. The ISO target compiles BOOTX64.EFI
-and creates one UEFI El Torito entry. The GPT protective MBR has
-no boot code. Write the same image to optical media or a USB stick.
+and creates one UEFI El Torito entry. The MBR has no boot code.
+Write the same image to optical media or a USB stick. Alternatively
+format a stick as FAT and copy the contents of the image onto it.
 DOS checks the x86_64 signature in `AROS.boot` at the volume root.
 
 ### Installing the UEFI-only build on a blank QEMU disk
@@ -122,8 +123,9 @@ The default PC build still uses the original GRUB recipe.
 
 ### Image layout and tests
 
-The UEFI entry uses a 16 MiB FAT image, also exposed as the EFI system
-partition in the GPT. The ISO and FAT roots contain matching copies of
+The UEFI entry uses a 16 MiB FAT image. The MBR lists it as partition 2
+with type 0xEF. Partition 1 has type 0xCD and holds the ISO 9660
+filesystem with its own volume descriptors. The ISO and FAT roots contain matching copies of
 `EFI/BOOT/BOOTX64.EFI` and `aros.cfg`. The ISO recipe generates the
 kernel and module paths in each entry from `../modules.default` in the
 same order as GRUB. It stages the files outside the shared AROS tree.
@@ -155,12 +157,9 @@ and SeaBIOS with only the selected medium and checks the startup
 marker, loader identity reported by ShowConfig and Workbench version.
 The USB disk uses a temporary write overlay.
 
-For USB boot, the mass-storage class must recognize the hybrid disk
-as a whole-device CD filesystem. The GPT exposes the firmware partition
-but it contains only boot files. The probe expects 512-byte sectors,
-the xorriso Gap0 mapping at LBA 64, the AROS Live CD volume identifier
-and an El Torito boot record. A different partition layout requires
-retesting this path.
+On a USB disk the mass-storage class mounts partition 1 with the CD
+filesystem and AROS finds `SYS:` there. macOS reads the small Apple
+partition map next to the MBR and opens the image with a double click.
 
 ## Standalone build and run
 
