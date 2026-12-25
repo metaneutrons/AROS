@@ -22,6 +22,12 @@ If EXISTS C:WirelessManager
     EndIf
 EndIf
 
+; Bluetooth keyboards and mice.  In the background: opening the controller
+; waits until the ESP32-C6 is up
+If EXISTS S:Bluetooth-Startup
+    Run >NIL: QUIET Execute S:Bluetooth-Startup
+EndIf
+
 ; The desktop, if the volume carries it
 If EXISTS SYS:System/Wanderer/Wanderer
     Assign LIBS: SYS:Classes ADD

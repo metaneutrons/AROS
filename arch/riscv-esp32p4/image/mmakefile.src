@@ -83,6 +83,12 @@ BASE_WB_LIBS := asl.library coolimages.library cybergraphics.library \
                 png.library z1.library
 BASE_WB_C    := AddDataTypes IPrefs
 WB_THEME     := AROSDefault
+# Bluetooth LE keyboards and mice through the ESP32-C6: the stack, its HID
+# class and the preferences that pair devices
+BASE_BT_C    := AddBTClasses AddBTHardware BTCtrl BTDevLister BTErrorLog \
+                BTStackLoader
+BUILD_BLUETOOTH := $(if $(filter 1,$(P4_WIFI)),$(if $(filter sd,$(P4_SYSTEM_VOLUME)),1))
+#MM- kernel-basevolume-esp32p4-riscv : kernel-bluetooth-esp32p4-riscv
 BUILD_DESKTOP := $(if $(filter sd,$(P4_SYSTEM_VOLUME)),1,$(if $(filter factory,$(P4_FLASH_LAYOUT)),1))
 
 # Network drivers
@@ -184,6 +190,21 @@ ifeq ($(BUILD_DESKTOP),1)
 	@$(CP) -r $(SRCDIR)/images/Themes/$(WB_THEME) \
 	    $(BASESTAGE)/Prefs/Presets/Themes/
 endif
+ifeq ($(BUILD_BLUETOOTH),1)
+	@for f in $(BASE_BT_C) ; do \
+	    $(CP) $(AROSDIR)/C/$$f $(BASESTAGE)/C/$$f || exit 1 ; \
+	done
+	@$(MKDIR) -p $(BASESTAGE)/Classes/Bluetooth $(BASESTAGE)/Devs/Bluetooth \
+	    $(BASESTAGE)/Prefs
+	@$(CP) $(AROSDIR)/Libs/bluetooth.library $(BASESTAGE)/Libs/
+	@$(CP) $(AROSDIR)/Classes/Bluetooth/bthid.class \
+	    $(BASESTAGE)/Classes/Bluetooth/
+	@$(CP) $(AROSDIR)/Devs/Bluetooth/esphostedbthci.device \
+	    $(BASESTAGE)/Devs/Bluetooth/
+	@$(CP) $(AROSDIR)/Prefs/Bluetooth \
+	    $(SRCDIR)/rom/bluetooth/prefs/Bluetooth.info $(BASESTAGE)/Prefs/
+	@$(CP) $(SRCDIR)/$(CURDIR)/content/S/Bluetooth-Startup $(BASESTAGE)/S/
+endif
 	@for f in $(BASE_NET) ; do \
 	    $(MKDIR) -p $(BASESTAGE)/`dirname $$f` && \
 	    $(CP) $(AROSDIR)/$$f $(BASESTAGE)/$$f || exit 1 ; \
@@ -254,6 +275,8 @@ endif
 	@# Debug information alone would not fit the volume; the symbols the
 	@# loader relocates against stay
 	@for f in $(BASESTAGE)/C/* $(BASESTAGE)/Libs/* \
+	          $(BASESTAGE)/Classes/Bluetooth/* $(BASESTAGE)/Devs/Bluetooth/* \
+	          $(BASESTAGE)/Prefs/Bluetooth \
 	          $(BASESTAGE)/Devs/Networks/* \
 	          $(BASESTAGE)/Classes/Zune/* $(BASESTAGE)/Classes/DataTypes/* \
 	          $(BASESTAGE)/System/Wanderer/Wanderer \
