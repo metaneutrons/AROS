@@ -25,7 +25,21 @@
  * queued, the owner is woken, and the request is replied when the owner has
  * sent it from the service callback. Events and ACL data arrive in the owner
  * task and are copied into waiting read requests there.
+ *
+ * One SDIO read can deliver more ACL packets than the host stack has reads
+ * outstanding. Dropping one of them loses, for example, the report that
+ * releases a key, so packets without a read wait in a bounded backlog.
  */
+
+/* As many packets as the resource queues for one SDIO read, twice. */
+#define BTHCI_ACL_BACKLOG_MAX 64
+
+struct esphostedbthci_packet
+{
+    struct MinNode node;
+    ULONG length;               /* with the H4 type byte */
+    UBYTE bytes[];
+};
 
 struct esphostedbthci_unit
 {
@@ -37,6 +51,10 @@ struct esphostedbthci_unit
     struct SignalSemaphore qlock;
     struct MinList events;
     struct MinList acl;
+    /* ACL packets nobody has read yet, oldest first. Not empty only while
+     * the acl list above is. */
+    struct MinList backlog;
+    ULONG backlog_count;
     struct MinList writes;
     struct MinList listeners;
     BOOL attached;
