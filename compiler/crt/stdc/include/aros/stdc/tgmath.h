@@ -1,7 +1,7 @@
 #ifndef _STDC_TGMATH_H_
 //#define _STDC_TGMATH_H_
 /*
-    Copyright © 2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 2020-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     Standard C Library: Unary functions defined for real and complex values..
