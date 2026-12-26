@@ -445,10 +445,12 @@ int Read_From_Drive
                 int p_number_of_sectors
         )
 {
+    ULONG sector = p_cd->global->g_start_sector + (ULONG) p_sector;
+
     p_cd->scsireq->io_Length   = 2048 * p_number_of_sectors;
     p_cd->scsireq->io_Data     = (APTR) p_buf;
-    p_cd->scsireq->io_Offset   = (ULONG) p_sector << 11;
-    p_cd->scsireq->io_Actual   = (ULONG) p_sector >> 21;
+    p_cd->scsireq->io_Offset   = sector << 11;
+    p_cd->scsireq->io_Actual   = sector >> 21;
     p_cd->scsireq->io_Command  = p_cd->scsireq->io_Actual ? TD_READ64 : CMD_READ;
 
     D(bug("[CDVDFS]\tAccessing sectors %ld:%ld\n", (long)p_sector, (long)p_number_of_sectors));
