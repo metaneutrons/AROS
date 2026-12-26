@@ -663,12 +663,6 @@ BOOL FNAME_DEV(SetupChannel)(struct USB2OTGUnit *otg_Unit, int chan)
 
     wr32le(USB2OTG_CHANNEL_REG(chan, CHARBASE), reg);
 
-    /* Large unaligned buffers must be chunked through the bounce buffer.
-     * Alignment criterion is 64 bytes (cache line) so per-buffer cache
-     * flush doesn't drag in adjacent unrelated data on line boundaries. */
-    if (buffer != NULL && usb2otg_dma_unaligned((IPTR)buffer) && xfer_size > DMA_BOUNCE_SIZE)
-        xfer_size = DMA_BOUNCE_SIZE;
-
     /* Get packet count and adjust this and the transfer size */
     if (xfer_size > (1 << (otg_Unit->hu_XferSizeWidth - 1)))
         xfer_size = 1 << (otg_Unit->hu_XferSizeWidth - 1);
@@ -678,6 +672,12 @@ BOOL FNAME_DEV(SetupChannel)(struct USB2OTGUnit *otg_Unit, int chan)
     {
         pkt_count = (1 << (otg_Unit->hu_PktSizeWidth)) - 1;
         xfer_size = pkt_count * req->iouh_MaxPktSize;
+    }
+    /* Large transfers that must not touch the lines at their ends */
+    if (buffer != NULL && xfer_size > DMA_BOUNCE_SIZE)
+    {
+        xfer_size = usb2otg_dma_clip(buffer, xfer_size, req->iouh_MaxPktSize, direction);
+        pkt_count = (xfer_size + req->iouh_MaxPktSize - 1) / req->iouh_MaxPktSize;
     }
 
     /* Setup the size, PID, packet count and length. */
@@ -1119,11 +1119,7 @@ int FNAME_DEV(AdvanceChannel)(struct USB2OTGUnit *otg_Unit, int chan)
 
         wr32le(USB2OTG_CHANNEL_REG(chan, CHARBASE), reg);
 
-        /* Get packet count and adjust this and the transfer size.
-         * 64-byte cache-line alignment criterion — see SetupChannel. */
-        if (buffer != NULL && usb2otg_dma_unaligned((IPTR)buffer) && xfer_size > DMA_BOUNCE_SIZE)
-            xfer_size = DMA_BOUNCE_SIZE;
-
+        /* Get packet count and adjust this and the transfer size. */
         if (xfer_size > (1 << (otg_Unit->hu_XferSizeWidth - 1)))
             xfer_size = 1 << (otg_Unit->hu_XferSizeWidth - 1);
 
@@ -1136,6 +1132,11 @@ int FNAME_DEV(AdvanceChannel)(struct USB2OTGUnit *otg_Unit, int chan)
         {
             pkt_count = (1 << (otg_Unit->hu_PktSizeWidth)) - 1;
             xfer_size = pkt_count * req->iouh_MaxPktSize;
+        }
+        if (buffer != NULL && xfer_size > DMA_BOUNCE_SIZE)
+        {
+            xfer_size = usb2otg_dma_clip(buffer, xfer_size, req->iouh_MaxPktSize, direction);
+            pkt_count = (xfer_size + req->iouh_MaxPktSize - 1) / req->iouh_MaxPktSize;
         }
 
         /* Size/PID/PktCnt. */

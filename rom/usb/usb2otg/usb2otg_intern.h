@@ -120,6 +120,13 @@ static inline BOOL usb2otg_wait_ahb_idle(int timeout, const char *where)
 }
 
 /*
+ * Per-channel DMA bounce buffers for unaligned transfers. DWC2 DMA
+ * on BCM2835/2837 requires DWORD-aligned addresses. Sized to fit a
+ * typical AROS 16 KB SCSI WRITE cluster (8 chans x 16 KB = 128 KB).
+ */
+#define DMA_BOUNCE_SIZE (16 * 1024)
+
+/*
  * Cache maintenance ahead of and after a DMA write to memory. It covers
  * whole pl_DmaAlign units, which every buffer the core writes to owns:
  * the arming code bounces the ones that do not.
@@ -143,6 +150,28 @@ static inline UBYTE *usb2otg_dma_round(APTR buf)
     ULONG align = usb2otg_platform.pl_DmaAlign;
 
     return (UBYTE *)(((IPTR)buf + align - 1) & ~((IPTR)align - 1));
+}
+
+/*
+ * How much of a transfer larger than DMA_BOUNCE_SIZE to arm at once. From
+ * an unaligned address it goes in pieces the bounce buffer holds. An IN
+ * that starts aligned but does not end so goes direct up to its last
+ * boundary; the rest, small enough to bounce, follows.
+ */
+static inline ULONG usb2otg_dma_clip(APTR buf, ULONG size, ULONG mps, BOOL in)
+{
+    ULONG unit = usb2otg_platform.pl_DmaAlign;
+
+    if (usb2otg_dma_unaligned((IPTR)buf))
+        return DMA_BOUNCE_SIZE;
+    if (!in || !usb2otg_dma_unaligned(size))
+        return size;
+    /* Bulk packet sizes are powers of two; nothing else is this large */
+    if (mps & (mps - 1))
+        return DMA_BOUNCE_SIZE;
+    if (mps > unit)
+        unit = mps;
+    return size & ~(unit - 1);
 }
 
 /* The address the core's bus master sees. */
@@ -383,13 +412,6 @@ struct USB2OTGUnit
         UBYTE               hc_TraceCount;    /* ctrl-split IRQ events since SetupChannel */
         UBYTE               hc_TraceAnom;     /* anomalous events logged for this submission */
     }                   hu_Channel[8];
-
-/*
- * Per-channel DMA bounce buffers for unaligned transfers. DWC2 DMA
- * on BCM2835/2837 requires DWORD-aligned addresses. Sized to fit a
- * typical AROS 16 KB SCSI WRITE cluster (8 chans x 16 KB = 128 KB).
- */
-#define DMA_BOUNCE_SIZE (16 * 1024)
 
 //    struct IOUsbHWReq * hu_InProgressXFer[8];
 //    ULONG               hu_InProgressXFerSize[8];
