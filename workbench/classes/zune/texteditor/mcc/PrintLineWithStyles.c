@@ -191,11 +191,11 @@ LONG PrintLine(struct InstData *data, LONG x, struct line_node *line, LONG line_
       if(startx < x+c_length && stopx > x)
       {
         if(startx > x)
-          blockstart = TextLengthNew(&data->tmprp, text+x, startx-x, data->TabSizePixels);
+          blockstart = TextLengthNew(&data->tmprp, AROS_CSTR(text+x), startx-x, data->TabSizePixels);
         else
           startx = x;
 
-        blockwidth = ((stopx >= c_length+x) ? _mwidth(data->object)-(blockstart+flow) : TextLengthNew(&data->tmprp, text+startx, stopx-startx, data->TabSizePixels));
+        blockwidth = ((stopx >= c_length+x) ? _mwidth(data->object)-(blockstart+flow) : TextLengthNew(&data->tmprp, AROS_CSTR(text+startx), stopx-startx, data->TabSizePixels));
       }
       else if(isFlagClear(data->flags, FLG_ReadOnly) &&
               isFlagClear(data->flags, FLG_Ghosted) &&
@@ -206,7 +206,7 @@ LONG PrintLine(struct InstData *data, LONG x, struct line_node *line, LONG line_
               (isFlagSet(data->flags, FLG_Active) || data->inactiveCursor == TRUE))
       {
         cursor = TRUE;
-        blockstart = TextLengthNew(&data->tmprp, text+x, data->CPos_X-x, data->TabSizePixels);
+        blockstart = TextLengthNew(&data->tmprp, AROS_CSTR(text+x), data->CPos_X-x, data->TabSizePixels);
 
         // calculate the cursor width
         // if it is set to 6 then we should find out how the width of the current char is
@@ -361,14 +361,14 @@ LONG PrintLine(struct InstData *data, LONG x, struct line_node *line, LONG line_
       if(maxwidth > 0)
       {
         // calculate how many character really fit in the remaining space
-        ULONG fitting = TextFitNew(rp, text+x, p_length, &te, NULL, 1, maxwidth, data->fontheight, data->TabSizePixels);
+        ULONG fitting = TextFitNew(rp, AROS_CSTR(text+x), p_length, &te, NULL, 1, maxwidth, data->fontheight, data->TabSizePixels);
 
         if(fitting > 0)
         {
           if(text[x+fitting-1] < ' ')
-            TextNew(rp, text+x, fitting-1, data->TabSizePixels);
+            TextNew(rp, AROS_CSTR(text+x), fitting-1, data->TabSizePixels);
           else
-            TextNew(rp, text+x, fitting, data->TabSizePixels);
+            TextNew(rp, AROS_CSTR(text+x), fitting, data->TabSizePixels);
         }
 
         // adjust the available horizontal pixel space

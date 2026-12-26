@@ -143,7 +143,7 @@ IPTR mClearText(struct IClass *cl, Object *obj, UNUSED Msg msg)
 
   if((newcontents = AllocVecPooled(data->mypool, sizeof(struct line_node))) != NULL)
   {
-    if(Init_LineNode(data, newcontents, "\n") == TRUE)
+    if(Init_LineNode(data, newcontents, AROS_CONST_STRPTR("\n")) == TRUE)
     {
       if(isFlagClear(data->flags, FLG_ReadOnly) && data->maxUndoSteps != 0)
       {
@@ -328,7 +328,7 @@ IPTR mInputTrigger(struct IClass *cl, Object *obj, UNUSED Msg msg)
         OffsetToLines(data, data->CPos_X, data->actualline, &pos);
         flow = FlowSpace(data, data->actualline->line.Flow, &data->actualline->line.Contents[pos.bytes]);
 
-        if(MouseX <= _mleft(obj)+flow+TextLengthNew(&data->tmprp, &data->actualline->line.Contents[pos.bytes], pos.extra-pos.bytes-1, data->TabSizePixels))
+        if(MouseX <= _mleft(obj)+flow+TextLengthNew(&data->tmprp, AROS_CSTR(&data->actualline->line.Contents[pos.bytes]), pos.extra-pos.bytes-1, data->TabSizePixels))
         {
           if(data->selectmode == 1)
           {
@@ -411,7 +411,7 @@ ULONG InsertText(struct InstData *data, STRPTR text, BOOL moveCursor)
 
   ENTER();
 
-  if(ImportText(data, text, data->ImportHook, data->ImportWrap, &newlines) == TRUE)
+  if(ImportText(data, AROS_CSTR(text), data->ImportHook, data->ImportWrap, &newlines) == TRUE)
   {
     BOOL oneline = FALSE;
     BOOL newline = FALSE;
