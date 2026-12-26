@@ -837,7 +837,7 @@ OOP_Object * METHOD(NVGfxDisplay, Hidd_Display, CreateObject)
         /* Pass the new message to the superclass */
         object = (OOP_Object *)OOP_DoSuperMethod(cl, o, (OOP_Msg)&mymsg);
     }
-    else if (msg->cl && (msg->cl == OOP_FindClass(CLID_Hidd_Gallium)))
+    else if (msg->cl && (msg->cl == OOP_FindClass((CONST_STRPTR)CLID_Hidd_Gallium)))
     {
         /*
          * A gallium object, for a card the gallium driver can drive. The
@@ -847,7 +847,7 @@ OOP_Object * METHOD(NVGfxDisplay, Hidd_Display, CreateObject)
         if (HIDDNVGfxGalliumSupported(&SD(cl)->carddata))
             object = HIDDNVGfxNVDDGalliumObject(SD(cl), msg->cl, o, msg->attrList);
     }
-    else if (msg->cl && (msg->cl == OOP_FindClass(CLID_Hidd_Vulkan)))
+    else if (msg->cl && (msg->cl == OOP_FindClass((CONST_STRPTR)CLID_Hidd_Vulkan)))
     {
         /* A Vulkan object, from nvk.nvdd (opened on first use with the
            caller's base class); NULL for a card NVK cannot drive */
@@ -1409,15 +1409,15 @@ BOOL METHOD(NVGfxDisplay, Hidd_Display, CommitPlanes)
         {
             if (st->BitMap)
             {
-                struct pHidd_Display_SetCursorShape shape = { OOP_GetMethodID(IID_Hidd_Display, moHidd_Display_SetCursorShape), st->BitMap, 0, 0 };
-                struct pHidd_Display_SetCursorPos   pos   = { OOP_GetMethodID(IID_Hidd_Display, moHidd_Display_SetCursorPos), st->Dest.MinX, st->Dest.MinY };
+                struct pHidd_Display_SetCursorShape shape = { OOP_GetMethodID((CONST_STRPTR)IID_Hidd_Display, moHidd_Display_SetCursorShape), st->BitMap, 0, 0 };
+                struct pHidd_Display_SetCursorPos   pos   = { OOP_GetMethodID((CONST_STRPTR)IID_Hidd_Display, moHidd_Display_SetCursorPos), st->Dest.MinX, st->Dest.MinY };
 
                 OOP_DoMethod(o, (OOP_Msg)&shape);
                 OOP_DoMethod(o, (OOP_Msg)&pos);
             }
             else
             {
-                struct pHidd_Display_SetCursorVisible vis = { OOP_GetMethodID(IID_Hidd_Display, moHidd_Display_SetCursorVisible), FALSE };
+                struct pHidd_Display_SetCursorVisible vis = { OOP_GetMethodID((CONST_STRPTR)IID_Hidd_Display, moHidd_Display_SetCursorVisible), FALSE };
 
                 OOP_DoMethod(o, (OOP_Msg)&vis);
             }
@@ -1721,7 +1721,7 @@ APTR METHOD(NVGfxDisplay, Hidd_Display, GetDecodeInterface)
     {
         struct pHidd_Display_FreeDecodeInterface fmsg;
 
-        fmsg.mID = OOP_GetMethodID(IID_Hidd_Display, moHidd_Display_FreeDecodeInterface);
+        fmsg.mID = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_Display, moHidd_Display_FreeDecodeInterface);
         fmsg.iface = dec;
         OOP_DoSuperMethod(cl, o, (OOP_Msg)&fmsg);
         return NULL;

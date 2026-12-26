@@ -416,7 +416,10 @@ static struct BusContext *AllocCard(struct DevBase *base)
       card_removed_int->is_Data = context;
       card_inserted_int->is_Code = (VOID_FUNC)CardInsertedInt;
       card_inserted_int->is_Data = context;
-      card_status_int->is_Code = (VOID_FUNC)CardStatusInt;
+      {
+          UBYTE (*entry)(struct BusContext *, APTR, UBYTE) = CardStatusInt;
+          card_status_int->is_Code = (void (*)(void))entry;
+      }
       card_status_int->is_Data = context;
 
       if(!(WrapCardInt(card_removed_int, base)
