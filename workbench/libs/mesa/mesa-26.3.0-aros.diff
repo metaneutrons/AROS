@@ -43,6 +43,19 @@ diff -ruN mesa-26.3.0/include/stdlib.h mesa-26.3.0.aros/include/stdlib.h
 +#define AROS_MESA_LOCAL_STDLIB_H
 +#include_next <stdlib.h>
 +#endif
+diff -ruN mesa-26.3.0/src/amd/compiler/aco_opcodes_h.py mesa-26.3.0.aros/src/amd/compiler/aco_opcodes_h.py
+--- mesa-26.3.0/src/amd/compiler/aco_opcodes_h.py	2026-11-09 21:57:02.000000000 +0000
++++ mesa-26.3.0.aros/src/amd/compiler/aco_opcodes_h.py	2026-12-20 08:00:00.000000000 +0000
+@@ -27,6 +27,9 @@
+ % endfor
+ };
+ 
++#ifdef GLOBAL
++#undef GLOBAL
++#endif
+ enum class Format : uint16_t {
+ % for e in Format:
+    ${e.name} = ${hex(e.value)},
 diff -ruN mesa-26.3.0/src/c11/threads.h mesa-26.3.0.aros/src/c11/threads.h
 --- mesa-26.3.0/src/c11/threads.h	2026-11-09 21:57:02.000000000 +0000
 +++ mesa-26.3.0.aros/src/c11/threads.h	2026-12-07 12:28:42.026405187 +0000
