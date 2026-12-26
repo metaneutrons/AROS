@@ -180,6 +180,32 @@ static inline ULONG usb2otg_dma_addr(APTR buf)
     return usb2otg_platform.pl_DmaBusBase | (ULONG)(IPTR)buf;
 }
 
+/* The device on the root port runs at full or low speed. */
+extern BOOL usb2otg_root_slow;
+
+/* Read the speed of the root port once a reset has enabled it. */
+void usb2otg_port_enabled(void);
+
+/*
+ * HFNUM[13:0] in microframes. The core counts those only while the root
+ * port runs at high speed, else it counts frames. Wraps every 2.048 s.
+ */
+static inline ULONG usb2otg_hfnum_uframe(ULONG hfnum)
+{
+    return (usb2otg_root_slow ? hfnum << 3 : hfnum) & 0x3fff;
+}
+
+static inline ULONG usb2otg_current_uframe(void)
+{
+    return usb2otg_hfnum_uframe(rd32le(USB2OTG_HOSTFRAMENO));
+}
+
+/* The same in frames, 11 bits of them. */
+static inline ULONG usb2otg_frame(void)
+{
+    return usb2otg_current_uframe() >> 3;
+}
+
 /* Spin-wait for a self-clearing RESET bit (CORESOFT/TXFIFOFLUSH/RXFIFOFLUSH). */
 static inline BOOL usb2otg_wait_reset_bit_clear(ULONG bit, int timeout,
     const char *what)
@@ -988,7 +1014,7 @@ static inline void usb2otg_sof_gate_wake(struct USB2OTGUnit *unit)
     /* How late the reopen landed, in frames. */
     if (unit->hu_SofGateWakeFrame != 0xffff)
     {
-        ULONG now = (rd32le(USB2OTG_HOSTFRAMENO) & 0x3fff) >> 3;
+        ULONG now = usb2otg_frame();
         ULONG late = (now - unit->hu_SofGateWakeFrame) & 0x7ff;
 
         if (late > 0x400)
@@ -1016,12 +1042,6 @@ static inline ULONG usb2otg_clamp_interval(ULONG interval)
     if (interval > 1024)
         interval = 1024;
     return interval;
-}
-
-static inline ULONG usb2otg_current_uframe(void)
-{
-    /* HFNUM[13:0] FRNUM: 14-bit microframe counter, wraps every 2.048 s. */
-    return rd32le(USB2OTG_HOSTFRAMENO) & 0x3fff;
 }
 
 /* Gate-direction index for a request: [0]=OUT, [1]=IN. */
@@ -1139,11 +1159,6 @@ static inline BOOL usb2otg_trace_bulk(int chan, struct IOUsbHWReq *req)
     (void)chan; (void)req;
     return FALSE;
 #endif
-}
-
-static inline ULONG usb2otg_frame(void)
-{
-    return (rd32le(USB2OTG_HOSTFRAMENO) & 0x3fff) >> 3;
 }
 
 /* INT, or split control: both run on the periodic-split pacing paths. */

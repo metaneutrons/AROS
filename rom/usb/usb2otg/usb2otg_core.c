@@ -32,6 +32,17 @@ static const UWORD __suported_cmds[] =
     0
 };
 
+BOOL usb2otg_root_slow = FALSE;
+
+void usb2otg_port_enabled(void)
+{
+    ULONG hprt = rd32le(USB2OTG_HOSTPORT);
+
+    if (hprt & USB2OTG_HOSTPORT_PRTENA)
+        usb2otg_root_slow =
+            (USB2OTG_HOSTPORT_PRTSPD(hprt) != USB2OTG_HOSTPORT_PRTSPD_HS_VAL);
+}
+
 struct Unit * FNAME_DEV(OpenUnit)(struct IOUsbHWReq *ioreq,
                         LONG unitnr,
                         LIBBASETYPEPTR USB2OTGBase)
@@ -261,6 +272,7 @@ struct Unit * FNAME_DEV(OpenUnit)(struct IOUsbHWReq *ioreq,
                     req->tr_time.tv_micro = 20000;
                     DoIO((struct IORequest *)req);
 
+                    usb2otg_port_enabled();
                     otg_RegVal = rd32le(USB2OTG_HOSTPORT);
 
                     /* Signal port change so hub class INT EP returns immediately. */
@@ -766,7 +778,7 @@ WORD FNAME_DEV(cmdIntXFer)(struct IOUsbHWReq *ioreq,
      * for 10 ms, i.e. 10x the transactions, IRQs and input events
      * while it moved.
      */
-    ULONG last_handled = (rd32le(USB2OTG_HOSTFRAMENO) & 0x3fff) >> 3;
+    ULONG last_handled = usb2otg_frame();
     ULONG next_to_handle = (last_handled + usb2otg_clamp_interval(ioreq->iouh_Interval)) & 0x7ff;
     ioreq->iouh_DriverPrivate1 = (APTR)(IPTR)((last_handled << 16) | next_to_handle);
 

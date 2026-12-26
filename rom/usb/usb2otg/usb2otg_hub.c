@@ -226,6 +226,7 @@ WORD FNAME_ROOTHUB(cmdControlXFer)(struct IOUsbHWReq *ioreq,
                                 DoIO((struct IORequest *)req);
                                 D(bug("[USB2OTG:Hub] Reset: after DoIO(200ms)\n"));
 
+                                usb2otg_port_enabled();
                                 otg_RegVal = rd32le(USB2OTG_HOSTPORT);
                                 D(bug("[USB2OTG:Hub] Port reset complete, HOSTPORT=%08x\n", otg_RegVal));
                                 D(bug("[USB2OTG:HUBDLG] PORT_RESET done HPRT=%08x\n", otg_RegVal);)
