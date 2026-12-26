@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2003, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include "mathieeedoubtrans_intern.h"
@@ -11,7 +11,7 @@
         AROS_LHDOUBLE1(double, IEEEDPAtan,
 
 /*  SYNOPSIS */
-        AROS_LHA2(double, y, D0, D1),
+        AROS_LHA2(double, input_y, D0, D1),
 
 /*  LOCATION */
         struct MathIeeeDoubTransBase *, MathIeeeDoubTransBase, 5, MathIeeeDoubTrans)
@@ -32,6 +32,7 @@
 *****************************************************************************/
 {
     AROS_LIBFUNC_INIT
+    QUAD y = dp_bits(input_y);
     
     QUAD yabs;
     QUAD ysquared, ycubed, ypow5, one;
@@ -48,17 +49,17 @@
     {
         AND64QC(y, IEEEDPSign_Mask_Hi, IEEEDPSign_Mask_Lo);
         OR64QC(y, pio2_hi_Hi, pio2_hi_Lo);
-        return y;
+        return dp_value(y);
     }
     /* atan(0) = 0 */
     if (is_eqC(yabs, 0, 0) /* 0 == yabs */ )
     {
         SetSR(Zero_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
-        return y;
+        return dp_value(y);
     }
     
-    ysquared = IEEEDPMul(yabs, yabs);
-    ycubed = IEEEDPMul(yabs, ysquared);
+    ysquared = dp_mul(yabs, yabs);
+    ycubed = dp_mul(yabs, ysquared);
     
     Set_Value64C(one, one_Hi, one_Lo);
     
@@ -69,18 +70,18 @@
         Set_Value64C(tmp1, pio2_hi_Hi, pio2_hi_Lo);
         Set_Value64C(onethird, onethird_Hi, onethird_Lo);
         
-        tmp1 = IEEEDPAdd(tmp1,IEEEDPDiv(IEEEDPSub(onethird, ysquared),ycubed));
+        tmp1 = dp_add(tmp1,dp_div(dp_sub(onethird, ysquared),ycubed));
         
         if (is_eq(yabs,y)) /* arg has positive sign */
         {
             SetSR(0, Zero_Bit | Negative_Bit | Overflow_Bit);
-            return tmp1;
+            return dp_value(tmp1);
         }
         else
         {
             SetSR(Negative_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
             OR64QC(tmp1, IEEEDPSign_Mask_Hi, IEEEDPSign_Mask_Lo);
-            return tmp1;
+            return dp_value(tmp1);
         }
     }
     
@@ -94,34 +95,34 @@
         Set_Value64C(tmp1, pio2_hi_Hi, pio2_hi_Lo);
         Set_Value64C(onethird, onethird_Hi, onethird_Lo);
         Set_Value64C(onefifth, onefifth_Hi, onefifth_Lo);
-        ypow5 = IEEEDPMul(ycubed, ysquared);
+        ypow5 = dp_mul(ycubed, ysquared);
         
-        tmp1 = IEEEDPAdd
+        tmp1 = dp_add
         (
             tmp1,
-            IEEEDPDiv(
-            IEEEDPSub(
-            IEEEDPSub(
-            IEEEDPMul(onethird,ysquared),
-            IEEEDPMul(ysquared,ysquared)),onefifth),ypow5 )
+            dp_div(
+            dp_sub(
+            dp_sub(
+            dp_mul(onethird,ysquared),
+            dp_mul(ysquared,ysquared)),onefifth),ypow5 )
         );
         
         if (is_eq(yabs,y)) /* arg has positive sign */
         {
             SetSR(0, Zero_Bit | Negative_Bit | Overflow_Bit);
-            return tmp1;
+            return dp_value(tmp1);
         }
         else
         {
             SetSR(Negative_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
             OR64QC(tmp1, IEEEDPSign_Mask_Hi, IEEEDPSign_Mask_Lo);
-            return tmp1;
+            return dp_value(tmp1);
         }
     }
     
     /* atan(x) = asin(x/sqrt(1+x^2)) */
     
-    return IEEEDPAsin(IEEEDPDiv(y,IEEEDPSqrt(IEEEDPAdd(one,ysquared))));
+    return dp_value(dp_asin(dp_div(y,dp_sqrt(dp_add(one,ysquared)))));
 
     AROS_LIBFUNC_EXIT
 }

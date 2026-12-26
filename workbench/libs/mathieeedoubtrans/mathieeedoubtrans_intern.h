@@ -31,13 +31,93 @@
 #   include <aros/mathieee64bitdefines.h>
 #endif
 
-/* the following line is necessary so that the function headers are
-   created correctly and the functions can be compiled properly */
+/* The software algorithms operate on binary64 encodings. Library
+   vectors take and return double, including on targets with separate
+   floating-point registers. Copy the representation at each boundary. */
+union DPRepresentation
+{
+    double value;
+    QUAD bits;
+};
 
-#ifdef double
-#undef double
-#endif
-#define double QUAD
+_Static_assert(sizeof(double) == sizeof(QUAD), "binary64 storage required");
+
+static inline QUAD dp_bits(double value)
+{
+    union DPRepresentation rep = { .value = value };
+    return rep.bits;
+}
+
+static inline double dp_value(QUAD bits)
+{
+    union DPRepresentation rep = { .bits = bits };
+    return rep.value;
+}
+
+static inline QUAD dp_add(QUAD a, QUAD b)
+{
+    return dp_bits(IEEEDPAdd(dp_value(a), dp_value(b)));
+}
+
+static inline QUAD dp_sub(QUAD a, QUAD b)
+{
+    return dp_bits(IEEEDPSub(dp_value(a), dp_value(b)));
+}
+
+static inline QUAD dp_mul(QUAD a, QUAD b)
+{
+    return dp_bits(IEEEDPMul(dp_value(a), dp_value(b)));
+}
+
+static inline QUAD dp_div(QUAD a, QUAD b)
+{
+    return dp_bits(IEEEDPDiv(dp_value(a), dp_value(b)));
+}
+
+static inline QUAD dp_floor(QUAD a)
+{
+    return dp_bits(IEEEDPFloor(dp_value(a)));
+}
+
+static inline QUAD dp_ceil(QUAD a)
+{
+    return dp_bits(IEEEDPCeil(dp_value(a)));
+}
+
+static inline QUAD dp_sin(QUAD a)
+{
+    return dp_bits(IEEEDPSin(dp_value(a)));
+}
+
+static inline QUAD dp_cos(QUAD a)
+{
+    return dp_bits(IEEEDPCos(dp_value(a)));
+}
+
+static inline QUAD dp_asin(QUAD a)
+{
+    return dp_bits(IEEEDPAsin(dp_value(a)));
+}
+
+static inline QUAD dp_sqrt(QUAD a)
+{
+    return dp_bits(IEEEDPSqrt(dp_value(a)));
+}
+
+static inline QUAD dp_exp(QUAD a)
+{
+    return dp_bits(IEEEDPExp(dp_value(a)));
+}
+
+static inline QUAD dp_log(QUAD a)
+{
+    return dp_bits(IEEEDPLog(dp_value(a)));
+}
+
+static inline QUAD dp_flt(LONG a)
+{
+    return dp_bits(IEEEDPFlt(a));
+}
 
 /*
     This is the MathIeeeDoubTransBase structure. It is documented here because
@@ -276,6 +356,33 @@ LONG intern_IEEEDPisodd(QUAD fnum);
 #define sinf8_Lo 0xe733b81f
 #define sinf8_64 0xbd6ae7f3e733b81fULL
 #define sinf8 QuadData(sinf8_Hi, sinf8_Lo, sinf8_64)
+
+/* Coefficients are binary64 encodings in ascending order. */
+static inline QUAD dp_horner(QUAD x, const QUAD *terms, unsigned count)
+{
+    QUAD result = terms[--count];
+
+    while (count != 0)
+    {
+        --count;
+        result = dp_add(terms[count], dp_mul(x, result));
+    }
+    return result;
+}
+
+#define DP_POLYNOMIAL(x, terms) \
+    dp_horner((x), (terms), sizeof(terms) / sizeof((terms)[0]))
+
+/* Both inverse functions use the same rational correction on [0, 1/4]. */
+static inline QUAD dp_asin_ratio(QUAD x)
+{
+    static const QUAD numerator[] = { pS0, pS1, pS2, pS3, pS4, pS5 };
+    static const QUAD denominator[] = { oneC, qS1, qS2, qS3, qS4 };
+    QUAD p = dp_mul(x, DP_POLYNOMIAL(x, numerator));
+    QUAD q = DP_POLYNOMIAL(x, denominator);
+
+    return dp_div(p, q);
+}
 
 #ifdef __mc68000
 #include <aros/m68k/libcall_cc.h>

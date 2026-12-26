@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2001, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -36,12 +36,12 @@ ULONG i = 0;
     if ( is_greaterC(tmp, 0x0016a09e, 0x667f3bcc) )
     {
       i++;
-      fnum = IEEEDPMul(fnum, fnum);
+      fnum = dp_mul(fnum, fnum);
     }
     else
     {
       Set_Value64C(Mask, 0x40000000, 0x0);
-      fnum = IEEEDPMul(fnum, fnum);
+      fnum = dp_mul(fnum, fnum);
       ADD64QC(fnum, 0x00100000, 0x0);
       break;
     }
@@ -54,12 +54,12 @@ ULONG i = 0;
     OR64QC(tmp, 0x00100000, 0x0);
     if ( is_greaterC(tmp, 0x0016a09e, 0x667f3bcc) )
       /* fnum = fnum*fnum */
-      fnum = IEEEDPMul(fnum, fnum);
+      fnum = dp_mul(fnum, fnum);
     else
     {
       OR64Q(Res, Mask);
       /* fnum = fnum*fnum * 2 */
-      fnum = IEEEDPMul(fnum, fnum);
+      fnum = dp_mul(fnum, fnum);
       ADD64QC(fnum, 0x00100000, 0x0);
     }
     SHRU64(Mask, Mask, 1);
