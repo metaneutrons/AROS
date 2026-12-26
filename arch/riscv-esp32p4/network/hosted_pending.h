@@ -10,8 +10,12 @@
 #include "hosted_request_ids.h"
 #include "hosted_tx.h"
 #include "hosted_init.h"
+#include "hosted_ota.h"
 
+/* Ordinary and discovery requests. OTA requests have their own limit. */
 #define P4_HOSTED_PENDING_MAX_REQUEST_SIZE 256u
+/* Storage for any request, including the largest OTAWrite. */
+#define P4_HOSTED_PENDING_REQUEST_CAPACITY P4_HOSTED_OTA_MAX_REQUEST_SIZE
 #define P4_HOSTED_PENDING_BUFFER_MIN 512u
 #define P4_HOSTED_PENDING_BUFFER_MAX 4096u
 
@@ -84,11 +88,12 @@ int p4_hosted_pending_submit(struct p4_hosted_fifo *fifo,
 
 /* Private OTA submission, deliberately not the ordinary WLAN allowlist.
  * Same reserved-identity/range/TX/terminal-failure contract as normal submit,
- * accepting only canonical272/273/274 requests. Caller must independently
+ * accepting only canonical 272/273/274/266 requests up to
+ * P4_HOSTED_OTA_MAX_REQUEST_SIZE. Caller must independently
  * enforce exclusive maintenance, immutable verified source, live target/
- * layout/recovery authority, transaction ordering and aggregate deadline.
+ * layout authority, transaction ordering and aggregate deadline.
  * This helper proves none of those and never retries, resets or sends END
- * for cleanup. No native maintenance job exposes it yet. Responses use the
+ * for cleanup. Responses use the
  * existing exact UID/request+256 correlation, followed by OTA status decoding. */
 int p4_hosted_pending_submit_ota(struct p4_hosted_fifo *fifo,
     struct p4_hosted_request_ids *ids, uint32_t generation,

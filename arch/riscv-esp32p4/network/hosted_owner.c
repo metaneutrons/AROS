@@ -392,7 +392,8 @@ static int owner_exchange_preflight(struct p4_hosted_owner *owner,
     if (!owner || !fifo || !ops || !request || !result || !rpc ||
         generation == 0u || checksum_enabled > 1u || path > 2u ||
         request_size == 0u ||
-        request_size > P4_HOSTED_PENDING_MAX_REQUEST_SIZE ||
+        request_size > (ota ? P4_HOSTED_OTA_MAX_REQUEST_SIZE
+                            : P4_HOSTED_PENDING_MAX_REQUEST_SIZE) ||
         timeout_us == 0u || timeout_us > P4_HOSTED_OWNER_MAX_EXCHANGE_US ||
         (discovery && (!init || !nonce)) ||
         !owner_ops_ranges(owner, fifo, ops, request, request_size, result,

@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "hosted_open.h"
+#include "hosted_ota.h"
 #include "hosted_owner.h"
 #include "hosted_pending.h"
 #include "hosted_rpc.h"
@@ -20,7 +21,6 @@
 
 #define TEST_GENERATION 71u
 #define TEST_REQUEST_ID 294u
-#define TEST_RESPONSE_ID (TEST_REQUEST_ID + 256u)
 #define TEST_REPLY_AFTER_FRAMES 501u
 #define TEST_PACKET_BUFFER_SIZE 512u
 
@@ -37,12 +37,14 @@ struct fixture {
     struct p4_hosted_rx_ops rx_ops;
     struct p4_hosted_tx_ops tx_ops;
     struct p4_hosted_owner_result result;
-    uint8_t request[P4_HOSTED_PENDING_MAX_REQUEST_SIZE];
+    uint8_t request[P4_HOSTED_PENDING_REQUEST_CAPACITY];
     size_t request_size;
     uint8_t packet[TEST_PACKET_BUFFER_SIZE];
     size_t packet_size;
     uint32_t generation;
     uint32_t uid;
+    uint32_t request_id;
+    size_t tx_bus_bytes;
     uint32_t clock_us;
     uint32_t clock_step;
     uint32_t rx_time_step;
@@ -95,10 +97,10 @@ static int build_response_packet(struct fixture *f)
     size_t rpc_size = 0u, serial_size = 0u;
 
     rpc.msg_type = P4_HOSTED_RPC_TYPE_RESPONSE;
-    rpc.msg_id = TEST_RESPONSE_ID;
+    rpc.msg_id = f->request_id + 256u;
     rpc.uid = f->uid;
     rpc.payload = body;
-    rpc.payload_size = sizeof(body);
+    rpc.payload_size = f->request_id == TEST_REQUEST_ID ? sizeof(body) : 0u;
     if (!p4_hosted_rpc_encode(rpc_bytes, sizeof(rpc_bytes), &rpc, &rpc_size))
         return 0;
 
@@ -226,14 +228,16 @@ static int write_tx_fifo(void *context, const struct p4_hosted_fifo_plan *plan,
     struct p4_hosted_rpc rpc;
 
     if (!plan || !buffer || !completion || plan->credits != 1u ||
-        plan->bus_bytes != TEST_PACKET_BUFFER_SIZE ||
+        plan->bus_bytes != f->tx_bus_bytes ||
         !p4_hosted_decode(buffer, plan->logical_bytes, 0u, &frame) ||
         frame.interface_type != P4_HOSTED_SERIAL ||
         !hosted_serial_decode(frame.payload, frame.payload_size, &serial) ||
         serial.endpoint != HOSTED_SERIAL_ENDPOINT_RPCRSP ||
         !p4_hosted_rpc_decode(serial.protobuf, serial.protobuf_size, &rpc) ||
         rpc.msg_type != P4_HOSTED_RPC_TYPE_REQUEST ||
-        rpc.msg_id != TEST_REQUEST_ID || rpc.uid != f->uid)
+        rpc.msg_id != f->request_id || rpc.uid != f->uid ||
+        serial.protobuf_size != f->request_size ||
+        memcmp(serial.protobuf, f->request, f->request_size) != 0)
         return 0;
 
     ++f->tx_writes;
@@ -333,6 +337,8 @@ static int setup(struct fixture *f, enum rx_mode mode,
 {
     memset(f, 0, sizeof(*f));
     f->generation = TEST_GENERATION;
+    f->request_id = TEST_REQUEST_ID;
+    f->tx_bus_bytes = TEST_PACKET_BUFFER_SIZE;
     f->mode = mode;
     f->frames_before_reply = frames_before_reply;
     f->clock_step = clock_step;
@@ -424,6 +430,59 @@ static int test_idle_retry_cap_remains(void)
     return 1;
 }
 
+/* Swap the reserved station request of setup() for an OTA request. */
+static int prepare_ota(struct fixture *f, uint32_t request_id,
+                       const uint8_t *data, size_t data_size)
+{
+    CHECK(setup(f, RX_REPLY_AFTER_FRAMES, 0u, 1u, 0u));
+    CHECK(p4_hosted_request_ids_finish(&f->owner.ids, f->generation, f->uid,
+                                       f->request_id));
+    f->request_id = request_id;
+    CHECK(p4_hosted_request_ids_reserve(&f->owner.ids, f->generation,
+                                        request_id, &f->uid));
+    CHECK(request_id == 273u
+        ? p4_hosted_ota_write_request(f->uid, data, data_size, f->request,
+              sizeof(f->request), &f->request_size)
+        : p4_hosted_ota_activate_request(f->uid, f->request,
+              sizeof(f->request), &f->request_size));
+    return 1;
+}
+
+static int exchange_ota(struct fixture *f)
+{
+    return p4_hosted_owner_exchange_ota(&f->owner, &f->fifo, &f->owner_ops,
+        f->generation, 0u, f->request, f->request_size,
+        UINT32_C(3000000), &f->result);
+}
+
+static int test_ota_requests(void)
+{
+    static struct fixture f;
+    static uint8_t data[P4_HOSTED_OTA_MAX_WRITE_SIZE];
+    size_t i;
+
+    for (i = 0u; i < sizeof(data); ++i)
+        data[i] = (uint8_t)(i * 31u + 7u);
+
+    /* The largest write fills three 512-byte blocks of a single frame. */
+    CHECK(prepare_ota(&f, 273u, data, sizeof(data)));
+    f.tx_bus_bytes = 1536u;
+    CHECK(exchange_ota(&f));
+    CHECK(f.tx_writes == 1u && f.result.matched == 1u);
+    CHECK(f.owner.reply.msg_id == 529u);
+
+    CHECK(prepare_ota(&f, 266u, NULL, 0u));
+    CHECK(exchange_ota(&f));
+    CHECK(f.tx_writes == 1u && f.owner.reply.msg_id == 522u);
+
+    /* The ordinary path accepts neither the request IDs nor the size. */
+    CHECK(prepare_ota(&f, 273u, data, sizeof(data)));
+    CHECK(!exchange(&f) && f.tx_writes == 0u);
+    CHECK(prepare_ota(&f, 266u, NULL, 0u));
+    CHECK(!exchange(&f) && f.tx_writes == 0u);
+    return 1;
+}
+
 static int test_busy_acquire_retry_cap_remains(void)
 {
     static struct fixture f;
@@ -443,8 +502,9 @@ int main(void)
         !test_stalled_clock_fails_closed() ||
         !test_absolute_deadline_with_productive_stream() ||
         !test_idle_retry_cap_remains() ||
+        !test_ota_requests() ||
         !test_busy_acquire_retry_cap_remains())
         return 1;
-    puts("hosted owner productive poll watchdog: ok");
+    puts("hosted owner poll watchdog and OTA requests: ok");
     return 0;
 }

@@ -35,6 +35,8 @@ struct P4WifiBase;
 #define P4_WIFI_MAINT_FAILED 4u
 #define P4_WIFI_MAINT_RELEASED 5u
 #define P4_WIFI_MAINT_BUSY 6u /* transient lock contention, retry polling */
+/* Lease of an ordinary request. An OTA job has its own, see
+ * owner_ota_queue.h. */
 #define P4_WIFI_MAINT_LEASE_US 30000000u
 /* ABI9 terminal handoff, NOT OTA admission. Queue only from ACTIVE, using the
  * original requester/token. TRUE queues; maintenance_poll must report FENCED
@@ -44,7 +46,7 @@ struct P4WifiBase;
  * allowed after acceptance. A failed handoff remains failed and fenced.
  * mode is a conservative caller disposition, not proof of an OTA outcome.
  * OTA dispatch marks this obligation BEFORE attempting BEGIN.
- * ABI10 adds optional owned-job hooks; full transfer budget remains open. */
+ * ABI10 adds optional owned-job hooks. */
 #define P4_WIFI_MAINT_FENCING 7u
 #define P4_WIFI_MAINT_FENCED 8u
 #define P4_WIFI_MAINT_FENCE_INCOMPLETE 1u
