@@ -2,7 +2,6 @@
     Copyright 2026, The AROS Development Team. All rights reserved.
 */
 
-#include <aros/debug.h>
 #include <proto/exec.h>
 #include <exec/memory.h>
 
