@@ -21,6 +21,7 @@ The reference has 82 active request IDs, their 82 paired response IDs and eight
 RPC events. Each response ID is request ID +256. Commented-out261–269 and
 295–296 are holes;256/350,512/606 and768/777 are sentinels. The separately gated
 board-discovery extension reuses350/606 and must not be assumed from this schema.
+ESP-Hosted 2.6 and later also define 266/522 (OTAActivate).
 
 ## Requests and paired responses
 
@@ -35,7 +36,7 @@ it does not imply that a received event may safely be ignored.
 |260|SetWifiMode|STA-only encoder and status reply|
 |270|WifiSetPs|Sent once before each association with WIFI_PS_NONE; a decoded refusal is logged once and association continues. Qualified on Guition V2 (2026-12-08): ping latency 5–15 ms instead of 80–280 ms with the C6 default MIN_MODEM|
 |271|WifiGetPs|Not station API|
-|272–274|OTABegin, OTAWrite, OTAEnd|Separate gated update path, not WLAN admission; C6 update postponed|
+|266, 272–274|OTAActivate, OTABegin, OTAWrite, OTAEnd|Separate update path with its own admission and size limit, not WLAN admission; used by `C:FlashDeploy C6 INSTALL`, not yet tried on hardware|
 |275–276|WifiSetMaxTxPower, WifiGetMaxTxPower|Not station API|
 |277|ConfigHeartbeat|Not station API; optional watchdog protocol not configured|
 |278|WifiInit|Explicit config encoder and status reply|
@@ -131,7 +132,7 @@ the network offers it. The gate in
   the board and is not provisioned by AROS, so its credential storage and
   logging cannot be verified for every installed peer. AROS treats it as a
   trust boundary and still asks it to keep the configuration in RAM (313).
-  This never enables C6 updates.
+  C6 updates do not depend on it: each one needs its own confirmation.
 - Host side: `P4_WIFI_HOST_PRIVACY_RECOVERY_VERIFIED`, qualified on the
   installed board. Across repeated joins the passphrase appeared in neither
   the serial console nor any SSH output. The device wipes its copy of the

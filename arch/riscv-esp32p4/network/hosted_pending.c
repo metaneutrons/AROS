@@ -174,7 +174,8 @@ static int submit_preflight(struct p4_hosted_fifo *fifo,
     if (!fifo || !ids || !tx_ops || !request || !txbuffer || !result ||
         !rpc || generation == 0u || checksum_enabled > 1u || path > 2u ||
         request_size == 0u ||
-        request_size > P4_HOSTED_PENDING_MAX_REQUEST_SIZE ||
+        request_size > (path == 2u ? P4_HOSTED_OTA_MAX_REQUEST_SIZE
+                                   : P4_HOSTED_PENDING_MAX_REQUEST_SIZE) ||
         capacity < P4_HOSTED_PENDING_BUFFER_MIN ||
         capacity > P4_HOSTED_PENDING_BUFFER_MAX ||
         !make_range(fifo, sizeof(*fifo), &ranges[0]) ||
@@ -225,7 +226,7 @@ static int pending_submit(struct p4_hosted_fifo *fifo,
                              uint32_t nonce, unsigned path)
 {
     uint8_t serial_buffer[HOSTED_SERIAL_MESSAGE_OVERHEAD +
-                          P4_HOSTED_PENDING_MAX_REQUEST_SIZE];
+                          P4_HOSTED_PENDING_REQUEST_CAPACITY];
     struct p4_hosted_rpc rpc;
     struct hosted_serial_message serial_message;
     struct p4_hosted_frame frame;

@@ -349,6 +349,7 @@ int p4_hosted_rx_take_open(struct p4_hosted_rx *state,
         identity.rx_queue_size != opened->init.rx_queue_size ||
         identity.tx_queue_size != opened->init.tx_queue_size ||
         identity.extended_capabilities != opened->init.extended_capabilities ||
+        identity.firmware_version != opened->init.firmware_version ||
         identity.present != opened->init.present)
         ok = rx_fail(state, &opened->fifo_state, generation, result,
                      P4_HOSTED_RX_PROTOCOL, 1u);

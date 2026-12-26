@@ -133,6 +133,12 @@ int p4_hosted_init_parse_diagnostic(const uint8_t *event, size_t event_size,
             FIELD_SIZE(4u);
             parsed.extended_capabilities = read_le32(value);
             break;
+        case P4_HOSTED_INIT_TAG_FIRMWARE_VERSION:
+            if (tag_size != 4u)
+                break;
+            field = P4_HOSTED_INIT_HAS_FIRMWARE_VERSION;
+            parsed.firmware_version = read_le32(value);
+            break;
         case P4_HOSTED_INIT_TAG_BOARD_DISCOVERY:
             field = P4_HOSTED_INIT_HAS_BOARD_DISCOVERY;
             FIELD_SIZE(1u);

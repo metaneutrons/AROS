@@ -1,6 +1,7 @@
 /* Copyright (C) 2026, The AROS Development Team. All rights reserved. */
 #include "hosted_ota.h"
 
+#define OTA_REQ_ACTIVATE 266u
 #define OTA_REQ_BEGIN 272u
 #define OTA_REQ_WRITE 273u
 #define OTA_REQ_END 274u
@@ -57,16 +58,6 @@ static size_t varint_size(uint64_t value)
     return size;
 }
 
-static size_t request_envelope_size(uint32_t request_id, uint32_t uid,
-                                    size_t payload_size)
-{
-    uint64_t payload_key = ((uint64_t)request_id << 3) | UINT64_C(2);
-
-    return 2u + 1u + varint_size(request_id) +
-           1u + varint_size(uid) + varint_size(payload_key) +
-           varint_size(payload_size) + payload_size;
-}
-
 static void write_varint(uint8_t *bytes, size_t *offset, uint64_t value)
 {
     while (value >= UINT64_C(0x80)) {
@@ -90,35 +81,63 @@ static void copy_bytes(uint8_t *destination, const uint8_t *source,
         volatile_destination[i] = source[i];
 }
 
+/* Everything in front of the image data. Returns the number of bytes. */
+#define OTA_PREFIX_MAX 18u
+static size_t write_prefix(uint32_t request_id, uint32_t uid,
+                           size_t data_size, uint8_t *prefix)
+{
+    size_t offset = 0u;
+    size_t body_size = data_size == 0u ? 0u
+        : 1u + varint_size(data_size) + data_size;
+
+    write_varint(prefix, &offset, UINT64_C(8));
+    write_varint(prefix, &offset, P4_HOSTED_RPC_TYPE_REQUEST);
+    write_varint(prefix, &offset, UINT64_C(16));
+    write_varint(prefix, &offset, request_id);
+    write_varint(prefix, &offset, UINT64_C(24));
+    write_varint(prefix, &offset, uid);
+    write_varint(prefix, &offset, ((uint64_t)request_id << 3) | UINT64_C(2));
+    write_varint(prefix, &offset, body_size);
+    if (data_size != 0u) {
+        write_varint(prefix, &offset, UINT64_C(10));
+        write_varint(prefix, &offset, data_size);
+    }
+    return offset;
+}
+
+/* Encode without a second copy of the data: the owner task's stack is small. */
 static int encode_request(uint32_t request_id, uint32_t uid,
-                          const uint8_t *payload, size_t payload_size,
-                          const void *input, size_t input_size,
+                          const uint8_t *data, size_t data_size,
                           uint8_t *bytes, size_t capacity, size_t *written)
 {
-    struct p4_hosted_rpc request;
+    uint8_t prefix[OTA_PREFIX_MAX];
+    size_t prefix_size;
 
     if (!bytes || !written || uid == 0u ||
-        request_envelope_size(request_id, uid, payload_size) >
-            P4_HOSTED_OTA_MAX_REQUEST_SIZE ||
+        data_size > P4_HOSTED_OTA_MAX_WRITE_SIZE ||
+        !range_is_valid(bytes, capacity) ||
+        !range_is_valid(written, sizeof *written) ||
         ranges_overlap(bytes, capacity, written, sizeof *written) ||
-        (input_size != 0u &&
-         (!range_is_valid(input, input_size) ||
-          ranges_overlap(bytes, capacity, input, input_size) ||
-          ranges_overlap(written, sizeof *written, input, input_size))))
+        (data_size != 0u &&
+         (!range_is_valid(data, data_size) ||
+          ranges_overlap(bytes, capacity, data, data_size) ||
+          ranges_overlap(written, sizeof *written, data, data_size))))
         return 0;
 
-    request.msg_type = P4_HOSTED_RPC_TYPE_REQUEST;
-    request.msg_id = request_id;
-    request.uid = uid;
-    request.payload = payload;
-    request.payload_size = payload_size;
-    return p4_hosted_rpc_encode(bytes, capacity, &request, written);
+    prefix_size = write_prefix(request_id, uid, data_size, prefix);
+    if (capacity < prefix_size + data_size)
+        return 0;
+    copy_bytes(bytes, prefix, prefix_size);
+    if (data_size != 0u)
+        copy_bytes(bytes + prefix_size, data, data_size);
+    *written = prefix_size + data_size;
+    return 1;
 }
 
 int p4_hosted_ota_begin_request(uint32_t uid, uint8_t *bytes,
                                 size_t capacity, size_t *written)
 {
-    return encode_request(OTA_REQ_BEGIN, uid, NULL, 0u, NULL, 0u,
+    return encode_request(OTA_REQ_BEGIN, uid, NULL, 0u,
                           bytes, capacity, written);
 }
 
@@ -126,27 +145,23 @@ int p4_hosted_ota_write_request(uint32_t uid, const uint8_t *data,
                                 size_t data_size, uint8_t *bytes,
                                 size_t capacity, size_t *written)
 {
-    uint8_t body[1u + 2u + P4_HOSTED_OTA_MAX_WRITE_SIZE];
-    size_t offset = 0u;
-    uint64_t key = (UINT64_C(1) << 3) | UINT64_C(2);
-
-    if (data_size == 0u || data_size > P4_HOSTED_OTA_MAX_WRITE_SIZE ||
-        !range_is_valid(data, data_size))
+    if (data_size == 0u)
         return 0;
-
-    write_varint(body, &offset, key);
-    write_varint(body, &offset, (uint64_t)data_size);
-    copy_bytes(body + offset, data, data_size);
-    offset += data_size;
-
-    return encode_request(OTA_REQ_WRITE, uid, body, offset,
-                          data, data_size, bytes, capacity, written);
+    return encode_request(OTA_REQ_WRITE, uid, data, data_size,
+                          bytes, capacity, written);
 }
 
 int p4_hosted_ota_end_request(uint32_t uid, uint8_t *bytes,
                               size_t capacity, size_t *written)
 {
-    return encode_request(OTA_REQ_END, uid, NULL, 0u, NULL, 0u,
+    return encode_request(OTA_REQ_END, uid, NULL, 0u,
+                          bytes, capacity, written);
+}
+
+int p4_hosted_ota_activate_request(uint32_t uid, uint8_t *bytes,
+                                   size_t capacity, size_t *written)
+{
+    return encode_request(OTA_REQ_ACTIVATE, uid, NULL, 0u,
                           bytes, capacity, written);
 }
 
@@ -225,18 +240,17 @@ static int decode_int32(uint64_t value, int32_t *result)
 static int supported_request_id(uint32_t request_id)
 {
     return request_id == OTA_REQ_BEGIN || request_id == OTA_REQ_WRITE ||
-           request_id == OTA_REQ_END;
+           request_id == OTA_REQ_END || request_id == OTA_REQ_ACTIVATE;
 }
 
 int p4_hosted_ota_request_is_canonical(const uint8_t *bytes, size_t size)
 {
     struct p4_hosted_rpc rpc;
-    uint8_t canonical[P4_HOSTED_OTA_MAX_REQUEST_SIZE];
-    size_t written = 0u, offset = 0u, i;
+    uint8_t prefix[OTA_PREFIX_MAX];
+    size_t prefix_size, data_size = 0u, offset, i;
     uint64_t length;
-    int encoded;
 
-    if (!bytes || size == 0u || size > sizeof canonical ||
+    if (!bytes || size == 0u || size > P4_HOSTED_OTA_MAX_REQUEST_SIZE ||
         !range_is_valid(bytes, size) ||
         !p4_hosted_rpc_decode(bytes, size, &rpc) ||
         rpc.msg_type != P4_HOSTED_RPC_TYPE_REQUEST || rpc.uid == 0u ||
@@ -251,21 +265,16 @@ int p4_hosted_ota_request_is_canonical(const uint8_t *bytes, size_t size)
             length == 0u || length > P4_HOSTED_OTA_MAX_WRITE_SIZE ||
             length != rpc.payload_size - offset)
             return 0;
-        encoded = p4_hosted_ota_write_request(rpc.uid, rpc.payload + offset,
-            (size_t)length, canonical, sizeof canonical, &written);
-    } else {
-        if (rpc.payload_size != 0u)
-            return 0;
-        encoded = rpc.msg_id == OTA_REQ_BEGIN
-            ? p4_hosted_ota_begin_request(rpc.uid, canonical,
-                sizeof canonical, &written)
-            : p4_hosted_ota_end_request(rpc.uid, canonical,
-                sizeof canonical, &written);
-    }
-    if (!encoded || written != size)
+        data_size = (size_t)length;
+    } else if (rpc.payload_size != 0u)
         return 0;
-    for (i = 0u; i < size; ++i)
-        if (canonical[i] != bytes[i])
+
+    /* The data is free, so only the bytes in front of it can deviate. */
+    prefix_size = write_prefix(rpc.msg_id, rpc.uid, data_size, prefix);
+    if (prefix_size + data_size != size)
+        return 0;
+    for (i = 0u; i < prefix_size; ++i)
+        if (prefix[i] != bytes[i])
             return 0;
     return 1;
 }

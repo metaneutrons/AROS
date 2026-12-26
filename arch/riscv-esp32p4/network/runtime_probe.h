@@ -89,6 +89,17 @@ struct P4WifiBase
     /* Resource-private, under client_lock, changed by the owner only: the
      * C6 Bluetooth controller runs only while an HCI client is attached. */
     UBYTE hci_bt_state;
+    /* Optional appended update fields, present when bridge_size covers
+     * c6_capabilities. update_abi says which structures the ota_ hooks above
+     * use. The c6_ fields are what the C6 reported at start, valid while
+     * ready is TRUE and read under client_lock. The version is
+     * major << 16 | minor << 8 | patch, or zero when not reported. */
+    ULONG update_abi;
+    ULONG c6_firmware_version;
+    UBYTE c6_chip_id;
+    UBYTE c6_capabilities;
+    /* Resource-private, under client_lock: length of the current lease. */
+    ULONG maintenance_lease_us;
 };
 
 #define P4_WIFI_BT_OFF 0u
@@ -99,6 +110,10 @@ struct P4WifiBase
 /* Size a bridge must have for the client to use the HCI hooks. */
 #define P4_WIFI_HCI_BRIDGE_SIZE \
     (offsetof(struct P4WifiBase, hci_send) + sizeof(void *))
+
+/* Size a bridge must have for the client to submit C6 updates. */
+#define P4_WIFI_UPDATE_BRIDGE_SIZE \
+    (offsetof(struct P4WifiBase, c6_capabilities) + sizeof(UBYTE))
 
 /* Size of the ABI12 prefix available before the optional data-path hooks. */
 #define P4_WIFI_ABI12_PREFIX_SIZE offsetof(struct P4WifiBase, notify_work)

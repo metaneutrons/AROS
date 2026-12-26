@@ -76,3 +76,48 @@ reports the expected image ID. `C:FlashDeploy STATUS` reports the slot,
 state and image ID. Slots `0` and `1` mean A and B. State `1` means pending
 and `2` means confirmed. Recovery, NVS and SD contents are independent of
 firmware updates.
+
+## ESP32-C6 radio firmware
+
+The ESP32-C6 coprocessor provides Wi-Fi and Bluetooth. It has its own flash
+with two application slots. `esphosted.resource` writes the inactive slot
+over the SDIO link, lets the C6 verify the image and then activates it.
+
+If the new firmware starts but does not bring up the SDIO link, AROS can no
+longer reach the C6. Only a serial connection to the chip can restore it
+then, and that way has not been tried on this board. FlashDeploy therefore
+installs an image only with the word `ACCEPT-NO-RECOVERY`, every time.
+
+```sh
+python3 /path/to/flashdeploy.py deploy-c6 --accept-no-recovery p4 eh_cp_wifi_sta.bin
+```
+
+Without `--accept-no-recovery` the helper compares the versions and sends
+nothing. The commands on the board are:
+
+```text
+C:FlashDeploy C6 STATUS
+C:FlashDeploy C6 INSTALL RAM:c6.bin
+C:FlashDeploy C6 INSTALL RAM:c6.bin ACCEPT-NO-RECOVERY REBOOT
+```
+
+`C6 STATUS` reports the version, chip and capabilities the C6 announced at
+start. The second command only checks the image. The third one installs it
+and restarts the board.
+
+- The image must be a complete ESP-Hosted coprocessor application for the
+  ESP32-C6, at most 1.5 MiB, with a valid checksum and SHA-256.
+- ESP-Hosted 3 must be built with the SDIO packet mode. AROS cannot talk to
+  a build with software aggregation, which is the default, and FlashDeploy
+  cannot recognize one.
+- Wi-Fi and Bluetooth stay off from the start of the transfer until the
+  board restarts, also after a failed update. Use Ethernet.
+- The transfer has a limit of ten minutes. Once it runs, it does not need
+  FlashDeploy or the SSH session any more. Do not switch the board off.
+- An interrupted transfer leaves the active firmware selected. ESP-Hosted
+  before 2.6 activates the image at the end of the transfer. FlashDeploy
+  then reports that the C6 did not confirm the switch.
+- A single request may take ten seconds. Firmware 2.x erases the whole slot
+  first and may exceed that. The update then stops before the first write.
+- The helper compares version numbers. They cannot tell two builds of the
+  same version apart.

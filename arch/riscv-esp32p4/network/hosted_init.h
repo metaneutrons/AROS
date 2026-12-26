@@ -18,8 +18,11 @@
 #define P4_HOSTED_INIT_TAG_RX_QUEUE_SIZE 0x14u
 #define P4_HOSTED_INIT_TAG_TX_QUEUE_SIZE 0x15u
 #define P4_HOSTED_INIT_TAG_EXTENDED_CAPABILITIES 0x16u
-/* Private candidate only. Vendor peers already use 0x17 with a four-byte
- * value: never interpret that stock tag as our discovery capability. */
+/* Firmware version, major << 16 | minor << 8 | patch, four bytes little
+ * endian. Older protocol generations use the tag for a 15-byte structure,
+ * which is skipped: the version is then not reported. */
+#define P4_HOSTED_INIT_TAG_FIRMWARE_VERSION 0x17u
+/* Private candidate only, outside the tags stock firmware uses. */
 #define P4_HOSTED_INIT_TAG_BOARD_DISCOVERY 0xf0u
 
 #define P4_HOSTED_INIT_BOARD_DISCOVERY_VERSION_CURRENT 2u
@@ -49,7 +52,8 @@ enum p4_hosted_init_present {
     P4_HOSTED_INIT_HAS_RX_QUEUE_SIZE = 1u << 3,
     P4_HOSTED_INIT_HAS_TX_QUEUE_SIZE = 1u << 4,
     P4_HOSTED_INIT_HAS_EXTENDED_CAPABILITIES = 1u << 5,
-    P4_HOSTED_INIT_HAS_BOARD_DISCOVERY = 1u << 6
+    P4_HOSTED_INIT_HAS_BOARD_DISCOVERY = 1u << 6,
+    P4_HOSTED_INIT_HAS_FIRMWARE_VERSION = 1u << 7
 };
 
 /* Parsed values only; this is not a wire-layout structure. */
@@ -60,6 +64,7 @@ struct p4_hosted_init {
     uint8_t rx_queue_size;
     uint8_t tx_queue_size;
     uint32_t extended_capabilities;
+    uint32_t firmware_version;
     uint8_t board_discovery_version;
     uint8_t present;
 };

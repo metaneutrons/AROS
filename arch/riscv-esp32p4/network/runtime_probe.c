@@ -2,9 +2,8 @@
 /* Native opt-in SDIO reset/bootstrap and setup/restoration. An additional
  * explicit diagnostic enables bounded OPEN/INIT with Fn0/CLOSE cleanup.
  * Optional one-shot Init/STA/Start/GetMAC follows the startup reply. This is not a WLAN
- * data-plane client. Separate CCCR reset/query diagnostic. ABI10 exposes
- * optional owned OTA-job hooks; C6 writes remain release-gated and the
- * frontend update action is unavailable. */
+ * data-plane client. Separate CCCR reset/query diagnostic. Owned OTA jobs
+ * write the C6 firmware when the operator accepts the risk (C:FlashDeploy). */
 #include <aros/asmcall.h>
 #include <aros/debug.h>
 #include <aros/symbolsets.h>
@@ -25,9 +24,6 @@
 #endif
 #ifndef P4_WIFI_HOST_PRIVACY_RECOVERY_VERIFIED
 #define P4_WIFI_HOST_PRIVACY_RECOVERY_VERIFIED 0
-#endif
-#ifndef P4_WIFI_C6_UPDATE_RECOVERY_VERIFIED
-#define P4_WIFI_C6_UPDATE_RECOVERY_VERIFIED 0
 #endif
 #ifndef P4_WIFI_ASSOCIATION_TEST_RISK_ACCEPTED
 #define P4_WIFI_ASSOCIATION_TEST_RISK_ACCEPTED 0
@@ -82,15 +78,6 @@
 #if P4_WIFI_C6_FIRMWARE_TRUST_BOUNDARY && P4_WIFI_C6_PRIVACY_RECOVERY_VERIFIED
 #error "C6 privacy/recovery is either verified or a declared trust boundary, not both"
 #endif
-#if P4_WIFI_C6_UPDATE_RECOVERY_VERIFIED && !P4_WIFI_HOSTED_OWNER
-#error "C6 verified update requires the persistent owner"
-#endif
-/* Independent bootstrap-update release assertion, never credential
- * permission. Static/resource-private; callers cannot set it via ABI10.
- * Installing the C6 privacy fix must not require that fix already installed.
- * Still requires verified host staging/recovery and independent C6 restore,
- * full-transfer qualification, plus each job's source/layout/target proofs. */
-static BOOL wifi_ota_update_enabled = FALSE;
 #include "sdio_probe.h"
 #include "sdio_commands.h"
 #if P4_WIFI_HOSTED_INIT
@@ -1030,7 +1017,7 @@ struct wifi_owner_control {
     struct p4_hosted_sta_config sta_config;
     struct p4_wifi_scan_result scan_result;
     uint16_t scan_capacity;
-    uint8_t request[256];
+    uint8_t request[P4_HOSTED_PENDING_REQUEST_CAPACITY];
     uint32_t uid;
     int32_t status;
     uint8_t bt_command;
@@ -1043,7 +1030,8 @@ struct wifi_owner_control {
     uint8_t discovery_response[P4_HOSTED_RPC_MAX_SIZE];
     /* Owner-local transaction identity/accounting, never published as ABI. */
     ULONG ota_token, ota_generation, ota_image_size, ota_acknowledged_bytes;
-    unsigned ota_begin_acknowledged, ota_closed, ota_engine_active;
+    unsigned ota_begin_acknowledged, ota_end_acknowledged;
+    unsigned ota_closed, ota_engine_active;
 };
 struct wifi_device_runtime {
     struct wifi_probe_context *context;
@@ -3201,10 +3189,9 @@ enum p4_board_update_call_result p4_wifi_owner_ota_exchange(
     if (!base || base != wifi_resource_base || !token || !generation || !image_size ||
         image_size > P4_BOARD_UPDATE_MAX_IMAGE_SIZE || !timeout_us ||
         timeout_us > P4_HOSTED_OWNER_MAX_EXCHANGE_US ||
-        request_id < 272u || request_id > 274u ||
+        (request_id != 266u && (request_id < 272u || request_id > 274u)) ||
         base->owner_task != FindTask(NULL) ||
         base->client_lock.ss_Owner != FindTask(NULL) ||
-        wifi_ota_update_enabled != TRUE ||
         base->maintenance_token != token || !base->maintenance_task ||
         base->maintenance_task == base->owner_task ||
         base->maintenance_state != P4_WIFI_MAINT_ACTIVE)
@@ -3230,14 +3217,14 @@ enum p4_board_update_call_result p4_wifi_owner_ota_exchange(
         !wifi_ota_spans_disjoint(gates, sizeof(*gates), remote_status,
                                  sizeof(*remote_status)))
         return P4_BOARD_UPDATE_CALL_AMBIGUOUS;
-    if (gates->manifest_accepted != 1u || gates->inspection_passed != 1u ||
-        gates->recovery_verified != 1u || gates->target_compatible != 1u)
+    if (gates->image_checked != 1u || gates->target_compatible != 1u ||
+        gates->risk_accepted != 1u)
         return P4_BOARD_UPDATE_CALL_AMBIGUOUS;
     context = runtime->context;
     control = runtime->control;
     started = context->host->now_us();
     remaining = wifi_owner_remaining(context, base->maintenance_started,
-                                     P4_WIFI_MAINT_LEASE_US);
+                                     base->maintenance_lease_us);
     if (!remaining)
         return P4_BOARD_UPDATE_CALL_AMBIGUOUS;
     if (request_id == 272u) {
@@ -3252,7 +3239,10 @@ enum p4_board_update_call_result p4_wifi_owner_ota_exchange(
     } else {
         if ((base->maintenance_fence_mode != P4_WIFI_MAINT_FENCE_INCOMPLETE &&
              !(request_id == 274u && control->ota_engine_active == 1u &&
-               base->maintenance_fence_mode == P4_WIFI_MAINT_FENCE_COMMIT_UNKNOWN)) ||
+               base->maintenance_fence_mode == P4_WIFI_MAINT_FENCE_COMMIT_UNKNOWN) &&
+             !(request_id == 266u && control->ota_end_acknowledged == 1u &&
+               base->maintenance_fence_mode == P4_WIFI_MAINT_FENCE_WAIT_REBOOT)) ||
+            (request_id == 266u) != (control->ota_end_acknowledged == 1u) ||
             control->ota_token != token || control->ota_generation != generation ||
             control->ota_image_size != image_size ||
             control->ota_begin_acknowledged != 1u ||
@@ -3290,12 +3280,15 @@ enum p4_board_update_call_result p4_wifi_owner_ota_exchange(
     else if (request_id == 273u)
         encoded = p4_hosted_ota_write_request(uid, data, data_size,
             control->request, sizeof(control->request), &written);
-    else
+    else if (request_id == 274u)
         encoded = p4_hosted_ota_end_request(uid, control->request,
+            sizeof(control->request), &written);
+    else
+        encoded = p4_hosted_ota_activate_request(uid, control->request,
             sizeof(control->request), &written);
     remaining = wifi_owner_remaining(context, started, timeout_us);
     lease = wifi_owner_remaining(context, base->maintenance_started,
-                                 P4_WIFI_MAINT_LEASE_US);
+                                 base->maintenance_lease_us);
     if (remaining > lease)
         remaining = lease;
     exchanged = encoded && remaining &&
@@ -3324,15 +3317,16 @@ enum p4_board_update_call_result p4_wifi_owner_ota_exchange(
         control->ota_begin_acknowledged = 1u;
     else if (request_id == 273u)
         control->ota_acknowledged_bytes += (ULONG)data_size;
-    else {
+    else if (request_id == 274u) {
         base->maintenance_fence_mode = P4_WIFI_MAINT_FENCE_WAIT_REBOOT;
+        control->ota_end_acknowledged = 1u;
+    } else
         control->ota_closed = 1u;
-    }
     /* Preserve a decoded ACK even if late, but never allow another command.
      * The aggregate engine must separately report its timing/handoff failure. */
     if (!wifi_owner_remaining(context, started, timeout_us) ||
         !wifi_owner_remaining(context, base->maintenance_started,
-                              P4_WIFI_MAINT_LEASE_US) ||
+                              base->maintenance_lease_us) ||
         !wifi_discovery_session_valid(base, runtime) ||
         runtime->context->generation != generation)
         control->ota_closed = 1u;
@@ -3415,7 +3409,7 @@ int p4_wifi_owner_ota_finish(struct P4WifiBase *base, uint32_t token,
     started = context->host->now_us();
     remaining = wifi_owner_remaining(context, started, timeout_us);
     lease = wifi_owner_remaining(context, base->maintenance_started,
-                                 P4_WIFI_MAINT_LEASE_US);
+                                 base->maintenance_lease_us);
     if (remaining > lease)
         remaining = lease;
     if (!remaining || !wifi_discovery_session_valid(base, runtime) ||
@@ -3435,7 +3429,7 @@ int p4_wifi_owner_ota_finish(struct P4WifiBase *base, uint32_t token,
             !wifi_discovery_session_valid(base, runtime) ||
             !wifi_owner_remaining(context, started, timeout_us) ||
             !wifi_owner_remaining(context, base->maintenance_started,
-                                  P4_WIFI_MAINT_LEASE_US) ||
+                                  base->maintenance_lease_us) ||
             wifi_owner_stopping(context))
             goto failed;
         base->maintenance_state = P4_WIFI_MAINT_RELEASED;
@@ -3444,7 +3438,7 @@ int p4_wifi_owner_ota_finish(struct P4WifiBase *base, uint32_t token,
         wifi_hci_ready(base);
         if (!wifi_owner_remaining(context, started, timeout_us) ||
             !wifi_owner_remaining(context, base->maintenance_started,
-                                  P4_WIFI_MAINT_LEASE_US)) goto failed;
+                                  base->maintenance_lease_us)) goto failed;
         return 0;
     }
     base->maintenance_state = P4_WIFI_MAINT_FENCING;
@@ -3456,7 +3450,7 @@ int p4_wifi_owner_ota_finish(struct P4WifiBase *base, uint32_t token,
         wifi_discovery_session_valid(base, runtime) &&
         wifi_owner_remaining(context, started, timeout_us) &&
         wifi_owner_remaining(context, base->maintenance_started,
-                              P4_WIFI_MAINT_LEASE_US) &&
+                              base->maintenance_lease_us) &&
         !wifi_owner_stopping(context);
     if (confirmed) {
         /* Linearize the handoff while the checked host epoch is still held. */
@@ -3466,7 +3460,7 @@ int p4_wifi_owner_ota_finish(struct P4WifiBase *base, uint32_t token,
     wifi_owner_release(context);
     if (!confirmed || !wifi_owner_remaining(context, started, timeout_us) ||
         !wifi_owner_remaining(context, base->maintenance_started,
-                              P4_WIFI_MAINT_LEASE_US)) goto failed;
+                              base->maintenance_lease_us)) goto failed;
     return 0;
 failed:
     base->maintenance_state = P4_WIFI_MAINT_FAILED;
@@ -3570,6 +3564,14 @@ static enum p4_board_update_call_result wifi_ota_engine_end(void *opaque,
         NULL, 0u, c->job.image_size, &c->job.gates, timeout, status);
 }
 
+static enum p4_board_update_call_result wifi_ota_engine_activate(void *opaque,
+    int32_t *status, uint32_t timeout)
+{
+    struct wifi_ota_engine_context *c = opaque;
+    return p4_wifi_owner_ota_exchange(c->base, c->token, c->generation, 266u,
+        NULL, 0u, c->job.image_size, &c->job.gates, timeout, status);
+}
+
 static int wifi_ota_engine_finish(void *opaque,
     enum p4_board_update_finish_mode mode, uint32_t timeout)
 {
@@ -3623,17 +3625,16 @@ enum p4_board_update_status p4_wifi_owner_ota_run(struct P4WifiBase *base,
     struct wifi_device_runtime *runtime;
     struct wifi_ota_engine_context context_storage, *c = &context_storage;
     struct p4_board_update_plan plan;
-    uint8_t scratch[P4_BOARD_UPDATE_CHUNK_SIZE];
+    /* Single flight under client_lock. Too large for the owner's stack. */
+    static uint8_t scratch[P4_BOARD_UPDATE_CHUNK_SIZE];
     enum p4_board_update_status status;
     unsigned span_index;
-    /* Refuse before touching caller output or owner state. No public ABI
-     * dispatch exists; release gates remain disabled in production builds. */
+    /* Refuse before touching caller output or owner state. */
     if (!base || base != wifi_resource_base || !job || !result || !token ||
         (uintptr_t)job % __alignof__(*job) ||
         (uintptr_t)result % __alignof__(*result) ||
         !generation || base->owner_task != FindTask(NULL) ||
         base->client_lock.ss_Owner != FindTask(NULL) ||
-        wifi_ota_update_enabled != TRUE ||
         base->maintenance_state != P4_WIFI_MAINT_ACTIVE ||
         base->maintenance_token != token || !base->maintenance_task ||
         base->maintenance_task == base->owner_task || base->maintenance_fence_mode)
@@ -3648,7 +3649,7 @@ enum p4_board_update_status p4_wifi_owner_ota_run(struct P4WifiBase *base,
         !wifi_ota_spans_disjoint(job, sizeof(*job), result, sizeof(*result)))
         return P4_BOARD_UPDATE_INVALID_INPUT;
     if (!job->image_size || job->image_size > P4_BOARD_UPDATE_MAX_IMAGE_SIZE ||
-        !job->total_budget_us || job->total_budget_us > P4_WIFI_MAINT_LEASE_US ||
+        !job->total_budget_us || job->total_budget_us > base->maintenance_lease_us ||
         !job->finish_reserve_us || job->finish_reserve_us >= job->total_budget_us ||
         !job->max_call_us || job->max_call_us > P4_BOARD_UPDATE_MAX_CALL_US ||
         !job->source_held || !job->cancelled ||
@@ -3666,6 +3667,7 @@ enum p4_board_update_status p4_wifi_owner_ota_run(struct P4WifiBase *base,
         runtime->control->ota_engine_active || runtime->control->ota_closed ||
         runtime->control->ota_token || runtime->control->ota_generation ||
         runtime->control->ota_image_size || runtime->control->ota_begin_acknowledged ||
+        runtime->control->ota_end_acknowledged ||
         runtime->control->ota_acknowledged_bytes ||
         runtime->control->discovery_state == P4_WIFI_DISCOVERY_REQUESTED ||
         runtime->scanning || runtime->owner->pending_active ||
@@ -3713,6 +3715,7 @@ enum p4_board_update_status p4_wifi_owner_ota_run(struct P4WifiBase *base,
     plan.ops.begin = wifi_ota_engine_begin;
     plan.ops.write = wifi_ota_engine_write;
     plan.ops.end = wifi_ota_engine_end;
+    plan.ops.activate = wifi_ota_engine_activate;
     plan.scratch = scratch;
     plan.scratch_size = sizeof(scratch);
     runtime->control->ota_engine_active = 1u;
@@ -3746,7 +3749,7 @@ static BOOL wifi_maintenance_discover(struct P4WifiBase *base, ULONG token)
         !base->maintenance_fence_mode &&
         wifi_discovery_session_valid(base, runtime) &&
         wifi_owner_remaining(runtime->context, base->maintenance_started,
-                              P4_WIFI_MAINT_LEASE_US) &&
+                              base->maintenance_lease_us) &&
         runtime->control->discovery_state != P4_WIFI_DISCOVERY_REQUESTED &&
         runtime->control->discovery_nonce != UINT32_MAX) {
         wifi_maintenance_discovery_clear(runtime, P4_WIFI_DISCOVERY_REQUESTED);
@@ -3774,7 +3777,7 @@ static ULONG wifi_maintenance_discovery_poll(struct P4WifiBase *base, ULONG toke
         !base->maintenance_fence_mode) {
         if (!wifi_discovery_session_valid(base, runtime) ||
             !wifi_owner_remaining(runtime->context, base->maintenance_started,
-                                  P4_WIFI_MAINT_LEASE_US)) {
+                                  base->maintenance_lease_us)) {
             wifi_maintenance_discovery_clear(runtime, P4_WIFI_DISCOVERY_FAILED);
             base->maintenance_state = P4_WIFI_MAINT_FAILED;
             base->associated = FALSE;
@@ -3826,14 +3829,14 @@ static int wifi_maintenance_discovery_service(struct P4WifiBase *base,
         token != base->maintenance_token || !token ||
         base->maintenance_state != P4_WIFI_MAINT_ACTIVE ||
         !wifi_owner_remaining(context, base->maintenance_started,
-                              P4_WIFI_MAINT_LEASE_US)) goto failed;
+                              base->maintenance_lease_us)) goto failed;
     if (!p4_hosted_init_has_board_discovery(runtime->init)) {
         wifi_maintenance_discovery_clear(runtime, P4_WIFI_DISCOVERY_UNSUPPORTED);
         return 1; /* Stock peers receive no speculative extension. */
     }
     started = wifi_owner_now(context);
     remaining = wifi_owner_remaining(context, base->maintenance_started,
-                                     P4_WIFI_MAINT_LEASE_US);
+                                     base->maintenance_lease_us);
     if (remaining > 8000000UL)
         remaining = 8000000UL;
     if (!remaining || runtime->owner->pending_active ||
@@ -3846,7 +3849,7 @@ static int wifi_maintenance_discovery_service(struct P4WifiBase *base,
         &written);
     remaining = wifi_owner_remaining(context, started, 8000000UL);
     wait = wifi_owner_remaining(context, base->maintenance_started,
-                               P4_WIFI_MAINT_LEASE_US);
+                               base->maintenance_lease_us);
     if (remaining > wait)
         remaining = wait;
     exchanged = exchanged && remaining &&
@@ -3877,7 +3880,7 @@ static int wifi_maintenance_discovery_service(struct P4WifiBase *base,
         goto failed;
     remaining = wifi_owner_remaining(context, started, 8000000UL);
     wait = wifi_owner_remaining(context, base->maintenance_started,
-                               P4_WIFI_MAINT_LEASE_US);
+                               base->maintenance_lease_us);
     if (remaining > wait)
         remaining = wait;
     wait = remaining < P4_HOSTED_OWNER_MAX_ACQUIRE_US
@@ -3890,7 +3893,7 @@ static int wifi_maintenance_discovery_service(struct P4WifiBase *base,
         base->maintenance_token == token && control->discovery_token == token &&
         wifi_owner_remaining(context, started, 8000000UL) &&
         wifi_owner_remaining(context, base->maintenance_started,
-                              P4_WIFI_MAINT_LEASE_US) &&
+                              base->maintenance_lease_us) &&
         !wifi_owner_stopping(context);
     if (exchanged) {
         control->discovery_result.token = token;
@@ -3932,6 +3935,7 @@ static ULONG wifi_maintenance_request(struct P4WifiBase *base)
         wifi_maintenance_discovery_clear(runtime, P4_WIFI_DISCOVERY_IDLE);
         base->maintenance_task = FindTask(NULL);
         base->maintenance_started = runtime->context->host->now_us();
+        base->maintenance_lease_us = P4_WIFI_MAINT_LEASE_US;
         base->maintenance_state = P4_WIFI_MAINT_REQUESTED;
     }
     ReleaseSemaphore(&base->client_lock);
@@ -3956,7 +3960,7 @@ static ULONG wifi_maintenance_poll(struct P4WifiBase *base, ULONG token)
              base->maintenance_state == P4_WIFI_MAINT_RELEASING ||
              base->maintenance_state == P4_WIFI_MAINT_FENCING) &&
             !wifi_owner_remaining(runtime->context, base->maintenance_started,
-                                   P4_WIFI_MAINT_LEASE_US)) {
+                                   base->maintenance_lease_us)) {
             base->maintenance_state = P4_WIFI_MAINT_FAILED;
             base->associated = FALSE;
             wifi_maintenance_discovery_clear(runtime, P4_WIFI_DISCOVERY_FAILED);
@@ -3983,7 +3987,7 @@ static BOOL wifi_maintenance_release(struct P4WifiBase *base, ULONG token)
         if (!base->ready || !runtime || !runtime->context ||
             !runtime->context->host ||
             !wifi_owner_remaining(runtime->context, base->maintenance_started,
-                                   P4_WIFI_MAINT_LEASE_US)) {
+                                   base->maintenance_lease_us)) {
             base->maintenance_state = P4_WIFI_MAINT_FAILED;
             base->associated = FALSE;
             wifi_maintenance_discovery_clear(runtime, P4_WIFI_DISCOVERY_FAILED);
@@ -4005,6 +4009,14 @@ static BOOL wifi_maintenance_release(struct P4WifiBase *base, ULONG token)
     return accepted;
 }
 
+/* Last defence against another chip's image, not a replacement for the
+ * client's full check: ESP image magic, segment count and chip ID. */
+static BOOL wifi_ota_image_is_for_c6(const uint8_t *image, uint32_t size)
+{
+    return size >= 288u && image[0] == 0xe9u && image[1] != 0u &&
+        image[12] == P4_HOSTED_INIT_CHIP_ESP32C6 && image[13] == 0u;
+}
+
 uint32_t p4_wifi_ota_submit(struct P4WifiBase *base,
     const struct p4_wifi_ota_request *request)
 {
@@ -4017,7 +4029,7 @@ uint32_t p4_wifi_ota_submit(struct P4WifiBase *base,
         !AttemptSemaphore(&base->client_lock))
         return 0;
     runtime = base->runtime;
-    if (wifi_ota_update_enabled != TRUE || base->owner_task == FindTask(NULL) ||
+    if (base->owner_task == FindTask(NULL) ||
         !wifi_discovery_session_valid(base, runtime) ||
         !runtime->context->host->now_us || base->maintenance_fence_mode ||
         runtime->context->host->lock.ss_Owner == FindTask(NULL) ||
@@ -4029,12 +4041,13 @@ uint32_t p4_wifi_ota_submit(struct P4WifiBase *base,
                                sizeof(wifi_ota_queue))) goto done;
     copy = *request;
     if (!copy.image_size || copy.image_size > P4_BOARD_UPDATE_MAX_IMAGE_SIZE ||
-        !copy.total_budget_us || copy.total_budget_us > P4_WIFI_MAINT_LEASE_US ||
+        !copy.total_budget_us || copy.total_budget_us > P4_WIFI_OTA_MAX_TOTAL_US ||
         !copy.finish_reserve_us || copy.finish_reserve_us >= copy.total_budget_us ||
         !copy.max_call_us || copy.max_call_us > P4_BOARD_UPDATE_MAX_CALL_US ||
-        copy.gates.manifest_accepted != 1u || copy.gates.inspection_passed != 1u ||
-        copy.gates.recovery_verified != 1u || copy.gates.target_compatible != 1u ||
+        copy.gates.image_checked != 1u || copy.gates.target_compatible != 1u ||
+        copy.gates.risk_accepted != 1u ||
         !wifi_ota_span_valid(base, runtime, copy.image, copy.image_size) ||
+        !wifi_ota_image_is_for_c6(copy.image, copy.image_size) ||
         !wifi_ota_spans_disjoint(copy.image, copy.image_size, request, sizeof(*request)) ||
         !wifi_ota_spans_disjoint(copy.image, copy.image_size, &wifi_ota_queue,
                                sizeof(wifi_ota_queue))) goto done;
@@ -4055,6 +4068,8 @@ uint32_t p4_wifi_ota_submit(struct P4WifiBase *base,
     token = wifi_maintenance_request(base);
     if (!token)
         goto done;
+    /* Still under client_lock: the owner has not seen the request yet. */
+    base->maintenance_lease_us = copy.total_budget_us;
     ObtainSemaphore(&wifi_ota_queue.lock);
     wifi_ota_queue.base = base;
     wifi_ota_queue.requester = FindTask(NULL);
@@ -4339,7 +4354,7 @@ static BOOL wifi_maintenance_fence(struct P4WifiBase *base, ULONG token,
          base->maintenance_fence_mode == mode) &&
         wifi_discovery_session_valid(base, runtime) &&
         wifi_owner_remaining(runtime->context, base->maintenance_started,
-                              P4_WIFI_MAINT_LEASE_US) &&
+                              base->maintenance_lease_us) &&
         runtime->control->discovery_state != P4_WIFI_DISCOVERY_REQUESTED &&
         !runtime->owner->pending_active && !runtime->owner->partial_active &&
         !runtime->owner->ids.active_uid && !runtime->fifo->busy) {
@@ -4373,7 +4388,7 @@ static int wifi_maintenance_service(struct P4WifiBase *base,
         base->maintenance_state == P4_WIFI_MAINT_RELEASED)
         return 1;
     remaining = wifi_owner_remaining(context, base->maintenance_started,
-                                     P4_WIFI_MAINT_LEASE_US);
+                                     base->maintenance_lease_us);
     if (!remaining || runtime->owner->poisoned || runtime->fifo->poisoned ||
         runtime->owner->generation != context->generation ||
         runtime->fifo->generation != context->generation)
@@ -4393,7 +4408,7 @@ static int wifi_maintenance_service(struct P4WifiBase *base,
         fenced = wifi_tx_session(context, context->generation) &&
             wifi_discovery_session_valid(base, runtime) &&
             wifi_owner_remaining(context, base->maintenance_started,
-                                  P4_WIFI_MAINT_LEASE_US) &&
+                                  base->maintenance_lease_us) &&
             !wifi_owner_stopping(context);
         if (fenced) {
             base->ready = FALSE;
@@ -4421,7 +4436,7 @@ static int wifi_maintenance_service(struct P4WifiBase *base,
         if (!wifi_owner_request(context, runtime->owner, runtime->control,
             runtime->fifo, runtime->checksum, 281u, remaining)) goto failed;
         if (!wifi_owner_remaining(context, base->maintenance_started,
-                                  P4_WIFI_MAINT_LEASE_US)) goto failed;
+                                  base->maintenance_lease_us)) goto failed;
         base->maintenance_state = P4_WIFI_MAINT_ACTIVE;
         return 2;
     }
@@ -4443,7 +4458,7 @@ static int wifi_maintenance_service(struct P4WifiBase *base,
         if (!wifi_owner_request(context, runtime->owner, runtime->control,
             runtime->fifo, runtime->checksum, 280u, remaining)) goto failed;
         if (!wifi_owner_remaining(context, base->maintenance_started,
-                                  P4_WIFI_MAINT_LEASE_US)) goto failed;
+                                  base->maintenance_lease_us)) goto failed;
         base->maintenance_state = P4_WIFI_MAINT_RELEASED;
         if (base->client && base->callbacks)
             base->callbacks->ready(base->client, base->mac);
@@ -4578,6 +4593,9 @@ static void wifi_owner_service(struct wifi_probe_context *context,
             if (base->client && base->callbacks)
                 base->callbacks->ready(base->client, base->mac);
             wifi_hci_ready(base);
+            base->c6_firmware_version = opened->init.firmware_version;
+            base->c6_chip_id = opened->init.chip_id;
+            base->c6_capabilities = opened->init.capabilities;
             ReleaseSemaphore(&base->client_lock);
             /* Identity/status only. No SSID, passwords or peer payload logs. */
             bug("[WiFi] owner ready CPU=%u MAC=%02x:%02x:%02x:%02x:%02x:%02x\n",
@@ -5500,7 +5518,7 @@ AROS_UFH3(static APTR, wifi_afterdos,
 #else
                            "P4 SDIO identification",
 #endif
-                           NP_StackSize, 8192, NP_Priority, 0, TAG_DONE))
+                           NP_StackSize, 10240, NP_Priority, 0, TAG_DONE))
     {
         wifi_owner_finished();
         CloseLibrary((struct Library *)DOSBase);
@@ -5519,13 +5537,14 @@ const struct Resident wifiProbeResident =
     &wifi_afterdos
 };
 
-/* Registration does not attest device/source safety. Keep write dispatch
- * unavailable in every unqualified build, independently of frontend state. */
+/* The hooks accept a job only with every gate set, see owner_ota_queue.h. */
 static void wifi_ota_hooks_init(struct P4WifiBase *base)
 {
-    wifi_ota_update_enabled = FALSE;
-#if P4_WIFI_HOSTED_OWNER && P4_WIFI_C6_UPDATE_RECOVERY_VERIFIED && P4_WIFI_HOST_PRIVACY_RECOVERY_VERIFIED
-    wifi_ota_update_enabled = TRUE;
+    base->update_abi = P4_WIFI_UPDATE_ABI;
+    base->c6_firmware_version = 0;
+    base->c6_chip_id = 0;
+    base->c6_capabilities = 0;
+#if P4_WIFI_HOSTED_OWNER
     base->ota_submit = p4_wifi_ota_submit;
     base->ota_poll = p4_wifi_ota_poll;
     base->ota_cancel = p4_wifi_ota_cancel;
@@ -5592,6 +5611,7 @@ static int P4Wifi_Init(LIBBASETYPEPTR P4WifiBase)
     P4WifiBase->maintenance_token = 0;
     P4WifiBase->maintenance_state = P4_WIFI_MAINT_IDLE;
     P4WifiBase->maintenance_started = 0;
+    P4WifiBase->maintenance_lease_us = P4_WIFI_MAINT_LEASE_US;
     wifi_ota_hooks_init(P4WifiBase);
     return TRUE;
 }
