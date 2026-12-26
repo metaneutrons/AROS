@@ -124,7 +124,7 @@ static int GM_UNIQUENAME(Init)(LIBBASETYPEPTR LIBBASE)
 
             struct Hook FindHook =
             {
-                .h_Entry = (IPTR (*)())PCI_Enumerator,
+                .h_Entry = PCI_Enumerator,
                 .h_Data  = LIBBASE,
             };
 

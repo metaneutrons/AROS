@@ -193,7 +193,7 @@ IPTR AslEditor__OM_NEW
     D(bug("[AslEditor.class] %s()\n", __PRETTY_FUNCTION__));
 
     updatedefaultshook.h_Entry = HookEntry;
-    updatedefaultshook.h_SubEntry = (HOOKFUNC)UpdateDefaultsHook;
+    updatedefaultshook.h_SubEntry = UpdateDefaultsHook;
 
     position_labels[0] = AROS_CONST_STRPTR("Default");
     position_labels[1] = _(MSG_CENTERWIN);

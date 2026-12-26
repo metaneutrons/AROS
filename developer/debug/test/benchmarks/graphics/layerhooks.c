@@ -129,7 +129,7 @@ int main(void)
     }
     tend("walk the layer's ClipRect list", n);
 
-    hook.h_Entry = (HOOKFUNC)AROS_ASMSYMNAME(EmptyHook);
+    hook.h_Entry = AROS_ASMSYMNAME(EmptyHook);
     hook.h_Data  = NULL;
     n = 20000;
     tstart();

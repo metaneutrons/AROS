@@ -739,7 +739,7 @@ AROS_UFH0(void, bGUITask)
 
     /* the window edits a copy; Use and Save put it into effect */
     CopyMem(&nh->nh_Cfg, &nh->nh_GUICfg, sizeof(struct BTGattCfg));
-    nh->nh_DispHook.h_Entry = (HOOKFUNC) bDispHook;
+    nh->nh_DispHook.h_Entry = bDispHook;
     nh->nh_DispHook.h_Data = nh;
 
     nh->nh_App = ApplicationObject,
