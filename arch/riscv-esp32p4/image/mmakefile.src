@@ -29,6 +29,11 @@ else
 BASE_FORMAT   := --size-bytes $(P4_BOARD_FLASHDISK_SIZE_BYTES) --part-start 1 --fat-bits 16
 endif
 
+# Sound: AHI with the driver for the board's codec, and its preferences. AHI
+# reads the mode file when a program first opens it.
+BUILD_AUDIO      := $(if $(filter ab,$(P4_FLASH_LAYOUT)),$(if $(filter sd,$(P4_SYSTEM_VOLUME)),1))
+#MM- kernel-basevolume-esp32p4-riscv : workbench-devs-AHI-subsystem iconset-GorillaSmall-additional-icons-aros-prefs
+
 # The A/B flash profile has no general-purpose flash SYS volume. Its only
 # FAT image is the self-contained recovery environment, kept in its own
 # directory so deployment tooling cannot confuse it with legacy basevolume.
@@ -191,6 +196,15 @@ endif
 	done
 	@$(CP) $(AROS_ENVARC)/AROSTCP/db/services.d/dhcp \
 	    $(BASESTAGE)/System/Network/AROSTCP/db/services.d/dhcp
+ifeq ($(BUILD_AUDIO),1)
+	@$(MKDIR) -p $(BASESTAGE)/Devs/AHI $(BASESTAGE)/Devs/AudioModes \
+	    $(BASESTAGE)/Prefs
+	@$(CP) $(AROSDIR)/Devs/ahi.device $(BASESTAGE)/Devs/
+	@$(CP) $(AROSDIR)/Devs/AHI/esp32p4.audio $(BASESTAGE)/Devs/AHI/
+	@$(CP) $(AROSDIR)/Devs/AudioModes/ESP32P4 $(BASESTAGE)/Devs/AudioModes/
+	@$(CP) $(AROSDIR)/Prefs/AHI $(AROSDIR)/Prefs/AHI.info $(BASESTAGE)/Prefs/
+	@$(CP) $(AROSDIR)/C/AddAudioModes $(BASESTAGE)/C/
+endif
 	@# The recovery sequence starts sshd only after its per-board key is
 	@# restored from NVS or successfully created and persisted.
 ifeq ($(RECOVERY_BUILD),1)
@@ -239,6 +253,8 @@ endif
 	@for f in $(BASESTAGE)/C/* $(BASESTAGE)/Libs/* \
 	          $(BASESTAGE)/Devs/Networks/* \
 	          $(BASESTAGE)/Classes/Zune/* $(BASESTAGE)/Classes/DataTypes/* \
+	          $(BASESTAGE)/Devs/ahi.device $(BASESTAGE)/Devs/AHI/* \
+	          $(BASESTAGE)/Prefs/AHI \
 	          $(BASESTAGE)/System/Wanderer/Wanderer \
 	          $(BASESTAGE)/Prefs/Touchscreen ; do \
 	    [ -f $$f ] || continue ; \
