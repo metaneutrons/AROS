@@ -11,11 +11,8 @@
 #include <utility/hooks.h>
 #include <utility/tagitem.h>
 
-struct P4BoardBase
-{
-    struct Library   pb_Library;
-    struct ExecBase *pb_SysBase;
-};
+/* The public part is all there is. */
+#include "include/esp32p4board.h"
 
 /*
  * The board's wiring, supplied by the board's own file (board.mk selects

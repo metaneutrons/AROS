@@ -26,6 +26,9 @@ _Static_assert(0, "No supported ESP32-P4 board profile was selected");
 #ifndef P4_BOARD_WIFI_SDIO
 #define P4_BOARD_WIFI_SDIO              0
 #endif
+#ifndef P4_BOARD_AUDIO_ES8311
+#define P4_BOARD_AUDIO_ES8311           0
+#endif
 #if P4_BOARD_WIFI_SDIO
 #if !defined(P4_BOARD_WIFI_SLOT) || !defined(P4_BOARD_WIFI_CLK_GPIO) \
     || !defined(P4_BOARD_WIFI_CMD_GPIO) || !defined(P4_BOARD_WIFI_D0_GPIO) \
