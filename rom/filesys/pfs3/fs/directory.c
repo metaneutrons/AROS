@@ -395,7 +395,7 @@ UBYTE *GetFullPath(union objectinfo *basispath, STRPTR filename,
 	while (!eop)
 	{
 		pathpart = filename;
-		index = strcspn(filename, "/:");
+		index = strcspn((const char *)filename, "/:");
 		parttype = filename[index];
 		filename[index] = 0x0;
 
@@ -431,9 +431,9 @@ UBYTE *GetFullPath(union objectinfo *basispath, STRPTR filename,
 		{
 			/* return pathrest for readlink() */
 			if (*error == ERROR_IS_SOFT_LINK)
-				g->unparsed = filename + index;
+				g->unparsed = (char *)filename + index;
 			else if (*error == ERROR_OBJECT_NOT_FOUND)
-				g->unparsed = filename;
+				g->unparsed = (char *)filename;
 			return NULL;
 		}
 
@@ -466,7 +466,7 @@ static BOOL GetParentOf(union objectinfo *path, SIPTR *error, globaldata * g)
 }
 
 /* pre: - path <> 0 and volume of directory
- *      - dirname without path; strlen(dirname) > 0
+ *      - dirname without path; strlen((const char *)dirname) > 0
  * result back in path
  */
 static BOOL GetDir(STRPTR dirname, union objectinfo *path, SIPTR *error, globaldata * g)
@@ -543,7 +543,7 @@ static BOOL GetObject(STRPTR objectname, union objectinfo *path, SIPTR *error, g
 #if DELDIR
 		if (g->deldirenabled && IsVolume(*path))
 		{
-			if (stricmp(deldirname+1, objectname) == 0)
+			if (stricmp((const char *)deldirname+1, (const char *)objectname) == 0)
 			{
 				path->deldir.special = SPECIAL_DELDIR;
 				path->deldir.volume = g->currentvolume;
@@ -600,7 +600,7 @@ BOOL FindObject(union objectinfo *directory, STRPTR objectname,
 	/* there is a filepart (file or dir)  */
 	ok = GetObject(filename, object, error, g);
 	if (!ok && (*error == ERROR_OBJECT_NOT_FOUND))
-		g->unparsed = filename;
+		g->unparsed = (char *)filename;
 
 	return ok;
 }
@@ -893,7 +893,7 @@ BOOL ExamineFile(listentry_t *file, struct FileInfoBlock * fib, SIPTR *error, gl
 			fib->fib_Date.ds_Days = (ULONG)rext->blk.dd_creationday;
 			fib->fib_Date.ds_Minute = (ULONG)rext->blk.dd_creationminute;
 			fib->fib_Date.ds_Tick = (ULONG)rext->blk.dd_creationtick;
-			strcpy(fib->fib_FileName, deldirname);
+			strcpy((char *)fib->fib_FileName, (const char *)deldirname);
 			fib->fib_Comment[0] = 0x0;
 			fib->fib_OwnerUID = (ULONG)rext->blk.dd_uid;
 			fib->fib_OwnerGID = (ULONG)rext->blk.dd_gid;
@@ -1175,7 +1175,7 @@ static ULONG FillInData(struct ExAllData *buffer, LONG type,
 {
 	UWORD nameoffset, commentoffset = 0;
 	UBYTE *name, *comment = NULL;
-	UCOUNT size;
+	ULONG size;
 	struct extrafields extrafields;
 
 	/* get location to put name */
@@ -1260,7 +1260,7 @@ static ULONG FillInData(struct ExAllData *buffer, LONG type,
 
 		case ED_COMMENT:
 			buffer->ed_Comment = (UBYTE *)buffer + commentoffset;
-			strncpy((UBYTE *)buffer + commentoffset, comment + 1, *comment);
+			memcpy((UBYTE *)buffer + commentoffset, comment + 1, *comment);
 			*((UBYTE *)buffer + commentoffset + *comment) = 0x0;
 
 		case ED_DATE:
@@ -1284,7 +1284,7 @@ static ULONG FillInData(struct ExAllData *buffer, LONG type,
 
 		case ED_NAME:
 
-			strncpy((UBYTE *)buffer + nameoffset,
+			memcpy((UBYTE *)buffer + nameoffset,
 					(UBYTE *)&direntry->startofname, *name);
 			*((UBYTE *)buffer + nameoffset + *name) = 0x0;
 
@@ -1502,7 +1502,7 @@ ULONG NewFile (BOOL found, union objectinfo *directory, STRPTR filename, union o
 		return ERROR_DISK_FULL;
 
 	/* truncate filename to 31 characters */
-	if (!(l = strlen(filename)))
+	if (!(l = strlen((const char *)filename)))
 		return ERROR_INVALID_COMPONENT_NAME;
 	if (l > FILENAMESIZE - 1)
 		filename[FILENAMESIZE - 1] = 0x0;
@@ -1674,7 +1674,7 @@ lockentry_t *NewDir(union objectinfo *parent, STRPTR dirname, SIPTR *error, glob
 		parentnr = parent->file.direntry->anode;
 
 	/* truncate dirname to 31 characters */
-	if (!(l = strlen(dirname)))
+	if (!(l = strlen((const char *)dirname)))
 	{
 		*error = ERROR_INVALID_COMPONENT_NAME;
 		return DOSFALSE;
@@ -1932,7 +1932,7 @@ BOOL KillEmpty(union objectinfo * parent, globaldata * g)
 	else
 		dirnodenr = parent->file.direntry->anode;
 
-	if (SearchInDir(dirnodenr, "", &filefi, g) && IsDir(filefi))
+	if (SearchInDir(dirnodenr, (UBYTE *)"", &filefi, g) && IsDir(filefi))
 		return DeleteDir(&filefi, &error, g);
 	else
 		return DOSFALSE;
@@ -2131,7 +2131,7 @@ BOOL RenameAndMove (union objectinfo *sourcedi, union objectinfo *srcinfo,
 	memcpy(destentry, srcdirentry, offsetof(struct direntry, nlength));
 
 	/* copy name */
-	destentry->nlength = (UBYTE)strlen(destname);
+	destentry->nlength = (UBYTE)strlen((const char *)destname);
 	if (destentry->nlength > FILENAMESIZE - 1)
 		destentry->nlength = FILENAMESIZE - 1;
 	memcpy((UBYTE *)&destentry->startofname, destname, destentry->nlength);
@@ -2142,7 +2142,7 @@ BOOL RenameAndMove (union objectinfo *sourcedi, union objectinfo *srcinfo,
 
 	/* copy fields */
 	srcfieldoffset = (sizeof(struct direntry) + srcdirentry->nlength + *srccomment) & 0xfffe;
-	destfieldoffset = (sizeof(struct direntry) + strlen(destname) + *srccomment) & 0xfffe;
+	destfieldoffset = (sizeof(struct direntry) + strlen((const char *)destname) + *srccomment) & 0xfffe;
 	fieldsize = srcdirentry->next - srcfieldoffset;
 	if (g->dirextension)
 		memcpy((UBYTE *)destentry + destfieldoffset, (UBYTE *)srcdirentry + srcfieldoffset, fieldsize);
@@ -2225,7 +2225,7 @@ BOOL AddComment(union objectinfo * info, STRPTR comment, SIPTR *error, globaldat
 	}
 #endif
 
-	if (strlen(comment) > CMSIZE)
+	if (strlen((const char *)comment) > CMSIZE)
 	{
 		*error = ERROR_COMMENT_TOO_BIG;
 		return DOSFALSE;
@@ -2247,7 +2247,7 @@ BOOL AddComment(union objectinfo * info, STRPTR comment, SIPTR *error, globaldat
 
 	/* copy comment */
 	destcomment = COMMENT(destentry);
-	*destcomment = strlen(comment);
+	*destcomment = strlen((const char *)comment);
 	memcpy(destcomment + 1, comment, *destcomment);
 
 	/* copy fields */
@@ -2563,7 +2563,7 @@ BOOL CreateSoftLink(union objectinfo *linkdir, STRPTR linkname, STRPTR softlink,
 	}
 
 	/* truncate filename to 31 characters */
-	if (!(l = strlen(linkname)))
+	if (!(l = strlen((const char *)linkname)))
 	{
 		*error = ERROR_INVALID_COMPONENT_NAME;
 		return DOSFALSE;
@@ -2572,7 +2572,7 @@ BOOL CreateSoftLink(union objectinfo *linkdir, STRPTR linkname, STRPTR softlink,
 		linkname[FILENAMESIZE - 1] = 0x0;
 
 	/* A soft link occupies exactly one filesystem block. */
-	linklen = strlen(softlink);
+	linklen = strlen((const char *)softlink);
 	if (linklen >= BLOCKSIZE)
 	{
 		*error = ERROR_LINE_TOO_LONG;
@@ -2693,7 +2693,7 @@ BOOL CreateLink(union objectinfo * linkdir, STRPTR linkname, union objectinfo * 
 	}
 
 	/* truncate filename to 31 characters */
-	if (!(l = strlen(linkname)))
+	if (!(l = strlen((const char *)linkname)))
 	{
 		*error = ERROR_INVALID_COMPONENT_NAME;
 		return DOSFALSE;
@@ -2908,7 +2908,7 @@ BOOL CreateRollover(union objectinfo *dir, STRPTR rollname, ULONG size,
 	}
 
 	/* truncate filename to 31 characters */
-	if (!(l = strlen(rollname)))
+	if (!(l = strlen((const char *)rollname)))
 	{
 		*error = ERROR_INVALID_COMPONENT_NAME;
 		return DOSFALSE;
@@ -3194,7 +3194,7 @@ static struct direntry *CheckFit(struct cdirblock *blok, int needed, globaldata 
 	for (i = 0; entry->next; entry = NEXTENTRY(entry))
 		i += entry->next;
 
-	if (needed + i + 1 <= DB_ENTRYSPACE)
+	if ((size_t)needed + i + 1 <= DB_ENTRYSPACE)
 		return entry;
 	else
 		return NULL;
@@ -3429,7 +3429,7 @@ static BOOL AddDirectoryEntry(union objectinfo *dir, struct direntry *newentry,
 			i += entry->next;
 
 		/* does it fit in this block? (keep space for trailing 0) */
-		if (i + newentry->next + 1 < DB_ENTRYSPACE)
+		if ((size_t)i + newentry->next + 1 < DB_ENTRYSPACE)
 		{
 			memcpy(entry, newentry, newentry->next);
 			*(UBYTE *)NEXTENTRY(entry) = 0;     // dirblock afsluiten
@@ -3576,7 +3576,7 @@ static BOOL MakeDirEntry(BYTE type, UBYTE *name, UBYTE *entrybuffer, globaldata 
 	struct DateStamp time;
 	MUFS(struct extrafields extrafields);
 
-	entrysize = ((sizeof(struct direntry) + strlen(name)) & 0xfffe);
+	entrysize = ((sizeof(struct direntry) + strlen((const char *)name)) & 0xfffe);
 	if (g->dirextension)
 		entrysize += 2;
 	direntry = (struct direntry *)entrybuffer;
@@ -3606,11 +3606,11 @@ static BOOL MakeDirEntry(BYTE type, UBYTE *name, UBYTE *entrybuffer, globaldata 
 	direntry->creationminute = (UWORD)time.ds_Minute;
 	direntry->creationtick = (UWORD)time.ds_Tick;
 	// direntry->protection  = 0x00;    // RWED
-	direntry->nlength = strlen(name);
+	direntry->nlength = strlen((const char *)name);
 
 	// the trailing 0 of strcpy() creates the empty comment!
 	// the flags field following this is 0 by the memset call
-	strcpy((UBYTE *)&direntry->startofname, name);
+	memcpy(&direntry->startofname, name, direntry->nlength + 1);
 
 #if MULTIUSER
 	if (g->dirextension && g->muFS_ready)
@@ -4060,9 +4060,9 @@ static struct deldirentry *SearchInDeldir(STRPTR delname, union objectinfo *resu
 	unsigned slotnr, offset;
 
 	ENTER("SearchInDeldir");
-	if (!(delnumptr = strrchr(delname, DELENTRY_SEP)))
+	if (!(delnumptr = (UBYTE *)strrchr((const char *)delname, DELENTRY_SEP)))
 		return FALSE;               /* no delentry seperator */
-	stcd_i(delnumptr + 1, (int *) &slotnr);  /* retrieve the slotnr  */
+	stcd_i((char *)delnumptr + 1, (int *) &slotnr);  /* retrieve the slotnr  */
 
 	*delnumptr = 0;             /* patch string to get filename part  */
 	ctodstrn(delname, intl_name, PATHSIZE - 1);
@@ -4176,7 +4176,7 @@ static BOOL BlockTaken(struct canode *anode, globaldata * g)
 static void FillDelfileFib(struct deldirentry *dde, ULONG slotnr, struct FileInfoBlock *fib, globaldata *g)
 {
 	struct crootblockextension *rext;
-	UBYTE appbuffer[6];
+	char appbuffer[6];
 	UBYTE *nameptr;
 	unsigned i;
 	FSIZE size;
@@ -4201,7 +4201,7 @@ static void FillDelfileFib(struct deldirentry *dde, ULONG slotnr, struct FileInf
 
 	/* get filename */
 	nameptr = &fib->fib_FileName[1];
-	strncpy(nameptr, &dde->filename[1], dde->filename[0]);
+	memcpy(nameptr, &dde->filename[1], dde->filename[0]);
 	nameptr += dde->filename[0];
 	*nameptr++ = DELENTRY_SEP;
 
@@ -4210,8 +4210,8 @@ static void FillDelfileFib(struct deldirentry *dde, ULONG slotnr, struct FileInf
 
 	for (i = stcu_d(appbuffer, fib->fib_DiskKey); i < 3; i++)
 		*nameptr++ = '0';
-	strcpy(nameptr, appbuffer);
-	fib->fib_FileName[0] = strlen(&fib->fib_FileName[1]);
+	strcpy((char *)nameptr, appbuffer);
+	fib->fib_FileName[0] = strlen((const char *)&fib->fib_FileName[1]);
 }
 
 /*
@@ -4272,9 +4272,9 @@ static ULONG FillInDDEData(struct ExAllData *buffer, LONG type,
 {
 	UWORD nameoffset, commentoffset = 0;
 	UBYTE *nameptr;
-	UCOUNT size;
+	ULONG size;
 	unsigned i;
-	UBYTE appbuffer[6];
+	char appbuffer[6];
 
 	/* get location to put name */
 	switch (type)
@@ -4360,14 +4360,14 @@ static ULONG FillInDDEData(struct ExAllData *buffer, LONG type,
 		case ED_NAME:
 			/* filename */
 			nameptr = (UBYTE *)buffer + nameoffset;
-			strncpy(nameptr, &dde->filename[1], dde->filename[0]);
+			memcpy(nameptr, &dde->filename[1], dde->filename[0]);
 			nameptr += dde->filename[0];
 			*nameptr++ = DELENTRY_SEP;
 
 			/* append nr */
 			for (i = stcu_d(appbuffer, ddenr); i < 3; i++)
 				*nameptr++ = '0';
-			strcpy(nameptr, appbuffer);
+			strcpy((char *)nameptr, appbuffer);
 
 		default:
 			buffer->ed_Name = (UBYTE *)buffer + nameoffset;
@@ -4554,7 +4554,7 @@ static void AddToDeldir(union objectinfo *info, int ddnr, globaldata * g)
 	dde->creationminute = de->creationminute;
 	dde->creationtick = de->creationtick;
 	dde->filename[0] = min(DELENTRYFNSIZE - 1, de->nlength);
-	strncpy(&dde->filename[1], &de->startofname, dde->filename[0]);
+	memcpy(&dde->filename[1], &de->startofname, dde->filename[0]);
 
 	/* Touch deldir block. Inserted here, simply because this the only
 	 * place touching the deldir will be needed.

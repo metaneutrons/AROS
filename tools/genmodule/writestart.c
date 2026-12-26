@@ -827,9 +827,10 @@ static void writefsentries(FILE *out, struct config *cfg)
 {
     struct handlerinfo *hl, *first = cfg->handlerlist;
     int index, count = 0;
-    int stackvar = 0, priorityvar = 0, startupvar = 0;
+    int stackvar = 0, priorityvar = 0, startupvar = 0, named = 0;
 
     for (hl = first; hl; hl = hl->next) {
+        named |= hl->name != NULL;
         stackvar |= hl->stacksize != first->stacksize;
         priorityvar |= hl->priority != first->priority;
         startupvar |= hl->startup != first->startup;
@@ -865,7 +866,7 @@ static void writefsentries(FILE *out, struct config *cfg)
                  "    struct FileSysResource *fsr;\n"
                  "    BPTR seg;\n"
                  "    unsigned int i;\n"
-                 "    fsr = (struct FileSysResource *)OpenResource(\"FileSystem.resource\");\n"
+                 "    fsr = (struct FileSysResource *)OpenResource((CONST_STRPTR)\"FileSystem.resource\");\n"
                  "    if (!fsr) return FALSE;\n"
                  "    seg = CreateSegList(GM_UNIQUENAME(Handler));\n"
                  "    if (seg != BNULL) {\n"
@@ -900,16 +901,17 @@ static void writefsentries(FILE *out, struct config *cfg)
                  "                Forbid();\n"
                  "                Enqueue(&fsr->fsr_FileSysEntries, (struct Node *)fse);\n"
                  "                Permit();\n"
-                 "            }\n"
-                 "            /* Named segments remain published even if the entry allocation fails. */\n"
+                 "            }\n");
+    if (named)
+        fprintf(out, "            /* Named segments remain published even if the entry allocation fails. */\n"
                  "            if (name != BNULL) {\n"
-                 "                struct DosLibrary *DOSBase = (struct DosLibrary *)OpenLibrary(\"dos.library\", 0);\n"
+                 "                struct DosLibrary *DOSBase = (struct DosLibrary *)OpenLibrary((CONST_STRPTR)\"dos.library\", 0);\n"
                  "                if (DOSBase) {\n"
                  "                    AddSegment(AROS_BSTR_ADDR(name), seg, CMD_SYSTEM);\n"
                  "                    CloseLibrary((struct Library *)DOSBase);\n"
                  "                }\n"
-                 "            }\n"
-                 "        }\n"
+                 "            }\n");
+    fprintf(out, "        }\n"
                  "    }\n"
                  "    return TRUE;\n"
                  "}\n\n");
@@ -1002,7 +1004,7 @@ static void writehandler(FILE *out, struct config *cfg)
     }
     if (need_fse) {
         fprintf(out,
-            "    fsr = (struct FileSysResource *)OpenResource(\"FileSystem.resource\");\n"
+            "    fsr = (struct FileSysResource *)OpenResource((CONST_STRPTR)\"FileSystem.resource\");\n"
             "    if (fsr == NULL)\n"
             "        return FALSE;\n"
         );
@@ -1110,9 +1112,9 @@ static void writehandler(FILE *out, struct config *cfg)
                    "        {\n"
                    "            struct DosLibrary *DOSBase;\n"
                    "\n"
-                   "            DOSBase = (struct DosLibrary *)OpenLibrary(\"dos.library\", 0);\n"
+                   "            DOSBase = (struct DosLibrary *)OpenLibrary((CONST_STRPTR)\"dos.library\", 0);\n"
                    "            if (DOSBase) {\n"
-                   "                AddSegment(\"%s\", seg, CMD_SYSTEM);\n"
+                   "                AddSegment((CONST_STRPTR)\"%s\", seg, CMD_SYSTEM);\n"
                    "                CloseLibrary((struct Library *)DOSBase);\n"
                    "            }\n"
                    "        }\n"

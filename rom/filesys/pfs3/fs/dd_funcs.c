@@ -397,7 +397,7 @@ static SIPTR dd_CreateDir(struct DosPacket *pkt, globaldata * g)
 	{
 		GetDirExtraFields(path, extrafields);
 		flags = muGetRelationship(extrafields);
-		if (*error = muFS_CheckWriteAccess(extrafields.prot, flags, g))
+		if ((*error = muFS_CheckWriteAccess(extrafields.prot, flags, g)) != 0)
 			return DOSFALSE;
 	}
 #endif /* MU_CHECKDIR */
@@ -1089,7 +1089,7 @@ static SIPTR dd_WriteProtect(struct DosPacket *pkt, globaldata * g)
 			return DOSFALSE;
 
 		if (!g->protectkey || g->protectkey == pkt->dp_Arg2 ||
-			 g->protectkey == ~0)
+			 g->protectkey == ~0U)
 		{
 			g->softprotect = 0;
 			g->protectkey = 0;
@@ -1169,7 +1169,7 @@ static SIPTR dd_DeleteObject(struct DosPacket *pkt, globaldata * g)
 	GetExtraFields(filefi.file.direntry, &extrafields);
 #endif /* DELDIR */
 	flags = muGetRelationship(extrafields);
-	if (*error = muFS_CheckDeleteAccess(extrafields.prot, flags, g))
+	if ((*error = muFS_CheckDeleteAccess(extrafields.prot, flags, g)) != 0)
 		return DOSFALSE;
 #if MU_CHECKDIR
 	/* ... and write access to the directory it is in */
@@ -1427,7 +1427,7 @@ static SIPTR dd_MakeLink(struct DosPacket *pkt, globaldata * g)
 	{
 		GetDirExtraFields(path, extrafields);
 		flags = muGetRelationship(extrafields);
-		if (pkt->dp_Res2 = muFS_CheckWriteAccess(extrafields.prot, flags, g))
+		if ((pkt->dp_Res2 = muFS_CheckWriteAccess(extrafields.prot, flags, g)) != 0)
 			return DOSFALSE;
 	}
 #endif /* MU_CHECKDIR */
@@ -1491,7 +1491,7 @@ static SIPTR dd_ReadLink(struct DosPacket *pkt, globaldata * g)
 	/* strip upto first : */
 	SkipColon(fullname, (char *)pkt->dp_Arg2);
 
-	if (FindObject(parentfi, fullname, &linkfi, error, g))	{
+	if (FindObject(parentfi, (UBYTE *)fullname, &linkfi, error, g))	{
 		if (!IsSoftLink(linkfi))
 		{
 			*error = ERROR_OBJECT_WRONG_TYPE;
@@ -1700,27 +1700,27 @@ static SIPTR dd_AddNotify (struct DosPacket *pkt, globaldata *g)
 		goto memerror1;
 
 	/* strip upto first : */
-	name = strchr (nr->nr_FullName, ':');
+	name = strchr ((const char *)nr->nr_FullName, ':');
 	if (name)
 		name++;
 	else
-		name = nr->nr_FullName;
+		name = (char *)nr->nr_FullName;
 
 	/* search for notification object */
 	no->req = nr;
 	no->unparsed = NULL;
-	temp = FilePart (name);
+	temp = (char *)FilePart ((STRPTR)name);
 	t = strlen (temp);
 	if (!(no->objectname = AllocMemP (t+2, g)))
 		goto memerror2;
 	ctodstrn (temp, no->objectname, PATHSIZE - 1);
 	intltoupper (no->objectname);
 
-	if (!(GetFullPath(NULL, name, &oi, &pkt->dp_Res2, g)))
+	if (!(GetFullPath(NULL, (UBYTE *)name, &oi, &pkt->dp_Res2, g)))
 	{
 		if (g->unparsed)
 		{
-			temp = PathPart (g->unparsed);
+			temp = (char *)PathPart ((STRPTR)g->unparsed);
 			*temp = 0;          /* cut of filepart */
 			t = strlen (g->unparsed);
 			if (!(no->unparsed = no->namemem = AllocMemP(t+2, g)))
