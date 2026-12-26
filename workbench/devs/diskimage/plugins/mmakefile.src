@@ -79,8 +79,8 @@ TARGETDIR := $(AROS_DEVS)/DiskImage
 %build_prog mmake=workbench-devs-diskimage-cpc progname=CPC files="stub_aros cpc" \
     targetdir=$(TARGETDIR) uselibs="diskimagesupport" usestartup=no
 
-CFILES := cue/cue cue/flac cue/wavpack audio/aiff audio/flac \
-	audio/mp3_mpg123 audio/vorbis audio/wave audio/wavpack cue/malloc \
+CFILES := cue/cue cue/flac cue/wavpack $(addprefix $(SRCDIR)/$(CURDIR)/../,audio/aiff audio/flac \
+	audio/mp3_mpg123 audio/vorbis audio/wave audio/wavpack) cue/malloc \
 	cue/fdio cue/string cue/stdio cue/select
 
 %build_prog mmake=workbench-devs-diskimage-cue progname=CUE files="stub_aros $(CFILES)" \

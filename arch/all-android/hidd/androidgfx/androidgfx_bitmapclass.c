@@ -8,6 +8,7 @@
 #define DNEW(x)
 #define DUPD(x)
 
+#define _LARGEFILE64_SOURCE 1
 #include <sys/types.h>
 #include <android/configuration.h>
 
