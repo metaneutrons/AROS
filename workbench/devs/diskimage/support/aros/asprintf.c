@@ -37,8 +37,9 @@ typedef struct {
 	ULONG TargetSize;
 } SNPrintfStream;
 
-SNPrintfStream *SNPrintfPutCh(SNPrintfStream * s, UBYTE c)
+APTR SNPrintfPutCh(APTR data, UBYTE c)
 {
+	SNPrintfStream *s = data;
 	if (s->TargetSize > 0) {
 		if (s->TargetSize > 1) {
 			*s->Target++ = c;
@@ -73,7 +74,7 @@ STRPTR VASPrintf (CONST_STRPTR fmt, VA_LIST args) {
 	buf = AllocVec(len, MEMF_ANY);
 	if (buf) {
 		SNPrintfStream s = { buf, len };
-		VNewRawDoFmt(fmt, (VOID_FUNC)SNPrintfPutCh, &s, args);
+		VNewRawDoFmt(fmt, (void (*)(void))SNPrintfPutCh, &s, args);
 	}
 	return buf;
 }

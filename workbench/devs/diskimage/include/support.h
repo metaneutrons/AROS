@@ -103,6 +103,9 @@ STRPTR VASPrintf (CONST_STRPTR fmt, CONST_APTR args);
 /* asprintfpooled_aros.c */
 VARARGS68K STRPTR ASPrintfPooled (APTR pool, CONST_STRPTR fmt, ...);
 STRPTR VASPrintfPooled (APTR pool, CONST_STRPTR fmt, VA_LIST args);
+#ifdef __AROS__
+APTR SNPrintfPutCh (APTR data, UBYTE c);
+#endif
 
 /* checklib.c */
 BOOL CheckLib (struct Library *lib, ULONG ver, ULONG rev);

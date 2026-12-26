@@ -33,6 +33,7 @@
 #include <stdio.h>
 #include "endian.h"
 #include "support.h"
+#include "audio/bases.h"
 
 #define NO_ERROR 0
 #define ZERO MKBADDR(NULL)
@@ -76,7 +77,7 @@ static LONG WAVPACK_read(WAVPACK_STREAM *stream, APTR buffer, ULONG offset, ULON
 WAVPACK_STREAM *WAVPACK_open(CONST_STRPTR wv_filename, BOOL cuesheet) {
 	WAVPACK_STREAM *stream = NULL;
 	TEXT wvc_filename[512];
-	TEXT error_buffer[80];
+	char error_buffer[80];
 	LONG error = NO_ERROR;
 	int flags = 0;
 	int mode;
@@ -142,9 +143,10 @@ error:
 }
 
 static void strip_file_extension (STRPTR name, CONST_STRPTR ext) {
-	int32 len = strlen(name) - strlen(ext);
-	if (len >= 0) {
-		name += len;
+	size_t len = strlen((const char *)name);
+	size_t suffix = strlen((const char *)ext);
+	if (len >= suffix) {
+		name += len - suffix;
 		if (!Stricmp(name, ext)) {
 			*name = 0;
 		}
@@ -158,8 +160,8 @@ static LONG WAVPACK_get_wvc_filename (BPTR file, STRPTR buffer, LONG size) {
 	if (fib) {
 		if (ExamineFH(file, fib)) {
 			Strlcpy(buffer, fib->fib_FileName, size);
-			strip_file_extension(buffer, ".wv");
-			Strlcat(buffer, ".wvc", size);
+			strip_file_extension(buffer, (CONST_STRPTR)".wv");
+			Strlcat(buffer, (CONST_STRPTR)".wvc", size);
 		} else {
 			error = IoErr();
 		}
@@ -183,14 +185,14 @@ static void WAVPACK_close(WAVPACK_STREAM *stream) {
 }
 
 static LONG WAVPACK_read(WAVPACK_STREAM *stream, APTR buffer, ULONG offset, ULONG length) {
-	LONG sample_offset = offset >> 2;
+	ULONG sample_offset = offset >> 2;
 	LONG samples_to_read = length >> 2;
 	LONG samples_read;
 	LONG sample;
 	int32_t *src;
 	WORD *dst = buffer;
 	if (stream->wpc == NULL) {
-		TEXT error_buffer[80];
+		char error_buffer[80];
 		int flags = 0;
 		if (stream->wvc_file) {
 			flags |= OPEN_WVC;
