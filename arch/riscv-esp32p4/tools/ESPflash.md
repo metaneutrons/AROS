@@ -12,10 +12,10 @@ Use a dedicated `esp32p4-riscv` build directory for each system volume.
 Select the correct panel profile. These commands use the JC1060 v2:
 
 ```sh
-make P4_BOARD=jc1060p470c-v2 P4_FLASH_LAYOUT=ab esp32p4-bootloader
-make P4_BOARD=jc1060p470c-v2 P4_FLASH_LAYOUT=ab esp32p4-partition-table
-make P4_BOARD=jc1060p470c-v2 P4_FLASH_LAYOUT=ab kernel-package-esp32p4-ab
-make P4_BOARD=jc1060p470c-v2 P4_FLASH_LAYOUT=ab \
+make P4_BOARD=jc1060p470c-v2 P4_FLASH_LAYOUT=ab P4_WIFI=1 esp32p4-bootloader
+make P4_BOARD=jc1060p470c-v2 P4_FLASH_LAYOUT=ab P4_WIFI=1 esp32p4-partition-table
+make P4_BOARD=jc1060p470c-v2 P4_FLASH_LAYOUT=ab P4_WIFI=1 kernel-package-esp32p4-ab
+make P4_BOARD=jc1060p470c-v2 P4_FLASH_LAYOUT=ab P4_WIFI=1 \
     BASE_SSH_AUTHORIZED_KEYS=/path/to/authorized_key.pub kernel-basevolume-esp32p4-riscv
 python3 /path/to/espflash-deploy.py seed-otadata otadata.bin
 ```
@@ -52,12 +52,13 @@ active system resides in flash.
 In a separate ESP32-P4 build directory:
 
 ```sh
-make P4_BOARD=jc1060p470c-v2 P4_FLASH_LAYOUT=ab \
+make P4_BOARD=jc1060p470c-v2 P4_FLASH_LAYOUT=ab P4_WIFI=1 \
     P4_SYSTEM_VOLUME=sd kernel-distribution-esp32p4-riscv
 ```
 
 The build produces `aros-desktop-sd.img` and the combined firmware under
 `AROS/boot/esp32p4-smp/`. The desktop keeps its own `ENVARC:` on the card.
+The WLAN is joined by WirelessManager; see `network/WLAN.md`.
 
 ## Firmware updates
 

@@ -13,6 +13,15 @@ If EXISTS SYS:System/Network/AROSTCP/C/AROSTCP
     Run >NIL: SYS:System/Network/AROSTCP/C/AROSTCP
 EndIf
 
+; The WLAN: WirelessManager joins the networks in ENV:Sys/Wireless.prefs,
+; on the device the network preferences name, as AROSTCP's Package-Startup
+; does it
+If EXISTS C:WirelessManager
+    If "${AROSTCP/WirelessAutoRun}" EQ "True"
+        Run >NIL: QUIET C:WirelessManager ${AROSTCP/WirelessDevice} NOGUI
+    EndIf
+EndIf
+
 ; The desktop, if the volume carries it
 If EXISTS SYS:System/Wanderer/Wanderer
     Assign LIBS: SYS:Classes ADD
