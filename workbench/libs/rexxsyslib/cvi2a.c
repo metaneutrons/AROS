@@ -54,5 +54,9 @@
 {
     AROS_LIBFUNC_INIT
 
+    /* Only implemented for m68k (arch/m68k-all/rexxsyslib), where the
+       result also depends on register conventions C cannot express. */
+    return 0;
+
     AROS_LIBFUNC_EXIT
 }
