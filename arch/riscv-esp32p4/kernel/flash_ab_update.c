@@ -1,7 +1,7 @@
 /*
     Copyright (C) 2026, The AROS Development Team. All rights reserved.
 
-    Desc: ESP32-P4 combined-image OTA selection and FlashDeploy updates.
+    Desc: ESP32-P4 combined-image OTA selection and ESPflash updates.
 */
 
 #include <inttypes.h>
@@ -283,7 +283,7 @@ int krnP4OtaBoot(const struct P4ABLayout *layout)
          * It still resets a healthy kernel whose network never comes up. */
         if (!platform_boot_watchdog_armed())
             return 0;
-        krnP4PutStr("[ab] trial boot; awaiting FlashDeploy confirmation\n");
+        krnP4PutStr("[ab] trial boot; awaiting ESPflash confirmation\n");
     }
     else
         platform_boot_watchdog_off();
