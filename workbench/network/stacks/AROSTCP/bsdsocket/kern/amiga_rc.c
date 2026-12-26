@@ -1,5 +1,6 @@
 #include <conf.h>
 
+#include <aros/text.h>
 #include <dos/dostags.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
@@ -25,7 +26,7 @@ void SAVEDS rc_start_process(void)
         for(rc = (struct RcentNode *)NDB->ndb_Rc.mlh_Head;
                 rc->rn_Node.mln_Succ;
                 rc = (struct RcentNode *)rc->rn_Node.mln_Succ) {
-            snprintf(RcCommand, sizeof(RcCommand), "%s start", rc->rn_Ent);
+            snprintf(AROS_CHAR_BUFFER(RcCommand), sizeof(RcCommand), "%s start", rc->rn_Ent);
             RcCommand[sizeof(RcCommand) - 1] = 0;
             Execute(RcCommand, BNULL, BNULL);
             /* FIXME: Why doesn't SystemTags() doesn't work here?
@@ -51,7 +52,7 @@ void SAVEDS rc_stop_process(void)
         for(rc = (struct RcentNode *)NDB->ndb_Rc.mlh_TailPred;
                 rc->rn_Node.mln_Pred;
                 rc = (struct RcentNode *)rc->rn_Node.mln_Pred) {
-            snprintf(RcCommand, sizeof(RcCommand), "%s stop", rc->rn_Ent);
+            snprintf(AROS_CHAR_BUFFER(RcCommand), sizeof(RcCommand), "%s stop", rc->rn_Ent);
             RcCommand[sizeof(RcCommand) - 1] = 0;
             Execute(RcCommand, BNULL, BNULL);
             /*		       SystemTags(rc->rn_Ent, NP_Arguments, "stop", TAG_DONE);*/

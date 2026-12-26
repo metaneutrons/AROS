@@ -7,6 +7,7 @@
 #include <sys/param.h>
 #include <netinet/in.h>
 #include <kern/amiga_includes.h>
+#include <aros/text.h>
 #include <kern/amiga_config.h>
 #include <sys/socket.h>
 #include <net/netmodule.h>
@@ -68,7 +69,7 @@
  "SPEED,RATE,UPTIME,BYTES,IFCONTROL,GUICONTROL"
 
 /* Level 1 variables */
-STRPTR KW_VARS =
+static UBYTE kw_vars_text[] =
     "WITH,IC=ICMP,ICH=ICMPHIST,IP,T=TCP,U=UDP,CONNECTIONS,HOSTNAME,ROUTES,"
     "MBS=MBUF_STAT,MBTS=MBUF_TYPE_STATS,MBC=MBUF_CONF,LOG,GUI,SHOW,"
     "TASKNAME,NTH=NTHBASE,DBSANA=DEBUGSANA,DBICMP=DEBUGICMP,"
@@ -76,6 +77,7 @@ STRPTR KW_VARS =
     "USENS=USENAMESERVER,ULO=USELOOPBACK,TCPSND=TCP_SENDSPACE,"
     "TCPRCV=TCP_RECVSPACE,CON=CONSOLENAME,LOGF=LOGFILENAME,OPENGUI,REFRESH,"
     "DHCLIENT,PROTO=PROTOCOLS,MODULES";
+STRPTR KW_VARS = kw_vars_text;
 
 /* extern declarations */
 
@@ -120,7 +122,8 @@ extern STRPTR dhclient_name;   /* legacy sysctl slot; DHCP is an external servic
  */
 
 /* Global variables */
-STRPTR KW_Protocols = KW_ROUTES;
+static UBYTE kw_protocols_text[] = KW_ROUTES;
+STRPTR KW_Protocols = kw_protocols_text;
 
 /*
  * Variables that belong to a module of the stack (net/netmodule.h): the
@@ -154,22 +157,30 @@ static const struct cfg_modvar {
     { "TCP_RECVSPACE",   "tcp_recvspace",   VF_RW, &modvar_pending[6] },
 };
 
+/*
+ * A VAR_FUNC variable keeps its function in the notify field, which is
+ * declared for notification functions; the function pointer goes through
+ * the generic function pointer type (and comes back that way, see
+ * cfg_var_func() in kern/amiga_config.c).
+ */
+#define CFG_FUNC(f) ((notify_f)(void (*)(void))(f))
+
 struct cfg_variable variables[] = {
-    { VAR_FUNC, VF_RW, NULL, NULL, (notify_f)read_sets },
-    { VAR_ULONG, 0, KW_ICMP, NULL, NULL },                   /* a module's: modvars[] */
-    { VAR_FUNC, VF_READ, NULL, (notify_f)read_icmphist, NULL },
-    { VAR_ULONG, 0, KW_IP,   NULL,   NULL },                 /* a module's */
-    { VAR_ULONG, 0, KW_TCP,  NULL,   NULL },                 /* a module's */
-    { VAR_ULONG, 0, KW_UDP,  NULL,   NULL },                 /* a module's */
-    { VAR_FUNC, VF_READ, NULL, (notify_f)getsockets, NULL },
-    { VAR_FUNC, VF_RW, NULL, (notify_f)rexx_gethostname, (notify_f)rexx_sethostname },
-    { VAR_FUNC, VF_READ, NULL, (notify_f)getroutes, NULL },
-    { VAR_ULONG, VF_TABLE | VF_READ, KW_MBUF_STAT, &mbstat, NULL },
-    { VAR_FUNC, VF_READ, NULL, (notify_f)mb_read_stats, NULL },
-    { VAR_ULONG, VF_TABLE | VF_RCONF,   KW_MBUF_CONF, &mbconf, mb_check_conf },
-    { VAR_ULONG, VF_TABLE | VF_RCONF,   KW_LOG, &log_cnf, NULL },
-    { VAR_STRP, VF_TABLE | VF_RCONF,   KW_GUI, &gui_cnf, NULL },
-    { VAR_ENUM, VF_TABLE | VF_RCONF,   KW_SHOW, gui_show, boolean_enum },
+    { VAR_FUNC, VF_RW, NULL, NULL, CFG_FUNC(read_sets) },
+    { VAR_ULONG, 0, AROS_CONST_STRPTR(KW_ICMP), NULL, NULL },                   /* a module's: modvars[] */
+    { VAR_FUNC, VF_READ, NULL, CFG_FUNC(read_icmphist), NULL },
+    { VAR_ULONG, 0, AROS_CONST_STRPTR(KW_IP),   NULL,   NULL },                 /* a module's */
+    { VAR_ULONG, 0, AROS_CONST_STRPTR(KW_TCP),  NULL,   NULL },                 /* a module's */
+    { VAR_ULONG, 0, AROS_CONST_STRPTR(KW_UDP),  NULL,   NULL },                 /* a module's */
+    { VAR_FUNC, VF_READ, NULL, CFG_FUNC(getsockets), NULL },
+    { VAR_FUNC, VF_RW, NULL, CFG_FUNC(rexx_gethostname), CFG_FUNC(rexx_sethostname) },
+    { VAR_FUNC, VF_READ, NULL, CFG_FUNC(getroutes), NULL },
+    { VAR_ULONG, VF_TABLE | VF_READ, AROS_CONST_STRPTR(KW_MBUF_STAT), &mbstat, NULL },
+    { VAR_FUNC, VF_READ, NULL, CFG_FUNC(mb_read_stats), NULL },
+    { VAR_ULONG, VF_TABLE | VF_RCONF,   AROS_CONST_STRPTR(KW_MBUF_CONF), &mbconf, mb_check_conf },
+    { VAR_ULONG, VF_TABLE | VF_RCONF,   AROS_CONST_STRPTR(KW_LOG), &log_cnf, NULL },
+    { VAR_STRP, VF_TABLE | VF_RCONF,   AROS_CONST_STRPTR(KW_GUI), &gui_cnf, NULL },
+    { VAR_ENUM, VF_TABLE | VF_RCONF,   AROS_CONST_STRPTR(KW_SHOW), gui_show, boolean_enum },
     { VAR_STRP, VF_RCONF, NULL, &taskname, taskname_changed },
     { VAR_LONG, VF_RW, NULL, &nthLibrary,  NULL },
     { VAR_ENUM, VF_RW, NULL, &debug_sana, boolean_enum },

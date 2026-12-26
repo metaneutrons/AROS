@@ -152,7 +152,7 @@ ioip_alloc_mbuf(struct IOIPReq *s2rp, ULONG MTU)
      * Now len has the total length of the mbuf chain, add new
      * (cluster)mbufs to get the desired size (MTU).
      */
-    while(len < MTU) {
+    while((ULONG)len < MTU) {
         MGET(n, M_NOWAIT, MT_DATA);
         if(n != NULL) {
             MCLGET(n, M_NOWAIT);
@@ -203,7 +203,7 @@ AROS_UFH3(BOOL, m_copy_from_mbuf,
             return FALSE;
         }
 #endif
-        count = MIN(m->m_len, n);
+        count = MIN((ULONG)m->m_len, n);
         bcopy(mtod(m, caddr_t), to, count);
         n -= count;
         to += count;
@@ -259,7 +259,7 @@ AROS_UFH3(BOOL, m_copy_to_mbuf,
             return FALSE;
         }
 #endif
-        if(n < m->m_len)
+        if(n < (ULONG)m->m_len)
             m->m_len = n;
         bcopy(from, mtod(m, caddr_t), m->m_len);
         from += m->m_len;
@@ -289,6 +289,6 @@ AROS_UFH3(BOOL, m_copy_to_mbuf,
 struct TagItem buffermanagement[3] = {
     { S2_CopyToBuff, (IPTR)AROS_ASMSYMNAME(m_copy_to_mbuf) },
     { S2_CopyFromBuff, (IPTR)AROS_ASMSYMNAME(m_copy_from_mbuf) },
-    { TAG_END, }
+    { TAG_END, 0 }
 };
 

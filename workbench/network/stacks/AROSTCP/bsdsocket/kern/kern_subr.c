@@ -55,9 +55,7 @@ static int primes[] = { 1, 13, 31, 61, 127, 251, 509, 761, 1021, 1531, 2039,
  * General routine to allocate a prime number sized hash table.
  */
 void *
-phashinit(elements, type, nentries)
-int elements, type;
-u_long *nentries;
+phashinit(int elements, int type, u_long *nentries)
 {
     long hashsize;
     LIST_HEAD(generic, generic) *hashtbl;

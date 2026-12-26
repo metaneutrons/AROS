@@ -58,6 +58,7 @@
 #include <conf.h>
 
 #include <aros/libcall.h>
+#include <aros/text.h>
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -240,7 +241,7 @@ AROS_LH1(ULONG, inet_addr,
     AROS_LIBFUNC_INIT
     struct in_addr val;
 
-    if(__inet_aton(cp, &val))
+    if(__inet_aton(AROS_CONST_STRPTR(cp), &val))
         return (val.s_addr);
     return (INADDR_NONE);
     AROS_LIBFUNC_EXIT
@@ -378,7 +379,7 @@ again:
     n = pp - parts;
     if(n > 4)
         return (INADDR_NONE);
-    for(val = 0, i = 0; i < n; i++) {
+    for(val = 0, i = 0; (u_long)i < n; i++) {
         val <<= 8;
         val |= parts[i] & 0xff;
     }

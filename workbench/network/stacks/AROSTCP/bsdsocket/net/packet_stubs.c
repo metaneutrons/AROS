@@ -45,7 +45,7 @@
  * The demand slot: the module's table while it runs. Found by the
  * module's name when it puts its table in (netdemand_set()).
  */
-static struct netdemand packet_demand = { PACKET_MODULE };
+static struct netdemand packet_demand = { PACKET_MODULE, NULL, 0, 0 };
 NETDEMAND_SLOT(packet_demand);
 
 /*

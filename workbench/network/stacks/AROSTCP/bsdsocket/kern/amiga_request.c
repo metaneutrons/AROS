@@ -20,6 +20,7 @@
 
 #include "conf.h"
 
+#include <aros/text.h>
 #include <proto/intuition.h>
 
 #include <devices/timer.h>
@@ -48,13 +49,13 @@ void error_request(STRPTR Text, ...)
     /* Networking does not require a desktop. Open Intuition only when an
      * error requester is needed; a local base avoids mandatory autoinit. */
     struct IntuitionBase *IntuitionBase =
-        (struct IntuitionBase *)OpenLibrary("intuition.library", 37);
+        (struct IntuitionBase *)OpenLibrary(AROS_CONST_STRPTR("intuition.library"), 37);
     struct EasyStruct es = {
         sizeof(struct EasyStruct),
         0,
-        "AROSTCP error",
+        AROS_CONST_STRPTR("AROSTCP error"),
         NULL,
-        "Ok"
+        AROS_CONST_STRPTR("Ok")
     };
 
     es.es_TextFormat = Text;

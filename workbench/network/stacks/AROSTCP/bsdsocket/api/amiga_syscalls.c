@@ -324,7 +324,7 @@ AROS_LH3(LONG, accept,
 
     (void)soaccept(so, nam);  /* is this always successful */
     if(name && anamelen) {
-        if(*anamelen > nam->m_len)
+        if(*anamelen > (socklen_t)nam->m_len)
             *anamelen = nam->m_len;
         /* SHOULD COPY OUT A CHAIN HERE */
         aligned_bcopy(mtod(nam, caddr_t), (caddr_t)name, (u_int)*anamelen);
@@ -538,7 +538,7 @@ AROS_LH5(LONG, getsockopt,
 
     if((error = sogetopt(so, level, name, &m)) == 0
             && val && valsize && m != NULL) {
-        if(valsize > m->m_len)   /* valsize is ULONG */
+        if(valsize > (ULONG)m->m_len)   /* valsize is ULONG */
             valsize = m->m_len;
         bcopy(mtod(m, caddr_t), val, (u_int)valsize); /* aligned ? */
         *avalsize = valsize;
@@ -588,7 +588,7 @@ AROS_LH3(LONG, getsockname,
     }
     if(error = (*so->so_proto->pr_usrreq)(so, PRU_SOCKADDR, 0, m, 0))
         goto bad;
-    if(*alen > m->m_len)
+    if(*alen > (ULONG)m->m_len)
         *alen = m->m_len;
     aligned_bcopy(mtod(m, caddr_t), (caddr_t)asa, (u_int)*alen);
 
@@ -641,7 +641,7 @@ AROS_LH3(LONG, getpeername,
 
     if(error = (*so->so_proto->pr_usrreq)(so, PRU_PEERADDR, 0, m, 0))
         goto bad;
-    if(*alen > m->m_len)
+    if(*alen > (ULONG)m->m_len)
         *alen = m->m_len;
     aligned_bcopy(mtod(m, caddr_t), (caddr_t)asa, (u_int)*alen);
 
@@ -732,14 +732,14 @@ LONG sdFind(struct SocketBase *libPtr, LONG *fdp)
         if (error)
             return EMFILE;
 
-        if ((ULONG)fd >= libPtr->dTableSize) {
+        if ((ULONG)fd >= (ULONG)libPtr->dTableSize) {
             /* fd hooks of other tasks use this table under syscall_semaphore */
             api_lock();
-            if ((ULONG)fd >= libPtr->dTableSize && fd < 0xFFC0)
+            if ((ULONG)fd >= (ULONG)libPtr->dTableSize && fd < 0xFFC0)
                 setdtablesize(libPtr, (fd / 64 + 1) * 64);
             api_unlock();
         }
-        if ((ULONG)fd >= libPtr->dTableSize) {
+        if ((ULONG)fd >= (ULONG)libPtr->dTableSize) {
             FD_Free(fd, FD_OWNER_BSDSOCKET);
             return EMFILE;
         }

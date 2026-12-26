@@ -259,6 +259,7 @@ sana_reconfig_teardown(void)
         struct ifnet *ifp = (struct ifnet *)ssc;
         int deleted = sana_if_deconfigure(ifp);
 
+        (void)deleted;
         D(bug("[AROSTCP](if_sana.c) sana_reconfig_teardown: %s%d dropped %d address(es)\n",
               ifp->if_name, ifp->if_unit, deleted));
     }
@@ -789,12 +790,12 @@ sana_bringup(struct ifnet *ifp, int online)
 const struct sana_linktype *sana_linktypes[SANA_PT_MAX];
 
 #if INET
-static struct sana_linktype sana_lt_ip  = { "IP",  AF_INET,   sana_ip_read,  NULL, 0, SANA_PT_IP };
+static struct sana_linktype sana_lt_ip  = { "IP",  AF_INET,   sana_ip_read,  NULL, 0, SANA_PT_IP, NULL, NULL };
 /* ARP is spoken by IPv4, which gives its input and packet size: sana_linktype_handler() */
-static struct sana_linktype sana_lt_arp = { "ARP", AF_UNSPEC, sana_arp_read, NULL, 0, SANA_PT_ARP };
+static struct sana_linktype sana_lt_arp = { "ARP", AF_UNSPEC, sana_arp_read, NULL, 0, SANA_PT_ARP, NULL, NULL };
 #endif
 #if INET6
-static struct sana_linktype sana_lt_ip6 = { "IPv6", AF_INET6, sana_ip6_read, NULL, 0, SANA_PT_IP6 };
+static struct sana_linktype sana_lt_ip6 = { "IPv6", AF_INET6, sana_ip6_read, NULL, 0, SANA_PT_IP6, NULL, NULL };
 #endif
 
 static void
