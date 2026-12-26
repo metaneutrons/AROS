@@ -104,6 +104,9 @@ struct Unit * FNAME_DEV(OpenUnit)(struct IOUsbHWReq *ioreq,
             saved_gusbcfg &= ~USB2OTG_USB_FORCE_DEV_MODE;
             saved_gusbcfg |= USB2OTG_USB_FORCE_HOST_MODE;
             wr32le(USB2OTG_USB, saved_gusbcfg);
+            /* Known-good GUSBCFG for recovery reinit: a power-cycled
+             * core reads back defaults instead. */
+            otg_Unit->hu_BootGusbCfg = saved_gusbcfg;
             usb2otg_plat_core_reset();
             usb2otg_plat_delay(USB2OTG_HOSTMODE_SETTLE_US);
 
@@ -287,10 +290,6 @@ struct Unit * FNAME_DEV(OpenUnit)(struct IOUsbHWReq *ioreq,
 
                     /* Baseline for diffing against post-recovery state. */
                     usb2otg_dump_core_state("boot");
-
-                    /* Known-good GUSBCFG for recovery reinit — a
-                     * power-cycled core reads back defaults instead. */
-                    otg_Unit->hu_BootGusbCfg = rd32le(USB2OTG_USB);
                 }
                 else
                 {
