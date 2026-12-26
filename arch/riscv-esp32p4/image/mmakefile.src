@@ -88,6 +88,18 @@ BUILD_DESKTOP := $(if $(filter sd,$(P4_SYSTEM_VOLUME)),1,$(if $(filter factory,$
 # Network drivers
 BASE_NETDEVS := dwmac.device
 
+# USB host on the high-speed OTG controller: Poseidon with the hub, HID and
+# mass storage classes, and Trident to look after it
+BASE_USB_C       := AddUSBClasses AddUSBHardware PsdDevLister PsdErrorlog \
+                    PsdStackLoader
+BASE_USB_CLASSES := hid hub massstorage
+BUILD_USB        := $(if $(filter ab,$(P4_FLASH_LAYOUT)),$(if $(filter sd,$(P4_SYSTEM_VOLUME)),1))
+#MM- kernel-basevolume-esp32p4-riscv : kernel-usb-poseidon \
+#MM     poseidon-usb-shellcommands kernel-usb-classes-hid \
+#MM     kernel-usb-classes-hub kernel-usb-classes-massstorage \
+#MM     kernel-usb-usb2otg kernel-usb-trident \
+#MM     iconset-GorillaSmall-additional-icons-aros-prefs
+
 # AROSTCP for IPv4 with its DHCP service, from System/Network as a full
 # installation lays it out. The build installs the stock db/ files to
 # ENVARC:AROSTCP/db; the volume has them where AROSTCP looks without
@@ -184,6 +196,23 @@ endif
 	    $(MKDIR) -p $(BASESTAGE)/`dirname $$f` && \
 	    $(CP) $(AROSDIR)/$$f $(BASESTAGE)/$$f || exit 1 ; \
 	done
+ifeq ($(BUILD_USB),1)
+	@for f in $(BASE_USB_C) ; do \
+	    $(CP) $(AROSDIR)/C/$$f $(BASESTAGE)/C/$$f || exit 1 ; \
+	done
+	@$(MKDIR) -p $(BASESTAGE)/Classes/USB $(BASESTAGE)/Devs/USBHardware \
+	    $(BASESTAGE)/Prefs
+	@$(CP) $(AROSDIR)/Libs/poseidon.library $(BASESTAGE)/Libs/
+	@for f in $(BASE_USB_CLASSES) ; do \
+	    $(CP) $(AROSDIR)/Classes/USB/$$f.class $(BASESTAGE)/Classes/USB/ \
+	        || exit 1 ; \
+	done
+	@$(CP) $(AROSDIR)/Devs/USBHardware/usb2otg.device \
+	    $(BASESTAGE)/Devs/USBHardware/
+	@$(CP) $(AROSDIR)/Prefs/Trident $(AROSDIR)/Prefs/Trident.info \
+	    $(BASESTAGE)/Prefs/
+	@$(CP) $(SRCDIR)/$(CURDIR)/content/S/USB-Startup $(BASESTAGE)/S/
+endif
 	@$(MKDIR) -p $(BASESTAGE)/System/Network/AROSTCP/db/services.d
 	@for f in $(BASE_NETDB) ; do \
 	    $(CP) $(AROS_ENVARC)/AROSTCP/db/$$f \
@@ -238,6 +267,8 @@ endif
 	@# loader relocates against stay
 	@for f in $(BASESTAGE)/C/* $(BASESTAGE)/Libs/* \
 	          $(BASESTAGE)/Devs/Networks/* \
+	          $(BASESTAGE)/Classes/USB/* $(BASESTAGE)/Devs/USBHardware/* \
+	          $(BASESTAGE)/Prefs/Trident \
 	          $(BASESTAGE)/Classes/Zune/* $(BASESTAGE)/Classes/DataTypes/* \
 	          $(BASESTAGE)/System/Wanderer/Wanderer \
 	          $(BASESTAGE)/Prefs/Touchscreen ; do \
