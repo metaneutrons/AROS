@@ -120,7 +120,6 @@ mld6_random(void)
 /* Forward declarations */
 static void mld6_sendpkt(struct in6_multi *, int, const struct in6_addr *);
 static void mld6_sendpkt_v2(struct in6_multi *);
-static int  mld6_timer_active(void);
 
 /* ------------------------------------------------------------------
  * mld6_prepend_ra - write the Router Alert Hop-by-Hop Options header
@@ -583,15 +582,6 @@ mld6_sendpkt_v2(struct in6_multi *in6m)
 
 	ip6_output(m, (struct mbuf *)NULL, (struct route *)NULL, 0, &im6o,
 	           (struct ifnet **)NULL, (struct inpcb *)NULL);
-}
-
-/* ------------------------------------------------------------------
- * mld6_timer_active - return nonzero if any MLD timer is running.
- * ------------------------------------------------------------------ */
-static int
-mld6_timer_active(void)
-{
-	return mld6_timer_running;
 }
 
 #endif /* INET6 */
