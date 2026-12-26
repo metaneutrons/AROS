@@ -4,6 +4,7 @@
 include $(SRCDIR)/config/aros.cfg
 
 FILES := \
+    backlight \
     customscreen \
     displayalert \
     drawinfoattr \
