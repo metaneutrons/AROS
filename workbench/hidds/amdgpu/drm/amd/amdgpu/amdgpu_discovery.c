@@ -21,6 +21,7 @@
  *
  */
 
+#include <inttypes.h>
 #include <linux/firmware.h>
 
 #include "amdgpu.h"
@@ -308,7 +309,7 @@ static int amdgpu_discovery_read_binary_from_mem(struct amdgpu_device *adev,
 
 	if (ret)
 		dev_err(adev->dev,
-			"failed to read discovery info from memory, vram size read: %llx",
+			"failed to read discovery info from memory, vram size read: %" PRIx64,
 			vram_size);
 
 	return ret;

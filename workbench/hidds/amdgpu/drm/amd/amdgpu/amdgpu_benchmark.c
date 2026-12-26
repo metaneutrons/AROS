@@ -22,6 +22,7 @@
  * Authors: Jerome Glisse
  */
 
+#include <inttypes.h>
 #include <drm/amdgpu_drm.h>
 #include "amdgpu.h"
 
@@ -67,7 +68,7 @@ static void amdgpu_benchmark_log_results(struct amdgpu_device *adev,
 	throughput = div64_s64(throughput, time_ms);
 
 	dev_info(adev->dev, "amdgpu: %s %u bo moves of %u kB from"
-		 " %d to %d in %lld ms, throughput: %lld Mb/s or %lld MB/s\n",
+		 " %d to %d in %" PRId64 " ms, throughput: %" PRId64 " Mb/s or %" PRId64 " MB/s\n",
 		 kind, n, size >> 10, sdomain, ddomain, time_ms,
 		 throughput * 8, throughput);
 }

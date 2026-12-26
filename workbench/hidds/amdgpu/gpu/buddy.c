@@ -3,6 +3,7 @@
  * Copyright © 2021 Intel Corporation
  */
 
+#include <inttypes.h>
 #include <kunit/test-bug.h>
 
 #include <linux/export.h>
@@ -1283,7 +1284,7 @@ void gpu_buddy_block_print(struct gpu_buddy *mm,
 	u64 start = gpu_buddy_block_offset(block);
 	u64 size = gpu_buddy_block_size(mm, block);
 
-	pr_info("%#018llx-%#018llx: %llu\n", start, start + size, size);
+	pr_info("%#018" PRIx64 "-%#018" PRIx64 ": %" PRIu64 "\n", start, start + size, size);
 }
 EXPORT_SYMBOL(gpu_buddy_block_print);
 
@@ -1297,7 +1298,7 @@ void gpu_buddy_print(struct gpu_buddy *mm)
 {
 	int order;
 
-	pr_info("chunk_size: %lluKiB, total: %lluMiB, free: %lluMiB, clear_free: %lluMiB\n",
+	pr_info("chunk_size: %" PRIu64 "KiB, total: %" PRIu64 "MiB, free: %" PRIu64 "MiB, clear_free: %" PRIu64 "MiB\n",
 		mm->chunk_size >> 10, mm->size >> 20, mm->avail >> 20, mm->clear_avail >> 20);
 
 	for (order = mm->max_order; order >= 0; order--) {
@@ -1317,10 +1318,10 @@ void gpu_buddy_print(struct gpu_buddy *mm)
 
 		free = count * (mm->chunk_size << order);
 		if (free < SZ_1M)
-			pr_info("order-%2d free: %8llu KiB, blocks: %llu\n",
+			pr_info("order-%2d free: %8" PRIu64 " KiB, blocks: %" PRIu64 "\n",
 				order, free >> 10, count);
 		else
-			pr_info("order-%2d free: %8llu MiB, blocks: %llu\n",
+			pr_info("order-%2d free: %8" PRIu64 " MiB, blocks: %" PRIu64 "\n",
 				order, free >> 20, count);
 	}
 }

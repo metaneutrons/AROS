@@ -21,6 +21,7 @@
  * OTHER DEALINGS IN THE SOFTWARE.
  */
 
+#include <inttypes.h>
 #include "amdgpu_amdkfd.h"
 #include "amd_pcie.h"
 #include "amd_shared.h"
@@ -496,7 +497,7 @@ void amdgpu_amdkfd_get_local_mem_info(struct amdgpu_device *adev,
 	}
 	mem_info->vram_width = adev->gmc.vram_width;
 
-	pr_debug("Address base: %pap public 0x%llx private 0x%llx\n",
+	pr_debug("Address base: %pap public 0x%" PRIx64 " private 0x%" PRIx64 "\n",
 			&adev->gmc.aper_base,
 			mem_info->local_mem_size_public,
 			mem_info->local_mem_size_private);
