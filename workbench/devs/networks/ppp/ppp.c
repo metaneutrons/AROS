@@ -2,6 +2,7 @@
  * $Id$
  */
 
+#include <aros/text.h>
 #include <string.h>
 
 #include "ppp.h"
@@ -293,8 +294,8 @@ void  init_ppp(LIBBASETYPEPTR LIBBASE){
 
 	ppp_libbase = LIBBASE;
 
-	username = LIBBASE->username ;
-	password = LIBBASE->password ;
+	username = AROS_STRPTR_BUFFER(LIBBASE->username) ;
+	password = AROS_STRPTR_BUFFER(LIBBASE->password) ;
 
 	Set_phase( PPP_PHASE_DEAD );
 
@@ -423,7 +424,7 @@ void ProcessPacket(struct packet * p){
 	case IP:
 	//	bug("IP packet received,size %d\n",p->packetsize);
 		if( ( p->packetsize - 2 ) <=  1500 ){
-			Incoming_IP_Packet( ppp_libbase , p->data + 2  , p->packetsize - 2  );
+			Incoming_IP_Packet( ppp_libbase , AROS_BYTE_BUFFER(p->data + 2)  , p->packetsize - 2  );
 		}else{
 			bug("OVERSIZE Incoming IP packet !!!!!!!!!!!!!!!!! %d bytes\n",p->packetsize - 2 );
 		}
@@ -482,12 +483,19 @@ void PAP_Packet(struct packet * f){
 }
 
 
+static void AddPAPString(struct packet *p, UBYTE *str)
+{
+    /* Both fields come from NUL-terminated PPP_MAXARGLEN buffers. */
+    size_t length = strlen(AROS_CSTR(str));
+    AddByte(p, length);
+    AddBytes(p, AROS_BYTE_BUFFER(str), length);
+}
+
 void Send_PAP_Req(){
 
 	struct packet p;
-	ULONG i;
 
-	bug("\nSend PAP req \"%s\",\"%s\"\n",username,password);
+	bug("\nSend PAP req\n");
 	p.packetsize=0;
 	AddByte( &p , 0xc0 );//PAP
 	AddByte( &p , 0x23 );
@@ -496,15 +504,10 @@ void Send_PAP_Req(){
 	AddByte( &p , 0x00 ); // size
 	AddByte( &p , 0x00 ); // size <- p.data[5]
 
-	AddByte( &p , strlen( username ) );
-	for( i=0 ; i < strlen( username ) ; i++ ) AddByte( &p , username[i] );
+    AddPAPString(&p, username);
+    AddPAPString(&p, password);
 
-	AddByte( &p , strlen( password ) );
-	for( i=0 ; i < strlen( password ) ; i++ ) AddByte( &p , password[i] );
-
-	p.data[5] = p.packetsize - 2; // size
-
-	printpacket(&p);
+    p.data[5] = p.packetsize - 2; // size
 
 	AddChkSum(&p);
 	SendPPP_Packet(&p);
@@ -954,7 +957,7 @@ void send_IP_packet( BYTE *data ,ULONG len ){
 	AddChkSum(&p);
 	EscapePacket(&p);
 	AddByte( &p , 0x7e );
-	SendBYTES( ppp_libbase->ser , p.header , p.packetsize + 4 );
+	SendBYTES( ppp_libbase->ser , AROS_BYTE_BUFFER(p.header) , p.packetsize + 4 );
 
 }
 
@@ -1013,7 +1016,7 @@ void SendPPP_Packet(struct packet * p){
 	EscapePacket(p);
 	AddByte( p , 0x7e );// end mark
 
-	DoBYTES( ppp_libbase->ser , p->header , p->packetsize + 4 ); // 4 = header size
+	DoBYTES( ppp_libbase->ser , AROS_BYTE_BUFFER(p->header) , p->packetsize + 4 ); // 4 = header size
 
 }
 
