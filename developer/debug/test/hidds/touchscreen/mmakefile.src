@@ -1,0 +1,14 @@
+# Copyright (C) 2026, The AROS Development Team. All rights reserved.
+
+include $(SRCDIR)/config/aros.cfg
+
+#MM- test : test-hidd-touchscreen
+#MM- test-quick : test-hidd-touchscreen-quick
+
+#MM test-hidd-touchscreen : includes linklibs kernel-hidd-touchscreen
+
+%build_prog mmake=test-hidd-touchscreen \
+    files=touchscreen targetdir=$(AROS_TESTS)/hidds \
+    progname=touchscreen
+
+%common

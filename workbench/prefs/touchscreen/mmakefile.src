@@ -1,0 +1,30 @@
+# Copyright (C) 2026, The AROS Development Team. All rights reserved.
+#
+# Touchscreen: preferences editor for touchscreen.hidd. Shares the prefs
+# text format, the calibration fit, the gesture defaults and the monitor
+# names with the driver through the one-line wrappers prefs_text.c,
+# calib_fit.c, policy_params.c and monitor_names.c.
+
+include $(SRCDIR)/config/aros.cfg
+
+FILES := touchscreen calibrate driver prefs_text calib_fit policy_params \
+         monitor_names
+
+EXEDIR := $(AROSDIR)/Prefs
+
+#MM- workbench-prefs : workbench-prefs-touchscreen
+#MM- workbench-prefs-touchscreen : workbench-prefs-touchscreen-prog \
+#MM     workbench-prefs-touchscreen-icon
+#MM workbench-prefs-touchscreen-prog : includes linklibs \
+#MM     kernel-hidd-touchscreen
+
+%build_prog mmake=workbench-prefs-touchscreen-prog \
+    progname=Touchscreen targetdir=$(EXEDIR) \
+    files=$(FILES)
+
+# The Input editor's icon until there is one of its own.
+%build_icons mmake=workbench-prefs-touchscreen-icon \
+    icons=Touchscreen dir=$(EXEDIR) \
+    image=../../../images/IconSets/Gorilla/Icons/Medium/AROS/Prefs/Input.png
+
+%common
