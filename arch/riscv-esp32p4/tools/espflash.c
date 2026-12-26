@@ -17,7 +17,7 @@
 #include <proto/exec.h>
 #include <mbedtls/sha256.h>
 
-#include "flashdeploy_image.h"
+#include "espflash_image.h"
 #include "flashdeploy_protocol.h"
 #include "../network/runtime_probe.h"
 
@@ -240,7 +240,7 @@ static int c6_write(struct P4WifiBase *radio, const UBYTE *image, ULONG size,
     }
     if (seen.result.status == P4_BOARD_UPDATE_WAIT_REBOOT)
     {
-        printf("FLASHDEPLOY C6 INSTALLED %s\n", version);
+        printf("ESPFLASH C6 INSTALLED %s\n", version);
         result = RETURN_OK;
     }
     else
@@ -319,7 +319,7 @@ static int c6_main(int argc, char **argv)
     {
         if (!c6_open(&state))
             return RETURN_FAIL;
-        fputs("FLASHDEPLOY C6 STATUS ", stdout);
+        fputs("ESPFLASH C6 STATUS ", stdout);
         c6_print_version(state.version);
         printf(" %u %02x\n", (unsigned)state.chip, (unsigned)state.capabilities);
         return RETURN_OK;
@@ -340,7 +340,7 @@ static int c6_main(int argc, char **argv)
         if (i == argc)
             return c6_install(argv[3], accepted, reboot);
     }
-    fputs("Usage: FlashDeploy C6 STATUS | C6 INSTALL RAM:image [" C6_ACCEPT " [REBOOT]]\n", stderr);
+    fputs("Usage: ESPflash C6 STATUS | C6 INSTALL RAM:image [" C6_ACCEPT " [REBOOT]]\n", stderr);
     return RETURN_FAIL;
 }
 
@@ -362,7 +362,7 @@ int main(int argc, char **argv)
         return c6_main(argc, argv);
     if (!install && !inspect && !confirm)
     {
-        fputs("Usage: FlashDeploy STATUS | INSTALL RAM:app | CONFIRM id |\n"
+        fputs("Usage: ESPflash STATUS | INSTALL RAM:app | CONFIRM id |\n"
               "       C6 STATUS | C6 INSTALL RAM:image [" C6_ACCEPT " [REBOOT]]\n", stderr);
         return result;
     }
@@ -395,7 +395,7 @@ int main(int argc, char **argv)
                 fprintf(stderr, "Inactive slot write or verification failed\n");
             else
             {
-                puts("FLASHDEPLOY INSTALLED");
+                puts("ESPFLASH INSTALLED");
                 result = RETURN_OK;
             }
             free((void *)image.core);
@@ -404,7 +404,7 @@ int main(int argc, char **argv)
             fprintf(stderr, "Booted image ID or trial state does not match\n");
         else if (request(flash, io, P4FD_STATUS, &status, sizeof(status)))
         {
-            printf("FLASHDEPLOY STATUS %lu %lu ", (unsigned long)status.slot, (unsigned long)status.state);
+            printf("ESPFLASH STATUS %lu %lu ", (unsigned long)status.slot, (unsigned long)status.state);
             for (unsigned i = 0; i < sizeof(status.id); ++i)
                 printf("%02x", (unsigned)status.id[i]);
             putchar('\n');

@@ -417,7 +417,7 @@ Primary source audit in `hosted-reproduce.6qcg7E` confirms:
 - The complete IDF host wrapper defaults to HTTP URL OTA (`rpc_wrap.c:45-47`),
   not the file helper. It is not a verified authenticated native AROS updater;
   native AROS had no OTA client at the original audit. A private engine and
-  prepared-job client now exist, with `C:FlashDeploy C6 INSTALL` as
+  prepared-job client now exist, with `C:ESPflash C6 INSTALL` as
   their client (2026-12-26, not yet tried on hardware). It checks integrity,
   not authenticity. Do not use stock OTA
   as recovery. The independent bootstrap is described in the
@@ -446,8 +446,8 @@ or encryption may prevent useful readback; do not assume recoverability.
 No C6 flash, serial interaction, backup or credential use occurred in this audit.
 
 Since 2026-12-26 this gate is no longer a build option. The restore path is
-still unverified, so `C:FlashDeploy C6 INSTALL` requires the operator to accept
-that for every single update. See `tools/FlashDeploy.md`.
+still unverified, so `C:ESPflash C6 INSTALL` requires the operator to accept
+that for every single update. See `tools/ESPflash.md`.
 
 ## Guition cold WPA2 association (2026-12-05)
 

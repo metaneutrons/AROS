@@ -36,7 +36,7 @@ it does not imply that a received event may safely be ignored.
 |260|SetWifiMode|STA-only encoder and status reply|
 |270|WifiSetPs|Sent once before each association with WIFI_PS_NONE; a decoded refusal is logged once and association continues. Qualified on Guition V2 (2026-12-08): ping latency 5–15 ms instead of 80–280 ms with the C6 default MIN_MODEM|
 |271|WifiGetPs|Not station API|
-|266, 272–274|OTAActivate, OTABegin, OTAWrite, OTAEnd|Separate update path with its own admission and size limit, not WLAN admission; used by `C:FlashDeploy C6 INSTALL`, not yet tried on hardware|
+|266, 272–274|OTAActivate, OTABegin, OTAWrite, OTAEnd|Separate update path with its own admission and size limit, not WLAN admission; used by `C:ESPflash C6 INSTALL`, not yet tried on hardware|
 |275–276|WifiSetMaxTxPower, WifiGetMaxTxPower|Not station API|
 |277|ConfigHeartbeat|Not station API; optional watchdog protocol not configured|
 |278|WifiInit|Explicit config encoder and status reply|

@@ -4,8 +4,8 @@
     Desc: Checks of ESP application images, free of AROS calls.
 */
 
-#ifndef P4_FLASHDEPLOY_IMAGE_H
-#define P4_FLASHDEPLOY_IMAGE_H
+#ifndef P4_ESPFLASH_IMAGE_H
+#define P4_ESPFLASH_IMAGE_H
 
 #include <stddef.h>
 #include <stdint.h>

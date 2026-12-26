@@ -1,4 +1,4 @@
-"""Host-side coverage for FlashDeploy images, trial confirmation and C6 updates."""
+"""Host-side coverage for ESPflash images, trial confirmation and C6 updates."""
 
 import hashlib
 import importlib.util
@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 
 SPEC = importlib.util.spec_from_file_location(
-    "flashdeploy", Path(__file__).resolve().parents[1] / "flashdeploy.py")
+    "espflash", Path(__file__).resolve().parents[1] / "espflash-deploy.py")
 FLASH = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(FLASH)
 
@@ -44,7 +44,7 @@ def c6_image(version=b"v3.1.0", project=b"eh_cp_wifi_sta", magic=FLASH.APP_DESC_
 C_CHECK = r"""
 #include <stdio.h>
 #include <stdlib.h>
-#include "flashdeploy_image.h"
+#include "espflash_image.h"
 
 static size_t hashed;
 
@@ -83,7 +83,7 @@ int main(int argc, char **argv)
 """
 
 
-class FlashDeployTests(unittest.TestCase):
+class ESPflashTests(unittest.TestCase):
     def test_seed_matches_esp_idf_record(self):
         record = FLASH.seed_otadata()
         self.assertEqual(len(record), 8192)
@@ -117,14 +117,14 @@ class FlashDeployTests(unittest.TestCase):
                 return subprocess.CompletedProcess(argv, 0)
             command = argv[-1]
             commands.append(command)
-            if command == "C:FlashDeploy STATUS":
-                output = "FLASHDEPLOY STATUS {} {} {}\n".format(*next(statuses))
-            elif command.startswith("C:FlashDeploy INSTALL "):
-                output = "FLASHDEPLOY INSTALLED\n"
+            if command == "C:ESPflash STATUS":
+                output = "ESPFLASH STATUS {} {} {}\n".format(*next(statuses))
+            elif command.startswith("C:ESPflash INSTALL "):
+                output = "ESPFLASH INSTALLED\n"
             elif command == "C:Reboot COLD":
                 return subprocess.CompletedProcess(argv, 255, "", "")
-            elif command == f"C:FlashDeploy CONFIRM {ident}":
-                output = f"FLASHDEPLOY STATUS 1 2 {ident}\n"
+            elif command == f"C:ESPflash CONFIRM {ident}":
+                output = f"ESPFLASH STATUS 1 2 {ident}\n"
             else:
                 output = ""
             return subprocess.CompletedProcess(argv, 0, output, "")
@@ -138,11 +138,11 @@ class FlashDeployTests(unittest.TestCase):
         self.assertEqual(len(uploads), 2)
         self.assertEqual(uploads[0], uploads[1])
         self.assertTrue(uploads[0].endswith(".app"))
-        install = next(command for command in commands if command.startswith("C:FlashDeploy INSTALL "))
+        install = next(command for command in commands if command.startswith("C:ESPflash INSTALL "))
         self.assertEqual(len(install.split()), 3)
-        self.assertEqual(commands[-2], f"C:FlashDeploy CONFIRM {ident}")
-        self.assertEqual(commands.count(f"C:FlashDeploy CONFIRM {ident}"), 1)
-        self.assertFalse(any(command == f"C:FlashDeploy CONFIRM {other}" for command in commands))
+        self.assertEqual(commands[-2], f"C:ESPflash CONFIRM {ident}")
+        self.assertEqual(commands.count(f"C:ESPflash CONFIRM {ident}"), 1)
+        self.assertFalse(any(command == f"C:ESPflash CONFIRM {other}" for command in commands))
 
     def test_rejects_non_p4_app_image(self):
         image = bytearray(app_image())
@@ -207,11 +207,11 @@ class FlashDeployTests(unittest.TestCase):
                 uploads.append(argv[-1])
                 return subprocess.CompletedProcess(argv, 0)
             commands.append(argv[-1])
-            if argv[-1] == "C:FlashDeploy C6 STATUS":
+            if argv[-1] == "C:ESPflash C6 STATUS":
                 running = next(answers)
                 if running is None:
                     return subprocess.CompletedProcess(argv, 255, "", "")
-                return subprocess.CompletedProcess(argv, 0, f"FLASHDEPLOY C6 STATUS {running} 13 0d\n", "")
+                return subprocess.CompletedProcess(argv, 0, f"ESPFLASH C6 STATUS {running} 13 0d\n", "")
             if " INSTALL " in argv[-1]:
                 if install is None:
                     raise subprocess.TimeoutExpired(argv, 1)
@@ -234,10 +234,10 @@ class FlashDeployTests(unittest.TestCase):
     def test_c6_needs_the_explicit_confirmation(self):
         error, commands, uploads = self.run_c6(["3.0.0"], None, accept=False)
         self.assertIn("--accept-no-recovery", error)
-        self.assertEqual((commands, uploads), (["C:FlashDeploy C6 STATUS"], []))
+        self.assertEqual((commands, uploads), (["C:ESPflash C6 STATUS"], []))
 
     def test_c6_update(self):
-        done = (255, "FLASHDEPLOY C6 INSTALLED v3.1.0\nRestarting the board.\n", "")
+        done = (255, "ESPFLASH C6 INSTALLED v3.1.0\nRestarting the board.\n", "")
         error, commands, uploads = self.run_c6(["3.0.0", None, "3.1.0"], done)
         self.assertIsNone(error)
         self.assertEqual(len(uploads), 1)
@@ -248,7 +248,7 @@ class FlashDeployTests(unittest.TestCase):
     def test_c6_outcomes_are_not_overstated(self):
         failed = (255, "Restarting the board.\n", "The C6 rejected a part of the image\n")
         lost = (255, "Writing.\n", "")
-        done = (255, "FLASHDEPLOY C6 INSTALLED v3.1.0\nRestarting the board.\n", "")
+        done = (255, "ESPFLASH C6 INSTALLED v3.1.0\nRestarting the board.\n", "")
         for statuses, install, message in (
                 (["3.0.0"], failed, "rejected a part"),
                 (["3.0.0"], (20, "", "Nothing written"), "Nothing written"),
@@ -268,7 +268,7 @@ class FlashDeployTests(unittest.TestCase):
 
     def test_c6_development_build(self):
         """The image version is free text. Only a release number can be compared."""
-        done = (255, "FLASHDEPLOY C6 INSTALLED 54aafd0-dirty\nRestarting the board.\n", "")
+        done = (255, "ESPFLASH C6 INSTALLED 54aafd0-dirty\nRestarting the board.\n", "")
         for install, message in ((done, None), ((255, "", ""), "unknown")):
             error, _, _ = self.run_c6(["3.0.0", "3.1.0"], install, version=b"54aafd0-dirty")
             self.assertEqual(error is None, message is None)

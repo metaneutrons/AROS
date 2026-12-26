@@ -5,7 +5,7 @@
 geometry and protection requests. Format requests write the supplied
 blocks. The device does not interpret their filesystem contents.
 
-After Exec starts, both the block device and FlashDeploy open
+After Exec starts, both the block device and ESPflash open
 the resident `flash.resource`. It owns the controller semaphore and the
 erase-sector buffer. An OTA session holds a separate update semaphore and
 releases the controller between sectors. A partial block write holds the
@@ -62,7 +62,7 @@ sector before reporting it written. NOR erase and program operations
 are not atomic across loss of power.
 
 The native A/B deployment command uses the version 2 vectors of `flash.resource`. A prebuilt
-image that still carries the old `C:FlashDeploy` needs the new command
+image that still carries `C:FlashDeploy` needs its successor `C:ESPflash`
 from the same build when switching to the new core. The new command can
 also operate with the previous core.
 
