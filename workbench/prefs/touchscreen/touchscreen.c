@@ -686,7 +686,7 @@ int main(void)
         }
         else if (id)
             done = editor_handle(&ed, id);
-        if (!done && signals)
+        else if (signals)   /* only when no ID is left in the queue */
         {
             signals = Wait(signals | SIGBREAKF_CTRL_C);
             if (signals & SIGBREAKF_CTRL_C)
