@@ -602,7 +602,6 @@ main(int argc, char **argv)
 	char errbuf[132];
 	int requestPort = -1;
 	int sump = 0;
-	int sockerrno;
 #ifdef WITH_CASPER
 	const char *types[] = { "NAME2ADDR", "ADDR2NAME" };
 	int families[1];
@@ -610,8 +609,8 @@ main(int argc, char **argv)
 #endif
 #if defined(_SYS_CAPSICUM_H_)
 	cap_rights_t rights;
+    bool cansandbox;
 #endif
-	bool cansandbox;
 
 #if !defined(__AROS__)
 	/* Insure the socket fds won't be 0, 1 or 2 */
@@ -1238,6 +1237,7 @@ main(int argc, char **argv)
 		}
 	}
 
+#if defined(_SYS_CAPSICUM_H_)
 #ifdef WITH_CASPER
 	cansandbox = true;
 #else
@@ -1247,7 +1247,6 @@ main(int argc, char **argv)
 		cansandbox = false;
 #endif
 
-#if defined(_SYS_CAPSICUM_H_)
 	caph_cache_catpages();
 	if (cansandbox && cap_enter() < 0) {
 		if (errno != ENOSYS) {
