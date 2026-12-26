@@ -29,6 +29,8 @@
 #include <rexx/rxslib.h>
 #include <rexx/errors.h>
 
+#include <aros/text.h>
+
 /* -------------------------- some misc defines --------------------------- */
 
 /* buffer size for file scanning per line */
@@ -126,13 +128,13 @@ enum
 
 struct AmigaGuideCmd
 {
-   const STRPTR agc_Name;
+   CONST_STRPTR agc_Name;
    const LONG agc_Id;
 };
 
 struct AmigaGuideAttr
 {
-   const STRPTR aga_Name;
+   CONST_STRPTR aga_Name;
    const LONG aga_Id;
 };
 
@@ -180,7 +182,7 @@ struct AmigaGuideFile
    STRPTR agf_Author;
    STRPTR agf_Font;
 
-   STRPTR agf_WordDelim;
+   CONST_STRPTR agf_WordDelim;
 
    STRPTR agf_OnOpen;
    STRPTR agf_OnClose;
@@ -243,7 +245,7 @@ struct AmigaGuideData
    struct MsgPort *ag_ProcPort; /* message port to send async messages */
    struct Task *ag_Parent;      /* used for handshaking during termination. */
 
-   STRPTR ag_ARexxPortName;     /* stem name for creating arexx port */
+   CONST_STRPTR ag_ARexxPortName;     /* stem name for creating arexx port */
    struct MsgPort *ag_RexxPort; /* ARexx port */
    LONG ag_RexxOutstanding;     /* outstanding rexx messages */
 
@@ -305,8 +307,8 @@ void FreeAGMem(Class *cl, Object *obj, APTR mem, ULONG size);
 APTR AllocAGVec(Class *cl, Object *obj, ULONG size);
 void FreeAGVec(Class *cl, Object *obj, APTR mem);
 
-STRPTR CopyAGString(Class *cl, Object *obj, STRPTR args);
-STRPTR CopyString(Class *cl, Object *obj, STRPTR args);
+STRPTR CopyAGString(Class *cl, Object *obj, CONST_STRPTR args);
+STRPTR CopyString(Class *cl, Object *obj, CONST_STRPTR args);
 
 struct AmigaGuideFile *AllocAGFile(Class *cl, Object *obj);
 struct AmigaGuideNode *GetAGNode(Class *cl, Object *obj,
@@ -357,7 +359,7 @@ BPTR GetFileLock(Class *cl, Object *obj,
 ULONG SendRexxCommand(Class *cl, Object *obj, STRPTR command, ULONG mode);
 ULONG SystemCommand(Class *cl, Object *obj, STRPTR command);
 
-LONG mysprintf(struct ClassBase *cb, STRPTR buf, LONG len, STRPTR format,...);
+LONG mysprintf(struct ClassBase *cb, STRPTR buf, LONG len, const char *format,...);
 
 BOOL GetFontDimension(Class *cl, Object *obj, STRPTR font, WORD *x, WORD *y);
 
