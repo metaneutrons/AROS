@@ -42,7 +42,7 @@ void srandom(unsigned);
 #endif
 
 /* POSIX.1-2001 (also required at X/Open 6 and later, i.e. __USE_XOPEN2K) */
-#if defined(_GNU_SOURCE) || (_POSIX_C_SOURCE >= 200112L) || defined(__USE_XOPEN2K)
+#if defined(_GNU_SOURCE) || (defined(_POSIX_C_SOURCE) && _POSIX_C_SOURCE >= 200112L) || defined(__USE_XOPEN2K)
 int setenv(const char *, const char *, int);
 int unsetenv(const char *);
 int posix_memalign(void **memptr, size_t alignment, size_t size);
@@ -54,7 +54,7 @@ int posix_memalign(void **memptr, size_t alignment, size_t size);
  * is the level <aros/features.h> falls back to when the source defines no
  * feature test macro at all.
  */
-#if defined(_GNU_SOURCE) || (_POSIX_C_SOURCE >= 200112L) || defined(__USE_XOPEN2K) \
+#if defined(_GNU_SOURCE) || (defined(_POSIX_C_SOURCE) && _POSIX_C_SOURCE >= 200112L) || defined(__USE_XOPEN2K) \
     || defined(__USE_XOPEN_EXTENDED) || defined(__USE_XOPEN2K8)
 char *realpath(const char *__restrict, char *__restrict);
 #endif
@@ -93,7 +93,7 @@ char *setstate(char *);
 char *gcvt(double number, int ndigit, char *buf);
 
 /* POSIX.1-2008 / XSI-7 / GNU extensions */
-#if defined(_GNU_SOURCE) || (_XOPEN_SOURCE >= 700) || (_POSIX_C_SOURCE >= 200809L)
+#if defined(_GNU_SOURCE) || (defined(_XOPEN_SOURCE) && _XOPEN_SOURCE >= 700) || (defined(_POSIX_C_SOURCE) && _POSIX_C_SOURCE >= 200809L)
 #include <aros/types/locale_t.h>
 
 long                strtol_l(const char *__restrict nptr, char **__restrict endptr, int base, locale_t loc);
