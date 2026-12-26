@@ -1965,14 +1965,14 @@ void *params;
                         switch (lockBits)
                         {
                             case LDF_VOLUMES:
-DMSG("VOLUME(%b:)\n",tdl->dol_Name);
+DMSG("VOLUME(%.*s:)\n", (int)AROS_BSTR_strlen(tdl->dol_Name), AROS_BSTR_ADDR(tdl->dol_Name));
                                 ret = malloc(AROS_BSTR_strlen(tdl->dol_Name)+2);
                                 outofmem(ret);
                                 sprintf(ret,"%s:",AROS_BSTR_ADDR(tdl->dol_Name));
                                 break;
 
                             case LDF_ASSIGNS:
-DMSG("ASSIGN(%b:):\n",tdl->dol_Name);
+DMSG("ASSIGN(%.*s:):\n", (int)AROS_BSTR_strlen(tdl->dol_Name), AROS_BSTR_ADDR(tdl->dol_Name));
                                 switch (tdl->dol_Type)
                                 {
                                     case DLT_LATE:
@@ -2022,7 +2022,7 @@ DMSG("  +%s\n", dirName);
                                     BPTR lockdev;
                                     char *lname;
 
-DMSG("DEV(%b:):\n",(char *)tdl->dol_Name);
+DMSG("DEV(%.*s:):\n", (int)AROS_BSTR_strlen(tdl->dol_Name), AROS_BSTR_ADDR(tdl->dol_Name));
                                     lname = malloc(AROS_BSTR_strlen(tdl->dol_Name) + 2);
                                     outofmem(lname);
                                     sprintf(lname,"%s:",AROS_BSTR_ADDR(tdl->dol_Name));
