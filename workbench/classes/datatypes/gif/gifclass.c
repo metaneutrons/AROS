@@ -166,11 +166,11 @@ static BOOL LoadGIF(struct IClass *cl, Object *o)
     GifHandleType           *gifhandle;
     UBYTE                   *filebuf;
     IPTR                    sourcetype;
-    int                     done, ret;
+    int                     done;
     int                     i, line, inc;
     long                    j;
     unsigned int            scrwidth, scrheight, width, height, widthxheight, leftedge, topedge;
-    unsigned int            scrnumplanes, scrnumcolors, numplanes, numcolors, fillcolor, colrez, colsorted;
+    unsigned int            scrnumplanes, scrnumcolors, numplanes, numcolors;
     int                     havecolmap, interlaced;
     struct BitMapHeader     *bmhd;
     struct ColorRegister    *colormap;
@@ -247,13 +247,11 @@ static BOOL LoadGIF(struct IClass *cl, Object *o)
     scrwidth = filebuf[6] | filebuf[7] << 8;
     scrheight = filebuf[8] | filebuf[9] << 8;
     scrnumplanes = (filebuf[10] & 0x07) + 1;
-    colsorted = (filebuf[10] & 0x08) != 0;
-    colrez = ((filebuf[10] & 0x70) >> 4) + 1;
     havecolmap = (filebuf[10] & 0x80) != 0;
     numcolors = 1 << scrnumplanes;
-    fillcolor = filebuf[11];        /* filebuf[12] is pixel aspect ratio */
     D(bug("gif.datatype/LoadGIF() --- GIF-Screen %d x %d x %d, bgcol %d, rez %d sort %d\n",
-          scrwidth, scrheight,  havecolmap ? scrnumplanes : 0, fillcolor, colrez, colsorted));
+          scrwidth, scrheight,  havecolmap ? scrnumplanes : 0, filebuf[11], ((filebuf[10] & 0x70) >> 4) + 1,
+          (filebuf[10] & 0x08) != 0));
 
     bmhd->bmh_Width  = bmhd->bmh_PageWidth  = scrwidth;
     bmhd->bmh_Height = bmhd->bmh_PageHeight = scrheight;
@@ -351,7 +349,6 @@ static BOOL LoadGIF(struct IClass *cl, Object *o)
     width = filebuf[4] | filebuf[5] << 8;
     height = filebuf[6] | filebuf[7] << 8;
     numplanes = (filebuf[8] & 0x07) + 1;
-    colsorted = (filebuf[8] & 0x20) != 0;
     interlaced = (filebuf[8] & 0x40) != 0;
     havecolmap = (filebuf[8] & 0x80) != 0;
     numcolors = 1 << numplanes;
@@ -361,7 +358,7 @@ static BOOL LoadGIF(struct IClass *cl, Object *o)
         return FALSE;
     }
     D(bug("gif.datatype/LoadGIF() --- GIF-Win: %d x %d x %d, edge: %d, %d, %s, sort %d\n",
-          width, height, havecolmap ? numplanes : 0, leftedge, topedge, interlaced ? "interlaced" : "non-interlaced", colsorted));
+          width, height, havecolmap ? numplanes : 0, leftedge, topedge, interlaced ? "interlaced" : "non-interlaced", (filebuf[8] & 0x20) != 0));
 
     /* Get image colormap, if present. This overrides screen colormap. */
     if( !LoadGIF_Colormap(gifhandle, havecolmap, &numcolors, colormap, colorregs) ||
@@ -416,12 +413,9 @@ static BOOL LoadGIF(struct IClass *cl, Object *o)
         (gifhandle->linebuf)[j] = j & 0xff; /* pre-fill picture with some crap */
     }
 #endif
-    ret = DecodeInit(gifhandle);
-    D(bug("gif.datatype/LoadGIF() --- DecodeInit() returned %d\n", ret));
-    ret = DecodeLines(gifhandle);
-    D(bug("gif.datatype/LoadGIF() --- DecodeLines() returned %d\n", ret));
-    ret = DecodeEnd(gifhandle);
-    D(bug("gif.datatype/LoadGIF() --- DecodeEnd() returned %d\n", ret));
+    GIF_TRACE_CALL(DecodeInit(gifhandle), "gif.datatype/LoadGIF() --- DecodeInit() returned %d\n");
+    GIF_TRACE_CALL(DecodeLines(gifhandle), "gif.datatype/LoadGIF() --- DecodeLines() returned %d\n");
+    GIF_TRACE_CALL(DecodeEnd(gifhandle), "gif.datatype/LoadGIF() --- DecodeEnd() returned %d\n");
     if ( gifhandle->filebufbytes == 1 && gifhandle->filebufpos[0] == ';' )
         D(bug("gif.datatype/LoadGIF() --- reached normal end of file\n"));
     else
@@ -517,7 +511,7 @@ static BOOL SaveGIF(struct IClass *cl, Object *o, struct dtWrite *dtw )
     struct BitMapHeader     *bmhd;
     IPTR                numcolors;
     ULONG                    *colorregs;
-    int                     i, ret;
+    int                     i;
 #if LEGACY
     struct BitMap           *bm;
     struct RastPort         rp;
@@ -651,8 +645,7 @@ static BOOL SaveGIF(struct IClass *cl, Object *o, struct dtWrite *dtw )
     {
         for (i=0; i<width; i++)
         {
-            ret = (UBYTE)ReadPixel(&rp, i, j);  /* very slow, to be changed */
-            *(gifhandle->linebufpos)++ = ret;
+            *(gifhandle->linebufpos)++ = (UBYTE)ReadPixel(&rp, i, j);
         }
     }
     gifhandle->linebufpos = gifhandle->linebuf;
@@ -674,12 +667,9 @@ static BOOL SaveGIF(struct IClass *cl, Object *o, struct dtWrite *dtw )
 #endif /* LEGACY */
 
     /* write the chunky buffer to file, after encoding */
-    ret = EncodeInit(gifhandle, numplanes+1);
-    D(bug("gif.datatype/SaveGIF() --- EncodeInit() returned %d\n", ret));
-    ret = EncodeLines(gifhandle);
-    D(bug("gif.datatype/SaveGIF() --- EncodeLines() returned %d\n", ret));
-    ret = EncodeEnd(gifhandle);
-    D(bug("gif.datatype/SaveGIF() --- EncodeEnd() returned %d\n", ret));
+    GIF_TRACE_CALL(EncodeInit(gifhandle, numplanes+1), "gif.datatype/SaveGIF() --- EncodeInit() returned %d\n");
+    GIF_TRACE_CALL(EncodeLines(gifhandle), "gif.datatype/SaveGIF() --- EncodeLines() returned %d\n");
+    GIF_TRACE_CALL(EncodeEnd(gifhandle), "gif.datatype/SaveGIF() --- EncodeEnd() returned %d\n");
     
     /* write end-of-GIF marker */
     if ( !gifhandle->filebufbytes-- && !SaveGIF_EmptyBuf(gifhandle, 1) )
