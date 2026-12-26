@@ -13,16 +13,10 @@
 #include <proto/utility.h>
 
 #include <proto/alib.h>
-#include <proto/mbox.h>
-#include <proto/openfirmware.h>
-#include <hardware/videocore.h>
 
 #include "usb2otg_intern.h"
 
 #define DEVNAME         "usb2otg.device"
-
-#define USB2OTG_DT_COMPATIBLE "brcm,bcm2835-usb"
-#define USB2OTG_DT_COMPATIBLE_LEGACY "brcm,bcm2708-usb"
 
 const char devname[]    = MOD_NAME_STRING;
 
@@ -30,54 +24,7 @@ AROS_INTP(FNAME_DEV(PendingInt));
 AROS_INTP(FNAME_DEV(NakTimeoutInt));
 AROS_INTP(FNAME_DEV(SofGateInt));
 
-IPTR    __arm_periiobase __attribute__((used)) = 0 ;
-
-static BOOL FNAME_DEV(StrEq)(CONST_STRPTR a, CONST_STRPTR b)
-{
-    while (*a && *a == *b)
-    {
-        a++;
-        b++;
-    }
-    return (*a == *b);
-}
-
-/*
- * The OTG core is wired to a usable port on the BCM283x boards only. On
- * BCM2711 it serves the USB-C socket and the firmware leaves it powered down
- * - the USB-A ports hang off a PCIe XHCI controller instead - so the device
- * tree marks the node disabled. Driving it there hangs the core.
- */
-static BOOL FNAME_DEV(DTEnabled)(void)
-{
-    void *OpenFirmwareBase = OpenResource("openfirmware.resource");
-    void *key, *prop;
-    CONST_STRPTR status;
-
-    /* Without a device tree, behave as before and probe the core. */
-    if (OpenFirmwareBase == NULL)
-        return TRUE;
-
-    /* By binding, not by path: the unit address in a node name is a bus
-       address and moves between SoC generations. A populated tree with no
-       such node means this machine has no OTG core of ours - BCM2712 puts a
-       different controller somewhere else entirely. */
-    key = OF_FindNodeByCompatible(NULL, USB2OTG_DT_COMPATIBLE);
-    if (key == NULL)
-        key = OF_FindNodeByCompatible(NULL, USB2OTG_DT_COMPATIBLE_LEGACY);
-    if (key == NULL)
-        return FALSE;
-
-    prop = OF_FindProperty(key, "status");
-    if (prop == NULL)
-        return TRUE;
-
-    status = OF_GetPropValue(prop);
-    if (status == NULL)
-        return TRUE;
-
-    return (FNAME_DEV(StrEq)(status, "okay") || FNAME_DEV(StrEq)(status, "ok"));
-}
+IPTR    usb2otg_regbase;
 
 /*
  *===========================================================
@@ -86,22 +33,18 @@ static BOOL FNAME_DEV(DTEnabled)(void)
  */
 static int FNAME_DEV(Init)(LIBBASETYPEPTR USB2OTGBase)
 {
-    void *MBoxBase = NULL;
     volatile unsigned int otg_RegVal;
     unsigned int otg_OperatingMode = 0;
-    ULONG *PwrOnMsg, *pwron = NULL;
 
     KernelBase = OpenResource("kernel.resource");
-    MBoxBase = OpenResource("mbox.resource");
-
-    __arm_periiobase = KrnGetSystemAttr(KATTR_PeripheralBase);
 
     D(bug("[USB2OTG] %s: USB2OTGBase @ 0x%p, SysBase @ 0x%p\n",
                  __PRETTY_FUNCTION__, USB2OTGBase, SysBase));
 
-    if (!FNAME_DEV(DTEnabled)())
+    usb2otg_regbase = usb2otg_plat_probe();
+    if (usb2otg_regbase == 0)
     {
-        D(bug("[USB2OTG] %s: disabled in the device tree\n", __PRETTY_FUNCTION__));
+        D(bug("[USB2OTG] %s: no core to drive on this machine\n", __PRETTY_FUNCTION__));
         return FALSE;
     }
 
@@ -161,48 +104,9 @@ static int FNAME_DEV(Init)(LIBBASETYPEPTR USB2OTGBase)
                     wr32le(USB2OTG_AHB, otg_RegVal);
 
                     D(bug("[USB2OTG] Powering on USB controller\n"));
-                    /* MBoxCall invalidates the reply a whole cache line at a
-                     * time, so the message must own its 64-byte line. */
-                    pwron = AllocVec(64 + 63, MEMF_CLEAR);
-                    PwrOnMsg = (ULONG*)(((IPTR)pwron + 63) & ~63);
-
-                    D(bug("[USB2OTG] pwron=%p, PwrOnMsg=%p\n", pwron, PwrOnMsg));
-
-                    PwrOnMsg[0] = AROS_LE2LONG(8 * sizeof(ULONG));
-                    PwrOnMsg[1] = AROS_LE2LONG(VCTAG_REQ);
-                    PwrOnMsg[2] = AROS_LE2LONG(VCTAG_SETPOWER);
-                    PwrOnMsg[3] = AROS_LE2LONG(8);
-                    PwrOnMsg[4] = AROS_LE2LONG(0);
-                    PwrOnMsg[5] = AROS_LE2LONG(VCPOWER_USBHCD);
-                    PwrOnMsg[6] = AROS_LE2LONG(VCPOWER_STATE_ON | VCPOWER_STATE_WAIT);
-                    PwrOnMsg[7] = 0;
-
-                    if (MBoxCall((void*)VCMB_BASE, VCMB_PROPCHAN, PwrOnMsg) == PwrOnMsg)
+                    if (!usb2otg_plat_power(TRUE))
                     {
-                        D(bug("[USB2OTG] Power on state: %08x\n", AROS_LE2LONG(PwrOnMsg[6])));
-                        if ((AROS_LE2LONG(PwrOnMsg[6]) & 1) == 0)
-                        {
-                            bug("[USB2OTG] Failed to power on USB controller\n");
-                            USB2OTGBase = NULL;
-                        }
-
-                        if ((AROS_LE2LONG(PwrOnMsg[6]) & 2) != 0)
-                        {
-                            bug("[USB2OTG] USB HCD does not exist\n");
-
-                            D(
-                                for (int i=0; i < 8; i++)
-                                    bug("[USB2OTG] %08x\n", PwrOnMsg[i]);
-                            )
-
-                            USB2OTGBase = NULL;
-                        }
-                    }
-                    FreeVec(pwron);
-                    PwrOnMsg = NULL;
-
-                    if (!USB2OTGBase)
-                    {
+                        bug("[USB2OTG] Failed to power on USB controller\n");
                         return FALSE;
                     }
 
@@ -241,9 +145,9 @@ static int FNAME_DEV(Init)(LIBBASETYPEPTR USB2OTGBase)
                                     /* QEMU's GNPTXSTS is a constant (queue space 4), so the drain gate would always time out */
                                     USB2OTGBase->hd_Unit->hu_NPTxGate = USB2OTGBase->hd_Unit->hu_IntAsBulk;
 
-                                    /* Heap memory (VC bus alias maps it), and 64-byte
+                                    /* Heap memory, which the core's bus master reaches,
                                      * aligned so DMA cache maintenance owns its lines. */
-                                    USB2OTGBase->hd_Unit->hu_BounceRaw = AllocMem((8 * DMA_BOUNCE_SIZE) + 63,
+                                    USB2OTGBase->hd_Unit->hu_BounceRaw = AllocMem((8 * DMA_BOUNCE_SIZE) + usb2otg_platform.pl_DmaAlign - 1,
                                                                                   MEMF_PUBLIC | MEMF_CLEAR);
                                     if (USB2OTGBase->hd_Unit->hu_BounceRaw == NULL)
                                     {
@@ -252,7 +156,7 @@ static int FNAME_DEV(Init)(LIBBASETYPEPTR USB2OTGBase)
                                     }
                                     for (i = 0; i < 8; i++)
                                         USB2OTGBase->hd_Unit->hu_BounceBuf[i] =
-                                            (UBYTE *)(((IPTR)USB2OTGBase->hd_Unit->hu_BounceRaw + 63) & ~63)
+                                            usb2otg_dma_round(USB2OTGBase->hd_Unit->hu_BounceRaw)
                                             + (i * DMA_BOUNCE_SIZE);
 
 
@@ -339,48 +243,30 @@ static int FNAME_DEV(Init)(LIBBASETYPEPTR USB2OTGBase)
                                     for (i = 0; i < USB2OTG_TTCLEAR_PENDING; i++)
                                         USB2OTGBase->hd_Unit->hu_TTClearPending[i].tc_Hub = 0;
 
-                                    USB2OTGBase->hd_Unit->hu_GlobalIRQHandle = KrnAddIRQHandler(IRQ_VC_USB, FNAME_DEV(GlobalIRQHandler), USB2OTGBase->hd_Unit, SysBase);
+                                    USB2OTGBase->hd_Unit->hu_GlobalIRQHandle = usb2otg_plat_add_irq(FNAME_DEV(GlobalIRQHandler), USB2OTGBase->hd_Unit, SysBase);
 
                                     USB2OTGBase->hd_Unit->hu_USB2OTGBase = USB2OTGBase;
 
-                                    D(bug("[USB2OTG] %s: Installed Global IRQ Handler [handle @ 0x%p] for IRQ #%ld\n",
-                                                __PRETTY_FUNCTION__, USB2OTGBase->hd_Unit->hu_GlobalIRQHandle, IRQ_HOSTPORT));
+                                    D(bug("[USB2OTG] %s: Installed Global IRQ Handler [handle @ 0x%p]\n",
+                                                __PRETTY_FUNCTION__, USB2OTGBase->hd_Unit->hu_GlobalIRQHandle));
 
                                     otg_RegVal = rd32le(USB2OTG_USB);
                                     otg_RegVal &= ~(USB2OTG_USB_ULPIDRIVEEXTERNALVBUS|USB2OTG_USB_TSDLINEPULSEENABLE);
                                     wr32le(USB2OTG_USB, otg_RegVal);
                                     D(bug("[USB2OTG] %s: Reseting Controller ..\n", __PRETTY_FUNCTION__));
                                     wr32le(USB2OTG_RESET, USB2OTG_RESET_CORESOFT);
-                                    for (ns = 0; ns < 10000; ns++) { asm volatile("yield\n"); } // Wait 10ms
+                                    for (ns = 0; ns < 10000; ns++) { usb2otg_relax(); }
                                     if ((rd32le(USB2OTG_RESET) & USB2OTG_RESET_CORESOFT) != 0)
                                         bug("[USB2OTG] %s: Reset Timed-Out!\n", __PRETTY_FUNCTION__);
 
                                     D(bug("[USB2OTG] %s: Initialising PHY ..\n", __PRETTY_FUNCTION__));
-                                    otg_RegVal = rd32le(USB2OTG_USB);
-                                    otg_RegVal &= ~USB2OTG_USB_PHYINTERFACE;
-                                    otg_RegVal &= ~USB2OTG_USB_MODESELECT_UTMI;
-                                    wr32le(USB2OTG_USB, otg_RegVal);
-
-                                    otg_RegVal = rd32le(USB2OTG_HARDWARE2);
-                                    if (USB2OTG_HW2_FSPHY_TYPE(otg_RegVal) == USB2OTG_HW2_FSPHY_TYPE_ULPI &&
-                                        USB2OTG_HW2_HSPHY_TYPE(otg_RegVal) == USB2OTG_HW2_HSPHY_TYPE_UTMI)
-                                    {
-                                        D(bug("[USB2OTG] %s: ULPI FSLS configuration: enabled.\n", __PRETTY_FUNCTION__));
-                                        otg_RegVal = rd32le(USB2OTG_USB);
-                                        otg_RegVal |= (USB2OTG_USB_ULPIFSLS|USB2OTG_USB_ULPI_CLK_SUS_M);
-                                        wr32le(USB2OTG_USB, otg_RegVal);
-                                    } else {
-                                        D(bug("[USB2OTG] %s: ULPI FSLS configuration: disabled.\n", __PRETTY_FUNCTION__));
-                                        otg_RegVal = rd32le(USB2OTG_USB);
-                                        otg_RegVal &= ~(USB2OTG_USB_ULPIFSLS|USB2OTG_USB_ULPI_CLK_SUS_M);
-                                        wr32le(USB2OTG_USB, otg_RegVal);
-                                    }
+                                    usb2otg_plat_phy();
 
                                     D(bug("[USB2OTG] %s: Enabling DMA configuration..\n", __PRETTY_FUNCTION__));
                                     otg_RegVal = rd32le(USB2OTG_AHB);
                                     otg_RegVal &= ~(1 << USB2OTG_AHB_DMAREMAINDERMODE);
                                     otg_RegVal &= ~(0x1f);
-                                    otg_RegVal |= (1 << 4) | (USB2OTG_AHB_DMAENABLE|USB2OTG_AHB_DMAREMAINDERMODE_INCR);
+                                    otg_RegVal |= usb2otg_platform.pl_AHBConfig | (USB2OTG_AHB_DMAENABLE|USB2OTG_AHB_DMAREMAINDERMODE_INCR);
                                     D(bug("[USB2OTG] %s: AHB reg: %08x..\n", __PRETTY_FUNCTION__, otg_RegVal));
                                     wr32le(USB2OTG_AHB, otg_RegVal);
 

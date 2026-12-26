@@ -41,11 +41,10 @@
 
 #include <proto/kernel.h>
 
-extern IPTR __arm_periiobase;
-#define ARM_PERIIOBASE __arm_periiobase
-#include <hardware/bcm2708.h>
+#include "usb2otg_platform.h"
+
+#define USB2OTG_BASE usb2otg_regbase
 #include <hardware/usb2otg.h>
-#include <hardware/videocore.h>
 
 /*
     Force the USB chipset to run in Host mode
@@ -54,8 +53,6 @@ extern IPTR __arm_periiobase;
 //#define OTG_FORCEHOSTMODE
 //#define OTG_FORCEDEVICEMODE
 
-#include <asm/cpu.h>
-
 /* Reply the iorequest with success */
 #define RC_OK	      0
 
@@ -63,9 +60,6 @@ extern IPTR __arm_periiobase;
 #define RC_DONTREPLY  -1
 
 #define MAX_ROOT_PORTS	 16
-
-#define VCMB_PROPCHAN   8
-#define VCPOWER_USBHCD  3
 
 static inline ULONG rd32le(IPTR iobase) {
     ULONG val;
@@ -116,7 +110,7 @@ static inline void wr8be(IPTR iobase, UBYTE value) {
 static inline BOOL usb2otg_wait_ahb_idle(int timeout, const char *where)
 {
     while (!(rd32le(USB2OTG_RESET) & USB2OTG_RESET_AHBIDLE) && --timeout > 0)
-        asm volatile("yield\n");
+        usb2otg_relax();
     if (timeout <= 0)
     {
         bug("[USB2OTG] AHB IDLE wait timed out (%s)\n", where);
@@ -133,6 +127,32 @@ static inline BOOL usb2otg_wait_ahb_idle(int timeout, const char *where)
 #define DMA_BOUNCE_SIZE (16 * 1024)
 
 /*
+ * Cache maintenance ahead of and after a DMA write to memory. It covers
+ * whole pl_DmaAlign units, which every buffer the core writes to owns:
+ * the arming code bounces the ones that do not.
+ */
+static inline void usb2otg_dma_invalidate(APTR buf, ULONG len)
+{
+    ULONG align = usb2otg_platform.pl_DmaAlign;
+
+    CacheClearE(buf, (len + align - 1) & ~(align - 1), CACRF_InvalidateD);
+}
+
+/* TRUE if addr or length does not end on the boundary DMA needs. */
+static inline BOOL usb2otg_dma_unaligned(IPTR value)
+{
+    return (value & (usb2otg_platform.pl_DmaAlign - 1)) != 0;
+}
+
+/* First DMA boundary at or after the address. */
+static inline UBYTE *usb2otg_dma_round(APTR buf)
+{
+    ULONG align = usb2otg_platform.pl_DmaAlign;
+
+    return (UBYTE *)(((IPTR)buf + align - 1) & ~((IPTR)align - 1));
+}
+
+/*
  * How much of a transfer larger than DMA_BOUNCE_SIZE to arm at once. From
  * an unaligned address it goes in pieces the bounce buffer holds. An IN
  * that starts aligned but does not end so goes direct up to its last
@@ -140,11 +160,11 @@ static inline BOOL usb2otg_wait_ahb_idle(int timeout, const char *where)
  */
 static inline ULONG usb2otg_dma_clip(APTR buf, ULONG size, ULONG mps, BOOL in)
 {
-    ULONG unit = 64;    /* the cache line */
+    ULONG unit = usb2otg_platform.pl_DmaAlign;
 
-    if ((IPTR)buf & 0x3F)
+    if (usb2otg_dma_unaligned((IPTR)buf))
         return DMA_BOUNCE_SIZE;
-    if (!in || !(size & 0x3F))
+    if (!in || !usb2otg_dma_unaligned(size))
         return size;
     /* Bulk packet sizes are powers of two; nothing else is this large */
     if (mps & (mps - 1))
@@ -152,6 +172,12 @@ static inline ULONG usb2otg_dma_clip(APTR buf, ULONG size, ULONG mps, BOOL in)
     if (mps > unit)
         unit = mps;
     return size & ~(unit - 1);
+}
+
+/* The address the core's bus master sees. */
+static inline ULONG usb2otg_dma_addr(APTR buf)
+{
+    return usb2otg_platform.pl_DmaBusBase | (ULONG)(IPTR)buf;
 }
 
 /* The device on the root port runs at full or low speed. */
@@ -185,7 +211,7 @@ static inline BOOL usb2otg_wait_reset_bit_clear(ULONG bit, int timeout,
     const char *what)
 {
     while ((rd32le(USB2OTG_RESET) & bit) && --timeout > 0)
-        asm volatile("yield\n");
+        usb2otg_relax();
     if (timeout <= 0)
     {
         bug("[USB2OTG] %s timed out\n", what);
@@ -433,7 +459,7 @@ struct USB2OTGUnit
     struct MsgPort      hu_SofGatePort;         /* PA_SOFTINT */
     struct Interrupt    hu_SofGateInt;
     struct timerequest  hu_SofGateReq[2];
-    ULONG               hu_SofGateDue[2];       /* SYSTIMER_CLO at expiry */
+    ULONG               hu_SofGateDue[2];       /* usb2otg_plat_usec() at expiry */
     UBYTE               hu_SofGateBusy;         /* bit per request: sent, not replied */
     /* Wake lateness in frames: <1, <4, <16, more. */
     ULONG               hu_SofGateLate[4];
@@ -944,7 +970,7 @@ static inline APTR usb2otg_ctrl_backoff(struct USB2OTGUnit *unit,
  */
 static inline BOOL usb2otg_sof_gate_arm(struct USB2OTGUnit *unit, ULONG frames)
 {
-    ULONG due = rd32le(SYSTIMER_CLO) + frames * 1000;
+    ULONG due = usb2otg_plat_usec() + frames * 1000;
     struct timerequest *tr;
     int i;
 

@@ -104,6 +104,8 @@ WORD FNAME_ROOTHUB(cmdControlXFer)(struct IOUsbHWReq *ioreq,
                                 }
 
                                 source = OTGRootHubStrings[(val & 0xFF) - 1];
+                                if (source == NULL)
+                                    source = usb2otg_platform.pl_HubName;
                                 slen = strlen(source);
 
                                 if (len > 1)
