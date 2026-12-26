@@ -1,0 +1,15 @@
+#
+#  Makefile.in for the ESP32-P4 AHI audio driver
+#
+
+VPATH		= @srcdir@
+
+srcdir		= @srcdir@
+
+DRIVER		= esp32p4.audio
+MODEFILE	= ESP32P4
+
+OBJECTS		= esp32p4-init.o esp32p4-main.o esp32p4-playslave.o \
+		  esp32p4-accel.o esp32p4-i2s.o es8311.o
+
+include ../Common/Makefile.common
