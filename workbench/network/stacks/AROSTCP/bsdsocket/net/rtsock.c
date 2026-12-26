@@ -56,6 +56,7 @@
  */
 
 #include <conf.h>
+#include <stdarg.h>
 
 #include <sys/param.h>
 #include <sys/malloc.h>
@@ -102,10 +103,8 @@ struct sockproto route_proto = { PF_ROUTE, .sp_protocol = 0 };
 #define ADVANCE(x, n) (x += ROUNDUP((n)->sa_len))
 
 int
-route_usrreq(so, req, m, nam, control)
-register struct socket *so;
-int req;
-struct mbuf *m, *nam, *control;
+route_usrreq(struct socket *so, int req, struct mbuf *m, struct mbuf *nam,
+             struct mbuf *control)
 {
     register int error = 0;
     register struct rawcb *rp = sotorawcb(so);
@@ -157,9 +156,7 @@ struct mbuf *m, *nam, *control;
 }
 
 int STKARGFUN
-route_output(m, so)
-register struct mbuf *m;
-struct socket *so;
+route_output(struct mbuf *m, struct socket *so)
 {
     struct rt_msghdr *rtm = 0;          /* its address goes to IPv6 (NFC_LLINFO_RTMSG) */
     register struct rtentry *rt = 0;
@@ -441,9 +438,7 @@ cleanup:
 }
 
 void
-rt_setmetrics(which, in, out)
-u_long which;
-register struct rt_metrics *in, *out;
+rt_setmetrics(u_long which, struct rt_metrics *in, struct rt_metrics *out)
 {
 #define metric(f, e) if (which & (f)) out->e = in->e;
     metric(RTV_RPIPE, rmx_recvpipe);
@@ -463,12 +458,8 @@ register struct rt_metrics *in, *out;
  */
 
 void
-rts_missmsg(type, dst, gate, mask, src, flags, error)
-int type;
-register struct sockaddr *dst;
-struct sockaddr *gate, *mask, *src;
-int flags;
-int error;
+rts_missmsg(int type, struct sockaddr *dst, struct sockaddr *gate,
+            struct sockaddr *mask, struct sockaddr *src, int flags, int error)
 {
     register struct rt_msghdr *rtm;
     register struct mbuf *m;
@@ -525,8 +516,7 @@ int error;
  * interface goes up/down or its flags change.
  */
 void
-rts_ifmsg(ifp)
-struct ifnet *ifp;
+rts_ifmsg(struct ifnet *ifp)
 {
     struct if_msghdr *ifm;
     struct mbuf *m;
@@ -584,11 +574,7 @@ struct ifnet *ifp;
  * kern/admin_stubs.c, whether this module is loaded or not.)
  */
 void
-rts_newaddrmsg(cmd, ifa, error, rt)
-int cmd;
-struct ifaddr *ifa;
-int error;
-struct rtentry *rt;
+rts_newaddrmsg(int cmd, struct ifaddr *ifa, int error, struct rtentry *rt)
 {
     struct ifa_msghdr *ifam;
     struct rt_msghdr *rtm;
@@ -822,18 +808,15 @@ int	*given, *needed;
 #endif /* AMITCP */
 
 int
-rt_walk(rn, f, w)
-register struct radix_node *rn;
-register int (*f)();
-struct walkarg *w;
+rt_walk(struct radix_node *rn, int (*rtwfunc)(struct radix_node *, struct walkarg *),
+        struct walkarg *w)
 {
-    register int (*rtwfunc)(struct radix_node *, struct walkarg *) = (int (*)(struct radix_node *, struct walkarg *))f;
     for(;;) {
         int error;
 
         while(rn->rn_b >= 0)
             rn = rn->rn_l;	/* First time through node, go left */
-        if(error = (*rtwfunc)(rn, w))
+        if((error = rtwfunc(rn, w)) != 0)
             return (error);	/* Process Leaf */
         while(rn->rn_p->rn_r == rn) {	/* if coming back from right */
             rn = rn->rn_p;		/* go back up */
@@ -874,10 +857,25 @@ struct domain routedomain = {
  * (raw_init()), which only routing sockets are on: there is none while the
  * domain is not attached.
  */
+static void
+route_input(APTR packet, ...)
+{
+    va_list args;
+    struct sockproto *proto;
+    struct sockaddr *src, *dst;
+
+    va_start(args, packet);
+    proto = va_arg(args, struct sockproto *);
+    src = va_arg(args, struct sockaddr *);
+    dst = va_arg(args, struct sockaddr *);
+    va_end(args);
+    raw_input(packet, proto, src, dst);
+}
+
 int
 rts_attach(void)
 {
-    routesw[0].pr_input = (void (*)(APTR args, ...))raw_input;
+    routesw[0].pr_input = route_input;
     routesw[0].pr_ctlinput = (APTR)raw_ctlinput;
     routesw[0].pr_init = raw_init;
     return (domain_attach(&routedomain));
