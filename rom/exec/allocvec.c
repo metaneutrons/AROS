@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2012, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Allocate some memory.
 */
@@ -55,8 +55,10 @@
     if(!byteSize)
         return NULL;
 
-    /* Add room for stored size. */
-    byteSize+=AROS_ALIGN(sizeof(IPTR));
+    /* Add room for stored size. A size without that room cannot be allocated,
+       AllocMem() fails for it as it is. */
+    if(byteSize <= ~(IPTR)0 - AROS_ALIGN(sizeof(IPTR)))
+        byteSize+=AROS_ALIGN(sizeof(IPTR));
 
     /* Get the memory. */
     ret=(UBYTE *)AllocMem(byteSize,requirements);
