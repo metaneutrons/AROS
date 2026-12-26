@@ -16,10 +16,10 @@
 #define MX51_IRQ_SDMA           6
 #define MX51_IRQ_IOMUX          7
 #define MX51_IRQ_NFC            8
-#define MX51_IRQ_VPU            9
+#define MX51_IRQ_VPU_9          9
 #define MX51_IRQ_IPUEX_ERR      10
 #define MX51_IRQ_IPUEX_SYNC     11
-#define MX51_IRQ_GPU3D          12
+#define MX51_IRQ_GPU3D_12       12
 #define MX51_IRQ_USBOH3_HOST1   14
 #define MX51_IRQ_EMI            15
 #define MX51_IRQ_USBOH3_HOST2   16
