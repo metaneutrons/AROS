@@ -32,6 +32,23 @@ P4_BOARD_SETUP := jc1060p470c
 # wires it up.
 P4_BOARD_TOUCH_MODULE := gt911
 
+# Where the system volume comes from: the self-contained recovery image in
+# flash, or the desktop image on the SD card (image/mmakefile.src).
+P4_SYSTEM_VOLUME ?= flash
+ifneq ($(words $(P4_SYSTEM_VOLUME)),1)
+$(error P4_SYSTEM_VOLUME must be exactly one of: flash, sd)
+endif
+ifeq ($(filter flash sd,$(P4_SYSTEM_VOLUME)),)
+$(error Unsupported P4_SYSTEM_VOLUME '$(P4_SYSTEM_VOLUME)'; supported: flash, sd)
+endif
+ifeq ($(P4_SYSTEM_VOLUME),sd)
+ifneq ($(P4_BOARD):$(P4_FLASH_LAYOUT),jc1060p470c-v2:ab)
+$(error P4_SYSTEM_VOLUME=sd requires P4_BOARD=jc1060p470c-v2 P4_FLASH_LAYOUT=ab)
+endif
+endif
+# The recovery volume, which flashdisk.device serves (board/flash_layout.h).
+P4_BOARD_FLASHDISK_SIZE_BYTES := 0x5c0000
+
 # Physical flash capacity, for esptool and the flash layout checks.
 P4_BOARD_FLASH_MIB ?= 16
 ifneq ($(words $(P4_BOARD_FLASH_MIB)),1)
