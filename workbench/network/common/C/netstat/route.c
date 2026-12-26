@@ -119,8 +119,10 @@ int	NewTree = 0;
 static struct sockaddr *kgetsa __P((struct sockaddr *));
 static void p_tree __P((struct radix_node *));
 static void p_rtnode __P(());
-static void ntreestuff __P(());
+#ifdef ENABLE_SYSCTL
+static void ntreestuff __P((void));
 static void np_rtentry __P((struct rt_msghdr *));
+#endif
 static void p_sockaddr __P((struct sockaddr *, int, int));
 static void p_flags __P((int, char *));
 static void p_rtentry __P((struct rtentry *));
@@ -129,8 +131,7 @@ static void p_rtentry __P((struct rtentry *));
  * Print routing tables.
  */
 void
-routepr(rtree)
-	u_long rtree;
+routepr(u_long rtree)
 {
 	struct radix_node_head *rnh, head;
 	int i;
@@ -173,8 +174,7 @@ routepr(rtree)
  * Print address family header before a section of the routing table.
  */
 void
-pr_family(af)
-	int af;
+pr_family(int af)
 {
 	char *afname;
 
@@ -224,8 +224,7 @@ pr_rthdr()
 }
 
 static struct sockaddr *
-kgetsa(dst)
-	register struct sockaddr *dst;
+kgetsa(register struct sockaddr *dst)
 {
 
 	kget(dst, pt_u.u_sa);
@@ -235,8 +234,7 @@ kgetsa(dst)
 }
 
 static void
-p_tree(rn)
-	struct radix_node *rn;
+p_tree(struct radix_node *rn)
 {
 
 again:
@@ -304,7 +302,7 @@ p_rtnode()
 
 #ifdef ENABLE_SYSCTL
 static void
-ntreestuff()
+ntreestuff(void)
 {
 	size_t needed;
 	int mib[6];
@@ -333,11 +331,9 @@ ntreestuff()
 		np_rtentry(rtm);
 	}
 }
-#endif
 
 static void
-np_rtentry(rtm)
-	register struct rt_msghdr *rtm;
+np_rtentry(register struct rt_msghdr *rtm)
 {
 	register struct sockaddr *sa = (struct sockaddr *)(rtm + 1);
 #ifdef notdef
@@ -376,11 +372,10 @@ np_rtentry(rtm)
 	p_flags(rtm->rtm_flags & interesting, "%-6.6s ");
 	putchar('\n');
 }
+#endif
 
 static void
-p_sockaddr(sa, flags, width)
-	struct sockaddr *sa;
-	int flags, width;
+p_sockaddr(struct sockaddr *sa, int flags, int width)
 {
 	char workbuf[128], *cplim;
 	register char *cp = workbuf;
@@ -477,9 +472,7 @@ p_sockaddr(sa, flags, width)
 }
 
 static void
-p_flags(f, format)
-	register int f;
-	char *format;
+p_flags(register int f, char *format)
 {
 	char name[33], *flags;
 	register struct bits *p = bits;
@@ -492,8 +485,7 @@ p_flags(f, format)
 }
 
 static void
-p_rtentry(rt)
-	register struct rtentry *rt;
+p_rtentry(register struct rtentry *rt)
 {
 	static struct ifnet ifnet, *lastif;
 	static char name[16];
@@ -539,8 +531,7 @@ p_rtentry(rt)
 }
 
 char *
-routename(in)
-	u_long in;
+routename(u_long in)
 {
 	register char *cp;
 	static char line[MAXHOSTNAMELEN + 1];
@@ -583,8 +574,7 @@ routename(in)
  * The address is assumed to be that of a net or subnet, not a host.
  */
 char *
-netname(in, mask)
-	u_long in, mask;
+netname(u_long in, u_long mask)
 {
 	char *cp = 0;
 	static char line[MAXHOSTNAMELEN + 1];
@@ -637,8 +627,7 @@ netname(in, mask)
 }
 
 char *
-routename6(sa6)
-	struct sockaddr_in6 *sa6;
+routename6(struct sockaddr_in6 *sa6)
 {
 	static char line[INET6_ADDRSTRLEN];
 
@@ -650,9 +639,7 @@ routename6(sa6)
 }
 
 char *
-netname6(sa6, mask)
-	struct sockaddr_in6 *sa6;
-	struct in6_addr *mask;
+netname6(struct sockaddr_in6 *sa6, struct in6_addr *mask)
 {
 	static char line[INET6_ADDRSTRLEN + 4]; /* +4 for /128 */
 	int masklen;
@@ -692,8 +679,7 @@ netname6(sa6, mask)
  * Print routing statistics
  */
 void
-rt_stats(off)
-	u_long off;
+rt_stats(u_long off)
 {
 	struct rtstat rtstat;
 
