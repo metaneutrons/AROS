@@ -22,8 +22,9 @@
  * input subsystem have initialised, and before DOS. Nothing here touches
  * a bus: the controller is started by the touchscreen driver's own task,
  * which also calls the line hook. A failure leaves the desktop without
- * touch and says why in the log. RTC and audio codec belong here too when
- * they get drivers.
+ * touch and says why in the log. The audio codec's driver comes from the
+ * system volume; it finds the wiring in the resource's base. The RTC
+ * belongs here too when it gets a driver.
  */
 
 #include <aros/debug.h>
@@ -343,9 +344,32 @@ static BOOL board_touch(void)
     return TRUE;
 }
 
+#if P4_BOARD_AUDIO_ES8311
+static const struct P4BoardAudio board_audio =
+{
+    .ba_Codec       = P4BOARD_CODEC_ES8311,
+    .ba_I2CPort     = P4_BOARD_AUDIO_I2C_PORT,
+    .ba_I2CAddress  = P4_BOARD_AUDIO_ADDR,
+    .ba_SDA         = P4_BOARD_AUDIO_SDA_GPIO,
+    .ba_SCL         = P4_BOARD_AUDIO_SCL_GPIO,
+    .ba_MCLK        = P4_BOARD_AUDIO_MCLK_GPIO,
+    .ba_BCLK        = P4_BOARD_AUDIO_BCLK_GPIO,
+    .ba_WS          = P4_BOARD_AUDIO_WS_GPIO,
+    .ba_DataOut     = P4_BOARD_AUDIO_DOUT_GPIO,
+    .ba_DataIn      = P4_BOARD_AUDIO_DIN_GPIO,
+    .ba_Amplifier   = P4_BOARD_AUDIO_AMP_GPIO,
+    .ba_AmplifierOn = P4_BOARD_AUDIO_AMP_LEVEL,
+    .ba_I2CSpeed    = P4_BOARD_AUDIO_I2C_HZ
+};
+#endif
+
 static int P4Board_Init(LIBBASETYPEPTR P4BoardBase)
 {
-    SysBase = P4BoardBase->pb_SysBase;
+    SysBase = P4BoardBase->b_SysBase;
+    P4BoardBase->b_Name = P4_BOARD_NAME;
+#if P4_BOARD_AUDIO_ES8311
+    P4BoardBase->b_Audio = &board_audio;
+#endif
     OOPBase = OpenLibrary("oop.library", 0);
     if (!OOPBase)
         return FALSE;
