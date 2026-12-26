@@ -666,7 +666,7 @@ VOID RenderWheel(struct ColorWheelData *data, struct RastPort *rp, struct IBox *
                 {
                     {IA_Width   , box->Width    },
                     {IA_Height  , box->Height   },
-                    {TAG_DONE                   }
+                    { TAG_DONE, 0 }
                 };
                                 
                 SetAttrsA(data->frame, fitags);
@@ -981,7 +981,7 @@ BOOL getPens( struct ColorWheelData *data )
                         {
                             {OBP_Precision, PRECISION_EXACT},
                             {OBP_FailIfBad, TRUE},
-                            {TAG_DONE}
+                            { TAG_DONE, 0 }
                         };
 
                         if( ( *p++ = ObtainBestPenA( cm,

@@ -274,7 +274,7 @@ void SMFixValues(struct LayoutData *ld, struct DisplayMode *dispmode,
     struct TagItem      set_tags[] =
     {
         {STRINGA_LongVal , 0            },
-        {TAG_DONE                       }
+        { TAG_DONE, 0 }
     };
 
     SMGetOverscan(ld, dispmode, &rect, AslBase);
@@ -335,7 +335,7 @@ void SMActivateMode(struct LayoutData *ld, WORD which, LONG depth, struct AslBas
     {
         {ASLLV_Active           , 0             },
         {ASLLV_MakeVisible      , 0             },
-        {TAG_DONE                               }
+        { TAG_DONE, 0 }
     };
     LONG                width, height;
 
@@ -590,7 +590,7 @@ void SMSetDepth(struct LayoutData *ld, UWORD id, struct AslBase_intern *AslBase)
     struct TagItem      set_tags[] =
     {
         {ASLCY_Active   , id            },
-        {TAG_DONE                       }
+        { TAG_DONE, 0 }
     };
 
     ASSERT(udata->DepthGadget);
@@ -607,7 +607,7 @@ void SMSetOverscan(struct LayoutData *ld, UWORD oscan, struct AslBase_intern *As
     struct TagItem      set_tags[] =
     {
         {ASLCY_Active   , oscan - 1     },
-        {TAG_DONE                       }
+        { TAG_DONE, 0 }
     };
 
     ASSERT(udata->OverscanGadget);
@@ -624,7 +624,7 @@ void SMSetAutoScroll(struct LayoutData *ld, BOOL onoff, struct AslBase_intern *A
     struct TagItem      set_tags[] =
     {
         {ASLCY_Active   , onoff         },
-        {TAG_DONE                       }
+        { TAG_DONE, 0 }
     };
 
     ASSERT(udata->AutoScrollGadget);
@@ -695,7 +695,7 @@ void SMOpenPropertyWindow(struct LayoutData *ld, struct AslBase_intern *AslBase)
             {GA_UserData        , (IPTR)ld                              },
             {ASLLV_ReadOnly     , TRUE                                  },
             {ASLLV_Font         , (IPTR)ld->ld_Font                     },
-            {TAG_DONE                                                   }
+            { TAG_DONE, 0 }
         };
 
         udata->PropertyGadget = NewObjectA(AslBase->asllistviewclass, NULL, lv_tags);
@@ -720,7 +720,7 @@ void SMOpenPropertyWindow(struct LayoutData *ld, struct AslBase_intern *AslBase)
             {WA_NoCareRefresh   , TRUE                          },
             {WA_IDCMP           , 0                             },
             {WA_Gadgets         , (IPTR)udata->PropertyGadget   },
-            {TAG_DONE                                           }
+            { TAG_DONE, 0 }
         };
 
         win_tags[1].ti_Data = (IPTR)GetString(MSG_MODEREQ_PROPERTIES_TITLE, GetIR(ismreq)->ir_Catalog, AslBase);
@@ -792,7 +792,7 @@ void SMRefreshPropertyWindow(struct LayoutData *ld, struct DisplayMode *dispmode
     struct TagItem      set_tags[] =
     {
         {ASLLV_Labels,  0       },
-        {TAG_DONE               }
+        { TAG_DONE, 0 }
     };
     struct Node         *node = udata->PropertyNodes;
 

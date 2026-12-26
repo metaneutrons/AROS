@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2003-2013, The AROS Development Team. All rights reserved.
+    Copyright (C) 2003-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/alib.h>
 #include <proto/exec.h>
@@ -147,7 +148,7 @@ static IPTR Region__OM_GET(struct IClass *cl, Object *obj, struct opGet *msg)
                 i++;
             }
 
-            if (rc == -1)
+            if (rc == (unsigned long)(-1))
             {
                 *msg->opg_Storage = 0;
                 return FALSE;
@@ -185,7 +186,7 @@ static IPTR Region__OM_SET(struct IClass *cl, Object *obj, struct opSet *msg)
                 i  = 0;
                 ForeachNode(&region_list, entry)
                 {
-                    if (!stricmp(entry->lve.realname, (STRPTR)tag->ti_Data))
+                    if (!stricmp(entry->lve.realname, AROS_CSTR((STRPTR)tag->ti_Data)))
                     {
                         nr=i;
                     }

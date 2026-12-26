@@ -123,10 +123,8 @@ tcp_connreuse(struct inpcb *oinp)
 
 /*ARGSUSED*/
 int
-tcp_usrreq(so, req, m, nam, control)
-struct socket *so;
-int req;
-struct mbuf *m, *nam, *control;
+tcp_usrreq(struct socket *so, int req, struct mbuf *m, struct mbuf *nam,
+    struct mbuf *control)
 {
     register struct inpcb *inp;
     register struct tcpcb *tp = 0;
@@ -447,9 +445,7 @@ struct mbuf *m, *nam, *control;
  * Initialize connection parameters and enter SYN-SENT state.
  */
 int
-tcp_connect(tp, nam)
-register struct tcpcb *tp;
-struct mbuf *nam;
+tcp_connect(register struct tcpcb *tp, struct mbuf *nam)
 {
     struct inpcb *inp = tp->t_inpcb;
     struct socket *so = inp->inp_socket;
@@ -535,11 +531,8 @@ tcp_fill_info(const struct tcpcb *tp, struct tcp_info *ti)
 }
 
 int
-tcp_ctloutput(op, so, level, optname, mp)
-int op;
-struct socket *so;
-int level, optname;
-struct mbuf **mp;
+tcp_ctloutput(int op, struct socket *so, int level, int optname,
+    struct mbuf **mp)
 {
     int error = 0, s;
     struct inpcb *inp;
@@ -583,7 +576,7 @@ struct mbuf **mp;
         switch(optname) {
 
         case TCP_NODELAY:
-            if(m == NULL || m->m_len < sizeof(int))
+            if(m == NULL || m->m_len < (int)(sizeof(int)))
                 error = EINVAL;
             else if(*mtod(m, int *))
                 tp->t_flags |= TF_NODELAY;
@@ -595,14 +588,14 @@ struct mbuf **mp;
             /* as FreeBSD: not above the MSS in use, nor (with the
              * room for options) below tcp_minmss */
             if(m && (i = *mtod(m, int *)) > 0 && i <= tp->t_maxseg &&
-                    i + TCP_MAXOLEN >= TCP_MSS_FLOOR)
+                    i + TCP_MAXOLEN >= (unsigned long)TCP_MSS_FLOOR)
                 tp->t_maxseg = i;
             else
                 error = EINVAL;
             break;
 
         case TCP_NOOPT:
-            if(m == NULL || m->m_len < sizeof(int))
+            if(m == NULL || m->m_len < (int)(sizeof(int)))
                 error = EINVAL;
             else if(*mtod(m, int *))
                 tp->t_flags |= TF_NOOPT;
@@ -611,7 +604,7 @@ struct mbuf **mp;
             break;
 
         case TCP_NOPUSH:
-            if(m == NULL || m->m_len < sizeof(int))
+            if(m == NULL || m->m_len < (int)(sizeof(int)))
                 error = EINVAL;
             else if(*mtod(m, int *))
                 tp->t_flags |= TF_NOPUSH;
@@ -629,7 +622,7 @@ struct mbuf **mp;
         case TCP_KEEPINTVL:
         case TCP_KEEPINIT:
         case TCP_KEEPCNT:
-            if(m == NULL || m->m_len < sizeof(int) || (i = *mtod(m, int *)) < 0 ||
+            if(m == NULL || m->m_len < (int)(sizeof(int)) || (i = *mtod(m, int *)) < 0 ||
                     i > (optname == TCP_KEEPCNT ? 32767 : TCP_KEEP_MAXSECS)) {
                 error = EINVAL;
                 break;
@@ -657,7 +650,7 @@ struct mbuf **mp;
             break;
 
         case TCP_USER_TIMEOUT:      /* ms, RFC 5482; 0 is off */
-            if(m == NULL || m->m_len < sizeof(int) || *mtod(m, int *) < 0)
+            if(m == NULL || m->m_len < (int)(sizeof(int)) || *mtod(m, int *) < 0)
                 error = EINVAL;
             else
                 tp->t_uto_ms = (u_int)*mtod(m, int *);
@@ -747,8 +740,7 @@ u_long	tcp_recvspace = TCP_SPACE_DFLT;
  * bufer space, and entering LISTEN state if to accept connections.
  */
 int
-tcp_attach(so)
-struct socket *so;
+tcp_attach(struct socket *so)
 {
     register struct tcpcb *tp;
     struct inpcb *inp;
@@ -794,8 +786,7 @@ struct socket *so;
  * send segment to peer (with FIN).
  */
 struct tcpcb *
-tcp_disconnect(tp)
-register struct tcpcb *tp;
+tcp_disconnect(register struct tcpcb *tp)
 {
     struct socket *so = tp->t_inpcb->inp_socket;
 
@@ -826,8 +817,7 @@ register struct tcpcb *tp;
  * We can let the user exit from the close as soon as the FIN is acked.
  */
 struct tcpcb *
-tcp_usrclosed(tp)
-register struct tcpcb *tp;
+tcp_usrclosed(register struct tcpcb *tp)
 {
 
     switch(tp->t_state) {
@@ -986,7 +976,7 @@ static const struct netvar tcp_netvars[] = {
     { "tcpstat", &tcpstat, sizeof(tcpstat), NVT_STATS, PF_INET, IPPROTO_TCP, TCPCTL_STATS },
     /* the list of TCP's PCBs, which netstat walks: a block read from
      * outside, as the statistics are */
-    { "tcb",     &tcb,     sizeof(tcb),     NVT_STATS },
+    { "tcb",     &tcb,     sizeof(tcb),     NVT_STATS, .nv_family = 0 },
     /* (the two buffer sizes are u_long; what is read and set is an int's
      * worth of them, as it always was) */
     TCPVAR("tcp_sendspace",          tcp_sendspace,          TCPCTL_SENDSPACE),

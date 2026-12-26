@@ -518,7 +518,7 @@ sendit:
             m->m_data += max_linkhdr;
             mhip = mtod(m, struct ip *);
             *mhip = *ip;
-            if(hlen > sizeof(struct ip)) {
+            if(hlen > (int)(sizeof(struct ip))) {
                 mhlen = ip_optcopy(ip, mhip) + sizeof(struct ip);
                 mhip->ip_hl = mhlen >> 2;
             }
@@ -587,10 +587,7 @@ bad:
  * as indicated by a non-zero in_addr at the start of the options.
  */
 static struct mbuf *
-ip_insertoptions(m, opt, phlen)
-register struct mbuf *m;
-struct mbuf *opt;
-int *phlen;
+ip_insertoptions(register struct mbuf *m, struct mbuf *opt, int *phlen)
 {
     register struct ipoption *p = mtod(opt, struct ipoption *);
     struct mbuf *n;
@@ -632,8 +629,7 @@ int *phlen;
  * omitting those not copied during fragmentation.
  */
 int
-ip_optcopy(ip, jp)
-struct ip *ip, *jp;
+ip_optcopy(struct ip *ip, struct ip *jp)
 {
     register u_char *cp, *dp;
     int opt, optlen, cnt;
@@ -669,11 +665,8 @@ struct ip *ip, *jp;
  * IP socket option processing.
  */
 int
-ip_ctloutput(op, so, level, optname, mp)
-int op;
-struct socket *so;
-int level, optname;
-struct mbuf **mp;
+ip_ctloutput(int op, struct socket *so, int level, int optname,
+    struct mbuf **mp)
 {
     register struct inpcb *inp = sotoinpcb(so);
     register struct mbuf *m = *mp;
@@ -880,14 +873,11 @@ struct mbuf **mp;
  * with destination address if source routed.
  */
 int
+ip_pcbopts(
 #ifdef notyet
-ip_pcbopts(optname, pcbopt, m)
-int optname;
-#else
-ip_pcbopts(pcbopt, m)
+    int optname,
 #endif
-struct mbuf **pcbopt;
-register struct mbuf *m;
+    struct mbuf **pcbopt, register struct mbuf *m)
 {
     register int cnt, optlen;
     register u_char *cp;
@@ -949,7 +939,7 @@ register struct mbuf *m;
              * A is first hop destination, which doesn't appear in
              * actual IP option, but is stored before the options.
              */
-            if(optlen < IPOPT_MINOFF - 1 + sizeof(struct in_addr))
+            if((unsigned long)optlen < IPOPT_MINOFF - 1 + sizeof(struct in_addr))
                 goto bad;
             m->m_len -= sizeof(struct in_addr);
             cnt -= sizeof(struct in_addr);
@@ -971,7 +961,7 @@ register struct mbuf *m;
             break;
         }
     }
-    if(m->m_len > MAX_IPOPTLEN + sizeof(struct in_addr))
+    if((unsigned long)m->m_len > MAX_IPOPTLEN + sizeof(struct in_addr))
         goto bad;
     *pcbopt = m;
     return (0);
@@ -986,10 +976,7 @@ bad:
  * Set the IP multicast options in response to user setsockopt().
  */
 int
-ip_setmoptions(optname, imop, m)
-int optname;
-struct ip_moptions **imop;
-struct mbuf *m;
+ip_setmoptions(int optname, struct ip_moptions **imop, struct mbuf *m)
 {
     register int error = 0;
     u_char loop;
@@ -1223,10 +1210,8 @@ struct mbuf *m;
  * Return the IP multicast options in response to user getsockopt().
  */
 int
-ip_getmoptions(optname, imo, mp)
-int optname;
-register struct ip_moptions *imo;
-register struct mbuf **mp;
+ip_getmoptions(int optname, register struct ip_moptions *imo,
+    register struct mbuf **mp)
 {
     u_char *ttl;
     u_char *loop;
@@ -1274,8 +1259,7 @@ register struct mbuf **mp;
  * Discard the IP multicast options.
  */
 void
-ip_freemoptions(imo)
-register struct ip_moptions *imo;
+ip_freemoptions(register struct ip_moptions *imo)
 {
     register int i;
 
@@ -1293,10 +1277,8 @@ register struct ip_moptions *imo;
  * pointer that might NOT be &loif -- easier than replicating that code here.
  */
 static void
-ip_mloopback(ifp, m, dst)
-struct ifnet *ifp;
-register struct mbuf *m;
-register struct sockaddr_in *dst;
+ip_mloopback(struct ifnet *ifp, register struct mbuf *m,
+    register struct sockaddr_in *dst)
 {
     register struct ip *ip;
     struct mbuf *copym;

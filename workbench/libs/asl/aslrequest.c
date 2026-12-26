@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2015, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -129,7 +129,7 @@ BOOL HandleEvents(struct LayoutData *, struct AslReqInfo *, struct AslBase_inter
             #if AVOID_FLICKER
                 {WA_BackFill            , (IPTR)LAYERS_NOBACKFILL   },
             #endif
-                {TAG_DONE                                           }
+                { TAG_DONE, 0 }
             };
             ULONG           idcmp;
             BOOL            privateidcmp;

@@ -1151,7 +1151,7 @@ static int REGARGS SetupPalWindow (GlobData *glob, char *title)
                 {GRAD_KnobPixels, 8                                 },
                 {PGA_Freedom    , LORIENT_HORIZ                     },
                 {ICA_TARGET     , ICTARGET_IDCMP                    },
-                {TAG_END                                            }
+                { TAG_END, 0 }
             };
 
             glob->wheel_slider = (struct Gadget *)NewObjectA(NULL, textGradientsliderGadget, slider_tags);
@@ -1181,7 +1181,7 @@ static int REGARGS SetupPalWindow (GlobData *glob, char *title)
 #endif
                 {GA_Previous           , (IPTR)glob->wheel_slider   },
                 {ICA_TARGET            , ICTARGET_IDCMP             },
-                {TAG_END                                            }
+                { TAG_END, 0 }
             };
 
             glob->wheel = (struct Gadget *)NewObjectA(NULL, textColorwheelGadget, wheel_tags);

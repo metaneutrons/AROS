@@ -142,10 +142,7 @@ icmp_ratelimit(void)
  */
 
 void
-icmp_error(n, type, code, dest)
-struct mbuf *n;
-int type, code;
-struct in_addr dest;
+icmp_error(struct mbuf *n, int type, int code, struct in_addr dest)
 {
     register struct ip *oip = mtod(n, struct ip *), *nip;
     register unsigned oiplen = oip->ip_hl << 2;
@@ -167,7 +164,7 @@ struct in_addr dest;
     if(oip->ip_off & ~(IP_MF | IP_DF))
         goto freeit;
     if(oip->ip_p == IPPROTO_ICMP && type != ICMP_REDIRECT &&
-            n->m_len >= oiplen + ICMP_MINLEN &&
+            (unsigned int)n->m_len >= oiplen + ICMP_MINLEN &&
             !ICMP_INFOTYPE(((struct icmp *)((caddr_t)oip + oiplen))->icmp_type)) {
         icmpstat.icps_oldicmp++;
         goto freeit;
@@ -190,7 +187,7 @@ struct in_addr dest;
      * mbuf handed to us from ip_forward), so never quote more bytes
      * than it actually holds or the bcopy below would read past it.
      */
-    if(icmplen > n->m_len)
+    if(icmplen > (unsigned int)n->m_len)
         icmplen = n->m_len;
     m->m_len = icmplen + ICMP_MINLEN;
     MH_ALIGN(m, m->m_len);
@@ -237,10 +234,10 @@ freeit:
  * sockets (netinet/in_proto.c) */
 extern int (*in_rawhandoff)(struct mbuf *, int, int, const struct inetfamily *, int);
 extern const struct inetfamily in_family;
-static struct sockaddr_in icmpsrc = { sizeof(struct sockaddr_in), AF_INET };
-static struct sockaddr_in icmpdst = { sizeof(struct sockaddr_in), AF_INET };
-static struct sockaddr_in icmpgw = { sizeof(struct sockaddr_in), AF_INET };
-struct sockaddr_in icmpmask = { 8, 0 };
+static struct sockaddr_in icmpsrc = { sizeof(struct sockaddr_in), AF_INET, .sin_port = 0 };
+static struct sockaddr_in icmpdst = { sizeof(struct sockaddr_in), AF_INET, .sin_port = 0 };
+static struct sockaddr_in icmpgw = { sizeof(struct sockaddr_in), AF_INET, .sin_port = 0 };
+struct sockaddr_in icmpmask = { 8, 0, .sin_port = 0 };
 
 /* IPv4 stops (inet_stop()): ICMP's variables as the file has them */
 void
@@ -328,7 +325,7 @@ void icmp_input(void *arg, ...)
         icmpstat.icps_tooshort++;
         goto freeit;
     }
-    i = hlen + MIN(icmplen, ICMP_ADVLENMIN);
+    i = hlen + MIN(icmplen, (int)ICMP_ADVLENMIN);
     if(m->m_len < i && (m = m_pullup(m, i)) == 0)  {
         icmpstat.icps_tooshort++;
         return;
@@ -387,7 +384,7 @@ deliver:
         /*
          * Problem with datagram; advise higher level routines.
          */
-        if(icmplen < ICMP_ADVLENMIN || icmplen < ICMP_ADVLEN(icp) ||
+        if(icmplen < (int)(ICMP_ADVLENMIN) || icmplen < ICMP_ADVLEN(icp) ||
                 icp->icmp_ip.ip_hl < (sizeof(struct ip) >> 2)) {
             icmpstat.icps_badlen++;
             goto freeit;
@@ -415,7 +412,7 @@ badcode:
         goto reflect;
 
     case ICMP_TSTAMP:
-        if(icmplen < ICMP_TSLEN) {
+        if((unsigned long)icmplen < ICMP_TSLEN) {
             icmpstat.icps_badlen++;
             break;
         }
@@ -453,7 +450,7 @@ reflect:
         return;
 
     case ICMP_REDIRECT:
-        if(icmplen < ICMP_ADVLENMIN || icmplen < ICMP_ADVLEN(icp)) {
+        if(icmplen < (int)(ICMP_ADVLENMIN) || icmplen < ICMP_ADVLEN(icp)) {
             icmpstat.icps_badlen++;
             break;
         }
@@ -518,8 +515,7 @@ freeit:
  * Reflect the ip packet back to the source
  */
 void
-icmp_reflect(m)
-struct mbuf *m;
+icmp_reflect(struct mbuf *m)
 {
     register struct ip *ip = mtod(m, struct ip *);
     register struct in_ifaddr *ia;
@@ -579,7 +575,7 @@ struct mbuf *m;
                     len = 1;
                 else {
                     len = cp[IPOPT_OLEN];
-                    if(len <= 0 || len > cnt)
+                    if(len <= 0 || len > (unsigned int)cnt)
                         break;
                 }
                 /*
@@ -619,8 +615,7 @@ struct mbuf *m;
 }
 
 struct in_ifaddr *
-ifptoia(ifp)
-struct ifnet *ifp;
+ifptoia(struct ifnet *ifp)
 {
     register struct in_ifaddr *ia;
 
@@ -635,9 +630,7 @@ struct ifnet *ifp;
  * after supplying a checksum.
  */
 void
-icmp_send(m, opts)
-register struct mbuf *m;
-struct mbuf *opts;
+icmp_send(register struct mbuf *m, struct mbuf *opts)
 {
     register struct ip *ip = mtod(m, struct ip *);
     register int hlen;

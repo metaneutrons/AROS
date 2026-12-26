@@ -1,4 +1,5 @@
 #include <dos/dos.h>
+#include <aros/text.h>
 #include <dos/dosextens.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
@@ -17,13 +18,14 @@ int main()
     struct {char *name;
           ULONG *lines;
           ULONG *readahead;
-          IPTR nocopyback;} arglist={NULL};
+          IPTR nocopyback;
+  } arglist={ 0 };
 
     if((DOSBase=(struct DosLibrary *)OpenLibrary("dos.library",37))!=0) {
-        if((readarg=ReadArgs(template,(IPTR *)&arglist,0))!=0) {
+        if((readarg=ReadArgs(template,(SIPTR *)&arglist,0))!=0) {
             struct MsgPort *msgport;
             struct DosList *dl;
-            UBYTE *devname=arglist.name;
+            UBYTE *devname=AROS_STRPTR_BUFFER(arglist.name);
 
             while(*devname!=0) {
                 if(*devname==':') {
@@ -66,8 +68,8 @@ int main()
                             readahead=*arglist.readahead;
                         }
 
-                        Printf("Setting cache to %ld lines ", lines);
-                        Printf("of %ld bytes and copyback mode ", readahead);
+                        Printf(AROS_CONST_STRPTR("Setting cache to %ld lines "), lines);
+                        Printf(AROS_CONST_STRPTR("of %ld bytes and copyback mode "), readahead);
                         if(copyback!=0) {
                             PutStr("enabled.\n");
                         }
@@ -92,8 +94,8 @@ int main()
 		    };
 
                     if((errorcode=DoPkt(msgport, ACTION_SFS_QUERY, (SIPTR)&tags, 0, 0, 0, 0))!=DOSFALSE) {
-                        Printf("Current cache settings: %ld lines,", (ULONG)tags[0].ti_Data);
-                        Printf(" %ld bytes readahead, ", (ULONG)tags[1].ti_Data);
+                        Printf(AROS_CONST_STRPTR("Current cache settings: %ld lines,"), (ULONG)tags[0].ti_Data);
+                        Printf(AROS_CONST_STRPTR(" %ld bytes readahead, "), (ULONG)tags[1].ti_Data);
                         if(tags[2].ti_Data==0) {
                             PutStr("no copyback.\n");
                         }
@@ -104,7 +106,7 @@ int main()
                 }
             }
             else {
-                Printf("Couldn't find device '%s:'.\n",arglist.name);
+                Printf(AROS_CONST_STRPTR("Couldn't find device '%s:'.\n"),arglist.name);
                 UnLockDosList(LDF_DEVICES|LDF_READ);
             }
 

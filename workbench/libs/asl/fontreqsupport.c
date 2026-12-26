@@ -303,7 +303,7 @@ LONG FOGetFonts(struct LayoutData *ld, struct AslBase_intern *AslBase)
         struct TagItem set_tags[] =
         {
             {ASLLV_Labels,      (IPTR)&udata->NameListviewList  },
-            {TAG_DONE                                           }
+            { TAG_DONE, 0 }
         };
         STRPTR fontname;
         IPTR   fontsize;
@@ -332,7 +332,7 @@ void FOFreeFonts(struct LayoutData *ld, struct AslBase_intern *AslBase)
     struct TagItem          set_tags[] =
     {
         {ASLLV_Labels,  0   },
-        {TAG_DONE           }
+        { TAG_DONE, 0 }
     };
 
     udata->ActiveFont = NULL;
@@ -403,7 +403,7 @@ VOID FOUpdatePreview(struct LayoutData *ld, struct AslBase_intern *AslBase)
                 {ASLFP_Style, style         },
                 {ASLFP_APen , apen          },
                 {ASLFP_BPen , bpen          },
-                {TAG_DONE                   }
+                { TAG_DONE, 0 }
             };
 
             SetGadgetAttrsA((struct Gadget *)udata->Preview, ld->ld_Window, NULL, settags);
@@ -548,14 +548,14 @@ void FOActivateFont(struct LayoutData *ld, WORD which, LONG size, struct AslBase
     {
         {ASLLV_Active           , 0             },
         {ASLLV_MakeVisible      , 0             },
-        {TAG_DONE                               }
+        { TAG_DONE, 0 }
     };
     struct TagItem          size_tags[] =
     {
         {ASLLV_Labels           , 0             },
         {ASLLV_Active           , (IPTR)-1      },
         {ASLLV_MakeVisible      , 0             },
-        {TAG_DONE                               }
+        { TAG_DONE, 0 }
     };
     WORD                    sizelvindex = 0;
 
@@ -604,7 +604,7 @@ void FOActivateSize(struct LayoutData *ld, WORD which, struct AslBase_intern *As
     {
         {ASLLV_Active           , 0             },
         {ASLLV_MakeVisible      , 0             },
-        {TAG_DONE                               }
+        { TAG_DONE, 0 }
     };
 
     if (!udata->ActiveFont) return;
@@ -652,7 +652,7 @@ void FORestore(struct LayoutData *ld, CONST_STRPTR fontname, LONG fontsize, stru
     struct TagItem          set_tags[] =
     {
         {ASLLV_Labels   , 0     },
-        {TAG_DONE               }
+        { TAG_DONE, 0 }
     };
     UBYTE                   initialfontname[MAXASLFONTNAME + 6];
     char                    *sp;
@@ -704,7 +704,7 @@ void FOSetFontString(STRPTR name, struct LayoutData *ld, struct AslBase_intern *
     struct TagItem      set_tags[] =
     {
         {STRINGA_TextVal        , (IPTR)name    },
-        {TAG_DONE                               }
+        { TAG_DONE, 0 }
     };
 
     SetGadgetAttrsA((struct Gadget *)udata->NameString, ld->ld_Window, NULL, set_tags);
@@ -718,7 +718,7 @@ void FOSetSizeString(LONG size, struct LayoutData *ld, struct AslBase_intern *As
     struct TagItem      set_tags[] =
     {
         {STRINGA_LongVal        , (IPTR)size    },
-        {TAG_DONE                               }
+        { TAG_DONE, 0 }
     };
 
     SetGadgetAttrsA((struct Gadget *)udata->SizeString, ld->ld_Window, NULL, set_tags);
@@ -746,7 +746,7 @@ void FOSetDrawMode(struct LayoutData *ld, UWORD id, struct AslBase_intern *AslBa
     struct TagItem      set_tags[] =
     {
         {ASLCY_Active   , id            },
-        {TAG_DONE                       }
+        { TAG_DONE, 0 }
     };
 
     ASSERT(udata->DrawModeGadget);
@@ -777,7 +777,7 @@ void FOSetStyle(struct LayoutData *ld, UBYTE style, struct AslBase_intern *AslBa
     struct TagItem      set_tags[] =
     {
         {ASLFS_Style    , style         },
-        {TAG_DONE                       }
+        { TAG_DONE, 0 }
     };
 
     ASSERT(udata->StyleGadget);
@@ -808,7 +808,7 @@ void FOSetFGColor(struct LayoutData *ld, UBYTE color, struct AslBase_intern *Asl
     struct TagItem      set_tags[] =
     {
         {ASLCP_Color    , color         },
-        {TAG_DONE                       }
+        { TAG_DONE, 0 }
     };
 
     ASSERT(udata->FGColorGadget);
@@ -839,7 +839,7 @@ void FOSetBGColor(struct LayoutData *ld, UBYTE color, struct AslBase_intern *Asl
     struct TagItem      set_tags[] =
     {
         {ASLCP_Color    , color         },
-        {TAG_DONE                       }
+        { TAG_DONE, 0 }
     };
 
     ASSERT(udata->BGColorGadget);

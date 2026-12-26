@@ -233,7 +233,7 @@ struct DTMethod	TriggerMethods[] = {
     {textPlay, textPlayAlt, STM_PLAY},
     {textStop, textStopAlt, STM_STOP},
     {textPause, textPauseAlt, STM_PAUSE},
-    {(0)}
+    { 0 }
 };
 
 ULONG Methods[] = {
@@ -779,7 +779,7 @@ void CreateTapeDeck( struct ClassBase *cb, struct InstanceData *id, Object *o )
     GetDTAttrs( o, DTA_ControlPanel, (IPTR)&cp, TAG_DONE );
 
     if( TapeDeckBase && cp ) {
-        STATIC struct TagItem	prop2vol[] = { {PGA_Top, SDTA_Volume}, {TAG_END} };
+        STATIC struct TagItem	prop2vol[] = { {PGA_Top, SDTA_Volume}, { TAG_END, 0 } };
 
         ObtainSemaphoreShared( &cb->cb_LibLock );
 
@@ -1536,7 +1536,7 @@ IPTR __regargs Sound_LAYOUT( Class *cl, Object *o, struct gpLayout *gpl )
         struct TagItem tags[] = {
             {GA_ID, G( o )->GadgetID},
             {DTA_Busy, TRUE},
-            {TAG_DONE}
+            { TAG_DONE, 0 }
         };
 
         DoMethod(o, OM_NOTIFY, (IPTR)tags, (IPTR)gi, 0);
@@ -1603,7 +1603,7 @@ IPTR __regargs Sound_LAYOUT( Class *cl, Object *o, struct gpLayout *gpl )
                 {GA_Top, domain->Top + domain->Height - id->TapeDeckHeight},
                 {GA_Width, 201},
                 {GA_Height, id->TapeDeckHeight},
-                {TAG_DONE }
+                { TAG_DONE, 0 }
             };
 
             dbug( kprintf( "[Sound.dt] %s: preparing tapedeck @ 0x%p\n", __func__, id->TapeDeckGadget); )
@@ -1667,7 +1667,7 @@ IPTR __regargs Sound_LAYOUT( Class *cl, Object *o, struct gpLayout *gpl )
                 {DTA_Title, (IPTR) name},
                 {DTA_Busy, FALSE},
                 {DTA_Sync, TRUE},
-                {TAG_DONE}
+                { TAG_DONE, 0 }
             };
 
             DoMethod(o, OM_NOTIFY, (IPTR)tags, (IPTR)gi, 0);
@@ -3612,7 +3612,7 @@ void PlayerProcAHI( void )
     ULONG				cursormsk = 0;
     BOOL				cursorPending = FALSE;
     BOOL				cursorPlaying = FALSE;
-    struct timeval		cursorStart = { 0, 0 };
+    struct timeval		cursorStart = { 0 };
     ULONG				cursorElapsedAtPause = 0;
 
     mp = &pr->pr_MsgPort;

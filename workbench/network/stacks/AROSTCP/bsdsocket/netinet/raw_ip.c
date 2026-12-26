@@ -398,11 +398,8 @@ rip_deinit(void)
  * family's own.
  * ------------------------------------------------------------------ */
 int
-rip_ctloutput(op, so, level, optname, m)
-int op;
-struct socket *so;
-int level, optname;
-struct mbuf **m;
+rip_ctloutput(int op, struct socket *so, int level, int optname,
+    struct mbuf **m)
 {
     struct inpcb *inp = sotoinpcb(so);
     const struct inetfamily *inf;
@@ -436,10 +433,8 @@ rip_detach(struct inpcb *inp)
 }
 
 int
-rip_usrreq(so, req, m, nam, control)
-register struct socket *so;
-int req;
-struct mbuf *m, *nam, *control;
+rip_usrreq(register struct socket *so, int req, struct mbuf *m,
+    struct mbuf *nam, struct mbuf *control)
 {
     struct inpcb *inp = sotoinpcb(so);
     const struct inetfamily *inf;
