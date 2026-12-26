@@ -582,7 +582,7 @@ void amdgpu_device_mm_access(struct amdgpu_device *adev, loff_t pos,
 	BUG_ON(!IS_ALIGNED(pos, 4) || !IS_ALIGNED(size, 4));
 
 	spin_lock_irqsave(&adev->mmio_idx_lock, flags);
-	for (last = pos + size; pos < last; pos += 4) {
+	for (last = pos + size; (unsigned long)pos < last; pos += 4) {
 		tmp = pos >> 31;
 
 		WREG32_NO_KIQ(mmMM_INDEX, ((uint32_t)pos) | 0x80000000);
@@ -623,7 +623,7 @@ size_t amdgpu_device_aper_access(struct amdgpu_device *adev, loff_t pos,
 		return 0;
 
 	last = min(pos + size, adev->gmc.visible_vram_size);
-	if (last > pos) {
+	if (last > (unsigned long)pos) {
 		addr = adev->mman.aper_base_kaddr + pos;
 		count = last - pos;
 
@@ -1509,7 +1509,7 @@ void amdgpu_device_program_register_sequence(struct amdgpu_device *adev,
 					     const u32 array_size)
 {
 	u32 tmp, reg, and_mask, or_mask;
-	int i;
+	unsigned int i;
 
 	if (array_size % 3)
 		return;
@@ -2493,7 +2493,7 @@ static const char *ip_block_name(struct amdgpu_device *adev, enum amd_ip_block_t
 {
 	int idx = (int)type;
 
-	return idx < ARRAY_SIZE(ip_block_names) ? ip_block_names[idx] : "unknown";
+	return (unsigned long)idx < ARRAY_SIZE(ip_block_names) ? ip_block_names[idx] : "unknown";
 }
 
 /**
@@ -3474,7 +3474,7 @@ static int amdgpu_device_enable_mgpu_fan_boost(void)
 	if (mgpu_info.num_dgpu < 2)
 		goto out;
 
-	for (i = 0; i < mgpu_info.num_dgpu; i++) {
+	for (i = 0; (unsigned int)i < mgpu_info.num_dgpu; i++) {
 		gpu_ins = &(mgpu_info.gpu_ins[i]);
 		adev = gpu_ins->adev;
 		if (!(adev->flags & AMD_IS_APU || amdgpu_sriov_multi_vf_mode(adev)) &&
@@ -3567,7 +3567,7 @@ static int amdgpu_device_ip_late_init(struct amdgpu_device *adev)
 		 * different hives. But that should be OK.
 		 */
 		if (mgpu_info.num_dgpu == adev->gmc.xgmi.num_physical_nodes) {
-			for (i = 0; i < mgpu_info.num_gpu; i++) {
+			for (i = 0; (unsigned int)i < mgpu_info.num_gpu; i++) {
 				gpu_instance = &(mgpu_info.gpu_ins[i]);
 				if (gpu_instance->adev->flags & AMD_IS_APU)
 					continue;
@@ -3955,7 +3955,7 @@ static int amdgpu_device_ip_reinit_early_sriov(struct amdgpu_device *adev)
 	};
 
 	for (i = 0; i < adev->num_ip_blocks; i++) {
-		int j;
+		size_t j;
 		struct amdgpu_ip_block *block;
 
 		block = &adev->ip_blocks[i];
@@ -3997,7 +3997,7 @@ static int amdgpu_device_ip_reinit_late_sriov(struct amdgpu_device *adev)
 		AMD_IP_BLOCK_TYPE_JPEG
 	};
 
-	for (i = 0; i < ARRAY_SIZE(ip_order); i++) {
+	for (i = 0; (unsigned long)i < ARRAY_SIZE(ip_order); i++) {
 		block = amdgpu_device_ip_get_ip_block(adev, ip_order[i]);
 
 		if (!block)
@@ -5778,7 +5778,7 @@ int amdgpu_device_mode1_reset(struct amdgpu_device *adev)
 		goto mode1_reset_failed;
 
 	/* wait for asic to come out of reset */
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		u32 memsize = adev->nbio.funcs->get_memsize(adev);
 
 		if (memsize != 0xffffffff)
@@ -5786,7 +5786,7 @@ int amdgpu_device_mode1_reset(struct amdgpu_device *adev)
 		udelay(1);
 	}
 
-	if (i >= adev->usec_timeout) {
+	if (i >= (unsigned int)adev->usec_timeout) {
 		ret = -ETIMEDOUT;
 		goto mode1_reset_failed;
 	}

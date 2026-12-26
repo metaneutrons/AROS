@@ -301,7 +301,7 @@ unreserve:
 
 cleanup:
 	amdgpu_bo_unref(&work->old_abo);
-	for (i = 0; i < work->shared_count; ++i)
+	for (i = 0; (unsigned int)i < work->shared_count; ++i)
 		dma_fence_put(work->shared[i]);
 	kfree(work->shared);
 	kfree(work);

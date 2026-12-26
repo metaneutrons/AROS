@@ -1227,20 +1227,21 @@ static int vega20_od8_set_feature_id(
 
 static int vega20_od8_get_gfx_clock_base_voltage(
 		struct pp_hwmgr *hwmgr,
-		uint32_t *voltage,
+		int32_t *voltage,
 		uint32_t freq)
 {
+	uint32_t raw_voltage;
 	int ret = 0;
 
 	ret = smum_send_msg_to_smc_with_parameter(hwmgr,
 			PPSMC_MSG_GetAVFSVoltageByDpm,
 			((AVFS_CURVE << 24) | (OD8_HOTCURVE_TEMPERATURE << 16) | freq),
-			voltage);
+			&raw_voltage);
 	PP_ASSERT_WITH_CODE(!ret,
 			"[GetBaseVoltage] failed to get GFXCLK AVFS voltage from SMU!",
 			return ret);
 
-	*voltage = *voltage / VOLTAGE_SCALE;
+	*voltage = raw_voltage / VOLTAGE_SCALE;
 
 	return 0;
 }
@@ -1419,8 +1420,8 @@ static int vega20_od8_set_settings(
 		od_table.GfxclkFmin = (uint16_t)value;
 		break;
 	case OD8_SETTING_GFXCLK_FMAX:
-		if (value < od8_settings[OD8_SETTING_GFXCLK_FMAX].min_value ||
-		    value > od8_settings[OD8_SETTING_GFXCLK_FMAX].max_value)
+		if (value < (unsigned int)(od8_settings[OD8_SETTING_GFXCLK_FMAX].min_value) ||
+		    value > (unsigned int)(od8_settings[OD8_SETTING_GFXCLK_FMAX].max_value))
 			return -EINVAL;
 
 		od_table.GfxclkFmax = (uint16_t)value;
@@ -1444,8 +1445,8 @@ static int vega20_od8_set_settings(
 		od_table.GfxclkVolt3 = (uint16_t)value;
 		break;
 	case OD8_SETTING_UCLK_FMAX:
-		if (value < od8_settings[OD8_SETTING_UCLK_FMAX].min_value ||
-		    value > od8_settings[OD8_SETTING_UCLK_FMAX].max_value)
+		if (value < (unsigned int)(od8_settings[OD8_SETTING_UCLK_FMAX].min_value) ||
+		    value > (unsigned int)(od8_settings[OD8_SETTING_UCLK_FMAX].max_value))
 			return -EINVAL;
 		od_table.UclkFmax = (uint16_t)value;
 		break;
@@ -2990,8 +2991,8 @@ static int vega20_odn_edit_dpm_table(struct pp_hwmgr *hwmgr,
 			return -EOPNOTSUPP;
 		}
 
-		for (i = 0; i < size; i += 2) {
-			if (i + 2 > size) {
+		for (i = 0; (unsigned int)i < size; i += 2) {
+			if ((unsigned int)(i + 2) > size) {
 				pr_info("invalid number of input parameters %d\n",
 					size);
 				return -EINVAL;
@@ -3033,8 +3034,8 @@ static int vega20_odn_edit_dpm_table(struct pp_hwmgr *hwmgr,
 			return -EOPNOTSUPP;
 		}
 
-		for (i = 0; i < size; i += 2) {
-			if (i + 2 > size) {
+		for (i = 0; (unsigned int)i < size; i += 2) {
+			if ((unsigned int)(i + 2) > size) {
 				pr_info("invalid number of input parameters %d\n",
 					size);
 				return -EINVAL;
@@ -3077,8 +3078,8 @@ static int vega20_odn_edit_dpm_table(struct pp_hwmgr *hwmgr,
 			return -EOPNOTSUPP;
 		}
 
-		for (i = 0; i < size; i += 3) {
-			if (i + 3 > size) {
+		for (i = 0; (unsigned int)i < size; i += 3) {
+			if ((unsigned int)(i + 3) > size) {
 				pr_info("invalid number of input parameters %d\n",
 					size);
 				return -EINVAL;
@@ -3376,7 +3377,8 @@ static int vega20_print_clock_levels(struct pp_hwmgr *hwmgr,
 	struct pp_clock_levels_with_latency clocks;
 	struct vega20_single_dpm_table *fclk_dpm_table =
 			&(data->dpm_table.fclk_table);
-	int i, now, size = 0;
+	uint32_t now;
+	int i, size = 0;
 	int ret = 0;
 	uint32_t gen_speed, lane_width, current_gen_speed, current_lane_width;
 
@@ -3393,10 +3395,10 @@ static int vega20_print_clock_levels(struct pp_hwmgr *hwmgr,
 			break;
 		}
 
-		for (i = 0; i < clocks.num_levels; i++)
+		for (i = 0; (unsigned int)i < clocks.num_levels; i++)
 			size += sprintf(buf + size, "%d: %uMhz %s\n",
 				i, clocks.data[i].clocks_in_khz / 1000,
-				(clocks.data[i].clocks_in_khz == now * 10) ? "*" : "");
+				(clocks.data[i].clocks_in_khz == (unsigned int)(now * 10)) ? "*" : "");
 		break;
 
 	case PP_MCLK:
@@ -3411,10 +3413,10 @@ static int vega20_print_clock_levels(struct pp_hwmgr *hwmgr,
 			break;
 		}
 
-		for (i = 0; i < clocks.num_levels; i++)
+		for (i = 0; (unsigned int)i < clocks.num_levels; i++)
 			size += sprintf(buf + size, "%d: %uMhz %s\n",
 				i, clocks.data[i].clocks_in_khz / 1000,
-				(clocks.data[i].clocks_in_khz == now * 10) ? "*" : "");
+				(clocks.data[i].clocks_in_khz == (unsigned int)(now * 10)) ? "*" : "");
 		break;
 
 	case PP_SOCCLK:
@@ -3429,10 +3431,10 @@ static int vega20_print_clock_levels(struct pp_hwmgr *hwmgr,
 			break;
 		}
 
-		for (i = 0; i < clocks.num_levels; i++)
+		for (i = 0; (unsigned int)i < clocks.num_levels; i++)
 			size += sprintf(buf + size, "%d: %uMhz %s\n",
 				i, clocks.data[i].clocks_in_khz / 1000,
-				(clocks.data[i].clocks_in_khz == now * 10) ? "*" : "");
+				(clocks.data[i].clocks_in_khz == (unsigned int)(now * 10)) ? "*" : "");
 		break;
 
 	case PP_FCLK:
@@ -3441,10 +3443,10 @@ static int vega20_print_clock_levels(struct pp_hwmgr *hwmgr,
 				"Attempt to get current fclk freq Failed!",
 				return ret);
 
-		for (i = 0; i < fclk_dpm_table->count; i++)
+		for (i = 0; (unsigned int)i < fclk_dpm_table->count; i++)
 			size += sprintf(buf + size, "%d: %uMhz %s\n",
 				i, fclk_dpm_table->dpm_levels[i].value,
-				fclk_dpm_table->dpm_levels[i].value == (now / 100) ? "*" : "");
+				fclk_dpm_table->dpm_levels[i].value == ((unsigned int)(now / 100)) ? "*" : "");
 		break;
 
 	case PP_DCEFCLK:
@@ -3459,10 +3461,10 @@ static int vega20_print_clock_levels(struct pp_hwmgr *hwmgr,
 			break;
 		}
 
-		for (i = 0; i < clocks.num_levels; i++)
+		for (i = 0; (unsigned int)i < clocks.num_levels; i++)
 			size += sprintf(buf + size, "%d: %uMhz %s\n",
 				i, clocks.data[i].clocks_in_khz / 1000,
-				(clocks.data[i].clocks_in_khz == now * 10) ? "*" : "");
+				(clocks.data[i].clocks_in_khz == (unsigned int)(now * 10)) ? "*" : "");
 		break;
 
 	case PP_PCIE:
@@ -3992,7 +3994,8 @@ static int conv_power_profile_to_pplib_workload(int power_profile)
 static int vega20_get_power_profile_mode(struct pp_hwmgr *hwmgr, char *buf)
 {
 	DpmActivityMonitorCoeffInt_t activity_monitor;
-	uint32_t i, size = 0;
+	uint32_t i;
+	int size = 0;
 	uint16_t workload_type = 0;
 	static const char *title[] = {
 			"PROFILE_INDEX(NAME)",

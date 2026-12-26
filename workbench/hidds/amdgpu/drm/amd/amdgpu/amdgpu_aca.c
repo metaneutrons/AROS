@@ -115,7 +115,7 @@ static void aca_smu_bank_dump(struct amdgpu_device *adev, int idx, int total, st
 			      struct ras_query_context *qctx)
 {
 	u64 event_id = qctx ? qctx->evid.event_id : RAS_EVENT_INVALID_ID;
-	int i;
+	size_t i;
 
 	if (adev->debug_disable_ce_logs &&
 	    bank->smu_err_type == ACA_SMU_TYPE_CE &&

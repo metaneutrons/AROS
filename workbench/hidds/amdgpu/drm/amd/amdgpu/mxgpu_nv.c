@@ -210,7 +210,7 @@ send_request:
 		break;
 	}
 
-	if (event != -1) {
+	if (event != (unsigned int)(-1)) {
 		r = xgpu_nv_poll_msg(adev, event);
 		if (r) {
 			if (retry++ < 5)
