@@ -19,25 +19,25 @@
  * when the partition itself permits writes. Only one handle per region may be
  * open at a time. */
 
-#define P4FD_HEADER_BYTES 128
-#define P4FD_ID_BYTES 32
-#define P4FD_KERNEL_LIMIT 0x80000UL
-#define P4FD_BSP_LIMIT 0x400000UL
+#define P4EF_HEADER_BYTES 128
+#define P4EF_ID_BYTES 32
+#define P4EF_KERNEL_LIMIT 0x80000UL
+#define P4EF_BSP_LIMIT 0x400000UL
 
-#define P4FD_NEW       0
-#define P4FD_PENDING   1
-#define P4FD_VALID     2
-#define P4FD_INVALID   3
-#define P4FD_ABORTED   4
+#define P4EF_NEW       0
+#define P4EF_PENDING   1
+#define P4EF_VALID     2
+#define P4EF_INVALID   3
+#define P4EF_ABORTED   4
 
-struct P4FlashDeployStatus
+struct P4ESPflashStatus
 {
     ULONG slot;
     ULONG state;
-    UBYTE id[P4FD_ID_BYTES];
+    UBYTE id[P4EF_ID_BYTES];
 };
 
-struct P4FlashDeployImage
+struct P4ESPflashImage
 {
     const UBYTE *core;
     ULONG core_bytes;

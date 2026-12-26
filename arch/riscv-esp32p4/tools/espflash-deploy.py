@@ -21,7 +21,7 @@ ESP32_P4_CHIP_ID = 18
 SHA_BYTES = 32
 PENDING = 1
 VALID = 2
-STATUS = re.compile(r"^FLASHDEPLOY STATUS ([01]) ([12]) ([0-9a-f]{64})$", re.MULTILINE)
+STATUS = re.compile(r"^ESPFLASH STATUS ([01]) ([12]) ([0-9a-f]{64})$", re.MULTILINE)
 
 
 def image_bytes(path, limit):
@@ -103,21 +103,21 @@ def deploy(args, app):
         return subprocess.run(["ssh", "-T", *options, args.host, text],
                               stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout)
 
-    current = parse_status(command("C:FlashDeploy STATUS"))
+    current = parse_status(command("C:ESPflash STATUS"))
     if current is None or current[1] != VALID:
-        raise RuntimeError("The board must have FlashDeploy and a confirmed A/B boot")
+        raise RuntimeError("The board must have ESPflash and a confirmed A/B boot")
     active = current[0]
     if current[2] == ident:
         print(f"Image {ident} already confirmed in slot {'AB'[active]}.")
         return
 
     nonce = secrets.token_hex(8)
-    app_name = f"RAM:FlashDeploy-{nonce}.app"
+    app_name = f"RAM:ESPflash-{nonce}.app"
     print(f"Staging {ident} for slot {'AB'[1 - active]}.", flush=True)
     try:
         # Upload the exact bytes that passed validation, even if a concurrent
         # build replaces the original file during this deployment.
-        with tempfile.TemporaryDirectory(prefix="aros-flashdeploy-") as directory:
+        with tempfile.TemporaryDirectory(prefix="aros-espflash-") as directory:
             staged = Path(directory) / "app.bin"
             staged.write_bytes(app_data)
             upload_timeout = max(180, 60 + (len(app_data) + 1023) // 1024)
@@ -130,8 +130,8 @@ def deploy(args, app):
                     if error.returncode != 255 or attempt == 3:
                         raise
                     time.sleep(3)
-        installed = command(f"C:FlashDeploy INSTALL {app_name}", timeout=900)
-        if installed.returncode or "FLASHDEPLOY INSTALLED" not in installed.stdout.splitlines():
+        installed = command(f"C:ESPflash INSTALL {app_name}", timeout=900)
+        if installed.returncode or "ESPFLASH INSTALLED" not in installed.stdout.splitlines():
             raise RuntimeError(installed.stderr.strip() or installed.stdout.strip() or "Install failed")
 
         print("Inactive app verified. Requesting the trial boot over SSH.", flush=True)
@@ -146,9 +146,9 @@ def deploy(args, app):
         deadline = time.monotonic() + 150
         while time.monotonic() < deadline:
             try:
-                status = parse_status(command("C:FlashDeploy STATUS"))
+                status = parse_status(command("C:ESPflash STATUS"))
                 if status == (1 - active, PENDING, ident):
-                    status = parse_status(command(f"C:FlashDeploy CONFIRM {ident}"))
+                    status = parse_status(command(f"C:ESPflash CONFIRM {ident}"))
                 if status == (1 - active, VALID, ident):
                     print(f"Confirmed {ident} in slot {'AB'[1 - active]}.")
                     return
@@ -186,7 +186,7 @@ def main():
                 parser.error("invalid SSH port")
             deploy(args, args.app)
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
-        parser.exit(1, f"FlashDeploy: {error}\n")
+        parser.exit(1, f"ESPflash: {error}\n")
 
 
 if __name__ == "__main__":

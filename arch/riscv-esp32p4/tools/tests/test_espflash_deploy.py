@@ -1,4 +1,4 @@
-"""Host-side coverage for the combined FlashDeploy image and trial confirmation."""
+"""Host-side coverage for the combined ESPflash image and trial confirmation."""
 
 import hashlib
 import importlib.util
@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 
 SPEC = importlib.util.spec_from_file_location(
-    "flashdeploy", Path(__file__).resolve().parents[1] / "flashdeploy.py")
+    "espflash", Path(__file__).resolve().parents[1] / "espflash-deploy.py")
 FLASH = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(FLASH)
 
@@ -34,7 +34,7 @@ def app_image():
     return image + hashlib.sha256(image).digest()
 
 
-class FlashDeployTests(unittest.TestCase):
+class ESPflashTests(unittest.TestCase):
     def test_seed_matches_esp_idf_record(self):
         record = FLASH.seed_otadata()
         self.assertEqual(len(record), 8192)
@@ -68,14 +68,14 @@ class FlashDeployTests(unittest.TestCase):
                 return subprocess.CompletedProcess(argv, 0)
             command = argv[-1]
             commands.append(command)
-            if command == "C:FlashDeploy STATUS":
-                output = "FLASHDEPLOY STATUS {} {} {}\n".format(*next(statuses))
-            elif command.startswith("C:FlashDeploy INSTALL "):
-                output = "FLASHDEPLOY INSTALLED\n"
+            if command == "C:ESPflash STATUS":
+                output = "ESPFLASH STATUS {} {} {}\n".format(*next(statuses))
+            elif command.startswith("C:ESPflash INSTALL "):
+                output = "ESPFLASH INSTALLED\n"
             elif command == "C:Reboot COLD":
                 return subprocess.CompletedProcess(argv, 255, "", "")
-            elif command == f"C:FlashDeploy CONFIRM {ident}":
-                output = f"FLASHDEPLOY STATUS 1 2 {ident}\n"
+            elif command == f"C:ESPflash CONFIRM {ident}":
+                output = f"ESPFLASH STATUS 1 2 {ident}\n"
             else:
                 output = ""
             return subprocess.CompletedProcess(argv, 0, output, "")
@@ -89,11 +89,11 @@ class FlashDeployTests(unittest.TestCase):
         self.assertEqual(len(uploads), 2)
         self.assertEqual(uploads[0], uploads[1])
         self.assertTrue(uploads[0].endswith(".app"))
-        install = next(command for command in commands if command.startswith("C:FlashDeploy INSTALL "))
+        install = next(command for command in commands if command.startswith("C:ESPflash INSTALL "))
         self.assertEqual(len(install.split()), 3)
-        self.assertEqual(commands[-2], f"C:FlashDeploy CONFIRM {ident}")
-        self.assertEqual(commands.count(f"C:FlashDeploy CONFIRM {ident}"), 1)
-        self.assertFalse(any(command == f"C:FlashDeploy CONFIRM {other}" for command in commands))
+        self.assertEqual(commands[-2], f"C:ESPflash CONFIRM {ident}")
+        self.assertEqual(commands.count(f"C:ESPflash CONFIRM {ident}"), 1)
+        self.assertFalse(any(command == f"C:ESPflash CONFIRM {other}" for command in commands))
 
     def test_rejects_non_p4_app_image(self):
         image = bytearray(app_image())
