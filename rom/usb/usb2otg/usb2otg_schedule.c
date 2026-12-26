@@ -329,7 +329,7 @@ BOOL FNAME_DEV(SetupChannel)(struct USB2OTGUnit *otg_Unit, int chan)
             int settle = 200000;
             while ((rd32le(USB2OTG_CHANNEL_REG(chan, CHARBASE))
                     & USB2OTG_HOSTCHAR_ENABLE) && --settle > 0)
-                asm volatile("yield\n");
+                usb2otg_relax();
             live_char = rd32le(USB2OTG_CHANNEL_REG(chan, CHARBASE));
         }
 
@@ -527,7 +527,7 @@ BOOL FNAME_DEV(SetupChannel)(struct USB2OTGUnit *otg_Unit, int chan)
             {
                 int timeout = 100000;
                 while ((rd32le(USB2OTG_RESET) & USB2OTG_RESET_TXFIFOFLUSH) && --timeout > 0)
-                    asm volatile("yield\n");
+                    usb2otg_relax();
             }
         }
         Enable();
@@ -663,12 +663,6 @@ BOOL FNAME_DEV(SetupChannel)(struct USB2OTGUnit *otg_Unit, int chan)
 
     wr32le(USB2OTG_CHANNEL_REG(chan, CHARBASE), reg);
 
-    /* Large unaligned buffers must be chunked through the bounce buffer.
-     * Alignment criterion is 64 bytes (cache line) so per-buffer cache
-     * flush doesn't drag in adjacent unrelated data on line boundaries. */
-    if (buffer != NULL && ((IPTR)buffer & 0x3F) && xfer_size > DMA_BOUNCE_SIZE)
-        xfer_size = DMA_BOUNCE_SIZE;
-
     /* Get packet count and adjust this and the transfer size */
     if (xfer_size > (1 << (otg_Unit->hu_XferSizeWidth - 1)))
         xfer_size = 1 << (otg_Unit->hu_XferSizeWidth - 1);
@@ -678,6 +672,12 @@ BOOL FNAME_DEV(SetupChannel)(struct USB2OTGUnit *otg_Unit, int chan)
     {
         pkt_count = (1 << (otg_Unit->hu_PktSizeWidth)) - 1;
         xfer_size = pkt_count * req->iouh_MaxPktSize;
+    }
+    /* Large transfers that must not touch the lines at their ends */
+    if (buffer != NULL && xfer_size > DMA_BOUNCE_SIZE)
+    {
+        xfer_size = usb2otg_dma_clip(buffer, xfer_size, req->iouh_MaxPktSize, direction);
+        pkt_count = (xfer_size + req->iouh_MaxPktSize - 1) / req->iouh_MaxPktSize;
     }
 
     /* Setup the size, PID, packet count and length. */
@@ -709,7 +709,7 @@ BOOL FNAME_DEV(SetupChannel)(struct USB2OTGUnit *otg_Unit, int chan)
     {
         APTR dma_buf = buffer;
         if (buffer != NULL
-            && (((IPTR)buffer & 0x3F) || (direction && ((ULONG)xfer_size & 0x3F)))
+            && (usb2otg_dma_unaligned((IPTR)buffer) || (direction && usb2otg_dma_unaligned(xfer_size)))
             && xfer_size <= DMA_BOUNCE_SIZE)
         {
             otg_Unit->hu_Channel[chan].hc_OrigBuffer = buffer;
@@ -717,7 +717,7 @@ BOOL FNAME_DEV(SetupChannel)(struct USB2OTGUnit *otg_Unit, int chan)
             otg_Unit->hu_Channel[chan].hc_BounceDir = direction;
 
             if (direction)
-                CacheClearE(otg_Unit->hu_BounceBuf[chan], xfer_size, CACRF_InvalidateD);
+                usb2otg_dma_invalidate(otg_Unit->hu_BounceBuf[chan], xfer_size);
             else
             {
                 CopyMem(buffer, otg_Unit->hu_BounceBuf[chan], xfer_size);
@@ -733,12 +733,12 @@ BOOL FNAME_DEV(SetupChannel)(struct USB2OTGUnit *otg_Unit, int chan)
             /* Aligned direct DMA -- arm-time cache flush. Control data
              * stage is flushed by AdvanceChannel() when it arms. */
             if (direction)
-                CacheClearE(buffer, xfer_size, CACRF_InvalidateD);
+                usb2otg_dma_invalidate(buffer, xfer_size);
             else
                 CacheClearE(buffer, xfer_size, CACRF_ClearD);
         }
-        asm volatile("dsb sy" ::: "memory");
-        wr32le(USB2OTG_CHANNEL_REG(chan, DMAADDR), 0xc0000000 | (ULONG)(IPTR)dma_buf);
+        dsb();
+        wr32le(USB2OTG_CHANNEL_REG(chan, DMAADDR), usb2otg_dma_addr(dma_buf));
     }
 
     /* Dump SETUP data and DMA info for control transfers to help debug STALL/XactErr */
@@ -747,7 +747,7 @@ BOOL FNAME_DEV(SetupChannel)(struct USB2OTGUnit *otg_Unit, int chan)
         UBYTE *p = (UBYTE *)buffer;
         D(bug("[USB2OTG] Setup: dev=%d buf=%p dma=%08x data=[%02x %02x %02x %02x %02x %02x %02x %02x]\n",
             req->iouh_DevAddr, buffer,
-            0xc0000000 | (ULONG)(IPTR)buffer,
+            usb2otg_dma_addr(buffer),
             p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7]));
         D(bug("[USB2OTG] Setup: CHAR=%08x TSIZE=%08x pid=%d mps=%d len=%d data=%p\n",
             rd32le(USB2OTG_CHANNEL_REG(chan, CHARBASE)),
@@ -856,7 +856,7 @@ int FNAME_DEV(AdvanceChannel)(struct USB2OTGUnit *otg_Unit, int chan)
             ULONG copylen = txsize;
             if (copylen > otg_Unit->hu_Channel[chan].hc_BounceLen)
                 copylen = otg_Unit->hu_Channel[chan].hc_BounceLen;
-            CacheClearE(otg_Unit->hu_BounceBuf[chan], copylen, CACRF_InvalidateD);
+            usb2otg_dma_invalidate(otg_Unit->hu_BounceBuf[chan], copylen);
             CopyMem(otg_Unit->hu_BounceBuf[chan], otg_Unit->hu_Channel[chan].hc_OrigBuffer, copylen);
             D(bug("[USB2OTG] Advance: bounce copy-back %p <- %p (%d bytes)\n",
                 otg_Unit->hu_Channel[chan].hc_OrigBuffer, otg_Unit->hu_BounceBuf[chan], copylen));
@@ -876,7 +876,7 @@ int FNAME_DEV(AdvanceChannel)(struct USB2OTGUnit *otg_Unit, int chan)
         ULONG inval_len = txsize > 0 ? txsize : req->iouh_MaxPktSize;
         if (inval_len > otg_Unit->hu_Channel[chan].hc_XferSize)
             inval_len = otg_Unit->hu_Channel[chan].hc_XferSize;
-        CacheClearE(completed_buf, inval_len, CACRF_InvalidateD);
+        usb2otg_dma_invalidate(completed_buf, inval_len);
     }
 
     int pid = 0;
@@ -1010,7 +1010,7 @@ int FNAME_DEV(AdvanceChannel)(struct USB2OTGUnit *otg_Unit, int chan)
                 /* ~200 µs budget — matches halt_channel_preserve_char. */
                 int timeout = 200000;
                 while ((rd32le(USB2OTG_CHANNEL_REG(chan, CHARBASE)) & USB2OTG_HOSTCHAR_ENABLE) && --timeout > 0)
-                    asm volatile("yield\n");
+                    usb2otg_relax();
                 if (timeout <= 0)
                     bug("[USB2OTG] AdvanceChannel halt timeout chan=%d CHAR=%08x INTR=%08x\n",
                         chan,
@@ -1119,11 +1119,7 @@ int FNAME_DEV(AdvanceChannel)(struct USB2OTGUnit *otg_Unit, int chan)
 
         wr32le(USB2OTG_CHANNEL_REG(chan, CHARBASE), reg);
 
-        /* Get packet count and adjust this and the transfer size.
-         * 64-byte cache-line alignment criterion — see SetupChannel. */
-        if (buffer != NULL && ((IPTR)buffer & 0x3F) && xfer_size > DMA_BOUNCE_SIZE)
-            xfer_size = DMA_BOUNCE_SIZE;
-
+        /* Get packet count and adjust this and the transfer size. */
         if (xfer_size > (1 << (otg_Unit->hu_XferSizeWidth - 1)))
             xfer_size = 1 << (otg_Unit->hu_XferSizeWidth - 1);
 
@@ -1136,6 +1132,11 @@ int FNAME_DEV(AdvanceChannel)(struct USB2OTGUnit *otg_Unit, int chan)
         {
             pkt_count = (1 << (otg_Unit->hu_PktSizeWidth)) - 1;
             xfer_size = pkt_count * req->iouh_MaxPktSize;
+        }
+        if (buffer != NULL && xfer_size > DMA_BOUNCE_SIZE)
+        {
+            xfer_size = usb2otg_dma_clip(buffer, xfer_size, req->iouh_MaxPktSize, direction);
+            pkt_count = (xfer_size + req->iouh_MaxPktSize - 1) / req->iouh_MaxPktSize;
         }
 
         /* Size/PID/PktCnt. */
@@ -1160,7 +1161,7 @@ int FNAME_DEV(AdvanceChannel)(struct USB2OTGUnit *otg_Unit, int chan)
         {
             APTR dma_buf = buffer;
             if (buffer != NULL
-                && (((IPTR)buffer & 0x3F) || (direction && ((ULONG)xfer_size & 0x3F)))
+                && (usb2otg_dma_unaligned((IPTR)buffer) || (direction && usb2otg_dma_unaligned(xfer_size)))
                 && xfer_size <= DMA_BOUNCE_SIZE)
             {
                 otg_Unit->hu_Channel[chan].hc_OrigBuffer = buffer;
@@ -1177,7 +1178,7 @@ int FNAME_DEV(AdvanceChannel)(struct USB2OTGUnit *otg_Unit, int chan)
                 else
                 {
                     /* IN: invalidate bounce buffer, copy-back happens after transfer */
-                    CacheClearE(otg_Unit->hu_BounceBuf[chan], xfer_size, CACRF_InvalidateD);
+                    usb2otg_dma_invalidate(otg_Unit->hu_BounceBuf[chan], xfer_size);
                 }
                 D(bug("[USB2OTG] Advance: bounce align %p -> %p (%d bytes, dir=%d)\n",
                     buffer, dma_buf, xfer_size, direction));
@@ -1188,10 +1189,10 @@ int FNAME_DEV(AdvanceChannel)(struct USB2OTGUnit *otg_Unit, int chan)
                 if (direction == 0)
                     CacheClearE(buffer, xfer_size, CACRF_ClearD);
                 else
-                    CacheClearE(buffer, xfer_size, CACRF_InvalidateD);
+                    usb2otg_dma_invalidate(buffer, xfer_size);
             }
             /* DSB so cache maint is visible before DMA. */
-            asm volatile("dsb sy" ::: "memory");
+            dsb();
 
             /* Advance-arm alignment diagnostic. */
             D(
@@ -1208,7 +1209,7 @@ int FNAME_DEV(AdvanceChannel)(struct USB2OTGUnit *otg_Unit, int chan)
                             (unsigned long)req->iouh_Actual);
                 }
             )
-            wr32le(USB2OTG_CHANNEL_REG(chan, DMAADDR), 0xc0000000 | (ULONG)(IPTR)dma_buf);
+            wr32le(USB2OTG_CHANNEL_REG(chan, DMAADDR), usb2otg_dma_addr(dma_buf));
         }
 
         /* Log phase transitions for control transfers */
@@ -1216,7 +1217,7 @@ int FNAME_DEV(AdvanceChannel)(struct USB2OTGUnit *otg_Unit, int chan)
         {
             D(bug("[USB2OTG] Advance: dev=%d dir=%d pid=%d xfer=%d buf=%p dma=%08x\n",
                 req->iouh_DevAddr, direction, pid, xfer_size, buffer,
-                0xc0000000 | (ULONG)(IPTR)buffer));
+                usb2otg_dma_addr(buffer)));
             D(bug("[USB2OTG] Advance: CHAR=%08x TSIZE=%08x\n",
                 rd32le(USB2OTG_CHANNEL_REG(chan, CHARBASE)),
                 rd32le(USB2OTG_CHANNEL_REG(chan, TRANSSIZE))));
@@ -1383,9 +1384,10 @@ void FNAME_DEV(StartChannel)(struct USB2OTGUnit *otg_Unit, int chan, int quick)
      * armed a non-split ctrl outside the SOF window. Round-2 precedent:
      * this core insta-deschedules non-split (BULK-type) arms in that
      * window. Spin to mid-frame (uframe 2..5, ≤625 µs, worker context)
-     * like the completion-chained arms that work.
+     * like the completion-chained arms that work. A full- or low-speed
+     * root port has no microframes to wait for.
      */
-    if (quick == 0)
+    if (quick == 0 && !usb2otg_root_slow)
     {
         struct IOUsbHWReq *gate_req = otg_Unit->hu_Channel[chan].hc_Request;
 
@@ -1402,7 +1404,7 @@ void FNAME_DEV(StartChannel)(struct USB2OTGUnit *otg_Unit, int chan, int quick)
                 do
                 {
                     uf_now = rd32le(USB2OTG_HOSTFRAMENO) & 7;
-                    asm volatile("yield\n");
+                    usb2otg_relax();
                 } while ((uf_now < 2 || uf_now > 5) && --spin > 0);
 
                 D(
@@ -1472,7 +1474,7 @@ void FNAME_DEV(StartChannel)(struct USB2OTGUnit *otg_Unit, int chan, int quick)
             {
                 int t = USB2OTG_BULK_OUT_THROTTLE_COUNT;
                 while (--t > 0)
-                    asm volatile("yield\n");
+                    usb2otg_relax();
             }
 #endif
         }
@@ -1504,7 +1506,7 @@ void FNAME_DEV(ScheduleCtrlTDs)(struct USB2OTGUnit *otg_Unit)
         struct IOUsbHWReq *candidate, *cnext;
         int ctrl_chan = -1;
         BOOL flip;
-        ULONG now = (rd32le(USB2OTG_HOSTFRAMENO) & 0x3fff) >> 3;
+        ULONG now = usb2otg_frame();
 
         Disable();
         KrnSpinLock(&otg_Unit->hu_Lock, NULL, SPINLOCK_MODE_WRITE);
@@ -1638,7 +1640,7 @@ void FNAME_DEV(ScheduleIntTDs)(struct USB2OTGUnit *otg_Unit)
     if (!usb2otg_require_cpu0(USB2OTGBase, __PRETTY_FUNCTION__))
         return;
 
-    ULONG frnm = (rd32le(USB2OTG_HOSTFRAMENO) & 0x3fff) >> 3;
+    ULONG frnm = usb2otg_frame();
 
     /* Every ready INT request gets a channel while one is free. */
     for (slot = 0; slot < 8; slot++)
