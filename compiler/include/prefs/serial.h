@@ -2,7 +2,7 @@
 #define PREFS_SERIAL_H
 
 /*
-    Copyright © 1995-2001, The AROS Development Team. All rights reserved.
+    Copyright © 1995-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     Desc: Serial prefs definitions
@@ -38,8 +38,22 @@ struct SerialPrefs
 };
 
 #define PARITY_NONE	0
-#define PARITY_EVEN	1
-#define PARITY_ODD	2
+
+#define PREFS_PARITY_EVEN 1
+#ifdef __AROS_ALIAS_PARITY_EVEN
+# undef PARITY_EVEN
+#else
+# define __AROS_ALIAS_PARITY_EVEN
+# define PARITY_EVEN PREFS_PARITY_EVEN
+#endif
+
+#define PREFS_PARITY_ODD 2
+#ifdef __AROS_ALIAS_PARITY_ODD
+# undef PARITY_ODD
+#else
+# define __AROS_ALIAS_PARITY_ODD
+# define PARITY_ODD PREFS_PARITY_ODD
+#endif
 #define PARITY_MARK	3
 #define PARITY_SPACE	4
 

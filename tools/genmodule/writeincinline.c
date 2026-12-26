@@ -39,6 +39,23 @@ static void writeinlinestackcall(FILE *, struct functionhead *, struct config *)
 static void writeinlinevararg(FILE *, struct functionhead *, struct config *, char *);
 static void writealiases(FILE *, struct functionhead *, struct config *);
 
+/* Publish a stable, library-qualified call. A short name is valid only
+ * while it selects a single base. Never let a second library redirect it. */
+static void begin_call(FILE *out, const struct config *cfg, const char *name)
+{
+    fprintf(out,
+            "#ifdef __AROS_CALL_OWNER_%s\n"
+            "# undef %s\n"
+            "# define %s(...) (sizeof(struct AROS_ambiguous_call_%s))\n"
+            "#else\n"
+            "# define __AROS_CALL_OWNER_%s\n"
+            "# define %s(...) AROS_%s_%s(__VA_ARGS__)\n"
+            "#endif\n"
+            "#define AROS_%s_%s(",
+            name, name, name, name, name, name, cfg->includenameupper, name,
+            cfg->includenameupper, name);
+}
+
 void writeincinline(struct config *cfg)
 {
     FILE *out;
@@ -351,7 +368,7 @@ writeinlineregister(FILE *out, struct functionhead *funclistit, struct config *c
             cfg->libbasetypeptrextern, cfg->libbase,    funclistit->lvo, cfg->basename
     );
 
-    fprintf(out, "#define %s(", funclistit->name);
+    begin_call(out, cfg, funclistit->name);
     for (arglistit = funclistit->arguments, count = 1;
          arglistit != NULL;
          arglistit = arglistit->next, count++
@@ -429,10 +446,7 @@ writeinlinevararg(FILE *out, struct functionhead *funclistit, struct config *cfg
         int count;
 
         fprintf(out, "%s", guard_open);
-        fprintf(out,
-                "#define %s(",
-                varargname
-        );
+        begin_call(out, cfg, varargname);
         for (arglistit = funclistit->arguments, count = 1;
              arglistit != NULL && arglistit->next != NULL;
              arglistit = arglistit->next, count++
@@ -455,8 +469,8 @@ writeinlinevararg(FILE *out, struct functionhead *funclistit, struct config *cfg
             }
         }
         fprintf(out,
-                "    %s(",
-                funclistit->name
+                "    AROS_%s_%s(",
+                cfg->includenameupper, funclistit->name
         );
         for (arglistit = funclistit->arguments, count = 1;
              arglistit != NULL;
