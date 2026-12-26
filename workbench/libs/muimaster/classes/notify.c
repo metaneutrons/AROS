@@ -338,7 +338,7 @@ static struct NotifyNode *CreateNNode(struct MUI_NotifyData *data,
     if ((msg->TrigAttr == MUIA_Window_InputEvent)
         && (msg->TrigVal != MUIV_EveryTime))
     {
-        IX ix = { IX_VERSION };
+        IX ix = { .ix_Version = IX_VERSION };
 
         if (ParseIX((CONST_STRPTR) msg->TrigVal, &ix) != 0)
             return NULL;
@@ -508,7 +508,7 @@ static void check_notify(NNode nnode, Object *obj, struct TagItem *tag)
 {
     IPTR *params;
     APTR destobj;
-    int i;
+    ULONG i;
     BOOL donotify = FALSE;
 
     /* is it the good attribute? */

@@ -164,7 +164,7 @@ static void muiDataStreamFromFormat(CONST_STRPTR format, APTR dataStream,  ULONG
     _params = (RAWARG)alloca(_datasize);
     ptr = (UBYTE *)_params;
 
-    for (int i = 0; i < _indexsize / sizeof (ULONG); i++)
+    for (size_t i = 0; i < _indexsize / sizeof (ULONG); i++)
     {
         UBYTE dsize = _index[i + 1] - _index[i];
 
@@ -328,7 +328,7 @@ static void muiDataStreamFromFormat(CONST_STRPTR format, APTR dataStream,  ULONG
                     ULONG ret = DoMethod(app, MUIM_Application_NewInput, (IPTR)&sigs);
 
                     /* if a button was hit, lets get outda here. */
-                    if (ret > 0 && ret <= num_gads+1)
+                    if (ret > 0 && ret - 1 <= (ULONG)num_gads)
                     {
                         result = ret-1;
                         break;
