@@ -713,6 +713,9 @@ IPTR InstallStage__MUIM_IC_NextStep(Class * CLASS, Object * self, Msg message)
                         /* A failed mount may be damaged or temporarily
                          * unreadable, not blank. Formatting is always opt-in. */
                         OPTOSET(optObjCheckFormatESP, MUIA_Selected, FALSE);
+#ifdef INSTALL_NATIVE_EFI
+                        OPTOSET(optObjCheckFormatESP, MUIA_Disabled, formatted);
+#endif
                     }
                     else
                     {
@@ -1594,6 +1597,16 @@ IPTR InstallStage__MUIM_IC_Install(Class * CLASS, Object * self, Msg message)
         extras_path = data->install_WorkTarget;
     else
         extras_path = data->install_SysTarget;
+
+#ifdef INSTALL_NATIVE_EFI
+    GET(data->instc_options_main->opt_bootloader, MUIA_Selected, &option);
+    if (option && data->inst_success == MUIV_Inst_InProgress
+        && !BOOTLOADER_PrepareESP(data))
+    {
+        data->inst_success = MUIV_Inst_Failed;
+        return 0;
+    }
+#endif
 
     /* STEP : FORMAT */
 

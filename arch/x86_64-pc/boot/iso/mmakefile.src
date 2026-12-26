@@ -39,7 +39,21 @@ endif
 endif
 endif
 
-ifeq ($(BOOTLOADER_USMKRESCUE),yes)
+ifeq ($(AROS_TARGET_BOOTLOADER),uefi)
+NATIVE_EFI_ISO := yes
+BOOTLOADER_ELTORITO_REL :=
+else ifeq ($(AROS_NATIVE_UEFI),yes)
+NATIVE_EFI_ISO := yes
+ifeq ($(filter grub2 grub2gfx,$(AROS_TARGET_BOOTLOADER)),)
+$(error Native x86-64 EFI requires GRUB2 for BIOS)
+endif
+endif
+
+ifeq ($(NATIVE_EFI_ISO),yes)
+ifneq ($(AROS_PACKAGE_FMT),xz)
+$(error Native x86-64 EFI requires XZ boot files)
+endif
+else ifeq ($(BOOTLOADER_USMKRESCUE),yes)
 ISOCMD=$(TOOLDIR)/grub-mkrescue
 ISOMODULES := $(shell cat $(TOOLDIR)/lib/grub/grub2.mods)
 ISOOPTIONS=--modules="$(ISOMODULES)"
@@ -55,6 +69,10 @@ ISOOPTIONS+=--xorriso="$(XORRISO)" \
                 -allow-leading-dots \
                 -iso-level 4 \
                 -sysid "AROS-${AROS_TARGET_CPU}-${AROS_TARGET_ARCH}" -l -J -r
+# grub-mkrescue puts a second set of EFI loaders into efi/boot. On FAT that is
+# the same directory as efi/BOOT, which has the loaders built by AROS. The boot
+# image efi.img keeps its own copy.
+ISOEDIT=-- -rm_r /efi/boot --
 else
 ISOCMD=mkisofs -f
 ISOOPTIONS=-b $(BOOTLOADER_ELTORITO_REL) \
@@ -82,18 +100,35 @@ MODULES_DEFAULT := $(shell sed \
   -e 's|@arch.dir@|$(AROS_DIR_ARCH)|g' \
   -e 's|@pkg.fmt@|$(AROS_PACKAGE_FMT)|g' \
   $(SRCDIR)/$(CURDIR)/../modules.default)
-BOOTSTRAP_BOOT_FILES := bootstrap.$(AROS_PACKAGE_FMT)
-ISO_DEPS := $(addprefix $(AROSARCHDIR)/, $(BOOTSTRAP_BOOT_FILES)) \
-    $(addprefix $(AROSDIR),$(MODULES_DEFAULT))
-
-$(warning BOOTLOADER_ELTORITO_REL = $(BOOTLOADER_ELTORITO_REL))
+ISO_DEPS := $(addprefix $(AROSDIR),$(MODULES_DEFAULT))
+ifneq ($(AROS_TARGET_BOOTLOADER),uefi)
+ISO_DEPS += $(AROSARCHDIR)/bootstrap.$(AROS_PACKAGE_FMT)
+ifeq ($(NATIVE_EFI_ISO),yes)
+ISO_DEPS += $(AROSDIR)/$(BOOTLOADER_ELTORITO_REL) \
+            $(AROSDIR)/$(AROS_DIR_BOOT)/grub/i386-pc/boot_hybrid.img \
+            $(AROSDIR)/$(AROS_DIR_BOOT)/grub/grub.cfg
+endif
+endif
 
 $(TARGET_ISO): $(ISO_DEPS)
 	%mkdirs_q $(AROSDIR)/S
 	$(Q)$(CP) $(SRCDIR)/workbench/s/Startup-Sequence $(AROSDIR)/S/Startup-Sequence
 	$(Q)$(MKDIR) -p "$(DISTDIR)"
+ifeq ($(NATIVE_EFI_ISO),yes)
+	$(Q)sh "$(SRCDIR)/$(CURDIR)/../uefi/build-iso.sh" \
+                "$(GENDIR)" "$(AROSDIR)" "$@" "$(XORRISO)" \
+                "$(BOOTLOADER_ELTORITO_REL)" "$(AROS_XZ_EMBEDDED)" $(MODULES_DEFAULT)
+else ifeq ($(BOOTLOADER_USMKRESCUE),yes)
+	$(Q)$(ISOCMD) \
+                -o $@.grub \
+                $(ISOOPTIONS) \
+                $(AROSDIR) $(ISOEDIT)
+	$(Q)sh "$(SRCDIR)/$(CURDIR)/partition-iso.sh" "$(XORRISO)" "$@.grub" "$@" \
+                "$(TOOLDIR)/lib/grub/i386-pc/boot_hybrid.img"
+	$(Q)$(RM) "$@.grub"
+else
 	$(Q)$(ISOCMD) \
                 -o $@ \
                 $(ISOOPTIONS) \
                 $(AROSDIR)
-
+endif
