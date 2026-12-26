@@ -224,12 +224,12 @@ static void bt_ok_hook_function(void)
 
 static BOOL canRename(const STRPTR oldname, const STRPTR newname)
 {
-    BPTR newl;
-    if ((newl = Lock(newname, ACCESS_READ)))
+    BPTR newl = Lock(newname, ACCESS_READ);
+    if (newl != BNULL)
     {
         /* There is already a file with new name. Let's see if it is the same file as oldname */
-        BPTR oldl;
-        if (oldl = Lock(oldname, ACCESS_READ))
+        BPTR oldl = Lock(oldname, ACCESS_READ);
+        if (oldl != BNULL)
         {
             LONG res = SameLock(newl, oldl);
             UnLock(oldl);
