@@ -82,7 +82,7 @@
 #define P4_BOARD_PANEL_RESET_GPIO       0
 /* MP3202 boost enable, 10 k pull-down: off until driven, active high. */
 #define P4_BOARD_BACKLIGHT_GPIO         23
-/* Fixed level until brightness is a runtime setting (Fabian, 2026-10-04). */
+/* The level at power-on, until IPrefs applies the saved setting. */
 #define P4_BOARD_BACKLIGHT_PERCENT      50
 
 /*
