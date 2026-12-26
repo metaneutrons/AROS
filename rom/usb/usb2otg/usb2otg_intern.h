@@ -525,6 +525,8 @@ struct USB2OTGUnit
 
     BOOL                hu_UnitAllocated;       /* unit opened */
     BOOL                hu_HubPortChanged;      /* Root port state change */
+    BOOL                hu_PortConnected;       /* what the hub class was last told about the root port */
+    UBYTE               hu_PortReplugTicks;     /* ticks a replug went unreported */
     UBYTE               hu_PortRecoverState;    /* post-core-reset port bring-up SM (watchdog-driven) */
     UWORD               hu_PortRecoverTick;     /* ticks waited for reconnect in state 1 */
     BOOL                hu_PortForceConnChange; /* synthetic connect-change: recovery PRTRST W1Cs the HW bit */

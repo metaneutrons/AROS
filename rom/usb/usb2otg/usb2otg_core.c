@@ -285,6 +285,7 @@ struct Unit * FNAME_DEV(OpenUnit)(struct IOUsbHWReq *ioreq,
                     if (otg_RegVal & USB2OTG_HOSTPORT_PRTCONNSTS)
                     {
                         otg_Unit->hu_HubPortChanged = TRUE;
+                        otg_Unit->hu_PortConnected = TRUE;
                         D(bug("[USB2OTG] Init: HubPortChanged set to TRUE\n"));
                     }
 

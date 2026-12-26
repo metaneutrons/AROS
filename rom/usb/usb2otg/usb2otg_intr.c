@@ -2842,6 +2842,54 @@ AROS_INTH1(FNAME_DEV(PendingInt), struct USB2OTGUnit *, otg_Unit)
     AROS_INTFUNC_EXIT
 }
 
+/*
+ * Tell the hub class about a device plugged into or pulled from the root
+ * port. Runs every watchdog tick: a removal latches no bit in HPRT, and
+ * the port interrupt stays asserted until the hub class has cleared the
+ * change bits.
+ */
+static void usb2otg_port_poll(struct USB2OTGUnit *otg_Unit)
+{
+    struct USB2OTGDevice *USB2OTGBase = otg_Unit->hu_USB2OTGBase;
+    ULONG hprt = rd32le(USB2OTG_HOSTPORT);
+    BOOL connected = (hprt & USB2OTG_HOSTPORT_PRTCONNSTS) ? TRUE : FALSE;
+    BOOL replug;
+
+    if (otg_Unit->hu_PortForceDisconnect || otg_Unit->hu_PortForceConnChange)
+        return;
+
+    /* Out and in again between two ticks: still connected, but the core has
+     * disabled the port. A port reset looks the same for less than two. */
+    replug = connected && otg_Unit->hu_PortConnected &&
+        (hprt & USB2OTG_HOSTPORT_PRTCONNDET) &&
+        !(hprt & (USB2OTG_HOSTPORT_PRTENA | USB2OTG_HOSTPORT_PRTRST));
+    if (replug && ++otg_Unit->hu_PortReplugTicks < 3)
+        return;
+    otg_Unit->hu_PortReplugTicks = 0;
+
+    if (connected == otg_Unit->hu_PortConnected && !replug)
+        return;
+
+    D(bug("[USB2OTG] root port: device %s (HPRT=%08x)\n",
+        replug ? "replaced" : connected ? "connected" : "gone", hprt));
+
+    Disable();
+#if defined(__AROSEXEC_SMP__)
+    KrnSpinLock(&otg_Unit->hu_Lock, NULL, SPINLOCK_MODE_WRITE);
+#endif
+    otg_Unit->hu_PortConnected = connected;
+    if (replug)
+        otg_Unit->hu_PortForceDisconnect = TRUE;
+    else
+        otg_Unit->hu_PortForceConnChange = TRUE;
+    otg_Unit->hu_HubPortChanged = TRUE;
+#if defined(__AROSEXEC_SMP__)
+    KrnSpinUnLock(&otg_Unit->hu_Lock);
+#endif
+    Enable();
+    FNAME_DEV(Cause)(USB2OTGBase, &otg_Unit->hu_PendingInt);
+}
+
 static BOOL usb2otg_process_naktimeout(struct USB2OTGUnit *otg_Unit)
 {
     struct USB2OTGDevice *USB2OTGBase = otg_Unit->hu_USB2OTGBase;
@@ -3902,6 +3950,7 @@ static BOOL usb2otg_process_naktimeout(struct USB2OTGUnit *otg_Unit)
              */
             otg_Unit->hu_PortForceDisconnect = TRUE;
             otg_Unit->hu_PortForceConnChange = FALSE;
+            otg_Unit->hu_PortConnected = TRUE;
             otg_Unit->hu_HubPortChanged = TRUE;
 #if defined(__AROSEXEC_SMP__)
             KrnSpinUnLock(&otg_Unit->hu_Lock);
@@ -3912,6 +3961,7 @@ static BOOL usb2otg_process_naktimeout(struct USB2OTGUnit *otg_Unit)
             break;
         }
         default:
+            usb2otg_port_poll(otg_Unit);
             break;
     }
 
