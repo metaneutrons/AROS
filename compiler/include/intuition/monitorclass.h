@@ -35,6 +35,9 @@
 #define MA_PointerType		(MA_Dummy + 16) /* [..G] ULONG     Supported pointer types				    */
 #define MA_DriverName		(MA_Dummy + 17) /* [..G] STRPTR    Driver name						    */
 #define MA_MemoryClock		(MA_Dummy + 18) /* [..G] ULONG     Video memory clock in Hz, 0 if unknown		    */
+#define MA_BacklightControl     (MA_Dummy + 19) /* [..G] BOOL      Whether the backlight level can be controlled            */
+#define MA_BacklightLevelSteps  (MA_Dummy + 20) /* [..G] ULONG     Number of levels MA_BacklightLevel takes                 */
+#define MA_BacklightLevel       (MA_Dummy + 21) /* [.SG] ULONG     0 (backlight off) to MA_BacklightLevelSteps - 1          */
 
 /* Pointer type flags */
 #define PointerType_3Plus1 0x0001 /* color 0 transparent, 1-3 visible				 */
