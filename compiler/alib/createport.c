@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2007, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: amiga.lib function CreatePort()
 */
@@ -51,7 +51,7 @@
 
     if (mp)
     {
-        mp->mp_Node.ln_Name = name;
+        mp->mp_Node.ln_Name = (char *)name;
         mp->mp_Node.ln_Pri  = pri;
 
         if (name)

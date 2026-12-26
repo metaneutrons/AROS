@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2007, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Show a dump of the memory list.
 */
@@ -59,7 +59,7 @@
     {
         bug("List %s: Attr=%08lX from 0x%p to 0x%p Free=%ld\n"
             , mh->mh_Node.ln_Name
-            , mh->mh_Attributes
+            , (unsigned long)mh->mh_Attributes
             , mh->mh_Lower
             , mh->mh_Upper
             , mh->mh_Free
