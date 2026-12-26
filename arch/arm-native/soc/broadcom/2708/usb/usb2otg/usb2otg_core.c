@@ -89,6 +89,9 @@ struct Unit * FNAME_DEV(OpenUnit)(struct IOUsbHWReq *ioreq,
             saved_gusbcfg &= ~USB2OTG_USB_FORCE_DEV_MODE;
             saved_gusbcfg |= USB2OTG_USB_FORCE_HOST_MODE;
             wr32le(USB2OTG_USB, saved_gusbcfg);
+            /* Known-good GUSBCFG for recovery reinit: a power-cycled
+             * core reads back defaults instead. */
+            otg_Unit->hu_BootGusbCfg = saved_gusbcfg;
             /* 25 ms for mode switch — ~30M NOPs on 1.2 GHz Cortex-A53. */
             {
                 volatile int i;
@@ -282,10 +285,6 @@ struct Unit * FNAME_DEV(OpenUnit)(struct IOUsbHWReq *ioreq,
 
                     /* Baseline for diffing against post-recovery state. */
                     usb2otg_dump_core_state("boot");
-
-                    /* Known-good GUSBCFG for recovery reinit — a
-                     * power-cycled core reads back defaults instead. */
-                    otg_Unit->hu_BootGusbCfg = rd32le(USB2OTG_USB);
                 }
                 else
                 {
