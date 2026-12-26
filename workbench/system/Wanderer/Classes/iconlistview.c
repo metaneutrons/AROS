@@ -1,5 +1,5 @@
 /*
-Copyright (C) 2002-2011, The AROS Development Team.
+Copyright (C) 2002-2026, The AROS Development Team.
 */
 
 #define DEBUG 0
@@ -27,7 +27,7 @@ Copyright (C) 2002-2011, The AROS Development Team.
 extern struct Library *MUIMasterBase;
 
 ///IconListview_Layout_Function()
-ULONG IconListview_Layout_Function(struct Hook *hook, Object *obj, struct MUI_LayoutMsg *lm)
+IPTR IconListview_Layout_Function(struct Hook *hook, Object *obj, struct MUI_LayoutMsg *lm)
 {
     struct IconListview_DATA *data = (struct IconListview_DATA *)hook->h_Data;
     
@@ -147,7 +147,7 @@ ULONG IconListview_Layout_Function(struct Hook *hook, Object *obj, struct MUI_La
 ///
 
 ///IconListview_Function()
-ULONG IconListview_Function(struct Hook *hook, APTR dummyobj, void **msg)
+IPTR IconListview_Function(struct Hook *hook, APTR dummyobj, void **msg)
 {
     struct IconListview_DATA *data = (struct IconListview_DATA *)hook->h_Data;
     int type = (IPTR)msg[0];
@@ -203,7 +203,7 @@ IPTR IconListview__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     #ifndef __amigaos4__
     layout_hook->h_Entry = HookEntry;
     #endif
-    layout_hook->h_SubEntry = (HOOKFUNC)IconListview_Layout_Function;
+    layout_hook->h_SubEntry = IconListview_Layout_Function;
 
     group = MUI_NewObject(MUIC_Group,
                 (usewinborder ? TAG_IGNORE : MUIA_Group_LayoutHook), layout_hook,
@@ -249,7 +249,7 @@ D(bug("[IconListview] %s: SELF = 0x%p\n", __PRETTY_FUNCTION__, obj));
     #ifndef __amigaos4__
     data->hook.h_Entry = HookEntry;
     #endif
-    data->hook.h_SubEntry = (HOOKFUNC)IconListview_Function;
+    data->hook.h_SubEntry = IconListview_Function;
     data->hook.h_Data = data;
     data->layout_hook = layout_hook;
     layout_hook->h_Data = data;
