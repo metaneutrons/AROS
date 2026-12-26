@@ -9,9 +9,20 @@
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <errno.h>
+#include <dos/dosextens.h>
 #include <fcntl.h>
 #include <libraries/fd.h>
 #include "__fdesc.h"
+#include "__posixc_intbase.h"
+
+/* Is fh the output or error stream the calling process has now? */
+static BOOL is_process_handle(BPTR fh)
+{
+    const struct Process *me = (const struct Process *)FindTask(NULL);
+
+    return me->pr_Task.tc_Node.ln_Type == NT_PROCESS
+        && (fh == me->pr_COS || fh == me->pr_CES);
+}
 
 /*****************************************************************************
 
@@ -49,6 +60,8 @@
 
 ******************************************************************************/
 {
+    const struct PosixCIntBase *PosixCBase =
+        (const struct PosixCIntBase *)__aros_getbase_PosixCBase();
     fdesc *fdesc;
 
     if (!(fdesc = __getfdesc(fd)))
@@ -131,8 +144,14 @@
         {
             /* The handle belongs to someone else and stays open: what was
                written through it must not stay behind in its buffer, to
-               come out after what its owner writes next. */
-            Flush(fdesc->fcb->handle);
+               come out after what its owner writes next.
+               A library's base can outlive that owner: it is closed when
+               the library is expunged, by whichever task ran the low-memory
+               handlers, and the handle may be freed memory by then. While
+               a base goes away, flush only what is still this process's. */
+            if (!(PosixCBase->flags & EXIT_FD)
+                || is_process_handle(fdesc->fcb->handle))
+                Flush(fdesc->fcb->handle);
         }
 
 
