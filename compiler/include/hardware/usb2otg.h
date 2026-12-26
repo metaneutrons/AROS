@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2013-2019, The AROS Development Team. All rights reserved.
+    Copyright (C) 2013-2026, The AROS Development Team. All rights reserved.
 */
 
 #ifndef USB2OTG_H
@@ -11,7 +11,10 @@
 #define TXFIFO_MAX                                      15                      // Max no. of Tx FIFO's
 #define EPSCHANS_MAX                                    16                      // Max no. of Endpoints/Host Chan's
 
+/* The core's registers. Define this first where they are elsewhere. */
+#ifndef USB2OTG_BASE
 #define USB2OTG_BASE                                    (ARM_PERIIOBASE + 0x980000)
+#endif
 
 #define USB2OTG_OTGCTRL                                 (USB2OTG_BASE + 0x0000)
 #define USB2OTG_OTGINTR                                 (USB2OTG_BASE + 0x0004)
@@ -234,7 +237,14 @@
 #define USB2OTG_RESET_INTOKENQUEUEFLUSH                 (1 << 3)
 #define USB2OTG_RESET_RXFIFOFLUSH                       (1 << 4)
 #define USB2OTG_RESET_TXFIFOFLUSH                       (1 << 5)
+#define USB2OTG_RESET_CORESOFTDONE                      (1 << 29)               // Core 4.20a and later
 #define USB2OTG_RESET_AHBIDLE                           (1U << 31)
+
+/* GSNPSID (VENDORID): the core's release, as in 0x280a */
+#define USB2OTG_VENDORID_RELEASE(reg)                   ((reg) & 0xFFFF)
+
+/* GHWCFG3 (HARDWARE3): the FIFO RAM in 32-bit words */
+#define USB2OTG_HW3_FIFODEPTH(reg)                      (((reg) >> 16) & 0xFFFF)
 
 /* GHWCFG2 (HARDWARE2) field accessors. */
 #define USB2OTG_HW2_ARCH(reg)                           (((reg) >> 3) & 0x3)
