@@ -18,7 +18,7 @@
 #include <mbedtls/sha256.h>
 
 #include "espflash_image.h"
-#include "flashdeploy_protocol.h"
+#include "espflash_protocol.h"
 #include "../network/runtime_probe.h"
 
 static UBYTE *read_image(const char *path, ULONG limit, ULONG *size)
@@ -48,7 +48,7 @@ static UBYTE *read_image(const char *path, ULONG limit, ULONG *size)
 
 static int hash_matches(const uint8_t *bytes, size_t size, const uint8_t *expected)
 {
-    UBYTE actual[P4FD_ID_BYTES];
+    UBYTE actual[P4EF_ID_BYTES];
 
     return mbedtls_sha256(bytes, size, actual, 0) == 0 &&
            memcmp(actual, expected, sizeof(actual)) == 0;
@@ -59,9 +59,9 @@ static int decode_id(const char *text, UBYTE *id)
     static const char digits[] = "0123456789abcdef";
     unsigned i;
 
-    if (strlen(text) != 2 * P4FD_ID_BYTES)
+    if (strlen(text) != 2 * P4EF_ID_BYTES)
         return 0;
-    for (i = 0; i < P4FD_ID_BYTES; ++i)
+    for (i = 0; i < P4EF_ID_BYTES; ++i)
     {
         const char *hi = strchr(digits, text[2 * i]);
         const char *lo = strchr(digits, text[2 * i + 1]);
@@ -78,9 +78,9 @@ static int request(APTR FlashBase, struct IOStdReq *io, UWORD command, void *dat
     {
         switch (command)
         {
-        case P4FD_STATUS:  return FlashGetBootStatus(data, bytes);
-        case P4FD_INSTALL: return FlashInstallPair(data, bytes);
-        case P4FD_CONFIRM: return FlashConfirmBoot(data, bytes);
+        case P4EF_STATUS:  return FlashGetBootStatus(data, bytes);
+        case P4EF_INSTALL: return FlashInstallPair(data, bytes);
+        case P4EF_CONFIRM: return FlashConfirmBoot(data, bytes);
         default:           return FALSE;
         }
     }
@@ -266,16 +266,16 @@ static int c6_write(struct P4WifiBase *radio, const UBYTE *image, ULONG size,
 
 static int c6_install_image(const UBYTE *image, ULONG size, int accepted, int reboot)
 {
-    char project[P4FD_APP_DESC_TEXT_BYTES], version[P4FD_APP_DESC_TEXT_BYTES];
+    char project[P4EF_APP_DESC_TEXT_BYTES], version[P4EF_APP_DESC_TEXT_BYTES];
     struct P4WifiBase *radio;
     struct c6_state state;
 
-    if (!p4fd_valid_image(image, size, P4FD_C6_LIMIT, P4FD_C6_CHIP_ID, hash_matches))
+    if (!p4ef_valid_image(image, size, P4EF_C6_LIMIT, P4EF_C6_CHIP_ID, hash_matches))
     {
         fputs("Invalid ESP32-C6 app image, checksum or SHA-256 digest\n", stderr);
         return RETURN_FAIL;
     }
-    if (!p4fd_hosted_firmware(image, size, project, version))
+    if (!p4ef_hosted_firmware(image, size, project, version))
     {
         fputs("Not an ESP-Hosted coprocessor image\n", stderr);
         return RETURN_FAIL;
@@ -283,7 +283,7 @@ static int c6_install_image(const UBYTE *image, ULONG size, int accepted, int re
     radio = c6_open(&state);
     if (!radio)
         return RETURN_FAIL;
-    if (state.chip != P4FD_C6_CHIP_ID)
+    if (state.chip != P4EF_C6_CHIP_ID)
     {
         fputs("The radio coprocessor is not an ESP32-C6\n", stderr);
         return RETURN_FAIL;
@@ -304,7 +304,7 @@ static int c6_install_image(const UBYTE *image, ULONG size, int accepted, int re
 static int c6_install(const char *path, int accepted, int reboot)
 {
     ULONG size = 0;
-    UBYTE *image = read_image(path, P4FD_C6_LIMIT, &size);
+    UBYTE *image = read_image(path, P4EF_C6_LIMIT, &size);
     int result = c6_install_image(image, size, accepted, reboot);
 
     free(image);
@@ -351,8 +351,8 @@ int main(int argc, char **argv)
     const struct Resident *resident;
     APTR flash = NULL;
     int opened = 0;
-    struct P4FlashDeployStatus status;
-    UBYTE id[P4FD_ID_BYTES];
+    struct P4ESPflashStatus status;
+    UBYTE id[P4EF_ID_BYTES];
     int result = RETURN_FAIL;
     int install = argc == 3 && !strcmp(argv[1], "INSTALL");
     int inspect = argc == 2 && !strcmp(argv[1], "STATUS");
@@ -379,19 +379,19 @@ int main(int argc, char **argv)
     }
     if (flash || opened)
     {
-        if (!request(flash, io, P4FD_STATUS, &status, sizeof(status)))
+        if (!request(flash, io, P4EF_STATUS, &status, sizeof(status)))
             fprintf(stderr, "Paired A/B flashing is unavailable on this system\n");
         else if (install)
         {
-            struct P4FlashDeployImage image = {0};
+            struct P4ESPflashImage image = {0};
 
-            image.core = read_image(argv[2], P4FD_APP_LIMIT, &image.core_bytes);
+            image.core = read_image(argv[2], P4EF_APP_LIMIT, &image.core_bytes);
             image.bsp = NULL;
             image.bsp_bytes = 0;
-            if (!image.core || !p4fd_valid_image(image.core, image.core_bytes,
-                                    P4FD_APP_LIMIT, P4FD_ESP_CHIP_ID, hash_matches))
+            if (!image.core || !p4ef_valid_image(image.core, image.core_bytes,
+                                    P4EF_APP_LIMIT, P4EF_ESP_CHIP_ID, hash_matches))
                 fprintf(stderr, "Invalid ESP32-P4 app image, checksum or SHA-256 digest\n");
-            else if (!request(flash, io, P4FD_INSTALL, &image, sizeof(image)))
+            else if (!request(flash, io, P4EF_INSTALL, &image, sizeof(image)))
                 fprintf(stderr, "Inactive slot write or verification failed\n");
             else
             {
@@ -400,9 +400,9 @@ int main(int argc, char **argv)
             }
             free((void *)image.core);
         }
-        else if (confirm && !request(flash, io, P4FD_CONFIRM, id, sizeof(id)))
+        else if (confirm && !request(flash, io, P4EF_CONFIRM, id, sizeof(id)))
             fprintf(stderr, "Booted image ID or trial state does not match\n");
-        else if (request(flash, io, P4FD_STATUS, &status, sizeof(status)))
+        else if (request(flash, io, P4EF_STATUS, &status, sizeof(status)))
         {
             printf("ESPFLASH STATUS %lu %lu ", (unsigned long)status.slot, (unsigned long)status.state);
             for (unsigned i = 0; i < sizeof(status.id); ++i)

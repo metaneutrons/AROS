@@ -13,9 +13,9 @@ int main(void)
 {
     APTR FlashBase = OpenResource("flash.resource");
     const struct Resident *r = FindResident("flash.resource");
-    struct P4FlashDeployStatus status;
-    struct P4FlashDeployImage image = {0};
-    UBYTE id[P4FD_ID_BYTES] = {0};
+    struct P4ESPflashStatus status;
+    struct P4ESPflashImage image = {0};
+    UBYTE id[P4EF_ID_BYTES] = {0};
 
     if (!r || r->rt_Version < FLASH_BOOT_API_VERSION || !FlashBase || FindResident("p4bootctrl.device"))
         return 20;

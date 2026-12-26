@@ -139,14 +139,14 @@ static int nvsRegionActive(struct FlashResource *flash,
 }
 
 AROS_LH2(LONG, FlashGetBootStatus,
-    AROS_LHA(struct P4FlashDeployStatus *, status, A0),
+    AROS_LHA(struct P4ESPflashStatus *, status, A0),
     AROS_LHA(ULONG, bytes, D0),
     LIBBASETYPEPTR, LIBBASE, 1, Flash)
 {
     AROS_LIBFUNC_INIT
 #ifdef P4_FLASH_LAYOUT_AB
     LONG ok;
-    if (!status || bytes != sizeof(struct P4FlashDeployStatus))
+    if (!status || bytes != sizeof(struct P4ESPflashStatus))
         return FALSE;
     ObtainSemaphore(&LIBBASE->updateLock);
     ok = krnP4OtaStatus(status);
@@ -159,7 +159,7 @@ AROS_LH2(LONG, FlashGetBootStatus,
 }
 
 AROS_LH2(LONG, FlashInstallPair,
-    AROS_LHA(const struct P4FlashDeployImage *, image, A0),
+    AROS_LHA(const struct P4ESPflashImage *, image, A0),
     AROS_LHA(ULONG, bytes, D0),
     LIBBASETYPEPTR, LIBBASE, 2, Flash)
 {
@@ -167,7 +167,7 @@ AROS_LH2(LONG, FlashInstallPair,
 #ifdef P4_FLASH_LAYOUT_AB
     const struct P4UpdateWriter writer = {LIBBASE, storeUpdateSector};
     LONG ok;
-    if (!image || bytes != sizeof(struct P4FlashDeployImage))
+    if (!image || bytes != sizeof(struct P4ESPflashImage))
         return FALSE;
     ObtainSemaphore(&LIBBASE->updateLock);
     ok = krnP4OtaInstall(image, &writer);
@@ -188,7 +188,7 @@ AROS_LH2(LONG, FlashConfirmBoot,
 #ifdef P4_FLASH_LAYOUT_AB
     const struct P4UpdateWriter writer = {LIBBASE, storeUpdateSector};
     LONG ok;
-    if (!id || bytes != P4FD_ID_BYTES)
+    if (!id || bytes != P4EF_ID_BYTES)
         return FALSE;
     ObtainSemaphore(&LIBBASE->updateLock);
     ok = krnP4OtaConfirm(id, &writer);

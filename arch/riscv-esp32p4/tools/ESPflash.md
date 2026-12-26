@@ -77,11 +77,9 @@ state and image ID. Slots `0` and `1` mean A and B. State `1` means pending
 and `2` means confirmed. Recovery, NVS and SD contents are independent of
 firmware updates.
 
-`ESPflash` was called `FlashDeploy` until December 2026. Copy the new
-command to `C:` on such a system before using `espflash-deploy.py`. The
-helper is unrelated to the `espflash` tool for ESP32 boards. Do not use
-that tool here: by default it also writes its own bootloader and partition
-table.
+`espflash-deploy.py` is unrelated to the `espflash` tool for ESP32 boards.
+Do not use that tool here: by default it also writes its own bootloader and
+partition table.
 
 ## ESP32-C6 radio firmware
 

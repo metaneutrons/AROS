@@ -9,7 +9,7 @@
 
 #include "hardware.h"
 #include "kernel_intern.h"
-#include "../tools/flashdeploy_protocol.h"
+#include "../tools/espflash_protocol.h"
 
 #ifdef P4_FLASH_LAYOUT_AB
 
@@ -50,7 +50,7 @@ struct EspImageSource
 };
 
 static struct P4ABLayout slots;
-static struct P4FlashDeployStatus running;
+static struct P4ESPflashStatus running;
 static int ready;
 
 /* The runtime update session owns this staging buffer. */
@@ -112,8 +112,8 @@ static int esp_image_info(const struct EspImageSource *source, ULONG capacity,
                           int exact_length, int validate_full, ULONG *image_bytes,
                           UBYTE digest[32])
 {
-    UBYTE header[P4FD_ESP_IMAGE_HEADER_BYTES];
-    UBYTE segment[P4FD_ESP_IMAGE_SEGMENT_HEADER_BYTES];
+    UBYTE header[P4EF_ESP_IMAGE_HEADER_BYTES];
+    UBYTE segment[P4EF_ESP_IMAGE_SEGMENT_HEADER_BYTES];
     _Alignas(4) UBYTE buffer[ESP_IMAGE_CHECK_CHUNK];
     UBYTE checksum = ESP_IMAGE_CHECKSUM_INIT;
     UBYTE stored_checksum;
@@ -124,8 +124,8 @@ static int esp_image_info(const struct EspImageSource *source, ULONG capacity,
     if (!source || !image_bytes || !digest ||
         capacity < sizeof(header) + sizeof(segment) + 1 + ESP_IMAGE_SHA_BYTES ||
         !esp_image_copy(source, capacity, 0, header, sizeof(header)) ||
-        header[0] != 0xe9 || !header[1] || header[1] > P4FD_ESP_IMAGE_MAX_SEGMENTS ||
-        read_le16(header + 12) != P4FD_ESP_CHIP_ID || header[23] != 1)
+        header[0] != 0xe9 || !header[1] || header[1] > P4EF_ESP_IMAGE_MAX_SEGMENTS ||
+        read_le16(header + 12) != P4EF_ESP_CHIP_ID || header[23] != 1)
         return 0;
 
     for (i = 0; i < header[1]; ++i)
@@ -216,7 +216,7 @@ static int read_ota(struct OtaRecord records[2])
         if (!records[i].seq || records[i].seq == 0xffffffffUL ||
             read_le32(bytes + 28) != ota_crc(bytes))
             records[i].seq = 0;
-        if (records[i].seq && records[i].state <= P4FD_VALID &&
+        if (records[i].seq && records[i].state <= P4EF_VALID &&
             (latest < 0 || records[i].seq > records[latest].seq))
             latest = i;
     }
@@ -259,7 +259,7 @@ int krnP4OtaBoot(const struct P4ABLayout *layout)
 
     ready = 0;
     if (!layout || layout->active_slot > 1 ||
-        layout->app[layout->active_slot].size > P4FD_APP_LIMIT ||
+        layout->app[layout->active_slot].size > P4EF_APP_LIMIT ||
         layout->app[layout->active_slot].size < 24 + 8 + 1 + ESP_IMAGE_SHA_BYTES)
         return 0;
 
@@ -267,7 +267,7 @@ int krnP4OtaBoot(const struct P4ABLayout *layout)
     source.data = NULL;
     source.flash_offset = layout->app[layout->active_slot].offset;
     if (latest < 0 || ((records[latest].seq - 1) & 1) != layout->active_slot ||
-        records[latest].state == P4FD_NEW ||
+        records[latest].state == P4EF_NEW ||
         !esp_image_info(&source, layout->app[layout->active_slot].size, 0, 0,
                         &image_bytes, running.id))
         return 0;
@@ -277,7 +277,7 @@ int krnP4OtaBoot(const struct P4ABLayout *layout)
     slots = *layout;
     running.slot = slots.active_slot;
     running.state = records[latest].state;
-    if (running.state == P4FD_PENDING)
+    if (running.state == P4EF_PENDING)
     {
         /* The second stage left the independent low-power watchdog armed.
          * It still resets a healthy kernel whose network never comes up. */
@@ -305,7 +305,7 @@ static void refresh_running(void)
         running.state = records[latest].state;
 }
 
-int krnP4OtaStatus(struct P4FlashDeployStatus *status)
+int krnP4OtaStatus(struct P4ESPflashStatus *status)
 {
     if (!ready || !status)
         return 0;
@@ -314,7 +314,7 @@ int krnP4OtaStatus(struct P4FlashDeployStatus *status)
     return 1;
 }
 
-int krnP4OtaInstall(const struct P4FlashDeployImage *image, const struct P4UpdateWriter *writer)
+int krnP4OtaInstall(const struct P4ESPflashImage *image, const struct P4UpdateWriter *writer)
 {
     struct OtaRecord records[2];
     struct EspImageSource source;
@@ -326,11 +326,11 @@ int krnP4OtaInstall(const struct P4FlashDeployImage *image, const struct P4Updat
 
     if (ready)
         refresh_running();
-    if (!ready || running.state != P4FD_VALID || !image || !writer || !writer->sector ||
+    if (!ready || running.state != P4EF_VALID || !image || !writer || !writer->sector ||
         !image->core || image->bsp || image->bsp_bytes || slots.active_slot > 1)
         return 0;
     target = 1U - slots.active_slot;
-    if (image->core_bytes > P4FD_APP_LIMIT || image->core_bytes > slots.app[target].size)
+    if (image->core_bytes > P4EF_APP_LIMIT || image->core_bytes > slots.app[target].size)
         return 0;
 
     source.data = image->core;
@@ -340,7 +340,7 @@ int krnP4OtaInstall(const struct P4FlashDeployImage *image, const struct P4Updat
         return 0;
 
     latest = read_ota(records);
-    if (latest < 0 || records[latest].state != P4FD_VALID ||
+    if (latest < 0 || records[latest].state != P4EF_VALID ||
         ((records[latest].seq - 1) & 1) != slots.active_slot ||
         records[latest].seq >= 0xfffffffeUL)
         return 0;
@@ -350,7 +350,7 @@ int krnP4OtaInstall(const struct P4FlashDeployImage *image, const struct P4Updat
      * in boot selection. Writing the OTA record last preserves the confirmed
      * entry in the other sector if any app sector fails. */
     return program_image(writer, &slots.app[target], image->core, image->core_bytes) &&
-           write_ota(writer, 1U - latest, seq, P4FD_NEW);
+           write_ota(writer, 1U - latest, seq, P4EF_NEW);
 }
 
 /*
@@ -363,12 +363,12 @@ int krnP4OtaConfirm(const UBYTE *id, const struct P4UpdateWriter *writer)
     if (!ready || !id || !writer || !writer->sector || memcmp(running.id, id, sizeof(running.id)))
         return 0;
     refresh_running();
-    if (running.state == P4FD_VALID)
+    if (running.state == P4EF_VALID)
         return 1;
-    if (running.state != P4FD_PENDING || !krnP4ABConfirm())
+    if (running.state != P4EF_PENDING || !krnP4ABConfirm())
         return 0;
     refresh_running();
-    return running.state == P4FD_VALID;
+    return running.state == P4EF_VALID;
 }
 
 #endif
