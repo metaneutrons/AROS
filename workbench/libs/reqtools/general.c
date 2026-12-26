@@ -2,6 +2,10 @@
 /* INCLUDES */
 
 #include <exec/types.h>
+#include <aros/text.h>
+
+static UBYTE textSysiclass[] = "sysiclass";
+
 #include <exec/memory.h>
 #include <exec/execbase.h>
 #include <libraries/dos.h>
@@ -151,7 +155,7 @@ struct Screen *REGARGS LockPubScreenByAddr (struct Screen *scr)
     pubscreennode = (struct PubScreenNode *) pubscreenlist->lh_Head;
     while (pubscreennode->psn_Node.ln_Succ) {
         if (pubscreennode->psn_Screen == scr) {
-            strcpy(pubscreenname, pubscreennode->psn_Node.ln_Name);
+            strcpy(AROS_CHAR_BUFFER(pubscreenname), pubscreennode->psn_Node.ln_Name);
             break;
         }
         pubscreennode = (struct PubScreenNode *) pubscreennode->psn_Node.ln_Succ;
@@ -199,7 +203,7 @@ struct Screen *REGARGS GetReqScreen (
         /* FIXME: probably should do something smart if the locking fail.
            RT_Screen is more than dangerous if you ask me... - Piru */
     } else {
-        if (win && (IPTR)win != ~0) scr = win->WScreen;
+        if (win && (IPTR)win != (unsigned long)(~0)) scr = win->WScreen;
         else {
             if (!(scr = LockPubScreen (pubname)))
                 if (!(scr = LockPubScreen (NULL))) return (NULL);
@@ -326,7 +330,7 @@ void REGARGS InitNewGadget (struct NewGadget *ng,
     ng->ng_TopEdge = y;
     ng->ng_Width = w;
     ng->ng_Height = h;
-    ng->ng_GadgetText = s;
+    ng->ng_GadgetText = AROS_CONST_STRPTR(s);
     ng->ng_GadgetID = id;
 }
 
@@ -347,7 +351,7 @@ struct TextFont * REGARGS GetReqFont (struct TextAttr *attr,
         if (deffont) ft = deffont;
         else ft = GfxBase->DefaultFont;
 
-        attr->ta_Name = ft->tf_Message.mn_Node.ln_Name;
+        attr->ta_Name = AROS_STRPTR_BUFFER(ft->tf_Message.mn_Node.ln_Name);
         attr->ta_YSize = ft->tf_YSize;
         attr->ta_Style = ft->tf_Style;
         attr->ta_Flags = ft->tf_Flags;
@@ -612,7 +616,7 @@ int REGARGS StrWidth_noloc (struct IntuiText *itxt, UBYTE *str)
     if (*str) while ((*l++ = *++str));
     else *l = 0;
 
-    itxt->IText = labstr;
+    itxt->IText = AROS_STRPTR_BUFFER(labstr);
 
     return (IntuiTextLength (itxt));
 }
@@ -663,7 +667,7 @@ LONG BottomBorderHeight (struct Screen *scr)
     LONG            h = 10;
 
     if ((dri = GetScreenDrawInfo (scr))) {
-        if((obj = NewObject (NULL, "sysiclass", SYSIA_DrawInfo, (IPTR) dri,
+        if((obj = NewObject (NULL, textSysiclass, SYSIA_DrawInfo, (IPTR) dri,
                              /* Must be SYSISIZE_MEDRES! */
                              SYSIA_Size, SYSISIZE_MEDRES,
                              SYSIA_Which, SIZEIMAGE,

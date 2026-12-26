@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2006-2007, The AROS Development Team. All rights reserved.
+    Copyright (C) 2006-2026, The AROS Development Team. All rights reserved.
 
     Desc: Executes programs in sys:WBStartup
 */
@@ -36,6 +36,7 @@
 #define DEBUG 0
 
 #include <string.h>
+#include <aros/text.h>
 #include <stdlib.h>
 
 #include <aros/debug.h>
@@ -86,7 +87,7 @@ checkIcon(STRPTR name, LONG *pri, ULONG *time, BOOL *notwait)
     if (dobj == NULL)
     {
     struct EasyStruct es = {sizeof(struct EasyStruct), 0,
-        "Error", "ExecuteStartup\nGetDiskObject failed for:\n%s", "OK"};
+        AROS_CONST_STRPTR("Error"), AROS_CONST_STRPTR("ExecuteStartup\nGetDiskObject failed for:\n%s"), AROS_CONST_STRPTR("OK")};
     EasyRequest(0, &es, 0, name);
     return FALSE;
     }
@@ -95,18 +96,18 @@ checkIcon(STRPTR name, LONG *pri, ULONG *time, BOOL *notwait)
     {
     const STRPTR *toolarray = (const STRPTR *)dobj->do_ToolTypes;
     STRPTR s;
-    if ((s = FindToolType(toolarray, "STARTPRI")))
+    if ((s = FindToolType(toolarray, ((UBYTE[]){"STARTPRI"}))))
     {
-        *pri = atol(s);
+        *pri = atol(AROS_CSTR(s));
         if (*pri < -128) *pri = -128;
         if (*pri > 127) *pri = 127;
     }
-    if ((s = FindToolType(toolarray, "WAIT")))
+    if ((s = FindToolType(toolarray, ((UBYTE[]){"WAIT"}))))
     {
-        *time = atol(s);
+        *time = atol(AROS_CSTR(s));
         if (*time > 60) *time = 60;
     }
-    if ((s = FindToolType(toolarray, "DONOTWAIT")))
+    if ((s = FindToolType(toolarray, ((UBYTE[]){"DONOTWAIT"}))))
     {
         *notwait = TRUE;
     }
@@ -127,8 +128,8 @@ searchInfo(struct List *infoList)
     error = MatchFirst(STARTUPDIR "?#?.info", ap);
     while (!error)
     {
-        strcpy(fileNameBuffer, ap->ap_Info.fib_FileName);
-        BYTE * pointPos = strrchr(fileNameBuffer, '.');
+        strcpy(AROS_CHAR_BUFFER(fileNameBuffer), AROS_CSTR(ap->ap_Info.fib_FileName));
+        char * pointPos = strrchr(AROS_CSTR(fileNameBuffer), '.');
         *pointPos = '\0';
 
         LONG pri;
@@ -140,21 +141,21 @@ searchInfo(struct List *infoList)
         if (newnode == NULL)
         {
             struct EasyStruct es = {sizeof(struct EasyStruct), 0,
-            "Error", "ExecuteStartup\nOut of memory for InfoNode", "OK"};
+            AROS_CONST_STRPTR("Error"), AROS_CONST_STRPTR("ExecuteStartup\nOut of memory for InfoNode"), AROS_CONST_STRPTR("OK")};
             EasyRequest(0, &es, 0);
             retvalue = FALSE;
             goto exit;
         }
-        newnode->node.ln_Name = AllocPooled(poolmem, strlen(fileNameBuffer) + 1);
+        newnode->node.ln_Name = AllocPooled(poolmem, strlen(AROS_CSTR(fileNameBuffer)) + 1);
         if (newnode->node.ln_Name == NULL)
         {
             struct EasyStruct es = {sizeof(struct EasyStruct), 0,
-            "Error", "ExecuteStartup\nOut of memory for ln_Name", "OK"};
+            AROS_CONST_STRPTR("Error"), AROS_CONST_STRPTR("ExecuteStartup\nOut of memory for ln_Name"), AROS_CONST_STRPTR("OK")};
             EasyRequest(0, &es, 0);
             retvalue = FALSE;
             goto exit;
         }
-        strcpy(newnode->node.ln_Name, fileNameBuffer);
+        strcpy(newnode->node.ln_Name, AROS_CSTR(fileNameBuffer));
         newnode->node.ln_Pri = pri;
         newnode->waittime = time;
         newnode->donotwait = notwait;
@@ -166,7 +167,7 @@ searchInfo(struct List *infoList)
     if (error != ERROR_NO_MORE_ENTRIES)
     {
         struct EasyStruct es = {sizeof(struct EasyStruct), 0,
-        "Error", "ExecuteStartup\nError %ld occured while scanning directory", "OK"};
+        AROS_CONST_STRPTR("Error"), AROS_CONST_STRPTR("ExecuteStartup\nError %ld occured while scanning directory"), AROS_CONST_STRPTR("OK")};
         EasyRequest(0, &es, 0, error);
         retvalue = FALSE;
         goto exit;
@@ -176,7 +177,7 @@ searchInfo(struct List *infoList)
     else
     {
     struct EasyStruct es = {sizeof(struct EasyStruct), 0,
-        "Error", "ExecuteStartup\nOut of memory for AnchorPath", "OK"};
+        AROS_CONST_STRPTR("Error"), AROS_CONST_STRPTR("ExecuteStartup\nOut of memory for AnchorPath"), AROS_CONST_STRPTR("OK")};
     EasyRequest(0, &es, 0);
     retvalue = FALSE;
     }
@@ -193,14 +194,14 @@ executePrograms(struct List *infolist)
     D(bug("ExecuteStartup Name %s Pri %d Time %d Notwait %d\n",
             infonode->node.ln_Name, infonode->node.ln_Pri,
             infonode->waittime, infonode->donotwait));
-    if (OpenWorkbenchObject(infonode->node.ln_Name, TAG_END))
+    if (OpenWorkbenchObject(AROS_STRPTR_BUFFER(infonode->node.ln_Name), TAG_END))
     {
         Delay(infonode->waittime * 50);
     }
     else
     {
         struct EasyStruct es = {sizeof(struct EasyStruct), 0,
-        "Warning", "ExecuteStartup\nOpenWorkbenchObject failed for:\n%s", "OK"};
+        AROS_CONST_STRPTR("Warning"), AROS_CONST_STRPTR("ExecuteStartup\nOpenWorkbenchObject failed for:\n%s"), AROS_CONST_STRPTR("OK")};
         EasyRequest(0, &es, 0, infonode->node.ln_Name);
     }
     }
@@ -223,7 +224,7 @@ executeWBStartup(void)
         if (fib == NULL)
         {
        struct EasyStruct es = {sizeof(struct EasyStruct), 0,
-           "Error", "ExecuteStartup\nOut of memory for FileInfoBlock", "OK"};
+           AROS_CONST_STRPTR("Error"), AROS_CONST_STRPTR("ExecuteStartup\nOut of memory for FileInfoBlock"), AROS_CONST_STRPTR("OK")};
        EasyRequest(0, &es, 0);
        break;
         }
@@ -231,7 +232,7 @@ executeWBStartup(void)
         if (poolmem == NULL)
         {
        struct EasyStruct es = {sizeof(struct EasyStruct), 0,
-        "Error", "ExecuteStartup\nCouldn't create pool memory", "OK"};
+        AROS_CONST_STRPTR("Error"), AROS_CONST_STRPTR("ExecuteStartup\nCouldn't create pool memory"), AROS_CONST_STRPTR("OK")};
        EasyRequest(0, &es, 0);
        break;
         }
@@ -245,7 +246,7 @@ executeWBStartup(void)
         if ( ! Examine(startupdir, fib))
         {
        struct EasyStruct es = {sizeof(struct EasyStruct), 0,
-           "Error", "ExecuteStartup\nCouldn't examine " STARTUPDIR, "OK"};
+           AROS_CONST_STRPTR("Error"), AROS_CONST_STRPTR("ExecuteStartup\nCouldn't examine " STARTUPDIR), AROS_CONST_STRPTR("OK")};
        EasyRequest(0, &es, 0);
        break;
         }

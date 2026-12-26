@@ -10,6 +10,7 @@
 */
 
 #include <aros/asmcall.h>
+#include <aros/text.h>
 #include <dos/dos.h>
 #include <hidd/hidd.h>
 #include <oop/oop.h>
@@ -27,8 +28,8 @@ OOP_AttrBase HWAttrBase;
 
 static const struct OOP_ABDescr abd[] =
 {
-    {IID_Hidd, &HiddAttrBase},
-    {IID_HW  , &HWAttrBase  },
+    {AROS_CONST_STRPTR(IID_Hidd), &HiddAttrBase},
+    {AROS_CONST_STRPTR(IID_HW)  , &HWAttrBase  },
     {NULL    , NULL         }
 };
 
@@ -62,12 +63,12 @@ AROS_UFH3S(BOOL, seenFunc,
     seen->hasPath = seen->hasLabel = FALSE;
     if (rel->hr_Path)
     {
-        strncpy(seen->path, rel->hr_Path, sizeof(seen->path) - 1);
+        strncpy(seen->path, AROS_CSTR(rel->hr_Path), sizeof(seen->path) - 1);
         seen->hasPath = TRUE;
     }
     if (rel->hr_Label)
     {
-        strncpy(seen->label, rel->hr_Label, sizeof(seen->label) - 1);
+        strncpy(seen->label, AROS_CSTR(rel->hr_Label), sizeof(seen->label) - 1);
         seen->hasLabel = TRUE;
     }
 
@@ -123,7 +124,7 @@ static BOOL isA(OOP_Object *o, CONST_STRPTR classID)
 
     for (cl = OOP_OCLASS(o); cl; cl = cl->superclass)
     {
-        if (cl->ClassNode.ln_Name && !strcmp(cl->ClassNode.ln_Name, classID))
+        if (cl->ClassNode.ln_Name && !strcmp(cl->ClassNode.ln_Name, AROS_CSTR(classID)))
             return TRUE;
     }
     return FALSE;
@@ -147,7 +148,7 @@ AROS_UFH3S(BOOL, pciDeviceFunc,
 {
     AROS_USERFUNC_INIT
 
-    if (rel->hr_Object && rel->hr_Path && !strncmp(rel->hr_Path, "pci/", 4))
+    if (rel->hr_Object && rel->hr_Path && !strncmp(AROS_CSTR(rel->hr_Path), "pci/", 4))
         CHECK(HIDD_FindDevicePath(driver, rel->hr_Path) == rel->hr_Object, "PCI device is the only object with its device path");
 
     return FALSE;
@@ -160,13 +161,13 @@ static void checkTree(OOP_Object *o)
 {
     struct TreeMsg msg = { o, 0 };
 
-    if (isA(o, CLID_HW))
+    if (isA(o, AROS_CONST_STRPTR(CLID_HW)))
     {
         HW_EnumDrivers(o, &treeHook, &msg);
         /* There can be more children than drivers */
         CHECK(countRelations(o, vHidd_Relation_Child, NULL) >= msg.drivers, "subsystem reports its drivers as children");
     }
-    if (isA(o, "hidd.pci.driver"))
+    if (isA(o, AROS_CONST_STRPTR("hidd.pci.driver")))
         HIDD_EnumRelations(o, vHidd_Relation_Child, &pciDeviceHook, o);
 }
 
@@ -177,7 +178,7 @@ AROS_UFH3S(BOOL, treeFunc,
 {
     AROS_USERFUNC_INIT
 
-    if (isA(driver, CLID_Hidd))
+    if (isA(driver, AROS_CONST_STRPTR(CLID_Hidd)))
     {
         IPTR parent = 0;
 
@@ -311,9 +312,9 @@ int main(int argc, char **argv)
             dumpObject(root, 0);
     }
 
-    a = newObject("relation.a", "test/a");
-    b = newObject("relation.b", NULL);
-    c = newObject("relation.c", NULL);
+    a = newObject(AROS_CONST_STRPTR("relation.a"), AROS_CONST_STRPTR("test/a"));
+    b = newObject(AROS_CONST_STRPTR("relation.b"), NULL);
+    c = newObject(AROS_CONST_STRPTR("relation.c"), NULL);
     plain = OOP_NewObject(NULL, CLID_Root, NULL);
     CHECK(a && b && c, "test objects created");
     if (!(a && b && c))
@@ -326,21 +327,21 @@ int main(int argc, char **argv)
     val = 1;
     OOP_GetAttr(b, aHidd_DevicePath, &val);
     CHECK(val == 0, "object without device path reports none");
-    CHECK(HIDD_FindDevicePath(b, "test/a") == a, "object is found by device path");
-    CHECK(HIDD_FindDevicePath(a, "test/nothing") == NULL, "unknown device path is not found");
+    CHECK(HIDD_FindDevicePath(b, AROS_CONST_STRPTR("test/a")) == a, "object is found by device path");
+    CHECK(HIDD_FindDevicePath(a, AROS_CONST_STRPTR("test/nothing")) == NULL, "unknown device path is not found");
     CHECK(HIDD_FindDevicePath(a, NULL) == NULL, "NULL device path is not found");
 
     /* Refused declarations */
     CHECK(!addRelation(a, vHidd_Relation_Uses, a, NULL, NULL), "relation to oneself is refused");
     CHECK(!addRelation(a, vHidd_Relation_Any, b, NULL, NULL), "relation without type is refused");
     CHECK(!addRelation(a, vHidd_Relation_Uses, NULL, NULL, NULL), "relation without target is refused");
-    CHECK(!addRelation(a, vHidd_Relation_Uses, NULL, "test/a", NULL), "relation to the own path is refused");
+    CHECK(!addRelation(a, vHidd_Relation_Uses, NULL, AROS_CONST_STRPTR("test/a"), NULL), "relation to the own path is refused");
     if (plain)
         CHECK(!addRelation(a, vHidd_Relation_Uses, plain, NULL, NULL), "relation to a non-HIDD object is refused");
     CHECK(countRelations(a, vHidd_Relation_Any, NULL) == 0, "refused relations leave nothing behind");
 
     /* A relation and its inverse */
-    CHECK(addRelation(a, vHidd_Relation_Uses, b, NULL, "the label"), "relation is declared");
+    CHECK(addRelation(a, vHidd_Relation_Uses, b, NULL, AROS_CONST_STRPTR("the label")), "relation is declared");
     CHECK(countRelations(a, vHidd_Relation_Any, &seen) == 1, "declarer has one relation");
     CHECK(seen.type == vHidd_Relation_Uses && seen.object == b, "declarer sees the declared type");
     CHECK(seen.hasLabel && !strcmp(seen.label, "the label"), "declarer sees the label");
@@ -352,8 +353,8 @@ int main(int argc, char **argv)
     CHECK(HIDD_FindRelated(a, vHidd_Relation_Uses, NULL) == b, "related object is found by type");
     CHECK(HIDD_FindRelated(b, vHidd_Relation_UsedBy, NULL) == a, "related object is found by inverse type");
     CHECK(HIDD_FindRelated(a, vHidd_Relation_UsedBy, NULL) == NULL, "inverse type does not match on the declarer");
-    CHECK(HIDD_FindRelated(a, vHidd_Relation_Any, CLID_Hidd) == b, "related object is found by class");
-    CHECK(HIDD_FindRelated(a, vHidd_Relation_Any, CLID_HW) == NULL, "class filter rejects other classes");
+    CHECK(HIDD_FindRelated(a, vHidd_Relation_Any, AROS_CONST_STRPTR(CLID_Hidd)) == b, "related object is found by class");
+    CHECK(HIDD_FindRelated(a, vHidd_Relation_Any, AROS_CONST_STRPTR(CLID_HW)) == NULL, "class filter rejects other classes");
 
     /* Declaring it again changes nothing, from either side */
     CHECK(addRelation(a, vHidd_Relation_Uses, b, NULL, NULL), "repeated declaration succeeds");
@@ -396,19 +397,19 @@ int main(int argc, char **argv)
     CHECK(HIDD_FindRelated(c, vHidd_Relation_Driver, NULL) == a, "device finds its driver");
 
     /* Relations by device path: to an object which exists */
-    CHECK(addRelation(c, vHidd_Relation_Monitors, NULL, "test/a", NULL), "relation by path to an existing object");
+    CHECK(addRelation(c, vHidd_Relation_Monitors, NULL, AROS_CONST_STRPTR("test/a"), NULL), "relation by path to an existing object");
     CHECK(countRelations(c, vHidd_Relation_Monitors, &seen) == 1 && seen.object == a, "path is resolved at once");
     CHECK(HIDD_FindRelated(a, vHidd_Relation_MonitoredBy, NULL) == c, "object named by path sees the relation");
-    CHECK(addRelation(c, vHidd_Relation_Monitors, NULL, "test/a", NULL) && countRelations(c, vHidd_Relation_Monitors, NULL) == 1,
+    CHECK(addRelation(c, vHidd_Relation_Monitors, NULL, AROS_CONST_STRPTR("test/a"), NULL) && countRelations(c, vHidd_Relation_Monitors, NULL) == 1,
           "relation by path is not duplicated");
 
     /* ... and to one which does not exist yet */
-    CHECK(addRelation(b, vHidd_Relation_Firmware, NULL, "test/late", "late"), "relation by path to a missing object");
+    CHECK(addRelation(b, vHidd_Relation_Firmware, NULL, AROS_CONST_STRPTR("test/late"), AROS_CONST_STRPTR("late")), "relation by path to a missing object");
     CHECK(countRelations(b, vHidd_Relation_Firmware, &seen) == 1, "unresolved relation is enumerated");
     CHECK(seen.object == NULL && seen.hasPath && !strcmp(seen.path, "test/late"), "unresolved relation reports its path");
     CHECK(HIDD_FindRelated(b, vHidd_Relation_Firmware, NULL) == NULL, "unresolved relation has no object to find");
 
-    d = newObject("relation.d", "test/late");
+    d = newObject(AROS_CONST_STRPTR("relation.d"), AROS_CONST_STRPTR("test/late"));
     CHECK(d != NULL, "late object created");
     if (d)
     {
@@ -417,19 +418,19 @@ int main(int argc, char **argv)
         CHECK(seen.hasLabel && !strcmp(seen.label, "late"), "late object sees the label");
 
         OOP_DisposeObject(d);
-        CHECK(HIDD_FindDevicePath(a, "test/late") == NULL, "disposed object is not found by path");
+        CHECK(HIDD_FindDevicePath(a, AROS_CONST_STRPTR("test/late")) == NULL, "disposed object is not found by path");
         CHECK(countRelations(b, vHidd_Relation_Firmware, &seen) == 1 && seen.object == NULL,
               "relation by path outlives its target");
 
-        d = newObject("relation.d2", "test/late");
+        d = newObject(AROS_CONST_STRPTR("relation.d2"), AROS_CONST_STRPTR("test/late"));
         CHECK(d && HIDD_FindRelated(b, vHidd_Relation_Firmware, NULL) == d, "relation connects again");
-        CHECK(HIDD_RemoveRelation(b, vHidd_Relation_Firmware, NULL, "test/late"), "relation is removed by path");
+        CHECK(HIDD_RemoveRelation(b, vHidd_Relation_Firmware, NULL, AROS_CONST_STRPTR("test/late")), "relation is removed by path");
         CHECK(d && countRelations(d, vHidd_Relation_Any, NULL) == 0, "removal by path disconnects the target");
         if (d)
             OOP_DisposeObject(d);
     }
 
-    CHECK(addRelation(b, vHidd_Relation_Firmware, NULL, "test/never", NULL), "relation to a path that never appears");
+    CHECK(addRelation(b, vHidd_Relation_Firmware, NULL, AROS_CONST_STRPTR("test/never"), NULL), "relation to a path that never appears");
 
     /* Disposal takes the relations with it */
     OOP_DisposeObject(a);
@@ -448,9 +449,9 @@ int main(int argc, char **argv)
 
         if (sensor)
         {
-            CHECK(addRelation(b, vHidd_Relation_Exposes, sensor, NULL, "sensor"), "driver publishes a telemetry object");
-            CHECK(HIDD_FindRelated(b, vHidd_Relation_Exposes, "hidd.telemetry") == sensor, "telemetry object is found by class");
-            CHECK(HIDD_FindRelated(b, vHidd_Relation_Exposes, CLID_HW) == NULL, "telemetry object is not mistaken for another class");
+            CHECK(addRelation(b, vHidd_Relation_Exposes, sensor, NULL, AROS_CONST_STRPTR("sensor")), "driver publishes a telemetry object");
+            CHECK(HIDD_FindRelated(b, vHidd_Relation_Exposes, AROS_CONST_STRPTR("hidd.telemetry")) == sensor, "telemetry object is found by class");
+            CHECK(HIDD_FindRelated(b, vHidd_Relation_Exposes, AROS_CONST_STRPTR(CLID_HW)) == NULL, "telemetry object is not mistaken for another class");
             CHECK(HIDD_FindRelated(sensor, vHidd_Relation_ExposedBy, NULL) == b, "telemetry object finds its publisher");
             OOP_DisposeObject(sensor);
             CHECK(countRelations(b, vHidd_Relation_Exposes, NULL) == 0, "disposed telemetry object is no longer published");
@@ -497,11 +498,11 @@ int main(int argc, char **argv)
      * path. Only where there is PCI.
      */
     {
-        OOP_Object *host = HIDD_FindDevicePath(b, "pci/0000:00");
+        OOP_Object *host = HIDD_FindDevicePath(b, AROS_CONST_STRPTR("pci/0000:00"));
 
         if (host)
         {
-            CHECK(isA(host, "hidd.pci.driver"), "first bus of the first PCI segment has a PCI hardware driver");
+            CHECK(isA(host, AROS_CONST_STRPTR("hidd.pci.driver")), "first bus of the first PCI segment has a PCI hardware driver");
             if (countRelations(host, vHidd_Relation_Child, &seen))
             {
                 CHECK(seen.hasPath && !strncmp(seen.path, "pci/0000:", 9), "PCI device carries the segment of its bus");

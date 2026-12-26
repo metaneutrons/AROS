@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2013-2019, The AROS Development Team. All rights reserved.
+    Copyright (C) 2013-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <dos/rdargs.h>
+#include <aros/text.h>
 #include <workbench/startup.h>
 
 #include <proto/dos.h>
@@ -12,8 +13,8 @@
 #include "misc.h"
 
 /*** Global Variables *******************************************************/
-STATIC CONST_STRPTR   TEMPLATE = "FROM,USE/S,SAVE/S,PUBSCREEN/K";
-STATIC IPTR           args[COUNT];
+STATIC CONST_STRPTR   TEMPLATE = AROS_CONST_STRPTR("FROM,USE/S,SAVE/S,PUBSCREEN/K");
+STATIC SIPTR           args[COUNT];
 STATIC struct RDArgs *rdargs;
 STATIC BPTR           olddir = (BPTR)-1;
 
@@ -39,19 +40,19 @@ BOOL ReadArguments(int argc, char **argv)
             if (wbarg->wa_Lock && *wbarg->wa_Name)
             {
                 olddir = CurrentDir(wbarg->wa_Lock);
-                dobj = GetDiskObject(wbarg->wa_Name);
+                dobj = GetDiskObject(AROS_STRPTR_BUFFER(wbarg->wa_Name));
                 if (dobj)
                 {
                     args[FROM] = (IPTR)wbarg->wa_Name;
                     toolarray = dobj->do_ToolTypes;
-                    tooltype = FindToolType(toolarray, "ACTION");
+                    tooltype = FindToolType(toolarray, ((UBYTE[]){"ACTION"}));
                     if (tooltype)
                     {
-                        if (MatchToolValue(tooltype, "USE"))
+                        if (MatchToolValue(tooltype, ((UBYTE[]){"USE"})))
                         {
                             args[USE] = TRUE;
                         }
-                        else if (MatchToolValue(tooltype, "SAVE"))
+                        else if (MatchToolValue(tooltype, ((UBYTE[]){"SAVE"})))
                         {
                             args[SAVE] = TRUE;
                         }
@@ -61,7 +62,7 @@ BOOL ReadArguments(int argc, char **argv)
                 }
                 else
                 {
-                    ShowMessage("Couldn't read DiskObject\n");
+                    ShowMessage(AROS_CONST_STRPTR("Couldn't read DiskObject\n"));
                 }
             }
         }

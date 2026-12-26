@@ -116,6 +116,7 @@
 ******************************************************************************/
 
 #include <utility/tagitem.h>
+#include <aros/text.h>
 #include <libraries/partition.h>
 #include <devices/trackdisk.h>
 #include <proto/exec.h>
@@ -138,7 +139,6 @@
 
 const TEXT version_string[] = "$VER: Partition 42.4 (08.11.2026)";
 
-static const struct PartitionType fat32 = { "FAT\2", 4 };
 static const struct PartitionType dos3 = { "DOS\3", 4 };
 static const struct PartitionType sfs0 = { "SFS\0", 4 };
 
@@ -193,8 +193,8 @@ static const struct PartitionType *ParseFilesystem(CONST_STRPTR name,
 static const TEXT *TypeName(const struct PartitionType *type)
 {
     if (type == &bfs)
-        return "BFS";
-    return type == &sfs0 ? "SFS" : "FFSIntl";
+        return AROS_CONST_STRPTR("BFS");
+    return AROS_CONST_STRPTR(type == &sfs0 ? "SFS" : "FFSIntl");
 }
 
 static LONG BlockToCyl(struct DosEnvec *de, QUAD block)
@@ -343,7 +343,7 @@ static LONG CreateGPTLayout(struct PartitionHandle *root, ULONG sysSize,
 
     if (biosblocks)
     {
-        ph = CreateGPTPartition(root, low, biosblocks, "BIOS boot", &bios, FALSE);
+        ph = CreateGPTPartition(root, low, biosblocks, AROS_CONST_STRPTR("BIOS boot"), &bios, FALSE);
         if (!ph)
             return ERROR_NO_FREE_STORE;
         low += biosblocks;
@@ -368,7 +368,7 @@ static LONG CreateGPTLayout(struct PartitionHandle *root, ULONG sysSize,
     }
 
     ph = CreateGPTPartition(root, low, align + sysblocks + workblocks,
-        "AROS RDB", &rdbID, FALSE);
+        AROS_CONST_STRPTR("AROS RDB"), &rdbID, FALSE);
     if (!ph)
         return ERROR_NO_FREE_STORE;
     SetPartitionAttrsTags(ph, PT_AUTOMOUNT, FALSE, TAG_DONE);
@@ -487,7 +487,7 @@ int main(void)
 
         /* Reject unsupported layouts before opening or wiping the disk. */
         if ((sysType == &bfs || workType == &bfs) &&
-            (scheme != PHPTT_GPT || !FindResident("bfs-handler")))
+            (scheme != PHPTT_GPT || !FindResident(AROS_CONST_STRPTR("bfs-handler"))))
         {
             PutStr("ERROR: BFS requires SCHEME=gpt and the resident bfs-handler.\n");
             error = ERROR_OBJECT_WRONG_TYPE;
@@ -503,13 +503,13 @@ int main(void)
         /* Refuse sizes the chosen filesystems cannot hold */
         if (sysSize < 0 || sysSize > MAX_SIZE(sysType))
         {
-            Printf("ERROR: SYSSIZE must be at most %ld MB for %s.\n",
+            Printf(AROS_CONST_STRPTR("ERROR: SYSSIZE must be at most %ld MB for %s.\n"),
                 MAX_SIZE(sysType), TypeName(sysType));
             error = ERROR_BAD_NUMBER;
         }
         if (workSize < 0 || workSize > MAX_SIZE(workType))
         {
-            Printf("ERROR: WORKSIZE must be at most %ld MB for %s.\n",
+            Printf(AROS_CONST_STRPTR("ERROR: WORKSIZE must be at most %ld MB for %s.\n"),
                 MAX_SIZE(workType), TypeName(workType));
             error = ERROR_BAD_NUMBER;
         }
@@ -526,10 +526,11 @@ int main(void)
     {
         if (!ARG(FORCE))
         {
-            Printf("About to partition %s unit %d.\n", device, unit);
+            Printf(AROS_CONST_STRPTR("About to partition %s unit %d.\n"), device, unit);
             if (ARG(WIPE))
-                Printf("This will DESTROY ALL DATA on the drive!\n");
-            Printf("Are you sure? (y/N)"); Flush(Output());
+                Printf(AROS_CONST_STRPTR("This will DESTROY ALL DATA on the drive!\n"));
+            Printf(AROS_CONST_STRPTR("Are you sure? (y/N)"));
+            Flush(Output());
 
             Read(Input(), &choice, 1);
         }
@@ -542,7 +543,7 @@ int main(void)
 
         if (!ARG(QUIET))
         {
-            Printf("Partitioning drive...");
+            Printf(AROS_CONST_STRPTR("Partitioning drive..."));
             Flush(Output());
         }
 
@@ -555,7 +556,7 @@ int main(void)
         if ((root = OpenRootPartition(device, unit)) == NULL)
         {
             error = ERROR_UNKNOWN;
-            Printf("*** Could not open root partition of device %s, unit %d!\n", device, unit);
+            Printf(AROS_CONST_STRPTR("*** Could not open root partition of device %s, unit %d!\n"), device, unit);
             PutStr("Make sure that you provided correct device name and unit number.\n");
             PutStr("For example primary master IDE device will most likely map to\n");
             PutStr("ata.device, unit 0 and secondary slave to ata.device, unit 3\n");
@@ -615,7 +616,7 @@ int main(void)
         ClosePartitionTable(root);
         CloseRootPartition(root);
         if (!ARG(QUIET) && !error)
-            Printf("Partitioning completed\n");
+            Printf(AROS_CONST_STRPTR("Partitioning completed\n"));
         PrintFault(error, NULL);
         return error ? RETURN_FAIL : RETURN_OK;
     }
@@ -925,7 +926,7 @@ int main(void)
         CloseRootPartition(root);
     }
 
-    if (!ARG(QUIET) && error == 0) Printf("Partitioning completed\n");
+    if (!ARG(QUIET) && error == 0) Printf(AROS_CONST_STRPTR("Partitioning completed\n"));
 
     PrintFault(error, NULL);
     return (error == 0) ? RETURN_OK : RETURN_FAIL;

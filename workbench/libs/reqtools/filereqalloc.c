@@ -6,6 +6,7 @@
 **************************************************************/
 
 #include "filereq.h"
+#include <aros/text.h>
 
 /****************************************************************************************/
 
@@ -98,7 +99,7 @@ APTR ASM SAVEDS AllocRequestA (
     case RT_FONTREQ:
         ((FO_REQ)reqstruct)->Attr = topaz80;
         /* copy 'topaz.font' to name buffer and point name pointer there */
-        strcpy (((FO_REQ)reqstruct)->fontname, TOPAZSTR);
+        strcpy (AROS_CHAR_BUFFER(((FO_REQ)reqstruct)->fontname), TOPAZSTR);
         ((FO_REQ)reqstruct)->Attr.ta_Name = ((FO_REQ)reqstruct)->fontname;
         break;
 
@@ -189,11 +190,11 @@ ChangeReqAttrA (REGPARAM(a1, APTR, req),
             switch (tag->ti_Tag) {
             case RTFI_Dir:
                 FreeReqBuffer (req);
-                strcpy (((struct RealFileRequester *)req)->dirname, (char *)tagdata);
+                strcpy (AROS_CHAR_BUFFER(((struct RealFileRequester *)req)->dirname), (char *)tagdata);
                 break;
 
             case RTFI_MatchPat:
-                strcpy (((struct RealFileRequester *)req)->patstr, (char *)tagdata);
+                strcpy (AROS_CHAR_BUFFER(((struct RealFileRequester *)req)->patstr), (char *)tagdata);
                 break;
 
             case RTFI_AddEntry:
@@ -203,7 +204,7 @@ ChangeReqAttrA (REGPARAM(a1, APTR, req),
                 if (!buff->firstname) return (TRUE);
                 if (tag->ti_Tag == RTFI_AddEntry) {
                     Examine ((BPTR)tagdata, fib);
-                    return ((LONG)(AddEntry (NULL, buff, fib->fib_FileName, fib->fib_Size,
+                    return ((LONG)(AddEntry (NULL, buff, AROS_CHAR_BUFFER(fib->fib_FileName), fib->fib_Size,
                                              (fib->fib_EntryType > 0)
                                              ? buff->directory_id : buff->file_id) != NULL));
                 } else {
@@ -217,7 +218,7 @@ ChangeReqAttrA (REGPARAM(a1, APTR, req),
                 break;
 
             case RTFO_FontName:
-                strcpy (((struct RealFontRequester *)req)->fontname, (char *)tagdata);
+                strcpy (AROS_CHAR_BUFFER(((struct RealFontRequester *)req)->fontname), (char *)tagdata);
                 break;
 
             case RTFO_FontHeight:

@@ -9,6 +9,7 @@
    the total up front. */
 
 #include "Installer.h"
+#include <aros/text.h>
 #include "execute.h"
 #include "misc.h"
 #include "gui.h"
@@ -68,7 +69,7 @@ char *out;
     out = malloc(strlen(dir) + strlen(name) + 2);
     outofmem(out);
     strcpy(out, dir);
-    if (!AddPart(out, (STRPTR)name, strlen(dir) + strlen(name) + 2))
+    if (!AddPart(AROS_STRPTR_BUFFER(out), (STRPTR)name, strlen(dir) + strlen(name) + 2))
     {
         free(out);
         return NULL;
@@ -159,12 +160,12 @@ int n = 0, cap = 0;
             outofmem(grown);
             e = grown;
         }
-        e[n].name = strdup(fib->fib_FileName);
+        e[n].name = strdup(AROS_CSTR(fib->fib_FileName));
         outofmem(e[n].name);
         e[n].type = fib->fib_DirEntryType;
         e[n].prot = fib->fib_Protection;
         e[n].ds = fib->fib_Date;
-        e[n].comment = fib->fib_Comment[0] ? strdup(fib->fib_Comment) : NULL;
+        e[n].comment = fib->fib_Comment[0] ? strdup(AROS_CSTR(fib->fib_Comment)) : NULL;
         n++;
     }
     FreeDosObject(DOS_FIB, fib);
@@ -332,11 +333,11 @@ int n, i;
         FreeDosObject(DOS_FIB, fib);
         return;
     }
-    self.name = fib->fib_FileName;
+    self.name = AROS_CHAR_BUFFER(fib->fib_FileName);
     self.type = fib->fib_DirEntryType;
     self.prot = fib->fib_Protection;
     self.ds = fib->fib_Date;
-    self.comment = fib->fib_Comment[0] ? fib->fib_Comment : NULL;
+    self.comment = AROS_CHAR_BUFFER(fib->fib_Comment[0] ? fib->fib_Comment : NULL);
     add_job(ctx, src, dst, TRUE, &self);
     FreeDosObject(DOS_FIB, fib);
 
@@ -650,7 +651,7 @@ int result = 0, single;
         char *pat = GetPL(pl, _PATTERN).arg[0];
         patbuf = malloc(strlen(pat) * 2 + 2);
         outofmem(patbuf);
-        if (ParsePatternNoCase((STRPTR)pat, patbuf, strlen(pat) * 2 + 2) < 0)
+        if (ParsePatternNoCase((STRPTR)pat, AROS_STRPTR_BUFFER(patbuf), strlen(pat) * 2 + 2) < 0)
         {
             error = BADPARAMETER;
             traperr("Bad pattern \"%s\"!\n", pat);
@@ -680,7 +681,7 @@ int result = 0, single;
         char *srcdir, *name, *d;
         int n;
 
-        name = FilePart((STRPTR)source);
+        name = AROS_CHAR_BUFFER(FilePart((STRPTR)source));
         srcdir = strdup(source);
         outofmem(srcdir);
         *(PathPart(srcdir)) = 0;
@@ -713,7 +714,7 @@ int result = 0, single;
                     sprintf(di, "%s.info", d);
                     if (entry_type(si, NULL) < 0)
                     {
-                        add_job(&ctx, si, di, FALSE, find_entry(e, n, FilePart(si)));
+                        add_job(&ctx, si, di, FALSE, find_entry(e, n, AROS_CSTR(FilePart(si))));
                     }
                     free(si);
                     free(di);
@@ -806,11 +807,11 @@ int result = 0, single;
                     struct entry self, *sib = NULL;
                     char *sdir, *ddir;
                     int nsib;
-                    self.name = fib->fib_FileName;
+                    self.name = AROS_CHAR_BUFFER(fib->fib_FileName);
                     self.type = fib->fib_DirEntryType;
                     self.prot = fib->fib_Protection;
                     self.ds = fib->fib_Date;
-                    self.comment = fib->fib_Comment[0] ? fib->fib_Comment : NULL;
+                    self.comment = AROS_CHAR_BUFFER(fib->fib_Comment[0] ? fib->fib_Comment : NULL);
                     sdir = strdup(s);
                     outofmem(sdir);
                     *(PathPart(sdir)) = 0;
@@ -1112,7 +1113,7 @@ int n;
     outofmem(srcdir);
     *(PathPart(srcdir)) = 0;
     n = list_dir(srcdir[0] ? srcdir : "", &e);
-    self = find_entry(e, n, FilePart((STRPTR)source));
+    self = find_entry(e, n, AROS_CSTR(FilePart((STRPTR)source)));
     add_job(&ctx, source, d, FALSE, self);
     if (ctx.infos)
     {
@@ -1123,7 +1124,7 @@ int n;
         sprintf(di, "%s.info", d);
         if (entry_type(si, NULL) < 0)
         {
-            add_job(&ctx, si, di, FALSE, find_entry(e, n, FilePart(si)));
+            add_job(&ctx, si, di, FALSE, find_entry(e, n, AROS_CSTR(FilePart(si))));
         }
         free(si);
         free(di);
@@ -1244,7 +1245,7 @@ int n, i, m = 0;
     *types = NULL;
     patbuf = malloc(strlen(pattern) * 2 + 2);
     outofmem(patbuf);
-    if (ParsePatternNoCase((STRPTR)pattern, patbuf, strlen(pattern) * 2 + 2) < 0)
+    if (ParsePatternNoCase((STRPTR)pattern, AROS_STRPTR_BUFFER(patbuf), strlen(pattern) * 2 + 2) < 0)
     {
         free(patbuf);
         return -1;

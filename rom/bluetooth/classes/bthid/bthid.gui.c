@@ -3,6 +3,24 @@
  */
 
 #include <aros/isoascii.h>
+#include <aros/text.h>
+
+static UBYTE textUndef[] = "<undef.>";
+static UBYTE textValue[] = "???";
+static UBYTE textSet[] = "Set";
+static UBYTE textClear[] = "Clear";
+static UBYTE textToggle[] = "Toggle";
+static UBYTE textAssign[] = "Assign";
+static UBYTE textPress[] = "Press";
+static UBYTE textRelease[] = "Release";
+static UBYTE textFlip[] = "Flip";
+static UBYTE textLeftMouseButton[] = "left mouse button";
+static UBYTE textRightMouseButton[] = "right mouse button";
+static UBYTE textMiddleMouseButton[] = "middle mouse button";
+static UBYTE textFourthMouseButton[] = "fourth mouse button";
+static UBYTE textFifthMouseButton[] = "fifth mouse button";
+static UBYTE textEmpty[] = "";
+
 #include "debug.h"
 #include "numtostr.h"
 
@@ -206,9 +224,9 @@ AROS_UFH0(void, GM_UNIQUENAME(bGUITask))
     {
         STRPTR devname = NULL;
         btGetAttrs(BGA_DEVICE, nhb->nhb_Device, BDA_Name, &devname, TAG_END);
-        btSafeRawDoFmt(nhb->nhb_WinTitle, sizeof(nhb->nhb_WinTitle), "Bluetooth input device: %s", devname ? devname : (STRPTR) "device");
+        btSafeRawDoFmt(AROS_STRPTR_BUFFER(nhb->nhb_WinTitle), sizeof(nhb->nhb_WinTitle), AROS_CONST_STRPTR("Bluetooth input device: %s"), devname ? devname : (STRPTR) "device");
     } else {
-        btSafeRawDoFmt(nhb->nhb_WinTitle, sizeof(nhb->nhb_WinTitle), "Bluetooth input devices: default settings");
+        btSafeRawDoFmt(AROS_STRPTR_BUFFER(nhb->nhb_WinTitle), sizeof(nhb->nhb_WinTitle), AROS_CONST_STRPTR("Bluetooth input devices: default settings"));
     }
 
     nhb->nhb_ActionClass = MUI_CreateCustomClass(NULL, MUIC_Area  , NULL, sizeof(struct ActionData), GM_UNIQUENAME(ActionDispatcher));
@@ -237,8 +255,8 @@ AROS_UFH0(void, GM_UNIQUENAME(bGUITask))
 
         if((betterstr = bNumToStr(nhb, NTS_RAWKEY, (ULONG) count, NULL)))
         {
-            strcpy(buf, betterstr);
-            actual = strlen(buf);
+            strcpy(AROS_CHAR_BUFFER(buf), AROS_CSTR(betterstr));
+            actual = strlen(AROS_CSTR(buf));
         } else {
             actual = MapRawKey(&ie, buf, 15, NULL);
         }
@@ -257,26 +275,26 @@ AROS_UFH0(void, GM_UNIQUENAME(bGUITask))
             if(printable)
             {
                 buf[actual] = 0;
-                nhb->nhb_RawKeyArray[count] = btCopyStrFmt("0x%02lx (%s)", count, buf);
+                nhb->nhb_RawKeyArray[count] = btCopyStrFmt(AROS_CONST_STRPTR("0x%02lx (%s)"), count, buf);
             } else {
-                strcpy(buf2, "unprintable seq.");
+                strcpy(AROS_CHAR_BUFFER(buf2), "unprintable seq.");
                 charpos = 0;
                 do
                 {
-                    targetpos = strlen(buf2);
+                    targetpos = strlen(AROS_CSTR(buf2));
                     buf2[targetpos++] = ' ';
-                    btSafeRawDoFmt(&buf2[targetpos], 79-targetpos, "$%02lx", buf[charpos]);
+                    btSafeRawDoFmt(&buf2[targetpos], 79-targetpos, AROS_CONST_STRPTR("$%02lx"), buf[charpos]);
                 } while((++charpos < actual) && targetpos < 75);
-                nhb->nhb_RawKeyArray[count] = btCopyStrFmt("0x%02lx (%s)", count, buf2);
+                nhb->nhb_RawKeyArray[count] = btCopyStrFmt(AROS_CONST_STRPTR("0x%02lx (%s)"), count, buf2);
             }
         } else {
-            nhb->nhb_RawKeyArray[count] = btCopyStrFmt("0x%02lx", count);
+            nhb->nhb_RawKeyArray[count] = btCopyStrFmt(AROS_CONST_STRPTR("0x%02lx"), count);
         }
     }
 
     for(count = 0; count < 128; count++)
     {
-        nhb->nhb_ExtRawKeyArray[count] = btCopyStrFmt("0x%02lx %s", count, bNumToStr(nhb, NTS_EXTRAWKEY, (ULONG) count, "<undef.>"));
+        nhb->nhb_ExtRawKeyArray[count] = btCopyStrFmt(AROS_CONST_STRPTR("0x%02lx %s"), count, bNumToStr(nhb, NTS_EXTRAWKEY, (ULONG) count, textUndef));
     }
 
     hum = (struct HidUsageIDMap *) hidusage07;
@@ -1556,7 +1574,7 @@ AROS_UFH0(void, GM_UNIQUENAME(bGUITask))
                             {
                                 if((nhgi = bAllocGOutItem(nhb, nhi, &nhi->nhi_ActionList, nhi->nhi_Usage)))
                                 {
-                                    if((newstr = btCopyStrFmt("%s Array [%ld]", nhgi->nhgi_Name, nhi->nhi_Count)))
+                                    if((newstr = btCopyStrFmt(AROS_CONST_STRPTR("%s Array [%ld]"), nhgi->nhgi_Name, nhi->nhi_Count)))
                                     {
                                         btFreeVec(nhgi->nhgi_Name);
                                         nhgi->nhgi_Name = newstr;
@@ -1715,7 +1733,7 @@ AROS_UFH0(void, GM_UNIQUENAME(bGUITask))
                     break;
                 }
             }
-        } while((!nhb->nhb_QuitGUI) && (retid != MUIV_Application_ReturnID_Quit));
+        } while((!nhb->nhb_QuitGUI) && ((unsigned int)(retid) != MUIV_Application_ReturnID_Quit));
         FreeSignal(nhb->nhb_TrackingSignal);
         nhb->nhb_TrackingSignal = -1;
         set(nhb->nhb_MainWindow, MUIA_Window_Open, FALSE);
@@ -1879,11 +1897,11 @@ AROS_UFH3(LONG, GM_UNIQUENAME(ReportListDisplayHook),
     {
         if(!nhc->nhc_Parent)
         {
-            *strarr = nhc->nhc_Name;
+            *strarr = AROS_CHAR_BUFFER(nhc->nhc_Name);
         } else {
             STRPTR srcptr;
             STRPTR tarptr;
-            *strarr = tarptr = nhb->nhb_TmpStrBufReport;
+            *strarr = AROS_CHAR_BUFFER(tarptr = AROS_STRPTR_BUFFER(nhb->nhb_TmpStrBufReport));
             srcptr = nhc->nhc_Name;
             while((*tarptr++ = *srcptr++));
             while((nhc = nhc->nhc_Parent))
@@ -1920,70 +1938,70 @@ AROS_UFH3(LONG, GM_UNIQUENAME(ItemListDisplayHook),
     if(nhgi)
     {
         nhi = nhgi->nhgi_Item;
-        btSafeRawDoFmt(nhb->nhb_TmpStrBufItem, 10, "%ld", nhi->nhi_LogicalMin);
-        btSafeRawDoFmt(&nhb->nhb_TmpStrBufItem[10], 10, "%ld", nhi->nhi_LogicalMax);
-        buf = &nhb->nhb_TmpStrBufItem[30];
+        btSafeRawDoFmt(AROS_STRPTR_BUFFER(nhb->nhb_TmpStrBufItem), 10, AROS_CONST_STRPTR("%ld"), nhi->nhi_LogicalMin);
+        btSafeRawDoFmt(AROS_STRPTR_BUFFER(&nhb->nhb_TmpStrBufItem[10]), 10, AROS_CONST_STRPTR("%ld"), nhi->nhi_LogicalMax);
+        buf = AROS_STRPTR_BUFFER(&nhb->nhb_TmpStrBufItem[30]);
         flags = nhi->nhi_Flags;
         if(flags & RPF_MAIN_CONST)
         {
-            strcpy(buf, "const ");
+            strcpy(AROS_CHAR_BUFFER(buf), "const ");
             buf += 6;
         }
         if(!(flags & RPF_MAIN_NONLINEAR))
         {
-            strcpy(buf, "lin. ");
+            strcpy(AROS_CHAR_BUFFER(buf), "lin. ");
             buf += 5;
         }
         if(flags & RPF_MAIN_RELATIVE)
         {
-            strcpy(buf, "rel. ");
+            strcpy(AROS_CHAR_BUFFER(buf), "rel. ");
             buf += 5;
         } else {
-            strcpy(buf, "abs. ");
+            strcpy(AROS_CHAR_BUFFER(buf), "abs. ");
             buf += 5;
         }
-        *strarr++ = nhgi->nhgi_Name;
+        *strarr++ = AROS_CHAR_BUFFER(nhgi->nhgi_Name);
         if(flags & RPF_MAIN_VARIABLE)
         {
-            strcpy(buf, "var. ");
+            strcpy(AROS_CHAR_BUFFER(buf), "var. ");
             buf += 5;
-            btSafeRawDoFmt(&nhb->nhb_TmpStrBufItem[20], 10, "%ld", nhi->nhi_OldValue);
+            btSafeRawDoFmt(AROS_STRPTR_BUFFER(&nhb->nhb_TmpStrBufItem[20]), 10, AROS_CONST_STRPTR("%ld"), nhi->nhi_OldValue);
             *strarr++ = &nhb->nhb_TmpStrBufItem[20];
         } else {
-            strcpy(buf, "array ");
+            strcpy(AROS_CHAR_BUFFER(buf), "array ");
             buf += 6;
             *strarr++ = "n/a";
         }
         if(flags & RPF_MAIN_CONST)
         {
-            strcpy(buf, "const ");
+            strcpy(AROS_CHAR_BUFFER(buf), "const ");
             buf += 6;
         }
         if(flags & RPF_MAIN_WRAP)
         {
-            strcpy(buf, "wrap ");
+            strcpy(AROS_CHAR_BUFFER(buf), "wrap ");
             buf += 5;
         }
         if(flags & RPF_MAIN_NOPREF)
         {
-            strcpy(buf, "nopref. ");
+            strcpy(AROS_CHAR_BUFFER(buf), "nopref. ");
             buf += 8;
         }
         if(flags & RPF_MAIN_NULLSTATE)
         {
-            strcpy(buf, "null ");
+            strcpy(AROS_CHAR_BUFFER(buf), "null ");
             buf += 5;
         }
         if(flags & RPF_MAIN_VOLATILE)
         {
-            strcpy(buf, "vola. ");
+            strcpy(AROS_CHAR_BUFFER(buf), "vola. ");
             buf += 6;
         }
         if(flags & RPF_MAIN_BUFBYTES)
         {
-            strcpy(buf, "bufbytes");
+            strcpy(AROS_CHAR_BUFFER(buf), "bufbytes");
         } else {
-            strcpy(buf, "bitfield");
+            strcpy(AROS_CHAR_BUFFER(buf), "bitfield");
         }
         *strarr++ = nhb->nhb_TmpStrBufItem;
         *strarr++ = &nhb->nhb_TmpStrBufItem[10];
@@ -2047,24 +2065,24 @@ AROS_UFH3(LONG, GM_UNIQUENAME(ActionListDisplayHook),
                 break;
 
             case HUA_QUALIFIER:
-                p1str = "???";
+                p1str = textValue;
                 switch(nha->nha_QualMode)
                 {
                     case HUAT_SET:
-                        p1str = "Set";
+                        p1str = textSet;
                         break;
                     case HUAT_CLEAR:
-                        p1str = "Clear";
+                        p1str = textClear;
                         break;
                     case HUAT_TOGGLE:
-                        p1str = "Toggle";
+                        p1str = textToggle;
                         break;
                     case HUAT_ASSIGN:
-                        p1str = "Assign";
+                        p1str = textAssign;
                         break;
                 }
 
-                btSafeRawDoFmt(nhb->nhb_TmpStrBufAction, 80, "%s %s", p1str, A_QualifierStrings[nha->nha_Qualifier]);
+                btSafeRawDoFmt(AROS_STRPTR_BUFFER(nhb->nhb_TmpStrBufAction), 80, AROS_CONST_STRPTR("%s %s"), p1str, A_QualifierStrings[nha->nha_Qualifier]);
                 *strarr = nhb->nhb_TmpStrBufAction;
                 break;
 
@@ -2090,46 +2108,46 @@ AROS_UFH3(LONG, GM_UNIQUENAME(ActionListDisplayHook),
                 break;
 
             case HUA_BUTTONS:
-                p1str = "???";
+                p1str = textValue;
                 switch(nha->nha_ButtonMode)
                 {
                     case HUAT_SET:
-                        p1str = "Press";
+                        p1str = textPress;
                         break;
                     case HUAT_CLEAR:
-                        p1str = "Release";
+                        p1str = textRelease;
                         break;
                     case HUAT_TOGGLE:
-                        p1str = "Flip";
+                        p1str = textFlip;
                         break;
                     case HUAT_ASSIGN:
-                        p1str = "Assign";
+                        p1str = textAssign;
                         break;
                 }
-                p2str = "???";
+                p2str = textValue;
                 switch(nha->nha_ButtonNo)
                 {
                     case 1:
-                        p2str = "left mouse button";
+                        p2str = textLeftMouseButton;
                         break;
 
                     case 2:
-                        p2str = "right mouse button";
+                        p2str = textRightMouseButton;
                         break;
 
                     case 3:
-                        p2str = "middle mouse button";
+                        p2str = textMiddleMouseButton;
                         break;
 
                     case 4:
-                        p2str = "fourth mouse button";
+                        p2str = textFourthMouseButton;
                         break;
 
                     case 5:
-                        p2str = "fifth mouse button";
+                        p2str = textFifthMouseButton;
                         break;
                 }
-                btSafeRawDoFmt(*strarr = nhb->nhb_TmpStrBufAction, 80, "%s %s", p1str, p2str);
+                btSafeRawDoFmt(AROS_STRPTR_BUFFER(*strarr = nhb->nhb_TmpStrBufAction), 80, AROS_CONST_STRPTR("%s %s"), p1str, p2str);
                 break;
 
             case HUA_WHEEL:
@@ -2162,14 +2180,14 @@ AROS_UFH3(LONG, GM_UNIQUENAME(ActionListDisplayHook),
                 break;
 
             case HUA_DIGJOY:
-                p1str = A_JoypadOpStrings[bRevLookup(nha->nha_JoypadOp, 0, A_JoypadOpVals)];
-                p2str = A_JoypadFeatStrings[bRevLookup(nha->nha_JoypadFeat, 0, A_JoypadFeatVals)];
-                btSafeRawDoFmt(*strarr = nhb->nhb_TmpStrBufAction, 80, "%s %s (port %ld)", p1str, p2str, (ULONG) nha->nha_JoypadPort);
+                p1str = AROS_STRPTR_BUFFER(A_JoypadOpStrings[bRevLookup(nha->nha_JoypadOp, 0, A_JoypadOpVals)]);
+                p2str = AROS_STRPTR_BUFFER(A_JoypadFeatStrings[bRevLookup(nha->nha_JoypadFeat, 0, A_JoypadFeatVals)]);
+                btSafeRawDoFmt(AROS_STRPTR_BUFFER(*strarr = nhb->nhb_TmpStrBufAction), 80, AROS_CONST_STRPTR("%s %s (port %ld)"), p1str, p2str, (ULONG) nha->nha_JoypadPort);
                 break;
 
             case HUA_ANALOGJOY:
-                p1str = A_APadFeatStrings[bRevLookup(nha->nha_APadFeat, 0, A_APadFeatVals)];
-                btSafeRawDoFmt(*strarr = nhb->nhb_TmpStrBufAction, 80, "Set %s (port %ld)", p1str, (ULONG) nha->nha_JoypadPort);
+                p1str = AROS_STRPTR_BUFFER(A_APadFeatStrings[bRevLookup(nha->nha_APadFeat, 0, A_APadFeatVals)]);
+                btSafeRawDoFmt(AROS_STRPTR_BUFFER(*strarr = nhb->nhb_TmpStrBufAction), 80, AROS_CONST_STRPTR("Set %s (port %ld)"), p1str, (ULONG) nha->nha_JoypadPort);
                 break;
 
             case HUA_TABLET:
@@ -2201,18 +2219,18 @@ AROS_UFH3(LONG, GM_UNIQUENAME(ActionListDisplayHook),
                 break;
 
             case HUA_RAWKEY:
-                btSafeRawDoFmt(*strarr = nhb->nhb_TmpStrBufAction, 80, "%s %s",
+                btSafeRawDoFmt(AROS_STRPTR_BUFFER(*strarr = nhb->nhb_TmpStrBufAction), 80, AROS_CONST_STRPTR("%s %s"),
                                 (nha->nha_RawKey & IECODE_UP_PREFIX) ? "keyup" : "keydown",
                                 nhb->nhb_RawKeyArray[nha->nha_RawKey & (~IECODE_UP_PREFIX)]);
                 break;
 
             case HUA_SOUND:
-                *strarr = p1str = nha->nha_SoundFile;
+                *strarr = AROS_CHAR_BUFFER(p1str = AROS_STRPTR_BUFFER(nha->nha_SoundFile));
                 while(*p1str)
                 {
                     if(*p1str++ == '/')
                     {
-                        *strarr = p1str;
+                        *strarr = AROS_CHAR_BUFFER(p1str);
                     }
                 }
                 break;
@@ -2235,18 +2253,18 @@ AROS_UFH3(LONG, GM_UNIQUENAME(ActionListDisplayHook),
                 ULONG dummy;
                 BOOL freeit = FALSE;
 
-                p1str = A_OutOpStrings[bRevLookup(nha->nha_OutOp, 0, A_OutOpVals)];
-                p2str = "???";
+                p1str = AROS_STRPTR_BUFFER(A_OutOpStrings[bRevLookup(nha->nha_OutOp, 0, A_OutOpVals)]);
+                p2str = textValue;
                 if((nhi = bFindItemID(nhb, nha->nha_OutItem, REPORT_MAIN_OUTPUT, &dummy)))
                 {
                     p2str = bGetUsageName(nhb, nhi->nhi_Usage);
                     freeit =  TRUE;
                     if(!(nhi->nhi_Flags & RPF_MAIN_VARIABLE))
                     {
-                        p1str = nha->nha_OutArray;
+                        p1str = AROS_STRPTR_BUFFER(nha->nha_OutArray);
                     }
                 }
-                btSafeRawDoFmt(*strarr = nhb->nhb_TmpStrBufAction, 80, "%s %s", p1str, p2str);
+                btSafeRawDoFmt(AROS_STRPTR_BUFFER(*strarr = nhb->nhb_TmpStrBufAction), 80, AROS_CONST_STRPTR("%s %s"), p1str, p2str);
                 if(freeit)
                 {
                     btFreeVec(p2str);
@@ -2260,18 +2278,18 @@ AROS_UFH3(LONG, GM_UNIQUENAME(ActionListDisplayHook),
                 ULONG dummy;
                 BOOL freeit = FALSE;
 
-                p1str = A_OutOpStrings[bRevLookup(nha->nha_FeatOp, 0, A_OutOpVals)];
-                p2str = "???";
+                p1str = AROS_STRPTR_BUFFER(A_OutOpStrings[bRevLookup(nha->nha_FeatOp, 0, A_OutOpVals)]);
+                p2str = textValue;
                 if((nhi = bFindItemID(nhb, nha->nha_FeatItem, REPORT_MAIN_FEATURE, &dummy)))
                 {
                     p2str = bGetUsageName(nhb, nhi->nhi_Usage);
                     freeit =  TRUE;
                     if(!(nhi->nhi_Flags & RPF_MAIN_VARIABLE))
                     {
-                        p1str = nha->nha_OutArray;
+                        p1str = AROS_STRPTR_BUFFER(nha->nha_OutArray);
                     }
                 }
-                btSafeRawDoFmt(*strarr = nhb->nhb_TmpStrBufAction, 80, "%s %s", p1str, p2str);
+                btSafeRawDoFmt(AROS_STRPTR_BUFFER(*strarr = nhb->nhb_TmpStrBufAction), 80, AROS_CONST_STRPTR("%s %s"), p1str, p2str);
                 if(freeit)
                 {
                     btFreeVec(p2str);
@@ -2284,13 +2302,13 @@ AROS_UFH3(LONG, GM_UNIQUENAME(ActionListDisplayHook),
                 break;
 
             case HUA_VARIABLES:
-                p1str = A_TarVariableStrings[bRevLookup(nha->nha_TarVar, 0, A_TarVariableVals)];
-                p2str = A_TarVarOpStrings[bRevLookup(nha->nha_TarVarOp, 0, A_TarVarOpVals)];
-                btSafeRawDoFmt(*strarr = nhb->nhb_TmpStrBufAction, 80, "%s %s", p1str, p2str);
+                p1str = AROS_STRPTR_BUFFER(A_TarVariableStrings[bRevLookup(nha->nha_TarVar, 0, A_TarVariableVals)]);
+                p2str = AROS_STRPTR_BUFFER(A_TarVarOpStrings[bRevLookup(nha->nha_TarVarOp, 0, A_TarVarOpVals)]);
+                btSafeRawDoFmt(AROS_STRPTR_BUFFER(*strarr = nhb->nhb_TmpStrBufAction), 80, AROS_CONST_STRPTR("%s %s"), p1str, p2str);
                 break;
 
             case HUA_EXTRAWKEY:
-                btSafeRawDoFmt(*strarr = nhb->nhb_TmpStrBufAction, 80, "%s %s",
+                btSafeRawDoFmt(AROS_STRPTR_BUFFER(*strarr = nhb->nhb_TmpStrBufAction), 80, AROS_CONST_STRPTR("%s %s"),
                                 (nha->nha_RawKey & IECODE_UP_PREFIX) ? "keyup" : "keydown",
                                 nhb->nhb_ExtRawKeyArray[nha->nha_RawKey & (~IECODE_UP_PREFIX)]);
                 break;
@@ -2482,9 +2500,9 @@ AROS_UFH3(IPTR, GM_UNIQUENAME(ActionDispatcher),
         case MUIM_Action_UpdateDevPrefs:
         {
             CONST_STRPTR tmpstr;
-            tmpstr = "";
+            tmpstr = AROS_CONST_STRPTR("");
             get(nhb->nhb_ConWindowObj, MUIA_String_Contents, &tmpstr);
-            strncpy(nhb->nhb_CDC->cdc_ShellCon, tmpstr, 127);
+            strncpy(nhb->nhb_CDC->cdc_ShellCon, AROS_CSTR(tmpstr), 127);
 
             get(nhb->nhb_EnableKBResetObj, MUIA_Selected, &nhb->nhb_CDC->cdc_EnableKBReset);
             get(nhb->nhb_EnableRHObj, MUIA_Selected, &nhb->nhb_CDC->cdc_EnableRH);
@@ -2493,12 +2511,12 @@ AROS_UFH3(IPTR, GM_UNIQUENAME(ActionDispatcher),
             get(nhb->nhb_TurboMouseObj, MUIA_Cycle_Active, &nhb->nhb_CDC->cdc_TurboMouse);
 
             get(nhb->nhb_HIDCtrlAutoObj, MUIA_Selected, &nhb->nhb_CDC->cdc_HIDCtrlOpen);
-            tmpstr = "";
+            tmpstr = AROS_CONST_STRPTR("");
             get(nhb->nhb_HIDCtrlRexxObj, MUIA_String_Contents, &tmpstr);
-            strncpy(nhb->nhb_CDC->cdc_HIDCtrlRexx, tmpstr, 31);
-            tmpstr = "";
+            strncpy(nhb->nhb_CDC->cdc_HIDCtrlRexx, AROS_CSTR(tmpstr), 31);
+            tmpstr = AROS_CONST_STRPTR("");
             get(nhb->nhb_HIDCtrlTitleObj, MUIA_String_Contents, &tmpstr);
-            strncpy(nhb->nhb_CDC->cdc_HIDCtrlTitle, tmpstr, 31);
+            strncpy(nhb->nhb_CDC->cdc_HIDCtrlTitle, AROS_CSTR(tmpstr), 31);
 
             for(count = 0; count < 4; count++)
             {
@@ -2557,10 +2575,10 @@ AROS_UFH3(IPTR, GM_UNIQUENAME(ActionDispatcher),
                                 idstr1 = bGetUsageName(nhb, nhi->nhi_UsageMap[0]);
                                 if(nhi->nhi_SameUsages)
                                 {
-                                    nhgi->nhgi_Name = btCopyStrFmt("%s Array", idstr1);
+                                    nhgi->nhgi_Name = btCopyStrFmt(AROS_CONST_STRPTR("%s Array"), idstr1);
                                 } else {
                                     idstr2 = bGetUsageName(nhb, nhi->nhi_UsageMap[nhi->nhi_LogicalMax-nhi->nhi_LogicalMin]);
-                                    nhgi->nhgi_Name = btCopyStrFmt("Default for %s->%s", idstr1, idstr2);
+                                    nhgi->nhgi_Name = btCopyStrFmt(AROS_CONST_STRPTR("Default for %s->%s"), idstr1, idstr2);
                                     btFreeVec(idstr2);
                                 }
                                 btFreeVec(idstr1);
@@ -2580,7 +2598,7 @@ AROS_UFH3(IPTR, GM_UNIQUENAME(ActionDispatcher),
                                 {
                                     if((nhgi = bAllocGItem(nhb, nhi, &nhi->nhi_ActionMap[acount], nhi->nhi_UsageMap[acount])))
                                     {
-                                        if((newstr = btCopyStrFmt(" +%s", nhgi->nhgi_Name)))
+                                        if((newstr = btCopyStrFmt(AROS_CONST_STRPTR(" +%s"), nhgi->nhgi_Name)))
                                         {
                                             btFreeVec(nhgi->nhgi_Name);
                                             nhgi->nhgi_Name = newstr;
@@ -2595,7 +2613,7 @@ AROS_UFH3(IPTR, GM_UNIQUENAME(ActionDispatcher),
                                         }
                                         pos++;
                                     }
-                                } while(++acount < (nhi->nhi_LogicalMax-nhi->nhi_LogicalMin+1));
+                                } while((long long)(++acount) < (nhi->nhi_LogicalMax-nhi->nhi_LogicalMin+1));
                             }
                         }
                     }
@@ -2974,23 +2992,23 @@ AROS_UFH3(IPTR, GM_UNIQUENAME(ActionDispatcher),
                 nnset(nhb->nhb_A_ClipStretchObj, MUIA_Selected, nha->nha_ClipStretch);
 
                 nnset(nhb->nhb_ActionScaleEnableObj, MUIA_Selected, nha->nha_ScaleEnable);
-                btSafeRawDoFmt(nhb->nhb_TmpStrBuf0, 80, "%ld", nha->nha_ScaleMin);
+                btSafeRawDoFmt(AROS_STRPTR_BUFFER(nhb->nhb_TmpStrBuf0), 80, AROS_CONST_STRPTR("%ld"), nha->nha_ScaleMin);
                 nnset(nhb->nhb_A_ScaleMinObj, MUIA_String_Contents, nhb->nhb_TmpStrBuf0);
-                btSafeRawDoFmt(nhb->nhb_TmpStrBuf0, 80, "%ld", nha->nha_ScaleMax);
+                btSafeRawDoFmt(AROS_STRPTR_BUFFER(nhb->nhb_TmpStrBuf0), 80, AROS_CONST_STRPTR("%ld"), nha->nha_ScaleMax);
                 nnset(nhb->nhb_A_ScaleMaxObj, MUIA_String_Contents, nhb->nhb_TmpStrBuf0);
 
                 nnset(nhb->nhb_ActionCCEnableObj, MUIA_Selected, nha->nha_CCEnable);
                 nnset(nhb->nhb_A_CCVar1Obj, MUIA_Cycle_Active, bRevLookup(nha->nha_CCVar1, 0, A_CCVariableVals));
                 nnset(nhb->nhb_A_CCCondObj, MUIA_Cycle_Active, bRevLookup(nha->nha_CCCond, 0, A_CCCondVals));
                 nnset(nhb->nhb_A_CCVar2Obj, MUIA_Cycle_Active, bRevLookup(nha->nha_CCVar2, 0, A_CCVariableVals));
-                btSafeRawDoFmt(nhb->nhb_TmpStrBuf0, 80, "%ld", nha->nha_CCConst1);
+                btSafeRawDoFmt(AROS_STRPTR_BUFFER(nhb->nhb_TmpStrBuf0), 80, AROS_CONST_STRPTR("%ld"), nha->nha_CCConst1);
                 nnset(nhb->nhb_A_CCConst1Obj, MUIA_String_Contents, nhb->nhb_TmpStrBuf0);
-                btSafeRawDoFmt(nhb->nhb_TmpStrBuf0, 80, "%ld", nha->nha_CCConst2);
+                btSafeRawDoFmt(AROS_STRPTR_BUFFER(nhb->nhb_TmpStrBuf0), 80, AROS_CONST_STRPTR("%ld"), nha->nha_CCConst2);
                 nnset(nhb->nhb_A_CCConst2Obj, MUIA_String_Contents, nhb->nhb_TmpStrBuf0);
 
                 nnset(nhb->nhb_ActionValEnableObj, MUIA_Selected, nha->nha_ValEnable);
                 nnset(nhb->nhb_A_ValVarObj, MUIA_Cycle_Active, bRevLookup(nha->nha_ValVar, 0, A_CCVariableVals));
-                btSafeRawDoFmt(nhb->nhb_TmpStrBuf0, 80, "%ld", nha->nha_ValConst);
+                btSafeRawDoFmt(AROS_STRPTR_BUFFER(nhb->nhb_TmpStrBuf0), 80, AROS_CONST_STRPTR("%ld"), nha->nha_ValConst);
                 nnset(nhb->nhb_A_ValConstObj, MUIA_String_Contents, nhb->nhb_TmpStrBuf0);
 
                 nnset(nhb->nhb_A_ClipGroupObj, MUIA_ShowMe, nha->nha_ClipEnable);
@@ -3204,15 +3222,15 @@ AROS_UFH3(IPTR, GM_UNIQUENAME(ActionDispatcher),
                         break;
 
                     case HUA_VANILLA:
-                        tmpstr = "";
+                        tmpstr = textEmpty;
                         get(nhb->nhb_A_VanillaStrObj, MUIA_String_Contents, &tmpstr);
-                        strncpy(nha->nha_VanillaString, tmpstr, 79);
+                        strncpy(nha->nha_VanillaString, AROS_CSTR(tmpstr), 79);
                         break;
 
                     case HUA_KEYSTRING:
-                        tmpstr = "";
+                        tmpstr = textEmpty;
                         get(nhb->nhb_A_KeyStringObj, MUIA_String_Contents, &tmpstr);
-                        strncpy(nha->nha_KeyString, tmpstr, 79);
+                        strncpy(nha->nha_KeyString, AROS_CSTR(tmpstr), 79);
                         break;
 
                     case HUA_MOUSEPOS:
@@ -3267,18 +3285,18 @@ AROS_UFH3(IPTR, GM_UNIQUENAME(ActionDispatcher),
                         break;
 
                     case HUA_SOUND:
-                        tmpstr = "";
+                        tmpstr = textEmpty;
                         get(nhb->nhb_A_SoundFileObj, MUIA_String_Contents, &tmpstr);
-                        strncpy(nha->nha_SoundFile, tmpstr, 255);
+                        strncpy(nha->nha_SoundFile, AROS_CSTR(tmpstr), 255);
                         tmpval = 0;
                         get(nhb->nhb_A_SoundVolObj, MUIA_Numeric_Value, &tmpval);
                         nha->nha_SoundVolume = tmpval;
                         break;
 
                     case HUA_SHELL:
-                        tmpstr = "";
+                        tmpstr = textEmpty;
                         get(nhb->nhb_A_ShellComObj, MUIA_String_Contents, &tmpstr);
-                        strncpy(nha->nha_ExeString, tmpstr, 79);
+                        strncpy(nha->nha_ExeString, AROS_CSTR(tmpstr), 79);
                         tmpval = 0;
                         get(nhb->nhb_A_ShellAsyncObj, MUIA_Selected, &tmpval);
                         nha->nha_ShellAsync = tmpval;
@@ -3289,9 +3307,9 @@ AROS_UFH3(IPTR, GM_UNIQUENAME(ActionDispatcher),
                         tmpval = 0;
                         get(nhb->nhb_A_OutOpObj, MUIA_Cycle_Active, &tmpval);
                         nha->nha_OutOp = A_OutOpVals[tmpval];
-                        tmpstr = "";
+                        tmpstr = textEmpty;
                         get(nhb->nhb_A_OutArrayObj, MUIA_String_Contents, &tmpstr);
-                        strncpy(nha->nha_OutArray, tmpstr, 255);
+                        strncpy(nha->nha_OutArray, AROS_CSTR(tmpstr), 255);
                         if(nhgi)
                         {
                             nha->nha_OutItem = GET_WTYPE(nhgi->nhgi_ActionList);
@@ -3313,9 +3331,9 @@ AROS_UFH3(IPTR, GM_UNIQUENAME(ActionDispatcher),
                         tmpval = 0;
                         get(nhb->nhb_A_FeatOpObj, MUIA_Cycle_Active, &tmpval);
                         nha->nha_FeatOp = A_OutOpVals[tmpval];
-                        tmpstr = "";
+                        tmpstr = textEmpty;
                         get(nhb->nhb_A_FeatArrayObj, MUIA_String_Contents, &tmpstr);
-                        strncpy(nha->nha_OutArray, tmpstr, 255);
+                        strncpy(nha->nha_OutArray, AROS_CSTR(tmpstr), 255);
                         if(nhgi)
                         {
                             nha->nha_FeatItem = GET_WTYPE(nhgi->nhgi_ActionList);

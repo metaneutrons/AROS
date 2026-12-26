@@ -16,6 +16,7 @@
  */
 
 #include <aros/isoascii.h>
+#include <aros/text.h>
 
 const char *version = "\0$VER: devtest 1.3 ("__DATE__") " ISOASCII_COPYRIGHT " Chris Hooper";
 
@@ -773,13 +774,13 @@ scsi_probe_unit(uint unit, struct IOExtTD *tio)
             printf(" %-*.*s %-*.*s %-*.*s %-7s",
                sizeof (inq_res->vendor),
                sizeof (inq_res->vendor),
-               trim_spaces(inq_res->vendor, sizeof (inq_res->vendor)),
+               trim_spaces(AROS_CHAR_BUFFER(inq_res->vendor), sizeof (inq_res->vendor)),
                sizeof (inq_res->product),
                sizeof (inq_res->product),
-               trim_spaces(inq_res->product, sizeof (inq_res->product)),
+               trim_spaces(AROS_CHAR_BUFFER(inq_res->product), sizeof (inq_res->product)),
                sizeof (inq_res->revision),
                sizeof (inq_res->revision),
-               trim_spaces(inq_res->revision, sizeof (inq_res->revision)),
+               trim_spaces(AROS_CHAR_BUFFER(inq_res->revision), sizeof (inq_res->revision)),
                devtype_str((inq_res->device) & SID_TYPE));
             FreeMem(inq_res, sizeof (*inq_res));
         } else {
@@ -2481,11 +2482,11 @@ test_hd_scsicmd_inquiry(struct IOExtTD *tio)
     if (rc == 0) {
         printf("Success  V='%.*s' P='%.*s' R='%.*s' DT=0x%x",
                sizeof (inq_res->vendor),
-               trim_spaces(inq_res->vendor, sizeof (inq_res->vendor)),
+               trim_spaces(AROS_CHAR_BUFFER(inq_res->vendor), sizeof (inq_res->vendor)),
                sizeof (inq_res->product),
-               trim_spaces(inq_res->product, sizeof (inq_res->product)),
+               trim_spaces(AROS_CHAR_BUFFER(inq_res->product), sizeof (inq_res->product)),
                sizeof (inq_res->revision),
-               trim_spaces(inq_res->revision, sizeof (inq_res->revision)),
+               trim_spaces(AROS_CHAR_BUFFER(inq_res->revision), sizeof (inq_res->revision)),
                inq_res->device & SID_TYPE);
         if (inq_res->dev_qual2 & SID_QUAL_LU_NOTPRESENT)
             printf(" Removed");

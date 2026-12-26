@@ -24,6 +24,7 @@
 ***************************************************************************/
 
 #include <string.h>
+#include <aros/text.h>
 #include <stdlib.h>
 
 #include <clib/alib_protos.h>
@@ -64,7 +65,7 @@ extern const struct Hook NL_DestructHook_String;
     } \
     else \
     { \
-      strlcpy(var_dest##Buffer, (STRPTR)tag->ti_Data, sizeof(var_dest##Buffer)); \
+      strlcpy(var_dest##Buffer, AROS_CSTR((STRPTR)tag->ti_Data), sizeof(var_dest##Buffer)); \
       var_dest = (IPTR)var_dest##Buffer; \
     } \
     REDRAW_ALL; \

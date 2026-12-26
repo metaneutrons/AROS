@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2017, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Parallel device
 */
@@ -387,7 +387,7 @@ AROS_LH1(void, beginio,
            UART should get the sequence of HW-interrupts going
            until there is no more data to write
         */
-        if (-1 == ioreq->IOPar.io_Length)
+        if ((unsigned int)(-1) == ioreq->IOPar.io_Length)
         {
           int stringlen = strlen(ioreq->IOPar.io_Data);
           D(bug("Transmitting NULL termninated string.\n"));
@@ -399,7 +399,7 @@ AROS_LH1(void, beginio,
           writtenbytes = HIDD_ParallelUnit_Write(PU->pu_Unit,
                                                  ioreq->IOPar.io_Data,
                                                  stringlen);
-          if (writtenbytes == stringlen)
+          if ((long long)(writtenbytes) == stringlen)
             complete = TRUE;
           else
             PU->pu_WriteLength = stringlen-writtenbytes;

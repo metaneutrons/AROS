@@ -7,6 +7,7 @@
     the library's conversion, and checks the actual timestamp returned in context.
 */
 #include <aros/debug.h>
+#include <aros/text.h>
 #include <devices/timer.h>
 #include <proto/exec.h>
 #include <proto/lowlevel.h>
@@ -48,13 +49,13 @@ static void interval(UQUAD delta, CONST_STRPTR name)
     ReadEClock(&after);
     sampled = ticks(&guarded.clock);
     check(sampled >= ticks(&before) && sampled <= ticks(&after),
-          "context contains a ReadEClock timestamp");
+          AROS_CONST_STRPTR("context contains a ReadEClock timestamp"));
     expected = fixed(sampled - seed, rate);
     if (actual != expected)
-        bug("ELAPSEDTIME VALUE: %s, got %lu expected %lu\n", name, actual, expected);
+        bug("ELAPSEDTIME VALUE: %s, got %lu expected %lu\n", name, (unsigned long)actual, (unsigned long)expected);
     check(actual == expected, name);
     check(guarded.first == 0xa55a1234 && guarded.last == 0xa55a1234,
-          "caller context guards preserved");
+          AROS_CONST_STRPTR("caller context guards preserved"));
 }
 
 int main(void)
@@ -67,41 +68,41 @@ int main(void)
     BOOL opened = FALSE;
 
     LowLevelBase = OpenLibrary("lowlevel.library", 40);
-    check(LowLevelBase != NULL, "open lowlevel.library");
-    check(request != NULL, "allocate timer request");
+    check(LowLevelBase != NULL, AROS_CONST_STRPTR("open lowlevel.library"));
+    check(request != NULL, AROS_CONST_STRPTR("allocate timer request"));
     if (!LowLevelBase || !request) goto done;
     opened = OpenDevice("timer.device", UNIT_ECLOCK, (APTR)request, 0) == 0;
-    check(opened, "open E-clock timer");
+    check(opened, AROS_CONST_STRPTR("open E-clock timer"));
     if (!opened) goto done;
     TimerBase = (APTR)request->tr_node.io_Device;
     rate = ReadEClock(&now);
-    check(rate != 0, "E-clock frequency is available");
+    check(rate != 0, AROS_CONST_STRPTR("E-clock frequency is available"));
     if (!rate) goto done;
 
-    interval(0, "sub-tick interval");
-    interval(rate / 50, "PAL frame in 16.16 seconds");
-    interval(rate / 60, "NTSC frame in 16.16 seconds");
-    interval(rate, "one second");
-    interval((UQUAD)rate * 3 / 2, "one and a half seconds");
-    interval((UQUAD)rate * 3600, "one hour");
-    interval(((UQUAD)1 << 32) + 12345, "tick difference wider than 32 bits");
+    interval(0, AROS_CONST_STRPTR("sub-tick interval"));
+    interval(rate / 50, AROS_CONST_STRPTR("PAL frame in 16.16 seconds"));
+    interval(rate / 60, AROS_CONST_STRPTR("NTSC frame in 16.16 seconds"));
+    interval(rate, AROS_CONST_STRPTR("one second"));
+    interval((UQUAD)rate * 3 / 2, AROS_CONST_STRPTR("one and a half seconds"));
+    interval((UQUAD)rate * 3600, AROS_CONST_STRPTR("one hour"));
+    interval(((UQUAD)1 << 32) + 12345, AROS_CONST_STRPTR("tick difference wider than 32 bits"));
     ReadEClock(&now);
-    interval((UQUAD)now.ev_lo + 16, "borrow across the low clock word");
-    interval(((UQUAD)rate << 16) - rate / 2, "interval immediately below saturation");
-    interval((UQUAD)rate << 16, "saturation at 65536 seconds");
-    interval((UQUAD)rate * 100000, "saturation after a longer interval");
-    interval(~(UQUAD)0 - rate, "very large unsigned difference saturates");
+    interval((UQUAD)now.ev_lo + 16, AROS_CONST_STRPTR("borrow across the low clock word"));
+    interval(((UQUAD)rate << 16) - rate / 2, AROS_CONST_STRPTR("interval immediately below saturation"));
+    interval((UQUAD)rate << 16, AROS_CONST_STRPTR("saturation at 65536 seconds"));
+    interval((UQUAD)rate * 100000, AROS_CONST_STRPTR("saturation after a longer interval"));
+    interval(~(UQUAD)0 - rate, AROS_CONST_STRPTR("very large unsigned difference saturates"));
 
     ElapsedTime(&first);
     saved = ticks(&first);
     ElapsedTime(&second);
-    check(ticks(&first) == saved, "independent contexts do not reset each other");
-    check(ticks(&second) >= saved, "new context initialized from E-clock");
+    check(ticks(&first) == saved, AROS_CONST_STRPTR("independent contexts do not reset each other"));
+    check(ticks(&second) >= saved, AROS_CONST_STRPTR("new context initialized from E-clock"));
 done:
     if (opened) CloseDevice((APTR)request);
     if (request) DeleteIORequest((APTR)request);
     if (port) DeleteMsgPort(port);
     if (LowLevelBase) CloseLibrary(LowLevelBase);
-    bug("ELAPSEDTIME TEST: %lu/%lu pass, %lu failures\n", checks - failures, checks, failures);
+    bug("ELAPSEDTIME TEST: %lu/%lu pass, %lu failures\n", (unsigned long)checks - failures, (unsigned long)checks, (unsigned long)failures);
     return failures ? 20 : 0;
 }

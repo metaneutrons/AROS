@@ -6,6 +6,7 @@
 
 #define	ASL_V38_NAMES_ONLY
 #include <aros/isoascii.h>
+#include <aros/text.h>
 #include <intuition/intuition.h>
 #include <intuition/screens.h>
 #include <intuition/intuitionbase.h>
@@ -426,7 +427,7 @@ void ask_new_font( void )
 void ask_new_screen( void )
 {
 	ULONG ModeID;
-	if((ModeID = change_screen_mode(&prefs.depth, prefs.modeid)) != INVALID_ID )
+	if((ModeID = change_screen_mode(AROS_STRPTR_BUFFER(&prefs.depth), prefs.modeid)) != (unsigned int)(INVALID_ID) )
 	{
 		prefs.modeid  = ModeID;
 		prefs.use_pub = TRUE;
@@ -499,7 +500,7 @@ void update_prefs( Project edit )
 
 	/* Makes changes effective */
 	CopyMem(&tmpprefs, &prefs, sizeof(prefs));
-	unpack_separators((STRPTR)strcpy(prefs.wordssep = WordsSep, tmpprefs.wordssep));
+	unpack_separators((STRPTR)strcpy(AROS_CHAR_BUFFER(prefs.wordssep = WordsSep), AROS_CSTR(tmpprefs.wordssep)));
 
 	/* Requires to setup the main gui? */
 	if(flags & EDIT_GUI)

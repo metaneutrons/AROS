@@ -6,6 +6,7 @@
 //
 
 #include "pmpriv.h"
+#include <aros/text.h>
 
 //
 // Generic PM_Window graphics
@@ -129,7 +130,8 @@ ULONG PM_RenderCheckMark(struct PM_Window *a, struct PopupMenu *pm, BOOL Selecte
 
 int PM_NewDrawItem(struct PM_Window *a, struct PopupMenu *pm, BOOL Selected, BOOL Disabled)
 {
-	ULONG style, xoff;
+        ULONG style;
+    LONG xoff;
 	STRPTR pmtitle=pm->Title;
 
 	if(pm->Flags&NPM_HIDDEN) return 0;
@@ -264,7 +266,7 @@ int PM_NewDrawItem(struct PM_Window *a, struct PopupMenu *pm, BOOL Selected, BOO
         if(pm->Flags&NPM_CENTERED) {
                 int offs, tw;
 
-                tw=TextLength(a->RPort,pmtitle,strlen(pmtitle));
+                tw=TextLength(a->RPort,pmtitle,strlen(AROS_CSTR(pmtitle)));
                 offs=pm->Width/2-tw/2;
 
                 if(xoff<offs) xoff=offs;
@@ -273,49 +275,49 @@ int PM_NewDrawItem(struct PM_Window *a, struct PopupMenu *pm, BOOL Selected, BOO
     if((pm->Flags&NPM_DISABLED || Disabled) && !PM_Prefs->pmp_SeparatorBar) {
                 SetAPen(a->RPort, BGSHINE(a->p));
                 PM_Move(a, pm->Left+xoff+1, YPosText(a, pm)+1);
-                if(pmtitle) Text(a->RPort, pmtitle, strlen(pmtitle));
+                if(pmtitle) Text(a->RPort, pmtitle, strlen(AROS_CSTR(pmtitle)));
         } else if(pm->Flags&NPM_SHADOWED) {
                 SetAPen(a->RPort, TEXTSHADOW(a->p));
                 PM_Move(a, pm->Left+xoff+1, YPosText(a, pm)+1);
-                if(pmtitle) Text(a->RPort, pmtitle, strlen(pmtitle));
+                if(pmtitle) Text(a->RPort, pmtitle, strlen(AROS_CSTR(pmtitle)));
         } else if(pm->Flags&NPM_OUTLINED) {
         if(pmtitle) {
                     SetAPen(a->RPort, TEXTOUTLINE(a->p));
                     PM_Move(a, pm->Left+xoff-1, YPosText(a, pm)-1);
-                    Text(a->RPort, pmtitle, strlen(pmtitle));
+                    Text(a->RPort, pmtitle, strlen(AROS_CSTR(pmtitle)));
                     PM_Move(a, pm->Left+xoff+1, YPosText(a, pm)+1);
-                    Text(a->RPort, pmtitle, strlen(pmtitle));
+                    Text(a->RPort, pmtitle, strlen(AROS_CSTR(pmtitle)));
                     PM_Move(a, pm->Left+xoff+1, YPosText(a, pm)-1);
-                    Text(a->RPort, pmtitle, strlen(pmtitle));
+                    Text(a->RPort, pmtitle, strlen(AROS_CSTR(pmtitle)));
                     PM_Move(a, pm->Left+xoff-1, YPosText(a, pm)+1);
-                    Text(a->RPort, pmtitle, strlen(pmtitle));
+                    Text(a->RPort, pmtitle, strlen(AROS_CSTR(pmtitle)));
                     PM_Move(a, pm->Left+xoff-1, YPosText(a, pm)+1);
-                    Text(a->RPort, pmtitle, strlen(pmtitle));
+                    Text(a->RPort, pmtitle, strlen(AROS_CSTR(pmtitle)));
                     PM_Move(a, pm->Left+xoff+1, YPosText(a, pm));
-                    Text(a->RPort, pmtitle, strlen(pmtitle));
+                    Text(a->RPort, pmtitle, strlen(AROS_CSTR(pmtitle)));
                     PM_Move(a, pm->Left+xoff-1, YPosText(a, pm));
-                    Text(a->RPort, pmtitle, strlen(pmtitle));
+                    Text(a->RPort, pmtitle, strlen(AROS_CSTR(pmtitle)));
                     PM_Move(a, pm->Left+xoff, YPosText(a, pm)+1);
-                    Text(a->RPort, pmtitle, strlen(pmtitle));
+                    Text(a->RPort, pmtitle, strlen(AROS_CSTR(pmtitle)));
                     PM_Move(a, pm->Left+xoff, YPosText(a, pm)-1);
-                    Text(a->RPort, pmtitle, strlen(pmtitle));
+                    Text(a->RPort, pmtitle, strlen(AROS_CSTR(pmtitle)));
         }
         } else if(pm->Flags&NPM_EMBOSSED) {
         if(pmtitle) {
                     SetAPen(a->RPort, SHINE(a->p));
                     PM_Move(a, pm->Left+xoff-1, YPosText(a, pm)-1);
-                    Text(a->RPort, pmtitle, strlen(pmtitle));
+                    Text(a->RPort, pmtitle, strlen(AROS_CSTR(pmtitle)));
                     PM_Move(a, pm->Left+xoff-1, YPosText(a, pm));
-                    Text(a->RPort, pmtitle, strlen(pmtitle));
+                    Text(a->RPort, pmtitle, strlen(AROS_CSTR(pmtitle)));
                     PM_Move(a, pm->Left+xoff, YPosText(a, pm)-1);
-                    Text(a->RPort, pmtitle, strlen(pmtitle));
+                    Text(a->RPort, pmtitle, strlen(AROS_CSTR(pmtitle)));
                     SetAPen(a->RPort, SHADOW(a->p));
                     PM_Move(a, pm->Left+xoff+1, YPosText(a, pm)+1);
-                    Text(a->RPort, pmtitle, strlen(pmtitle));
+                    Text(a->RPort, pmtitle, strlen(AROS_CSTR(pmtitle)));
                     PM_Move(a, pm->Left+xoff+1, YPosText(a, pm));
-                    Text(a->RPort, pmtitle, strlen(pmtitle));
+                    Text(a->RPort, pmtitle, strlen(AROS_CSTR(pmtitle)));
                     PM_Move(a, pm->Left+xoff, YPosText(a, pm)+1);
-                    Text(a->RPort, pmtitle, strlen(pmtitle));
+                    Text(a->RPort, pmtitle, strlen(AROS_CSTR(pmtitle)));
         }
         }
 
@@ -353,7 +355,7 @@ int PM_NewDrawItem(struct PM_Window *a, struct PopupMenu *pm, BOOL Selected, BOO
 
         PM_Move(a, pm->Left+xoff, YPosText(a, pm));
 	if((pm->Flags&NPM_DISABLED || Disabled) && !PM_Prefs->pmp_SeparatorBar) SetAPen(a->RPort, BGSHADOW(a->p));   // Set text colour to 'bgminus' if disabled
-        if(pmtitle) Text(a->RPort, pmtitle, strlen(pmtitle));
+        if(pmtitle) Text(a->RPort, pmtitle, strlen(AROS_CSTR(pmtitle)));
 
     if(PM_Prefs->pmp_SelItemBorder && Selected) {
         if(PM_Prefs->pmp_MenuBorder==MAGIC_FRAME) {

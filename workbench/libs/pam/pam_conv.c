@@ -6,6 +6,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <string.h>
@@ -99,13 +100,13 @@ static LONG ConsoleConv(struct PamBase *PamBase, struct PamHandle *h, LONG nmsg,
                 Flush(h->Output);
             }
             memset(buf, 0, sizeof(buf));
-            ok = ReadLine(PamBase, h->Input, h->Output, buf, sizeof(buf), msgs[i]->msg_style == PAM_PROMPT_ECHO_ON);
+            ok = ReadLine(PamBase, h->Input, h->Output, AROS_STRPTR_BUFFER(buf), sizeof(buf), msgs[i]->msg_style == PAM_PROMPT_ECHO_ON);
             if (!ok)
             {
                 memset(buf, 0, sizeof(buf));
                 return PAM_CONV_ERR;
             }
-            resp[i].resp = PamStrDup(PamBase, buf);
+            resp[i].resp = PamStrDup(PamBase, AROS_CONST_STRPTR(buf));
             memset(buf, 0, sizeof(buf));
             if (!resp[i].resp)
                 return PAM_BUF_ERR;
@@ -123,9 +124,9 @@ static LONG ConsoleConv(struct PamBase *PamBase, struct PamHandle *h, LONG nmsg,
             /* repeated while a token is waited for: a line per change */
             if (!msgs[i]->msg)
                 h->StatusShown[0] = '\0';
-            else if (strcmp(msgs[i]->msg, h->StatusShown))
+            else if (strcmp(AROS_CSTR(msgs[i]->msg), h->StatusShown))
             {
-                strncpy(h->StatusShown, msgs[i]->msg, sizeof(h->StatusShown) - 1);
+                strncpy(h->StatusShown, AROS_CSTR(msgs[i]->msg), sizeof(h->StatusShown) - 1);
                 if (h->Output)
                 {
                     FPuts(h->Output, msgs[i]->msg);
@@ -347,10 +348,10 @@ static LONG AskOne(struct PamBase *PamBase, struct PamHandle *h, LONG style, CON
             /* A new password is typed blind: ask for it twice */
             STRPTR again = NULL;
 
-            res = AskOne(PamBase, h, PAM_PROMPT_ECHO_OFF, "Retype new password: ", &again);
-            if (res == PAM_SUCCESS && strcmp(answer, again))
+            res = AskOne(PamBase, h, PAM_PROMPT_ECHO_OFF, AROS_CONST_STRPTR("Retype new password: "), &again);
+            if (res == PAM_SUCCESS && strcmp(AROS_CSTR(answer), AROS_CSTR(again)))
             {
-                struct pam_message m = { PAM_ERROR_MSG, "The passwords do not match." };
+                struct pam_message m = { PAM_ERROR_MSG, AROS_CONST_STRPTR("The passwords do not match.") };
                 const struct pam_message *mp = &m;
                 struct pam_response *r = NULL;
 

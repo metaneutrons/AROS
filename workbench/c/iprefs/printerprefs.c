@@ -7,6 +7,7 @@
 /*********************************************************************************************/
 
 #include "global.h"
+#include <aros/text.h>
 
 #include <aros/debug.h>
 
@@ -114,17 +115,17 @@ void PrinterPrefs_Handler(STRPTR filename)
         if (devname[0] != 0)
             name = devname;
         else if (port == PP_PARALLEL)
-            name = "parallel";
+            name = AROS_CONST_STRPTR("parallel");
         else if (port == PP_SERIAL)
-            name = "serial";
+            name = AROS_CONST_STRPTR("serial");
         else if (port != 0xff)
-            name = "printtofile";
+            name = AROS_CONST_STRPTR("printtofile");
         else
             name = NULL;
         if (name != NULL)
         {
-            len = strlen(name);
-            if (len >= 7 && strcmp(&name[len - 7], ".device") == 0)
+            len = strlen(AROS_CSTR(name));
+            if (len >= 7 && strcmp(AROS_CSTR(&name[len - 7]), ".device") == 0)
                 len -= 7;
             if (len < sizeof(prefs.PrtDevName))
             {

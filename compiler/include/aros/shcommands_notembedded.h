@@ -1,9 +1,11 @@
 /*
-    Copyright (C) 1995-2003, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #ifndef SHCOMMANDS_EMBEDDED_H
 #define SHCOMMANDS_EMBEDDED_H
+
+#include <aros/text.h>
 
 #include <dos/dos.h>
 #include <dos/rdargs.h>
@@ -35,9 +37,9 @@
 #    define DEFINE_DOSBase_global
 #endif
 
-#define CALL_main(name) name##_main(__shargs, __argstr, SysBase, DOSBase)
+#define CALL_main(name) name##_main(__shargs, AROS_CHAR_BUFFER(__argstr), SysBase, DOSBase)
 #define DECLARE_main(name)                                    \
-    ULONG name##_main(IPTR *__shargs, char * __argstr,        \
+    ULONG name##_main(SIPTR *__shargs, char * __argstr,        \
                              struct ExecBase *_SysBase,       \
                              struct DosLibrary *_DOSBase)
 #define DEFINE_main(name) DECLARE_main(name)
@@ -46,11 +48,20 @@
 #define SHArgLine() __argstr
 
 #define __SHA_ENUM(type, abbr, name, modf, def, help) SHA_##name
-#define __SHA_DEF(type, abbr, name, modf, def, help) (IPTR)(def)
+#define __SHA_DEF(type, abbr, name, modf, def, help) (SIPTR)(def)
 #define __SHA_OPT(type, abbr, name, modf, def, help) \
      stringify(abbr) stringify(name) stringify(modf)
+#if defined(__cplusplus) && __cplusplus < 201103L
+#define __AROS_CHECK_SH_SLOT(t) enum { t##_fits = 1 / (sizeof(t) <= sizeof(SIPTR)) }
+#elif defined(__cplusplus)
+#define __AROS_CHECK_SH_SLOT(t) static_assert(sizeof(t) <= sizeof(SIPTR), "Shell argument exceeds slot size")
+#else
+#define __AROS_CHECK_SH_SLOT(t) _Static_assert(sizeof(t) <= sizeof(SIPTR), "Shell argument exceeds slot size")
+#endif
+
 #define __SHA_TYPEDEF(type, abbr, name, modf, def, help) \
-     typedef type SHA_##name##_type
+     typedef type SHA_##name##_type; \
+     __AROS_CHECK_SH_SLOT(SHA_##name##_type)
 
 
 #define __AROS_SH_ARGS(name, version, numargs, defl, templ, help)             \
@@ -66,7 +77,7 @@ __startup static AROS_PROCH(_entry, __argstr, argsize, SysBase)               \
     DEFINE_DOSBase_local                                                      \
                                                                               \
     LONG __retcode = RETURN_FAIL;                                             \
-    IPTR __shargs[numargs] = defl;                                            \
+    SIPTR __shargs[numargs] = defl;                                            \
     struct RDArgs *__rda  = NULL;                                             \
     struct RDArgs *__rda2 = NULL;                                             \
                                                                               \
@@ -88,7 +99,7 @@ __startup static AROS_PROCH(_entry, __argstr, argsize, SysBase)               \
             PrintFault(IoErr(), stringify(name));                             \
             goto __exit;                                                      \
         }                                                                     \
-        __rda2->RDA_ExtHelp = help;                                           \
+        __rda2->RDA_ExtHelp = (UBYTE *)(help);                                           \
     }                                                                         \
                                                                               \
     __rda = ReadArgs(templ, __shargs, __rda2);                                \
