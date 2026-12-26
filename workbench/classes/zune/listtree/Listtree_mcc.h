@@ -108,8 +108,8 @@
 #define MUIV_Listtree_TestPos_Result_Flags_Sorted    4
 
 
-#define TNF_OPEN   (1<<00)
-#define TNF_LIST   (1<<01)
+#define TNF_OPEN   (1<<0)
+#define TNF_LIST   (1<<1)
 
 /*** Methods ****************************************************************/
 #define MUIM_Listtree_FindName             (MUIB_MUI|0x0002003c)
