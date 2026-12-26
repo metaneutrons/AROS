@@ -6,7 +6,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define P4_BOARD_UPDATE_CHUNK_SIZE 238u
+/* The C6 rejects a first write shorter than its 288-byte image description. */
+#define P4_BOARD_UPDATE_CHUNK_SIZE 1400u
 /* Matches the smallest source OTA slot; target layout remains a separate gate. */
 #define P4_BOARD_UPDATE_MAX_IMAGE_SIZE UINT32_C(1572864)
 #define P4_BOARD_UPDATE_NO_FAILED_CHUNK UINT32_MAX
@@ -38,7 +39,11 @@ enum p4_board_update_status {
     P4_BOARD_UPDATE_POSTBOOT_FAILED,
     P4_BOARD_UPDATE_INSTALLED,
     P4_BOARD_UPDATE_BUDGET_EXPIRED,
-    P4_BOARD_UPDATE_CLOCK_FAILED
+    P4_BOARD_UPDATE_CLOCK_FAILED,
+    /* The image is written and verified by the target, but the target
+     * refused to select it, or its answer is missing. */
+    P4_BOARD_UPDATE_ACTIVATE_REJECTED,
+    P4_BOARD_UPDATE_ACTIVATE_UNKNOWN
 };
 
 enum p4_board_update_budget_error {
@@ -64,13 +69,14 @@ enum p4_board_update_finish_mode {
     P4_BOARD_UPDATE_FINISH_WAIT_REBOOT
 };
 
-/* These are trusted caller attestations from manifest/inspection work. The
- * engine does not parse manifests, authenticate images, or compute a digest. */
+/* Trusted caller statements, each exactly 1. The engine does not parse or
+ * authenticate the image. risk_accepted is an explicit decision of the
+ * operator for this one update: it does NOT state that an independent way to
+ * restore the target has been verified. */
 struct p4_board_update_gates {
-    uint8_t manifest_accepted;
-    uint8_t inspection_passed;
-    uint8_t recovery_verified;
+    uint8_t image_checked;
     uint8_t target_compatible;
+    uint8_t risk_accepted;
 };
 
 /* read() returns zero on success and sets actual_size to the exact number of
@@ -129,6 +135,12 @@ struct p4_board_update_ops {
     enum p4_board_update_call_result (*end)(void *context,
                                             int32_t *remote_status,
                                             uint32_t timeout_us);
+    /* Called once, only after an acknowledged END. Selects the written image
+     * and restarts the target. Firmware that already does both on END may
+     * reject this request or not answer it at all. */
+    enum p4_board_update_call_result (*activate)(void *context,
+                                                 int32_t *remote_status,
+                                                 uint32_t timeout_us);
 };
 
 struct p4_board_update_plan {
@@ -151,7 +163,7 @@ struct p4_board_update_plan {
  * they do not mean that normal radio traffic has been resumed. If the clock
  * fails or the total deadline expires before handoff, finish_mode is still
  * selected but lease_release_called remains0 and lease_release_status is -1.
- * A late verified END acknowledgement remains WAIT_REBOOT, not installed;
+ * A late verified acknowledgement remains WAIT_REBOOT, not installed;
  * budget_error and unconfirmed handoff prevent postboot confirmation. */
 struct p4_board_update_result {
     enum p4_board_update_status status;
@@ -170,6 +182,8 @@ struct p4_board_update_result {
     uint8_t lease_release_called;
     uint8_t begin_attempted;
     uint8_t end_attempted;
+    uint8_t end_acknowledged;
+    uint8_t activate_attempted;
 };
 
 /* The input plan, callback contexts and scratch must remain valid throughout

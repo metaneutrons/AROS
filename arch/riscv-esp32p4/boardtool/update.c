@@ -101,15 +101,14 @@ static int plan_is_valid(const struct p4_board_update_plan *plan)
            plan->ops.acquire_maintenance &&
            plan->ops.finish_maintenance && plan->ops.revalidate_source &&
            plan->ops.is_cancelled && plan->ops.begin && plan->ops.write &&
-           plan->ops.end;
+           plan->ops.end && plan->ops.activate;
 }
 
 static int gates_pass(const struct p4_board_update_gates *gates)
 {
-    return gates->manifest_accepted == 1u &&
-           gates->inspection_passed == 1u &&
-           gates->recovery_verified == 1u &&
-           gates->target_compatible == 1u;
+    return gates->image_checked == 1u &&
+           gates->target_compatible == 1u &&
+           gates->risk_accepted == 1u;
 }
 
 struct update_budget {
@@ -163,7 +162,7 @@ static void finish_lease(const struct p4_board_update_plan *plan,
         result->finish_mode = P4_BOARD_UPDATE_FINISH_NO_BEGIN;
     else if (!result->end_attempted)
         result->finish_mode = P4_BOARD_UPDATE_FINISH_INCOMPLETE;
-    else if (result->status == P4_BOARD_UPDATE_WAIT_REBOOT)
+    else if (result->end_acknowledged)
         result->finish_mode = P4_BOARD_UPDATE_FINISH_WAIT_REBOOT;
     else
         result->finish_mode = P4_BOARD_UPDATE_FINISH_COMMIT_UNKNOWN;
@@ -273,6 +272,8 @@ p4_board_update_run(const struct p4_board_update_plan *plan,
     result->lease_release_called = 0u;
     result->begin_attempted = 0u;
     result->end_attempted = 0u;
+    result->end_acknowledged = 0u;
+    result->activate_attempted = 0u;
 
     if (!plan_is_valid(plan))
         return result->status;
@@ -423,6 +424,28 @@ p4_board_update_run(const struct p4_board_update_plan *plan,
             result->callback_status != 0)
             return finish(plan, result, &budget, P4_BOARD_UPDATE_END_COMMIT_UNKNOWN);
     }
+    result->end_acknowledged = 1u;
+
+    /* The image is complete and verified on the target. A cancellation has
+     * no safe meaning any more, so only the budget can stop the last step. */
+    timeout = budget_left(plan, result, &budget, 0);
+    if (!timeout)
+        return finish(plan, result, &budget, budget_status(result));
+    result->activate_attempted = 1u;
+    result->callback_status = 0;
+    {
+        enum p4_board_update_call_result call_result =
+            plan->ops.activate(plan->ops.context, &result->callback_status,
+                               timeout);
+        (void)budget_left(plan, result, &budget, 0);
+        if (call_result != P4_BOARD_UPDATE_CALL_ACKNOWLEDGED ||
+            result->callback_status != 0) {
+            status = call_result == P4_BOARD_UPDATE_CALL_REJECTED
+                         ? P4_BOARD_UPDATE_ACTIVATE_REJECTED
+                         : P4_BOARD_UPDATE_ACTIVATE_UNKNOWN;
+            return finish(plan, result, &budget, status);
+        }
+    }
 
     return finish(plan, result, &budget, P4_BOARD_UPDATE_WAIT_REBOOT);
 }
@@ -438,6 +461,7 @@ int p4_board_update_confirm_postboot(struct p4_board_update_result *result,
         result->budget_error != P4_BOARD_UPDATE_BUDGET_OK ||
         result->finish_mode != P4_BOARD_UPDATE_FINISH_WAIT_REBOOT ||
         result->begin_attempted != 1u || result->end_attempted != 1u ||
+        result->end_acknowledged != 1u || result->activate_attempted != 1u ||
         result->image_size == 0u ||
         result->image_size > P4_BOARD_UPDATE_MAX_IMAGE_SIZE ||
         result->total_chunks != chunks_for_size(result->image_size) ||
