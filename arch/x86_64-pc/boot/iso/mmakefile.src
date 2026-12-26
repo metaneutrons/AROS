@@ -69,6 +69,10 @@ ISOOPTIONS+=--xorriso="$(XORRISO)" \
                 -allow-leading-dots \
                 -iso-level 4 \
                 -sysid "AROS-${AROS_TARGET_CPU}-${AROS_TARGET_ARCH}" -l -J -r
+# grub-mkrescue puts a second set of EFI loaders into efi/boot. On FAT that is
+# the same directory as efi/BOOT, which has the loaders built by AROS. The boot
+# image efi.img keeps its own copy.
+ISOEDIT=-- -rm_r /efi/boot --
 else
 ISOCMD=mkisofs -f
 ISOOPTIONS=-b $(BOOTLOADER_ELTORITO_REL) \
@@ -118,7 +122,7 @@ else ifeq ($(BOOTLOADER_USMKRESCUE),yes)
 	$(Q)$(ISOCMD) \
                 -o $@.grub \
                 $(ISOOPTIONS) \
-                $(AROSDIR)
+                $(AROSDIR) $(ISOEDIT)
 	$(Q)sh "$(SRCDIR)/$(CURDIR)/partition-iso.sh" "$(XORRISO)" "$@.grub" "$@" \
                 "$(TOOLDIR)/lib/grub/i386-pc/boot_hybrid.img"
 	$(Q)$(RM) "$@.grub"
