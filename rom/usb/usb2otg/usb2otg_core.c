@@ -66,21 +66,16 @@ struct Unit * FNAME_DEV(OpenUnit)(struct IOUsbHWReq *ioreq,
             usb2otg_wait_reset_bit_clear(USB2OTG_RESET_CORESOFT, 1000000,
                 "Init: Core soft reset");
             /* Wait for internal logic to settle after core reset */
-            {
-                volatile int i;
-                for (i = 0; i < 100000; i++)
-                    asm volatile("yield\n");
-            }
+            usb2otg_plat_delay(USB2OTG_RESET_SETTLE_US);
 
             /*
              * Step 2: Re-enable DMA + global IRQs (cleared by core reset).
              * NPTxFEmpLvl=1 → NPTXFEMP only fires when fully drained, so
              * OUT-arming code doesn't queue while stale data is in FIFO.
              */
-            /* As at device init (and dwc2 on BCM2835): wait for AXI writes */
             otg_RegVal = rd32le(USB2OTG_AHB) & ~0x1f;
             otg_RegVal |= USB2OTG_AHB_DMAENABLE
-                        | USB2OTG_AHB_WAITFORAXIWRITES
+                        | usb2otg_platform.pl_AHBConfig
                         | USB2OTG_AHB_INTENABLE
                         | USB2OTG_AHB_TRANSFEREMPTYLEVEL;  /* NPTxFEmpLvl = fully empty */
             wr32le(USB2OTG_AHB, otg_RegVal);
@@ -89,12 +84,8 @@ struct Unit * FNAME_DEV(OpenUnit)(struct IOUsbHWReq *ioreq,
             saved_gusbcfg &= ~USB2OTG_USB_FORCE_DEV_MODE;
             saved_gusbcfg |= USB2OTG_USB_FORCE_HOST_MODE;
             wr32le(USB2OTG_USB, saved_gusbcfg);
-            /* 25 ms for mode switch — ~30M NOPs on 1.2 GHz Cortex-A53. */
-            {
-                volatile int i;
-                for (i = 0; i < 30000000; i++)
-                    asm volatile("yield\n");
-            }
+            usb2otg_plat_core_reset();
+            usb2otg_plat_delay(USB2OTG_HOSTMODE_SETTLE_US);
 
             /* Step 4: Configure HOSTCFG (FSLSPCLKSEL) after core reset. */
             otg_RegVal = rd32le(USB2OTG_HARDWARE2);
@@ -213,7 +204,7 @@ struct Unit * FNAME_DEV(OpenUnit)(struct IOUsbHWReq *ioreq,
                     {
                         int timeout = 100000;
                         while ((rd32le(USB2OTG_CHANNEL_REG(chan, CHARBASE)) & USB2OTG_HOSTCHAR_ENABLE) && --timeout > 0)
-                            asm volatile("yield\n");
+                            usb2otg_relax();
                         if (timeout == 0)
                             bug("[USB2OTG] Init: Channel #%d halt timed out!\n", chan);
                     }

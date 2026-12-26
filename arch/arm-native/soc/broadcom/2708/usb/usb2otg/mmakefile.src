@@ -1,0 +1,27 @@
+
+include $(SRCDIR)/config/aros.cfg
+
+USER_INCLUDES := -I$(SRCDIR)/rom/usb/usb2otg
+
+BCM2708USB2OTGFILES := usb2otg_bcm2708
+
+#MM- kernel-usb-usb2otg-raspi-arm : kernel-openfirmware-includes kernel-mbox-bcm2708-includes
+#MM- kernel-usb-usb2otg-raspi-armeb : kernel-openfirmware-includes kernel-mbox-bcm2708-includes
+#MM- kernel-usb-usb2otg-raspi-aarch64 : kernel-openfirmware-includes kernel-mbox-bcm2708-includes
+
+%build_archspecific \
+  mainmmake=kernel-usb-usb2otg maindir=rom/usb/usb2otg \
+  arch=raspi-arm modname=usb2otg \
+  files="$(BCM2708USB2OTGFILES)"
+
+%build_archspecific \
+  mainmmake=kernel-usb-usb2otg maindir=rom/usb/usb2otg \
+  arch=raspi-armeb modname=usb2otg \
+  files="$(BCM2708USB2OTGFILES)"
+
+%build_archspecific \
+  mainmmake=kernel-usb-usb2otg maindir=rom/usb/usb2otg \
+  arch=raspi-aarch64 modname=usb2otg \
+  files="$(BCM2708USB2OTGFILES)"
+
+%common

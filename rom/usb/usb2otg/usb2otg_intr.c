@@ -9,9 +9,6 @@
 #include <proto/exec.h>
 #include <proto/kernel.h>
 #include <proto/utility.h>
-#include <proto/mbox.h>
-
-#include <hardware/videocore.h>
 
 #include "usb2otg_intern.h"
 
@@ -128,7 +125,7 @@ static void usb2otg_halt_channel_preserve_char(struct USB2OTGUnit *unit, int cha
         int timeout = 200000;
         while ((rd32le(USB2OTG_CHANNEL_REG(chan, CHARBASE)) & USB2OTG_HOSTCHAR_ENABLE)
                && --timeout > 0)
-            asm volatile("yield\n");
+            usb2otg_relax();
         if (timeout <= 0)
         {
             int other;
@@ -166,7 +163,7 @@ static void usb2otg_halt_channel_preserve_char(struct USB2OTGUnit *unit, int cha
                 int t = 10000;
                 while ((rd32le(USB2OTG_RESET) & USB2OTG_RESET_TXFIFOFLUSH)
                        && --t > 0)
-                    asm volatile("yield\n");
+                    usb2otg_relax();
                 if (t <= 0)
                     HALT_SNAP(chan, "flush-self-timeout");
             }
@@ -176,7 +173,7 @@ static void usb2otg_halt_channel_preserve_char(struct USB2OTGUnit *unit, int cha
             timeout = 200000;
             while ((rd32le(USB2OTG_CHANNEL_REG(chan, CHARBASE)) & USB2OTG_HOSTCHAR_ENABLE)
                    && --timeout > 0)
-                asm volatile("yield\n");
+                usb2otg_relax();
             if (timeout <= 0)
             {
                 HALT_SNAP(chan, "stuck-after-flush");
@@ -226,13 +223,13 @@ static inline void usb2otg_post_halt_bulk_out_settle(void)
             int t = 10000;
             while ((rd32le(USB2OTG_RESET) & USB2OTG_RESET_TXFIFOFLUSH)
                    && --t > 0)
-                asm volatile("yield\n");
+                usb2otg_relax();
         }
     }
     {
         int t = 1200000;
         while (--t > 0)
-            asm volatile("yield\n");
+            usb2otg_relax();
     }
 }
 
@@ -312,7 +309,7 @@ static void usb2otg_recover_periodic_queue(struct USB2OTGUnit *USBUnit)
     {
         int t = 10000;
         while ((rd32le(USB2OTG_RESET) & USB2OTG_RESET_TXFIFOFLUSH) && --t > 0)
-            asm volatile("yield\n");
+            usb2otg_relax();
     }
 
     bug("[USB2OTG] PTXQ-RECOVERY: done HPTX %08x -> %08x\n",
@@ -347,16 +344,12 @@ static BOOL usb2otg_core_reset_recover(struct USB2OTGUnit *USBUnit, int wedged_c
     wr32le(USB2OTG_RESET, USB2OTG_RESET_CORESOFT);
     usb2otg_wait_reset_bit_clear(USB2OTG_RESET_CORESOFT, 1000000,
         "WEDGE-RECOVERY: core soft reset");
-    {
-        volatile int i;
-        for (i = 0; i < 100000; i++)
-            asm volatile("yield\n");
-    }
+    usb2otg_plat_delay(USB2OTG_RESET_SETTLE_US);
 
     /* AHB: DMA + global IRQs (cleared by core reset). */
     regval = rd32le(USB2OTG_AHB) & ~0x1f;
     regval |= USB2OTG_AHB_DMAENABLE
-            | USB2OTG_AHB_WAITFORAXIWRITES
+            | usb2otg_platform.pl_AHBConfig
             | USB2OTG_AHB_INTENABLE
             | USB2OTG_AHB_TRANSFEREMPTYLEVEL;
     wr32le(USB2OTG_AHB, regval);
@@ -365,11 +358,8 @@ static BOOL usb2otg_core_reset_recover(struct USB2OTGUnit *USBUnit, int wedged_c
     saved_gusbcfg &= ~USB2OTG_USB_FORCE_DEV_MODE;
     saved_gusbcfg |= USB2OTG_USB_FORCE_HOST_MODE;
     wr32le(USB2OTG_USB, saved_gusbcfg);
-    {
-        volatile int i;
-        for (i = 0; i < 30000000; i++)   /* ~25 ms mode switch */
-            asm volatile("yield\n");
-    }
+    usb2otg_plat_core_reset();
+    usb2otg_plat_delay(USB2OTG_HOSTMODE_SETTLE_US);
 
     /* Host clock select — same decision tree as OpenUnit. */
     regval = rd32le(USB2OTG_HARDWARE2);
@@ -425,7 +415,7 @@ static BOOL usb2otg_core_reset_recover(struct USB2OTGUnit *USBUnit, int wedged_c
         wr32le(USB2OTG_CHANNEL_REG(chan, CHARBASE), regval);
         while ((rd32le(USB2OTG_CHANNEL_REG(chan, CHARBASE)) & USB2OTG_HOSTCHAR_ENABLE)
                && --timeout > 0)
-            asm volatile("yield\n");
+            usb2otg_relax();
         wr32le(USB2OTG_CHANNEL_REG(chan, INTR), USB2OTG_INTR_CLEAR_ALL);
     }
     usb2otg_iso_reset(USBUnit);
@@ -487,7 +477,7 @@ static void usb2otg_escalate_hw_reset(struct USB2OTGUnit *USBUnit, int wedged_ch
     /* Wait for AHB master to idle before asserting reset, per DWC2 spec. */
     t = 100000;
     while (!(rd32le(USB2OTG_RESET) & (1UL << 31)) && --t > 0)
-        asm volatile("yield\n");
+        usb2otg_relax();
     if (t <= 0)
         bug("[USB2OTG] WEDGE-RECOVERY: AHB never idled before HCLKSOFT RESET=%08x\n",
             rd32le(USB2OTG_RESET));
@@ -497,7 +487,7 @@ static void usb2otg_escalate_hw_reset(struct USB2OTGUnit *USBUnit, int wedged_ch
 
     t = 200000;
     while ((rd32le(USB2OTG_RESET) & USB2OTG_RESET_HCLKSOFT) && --t > 0)
-        asm volatile("yield\n");
+        usb2otg_relax();
 
     char_after = rd32le(USB2OTG_CHANNEL_REG(wedged_chan, CHARBASE));
     if (char_after & USB2OTG_HOSTCHAR_ENABLE)
@@ -578,43 +568,6 @@ static void usb2otg_escalate_hw_reset(struct USB2OTGUnit *USBUnit, int wedged_ch
     bug("[USB2OTG] WEDGE-RECOVERY: done, %d in-flight request(s) re-queued\n", requeued);
 
     usb2otg_quar_log_release(USBUnit, quar_before, "hw-reset");
-}
-
-/*
- * Set the VideoCore power state of the USB HCD block. Mirrors the
- * boot-time power-on in usb2otg_device.c. Task context only (MBoxCall
- * busy-waits on the firmware).
- */
-static BOOL usb2otg_set_usb_power(BOOL on)
-{
-    void *MBoxBase = OpenResource("mbox.resource");
-    ULONG *raw, *msg;
-    BOOL ok = FALSE;
-
-    if (MBoxBase == NULL)
-        return FALSE;
-
-    /* MBoxCall invalidates the reply a whole cache line at a time, so the
-     * message must own its 64-byte line exclusively. */
-    raw = AllocVec(64 + 63, MEMF_CLEAR);
-    if (raw == NULL)
-        return FALSE;
-    msg = (ULONG *)(((IPTR)raw + 63) & ~63);
-
-    msg[0] = AROS_LE2LONG(8 * sizeof(ULONG));
-    msg[1] = AROS_LE2LONG(VCTAG_REQ);
-    msg[2] = AROS_LE2LONG(VCTAG_SETPOWER);
-    msg[3] = AROS_LE2LONG(8);
-    msg[4] = AROS_LE2LONG(0);
-    msg[5] = AROS_LE2LONG(VCPOWER_USBHCD);
-    msg[6] = AROS_LE2LONG((on ? VCPOWER_STATE_ON : 0) | VCPOWER_STATE_WAIT);
-    msg[7] = 0;
-
-    if (MBoxCall((void *)VCMB_BASE, VCMB_PROPCHAN, msg) == msg)
-        ok = ((AROS_LE2LONG(msg[6]) & 1) == (ULONG)(on ? 1 : 0));
-
-    FreeVec(raw);
-    return ok;
 }
 
 /*
@@ -704,7 +657,7 @@ void usb2otg_exorcise_channel(int chan)
 
     while ((rd32le(USB2OTG_CHANNEL_REG(chan, CHARBASE)) &
             USB2OTG_HOSTCHAR_ENABLE) && --spin > 0)
-        asm volatile("yield\n");
+        usb2otg_relax();
 
     wr32le(USB2OTG_CHANNEL_REG(chan, INTR), 0xffffffff);
     wr32le(USB2OTG_CHANNEL_REG(chan, SPLITCTRL), 0);
@@ -823,12 +776,12 @@ static inline void usb2otg_bulk_advance_pktcnt(
 
         if (hc->hc_OrigBuffer != NULL && hc->hc_BounceDir == 1)
         {
-            CacheClearE(USBUnit->hu_BounceBuf[chan], got, CACRF_InvalidateD);
+            usb2otg_dma_invalidate(USBUnit->hu_BounceBuf[chan], got);
             CopyMem(USBUnit->hu_BounceBuf[chan], hc->hc_OrigBuffer, got);
             hc->hc_OrigBuffer = NULL;
         }
         else if (req->iouh_Data != NULL)
-            CacheClearE((UBYTE *)req->iouh_Data + req->iouh_Actual, got, CACRF_InvalidateD);
+            usb2otg_dma_invalidate((UBYTE *)req->iouh_Data + req->iouh_Actual, got);
         req->iouh_Actual += got;
         USBUnit->hu_PIDBits[req->iouh_DevAddr] &= ~(3 << (2 * req->iouh_Endpoint));
         USBUnit->hu_PIDBits[req->iouh_DevAddr] |= ((tsize >> 29) & 3) << (2 * req->iouh_Endpoint);
@@ -2700,7 +2653,7 @@ void FNAME_DEV(GlobalIRQHandler)(struct USB2OTGUnit *USBUnit, struct ExecBase *S
                                                 while ((rd32le(USB2OTG_RESET)
                                                         & USB2OTG_RESET_TXFIFOFLUSH)
                                                        && --timeout > 0)
-                                                    asm volatile("yield\n");
+                                                    usb2otg_relax();
                                             }
                                             {
                                                 USBUnit->hu_LogFlushCount++;
@@ -3526,7 +3479,7 @@ static BOOL usb2otg_process_naktimeout(struct USB2OTGUnit *otg_Unit)
                         /* Belt-and-braces second halt wait (~200 µs). */
                         int timeout = 200000;
                         while ((rd32le(USB2OTG_CHANNEL_REG(chan, CHARBASE)) & USB2OTG_HOSTCHAR_ENABLE) && --timeout > 0)
-                            asm volatile("yield\n");
+                            usb2otg_relax();
                     }
 
                     /* If CHENA still stuck after full flush → escalate to HCLKSOFT. */
@@ -3885,13 +3838,13 @@ static BOOL usb2otg_process_naktimeout(struct USB2OTGUnit *otg_Unit)
     {
         case 10: /* power-cycle the USB block — cold-boot equivalence */
         {
-            bug("[USB2OTG:RECOVER] power-cycling USB block via mailbox\n");
+            bug("[USB2OTG:RECOVER] power-cycling USB block\n");
             /* IRQ blackout for the OFF window + reinit (~30-40 ms):
              * the IRQ handler must not touch a powered-down block. */
             Disable();
-            if (!usb2otg_set_usb_power(FALSE))
+            if (!usb2otg_plat_power(FALSE))
                 bug("[USB2OTG:RECOVER] power OFF failed\n");
-            if (!usb2otg_set_usb_power(TRUE))
+            if (!usb2otg_plat_power(TRUE))
                 bug("[USB2OTG:RECOVER] power ON failed\n");
             usb2otg_core_reset_recover(otg_Unit, 0);
             Enable();
