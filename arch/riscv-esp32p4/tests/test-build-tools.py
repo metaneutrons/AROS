@@ -5,6 +5,7 @@ import csv
 import importlib.util
 import io
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -56,6 +57,14 @@ class BuildProfileTests(unittest.TestCase):
             self.assertEqual(self.invoke(build, "ab"), 0)
             self.assertNotEqual(self.invoke(build, "ab", "--flash-mib", "32"), 0)
 
+    def test_panel_selection_is_part_of_build_identity(self):
+        for first, second in [("auto", "board"), ("board", "auto")]:
+            with tempfile.TemporaryDirectory() as temporary:
+                build = Path(temporary)
+                self.assertEqual(self.invoke(build, "ab", "--panel", first), 0)
+                self.assertNotEqual(self.invoke(build, "ab", "--panel", second), 0)
+                self.assertNotEqual(self.invoke(build, "ab", "--panel", "wrong"), 0)
+
     def test_ab_flash_capacity_is_part_of_build_identity(self):
         for capacity in (8, 16, 32):
             with self.subTest(capacity=capacity), tempfile.TemporaryDirectory() as temporary:
@@ -67,6 +76,40 @@ class BuildProfileTests(unittest.TestCase):
                 changed = 32 if capacity != 32 else 8
                 self.assertNotEqual(
                     self.invoke(build, "ab", "--flash-mib", str(changed)), 0)
+
+
+class GuitionTests(unittest.TestCase):
+    def make_profile(self, *settings):
+        script = """include board/board.mk
+all:
+\t@echo $(P4_BOARD) $(P4_PANEL) $(P4_BOARD_FLASH_MIB) $(P4_FLASH_LAYOUT) $(P4_WIFI) $(P4_SYSTEM_VOLUME) $(P4_BOARD_CORE_LIMIT)
+"""
+        return subprocess.run(["make", "-s", "-f", "-", *settings], cwd=ROOT,
+                              input=script, capture_output=True, text=True, check=False)
+
+    def test_distribution(self):
+        result = self.make_profile("P4_PROFILE=guition")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), BOARD + " auto 16 ab 1 sd 0x500000")
+
+    def test_conflicting_settings(self):
+        for setting in ("P4_BOARD=jc1060p470c-v1", "P4_PANEL=board",
+                        "P4_BOARD_FLASH_MIB=8", "P4_BOARD_FLASH_MIB=32",
+                        "P4_FLASH_LAYOUT=factory", "P4_WIFI=0", "P4_SYSTEM_VOLUME=flash",
+                        "P4_AB_IMAGE_LIMIT=0x600000", "P4_BOARD_CORE_LIMIT=0x600000",
+                        "P4_BOARD_FLASH_SIZE=32MB"):
+            with self.subTest(setting=setting):
+                result = self.make_profile("P4_PROFILE=guition", setting)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Guition", result.stderr)
+
+    def test_distribution_isolated_from_custom_auto_builds(self):
+        for first, second in [("guition", "custom"), ("custom", "guition")]:
+            with tempfile.TemporaryDirectory() as temporary:
+                build = Path(temporary)
+                PROFILE_TOOL.check(build, BOARD, "ab", 16, "auto", first)
+                with self.assertRaises(ValueError):
+                    PROFILE_TOOL.check(build, BOARD, "ab", 16, "auto", second)
 
 
 class OtaLayoutTests(unittest.TestCase):

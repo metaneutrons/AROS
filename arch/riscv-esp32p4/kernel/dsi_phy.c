@@ -40,6 +40,11 @@
 #include "hardware.h"
 #include "kernel_intern.h"
 
+#ifdef P4_BOARD_PANEL_JD9165
+#include "jd9165_profile.h"
+static const struct P4JD9165Profile *panel;
+#endif
+
 static unsigned long dsi_rd(unsigned long off)
 {
     return p4_r32(P4_DSI_HOST_BASE + off);
@@ -711,6 +716,58 @@ unsigned long krnP4DsiVideoStatus(void)
     return dsi_rd(P4_DSI_VID_PKT_STATUS);
 }
 
+#ifdef P4_BOARD_PANEL_JD9165
+static int jd9165_init(void)
+{
+    unsigned int i;
+    int r;
+
+    panel = jd9165_select();
+    if (!panel)
+    {
+        krnP4PutStr("[display] JD9165 unknown or inconsistent response; panel disabled\n");
+        return P4_DSI_PANEL_UNKNOWN;
+    }
+    jd9165_report(panel);
+
+    /*
+     * The JC1060P470C's JD9165BA, in its vendor driver's order: identity
+     * read (in the caller), MADCTL 0 for RGB order with no mirror, then the board's
+     * table, which already carries the pixel format, sleep-out and
+     * display-on. The probe restores page zero before MADCTL; the
+     * 0x0B 0x11 entry in the table sets two lanes.
+     */
+    {
+        static const unsigned char madctl = 0x00;
+
+        r = krnP4DsiDcsWrite(0x36, &madctl, 1);
+        if (r != P4_DSI_OK)
+            return r;
+    }
+
+    dsi_trace();                /* 2: after MADCTL */
+
+    for (i = 0; ; ++i)
+    {
+        const struct P4JD9165Cmd *c = jd9165_command(panel, i);
+
+        if (!c)
+            break;
+
+        r = krnP4DsiDcsWrite(c->cmd, c->param, c->param_bytes);
+        if (r != P4_DSI_OK)
+            return r;
+        if (c->delay_ms)
+        {
+            r = dsi_wait_ms(c->delay_ms);
+            if (r != P4_DSI_OK)
+                return r;
+        }
+    }
+    return P4_DSI_OK;
+}
+#endif
+
 /*
  * The panel's own initialisation, in the working reference's order.
  *
@@ -733,46 +790,20 @@ unsigned long krnP4DsiVideoStatus(void)
  */
 int krnP4DsiPanelInit(unsigned char *id, int *id_result)
 {
+#ifndef P4_BOARD_PANEL_JD9165
     unsigned int i;
+#endif
     int r;
 
     if (id && id_result)
         *id_result = krnP4DsiDcsRead(0x04, id, 3);
 
-    dsi_trace();                /* 1: after the only read on this path */
+    dsi_trace();                /* 1: after the standard identity read */
 
 #if defined(P4_BOARD_PANEL_JD9165)
-    /*
-     * The JC1060P470C's JD9165BA, in its vendor driver's order: identity
-     * read (above), MADCTL 0 for RGB order with no mirror, then the board's
-     * table, which already carries the pixel format, sleep-out and
-     * display-on. There is no page-unlock or lane command outside it; the
-     * 0x0B 0x11 entry in the table sets two lanes.
-     */
-    {
-        static const unsigned char madctl = 0x00;
-
-        r = krnP4DsiDcsWrite(0x36, &madctl, 1);
-        if (r != P4_DSI_OK)
-            return r;
-    }
-
-    dsi_trace();                /* 2: after MADCTL */
-
-    for (i = 0; i < P4_JD9165_INIT_COUNT; ++i)
-    {
-        const struct P4JD9165Cmd *c = &P4_JD9165_INIT[i];
-
-        r = krnP4DsiDcsWrite(c->cmd, c->param, c->param_bytes);
-        if (r != P4_DSI_OK)
-            return r;
-        if (c->delay_ms)
-        {
-            r = dsi_wait_ms(c->delay_ms);
-            if (r != P4_DSI_OK)
-                return r;
-        }
-    }
+    r = jd9165_init();
+    if (r != P4_DSI_OK)
+        return r;
 #else
     {
         static const unsigned char page_user = 0x00;
@@ -910,12 +941,19 @@ int krnP4DsiPatternOn(struct P4DsiPattern *out)
 {
     /* Pixels to host byte clocks, from the lane rate rather than a literal */
 #define SCALE(x)    P4_DSI_PX_TO_BYTECLK(x)
+#ifdef P4_BOARD_PANEL_JD9165
+    const unsigned long porch = panel->hbp;
+#else
+    const unsigned long porch = P4_BOARD_PANEL_HBP;
+#endif
+    const unsigned long pixels = P4_PANEL_H_RES + P4_PANEL_HSYNC + porch + P4_PANEL_HFP;
+    const unsigned long bridge_total = (pixels * P4_PANEL_DPI_MHZ
+        + P4_PANEL_DPI_NOMINAL_MHZ / 2) / P4_PANEL_DPI_NOMINAL_MHZ;
     unsigned long hsa = SCALE(P4_PANEL_HSYNC);
-    unsigned long hbp = SCALE(P4_PANEL_HBP);
+    unsigned long hbp = SCALE(porch);
     unsigned long hfp = SCALE(P4_PANEL_HFP);
     unsigned long act = SCALE(P4_PANEL_H_RES);
-    unsigned long htotal = SCALE(P4_PANEL_H_RES + P4_PANEL_HSYNC
-                                + P4_PANEL_HBP + P4_PANEL_HFP);
+    unsigned long htotal = SCALE(pixels);
     long compensation = (long)htotal - (long)(hsa + hbp + act + hfp);
     unsigned long v;
 
@@ -929,8 +967,7 @@ int krnP4DsiPatternOn(struct P4DsiPattern *out)
         out->hact = act;
         out->hline = act + hsa + hbp + hfp;
         out->frame_mhz = P4_PANEL_DPI_MHZ;
-        out->htotal_px = P4_PANEL_H_RES + P4_PANEL_HSYNC + P4_PANEL_HBP
-                         + P4_PANEL_HFP;
+        out->htotal_px = pixels;
         out->vtotal_px = P4_PANEL_V_RES + P4_PANEL_VSYNC + P4_PANEL_VBP
                          + P4_PANEL_VFP;
     }
@@ -991,11 +1028,10 @@ int krnP4DsiPatternOn(struct P4DsiPattern *out)
                               ) << P4_DSI_BRG_BANK_SHIFT));
     brg_wr(P4_DSI_BRG_DPI_H_CFG0,
            ((unsigned long)P4_PANEL_H_RES << P4_DSI_BRG_DISP_SHIFT)
-           | ((unsigned long)(P4_BRG_HTOTAL
-                             ) << P4_DSI_BRG_TOTAL_SHIFT));
+           | (bridge_total << P4_DSI_BRG_TOTAL_SHIFT));
     brg_wr(P4_DSI_BRG_DPI_H_CFG1,
            ((unsigned long)P4_PANEL_HSYNC << P4_DSI_BRG_SYNC_SHIFT)
-           | ((unsigned long)P4_PANEL_HBP << P4_DSI_BRG_BANK_SHIFT));
+           | (porch << P4_DSI_BRG_BANK_SHIFT));
 
     /* RGB565 in and out; both codes are zero, which is worth stating rather
        than leaving as an untouched register. */
