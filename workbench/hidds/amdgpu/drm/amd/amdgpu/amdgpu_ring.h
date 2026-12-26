@@ -492,7 +492,7 @@ static inline void amdgpu_ring_write(struct amdgpu_ring *ring, uint32_t v)
 }
 
 static inline void amdgpu_ring_write_multiple(struct amdgpu_ring *ring,
-					      void *src, int count_dw)
+					      void *src, unsigned int count_dw)
 {
 	unsigned occupied, chunk1, chunk2;
 

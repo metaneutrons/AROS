@@ -311,7 +311,7 @@ extern int ttm_prime_handle_to_fd(struct ttm_object_file *tfile,
 static inline int ttm_bo_wait(struct ttm_buffer_object *bo, bool intr,
 			      bool no_wait)
 {
-	struct ttm_operation_ctx ctx = { intr, no_wait };
+	struct ttm_operation_ctx ctx = { .interruptible = intr, .no_wait_gpu = no_wait };
 
 	return ttm_bo_wait_ctx(bo, &ctx);
 }
