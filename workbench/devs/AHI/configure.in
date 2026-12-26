@@ -328,6 +328,11 @@ dnl Checks for Raspberry Pi (BCM2708) DMA resource driver support header files.
 AC_CHECK_HEADERS( proto/dma.h, [ AC_MSG_RESULT(DMA resource found - Raspberry Pi audio drivers will be built); HAVE_DMA_H=1],)
 AC_SUBST(HAVE_DMA_H)
 
+dnl Checks for the ESP32-P4 board resource's header file.
+
+AC_CHECK_HEADERS( resources/esp32p4board.h, [ AC_MSG_RESULT(ESP32-P4 board resource found - its audio driver will be built); HAVE_ESP32P4BOARD_H=1],)
+AC_SUBST(HAVE_ESP32P4BOARD_H)
+
 dnl Checks for AROS hosted driver header files.
 
 AC_CHECK_HEADERS( proto/oss.h, [ AC_MSG_RESULT(Hosted OSS Driver will be built); HAVE_OSS=1],)
@@ -376,6 +381,7 @@ AC_OUTPUT(Makefile
           Drivers/RPiPWM/Makefile
           Drivers/RPiHDMI/Makefile
           Drivers/RPiI2S/Makefile
+          Drivers/ESP32P4/Makefile
           Drivers/NVHDMI/Makefile
           Drivers/AMDHDMI/Makefile
           Examples/Makefile
