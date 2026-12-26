@@ -328,17 +328,17 @@ UWORD krnP4PanelStrayBits(void);
 void krnP4FlashSurvey(void);
 #include "flash_ab_layout.h"
 #ifdef P4_FLASH_LAYOUT_AB
-#include "../tools/flashdeploy_protocol.h"
+#include "../tools/espflash_protocol.h"
 int krnP4ABLayout(struct P4ABLayout *layout);
 int krnP4FlashUpdateSector(unsigned long pos, const void *data);
 int krnP4OtaBoot(const struct P4ABLayout *layout);
-int krnP4OtaStatus(struct P4FlashDeployStatus *status);
+int krnP4OtaStatus(struct P4ESPflashStatus *status);
 struct P4UpdateWriter
 {
     void *context;
     int (*sector)(void *context, ULONG pos, const void *data);
 };
-int krnP4OtaInstall(const struct P4FlashDeployImage *image, const struct P4UpdateWriter *writer);
+int krnP4OtaInstall(const struct P4ESPflashImage *image, const struct P4UpdateWriter *writer);
 int krnP4OtaConfirm(const UBYTE *id, const struct P4UpdateWriter *writer);
 #endif
 void *krnP4FlashMap(unsigned long paddr, unsigned long len);

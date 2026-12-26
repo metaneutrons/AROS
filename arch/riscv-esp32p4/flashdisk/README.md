@@ -62,7 +62,7 @@ sector before reporting it written. NOR erase and program operations
 are not atomic across loss of power.
 
 The native A/B deployment command uses the version 2 vectors of `flash.resource`. A prebuilt
-image that still carries `C:FlashDeploy` needs its successor `C:ESPflash`
+image that still carries the old `C:ESPflash` needs the new command
 from the same build when switching to the new core. The new command can
 also operate with the previous core.
 

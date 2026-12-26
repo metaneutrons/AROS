@@ -58,7 +58,7 @@ static int note_hash(const uint8_t *bytes, size_t size, const uint8_t *expected)
 
 int main(int argc, char **argv)
 {
-    char project[P4FD_APP_DESC_TEXT_BYTES] = "", version[P4FD_APP_DESC_TEXT_BYTES] = "";
+    char project[P4EF_APP_DESC_TEXT_BYTES] = "", version[P4EF_APP_DESC_TEXT_BYTES] = "";
     FILE *file = fopen(argv[1], "rb");
     size_t limit = strtoul(argv[3], NULL, 0), size;
     /* Exact allocation, so that the sanitizer sees every overread. */
@@ -71,9 +71,9 @@ int main(int argc, char **argv)
     fclose(file);
     image = malloc(size ? size : 1u);
     memcpy(image, data, size);
-    valid = p4fd_valid_image(image, size, limit, (uint16_t)atoi(argv[2]), note_hash);
+    valid = p4ef_valid_image(image, size, limit, (uint16_t)atoi(argv[2]), note_hash);
     if (valid)
-        hosted = p4fd_hosted_firmware(image, size, project, version);
+        hosted = p4ef_hosted_firmware(image, size, project, version);
     printf("%d %lu %d %s %s\n", valid, (unsigned long)hashed, hosted,
            hosted ? project : "-", hosted ? version : "-");
     free(image);
