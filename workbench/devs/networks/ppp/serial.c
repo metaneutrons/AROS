@@ -239,7 +239,7 @@ VOID QueueSerRequest(struct EasySerial *s , LONG maxlength){
 	s->SerRx->IOSer.io_Data = s->RxBuff;
 	s->SerRx->IOSer.io_Length = s->SerRx->IOSer.io_Actual ;
 
-	if( s->SerRx->IOSer.io_Length > maxlength )
+	if( s->SerRx->IOSer.io_Length > (ULONG)maxlength )
 		s->SerRx->IOSer.io_Length = maxlength;
 	/* If the number of bytes available is zero, queue a request
 	   for one byte. */
