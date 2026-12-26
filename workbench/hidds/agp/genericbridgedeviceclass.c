@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2010-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 2010-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <hidd/agp.h>
@@ -271,15 +271,10 @@ static VOID HiddAgpGenericSendCommand(struct HIDDGenericBridgeDeviceData * gbdda
     {
         if(pciagpdev->AgpCapability)
         {
-            ULONG mode = status;
-            
-            mode &= 0x7;
-            if (status & AGP_STATUS_REG_AGP_3_0)
-                mode *= 4;
-            
             D(bug("[AGP] Set AGP%d device 0x%x/0x%x to speed %dx\n",
                 (status & AGP_STATUS_REG_AGP_3_0) ? 3 : 2,
-                pciagpdev->VendorID, pciagpdev->ProductID, mode));
+                pciagpdev->VendorID, pciagpdev->ProductID,
+                (status & 0x7) * ((status & AGP_STATUS_REG_AGP_3_0) ? 4 : 1)));
             
             writeconfiglong(pciagpdev->PciDevice, pciagpdev->AgpCapability + AGP_COMMAND_REG, status);
 
