@@ -38,9 +38,20 @@ void usb2otg_port_enabled(void)
 {
     ULONG hprt = rd32le(USB2OTG_HOSTPORT);
 
-    if (hprt & USB2OTG_HOSTPORT_PRTENA)
-        usb2otg_root_slow =
-            (USB2OTG_HOSTPORT_PRTSPD(hprt) != USB2OTG_HOSTPORT_PRTSPD_HS_VAL);
+    if (!(hprt & USB2OTG_HOSTPORT_PRTENA))
+        return;
+
+    usb2otg_root_slow =
+        (USB2OTG_HOSTPORT_PRTSPD(hprt) != USB2OTG_HOSTPORT_PRTSPD_HS_VAL);
+
+    /* The length of a frame or microframe, in PHY clocks */
+    if (usb2otg_platform.pl_PhyClock != 0)
+    {
+        ULONG hfir = rd32le(USB2OTG_HOSTFRAMEINTERV) & ~0xffff;
+
+        hfir |= (usb2otg_root_slow ? 1000 : 125) * usb2otg_platform.pl_PhyClock - 1;
+        wr32le(USB2OTG_HOSTFRAMEINTERV, hfir);
+    }
 }
 
 struct Unit * FNAME_DEV(OpenUnit)(struct IOUsbHWReq *ioreq,
@@ -73,9 +84,7 @@ struct Unit * FNAME_DEV(OpenUnit)(struct IOUsbHWReq *ioreq,
             /* Step 1: Core soft reset (wait AHB IDLE -> CSFTRST -> wait clear). */
             bug("[USB2OTG] Init: Core soft reset\n");
             usb2otg_wait_ahb_idle(100000, "before core soft reset");
-            wr32le(USB2OTG_RESET, USB2OTG_RESET_CORESOFT);
-            usb2otg_wait_reset_bit_clear(USB2OTG_RESET_CORESOFT, 1000000,
-                "Init: Core soft reset");
+            usb2otg_core_soft_reset("Init: Core soft reset");
             /* Wait for internal logic to settle after core reset */
             usb2otg_plat_delay(USB2OTG_RESET_SETTLE_US);
 
@@ -144,13 +153,7 @@ struct Unit * FNAME_DEV(OpenUnit)(struct IOUsbHWReq *ioreq,
                          USB2OTG_INTRCORE_HOSTCHANNEL;
             wr32le(USB2OTG_INTRMASK, otg_RegVal);
 
-            /*
-             * BCM2835/2837 DWC OTG SPRAM layout: RXFIFO 774 DW @ 0,
-             * NPTXFIFO 256 DW @ 774, PTXFIFO 512 DW @ 1030.
-             */
-            wr32le(USB2OTG_RCVSIZE, 774);
-            wr32le(USB2OTG_NONPERIFIFOSIZE, (256 << 16) | 774);
-            wr32le(USB2OTG_PERIFIFOSIZE, (512 << 16) | (774 + 256));
+            usb2otg_setup_fifos();
 
             usb2otg_wait_ahb_idle(100000, "before FIFO flush");
 

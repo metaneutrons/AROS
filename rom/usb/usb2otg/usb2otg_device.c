@@ -50,7 +50,10 @@ static int FNAME_DEV(Init)(LIBBASETYPEPTR USB2OTGBase)
 
     otg_RegVal = rd32le(USB2OTG_VENDORID);
 
-    if ((otg_RegVal & 0xFFFFF000) != 0x4F542000)
+    /* "OT", release 2.x to 4.x: one programming model for a host */
+    if ((otg_RegVal & 0xFFFF0000) != 0x4F540000 ||
+        USB2OTG_VENDORID_RELEASE(otg_RegVal) < 0x2000 ||
+        USB2OTG_VENDORID_RELEASE(otg_RegVal) >= 0x5000)
     {
         bug("[USB2OTG] Unsupported HS OTG USB Core Found\n");
         bug("[USB2OTG] Hardware: %c%c%x.%x%x%x\n",
@@ -115,8 +118,6 @@ static int FNAME_DEV(Init)(LIBBASETYPEPTR USB2OTGBase)
                         USB2OTGBase->hd_MemPool = CreatePool(MEMF_PUBLIC | MEMF_CLEAR | MEMF_SEM_PROTECTED, 16384, 4096);
                         if (USB2OTGBase->hd_MemPool)
                         {
-                            int ns;
-
                             D(bug("[USB2OTG] %s: Allocated MemPool @ 0x%p\n",
                                         __PRETTY_FUNCTION__, USB2OTGBase->hd_MemPool));
 
@@ -140,10 +141,12 @@ static int FNAME_DEV(Init)(LIBBASETYPEPTR USB2OTGBase)
                                     D(bug("[USB2OTG] %s: Unit Allocated at 0x%p\n",
                                                 __PRETTY_FUNCTION__, USB2OTGBase->hd_Unit));
 
-                                    /* INT-as-BULK works around the BCM2835 core; QEMU's emulated 2.94a core runs direct INT natively */
-                                    USB2OTGBase->hd_Unit->hu_IntAsBulk = (rd32le(USB2OTG_VENDORID) != 0x4F54294A);
-                                    /* QEMU's GNPTXSTS is a constant (queue space 4), so the drain gate would always time out */
-                                    USB2OTGBase->hd_Unit->hu_NPTxGate = USB2OTGBase->hd_Unit->hu_IntAsBulk;
+                                    /* INT-as-BULK works around the BCM2835 core; others run direct INT natively */
+                                    USB2OTGBase->hd_Unit->hu_IntAsBulk =
+                                        (USB2OTG_VENDORID_RELEASE(rd32le(USB2OTG_VENDORID)) == 0x280a);
+                                    /* QEMU's 2.94a GNPTXSTS is a constant (queue space 4), so the drain gate would always time out */
+                                    USB2OTGBase->hd_Unit->hu_NPTxGate =
+                                        (USB2OTG_VENDORID_RELEASE(rd32le(USB2OTG_VENDORID)) != 0x294a);
 
                                     /* Heap memory, which the core's bus master reaches,
                                      * aligned so DMA cache maintenance owns its lines. */
@@ -254,10 +257,7 @@ static int FNAME_DEV(Init)(LIBBASETYPEPTR USB2OTGBase)
                                     otg_RegVal &= ~(USB2OTG_USB_ULPIDRIVEEXTERNALVBUS|USB2OTG_USB_TSDLINEPULSEENABLE);
                                     wr32le(USB2OTG_USB, otg_RegVal);
                                     D(bug("[USB2OTG] %s: Reseting Controller ..\n", __PRETTY_FUNCTION__));
-                                    wr32le(USB2OTG_RESET, USB2OTG_RESET_CORESOFT);
-                                    for (ns = 0; ns < 10000; ns++) { usb2otg_relax(); }
-                                    if ((rd32le(USB2OTG_RESET) & USB2OTG_RESET_CORESOFT) != 0)
-                                        bug("[USB2OTG] %s: Reset Timed-Out!\n", __PRETTY_FUNCTION__);
+                                    usb2otg_core_soft_reset("Reset");
 
                                     D(bug("[USB2OTG] %s: Initialising PHY ..\n", __PRETTY_FUNCTION__));
                                     usb2otg_plat_phy();

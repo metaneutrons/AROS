@@ -23,6 +23,9 @@ struct USB2OTGPlatform
     ULONG           pl_DmaBusBase;  /* or'ed into the addresses the core gets */
     ULONG           pl_AHBConfig;   /* GAHBCFG bits 1 to 4: burst length, or
                                        what the integrator made of them */
+    ULONG           pl_PhyClock;    /* MHz of the PHY clock the core counts
+                                       frame intervals in, 0 to leave HFIR at
+                                       its reset value of 60000 */
 };
 
 extern const struct USB2OTGPlatform usb2otg_platform;

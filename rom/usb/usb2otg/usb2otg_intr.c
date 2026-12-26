@@ -341,9 +341,7 @@ static BOOL usb2otg_core_reset_recover(struct USB2OTGUnit *USBUnit, int wedged_c
     bug("[USB2OTG] WEDGE-RECOVERY: core soft reset\n");
 
     usb2otg_wait_ahb_idle(100000, "wedge-recovery core reset");
-    wr32le(USB2OTG_RESET, USB2OTG_RESET_CORESOFT);
-    usb2otg_wait_reset_bit_clear(USB2OTG_RESET_CORESOFT, 1000000,
-        "WEDGE-RECOVERY: core soft reset");
+    usb2otg_core_soft_reset("WEDGE-RECOVERY: core soft reset");
     usb2otg_plat_delay(USB2OTG_RESET_SETTLE_US);
 
     /* AHB: DMA + global IRQs (cleared by core reset). */
@@ -384,10 +382,7 @@ static BOOL usb2otg_core_reset_recover(struct USB2OTGUnit *USBUnit, int wedged_c
                              USB2OTG_INTRCORE_HOSTCHANNEL);
     USBUnit->hu_SofGated = FALSE;
 
-    /* FIFO layout — must match OpenUnit. */
-    wr32le(USB2OTG_RCVSIZE, 774);
-    wr32le(USB2OTG_NONPERIFIFOSIZE, (256 << 16) | 774);
-    wr32le(USB2OTG_PERIFIFOSIZE, (512 << 16) | (774 + 256));
+    usb2otg_setup_fifos();
 
     usb2otg_wait_ahb_idle(100000, "wedge-recovery FIFO flush");
     wr32le(USB2OTG_RESET, USB2OTG_RESET_TXFIFOFLUSH | (0x10 << 6));

@@ -220,6 +220,48 @@ static inline BOOL usb2otg_wait_reset_bit_clear(ULONG bit, int timeout,
     return TRUE;
 }
 
+/* Reset the core and wait until it is through. */
+static inline BOOL usb2otg_core_soft_reset(const char *what)
+{
+    int timeout = 1000000;
+
+    wr32le(USB2OTG_RESET, USB2OTG_RESET_CORESOFT);
+    if (USB2OTG_VENDORID_RELEASE(rd32le(USB2OTG_VENDORID)) < 0x420a)
+        return usb2otg_wait_reset_bit_clear(USB2OTG_RESET_CORESOFT, timeout, what);
+
+    /* From 4.20a the core reports the end and the bit is ours to clear */
+    while (!(rd32le(USB2OTG_RESET) & USB2OTG_RESET_CORESOFTDONE) && --timeout > 0)
+        usb2otg_relax();
+    wr32le(USB2OTG_RESET, (rd32le(USB2OTG_RESET) & ~USB2OTG_RESET_CORESOFT) |
+                          USB2OTG_RESET_CORESOFTDONE);
+    if (timeout <= 0)
+    {
+        bug("[USB2OTG] %s timed out\n", what);
+        return FALSE;
+    }
+    return TRUE;
+}
+
+/*
+ * Divide the FIFO RAM. The BCM2835's 4080 words take RX 774, non-periodic
+ * TX 256 and periodic TX 512. A smaller RAM keeps two bulk packets and a
+ * full-speed iso packet for sending and receives into the rest.
+ */
+static inline void usb2otg_setup_fifos(void)
+{
+    ULONG depth = USB2OTG_HW3_FIFODEPTH(rd32le(USB2OTG_HARDWARE3));
+    ULONG rx = 774, nptx = 256, ptx = 512;
+
+    if (depth < rx + nptx + ptx)
+    {
+        ptx = 256;
+        rx = depth - nptx - ptx;
+    }
+    wr32le(USB2OTG_RCVSIZE, rx);
+    wr32le(USB2OTG_NONPERIFIFOSIZE, (nptx << 16) | rx);
+    wr32le(USB2OTG_PERIFIFOSIZE, (ptx << 16) | (rx + nptx));
+}
+
 /*
  * RMW HOSTPORT with W1C status-change bits masked out, so toggling a
  * feature doesn't accidentally acknowledge port-change events.
