@@ -374,7 +374,7 @@ void optc1_set_vtg_params(struct timing_generator *optc,
 	if (REG(OTG_INTERLACE_CONTROL)) {
 		if (patched_crtc_timing.flags.INTERLACE == 1) {
 			v_init = v_init / 2;
-			if ((optc1->vstartup_start/2)*2 > asic_blank_end)
+			if ((unsigned int)((optc1->vstartup_start/2)*2) > asic_blank_end)
 				v_fp2 = v_fp2 / 2;
 		}
 	}
@@ -698,13 +698,18 @@ void optc1_get_position(struct timing_generator *optc,
 		struct crtc_position *position)
 {
 	struct optc *optc1 = DCN10TG_FROM_TG(optc);
+	uint32_t horizontal_count, vertical_count, nominal_vcount;
 
 	REG_GET_2(OTG_STATUS_POSITION,
-			OTG_HORZ_COUNT, &position->horizontal_count,
-			OTG_VERT_COUNT, &position->vertical_count);
+			OTG_HORZ_COUNT, &horizontal_count,
+			OTG_VERT_COUNT, &vertical_count);
 
 	REG_GET(OTG_NOM_VERT_POSITION,
-			OTG_VERT_COUNT_NOM, &position->nominal_vcount);
+			OTG_VERT_COUNT_NOM, &nominal_vcount);
+
+	position->horizontal_count = (int32_t)horizontal_count;
+	position->vertical_count = (int32_t)vertical_count;
+	position->nominal_vcount = (int32_t)nominal_vcount;
 }
 
 bool optc1_is_counter_moving(struct timing_generator *optc)

@@ -184,17 +184,17 @@ r535_gsp_get_static_info_fb(struct nvkm_gsp *gsp,
 {
 	int last_usable = -1;
 
-	for (int i = 0; i < info->numFBRegions; i++) {
+	for (unsigned i = 0; i < info->numFBRegions; i++) {
 		const NV2080_CTRL_CMD_FB_GET_FB_REGION_FB_REGION_INFO *reg = &info->fbRegion[i];
 
 		nvkm_debug(&gsp->subdev, "fb region %d: "
 			   "%016llx-%016llx rsvd:%016llx perf:%08x comp:%d iso:%d prot:%d\n", i,
-			   reg->base, reg->limit, reg->reserved, reg->performance,
+			   (unsigned long long)reg->base, (unsigned long long)reg->limit, (unsigned long long)reg->reserved, reg->performance,
 			   reg->supportCompressed, reg->supportISO, reg->bProtected);
 
 		if (!reg->reserved && !reg->bProtected) {
 			if (reg->supportCompressed && reg->supportISO &&
-			    !WARN_ON_ONCE(gsp->fb.region_nr >= ARRAY_SIZE(gsp->fb.region))) {
+			    !WARN_ON_ONCE((size_t)(gsp->fb.region_nr) >= ARRAY_SIZE(gsp->fb.region))) {
 					const u64 size = (reg->limit + 1) - reg->base;
 
 					gsp->fb.region[gsp->fb.region_nr].addr = reg->base;
@@ -240,7 +240,7 @@ r535_gsp_get_static_info(struct nvkm_gsp *gsp)
 
 	r535_gsp_get_static_info_fb(gsp, &rpc->fbRegionInfoParams);
 
-	for (int gpc = 0; gpc < ARRAY_SIZE(rpc->tpcInfo); gpc++) {
+	for (size_t gpc = 0; gpc < ARRAY_SIZE(rpc->tpcInfo); gpc++) {
 		if (rpc->gpcInfo.gpcMask & BIT(gpc)) {
 			gsp->gr.tpcs += hweight32(rpc->tpcInfo[gpc].tpcMask);
 			gsp->gr.gpcs++;
@@ -1021,7 +1021,7 @@ r535_gsp_msg_run_cpu_sequencer(void *priv, u32 fn, void *repv, u32 repc)
 
 	nvkm_debug(subdev, "seq: %08x %08x\n", seq->bufferSizeDWord, seq->cmdIndex);
 
-	while (ptr < seq->cmdIndex) {
+	while ((unsigned int)ptr < seq->cmdIndex) {
 		GSP_SEQUENCER_BUFFER_CMD *cmd = (void *)&seq->commandBuffer[ptr];
 
 		ptr += 1;
@@ -1445,7 +1445,7 @@ r535_gsp_libos_id8(const char *name)
 {
 	u64 id = 0;
 
-	for (int i = 0; i < sizeof(id) && *name; i++, name++)
+	for (size_t i = 0; i < sizeof(id) && *name; i++, name++)
 		id = (id << 8) | *name;
 
 	return id;
@@ -1890,7 +1890,7 @@ r535_gsp_elf_section(struct nvkm_gsp *gsp, const char *name, const u8 **pdata, u
 	const u8 *img = gsp->fws.rm->data;
 	const struct elf64_hdr *ehdr = (const struct elf64_hdr *)img;
 	const struct elf64_shdr *shdr = (const struct elf64_shdr *)&img[ehdr->e_shoff];
-	const char *names = &img[shdr[ehdr->e_shstrndx].sh_offset];
+	const char *names = (const char *)&img[shdr[ehdr->e_shstrndx].sh_offset];
 
 	for (int i = 0; i < ehdr->e_shnum; i++, shdr++) {
 		if (!strcmp(&names[shdr->sh_name], name)) {
@@ -1937,7 +1937,7 @@ r535_gsp_verify_image(struct nvkm_gsp *gsp)
 		gsp->fws.rm = fresh[r];
 		ret = r535_gsp_elf_section(gsp, ".fwimage", &data[r], &sz);
 		gsp->fws.rm = keep;
-		if (!ret && sz != gsp->fw.len)
+		if (!ret && sz != (u64)(gsp->fw.len))
 			ret = -EINVAL;
 		size = sz;
 	}
@@ -1960,8 +1960,8 @@ r535_gsp_verify_image(struct nvkm_gsp *gsp)
 				if (m != c[i] || m != a[i] || m != b[i]) {
 					if (!n++ && bad < 24)
 						nvkm_error(subdev, "verify: page %06llx (bus %010llx) +%03llx: "
-							   "image %02x, reads %02x %02x -> %02x\n", off,
-							   (u64)sg_page_iter_dma_address(&it), i, c[i], a[i], b[i], m);
+							   "image %02x, reads %02x %02x -> %02x\n", (unsigned long long)off,
+							   (unsigned long long)((u64)sg_page_iter_dma_address(&it)), (unsigned long long)i, c[i], a[i], b[i], m);
 					which |= (m != c[i]) ? 1 : (m != a[i]) ? 2 : 4;
 				}
 				c[i] = m;

@@ -396,7 +396,7 @@ void vmw_kms_cursor_snoop(struct vmw_surface *srf,
 		       VMW_CURSOR_SNOOP_HEIGHT * image_pitch);
 	} else {
 		/* Image is unsigned pointer. */
-		for (i = 0; i < box->h; i++)
+		for (i = 0; (unsigned int)i < box->h; i++)
 			memcpy(srf->snooper.image + i * image_pitch,
 			       virtual + i * cmd->dma.guest.pitch,
 			       box->w * desc->pitchBytesPerBlock);

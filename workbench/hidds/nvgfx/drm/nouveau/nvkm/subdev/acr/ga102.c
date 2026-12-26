@@ -236,7 +236,7 @@ MODULE_FIRMWARE("nvidia/ga107/acr/ucode_unload.bin");
 
 static const struct nvkm_acr_hsf_fwif
 ga102_acr_unload_fwif[] = {
-	{  0, ga100_acr_hsfw_ctor, &ga102_flcn_fw, NVKM_ACR_HSF_SEC2 },
+	{  0, ga100_acr_hsfw_ctor, &ga102_flcn_fw, NVKM_ACR_HSF_SEC2, .boot_mbox0 = 0 },
 	{}
 };
 
@@ -248,7 +248,7 @@ MODULE_FIRMWARE("nvidia/ga107/acr/ucode_asb.bin");
 
 static const struct nvkm_acr_hsf_fwif
 ga102_acr_asb_fwif[] = {
-	{  0, ga100_acr_hsfw_ctor, &ga102_flcn_fw, NVKM_ACR_HSF_GSP },
+	{  0, ga100_acr_hsfw_ctor, &ga102_flcn_fw, NVKM_ACR_HSF_GSP, .boot_mbox0 = 0 },
 	{}
 };
 
@@ -269,7 +269,7 @@ MODULE_FIRMWARE("nvidia/ga107/acr/ucode_ahesasc.bin");
 
 static const struct nvkm_acr_hsf_fwif
 ga102_acr_ahesasc_fwif[] = {
-	{  0, ga100_acr_hsfw_ctor, &ga102_acr_ahesasc_0, NVKM_ACR_HSF_SEC2 },
+	{  0, ga100_acr_hsfw_ctor, &ga102_acr_ahesasc_0, NVKM_ACR_HSF_SEC2, .boot_mbox0 = 0 },
 	{}
 };
 

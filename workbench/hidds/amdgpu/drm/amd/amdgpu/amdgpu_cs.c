@@ -199,7 +199,7 @@ static int amdgpu_cs_pass1(struct amdgpu_cs_parser *p,
 		goto free_chunk;
 	}
 
-	for (i = 0; i < p->nchunks; i++) {
+	for (i = 0; (unsigned int)i < p->nchunks; i++) {
 		struct drm_amdgpu_cs_chunk __user *chunk_ptr = NULL;
 		struct drm_amdgpu_cs_chunk user_chunk;
 
@@ -283,7 +283,7 @@ static int amdgpu_cs_pass1(struct amdgpu_cs_parser *p,
 		goto free_all_kdata;
 	}
 
-	for (i = 0; i < p->gang_size; ++i) {
+	for (i = 0; (unsigned int)i < p->gang_size; ++i) {
 		ret = amdgpu_job_alloc(p->adev, vm, p->entities[i], vm,
 				       num_ibs[i], &p->jobs[i],
 				       p->filp->client_id);
@@ -415,7 +415,7 @@ static int amdgpu_cs_p2_dependencies(struct amdgpu_cs_parser *p,
 	num_deps = chunk->length_dw * 4 /
 		sizeof(struct drm_amdgpu_cs_chunk_dep);
 
-	for (i = 0; i < num_deps; ++i) {
+	for (i = 0; (unsigned int)i < num_deps; ++i) {
 		struct amdgpu_ctx *ctx;
 		struct drm_sched_entity *entity;
 		struct dma_fence *fence;
@@ -485,7 +485,7 @@ static int amdgpu_cs_p2_syncobj_in(struct amdgpu_cs_parser *p,
 
 	num_deps = chunk->length_dw * 4 /
 		sizeof(struct drm_amdgpu_cs_chunk_sem);
-	for (i = 0; i < num_deps; ++i) {
+	for (i = 0; (unsigned int)i < num_deps; ++i) {
 		r = amdgpu_syncobj_lookup_and_add(p, deps[i].handle, 0, 0);
 		if (r)
 			return r;
@@ -503,7 +503,7 @@ static int amdgpu_cs_p2_syncobj_timeline_wait(struct amdgpu_cs_parser *p,
 
 	num_deps = chunk->length_dw * 4 /
 		sizeof(struct drm_amdgpu_cs_chunk_syncobj);
-	for (i = 0; i < num_deps; ++i) {
+	for (i = 0; (unsigned int)i < num_deps; ++i) {
 		r = amdgpu_syncobj_lookup_and_add(p, syncobj_deps[i].handle,
 						  syncobj_deps[i].point,
 						  syncobj_deps[i].flags);
@@ -535,7 +535,7 @@ static int amdgpu_cs_p2_syncobj_out(struct amdgpu_cs_parser *p,
 		return -ENOMEM;
 
 
-	for (i = 0; i < num_deps; ++i) {
+	for (i = 0; (unsigned int)i < num_deps; ++i) {
 		p->post_deps[i].syncobj =
 			drm_syncobj_find(p->filp, deps[i].handle);
 		if (!p->post_deps[i].syncobj)
@@ -568,7 +568,7 @@ static int amdgpu_cs_p2_syncobj_timeline_signal(struct amdgpu_cs_parser *p,
 	if (!p->post_deps)
 		return -ENOMEM;
 
-	for (i = 0; i < num_deps; ++i) {
+	for (i = 0; (unsigned int)i < num_deps; ++i) {
 		struct amdgpu_cs_post_dep *dep = &p->post_deps[i];
 
 		dep->chain = NULL;
@@ -600,7 +600,7 @@ static int amdgpu_cs_p2_shadow(struct amdgpu_cs_parser *p,
 	if (shadow->flags & ~AMDGPU_CS_CHUNK_CP_GFX_SHADOW_FLAGS_INIT_SHADOW)
 		return -EINVAL;
 
-	for (i = 0; i < p->gang_size; ++i) {
+	for (i = 0; (unsigned int)i < p->gang_size; ++i) {
 		p->jobs[i]->shadow_va = shadow->shadow_va;
 		p->jobs[i]->csa_va = shadow->csa_va;
 		p->jobs[i]->gds_va = shadow->gds_va;
@@ -616,7 +616,7 @@ static int amdgpu_cs_pass2(struct amdgpu_cs_parser *p)
 	unsigned int ce_preempt = 0, de_preempt = 0;
 	int i, r;
 
-	for (i = 0; i < p->nchunks; ++i) {
+	for (i = 0; (unsigned int)i < p->nchunks; ++i) {
 		struct amdgpu_cs_chunk *chunk;
 
 		chunk = &p->chunks[i];
@@ -1009,10 +1009,10 @@ static void trace_amdgpu_cs_ibs(struct amdgpu_cs_parser *p)
 	if (!trace_amdgpu_cs_enabled())
 		return;
 
-	for (i = 0; i < p->gang_size; ++i) {
+	for (i = 0; (unsigned int)i < p->gang_size; ++i) {
 		struct amdgpu_job *job = p->jobs[i];
 
-		for (j = 0; j < job->num_ibs; ++j)
+		for (j = 0; (unsigned int)j < job->num_ibs; ++j)
 			trace_amdgpu_cs(p, job, &job->ibs[j]);
 	}
 }
@@ -1253,7 +1253,7 @@ static void amdgpu_cs_post_dependencies(struct amdgpu_cs_parser *p)
 {
 	int i;
 
-	for (i = 0; i < p->num_post_deps; ++i) {
+	for (i = 0; (unsigned int)i < p->num_post_deps; ++i) {
 		if (p->post_deps[i].chain && p->post_deps[i].point) {
 			drm_syncobj_add_point(p->post_deps[i].syncobj,
 					      p->post_deps[i].chain,
@@ -1807,7 +1807,7 @@ int amdgpu_cs_find_mapping(struct amdgpu_cs_parser *parser,
 	    !((*bo)->tbo.resource->placement & TTM_PL_FLAG_CONTIGUOUS)) {
 
 		amdgpu_bo_placement_from_domain(*bo, (*bo)->allowed_domains);
-		for (i = 0; i < (*bo)->placement.num_placement; i++)
+		for (i = 0; (unsigned int)i < (*bo)->placement.num_placement; i++)
 			(*bo)->placements[i].flags |= TTM_PL_FLAG_CONTIGUOUS;
 		r = ttm_bo_validate(&(*bo)->tbo, &(*bo)->placement, &ctx);
 		if (r)

@@ -192,7 +192,7 @@ struct dc_edid_caps {
 	uint32_t serial_number;
 	uint8_t manufacture_week;
 	uint8_t manufacture_year;
-	uint8_t display_name[AUDIO_INFO_DISPLAY_NAME_SIZE_IN_CHARS];
+	char display_name[AUDIO_INFO_DISPLAY_NAME_SIZE_IN_CHARS];
 
 	/* audio caps */
 	uint8_t speaker_flags;
@@ -523,7 +523,7 @@ struct audio_info {
 	uint32_t video_latency;
 	uint32_t audio_latency;
 	uint32_t display_index;
-	uint8_t display_name[AUDIO_INFO_DISPLAY_NAME_SIZE_IN_CHARS];
+	char display_name[AUDIO_INFO_DISPLAY_NAME_SIZE_IN_CHARS];
 	uint32_t manufacture_id;
 	uint32_t product_id;
 	/* PortID used for ContainerID when defined */

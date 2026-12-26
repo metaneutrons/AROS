@@ -148,36 +148,36 @@ gk104_gr_init_be_0[] = {
 
 const struct gf100_gr_pack
 gk104_gr_pack_mmio[] = {
-	{ gk104_gr_init_main_0 },
-	{ gf100_gr_init_fe_0 },
-	{ gf100_gr_init_pri_0 },
-	{ gf100_gr_init_rstr2d_0 },
-	{ gf119_gr_init_pd_0 },
-	{ gk104_gr_init_ds_0 },
-	{ gf100_gr_init_scc_0 },
-	{ gk104_gr_init_sked_0 },
-	{ gk104_gr_init_cwd_0 },
-	{ gf119_gr_init_prop_0 },
-	{ gf108_gr_init_gpc_unk_0 },
-	{ gf100_gr_init_setup_0 },
-	{ gf100_gr_init_crstr_0 },
-	{ gf108_gr_init_setup_1 },
-	{ gf100_gr_init_zcull_0 },
-	{ gf119_gr_init_gpm_0 },
-	{ gk104_gr_init_gpc_unk_1 },
-	{ gf100_gr_init_gcc_0 },
-	{ gk104_gr_init_gpc_unk_2 },
-	{ gk104_gr_init_tpccs_0 },
-	{ gf119_gr_init_tex_0 },
-	{ gk104_gr_init_pe_0 },
-	{ gk104_gr_init_l1c_0 },
-	{ gf100_gr_init_mpc_0 },
-	{ gk104_gr_init_sm_0 },
-	{ gf117_gr_init_pes_0 },
-	{ gf117_gr_init_wwdx_0 },
-	{ gf117_gr_init_cbm_0 },
-	{ gk104_gr_init_be_0 },
-	{ gf100_gr_init_fe_1 },
+	{ gk104_gr_init_main_0, .type = 0 },
+	{ gf100_gr_init_fe_0, .type = 0 },
+	{ gf100_gr_init_pri_0, .type = 0 },
+	{ gf100_gr_init_rstr2d_0, .type = 0 },
+	{ gf119_gr_init_pd_0, .type = 0 },
+	{ gk104_gr_init_ds_0, .type = 0 },
+	{ gf100_gr_init_scc_0, .type = 0 },
+	{ gk104_gr_init_sked_0, .type = 0 },
+	{ gk104_gr_init_cwd_0, .type = 0 },
+	{ gf119_gr_init_prop_0, .type = 0 },
+	{ gf108_gr_init_gpc_unk_0, .type = 0 },
+	{ gf100_gr_init_setup_0, .type = 0 },
+	{ gf100_gr_init_crstr_0, .type = 0 },
+	{ gf108_gr_init_setup_1, .type = 0 },
+	{ gf100_gr_init_zcull_0, .type = 0 },
+	{ gf119_gr_init_gpm_0, .type = 0 },
+	{ gk104_gr_init_gpc_unk_1, .type = 0 },
+	{ gf100_gr_init_gcc_0, .type = 0 },
+	{ gk104_gr_init_gpc_unk_2, .type = 0 },
+	{ gk104_gr_init_tpccs_0, .type = 0 },
+	{ gf119_gr_init_tex_0, .type = 0 },
+	{ gk104_gr_init_pe_0, .type = 0 },
+	{ gk104_gr_init_l1c_0, .type = 0 },
+	{ gf100_gr_init_mpc_0, .type = 0 },
+	{ gk104_gr_init_sm_0, .type = 0 },
+	{ gf117_gr_init_pes_0, .type = 0 },
+	{ gf117_gr_init_wwdx_0, .type = 0 },
+	{ gf117_gr_init_cbm_0, .type = 0 },
+	{ gk104_gr_init_be_0, .type = 0 },
+	{ gf100_gr_init_fe_1, .type = 0 },
 	{}
 };
 
@@ -484,18 +484,18 @@ gk104_gr = {
 	.clkgate_pack = gk104_clkgate_pack,
 	.zbc = &gf100_gr_zbc,
 	.sclass = {
-		{ -1, -1, FERMI_TWOD_A },
-		{ -1, -1, KEPLER_INLINE_TO_MEMORY_A },
-		{ -1, -1, KEPLER_A, &gf100_fermi },
-		{ -1, -1, KEPLER_COMPUTE_A },
+		{ -1, -1, FERMI_TWOD_A, .func = NULL },
+		{ -1, -1, KEPLER_INLINE_TO_MEMORY_A, .func = NULL },
+		{ -1, -1, KEPLER_A, &gf100_fermi, .ctor = NULL },
+		{ -1, -1, KEPLER_COMPUTE_A, .func = NULL },
 		{}
 	}
 };
 
 static const struct gf100_gr_fwif
 gk104_gr_fwif[] = {
-	{ -1, gf100_gr_load, &gk104_gr },
-	{ -1, gf100_gr_nofw, &gk104_gr },
+	{ -1, gf100_gr_load, &gk104_gr, .fecs = NULL },
+	{ -1, gf100_gr_nofw, &gk104_gr, .fecs = NULL },
 	{}
 };
 

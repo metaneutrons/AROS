@@ -90,12 +90,12 @@ r535_fbsr_memlist(struct nvkm_gsp_device *device, u32 handle, enum nvkm_memory_t
 		int pte = 0, idx;
 
 		for_each_sgtable_dma_sg(sgt, sgl, idx) {
-			for (int i = 0; i < sg_dma_len(sgl) / GSP_PAGE_SIZE; i++)
+			for (unsigned i = 0; i < sg_dma_len(sgl) / GSP_PAGE_SIZE; i++)
 				rpc->pteDesc.pte_pde[pte++].pte = (sg_dma_address(sgl) >> 12) + i;
 
 		}
 	} else {
-		for (int i = 0; i < pages; i++)
+		for (unsigned i = 0; i < pages; i++)
 			rpc->pteDesc.pte_pde[i].pte = (phys >> 12) + i;
 	}
 
@@ -241,17 +241,17 @@ r535_fbsr_suspend(struct nvkm_gsp *gsp, bool runtime)
 	/* Determine memory requirements. */
 	list_for_each_entry(item, &fbsr.items, head) {
 		nvkm_debug(subdev, "fbsr: %016llx %016llx %s\n",
-			   item->addr, item->size, item->type);
+			   (unsigned long long)item->addr, (unsigned long long)item->size, item->type);
 		fbsr.size += item->size;
 		fbsr.regions++;
 	}
 
 	items_size = fbsr.size;
-	nvkm_debug(subdev, "fbsr: %d regions (0x%llx bytes)\n", fbsr.regions, items_size);
+	nvkm_debug(subdev, "fbsr: %d regions (0x%llx bytes)\n", fbsr.regions, (unsigned long long)items_size);
 
 	fbsr.size += gsp->fb.rsvd_size;
 	fbsr.size += gsp->fb.bios.vga_workspace.size;
-	nvkm_debug(subdev, "fbsr: size: 0x%llx bytes\n", fbsr.size);
+	nvkm_debug(subdev, "fbsr: size: 0x%llx bytes\n", (unsigned long long)fbsr.size);
 
 	ret = nvkm_gsp_sg(gsp->subdev.device, fbsr.size, &gsp->sr.fbsr);
 	if (ret)

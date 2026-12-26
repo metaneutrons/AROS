@@ -576,7 +576,7 @@ static int vegam_populate_smc_link_level(struct pp_hwmgr *hwmgr,
 
 	/* Index (dpm_table->pcie_speed_table.count)
 	 * is reserved for PCIE boot level. */
-	for (i = 0; i <= dpm_table->pcie_speed_table.count; i++) {
+	for (i = 0; (unsigned int)i <= dpm_table->pcie_speed_table.count; i++) {
 		table->LinkLevel[i].PcieGenSpeed  =
 				(uint8_t)dpm_table->pcie_speed_table.dpm_levels[i].value;
 		table->LinkLevel[i].PcieLaneCount = (uint8_t)encode_pcie_lane_width(

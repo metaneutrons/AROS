@@ -70,32 +70,32 @@ gf108_gr_init_pe_0[] = {
 
 static const struct gf100_gr_pack
 gf108_gr_pack_mmio[] = {
-	{ gf100_gr_init_main_0 },
-	{ gf100_gr_init_fe_0 },
-	{ gf100_gr_init_pri_0 },
-	{ gf100_gr_init_rstr2d_0 },
-	{ gf100_gr_init_pd_0 },
-	{ gf104_gr_init_ds_0 },
-	{ gf100_gr_init_scc_0 },
-	{ gf100_gr_init_prop_0 },
-	{ gf108_gr_init_gpc_unk_0 },
-	{ gf100_gr_init_setup_0 },
-	{ gf100_gr_init_crstr_0 },
-	{ gf108_gr_init_setup_1 },
-	{ gf100_gr_init_zcull_0 },
-	{ gf100_gr_init_gpm_0 },
-	{ gf108_gr_init_gpc_unk_1 },
-	{ gf100_gr_init_gcc_0 },
-	{ gf100_gr_init_tpccs_0 },
-	{ gf104_gr_init_tex_0 },
-	{ gf108_gr_init_pe_0 },
-	{ gf100_gr_init_l1c_0 },
-	{ gf100_gr_init_wwdx_0 },
-	{ gf100_gr_init_tpccs_1 },
-	{ gf100_gr_init_mpc_0 },
-	{ gf104_gr_init_sm_0 },
-	{ gf100_gr_init_be_0 },
-	{ gf100_gr_init_fe_1 },
+	{ gf100_gr_init_main_0, .type = 0 },
+	{ gf100_gr_init_fe_0, .type = 0 },
+	{ gf100_gr_init_pri_0, .type = 0 },
+	{ gf100_gr_init_rstr2d_0, .type = 0 },
+	{ gf100_gr_init_pd_0, .type = 0 },
+	{ gf104_gr_init_ds_0, .type = 0 },
+	{ gf100_gr_init_scc_0, .type = 0 },
+	{ gf100_gr_init_prop_0, .type = 0 },
+	{ gf108_gr_init_gpc_unk_0, .type = 0 },
+	{ gf100_gr_init_setup_0, .type = 0 },
+	{ gf100_gr_init_crstr_0, .type = 0 },
+	{ gf108_gr_init_setup_1, .type = 0 },
+	{ gf100_gr_init_zcull_0, .type = 0 },
+	{ gf100_gr_init_gpm_0, .type = 0 },
+	{ gf108_gr_init_gpc_unk_1, .type = 0 },
+	{ gf100_gr_init_gcc_0, .type = 0 },
+	{ gf100_gr_init_tpccs_0, .type = 0 },
+	{ gf104_gr_init_tex_0, .type = 0 },
+	{ gf108_gr_init_pe_0, .type = 0 },
+	{ gf100_gr_init_l1c_0, .type = 0 },
+	{ gf100_gr_init_wwdx_0, .type = 0 },
+	{ gf100_gr_init_tpccs_1, .type = 0 },
+	{ gf100_gr_init_mpc_0, .type = 0 },
+	{ gf104_gr_init_sm_0, .type = 0 },
+	{ gf100_gr_init_be_0, .type = 0 },
+	{ gf100_gr_init_fe_1, .type = 0 },
 	{}
 };
 
@@ -137,19 +137,19 @@ gf108_gr = {
 	.grctx = &gf108_grctx,
 	.zbc = &gf100_gr_zbc,
 	.sclass = {
-		{ -1, -1, FERMI_TWOD_A },
-		{ -1, -1, FERMI_MEMORY_TO_MEMORY_FORMAT_A },
-		{ -1, -1, FERMI_A, &gf100_fermi },
-		{ -1, -1, FERMI_B, &gf100_fermi },
-		{ -1, -1, FERMI_COMPUTE_A },
+		{ -1, -1, FERMI_TWOD_A, .func = NULL },
+		{ -1, -1, FERMI_MEMORY_TO_MEMORY_FORMAT_A, .func = NULL },
+		{ -1, -1, FERMI_A, &gf100_fermi, .ctor = NULL },
+		{ -1, -1, FERMI_B, &gf100_fermi, .ctor = NULL },
+		{ -1, -1, FERMI_COMPUTE_A, .func = NULL },
 		{}
 	}
 };
 
 static const struct gf100_gr_fwif
 gf108_gr_fwif[] = {
-	{ -1, gf100_gr_load, &gf108_gr },
-	{ -1, gf100_gr_nofw, &gf108_gr },
+	{ -1, gf100_gr_load, &gf108_gr, .fecs = NULL },
+	{ -1, gf100_gr_nofw, &gf108_gr, .fecs = NULL },
 	{}
 };
 

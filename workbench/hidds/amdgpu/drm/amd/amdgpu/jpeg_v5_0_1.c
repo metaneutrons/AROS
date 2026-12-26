@@ -139,7 +139,7 @@ static int jpeg_v5_0_1_sw_init(struct amdgpu_ip_block *ip_block)
 	struct amdgpu_ring *ring;
 	int i, j, r, jpeg_inst;
 
-	for (j = 0; j < adev->jpeg.num_jpeg_rings; ++j) {
+	for (j = 0; (unsigned int)j < adev->jpeg.num_jpeg_rings; ++j) {
 		/* JPEG TRAP */
 		r = amdgpu_irq_add_id(adev, SOC15_IH_CLIENTID_VCN,
 				      amdgpu_ih_srcid_jpeg[j], &adev->jpeg.inst->irq);
@@ -169,7 +169,7 @@ static int jpeg_v5_0_1_sw_init(struct amdgpu_ip_block *ip_block)
 	for (i = 0; i < adev->jpeg.num_jpeg_inst; ++i) {
 		jpeg_inst = GET_INST(JPEG, i);
 
-		for (j = 0; j < adev->jpeg.num_jpeg_rings; ++j) {
+		for (j = 0; (unsigned int)j < adev->jpeg.num_jpeg_rings; ++j) {
 			ring = &adev->jpeg.inst[i].ring_dec[j];
 			ring->use_doorbell = true;
 			ring->vm_hub = AMDGPU_MMHUB0(adev->jpeg.inst[i].aid_id);
@@ -258,7 +258,7 @@ static int jpeg_v5_0_1_hw_init(struct amdgpu_ip_block *ip_block)
 			return r;
 
 		for (i = 0; i < adev->jpeg.num_jpeg_inst; ++i) {
-			for (j = 0; j < adev->jpeg.num_jpeg_rings; ++j) {
+			for (j = 0; (unsigned int)j < adev->jpeg.num_jpeg_rings; ++j) {
 				ring = &adev->jpeg.inst[i].ring_dec[j];
 				ring->wptr = 0;
 				ring->wptr_old = 0;
@@ -279,7 +279,7 @@ static int jpeg_v5_0_1_hw_init(struct amdgpu_ip_block *ip_block)
 				 (adev->doorbell_index.vcn.vcn_ring0_1 << 1) + 11 * jpeg_inst,
 				 adev->jpeg.inst[i].aid_id);
 
-		for (j = 0; j < adev->jpeg.num_jpeg_rings; ++j) {
+		for (j = 0; (unsigned int)j < adev->jpeg.num_jpeg_rings; ++j) {
 			ring = &adev->jpeg.inst[i].ring_dec[j];
 			if (ring->use_doorbell)
 				WREG32_SOC15_OFFSET(VCN, GET_INST(VCN, i), regVCN_JPEG_DB_CTRL,
@@ -482,7 +482,7 @@ static int jpeg_v5_0_1_start_sriov(struct amdgpu_device *adev)
 
 		item_offset = header.total_size;
 
-		for (j = 0; j < adev->jpeg.num_jpeg_rings; j++) {
+		for (j = 0; (unsigned int)j < adev->jpeg.num_jpeg_rings; j++) {
 			ring = &adev->jpeg.inst[i].ring_dec[j];
 			table_size = 0;
 
@@ -573,7 +573,7 @@ static int jpeg_v5_0_1_start(struct amdgpu_device *adev)
 
 	for (i = 0; i < adev->jpeg.num_jpeg_inst; ++i) {
 		jpeg_v5_0_1_init_inst(adev, i);
-		for (j = 0; j < adev->jpeg.num_jpeg_rings; ++j) {
+		for (j = 0; (unsigned int)j < adev->jpeg.num_jpeg_rings; ++j) {
 			ring = &adev->jpeg.inst[i].ring_dec[j];
 			jpeg_v5_0_1_init_jrbc(ring);
 		}
@@ -661,7 +661,7 @@ static bool jpeg_v5_0_1_is_idle(struct amdgpu_ip_block *ip_block)
 	int i, j;
 
 	for (i = 0; i < adev->jpeg.num_jpeg_inst; ++i) {
-		for (j = 0; j < adev->jpeg.num_jpeg_rings; ++j) {
+		for (j = 0; (unsigned int)j < adev->jpeg.num_jpeg_rings; ++j) {
 			int reg_offset = (j ? jpeg_v5_0_1_core_reg_offset(j) : 0);
 
 			ret &= ((RREG32_SOC15_OFFSET(JPEG, GET_INST(JPEG, i),
@@ -681,7 +681,7 @@ static int jpeg_v5_0_1_wait_for_idle(struct amdgpu_ip_block *ip_block)
 	int i, j;
 
 	for (i = 0; i < adev->jpeg.num_jpeg_inst; ++i) {
-		for (j = 0; j < adev->jpeg.num_jpeg_rings; ++j) {
+		for (j = 0; (unsigned int)j < adev->jpeg.num_jpeg_rings; ++j) {
 			int reg_offset = (j ? jpeg_v5_0_1_core_reg_offset(j) : 0);
 
 			ret &= SOC15_WAIT_ON_RREG_OFFSET(JPEG, GET_INST(JPEG, i),
@@ -910,7 +910,7 @@ static void jpeg_v5_0_1_set_dec_ring_funcs(struct amdgpu_device *adev)
 	int i, j, jpeg_inst;
 
 	for (i = 0; i < adev->jpeg.num_jpeg_inst; ++i) {
-		for (j = 0; j < adev->jpeg.num_jpeg_rings; ++j) {
+		for (j = 0; (unsigned int)j < adev->jpeg.num_jpeg_rings; ++j) {
 			adev->jpeg.inst[i].ring_dec[j].funcs = &jpeg_v5_0_1_dec_ring_vm_funcs;
 			adev->jpeg.inst[i].ring_dec[j].me = i;
 			adev->jpeg.inst[i].ring_dec[j].pipe = j;

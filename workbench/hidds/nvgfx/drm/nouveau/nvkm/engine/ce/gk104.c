@@ -28,18 +28,18 @@
 
 static const struct nvkm_enum
 gk104_ce_launcherr_report[] = {
-	{ 0x0, "NO_ERR" },
-	{ 0x1, "2D_LAYER_EXCEEDS_DEPTH" },
-	{ 0x2, "INVALID_ARGUMENT" },
-	{ 0x3, "MEM2MEM_RECT_OUT_OF_BOUNDS" },
-	{ 0x4, "SRC_LINE_EXCEEDS_PITCH" },
-	{ 0x5, "SRC_LINE_EXCEEDS_NEG_PITCH" },
-	{ 0x6, "DST_LINE_EXCEEDS_PITCH" },
-	{ 0x7, "DST_LINE_EXCEEDS_NEG_PITCH" },
-	{ 0x8, "BAD_SRC_PIXEL_COMP_REF" },
-	{ 0x9, "INVALID_VALUE" },
-	{ 0xa, "UNUSED_FIELD" },
-	{ 0xb, "INVALID_OPERATION" },
+	{ 0x0, "NO_ERR", .data = NULL },
+	{ 0x1, "2D_LAYER_EXCEEDS_DEPTH", .data = NULL },
+	{ 0x2, "INVALID_ARGUMENT", .data = NULL },
+	{ 0x3, "MEM2MEM_RECT_OUT_OF_BOUNDS", .data = NULL },
+	{ 0x4, "SRC_LINE_EXCEEDS_PITCH", .data = NULL },
+	{ 0x5, "SRC_LINE_EXCEEDS_NEG_PITCH", .data = NULL },
+	{ 0x6, "DST_LINE_EXCEEDS_PITCH", .data = NULL },
+	{ 0x7, "DST_LINE_EXCEEDS_NEG_PITCH", .data = NULL },
+	{ 0x8, "BAD_SRC_PIXEL_COMP_REF", .data = NULL },
+	{ 0x9, "INVALID_VALUE", .data = NULL },
+	{ 0xa, "UNUSED_FIELD", .data = NULL },
+	{ 0xb, "INVALID_OPERATION", .data = NULL },
 	{}
 };
 
@@ -88,7 +88,7 @@ static const struct nvkm_engine_func
 gk104_ce = {
 	.intr = gk104_ce_intr,
 	.sclass = {
-		{ -1, -1, KEPLER_DMA_COPY_A },
+		{ -1, -1, KEPLER_DMA_COPY_A, .func = NULL },
 		{}
 	}
 };

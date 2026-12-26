@@ -71,7 +71,7 @@ g94_sor_dp_drive(struct nvkm_ior *sor, int ln, int pc, int dc, int pe, int pu)
 	data[0] = nvkm_rd32(device, 0x61c118 + loff) & ~(0x000000ff << shift);
 	data[1] = nvkm_rd32(device, 0x61c120 + loff) & ~(0x000000ff << shift);
 	data[2] = nvkm_rd32(device, 0x61c130 + loff);
-	if ((data[2] & 0x0000ff00) < (pu << 8) || ln == 0)
+	if ((data[2] & 0x0000ff00) < ((unsigned int)(pu << 8)) || ln == 0)
 		data[2] = (data[2] & ~0x0000ff00) | (pu << 8);
 
 	nvkm_wr32(device, 0x61c118 + loff, data[0] | (dc << shift));
@@ -106,7 +106,7 @@ g94_sor_dp_power(struct nvkm_ior *sor, int nr)
 	const u32 loff = nv50_sor_link(sor);
 	u32 mask = 0, i;
 
-	for (i = 0; i < nr; i++)
+	for (i = 0; i < (unsigned int)nr; i++)
 		mask |= 1 << sor->func->dp->lanes[i];
 
 	nvkm_mask(device, 0x61c130 + loff, 0x0000000f, mask);
@@ -320,7 +320,7 @@ g94_disp_core_mthd_sor = {
 	.mthd = 0x0040,
 	.addr = 0x000008,
 	.data = {
-		{ 0x0600, 0x610794 },
+		{ 0x0600, 0x610794, .name = NULL },
 		{}
 	}
 };
@@ -360,13 +360,13 @@ g94_disp = {
 	.dac = { .cnt = nv50_dac_cnt, .new = nv50_dac_new },
 	.sor = { .cnt = g94_sor_cnt, .new = g94_sor_new },
 	.pior = { .cnt = nv50_pior_cnt, .new = nv50_pior_new },
-	.root = { 0,0,GT206_DISP },
+	.root = { 0,0,GT206_DISP, .func = NULL },
 	.user = {
-		{{0,0,  G82_DISP_CURSOR             }, nvkm_disp_chan_new, & nv50_disp_curs },
-		{{0,0,  G82_DISP_OVERLAY            }, nvkm_disp_chan_new, & nv50_disp_oimm },
-		{{0,0,GT200_DISP_BASE_CHANNEL_DMA   }, nvkm_disp_chan_new, &  g84_disp_base },
-		{{0,0,GT206_DISP_CORE_CHANNEL_DMA   }, nvkm_disp_core_new, &  g94_disp_core },
-		{{0,0,GT200_DISP_OVERLAY_CHANNEL_DMA}, nvkm_disp_chan_new, &gt200_disp_ovly },
+		{{0,0,  G82_DISP_CURSOR, .func = NULL }, nvkm_disp_chan_new, & nv50_disp_curs },
+		{{0,0,  G82_DISP_OVERLAY, .func = NULL }, nvkm_disp_chan_new, & nv50_disp_oimm },
+		{{0,0,GT200_DISP_BASE_CHANNEL_DMA, .func = NULL }, nvkm_disp_chan_new, &  g84_disp_base },
+		{{0,0,GT206_DISP_CORE_CHANNEL_DMA, .func = NULL }, nvkm_disp_core_new, &  g94_disp_core },
+		{{0,0,GT200_DISP_OVERLAY_CHANNEL_DMA, .func = NULL }, nvkm_disp_chan_new, &gt200_disp_ovly },
 		{}
 	},
 };

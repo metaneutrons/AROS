@@ -145,7 +145,7 @@ int drm_vblank_work_schedule(struct drm_vblank_work *work,
 	if (passed)
 		drm_dbg_core(dev,
 			     "crtc %d vblank %llu already passed (current %llu)\n",
-			     vblank->pipe, count, cur_vbl);
+			     vblank->pipe, (unsigned long long)count, (unsigned long long)cur_vbl);
 
 	if (!nextonmiss && passed) {
 		drm_vblank_put(dev, vblank->pipe);

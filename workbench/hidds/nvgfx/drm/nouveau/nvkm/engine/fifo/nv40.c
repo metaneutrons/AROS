@@ -240,8 +240,8 @@ nv40_fifo = {
 	.runl = &nv04_runl,
 	.engn = &nv40_engn,
 	.engn_sw = &nv40_engn_sw,
-	.cgrp = {{                        }, &nv04_cgrp },
-	.chan = {{ 0, 0, NV40_CHANNEL_DMA }, &nv40_chan },
+	.cgrp = {{                        }, &nv04_cgrp, .force = 0 },
+	.chan = {{ 0, 0, NV40_CHANNEL_DMA, .func = NULL }, &nv40_chan },
 };
 
 int
