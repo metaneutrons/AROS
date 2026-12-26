@@ -4,6 +4,7 @@
 */
 
 #include <aros/isoascii.h>
+#include <aros/text.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -41,8 +42,8 @@ static const char *template = "HARDWARE/K,UNIT/N,SCAN/S,STOP/S,DURATION/N,NONAME
                               "NAME/K,DISCOVERABLE/K,CONNECTABLE/K,"
                               "DEVICE/K,REGISTER/S,UNREGISTER/S,PAIR/S,UNPAIR/S,CONNECT/S,DISCONNECT/S,FORGET/S,REMOTENAME/S,SERVICES/S,"
                               "SAVE/S";
-const char *version = "$VER: BTCtrl 1.0 (18.08.2026) " ISOASCII_COPYRIGHT " The AROS Development Team";
-static IPTR ArgsArray[ARGS_SIZEOF];
+const char *version = "$VER: BTCtrl 1.1 (19.12.2026) " ISOASCII_COPYRIGHT " The AROS Development Team";
+static SIPTR ArgsArray[ARGS_SIZEOF];
 static struct RDArgs *ArgsHook = NULL;
 
 struct Library *BluetoothBase = NULL;
@@ -72,7 +73,7 @@ static BOOL BoolArg(STRPTR str)
     {
         return(FALSE);
     }
-    return((stricmp(str, "yes") == 0) || (stricmp(str, "on") == 0) || (stricmp(str, "true") == 0) || (*str == '1'));
+    return((stricmp(AROS_CSTR(str), "yes") == 0) || (stricmp(AROS_CSTR(str), "on") == 0) || (stricmp(AROS_CSTR(str), "true") == 0) || (*str == '1'));
 }
 
 static struct Node *FindHardware(void)
@@ -88,7 +89,7 @@ static struct Node *FindHardware(void)
     {
         btGetAttrs(BGA_HARDWARE, bth, BHA_DeviceName, &devname, BHA_DeviceUnit, &unit, TAG_END);
         if(!ArgsArray[ARGS_HARDWARE] ||
-           ((!stricmp(FilePart(devname), FilePart((STRPTR) ArgsArray[ARGS_HARDWARE]))) &&
+           ((!stricmp(AROS_CSTR(FilePart(devname)), AROS_CSTR(FilePart((STRPTR) ArgsArray[ARGS_HARDWARE])))) &&
             (!ArgsArray[ARGS_UNIT] || (unit == *((ULONG *) ArgsArray[ARGS_UNIT])))))
         {
             return(bth);
@@ -111,7 +112,7 @@ static struct Node *FindDevice(struct Node *bth)
     while(bd->ln_Succ)
     {
         btGetAttrs(BGA_DEVICE, bd, BDA_AddressString, &addr, BDA_Name, &name, TAG_END);
-        if(!stricmp(addr, want) || (name && !stricmp(name, want)))
+        if(!stricmp(AROS_CSTR(addr), AROS_CSTR(want)) || (name && !stricmp(AROS_CSTR(name), AROS_CSTR(want))))
         {
             return(bd);
         }
@@ -152,7 +153,7 @@ static void WaitForDiscovery(struct Node *bth)
                     SIPTR rssi = 127;
                     btLockReadBase();
                     btGetAttrs(BGA_DEVICE, p1, BDA_Name, &name, BDA_AddressString, &addr, BDA_RSSI, &rssi, TAG_END);
-                    Printf("  %s %s %s (%ld dBm)\n", (ev == BEHMB_ADDDEVICE) ? (STRPTR) "found  " : (STRPTR) "update ",
+                    Printf(AROS_CONST_STRPTR("  %s %s %s (%ld dBm)\n"), (ev == BEHMB_ADDDEVICE) ? (STRPTR) "found  " : (STRPTR) "update ",
                            addr, name ? name : (STRPTR) "", rssi);
                     btUnlockBase();
                 }
@@ -200,7 +201,7 @@ int main(int argc, char *argv[])
     if(ArgsArray[ARGS_NAME])
     {
         btSetAttrs(BGA_HARDWARE, bth, BHA_LocalName, ArgsArray[ARGS_NAME], TAG_END);
-        Printf("Local name set to '%s'.\n", (STRPTR) ArgsArray[ARGS_NAME]);
+        Printf(AROS_CONST_STRPTR("Local name set to '%s'.\n"), (STRPTR) ArgsArray[ARGS_NAME]);
     }
     if(ArgsArray[ARGS_DISCOVERABLE] || ArgsArray[ARGS_CONNECTABLE])
     {
@@ -267,10 +268,10 @@ int main(int argc, char *argv[])
                     err = btDoChannel(pp, buf, sizeof(buf));
                     if(err)
                     {
-                        Printf("Remote name request failed: %s (%ld)\n", btNumToStr(BNTS_IOERR, err, "unknown"), err);
+                        Printf(AROS_CONST_STRPTR("Remote name request failed: %s (%ld)\n"), btNumToStr(BNTS_IOERR, err, ((UBYTE[]){"unknown"})), err);
                         rc = RETURN_WARN;
                     } else {
-                        Printf("Remote name: '%s'\n", buf);
+                        Printf(AROS_CONST_STRPTR("Remote name: '%s'\n"), buf);
                     }
                     btFreeChannel(pp);
                 }

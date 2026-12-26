@@ -2,6 +2,7 @@
 ** BTErrorLog (ported from the Poseidon shell commands by Chris Hodges)
 */
 
+#include <aros/text.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -19,7 +20,7 @@
 
 static const char *template = "NOFLUSH/S,DEBUG/S,NOTIMESTAMPS=NOTS/S";
 const char *version = "$VER: BTErrorLog 1.0 (18.08.2026) (ported from the Poseidon shell commands by Chris Hodges)";
-static IPTR ArgsArray[ARGS_SIZEOF];
+static SIPTR ArgsArray[ARGS_SIZEOF];
 static struct RDArgs *ArgsHook = NULL;
 
 void fail(char *str)
@@ -45,7 +46,7 @@ int main(int argc, char *argv[])
     IPTR level;
     IPTR origin;
     IPTR errstr;
-    STRPTR errmsg = NULL;
+    char *errmsg = NULL;
     struct DateStamp *ds;
     struct DateTime dt;
     struct DateStamp currdate;
@@ -93,12 +94,12 @@ int main(int argc, char *argv[])
                 DateToStr(&dt);
                 if(currdate.ds_Days == ds->ds_Days)
                 {
-                    Printf("%s| %2ld-%s: %s\n", strtime, level, origin, errstr);
+                    Printf(AROS_CONST_STRPTR("%s| %2ld-%s: %s\n"), strtime, level, origin, errstr);
                 } else {
-                    Printf("%s %s| %2ld-%s: %s\n", strdate, strtime, level, origin, errstr);
+                    Printf(AROS_CONST_STRPTR("%s %s| %2ld-%s: %s\n"), strdate, strtime, level, origin, errstr);
                 }
             } else {
-                Printf("%2ld-%s: %s\n", level, origin, errstr);
+                Printf(AROS_CONST_STRPTR("%2ld-%s: %s\n"), level, origin, errstr);
             }
             pem = pem->ln_Succ;
         }
