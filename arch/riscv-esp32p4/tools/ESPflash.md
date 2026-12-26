@@ -17,7 +17,7 @@ make P4_BOARD=jc1060p470c-v2 P4_FLASH_LAYOUT=ab P4_WIFI=1 esp32p4-partition-tabl
 make P4_BOARD=jc1060p470c-v2 P4_FLASH_LAYOUT=ab P4_WIFI=1 kernel-package-esp32p4-ab
 make P4_BOARD=jc1060p470c-v2 P4_FLASH_LAYOUT=ab P4_WIFI=1 \
     BASE_SSH_AUTHORIZED_KEYS=/path/to/authorized_key.pub kernel-basevolume-esp32p4-riscv
-python3 /path/to/flashdeploy.py seed-otadata otadata.bin
+python3 /path/to/espflash-deploy.py seed-otadata otadata.bin
 ```
 
 | Address | Size | Initial artifact |
@@ -66,16 +66,22 @@ Once the new layout is provisioned, use the host helper with a previously
 trusted SSH host key:
 
 ```sh
-python3 /path/to/flashdeploy.py deploy p4 aros-esp32p4.bin
+python3 /path/to/espflash-deploy.py deploy p4 aros-esp32p4.bin
 ```
 
 The target writes and verifies the inactive app before making its OTA
 record bootable. The confirmed slot is preserved in the other OTA metadata
 sector. The host requests a cold reboot and confirms the trial after SSH
-reports the expected image ID. `C:FlashDeploy STATUS` reports the slot,
+reports the expected image ID. `C:ESPflash STATUS` reports the slot,
 state and image ID. Slots `0` and `1` mean A and B. State `1` means pending
 and `2` means confirmed. Recovery, NVS and SD contents are independent of
 firmware updates.
+
+`ESPflash` was called `FlashDeploy` until December 2026. Copy the new
+command to `C:` on such a system before using `espflash-deploy.py`. The
+helper is unrelated to the `espflash` tool for ESP32 boards. Do not use
+that tool here: by default it also writes its own bootloader and partition
+table.
 
 ## ESP32-C6 radio firmware
 
@@ -85,20 +91,20 @@ over the SDIO link, lets the C6 verify the image and then activates it.
 
 If the new firmware starts but does not bring up the SDIO link, AROS can no
 longer reach the C6. Only a serial connection to the chip can restore it
-then, and that way has not been tried on this board. FlashDeploy therefore
+then, and that way has not been tried on this board. ESPflash therefore
 installs an image only with the word `ACCEPT-NO-RECOVERY`, every time.
 
 ```sh
-python3 /path/to/flashdeploy.py deploy-c6 --accept-no-recovery p4 eh_cp_wifi_sta.bin
+python3 /path/to/espflash-deploy.py deploy-c6 --accept-no-recovery p4 eh_cp_wifi_sta.bin
 ```
 
 Without `--accept-no-recovery` the helper compares the versions and sends
 nothing. The commands on the board are:
 
 ```text
-C:FlashDeploy C6 STATUS
-C:FlashDeploy C6 INSTALL RAM:c6.bin
-C:FlashDeploy C6 INSTALL RAM:c6.bin ACCEPT-NO-RECOVERY REBOOT
+C:ESPflash C6 STATUS
+C:ESPflash C6 INSTALL RAM:c6.bin
+C:ESPflash C6 INSTALL RAM:c6.bin ACCEPT-NO-RECOVERY REBOOT
 ```
 
 `C6 STATUS` reports the version, chip and capabilities the C6 announced at
@@ -108,14 +114,14 @@ and restarts the board.
 - The image must be a complete ESP-Hosted coprocessor application for the
   ESP32-C6, at most 1.5 MiB, with a valid checksum and SHA-256.
 - ESP-Hosted 3 must be built with the SDIO packet mode. AROS cannot talk to
-  a build with software aggregation, which is the default, and FlashDeploy
+  a build with software aggregation, which is the default, and ESPflash
   cannot recognize one.
 - Wi-Fi and Bluetooth stay off from the start of the transfer until the
   board restarts, also after a failed update. Use Ethernet.
 - The transfer has a limit of ten minutes. Once it runs, it does not need
-  FlashDeploy or the SSH session any more. Do not switch the board off.
+  ESPflash or the SSH session any more. Do not switch the board off.
 - An interrupted transfer leaves the active firmware selected. ESP-Hosted
-  before 2.6 activates the image at the end of the transfer. FlashDeploy
+  before 2.6 activates the image at the end of the transfer. ESPflash
   then reports that the C6 did not confirm the switch.
 - A single request may take ten seconds. Firmware 2.x erases the whole slot
   first and may exceed that. The update then stops before the first write.

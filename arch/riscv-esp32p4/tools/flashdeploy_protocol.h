@@ -7,7 +7,7 @@
 
 #include <resources/flash.h>
 
-/* Device commands used by FlashDeploy with pre-v2 firmware. */
+/* Device commands used by ESPflash with pre-v2 firmware. */
 #define P4FD_STATUS   0x7f30
 #define P4FD_INSTALL  0x7f31
 #define P4FD_CONFIRM  0x7f32

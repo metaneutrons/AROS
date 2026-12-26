@@ -29,8 +29,8 @@ C6_INSTALL_SECONDS = 720
 SHA_BYTES = 32
 PENDING = 1
 VALID = 2
-STATUS = re.compile(r"^FLASHDEPLOY STATUS ([01]) ([12]) ([0-9a-f]{64})$", re.MULTILINE)
-C6_STATUS = re.compile(r"^FLASHDEPLOY C6 STATUS (\d+\.\d+\.\d+|unknown) (\d+) ([0-9a-f]{2})$", re.MULTILINE)
+STATUS = re.compile(r"^ESPFLASH STATUS ([01]) ([12]) ([0-9a-f]{64})$", re.MULTILINE)
+C6_STATUS = re.compile(r"^ESPFLASH C6 STATUS (\d+\.\d+\.\d+|unknown) (\d+) ([0-9a-f]{2})$", re.MULTILINE)
 
 
 def image_bytes(path, limit):
@@ -137,7 +137,7 @@ class Board:
     def upload(self, data, name):
         # Upload the exact bytes that passed validation, even if a concurrent
         # build replaces the original file during this deployment.
-        with tempfile.TemporaryDirectory(prefix="aros-flashdeploy-") as directory:
+        with tempfile.TemporaryDirectory(prefix="aros-espflash-") as directory:
             staged = Path(directory) / "app.bin"
             staged.write_bytes(data)
             upload_timeout = max(180, 60 + (len(data) + 1023) // 1024)
@@ -164,21 +164,21 @@ def deploy(args, app):
     board = Board(args)
     command = board.command
 
-    current = parse_status(command("C:FlashDeploy STATUS"))
+    current = parse_status(command("C:ESPflash STATUS"))
     if current is None or current[1] != VALID:
-        raise RuntimeError("The board must have FlashDeploy and a confirmed A/B boot")
+        raise RuntimeError("The board must have ESPflash and a confirmed A/B boot")
     active = current[0]
     if current[2] == ident:
         print(f"Image {ident} already confirmed in slot {'AB'[active]}.")
         return
 
     nonce = secrets.token_hex(8)
-    app_name = f"RAM:FlashDeploy-{nonce}.app"
+    app_name = f"RAM:ESPflash-{nonce}.app"
     print(f"Staging {ident} for slot {'AB'[1 - active]}.", flush=True)
     try:
         board.upload(app_data, app_name)
-        installed = command(f"C:FlashDeploy INSTALL {app_name}", timeout=900)
-        if installed.returncode or "FLASHDEPLOY INSTALLED" not in installed.stdout.splitlines():
+        installed = command(f"C:ESPflash INSTALL {app_name}", timeout=900)
+        if installed.returncode or "ESPFLASH INSTALLED" not in installed.stdout.splitlines():
             raise RuntimeError(installed.stderr.strip() or installed.stdout.strip() or "Install failed")
 
         print("Inactive app verified. Requesting the trial boot over SSH.", flush=True)
@@ -193,9 +193,9 @@ def deploy(args, app):
         deadline = time.monotonic() + 150
         while time.monotonic() < deadline:
             try:
-                status = parse_status(command("C:FlashDeploy STATUS"))
+                status = parse_status(command("C:ESPflash STATUS"))
                 if status == (1 - active, PENDING, ident):
-                    status = parse_status(command(f"C:FlashDeploy CONFIRM {ident}"))
+                    status = parse_status(command(f"C:ESPflash CONFIRM {ident}"))
                 if status == (1 - active, VALID, ident):
                     print(f"Confirmed {ident} in slot {'AB'[1 - active]}.")
                     return
@@ -223,7 +223,7 @@ def deploy_c6(args, image):
     project, version = validate_c6_image(data)
     expected = release_number(version)
     board = Board(args)
-    installed = parse_c6_status(board.command("C:FlashDeploy C6 STATUS", timeout=40))
+    installed = parse_c6_status(board.command("C:ESPflash C6 STATUS", timeout=40))
     if installed is None:
         raise RuntimeError("The board cannot update its ESP32-C6, or the radio is not ready")
     print(f"ESP32-C6 firmware {installed}. Image {project} {version}, {len(data):,} bytes.", flush=True)
@@ -232,18 +232,18 @@ def deploy_c6(args, image):
                            "to the ESP32-C6 can restore it, and that way is untested. "
                            "Add --accept-no-recovery to install the image.")
 
-    name = f"RAM:FlashDeploy-{secrets.token_hex(8)}.c6"
+    name = f"RAM:ESPflash-{secrets.token_hex(8)}.c6"
     confirmed = False
     try:
         board.upload(data, name)
         print("Installing. Wi-Fi and Bluetooth of the board stay off until it restarts.", flush=True)
         try:
-            result = board.command(f"C:FlashDeploy C6 INSTALL {name} {C6_ACCEPT} REBOOT",
+            result = board.command(f"C:ESPflash C6 INSTALL {name} {C6_ACCEPT} REBOOT",
                                    timeout=C6_INSTALL_SECONDS)
         except subprocess.TimeoutExpired:
             print("No answer from the board. Waiting for its restart.", flush=True)
         else:
-            confirmed = f"FLASHDEPLOY C6 INSTALLED {version}" in result.stdout.splitlines()
+            confirmed = f"ESPFLASH C6 INSTALLED {version}" in result.stdout.splitlines()
             # 255 is the lost connection: expected on the restart, and earlier
             # when the board is reached over the Wi-Fi that the update stops.
             if not confirmed and (result.returncode != 255 or
@@ -255,7 +255,7 @@ def deploy_c6(args, image):
         while time.monotonic() < deadline:
             time.sleep(2)
             try:
-                running = parse_c6_status(board.command("C:FlashDeploy C6 STATUS", timeout=40))
+                running = parse_c6_status(board.command("C:ESPflash C6 STATUS", timeout=40))
             except subprocess.TimeoutExpired:
                 continue
             if running is None:
@@ -305,7 +305,7 @@ def main():
             else:
                 deploy_c6(args, args.app)
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
-        parser.exit(1, f"FlashDeploy: {error}\n")
+        parser.exit(1, f"ESPflash: {error}\n")
 
 
 if __name__ == "__main__":
