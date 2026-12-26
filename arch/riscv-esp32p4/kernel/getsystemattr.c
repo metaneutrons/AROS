@@ -9,6 +9,7 @@
 
 #include "hardware.h"
 #include "kernel_intern.h"
+#include "p4_backlight.h"
 #include "psram.h"
 
 #include <proto/kernel.h>
@@ -41,8 +42,8 @@ AROS_LH1(intptr_t, KrnGetSystemAttr,
         return (intptr_t)(P4_PANEL_H_RES * P4_FB_BYTES_PER_PIXEL);
     case KATTR_FrameBufferOps:
         return __p4_display_up ? (intptr_t)krnP4FrameBufferOps() : -1;
-    case KATTR_BacklightOps:
-        return __p4_display_up ? (intptr_t)krnP4BacklightOps() : -1;
+    case KATTR_P4Backlight:
+        return __p4_display_up ? (intptr_t)&__p4_backlight_ops : -1;
 
     case KATTR_ClockSource:
         return KernelBase->kb_ClockSource
