@@ -584,13 +584,13 @@ HOOKPROTONHNO(DisplayLI_TextFunc, void, struct NList_DisplayMessage *ndm)
   { if (entry->num < 0)
       entry->num = ndm->entry_pos;
 
-    ndm->preparses[0]  = (STRPTR)"\033c";
-    ndm->preparses[1]  = (STRPTR)"\033c";
+    ndm->preparses[0]  = "\033c";
+    ndm->preparses[1]  = "\033c";
 
     if      (entry->num % 20 == 3)
-      ndm->strings[0] = (STRPTR)"\033o[0]";
+      ndm->strings[0] = "\033o[0]";
     else if (entry->num % 20 == 13)
-      ndm->strings[0] = (STRPTR)"\033o[1]";
+      ndm->strings[0] = "\033o[1]";
     else
     {
       snprintf(buf, sizeof(buf), "%d", (int)entry->num);
@@ -602,12 +602,12 @@ HOOKPROTONHNO(DisplayLI_TextFunc, void, struct NList_DisplayMessage *ndm)
   }
   else
   {
-    ndm->preparses[0] = (STRPTR)"\033c";
-    ndm->preparses[1] = (STRPTR)"\033c";
-    ndm->preparses[2] = (STRPTR)"\033c";
-    ndm->strings[0] = (STRPTR)"Num";
-    ndm->strings[1] = (STRPTR)"Short";
-    ndm->strings[2] = (STRPTR)"This is the list title !\033n\033b   :-)";
+    ndm->preparses[0] = "\033c";
+    ndm->preparses[1] = "\033c";
+    ndm->preparses[2] = "\033c";
+    ndm->strings[0] = "Num";
+    ndm->strings[1] = "Short";
+    ndm->strings[2] = "This is the list title !\033n\033b   :-)";
   }
 }
 MakeStaticHook(DisplayLI_TextHook, DisplayLI_TextFunc);
@@ -819,7 +819,7 @@ static VOID init(VOID)
 
 int main(UNUSED int argc, UNUSED char *argv[])
 {
-  LONG win_opened;
+  LONG win_opened = FALSE;
   LONG result;
 
   init();
@@ -828,7 +828,7 @@ int main(UNUSED int argc, UNUSED char *argv[])
 
   APP_Main = ApplicationObject,
     MUIA_Application_Title      , "NList-Demo",
-    MUIA_Application_Version    , "$VER: NList-Demo 1.0 (" __DATE__ ")",
+    MUIA_Application_Version    , "$VER: NList-Demo 1.1 (" __DATE__ ")",
     MUIA_Application_Copyright  , "(C) 2001-2014 NList Open Source Team",
     MUIA_Application_Author     , "NList Open Source Team",
     MUIA_Application_Description, "NList-Demo",
@@ -1064,7 +1064,7 @@ int main(UNUSED int argc, UNUSED char *argv[])
   /* *** If need to be sorted, sort then restore the active and first *** */
   /* ***            which were set in the Application_Load            *** */
   {
-    ULONG active,first,sorttype;
+    ULONG active = (ULONG)MUIV_NList_Active_Off, first = 0, sorttype = MUIV_NList_SortType_None;
     get(LI_Text,MUIA_NList_SortType,&sorttype);
     if (sorttype != MUIV_NList_SortType_None)
     { get(LI_Text,MUIA_NList_Active,&active);
