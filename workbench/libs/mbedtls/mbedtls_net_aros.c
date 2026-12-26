@@ -23,7 +23,7 @@ void mbedtls_net_init(mbedtls_net_context *ctx)
 {
     ctx->fd = -1;
     if (!SocketBase)
-        SocketBase = OpenLibrary("bsdsocket.library", 4);
+        SocketBase = OpenLibrary((CONST_STRPTR)"bsdsocket.library", 4);
 }
 
 void mbedtls_net_free(mbedtls_net_context *ctx)
