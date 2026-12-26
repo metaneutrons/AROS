@@ -230,10 +230,15 @@ typedef struct MinList __pthread_exec_minlist_t;
 // POSIX limits
 //
 
+/* AROS modification: share the implementation limits with POSIX limits.h. */
+#ifdef __AROS__
+#include <aros/posixc/limits.h>
+#else
 #define PTHREAD_KEYS_MAX                      64
 #define PTHREAD_STACK_MIN                     40960
 #define PTHREAD_THREADS_MAX                   2019
 #define PTHREAD_DESTRUCTOR_ITERATIONS         4
+#endif
 
 //
 // POSIX pthread types
