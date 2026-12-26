@@ -40,10 +40,10 @@
 #include <inttypes.h>
 #include <exec/types.h>
 
-#include <aros/backlight.h>
 
 #include "hardware.h"
 #include "kernel_intern.h"
+#include "p4_backlight.h"
 
 static void panel_backlight_dark(void);
 static void panel_backlight_pwm(unsigned int percent);
@@ -432,48 +432,38 @@ static void panel_backlight_pwm(unsigned int percent)
 }
 
 /*
- * The runtime level (KATTR_BacklightOps). Changing it only reloads channel
+ * The runtime level (KATTR_P4Backlight). Changing it only reloads channel
  * 0's duty; the timer, clock and pin routing set up by panel_backlight_pwm()
  * stay as they are. Before the panel is lit the level is only stored.
  */
-static ULONG panel_bl_get(struct KrnBacklightOps *ops)
+static ULONG panel_bl_get(void)
 {
-    (void)ops;
     return panel_bl_level;
 }
 
-static BOOL panel_bl_set(struct KrnBacklightOps *ops, ULONG level)
+static void panel_bl_set(ULONG level)
 {
     unsigned long duty;
 
-    (void)ops;
     if (level > 100)
         level = 100;
     panel_bl_level = level;
     if (!panel_bl_running)
-        return TRUE;
+        return;
 
     duty = ((1UL << P4_LEDC_BL_DUTY_RES) * level) / 100;
     p4_w32(P4_LEDC_BASE + P4_LEDC_CH0_DUTY, duty << 4);
     p4_w32(P4_LEDC_BASE + P4_LEDC_CH0_CONF0,
            P4_LEDC_SIG_OUT_EN | P4_LEDC_PARA_UP);
     p4_w32(P4_LEDC_BASE + P4_LEDC_CH0_CONF1, P4_LEDC_DUTY_START);
-    return TRUE;
 }
 
-static struct KrnBacklightOps panel_backlight_ops =
+const struct P4BacklightOps __p4_backlight_ops =
 {
-    KRN_BACKLIGHT_OPS_VERSION,
-    101,
-    P4_LEDC_BL_PERCENT,
-    panel_bl_get,
-    panel_bl_set
+    .steps     = 101,
+    .get_level = panel_bl_get,
+    .set_level = panel_bl_set
 };
-
-struct KrnBacklightOps *krnP4BacklightOps(void)
-{
-    return &panel_backlight_ops;
-}
 
 #if P4_BOARD_PANEL_EXPANDER
 /*

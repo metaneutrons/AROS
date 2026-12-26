@@ -57,8 +57,7 @@ extern struct MemHeader *__esp32p4_mh_high;
 
 /* The periodic tick and the only clock there is (kernel_timer.c) */
 
-struct KrnBacklightOps;
-struct KrnBacklightOps *krnP4BacklightOps(void);
+extern const struct P4BacklightOps __p4_backlight_ops;
 
 /* What the panel bring-up claimed and where it got to. */
 struct P4PanelState

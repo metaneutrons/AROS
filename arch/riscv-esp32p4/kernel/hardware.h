@@ -538,8 +538,8 @@
  */
 #define P4_SCANOUT_SECS         60
 
-/* A board profile may set its own fixed level (P4_BOARD_BACKLIGHT_PERCENT)
-   until brightness becomes a runtime setting (ROADMAP D2, J5). */
+/* The level at power-on, which a board profile may set. At runtime the
+   display driver changes it (p4_backlight.h). */
 #ifndef P4_LEDC_BL_PERCENT
 #ifdef P4_BOARD_BACKLIGHT_PERCENT
 #define P4_LEDC_BL_PERCENT      P4_BOARD_BACKLIGHT_PERCENT

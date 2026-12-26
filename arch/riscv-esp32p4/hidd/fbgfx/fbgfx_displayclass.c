@@ -29,6 +29,7 @@
 
 #include "fbgfx_hidd.h"
 #include "fbgfx_support.h"
+#include "../../kernel/p4_backlight.h"
 
 #include LC_LIBDEFS_FILE
 
@@ -115,6 +116,7 @@ OOP_Object *FBGfxDisplay__Root__New(OOP_Class *cl, OOP_Object *o, struct pRoot_N
 
 VOID FBGfxDisplay__Root__Get(OOP_Class *cl, OOP_Object *o, struct pRoot_Get *msg)
 {
+    const struct P4BacklightOps *backlight = XSD(cl)->data.backlight;
     ULONG idx;
 
     Hidd_Switch (msg->attrID, idx)
@@ -122,6 +124,40 @@ VOID FBGfxDisplay__Root__Get(OOP_Class *cl, OOP_Object *o, struct pRoot_Get *msg
     case aoHidd_Name:
         *msg->storage = (IPTR)"FB Display";
         return;
+    }
+
+    Hidd_Display_Switch (msg->attrID, idx)
+    {
+    case aoHidd_Display_BacklightLevelSteps:
+        *msg->storage = backlight ? backlight->steps : 0;
+        return;
+    case aoHidd_Display_BacklightLevel:
+        *msg->storage = backlight ? backlight->get_level() : 0;
+        return;
+    }
+
+    OOP_DoSuperMethod(cl, o, (OOP_Msg)msg);
+}
+
+VOID FBGfxDisplay__Root__Set(OOP_Class *cl, OOP_Object *o, struct pRoot_Set *msg)
+{
+    const struct P4BacklightOps *backlight = XSD(cl)->data.backlight;
+    struct TagItem *tag, *tstate = msg->attrList;
+    ULONG idx;
+
+    while ((tag = NextTagItem(&tstate)))
+    {
+        Hidd_Display_Switch (tag->ti_Tag, idx)
+        {
+        case aoHidd_Display_BacklightLevel:
+            if (backlight)
+            {
+                ObtainSemaphore(&XSD(cl)->HW_acc);
+                backlight->set_level(tag->ti_Data);
+                ReleaseSemaphore(&XSD(cl)->HW_acc);
+            }
+            break;
+        }
     }
 
     OOP_DoSuperMethod(cl, o, (OOP_Msg)msg);

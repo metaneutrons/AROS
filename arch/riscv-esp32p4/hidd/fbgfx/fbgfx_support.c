@@ -20,6 +20,7 @@
 
 #include "fbgfx_intern.h"
 #include "fbgfx_hidd.h"
+#include "../../kernel/p4_backlight.h"
 
 
 BOOL initFBGfxHW(struct HWData *data)
@@ -42,6 +43,10 @@ BOOL initFBGfxHW(struct HWData *data)
     }
 
     data->ops = ops;
+    data->backlight = (const struct P4BacklightOps *)
+        KrnGetSystemAttr(KATTR_P4Backlight);
+    if (data->backlight == (APTR)-1)
+        data->backlight = NULL;
     data->framebuffer = (APTR)ops->physical_front;
     data->width = ops->width;
     data->height = ops->height;
