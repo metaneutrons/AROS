@@ -65,6 +65,8 @@ int __optionallibs_close(struct StdCIntBase *StdCBase)
         CloseLibrary((struct Library *)StdCBase->StdCLocaleBase);
         StdCBase->StdCLocaleBase = NULL;
     }
+
+    return 1;
 }
 
 static int __close_stdcoptional(struct StdCIntBase *StdCBase)
