@@ -397,9 +397,9 @@ static BOOL LoadPNG(struct IClass *cl, Object *o)
 
     if(
 #if defined(PNGDATATYPE_ALWAYS_ARGB)
-        (png.png_type == PNG_COLOR_TYPE_GRAY) ||
+        png.png_type == PNG_COLOR_TYPE_GRAY ||
 #endif
-        (png.png_type == PNG_COLOR_TYPE_GRAY_ALPHA)
+        png.png_type == PNG_COLOR_TYPE_GRAY_ALPHA
       )
     {
         D(bug("[png.datatype] %s: set_gray_to_rgb\n", __func__);)
