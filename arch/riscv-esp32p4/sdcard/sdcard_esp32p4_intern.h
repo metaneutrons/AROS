@@ -2,8 +2,8 @@
     Copyright (C) 2026, The AROS Development Team. All rights reserved.
 
     Private definitions for the ESP32-P4 native SD/MMC controller on the
-    reTerminal D1001.  This driver is deliberately polling-only and read-only;
-    CMD18 receives through the controller's bounded IDMAC path.
+    reTerminal D1001. The driver polls. Transfers go through the controller's
+    bounded IDMAC path.
 */
 
 #ifndef SDCARD_ESP32P4_INTERN_H
@@ -31,7 +31,7 @@ struct p4sd_private
      * Enumeration may replace this before same-media publication succeeds. */
     ULONG card_rca;
     BOOL card_can_write; /* A successful CMD9 reported no write protection. */
-    BOOL read_open; /* A CMD18 waits for its CMD12. */
+    ULONG open_multiblock; /* The CMD18 or CMD25 that waits for its CMD12. */
     BOOL recovery_budget; /* This client started the current owned budget. */
 };
 
@@ -93,11 +93,11 @@ struct p4sd_private
 #define P4SD_POWER_DELAY_US            100000UL
 #define P4SD_RECOVERY_BUDGET_US        10000000UL
 /*
- * The controller remains polling. The generic layer splits larger reads
- * into bounded chunks and writes into individual sectors.
+ * The controller remains polling. The generic layer splits larger transfers
+ * into bounded chunks.
  */
-#define P4SD_MAX_READ_BLOCKS           128UL
-#define P4SD_MAX_DATA_LEN              (P4SD_MAX_READ_BLOCKS * 512UL)
+#define P4SD_MAX_BLOCKS                128UL
+#define P4SD_MAX_DATA_LEN              (P4SD_MAX_BLOCKS * 512UL)
 /* The D1001 A1 fallback keeps one bounded descriptor chain while the exact
    v5.4.2 ring experiment remains recorded in ROADMAP.md. */
 /* The self-clearing CTRL.fifo_reset bit is an AHB event.  The register

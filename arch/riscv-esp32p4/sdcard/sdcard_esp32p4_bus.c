@@ -2,7 +2,7 @@
     Copyright (C) 2026, The AROS Development Team. All rights reserved.
 
     Synchronous, polling-only ESP32-P4 DesignWare MMC backend. IDMAC
-    supports bounded multi-block reads and single-sector writes.
+    supports bounded multi-block reads and writes.
 */
 
 #define DEBUG 0
@@ -263,7 +263,7 @@ static BOOL p4sd_host_init(struct sdcard_Bus *bus)
     priv->host_ready = FALSE;
     priv->card_rca = 0;
     priv->card_can_write = FALSE;
-    priv->read_open = FALSE;
+    priv->open_multiblock = 0;
     /* The first owner performs shared initialization. An already initialized
      * peer must retain its clocks, width and protocol state. A faulted host
      * requires an explicit full-reset/re-enumeration path, not slot joining. */
@@ -435,8 +435,18 @@ static BOOL p4sd_adopt_rca(struct p4sd_private *priv, ULONG argument,
     return TRUE;
 }
 
+static BOOL p4sd_still_programming(ULONG status)
+{
+    ULONG state = status & MMC_STATUS_STATE_MASK;
+
+    return state == MMC_STATUS_STATE_PRG ||
+           (state == MMC_STATUS_STATE_TRAN &&
+            !(status & MMC_STATUS_RDY_FOR_DATA));
+}
+
 /* After stopping a transfer or programming a sector, require the card
-   to report TRAN and ready-for-data before completing the request. */
+   to report TRAN and ready-for-data before completing the request. A card
+   that still programs gets the time a busy signal would have got. */
 static BOOL p4sd_confirm_tran(struct sdcard_Bus *bus)
 {
     ULONG rca = p4sd_card_rca(bus);
@@ -448,6 +458,7 @@ static BOOL p4sd_confirm_tran(struct sdcard_Bus *bus)
         {SDCARD_TAG_RSP,         0},
         {TAG_DONE,               0}
     };
+    ULONG started = sdcard_CurrentTime();
     ULONG status;
 
     if (rca == 0)
@@ -457,13 +468,19 @@ static BOOL p4sd_confirm_tran(struct sdcard_Bus *bus)
         return FALSE;
     }
 
-    if (FNAME_P4SDBUS(SendCmd)(status_tags, bus) == (ULONG)-1 ||
-        FNAME_P4SDBUS(WaitCmd)(SDHCI_PS_CMD_INHIBIT |
-                                SDHCI_PS_DATA_INHIBIT,
-                                P4SD_CMD_TIMEOUT_US, bus) == (ULONG)-1)
-        return FALSE;
+    do
+    {
+        if (FNAME_P4SDBUS(SendCmd)(status_tags, bus) == (ULONG)-1 ||
+            FNAME_P4SDBUS(WaitCmd)(SDHCI_PS_CMD_INHIBIT |
+                                    SDHCI_PS_DATA_INHIBIT,
+                                    P4SD_CMD_TIMEOUT_US, bus) == (ULONG)-1)
+            return FALSE;
 
-    status = status_tags[3].ti_Data;
+        status = status_tags[3].ti_Data;
+    } while (!(status & MMC_STATUS_MASK) &&
+             p4sd_still_programming(status) &&
+             !p4sd_timed_out(started, P4SD_BUSY_TIMEOUT_US));
+
     if ((status & MMC_STATUS_MASK) ||
         (status & MMC_STATUS_STATE_MASK) != MMC_STATUS_STATE_TRAN ||
         !(status & MMC_STATUS_RDY_FOR_DATA))
@@ -474,6 +491,13 @@ static BOOL p4sd_confirm_tran(struct sdcard_Bus *bus)
     }
 
     return TRUE;
+}
+
+/* After a failed transfer the first CMD13 may still carry its error bits, which
+   that answer clears. The second then tells whether the card is usable. */
+static BOOL p4sd_card_settled(struct sdcard_Bus *bus)
+{
+    return p4sd_confirm_tran(bus) || p4sd_confirm_tran(bus);
 }
 
 static BOOL p4sd_recover_multiblock(struct sdcard_Bus *bus)
@@ -487,6 +511,7 @@ static BOOL p4sd_recover_multiblock(struct sdcard_Bus *bus)
         {SDCARD_TAG_RSP,         0},
         {TAG_DONE,               0}
     };
+    ULONG command = priv->open_multiblock;
     BOOL stopped;
 
     /* A starvation/CRC failure can leave IDMAC/FIFO state and the DesignWare
@@ -502,11 +527,15 @@ static BOOL p4sd_recover_multiblock(struct sdcard_Bus *bus)
               FNAME_P4SDBUS(WaitCmd)(SDHCI_PS_CMD_INHIBIT |
                                       SDHCI_PS_DATA_INHIBIT,
                                       P4SD_CMD_TIMEOUT_US, bus) != (ULONG)-1;
+    /* A stop that ends a write also reports the write's errors. The transfer
+       is closed then, if the card was found in TRAN. */
+    if (!stopped && priv->host_ready && !priv->open_multiblock)
+        stopped = TRUE;
 
     if (stopped && p4sd_reset_dma(bus) && p4sd_reset_fifo(bus))
     {
-        bug("[P4SD%02u] CMD18 recovery completed with CMD12/CMD13\n",
-            bus->sdcb_BusNum);
+        bug("[P4SD%02u] CMD%u recovery completed with CMD12/CMD13\n",
+            bus->sdcb_BusNum, command);
         return TRUE;
     }
 
@@ -528,12 +557,11 @@ failed:
 
 static BOOL p4sd_unsupported_write_command(ULONG command)
 {
-    /* Only CMD24 is supported for writing. Some other mutating commands
-       have no named constant in the AROS MMC header. */
+    /* Only CMD24 and CMD25 are supported for writing. Some other mutating
+       commands have no named constant in the AROS MMC header. */
     switch (command)
     {
         case 20: /* WRITE_DAT_UNTIL_STOP */
-        case MMC_CMD_WRITE_MULTIPLE_BLOCK:
         case 26: /* PROGRAM_CID */
         case 27: /* PROGRAM_CSD */
         case 28: /* SET_WRITE_PROT */
@@ -591,12 +619,17 @@ static ULONG p4sd_shared_command(struct sdcard_Bus *bus, ULONG index,
     struct p4sd_private *priv = P4SD_PRIV(bus);
     struct P4HostCommand request;
     struct P4HostCommandResult result;
-    BOOL writing = index == MMC_CMD_WRITE_SINGLE_BLOCK;
+    BOOL multiblock = index == MMC_CMD_READ_MULTIPLE_BLOCK ||
+                      index == MMC_CMD_WRITE_MULTIPLE_BLOCK;
+    BOOL writing = index == MMC_CMD_WRITE_SINGLE_BLOCK ||
+                   index == MMC_CMD_WRITE_MULTIPLE_BLOCK;
+    BOOL ends_write = index == MMC_CMD_STOP_TRANSMISSION &&
+                      priv->open_multiblock == MMC_CMD_WRITE_MULTIPLE_BLOCK;
 
     /* sdcard.device ends a multi-block transfer with CMD12 after an error,
-     * too. A failed CMD18 was stopped here already, or never started. The card
-     * is in TRAN and would not answer, which would disable the host. */
-    if (index == MMC_CMD_STOP_TRANSMISSION && !priv->read_open)
+     * too. A failed CMD18 or CMD25 was stopped here already, or never started.
+     * The card is in TRAN and would not answer, which would disable the host. */
+    if (index == MMC_CMD_STOP_TRANSMISSION && !priv->open_multiblock)
         return 0;
 
     memset(&request, 0, sizeof(request));
@@ -605,18 +638,17 @@ static ULONG p4sd_shared_command(struct sdcard_Bus *bus, ULONG index,
     request.index = index;
     request.argument = argument;
     request.response_flags = rsp_type;
-    /* A block read without DATA would leave the card protocol active while
+    /* A block transfer without DATA would leave the card protocol active while
      * the controller reports a completed no-data command. */
-    if (!data_len && (index == MMC_CMD_READ_SINGLE_BLOCK ||
-                      index == MMC_CMD_READ_MULTIPLE_BLOCK))
+    if (!data_len && (index == MMC_CMD_READ_SINGLE_BLOCK || multiblock))
         return (ULONG)-1;
     /* This storage client configures 512-byte sectors. CMD17 transfers exactly
      * one of them; multi-block transfers require CMD18 and its stop path. */
     if (index == MMC_CMD_READ_SINGLE_BLOCK && data_len != 512)
         return (ULONG)-1;
     if (writing && (!priv->card_can_write || !p4sd_card_present() ||
-                    rsp_type != MMC_RSP_R1 || data_len != 512 ||
-                    data_flags != MMC_DATA_WRITE))
+                    rsp_type != MMC_RSP_R1 || data_flags != MMC_DATA_WRITE ||
+                    (!multiblock && data_len != 512)))
         return (ULONG)-1;
     if (data_len)
     {
@@ -626,8 +658,7 @@ static ULONG p4sd_shared_command(struct sdcard_Bus *bus, ULONG index,
             return (ULONG)-1;
         request.block_size = data_len > 512 ? 512 : data_len;
         if (data_len % request.block_size ||
-            (index == MMC_CMD_READ_MULTIPLE_BLOCK &&
-             (data_len < 1024 || data_len % 512)))
+            (multiblock && (data_len < 1024 || data_len % 512)))
             return (ULONG)-1;
         request.data = data;
         request.length = data_len;
@@ -637,9 +668,13 @@ static ULONG p4sd_shared_command(struct sdcard_Bus *bus, ULONG index,
         /* Known storage-only workaround, never enable for CMD17/SCR/radio.
          * The generic outer transaction must still issue physical CMD12/13. */
         request.early_cmd18 = index == MMC_CMD_READ_MULTIPLE_BLOCK;
-        if (request.early_cmd18)
-            priv->read_open = TRUE;
+        if (multiblock)
+            priv->open_multiblock = index;
     }
+    /* The answer to the CMD12 that ends a write reports errors of its blocks
+     * and clears them, so CMD13 would not show them any more. */
+    if (ends_write)
+        request.response_error_mask = MMC_STATUS_MASK | MMC_STATUS_CARD_IS_LOCKED;
 #if P4_SDCARD_TRACE
     if (index == MMC_CMD_READ_MULTIPLE_BLOCK && argument == P4SD_TRACE_LBA &&
         data_len == 1024)
@@ -688,15 +723,22 @@ static ULONG p4sd_shared_command(struct sdcard_Bus *bus, ULONG index,
         {
             /* DMA/FIFO reset does not restore the card protocol state.
              * Confirm TRAN before accepting another request. */
-            if (index == MMC_CMD_READ_MULTIPLE_BLOCK)
+            if (multiblock)
                 (void)p4sd_recover_multiblock(bus);
-            else if (!p4sd_confirm_tran(bus))
+            else if (!p4sd_card_settled(bus))
                 priv->host_ready = FALSE;
         }
         else if (index == MMC_CMD_STOP_TRANSMISSION)
-            priv->host_ready = FALSE;
-        if (index == MMC_CMD_READ_MULTIPLE_BLOCK)
-            priv->read_open = FALSE;
+        {
+            /* The write has failed, but a card back in TRAN stays usable. It
+             * may have been there already, when it had refused the CMD25. */
+            if (ends_write && p4sd_card_settled(bus))
+                priv->open_multiblock = 0;
+            else
+                priv->host_ready = FALSE;
+        }
+        if (multiblock)
+            priv->open_multiblock = 0;
 #if P4_SDCARD_TRACE
         /* Dump collected samples even when a shared fault makes card recovery
          * unsafe. This does not read MMIO after ownership became uncertain. */
@@ -714,10 +756,15 @@ static ULONG p4sd_shared_command(struct sdcard_Bus *bus, ULONG index,
         priv->card_can_write = !(result.response[3] & (3UL << 12));
     }
     if (index == MMC_CMD_STOP_TRANSMISSION)
-        priv->read_open = FALSE;
-    if ((writing || index == MMC_CMD_STOP_TRANSMISSION) && !p4sd_confirm_tran(bus))
+        priv->open_multiblock = 0;
+    /* After CMD25 the card waits for more blocks until its CMD12. */
+    if ((index == MMC_CMD_WRITE_SINGLE_BLOCK ||
+         index == MMC_CMD_STOP_TRANSMISSION) && !p4sd_confirm_tran(bus))
     {
-        priv->host_ready = FALSE;
+        /* The transfer has failed. One bad sector must not take the card away
+         * as long as it is back in TRAN. */
+        if (!p4sd_confirm_tran(bus))
+            priv->host_ready = FALSE;
 #if P4_SDCARD_TRACE
         p4sd_trace_dump(&p4sd_trace, bus);
 #endif
@@ -812,8 +859,7 @@ static void p4sd_bus_init_locked(struct sdcard_Bus *bus)
     /* IDF starts strongly while identifying the card. */
     p4sd_configure_pins(3);
     FNAME_P4SDBUS(SetBusWidth)(1, bus);
-    bus->sdcb_BusFlags |= AF_Bus_SingleBlockWrite;
-    bug("[P4SD%02u] slot 0 polling IDMAC, 1-bit/400 kHz, single-sector writes\n",
+    bug("[P4SD%02u] slot 0 polling IDMAC, 1-bit/400 kHz\n",
         bus->sdcb_BusNum);
 }
 
