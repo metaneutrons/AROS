@@ -3,7 +3,7 @@
  * explicit diagnostic enables bounded OPEN/INIT with Fn0/CLOSE cleanup.
  * Optional one-shot Init/STA/Start/GetMAC follows the startup reply. This is not a WLAN
  * data-plane client. Separate CCCR reset/query diagnostic. Owned OTA jobs
- * write the C6 firmware when the operator accepts the risk (C:FlashDeploy). */
+ * write the C6 firmware when the operator accepts the risk (C:ESPflash). */
 #include <aros/asmcall.h>
 #include <aros/debug.h>
 #include <aros/symbolsets.h>
