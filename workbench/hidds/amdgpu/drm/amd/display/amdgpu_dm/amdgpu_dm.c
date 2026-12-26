@@ -10331,7 +10331,7 @@ static void amdgpu_dm_commit_streams(struct drm_atomic_state *state,
 	struct drm_connector *connector;
 	bool mode_set_reset_required = false;
 	u32 i;
-	struct dc_commit_streams_params params = {dc_state->streams, dc_state->stream_count};
+	struct dc_commit_streams_params params = {dc_state->streams, dc_state->stream_count, .power_source = 0 };
 	bool set_backlight_level = false;
 
 	/* Disable writeback */

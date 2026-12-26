@@ -1124,52 +1124,52 @@ static void si_uvd_ctx_wreg(struct amdgpu_device *adev, u32 reg, u32 v)
 }
 
 static struct amdgpu_allowed_register_entry si_allowed_read_registers[] = {
-	{mmGRBM_STATUS},
-	{mmGRBM_STATUS2},
-	{mmGRBM_STATUS_SE0},
-	{mmGRBM_STATUS_SE1},
-	{mmSRBM_STATUS},
-	{mmSRBM_STATUS2},
-	{mmDMA_STATUS_REG + DMA0_REGISTER_OFFSET},
-	{mmDMA_STATUS_REG + DMA1_REGISTER_OFFSET},
-	{mmCP_STAT},
-	{mmCP_STALLED_STAT1},
-	{mmCP_STALLED_STAT2},
-	{mmCP_STALLED_STAT3},
-	{mmGB_ADDR_CONFIG},
-	{mmMC_ARB_RAMCFG},
-	{mmGB_TILE_MODE0},
-	{mmGB_TILE_MODE1},
-	{mmGB_TILE_MODE2},
-	{mmGB_TILE_MODE3},
-	{mmGB_TILE_MODE4},
-	{mmGB_TILE_MODE5},
-	{mmGB_TILE_MODE6},
-	{mmGB_TILE_MODE7},
-	{mmGB_TILE_MODE8},
-	{mmGB_TILE_MODE9},
-	{mmGB_TILE_MODE10},
-	{mmGB_TILE_MODE11},
-	{mmGB_TILE_MODE12},
-	{mmGB_TILE_MODE13},
-	{mmGB_TILE_MODE14},
-	{mmGB_TILE_MODE15},
-	{mmGB_TILE_MODE16},
-	{mmGB_TILE_MODE17},
-	{mmGB_TILE_MODE18},
-	{mmGB_TILE_MODE19},
-	{mmGB_TILE_MODE20},
-	{mmGB_TILE_MODE21},
-	{mmGB_TILE_MODE22},
-	{mmGB_TILE_MODE23},
-	{mmGB_TILE_MODE24},
-	{mmGB_TILE_MODE25},
-	{mmGB_TILE_MODE26},
-	{mmGB_TILE_MODE27},
-	{mmGB_TILE_MODE28},
-	{mmGB_TILE_MODE29},
-	{mmGB_TILE_MODE30},
-	{mmGB_TILE_MODE31},
+	{mmGRBM_STATUS, false },
+	{mmGRBM_STATUS2, false },
+	{mmGRBM_STATUS_SE0, false },
+	{mmGRBM_STATUS_SE1, false },
+	{mmSRBM_STATUS, false },
+	{mmSRBM_STATUS2, false },
+	{mmDMA_STATUS_REG + DMA0_REGISTER_OFFSET, false },
+	{mmDMA_STATUS_REG + DMA1_REGISTER_OFFSET, false },
+	{mmCP_STAT, false },
+	{mmCP_STALLED_STAT1, false },
+	{mmCP_STALLED_STAT2, false },
+	{mmCP_STALLED_STAT3, false },
+	{mmGB_ADDR_CONFIG, false },
+	{mmMC_ARB_RAMCFG, false },
+	{mmGB_TILE_MODE0, false },
+	{mmGB_TILE_MODE1, false },
+	{mmGB_TILE_MODE2, false },
+	{mmGB_TILE_MODE3, false },
+	{mmGB_TILE_MODE4, false },
+	{mmGB_TILE_MODE5, false },
+	{mmGB_TILE_MODE6, false },
+	{mmGB_TILE_MODE7, false },
+	{mmGB_TILE_MODE8, false },
+	{mmGB_TILE_MODE9, false },
+	{mmGB_TILE_MODE10, false },
+	{mmGB_TILE_MODE11, false },
+	{mmGB_TILE_MODE12, false },
+	{mmGB_TILE_MODE13, false },
+	{mmGB_TILE_MODE14, false },
+	{mmGB_TILE_MODE15, false },
+	{mmGB_TILE_MODE16, false },
+	{mmGB_TILE_MODE17, false },
+	{mmGB_TILE_MODE18, false },
+	{mmGB_TILE_MODE19, false },
+	{mmGB_TILE_MODE20, false },
+	{mmGB_TILE_MODE21, false },
+	{mmGB_TILE_MODE22, false },
+	{mmGB_TILE_MODE23, false },
+	{mmGB_TILE_MODE24, false },
+	{mmGB_TILE_MODE25, false },
+	{mmGB_TILE_MODE26, false },
+	{mmGB_TILE_MODE27, false },
+	{mmGB_TILE_MODE28, false },
+	{mmGB_TILE_MODE29, false },
+	{mmGB_TILE_MODE30, false },
+	{mmGB_TILE_MODE31, false },
 	{mmCC_RB_BACKEND_DISABLE, true},
 	{mmGC_USER_RB_BACKEND_DISABLE, true},
 	{mmPA_SC_RASTER_CONFIG, true},
@@ -1343,7 +1343,8 @@ static bool si_read_bios_from_rom(struct amdgpu_device *adev,
 
 static void si_set_clk_bypass_mode(struct amdgpu_device *adev)
 {
-	u32 tmp, i;
+	u32 tmp;
+	int i;
 
 	tmp = RREG32(mmCG_SPLL_FUNC_CNTL);
 	tmp |= CG_SPLL_FUNC_CNTL__SPLL_BYPASS_EN_MASK;
@@ -1392,7 +1393,7 @@ static void si_spll_powerdown(struct amdgpu_device *adev)
 
 static int si_gpu_pci_config_reset(struct amdgpu_device *adev)
 {
-	u32 i;
+	int i;
 	int r = -EINVAL;
 
 	amdgpu_atombios_scratch_regs_engine_hung(adev, true);
@@ -1781,7 +1782,7 @@ static int si_calc_upll_dividers(struct amdgpu_device *adev,
 	}
 
 	/* Did we found a valid setup ? */
-	if (optimal_score == ~0)
+	if (optimal_score == ~0U)
 		return -EINVAL;
 
 	return 0;

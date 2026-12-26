@@ -1959,8 +1959,8 @@ static int vcn_v2_0_start_sriov(struct amdgpu_device *adev)
 	struct amdgpu_ring *ring;
 	uint32_t offset, size;
 	uint32_t table_size = 0;
-	struct mmsch_v2_0_cmd_direct_write direct_wt = { {0} };
-	struct mmsch_v2_0_cmd_direct_read_modify_write direct_rd_mod_wt = { {0} };
+	struct mmsch_v2_0_cmd_direct_write direct_wt = { 0 };
+	struct mmsch_v2_0_cmd_direct_read_modify_write direct_rd_mod_wt = { 0 };
 	struct mmsch_v2_0_cmd_end end = { {0} };
 	struct mmsch_v2_0_init_header *header;
 	uint32_t *init_table = adev->virt.mm_table.cpu_addr;

@@ -354,7 +354,7 @@ static const struct kv_pt_config_reg didt_config_kv[] = {
 	{ 0x61, 0x0000ffff, 0, 0x3FFF, KV_CONFIGREG_DIDT_IND },
 	{ 0x61, 0xffff0000, 16, 0x3FFF, KV_CONFIGREG_DIDT_IND },
 	{ 0x60, 0x00000001, 0, 0x0, KV_CONFIGREG_DIDT_IND },
-	{ 0xFFFFFFFF }
+	{ .offset = 0xFFFFFFFF }
 };
 
 static struct kv_ps *kv_get_ps(struct amdgpu_ps *rps)
