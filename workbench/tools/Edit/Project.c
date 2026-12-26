@@ -554,7 +554,7 @@ void draw_panel(Project p, BYTE rclear, BYTE lclear, BYTE activ)
 	if(!activ && (p->state & PAGINATED)) RPT.AlgoStyle |= FSF_ITALIC;
 	Text(&RPT,p->name,p->labsize);
 	if(p->state & MODIFIED)
-		Text(&RPT,STR_MODIF,1);
+		Text(&RPT,(CONST_STRPTR)STR_MODIF,1);
 
 	/* Right shape */
 	for(i=0,right++; i<max; i++) {

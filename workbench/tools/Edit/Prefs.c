@@ -16,6 +16,7 @@
 #include <graphics/modeid.h>
 #include <dos/dos.h>
 #include <dos/dostags.h>
+#include <string.h>
 #include <stddef.h>				/* offsetof() */
 #include "Jed.h"
 #include "IPC_Prefs.h"
@@ -57,6 +58,20 @@ UBYTE Modif[] = {
 	EDIT_GUI, EDIT_GUI, EDIT_GUI, EDIT_GUI
 };
 
+UBYTE changed_pens(const struct pens *before, const struct pens *after)
+{
+	WORD oldpen[sizeof(Modif)], newpen[sizeof(Modif)];
+	UBYTE changes = 0;
+	size_t i;
+
+	_Static_assert(sizeof(oldpen) == sizeof(*before), "pen map must cover every pen");
+	memcpy(oldpen, before, sizeof(oldpen));
+	memcpy(newpen, after, sizeof(newpen));
+	for (i = 0; i < sizeof(Modif); i++)
+		if (oldpen[i] != newpen[i]) changes |= Modif[i];
+	return changes;
+}
+
 /** Little wrapper **/
 #define	OFFS(x)		(UBYTE)(offsetof(PREFS,x))
 
@@ -78,7 +93,7 @@ UBYTE FontName[60];
 /*** Convert a TextFont struct into a TextAttr ***/
 void text_to_attr(struct TextFont *src, struct TextAttr *dest)
 {
-	dest->ta_Name  = src->tf_Message.mn_Node.ln_Name;
+	dest->ta_Name  = (STRPTR)src->tf_Message.mn_Node.ln_Name;
 	dest->ta_YSize = src->tf_YSize;
 	dest->ta_Style = FS_NORMAL;
 	dest->ta_Flags = src->tf_Flags;
@@ -160,7 +175,7 @@ APTR open_prefs(STRPTR file, UBYTE mode)
 						fh = Open( Path, MODE_OLDFILE );
 					}
 				} else if(BNULL != (fh = Open( file, MODE_OLDFILE )))
-					strcpy(Path, file);
+					strcpy((char *)Path, (const char *)file);
 				break;
 			case MODE_SAVE:
 				fh = Open(Path, MODE_NEWFILE);
@@ -298,7 +313,7 @@ UBYTE save_prefs(PREFS *prefs)
 					register STRPTR src;
 					size = sizefields[ num ];
 					src  = (STRPTR)prefs + offsets[ num ];
-					if(size == 0) src = *(STRPTR *)src, size = strlen(src)+1;
+					if(size == 0) src = *(STRPTR *)src, size = strlen((const char *)src)+1;
 
 					NumField[0] = num; NumField[1] = size;
 					if( WriteChunkBytes(file, NumField, 2) != 2   ||
@@ -336,7 +351,7 @@ struct TextFont *change_fonts(struct TextAttr *buf, void *Wnd, BOOL fixed)
 			{
 				CopyMem(&fr->fo_Attr, buf, sizeof(*buf));
 				/* The ta_Name field will be freed with FreeAslRequest call ! */
-				buf->ta_Name = newfont->tf_Message.mn_Node.ln_Name;
+				buf->ta_Name = (STRPTR)newfont->tf_Message.mn_Node.ln_Name;
 			}
 			else
 				ThrowError(Wnd, ErrMsg(ERR_LOADFONT));
@@ -442,7 +457,7 @@ void ask_new_screen( void )
 void update_prefs( Project edit )
 {
 	/* Let's change the settings: */
-	UBYTE flags = 0, col = 0, i;
+	UBYTE flags = 0, col;
 	/* We are going to take in account changes wanted by the user. **
 	** This can imply some deep changes in the interface, try to   **
 	** limit them as possible (i.e:closing screen or window).      */
@@ -484,8 +499,7 @@ void update_prefs( Project edit )
 			flags = EDIT_GUI;
 
 	/* Look for color changes */
-	for(i=0; i<sizeof(Modif); i++)
-		if( (&prefs.pen.bg)[i] != (&tmpprefs.pen.bg)[i] ) col |= Modif[i];
+	col = changed_pens(&prefs.pen, &tmpprefs.pen);
 
 	/* Text font has changed, no shutting required */
 	if( prefs.txtfont != tmpprefs.txtfont ) flags |= EDIT_AREA;
