@@ -142,7 +142,7 @@ frag6_freef(struct ip6q *q6)
 static struct mbuf *
 frag6_input(struct mbuf *m, int off)
 {
-    struct ip6_hdr  *ip6;
+    const struct ip6_hdr  *ip6;
     struct ip6_frag *fh;
     struct ip6q     *q6;
     struct ip6asfrag *af6, *naf6;
@@ -177,13 +177,17 @@ frag6_input(struct mbuf *m, int off)
         return NULL;
     }
 
+    /* The packet header is packed. IN6 macros may access whole words. */
+    const struct in6_addr src = ip6->ip6_src;
+    const struct in6_addr dst = ip6->ip6_dst;
+
     s = splimp();
 
     /* find existing reassembly queue */
     for(q6 = ip6q.next; q6 != &ip6q; q6 = q6->next) {
         if(q6->ip6q_ident == fh->ip6f_ident &&
-           IN6_ARE_ADDR_EQUAL(&q6->ip6q_src, &ip6->ip6_src) &&
-           IN6_ARE_ADDR_EQUAL(&q6->ip6q_dst, &ip6->ip6_dst))
+           IN6_ARE_ADDR_EQUAL(&q6->ip6q_src, &src) &&
+           IN6_ARE_ADDR_EQUAL(&q6->ip6q_dst, &dst))
             break;
     }
 
@@ -205,8 +209,8 @@ frag6_input(struct mbuf *m, int off)
         bzero(q6, sizeof(*q6));
 
         q6->ip6q_ident = fh->ip6f_ident;
-        q6->ip6q_src   = ip6->ip6_src;
-        q6->ip6q_dst   = ip6->ip6_dst;
+        q6->ip6q_src   = src;
+        q6->ip6q_dst   = dst;
         q6->ip6q_nxt   = fh->ip6f_nxt;
         q6->ip6q_ttl   = IP6_FRAGTTL;
         q6->ip6q_unfrglen = off - sizeof(struct ip6_hdr);
@@ -492,7 +496,6 @@ ip6_init(void)
     /* the raw protocol's entry, there whether raw sockets are or not */
     extern struct protosw *const in6_defaultproto;  /* netinet6/in6_proto.c */
     struct protosw *pr;
-    int i;
 
     /* build protocol dispatch table */
     if(protodispatch_init(&ip6_protos, in6_defaultproto) != 0)
@@ -693,9 +696,13 @@ ip6_input(struct mbuf *m)
         ip6 = mtod(m, struct ip6_hdr *);
     }
 
+    /* The packet header is packed. IN6 macros may access whole words. */
+    const struct in6_addr src = ip6->ip6_src;
+    const struct in6_addr dst = ip6->ip6_dst;
+
     /* discard unspecified source except when link-local */
-    if(IN6_IS_ADDR_UNSPECIFIED(&ip6->ip6_src) &&
-            !IN6_IS_ADDR_MULTICAST(&ip6->ip6_dst)) {
+    if(IN6_IS_ADDR_UNSPECIFIED(&src) &&
+            !IN6_IS_ADDR_MULTICAST(&dst)) {
         D(bug("[AROSTCP:IP6] %s: drop unspecified source (nxt=%d)\n",
               __func__, ip6->ip6_nxt));
         ip6stat.ip6s_badscope++;
@@ -708,11 +715,10 @@ ip6_input(struct mbuf *m)
      * the solicited-node group of one of its addresses (in6_join_allnodes(),
      * in6_ifinit()). This host does not forward multicast.
      */
-    if(IN6_IS_ADDR_MULTICAST(&ip6->ip6_dst)) {
-        struct in6_addr grp = ip6->ip6_dst;     /* the header is packed */
+    if(IN6_IS_ADDR_MULTICAST(&dst)) {
         struct in6_multi *in6m;
 
-        IN6_LOOKUP_MULTI(grp, ifp, in6m);
+        IN6_LOOKUP_MULTI(dst, ifp, in6m);
         if(in6m == NULL) {
             ip6stat.ip6s_notmember++;
             goto bad;
@@ -722,15 +728,15 @@ ip6_input(struct mbuf *m)
 
     /* check if destination is one of our addresses */
     for(struct in6_ifaddr *ia = in6_ifaddr; ia; ia = ia->ia_next) {
-        if(IN6_ARE_ADDR_EQUAL(&ip6->ip6_dst, &ia->ia_addr.sin6_addr))
+        if(IN6_ARE_ADDR_EQUAL(&dst, &ia->ia_addr.sin6_addr))
             goto ours;
     }
 
     /* forwarding */
     if(ip6_forwarding) {
         /* Don't forward link-local scope */
-        if(IN6_IS_ADDR_LINKLOCAL(&ip6->ip6_src) ||
-           IN6_IS_ADDR_LINKLOCAL(&ip6->ip6_dst)) {
+        if(IN6_IS_ADDR_LINKLOCAL(&src) ||
+           IN6_IS_ADDR_LINKLOCAL(&dst)) {
             ip6stat.ip6s_cantforward++;
             goto bad;
         }
@@ -849,7 +855,8 @@ ours:
                     return;     /* m consumed by icmp6_error */
                 case IP6OPT_TYPE_ICMP:      /* 11 - as above unless mcast dst */
                     ip6stat.ip6s_badoptions++;
-                    if(IN6_IS_ADDR_MULTICAST(&ip6->ip6_dst))
+                    const struct in6_addr option_dst = ip6->ip6_dst;
+                    if(IN6_IS_ADDR_MULTICAST(&option_dst))
                         goto bad;
                     icmp6_error(m, ICMP6_PARAM_PROB,
                                 ICMP6_PARAMPROB_OPTION, optoff);
