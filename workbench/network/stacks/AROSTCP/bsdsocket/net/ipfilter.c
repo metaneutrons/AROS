@@ -776,7 +776,7 @@ ipf_check(struct mbuf *m, struct ifnet *ifp, int dir)
     if(rules == NULL)
         return IPF_PASS;
 
-    if(m->m_len < sizeof(struct ip))
+    if(m->m_len < (int)(sizeof(struct ip)))
         return IPF_PASS;
 
     ip = mtod(m, struct ip *);
@@ -874,7 +874,7 @@ ipf_check6(struct mbuf *m, struct ifnet *ifp, int dir)
     if(rules == NULL)
         return IPF_PASS;
 
-    if(m->m_len < sizeof(struct ip6_hdr))
+    if(m->m_len < (int)(sizeof(struct ip6_hdr)))
         return IPF_PASS;
     ip6 = mtod(m, struct ip6_hdr *);
     if((ip6->ip6_vfc & IPV6_VERSION_MASK) != IPV6_VERSION)

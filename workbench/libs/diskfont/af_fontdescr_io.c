@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2001, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Functions for readin .font files
 */
@@ -7,6 +7,7 @@
 /****************************************************************************************/
 
 #include <diskfont/diskfonttag.h>
+#include <aros/text.h>
 #include <aros/macros.h>
 
 #include <proto/dos.h>
@@ -129,7 +130,7 @@ struct FontDescrHeader *ReadFontDescr(CONST_STRPTR filename, struct DiskfontBase
         if (!(tattr->tta_Name = AllocVec(len + 1, MEMF_ANY)))
             goto failure;
                 
-        strcpy(tattr->tta_Name, strbuf);
+        strcpy(AROS_CHAR_BUFFER(tattr->tta_Name), AROS_CSTR(strbuf));
 
         D(bug("ReadFontDescr: tta_Name \"%s\"\n", tattr->tta_Name));
             

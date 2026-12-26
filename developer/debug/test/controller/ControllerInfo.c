@@ -11,6 +11,7 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/memory.h>
 #include <dos/dos.h>
 #include <oop/oop.h>
@@ -54,10 +55,10 @@ static void sim_out(CONST_STRPTR fmt, ...)
 
 static const struct OOP_ABDescr attrbases[] =
 {
-    { IID_Hidd,             &HiddAttrBase       },
-    { IID_HW,               &HWAttrBase         },
-    { IID_Hidd_Controller,  &HiddControllerAB   },
-    { IID_HW_Controller,    &HWControllerAB     },
+    { AROS_CONST_STRPTR(IID_Hidd),             &HiddAttrBase       },
+    { AROS_CONST_STRPTR(IID_HW),               &HWAttrBase         },
+    { AROS_CONST_STRPTR(IID_Hidd_Controller),  &HiddControllerAB   },
+    { AROS_CONST_STRPTR(IID_HW_Controller),    &HWControllerAB     },
     { NULL,                 NULL                }
 };
 
@@ -115,7 +116,7 @@ static void print_summary(OOP_Object *dev)
     OOP_GetAttr(dev, aHidd_Controller_GUID, &guid);
     if (guid) guid_string((const UBYTE *)guid, g);
 
-    Printf("%3lu  %-30s %04lx:%04lx  port %2ld  %2lu buttons %2lu axes %lu hats  %s\n",
+    Printf(AROS_CONST_STRPTR("%3lu  %-30s %04lx:%04lx  port %2ld  %2lu buttons %2lu axes %lu hats  %s\n"),
            id, hwname ? (CONST_STRPTR)hwname : (name ? (CONST_STRPTR)name : (CONST_STRPTR)"?"),
            vendor, product, (LONG)(WORD)port, nb, na, nh, g);
 }
@@ -134,17 +135,23 @@ static void print_details(OOP_Object *dev)
     OOP_GetAttr(dev, aHidd_Controller_Manufacturer, &manufacturer);
     OOP_GetAttr(dev, aHidd_Controller_Serial, &serial);
     OOP_GetAttr(dev, aHidd_Controller_Path, &path);
-    Printf("     manufacturer '%s' serial '%s' path '%s'\n",
+    Printf(AROS_CONST_STRPTR("     manufacturer '%s' serial '%s' path '%s'\n"),
            manufacturer ? (CONST_STRPTR)manufacturer : (CONST_STRPTR)"", serial ? (CONST_STRPTR)serial : (CONST_STRPTR)"",
            path ? (CONST_STRPTR)path : (CONST_STRPTR)"");
-    OOP_GetAttr(dev, aHidd_Controller_Bus, &v);        Printf("     bus %s", name_of(bus_names, 8, v));
-    OOP_GetAttr(dev, aHidd_Controller_Family, &v);     Printf(", family %s", name_of(family_names, 6, v));
-    OOP_GetAttr(dev, aHidd_Controller_Type, &v);       Printf(", type %s", name_of(type_names, 11, v));
-    OOP_GetAttr(dev, aHidd_Controller_Version, &v);    Printf(", version %04lx", v);
-    OOP_GetAttr(dev, aHidd_Controller_PlayerIndex, &v);Printf(", player %ld", (LONG)(WORD)v);
-    OOP_GetAttr(dev, aHidd_Controller_Connected, &v);  Printf(", %s\n", v ? "connected" : "disconnected");
+    OOP_GetAttr(dev, aHidd_Controller_Bus, &v);
+    Printf(AROS_CONST_STRPTR("     bus %s"), name_of(bus_names, 8, v));
+    OOP_GetAttr(dev, aHidd_Controller_Family, &v);
+    Printf(AROS_CONST_STRPTR(", family %s"), name_of(family_names, 6, v));
+    OOP_GetAttr(dev, aHidd_Controller_Type, &v);
+    Printf(AROS_CONST_STRPTR(", type %s"), name_of(type_names, 11, v));
+    OOP_GetAttr(dev, aHidd_Controller_Version, &v);
+    Printf(AROS_CONST_STRPTR(", version %04lx"), v);
+    OOP_GetAttr(dev, aHidd_Controller_PlayerIndex, &v);
+    Printf(AROS_CONST_STRPTR(", player %ld"), (LONG)(WORD)v);
+    OOP_GetAttr(dev, aHidd_Controller_Connected, &v);
+    Printf(AROS_CONST_STRPTR(", %s\n"), v ? "connected" : "disconnected");
     OOP_GetAttr(dev, aHidd_Controller_Capabilities, &caps);
-    Printf("     capabilities %08lx:%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s\n", caps,
+    Printf(AROS_CONST_STRPTR("     capabilities %08lx:%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s\n"), caps,
            (caps & vHidd_Controller_Cap_Buttons) ? " buttons" : "",
            (caps & vHidd_Controller_Cap_Axes) ? " axes" : "",
            (caps & vHidd_Controller_Cap_Hats) ? " hats" : "",
@@ -183,7 +190,7 @@ static void print_details(OOP_Object *dev)
             {
                 if (!HIDD_Controller_GetControlInfo(dev, kinds[k].kind, i, &cd))
                     continue;
-                Printf("     %-8s %2lu  usage %02lx:%02lx  range %ld..%ld  flat %lu fuzz %lu  flags %04lx  label %lu  %s\n",
+                Printf(AROS_CONST_STRPTR("     %-8s %2lu  usage %02lx:%02lx  range %ld..%ld  flat %lu fuzz %lu  flags %04lx  label %lu  %s\n"),
                        kind_names[kinds[k].kind], i, (ULONG)cd.usage_page, (ULONG)cd.usage, cd.min, cd.max,
                        cd.flat, cd.fuzz, (ULONG)cd.flags, (ULONG)cd.label, cd.name ? cd.name : (CONST_STRPTR)"");
             }
@@ -193,14 +200,14 @@ static void print_details(OOP_Object *dev)
     {
         if (!HIDD_Controller_GetOutputInfo(dev, i, &od))
             continue;
-        Printf("     output %2lu  %-20s index %lu caps %08lx max %ld  %s\n", i, name_of(out_names, 10, od.kind),
+        Printf(AROS_CONST_STRPTR("     output %2lu  %-20s index %lu caps %08lx max %ld  %s\n"), i, name_of(out_names, 10, od.kind),
                (ULONG)od.index, od.caps, od.max, od.name ? od.name : (CONST_STRPTR)"");
     }
 
     nbind = HIDD_Controller_GetBindings(dev, bind, 64);
     if (nbind)
     {
-        Printf("     bindings (%lu):\n", nbind);
+        Printf(AROS_CONST_STRPTR("     bindings (%lu):\n"), nbind);
         for (i = 0; i < nbind; i++)
         {
             const char *outname;
@@ -208,10 +215,10 @@ static void print_details(OOP_Object *dev)
             if (vHidd_Controller_Std_IsButton(std))     outname = name_of(gp_names, vHidd_Controller_GP_ButtonCount, std);
             else if (vHidd_Controller_Std_IsAxis(std))  outname = name_of(gpa_names, vHidd_Controller_GPA_AxisCount, std & 0xFF);
             else                                        outname = name_of(arch_names, vHidd_Controller_ARCH_AxisCount, std & 0xFF);
-            Printf("       %-14s <- %s %lu", outname, kind_names[bind[i].in_kind], (ULONG)bind[i].in_index);
-            if (bind[i].in_kind == vHidd_Controller_Ctl_Hat)  Printf(" mask %lu", (ULONG)bind[i].hat_mask);
-            if (bind[i].in_kind == vHidd_Controller_Ctl_Axis) Printf(" [%ld..%ld]", (LONG)bind[i].in_min, (LONG)bind[i].in_max);
-            Printf("  label %lu\n", (ULONG)HIDD_Controller_GetLabel(dev, std));
+            Printf(AROS_CONST_STRPTR("       %-14s <- %s %lu"), outname, kind_names[bind[i].in_kind], (ULONG)bind[i].in_index);
+            if (bind[i].in_kind == vHidd_Controller_Ctl_Hat)  Printf(AROS_CONST_STRPTR(" mask %lu"), (ULONG)bind[i].hat_mask);
+            if (bind[i].in_kind == vHidd_Controller_Ctl_Axis) Printf(AROS_CONST_STRPTR(" [%ld..%ld]"), (LONG)bind[i].in_min, (LONG)bind[i].in_max);
+            Printf(AROS_CONST_STRPTR("  label %lu\n"), (ULONG)HIDD_Controller_GetLabel(dev, std));
         }
     }
 }
@@ -221,7 +228,7 @@ static void live(OOP_Object *dev)
     struct pHidd_Controller_Reading rd;
     ULONG last = 0xFFFFFFFF;
 
-    Printf("polling, Ctrl-C to stop\n");
+    Printf(AROS_CONST_STRPTR("polling, Ctrl-C to stop\n"));
     for (;;)
     {
         UWORD i;
@@ -236,16 +243,16 @@ static void live(OOP_Object *dev)
         if (rd.sequence != last)
         {
             last = rd.sequence;
-            Printf("seq %6lu  btn %08lx%08lx  hats", rd.sequence, rd.buttons[1], rd.buttons[0]);
-            for (i = 0; i < rd.hat_count; i++) Printf(" %lu", (ULONG)rd.hats[i]);
-            Printf("  axes");
-            for (i = 0; i < rd.axis_count; i++) Printf(" %6ld", (LONG)rd.axes[i]);
+            Printf(AROS_CONST_STRPTR("seq %6lu  btn %08lx%08lx  hats"), rd.sequence, rd.buttons[1], rd.buttons[0]);
+            for (i = 0; i < rd.hat_count; i++) Printf(AROS_CONST_STRPTR(" %lu"), (ULONG)rd.hats[i]);
+            Printf(AROS_CONST_STRPTR("  axes"));
+            for (i = 0; i < rd.axis_count; i++) Printf(AROS_CONST_STRPTR(" %6ld"), (LONG)rd.axes[i]);
             if (rd.flags & vHidd_Controller_RF_Mapped)
             {
-                Printf("  | gp %08lx", rd.gp_buttons);
-                for (i = 0; i < vHidd_Controller_GPA_AxisCount; i++) Printf(" %6ld", (LONG)rd.gp_axes[i]);
+                Printf(AROS_CONST_STRPTR("  | gp %08lx"), rd.gp_buttons);
+                for (i = 0; i < vHidd_Controller_GPA_AxisCount; i++) Printf(AROS_CONST_STRPTR(" %6ld"), (LONG)rd.gp_axes[i]);
             }
-            Printf("\n");
+            Printf(AROS_CONST_STRPTR("\n"));
         }
         Delay(2);
     }
@@ -276,10 +283,10 @@ static void watch(OOP_Object *hw)
     if (!con)
     {
         FreeSignal(sigbit);
-        Printf("cannot create consumer\n");
+        Printf(AROS_CONST_STRPTR("cannot create consumer\n"));
         return;
     }
-    Printf("watching subsystem events, Ctrl-C to stop\n");
+    Printf(AROS_CONST_STRPTR("watching subsystem events, Ctrl-C to stop\n"));
     for (;;)
     {
         struct pHidd_Controller_Event ev;
@@ -289,7 +296,7 @@ static void watch(OOP_Object *hw)
             break;
         while (HIDD_Controller_GetEvent(con, &ev))
         {
-            Printf("event %-11s device %lu code %lu std 0x%03lx value %ld seq %lu\n",
+            Printf(AROS_CONST_STRPTR("event %-11s device %lu code %lu std 0x%03lx value %ld seq %lu\n"),
                    name_of(event_names, vHidd_Controller_EventTypeCount, ev.type),
                    (ULONG)ev.device_id, (ULONG)ev.code, (ULONG)ev.std, ev.value, ev.sequence);
         }
@@ -300,7 +307,7 @@ static void watch(OOP_Object *hw)
 
 int main(void)
 {
-    IPTR args[4] = { 0 };
+    SIPTR args[4] = { 0 };
     struct RDArgs *rda;
     struct Library *ControllerHiddBase = NULL;
     OOP_Object *hw;
@@ -318,7 +325,7 @@ int main(void)
     ControllerHiddBase = OpenLibrary("controller.hidd", 0);
     if (!OOPBase || !ControllerHiddBase)
     {
-        Printf("ControllerInfo: cannot open %s\n", OOPBase ? "controller.hidd" : "oop.library");
+        Printf(AROS_CONST_STRPTR("ControllerInfo: cannot open %s\n"), OOPBase ? "controller.hidd" : "oop.library");
         goto done;
     }
     if (!OOP_ObtainAttrBases(attrbases))
@@ -327,7 +334,7 @@ int main(void)
     hw = OOP_NewObject(NULL, CLID_HW_Controller, NULL);
     if (!hw)
     {
-        Printf("no controller subsystem\n");
+        Printf(AROS_CONST_STRPTR("no controller subsystem\n"));
         goto release;
     }
 
@@ -336,7 +343,7 @@ int main(void)
         OOP_GetAttr(hw, aHW_Controller_DeviceCount, &n);
         OOP_GetAttr(hw, aHW_Controller_ClockFrequency, &freq);
         OOP_GetAttr(hw, aHW_Controller_Version, &ver);
-        Printf("controller subsystem API %lu, %lu device(s), clock %lu Hz\n", ver, n, freq);
+        Printf(AROS_CONST_STRPTR("controller subsystem API %lu, %lu device(s), clock %lu Hz\n"), ver, n, freq);
     }
 
     if (args[2])
@@ -349,7 +356,7 @@ int main(void)
         OOP_Object *dev = HW_Controller_FindDevice(hw, *(LONG *)args[0]);
         if (!dev)
         {
-            Printf("no device with id %ld\n", *(LONG *)args[0]);
+            Printf(AROS_CONST_STRPTR("no device with id %ld\n"), *(LONG *)args[0]);
             goto release;
         }
         print_details(dev);

@@ -25,6 +25,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <dos/exall.h>
@@ -137,7 +138,7 @@ static BOOL AddEntry(struct PamBase *PamBase, struct PamHandle *h, LONG group, L
     }
 
     for (i = 0; i < argc; i++)
-        size += strlen(argv[i]) + 1;
+        size += strlen(AROS_CSTR(argv[i])) + 1;
     if (argc)
     {
         if (!(e->Line = AllocVec(size + argc * sizeof(STRPTR), MEMF_CLEAR)))
@@ -152,8 +153,8 @@ static BOOL AddEntry(struct PamBase *PamBase, struct PamHandle *h, LONG group, L
         for (i = 0; i < argc; i++)
         {
             e->Argv[i] = p;
-            strcpy(p, argv[i]);
-            p += strlen(argv[i]) + 1;
+            strcpy(AROS_CHAR_BUFFER(p), AROS_CSTR(argv[i]));
+            p += strlen(AROS_CSTR(argv[i])) + 1;
         }
         e->Argc = argc;
     }
@@ -175,17 +176,17 @@ static LONG LoadFile(struct PamBase *PamBase, struct PamHandle *h, CONST_STRPTR 
     STRPTR line;
     LONG res = LOAD_OK, len;
 
-    if (depth > MAXINCLUDE || !service || !service[0] || strchr(service, ':') || strchr(service, '/'))
+    if (depth > MAXINCLUDE || !service || !service[0] || strchr(AROS_CSTR(service), ':') || strchr(AROS_CSTR(service), '/'))
         return LOAD_ERROR;
     strcpy(path, PAM_CONFIG_DIR "/");
-    strncat(path, service, sizeof(path) - strlen(path) - 1);
+    strncat(path, AROS_CSTR(service), sizeof(path) - strlen(path) - 1);
 
     if (!(lock = Lock(path, SHARED_LOCK)))
         return (IoErr() == ERROR_OBJECT_NOT_FOUND) ? LOAD_NOFILE : LOAD_ERROR;
     if (!PamTrusted(PamBase, lock, TRUE))
     {
         UnLock(lock);
-        PamLogA(PamBase, h, LOGF_Flag_Type_Error, "service file '%s' refused: not owned by root or writable by others", (IPTR []){ (IPTR)path });
+        PamLogA(PamBase, h, LOGF_Flag_Type_Error, AROS_CONST_STRPTR("service file '%s' refused: not owned by root or writable by others"), (IPTR []){ (IPTR)path });
         return LOAD_ERROR;
     }
     file = OpenFromLock(lock);
@@ -199,15 +200,15 @@ static LONG LoadFile(struct PamBase *PamBase, struct PamHandle *h, CONST_STRPTR 
         SetIoErr(0);
         while (res == LOAD_OK && FGets(file, line, MAXLINE - 1))
         {
-            len = strlen(line);
+            len = strlen(AROS_CSTR(line));
             if (len >= MAXLINE - 2 && line[len - 1] != '\n')
             {
-                PamLogA(PamBase, h, LOGF_Flag_Type_Error, "line too long in '%s'", (IPTR []){ (IPTR)path });
+                PamLogA(PamBase, h, LOGF_Flag_Type_Error, AROS_CONST_STRPTR("line too long in '%s'"), (IPTR []){ (IPTR)path });
                 res = LOAD_ERROR;
             }
             else if (!ParseLine(PamBase, h, line, service, depth))
             {
-                PamLogA(PamBase, h, LOGF_Flag_Type_Error, "bad line in '%s': %s", (IPTR []){ (IPTR)path, (IPTR)line });
+                PamLogA(PamBase, h, LOGF_Flag_Type_Error, AROS_CONST_STRPTR("bad line in '%s': %s"), (IPTR []){ (IPTR)path, (IPTR)line });
                 res = LOAD_ERROR;
             }
         }
@@ -259,9 +260,9 @@ static BOOL DefaultStack(struct PamBase *PamBase, struct PamHandle *h)
 {
     static CONST_STRPTR const table[3][PAM_NUM_GROUPS] =
     {
-        { "unixpw",   "unixpw",   "unixpw",   "unixpw"   },     /* PAM_STATE_ABSENT       */
-        { "deny",     "deny",     "permit",   "unixpw"   },     /* PAM_STATE_UNCONFIGURED: netinfo's database is the one in use */
-        { "security", "security", "security", "security" }      /* PAM_STATE_CONFIGURED   */
+        { AROS_CONST_STRPTR("unixpw"),   AROS_CONST_STRPTR("unixpw"),   AROS_CONST_STRPTR("unixpw"),   AROS_CONST_STRPTR("unixpw")   },     /* PAM_STATE_ABSENT       */
+        { AROS_CONST_STRPTR("deny"),     AROS_CONST_STRPTR("deny"),     AROS_CONST_STRPTR("permit"),   AROS_CONST_STRPTR("unixpw")   },     /* PAM_STATE_UNCONFIGURED: netinfo's database is the one in use */
+        { AROS_CONST_STRPTR("security"), AROS_CONST_STRPTR("security"), AROS_CONST_STRPTR("security"), AROS_CONST_STRPTR("security") }      /* PAM_STATE_CONFIGURED   */
     };
     LONG state = PamSecurityState(PamBase), g;
 
@@ -282,7 +283,7 @@ BOOL PamLoadStack(struct PamBase *PamBase, struct PamHandle *h)
 
     res = LoadFile(PamBase, h, h->Service, 0);
     if (res == LOAD_NOFILE)
-        res = LoadFile(PamBase, h, PAM_DEFAULT_SERVICE, 0);
+        res = LoadFile(PamBase, h, AROS_CONST_STRPTR(PAM_DEFAULT_SERVICE), 0);
     if (res == LOAD_NOFILE)
         res = DefaultStack(PamBase, h) ? LOAD_OK : LOAD_ERROR;
     if (res != LOAD_OK)
@@ -290,7 +291,7 @@ BOOL PamLoadStack(struct PamBase *PamBase, struct PamHandle *h)
         /* A damaged service file denies everything rather than falling
          * back to a weaker default */
         PamFreeStack(PamBase, h);
-        PamLogA(PamBase, h, LOGF_Flag_Type_Error, "service '%s' cannot be used; denying", (IPTR []){ (IPTR)h->Service });
+        PamLogA(PamBase, h, LOGF_Flag_Type_Error, AROS_CONST_STRPTR("service '%s' cannot be used; denying"), (IPTR []){ (IPTR)h->Service });
         return FALSE;
     }
     h->StackLoaded = TRUE;

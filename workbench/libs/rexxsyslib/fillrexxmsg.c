@@ -1,9 +1,10 @@
 /*
-    Copyright (C) 1995-2016, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
 #include <stdio.h>
+#include <aros/text.h>
 #include <string.h>
 #include "rexxsyslib_intern.h"
 
@@ -72,7 +73,7 @@
         {
             /* Convert int to string */
             sprintf(number, "%ld", (long)msgptr->rm_Args[i]);
-            args[i] = (STRPTR)CreateArgstring(number, strlen(number));
+            args[i] = (STRPTR)CreateArgstring(AROS_CONST_STRPTR(number), strlen(number));
             
             /* Clean up if error in CreateArgstring */
             if (args[i] == NULL)
@@ -88,7 +89,7 @@
             if (msgptr->rm_Args[i] == 0) args[i] = NULL;
             else
             {
-                args[i] = (STRPTR)CreateArgstring(RXARG(msgptr,i), strlen(RXARG(msgptr,i)));
+                args[i] = (STRPTR)CreateArgstring(RXARG(msgptr,i), strlen(AROS_CSTR(RXARG(msgptr,i))));
             
                 /* Clean up if error in CreateArgstring */
                 if (args[i] == NULL)

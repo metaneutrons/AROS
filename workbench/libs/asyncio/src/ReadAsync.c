@@ -68,7 +68,7 @@
 		AS_SendPacket( file, file->af_Buffers[ 1 - file->af_CurrentBuf ] );
 
 		/* in case we tried to seek past EOF */
-		if( file->af_SeekOffset > bytesArrived )
+		if( (long long)(file->af_SeekOffset) > bytesArrived )
 		{
 			file->af_SeekOffset = bytesArrived;
 		}

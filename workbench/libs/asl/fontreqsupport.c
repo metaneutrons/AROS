@@ -7,6 +7,7 @@
 /*****************************************************************************************/
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/intuition.h>
 #include <proto/graphics.h>
@@ -140,7 +141,7 @@ static WORD FOCompareSizeNodes(struct IntFontReq *iforeq, struct Node *node1,
 
 static int AVFCompare(struct AvailFonts *one, struct AvailFonts *two)
 {
-    int retval = strcmp(one->af_Attr.ta_Name, two->af_Attr.ta_Name);
+    int retval = strcmp(AROS_CSTR(one->af_Attr.ta_Name), AROS_CSTR(two->af_Attr.ta_Name));
 
     if (!retval) retval = ((int)one->af_Attr.ta_YSize) -
                           ((int)two->af_Attr.ta_YSize);
@@ -215,7 +216,8 @@ LONG FOGetFonts(struct LayoutData *ld, struct AslBase_intern *AslBase)
         while (i2 < udata->AFH->afh_NumEntries - 1)
         {
             i2++; avf++;
-            if (strcmp(avf_start->af_Attr.ta_Name, avf->af_Attr.ta_Name)) break;
+            if (strcmp(AROS_CSTR(avf_start->af_Attr.ta_Name), AROS_CSTR(avf->af_Attr.ta_Name)))
+                break;
             num_sizes++;
         }
 
@@ -226,7 +228,7 @@ LONG FOGetFonts(struct LayoutData *ld, struct AslBase_intern *AslBase)
             if (avf_start->af_Attr.ta_Flags & FPF_PROPORTIONAL) continue;
         }
 
-        if (strlen(avf_start->af_Attr.ta_Name) >= sizeof fontnode->Name)
+        if (strlen(AROS_CSTR(avf_start->af_Attr.ta_Name)) >= sizeof fontnode->Name)
         {
             D(bug("[ASL] Font %s ignored because name too long\n", avf_start->af_Attr.ta_Name));
             continue;
@@ -255,7 +257,7 @@ LONG FOGetFonts(struct LayoutData *ld, struct AslBase_intern *AslBase)
             WORD  len;
             UWORD prevsize = 0;
 
-            sp = strchr(avf_start->af_Attr.ta_Name, '.');
+            sp = strchr(AROS_CSTR(avf_start->af_Attr.ta_Name), '.');
             if (sp)
             {
                 len = (IPTR)sp - (IPTR)avf_start->af_Attr.ta_Name - 1;;
@@ -263,11 +265,11 @@ LONG FOGetFonts(struct LayoutData *ld, struct AslBase_intern *AslBase)
             else
             {
                 /* Paranoia: Should never happen */
-                len = strlen(avf_start->af_Attr.ta_Name);
+                len = strlen(AROS_CSTR(avf_start->af_Attr.ta_Name));
             }
 
-            strncpy(fontnode->Name, avf_start->af_Attr.ta_Name, len + 1);
-            fontnode->node.ln_Name = fontnode->Name;
+            strncpy(AROS_CHAR_BUFFER(fontnode->Name), AROS_CSTR(avf_start->af_Attr.ta_Name), len + 1);
+            fontnode->node.ln_Name = AROS_CHAR_BUFFER(fontnode->Name);
             fontnode->TAttr = avf_start->af_Attr;
             fontnode->TAttr.ta_Name = fontnode->Name;
 
@@ -301,7 +303,7 @@ LONG FOGetFonts(struct LayoutData *ld, struct AslBase_intern *AslBase)
         struct TagItem set_tags[] =
         {
             {ASLLV_Labels,      (IPTR)&udata->NameListviewList  },
-            {TAG_DONE                                           }
+            { TAG_DONE, 0 }
         };
         STRPTR fontname;
         IPTR   fontsize;
@@ -330,7 +332,7 @@ void FOFreeFonts(struct LayoutData *ld, struct AslBase_intern *AslBase)
     struct TagItem          set_tags[] =
     {
         {ASLLV_Labels,  0   },
-        {TAG_DONE           }
+        { TAG_DONE, 0 }
     };
 
     udata->ActiveFont = NULL;
@@ -370,7 +372,7 @@ VOID FOUpdatePreview(struct LayoutData *ld, struct AslBase_intern *AslBase)
     ta.ta_Style = 0;
 
     GetAttr(STRINGA_TextVal, udata->NameString, (IPTR *)&name);
-    if ((name = VecPooledCloneString(name, ".font", intreq->ir_MemPool, AslBase)))
+    if ((name = AROS_STRPTR_BUFFER(VecPooledCloneString(AROS_CSTR(name), ".font", intreq->ir_MemPool, AslBase))))
     {
         UBYTE style = FS_NORMAL;
         UBYTE apen = iforeq->ifo_FrontPen;
@@ -401,7 +403,7 @@ VOID FOUpdatePreview(struct LayoutData *ld, struct AslBase_intern *AslBase)
                 {ASLFP_Style, style         },
                 {ASLFP_APen , apen          },
                 {ASLFP_BPen , bpen          },
-                {TAG_DONE                   }
+                { TAG_DONE, 0 }
             };
 
             SetGadgetAttrsA((struct Gadget *)udata->Preview, ld->ld_Window, NULL, settags);
@@ -461,9 +463,9 @@ void FOChangeActiveFont(struct LayoutData *ld, WORD delta, UWORD quali, BOOL jum
             BOOL                    dojump = TRUE;
 
             GetAttr(STRINGA_TextVal, udata->NameString, (IPTR *)&val);
-            strlcpy(buffer, val, sizeof buffer);
+            strlcpy(AROS_CHAR_BUFFER(buffer), AROS_CSTR(val), sizeof buffer);
 
-            len = strlen(buffer);
+            len = strlen(AROS_CSTR(buffer));
 
             if (len)
             {
@@ -546,14 +548,14 @@ void FOActivateFont(struct LayoutData *ld, WORD which, LONG size, struct AslBase
     {
         {ASLLV_Active           , 0             },
         {ASLLV_MakeVisible      , 0             },
-        {TAG_DONE                               }
+        { TAG_DONE, 0 }
     };
     struct TagItem          size_tags[] =
     {
         {ASLLV_Labels           , 0             },
         {ASLLV_Active           , (IPTR)-1      },
         {ASLLV_MakeVisible      , 0             },
-        {TAG_DONE                               }
+        { TAG_DONE, 0 }
     };
     WORD                    sizelvindex = 0;
 
@@ -577,7 +579,7 @@ void FOActivateFont(struct LayoutData *ld, WORD which, LONG size, struct AslBase
         ForeachNode(&fontnode->SizeList, node)
         {
             //not needed... - Piru MARK_UNSELECTED(node);
-            if ((IPTR)node->ln_Name == size)
+            if ((IPTR)node->ln_Name == (unsigned long)(size))
             {
                 size_tags[1].ti_Data = size_tags[2].ti_Data = sizelvindex;
             }
@@ -585,7 +587,7 @@ void FOActivateFont(struct LayoutData *ld, WORD which, LONG size, struct AslBase
         }
         SetGadgetAttrsA((struct Gadget *)udata->SizeListview, ld->ld_Window, NULL, size_tags);
 
-        FOSetFontString(fontnode->node.ln_Name, ld, AslBase);
+        FOSetFontString(AROS_STRPTR_BUFFER(fontnode->node.ln_Name), ld, AslBase);
     }
 
     FOUpdatePreview(ld, AslBase);
@@ -602,7 +604,7 @@ void FOActivateSize(struct LayoutData *ld, WORD which, struct AslBase_intern *As
     {
         {ASLLV_Active           , 0             },
         {ASLLV_MakeVisible      , 0             },
-        {TAG_DONE                               }
+        { TAG_DONE, 0 }
     };
 
     if (!udata->ActiveFont) return;
@@ -619,7 +621,7 @@ void FOActivateSize(struct LayoutData *ld, WORD which, struct AslBase_intern *As
         which = 0;
         ForeachNode(&udata->ActiveFont->SizeList, node)
         {
-            if ((IPTR)node->ln_Name == size)
+            if ((IPTR)node->ln_Name == (unsigned long)(size))
             {
                 found = TRUE;
                 break;
@@ -650,7 +652,7 @@ void FORestore(struct LayoutData *ld, CONST_STRPTR fontname, LONG fontsize, stru
     struct TagItem          set_tags[] =
     {
         {ASLLV_Labels   , 0     },
-        {TAG_DONE               }
+        { TAG_DONE, 0 }
     };
     UBYTE                   initialfontname[MAXASLFONTNAME + 6];
     char                    *sp;
@@ -658,8 +660,8 @@ void FORestore(struct LayoutData *ld, CONST_STRPTR fontname, LONG fontsize, stru
 
     fontname = fontname ? fontname : (CONST_STRPTR) "";
 
-    strlcpy(initialfontname, fontname, sizeof initialfontname);
-    if ((sp = strchr(initialfontname, '.'))) *sp = '\0';
+    strlcpy(AROS_CHAR_BUFFER(initialfontname), AROS_CSTR(fontname), sizeof initialfontname);
+    if ((sp = strchr(AROS_CSTR(initialfontname), '.'))) *sp = '\0';
 
     FOSetSizeString(fontsize, ld, AslBase);
 
@@ -702,7 +704,7 @@ void FOSetFontString(STRPTR name, struct LayoutData *ld, struct AslBase_intern *
     struct TagItem      set_tags[] =
     {
         {STRINGA_TextVal        , (IPTR)name    },
-        {TAG_DONE                               }
+        { TAG_DONE, 0 }
     };
 
     SetGadgetAttrsA((struct Gadget *)udata->NameString, ld->ld_Window, NULL, set_tags);
@@ -716,7 +718,7 @@ void FOSetSizeString(LONG size, struct LayoutData *ld, struct AslBase_intern *As
     struct TagItem      set_tags[] =
     {
         {STRINGA_LongVal        , (IPTR)size    },
-        {TAG_DONE                               }
+        { TAG_DONE, 0 }
     };
 
     SetGadgetAttrsA((struct Gadget *)udata->SizeString, ld->ld_Window, NULL, set_tags);
@@ -744,7 +746,7 @@ void FOSetDrawMode(struct LayoutData *ld, UWORD id, struct AslBase_intern *AslBa
     struct TagItem      set_tags[] =
     {
         {ASLCY_Active   , id            },
-        {TAG_DONE                       }
+        { TAG_DONE, 0 }
     };
 
     ASSERT(udata->DrawModeGadget);
@@ -775,7 +777,7 @@ void FOSetStyle(struct LayoutData *ld, UBYTE style, struct AslBase_intern *AslBa
     struct TagItem      set_tags[] =
     {
         {ASLFS_Style    , style         },
-        {TAG_DONE                       }
+        { TAG_DONE, 0 }
     };
 
     ASSERT(udata->StyleGadget);
@@ -806,7 +808,7 @@ void FOSetFGColor(struct LayoutData *ld, UBYTE color, struct AslBase_intern *Asl
     struct TagItem      set_tags[] =
     {
         {ASLCP_Color    , color         },
-        {TAG_DONE                       }
+        { TAG_DONE, 0 }
     };
 
     ASSERT(udata->FGColorGadget);
@@ -837,7 +839,7 @@ void FOSetBGColor(struct LayoutData *ld, UBYTE color, struct AslBase_intern *Asl
     struct TagItem      set_tags[] =
     {
         {ASLCP_Color    , color         },
-        {TAG_DONE                       }
+        { TAG_DONE, 0 }
     };
 
     ASSERT(udata->BGColorGadget);

@@ -24,6 +24,7 @@
 ***************************************************************************/
 
 #include <string.h>
+#include <aros/text.h>
 #include <stdlib.h>
 
 #include <dos/dosextens.h>
@@ -79,7 +80,7 @@ DEFAULT_KEYS_ARRAY
       } \
       else \
       { \
-        strlcpy(var_dest##Buffer, (STRPTR)tag->ti_Data, sizeof(var_dest##Buffer)); \
+        strlcpy(var_dest##Buffer, (const char *)tag->ti_Data, sizeof(var_dest##Buffer)); \
         var_dest = (IPTR)var_dest##Buffer; \
       } \
       test_init = TRUE; \
@@ -116,7 +117,7 @@ DEFAULT_KEYS_ARRAY
         } \
         else \
         { \
-          strlcpy(var_dest##Buffer, (STRPTR)ptrd, sizeof(var_dest##Buffer)); \
+          strlcpy(var_dest##Buffer, (const char *)ptrd, sizeof(var_dest##Buffer)); \
           var_dest = (IPTR)var_dest##Buffer; \
         } \
       } \
@@ -1158,7 +1159,7 @@ IPTR mNL_Setup(struct IClass *cl,Object *obj,struct MUIP_Setup *msg)
       // append the ".font" suffix
       strlcat(fname, ".font", sizeof(fname));
 
-      myta.ta_Name = fname;
+      myta.ta_Name = AROS_STRPTR_BUFFER(fname);
       myta.ta_YSize = fsize;
       myta.ta_Style = 0;
       myta.ta_Flags = 0;

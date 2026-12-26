@@ -3,6 +3,11 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
+
+static UBYTE textProgdirCatalogs[] = "PROGDIR:Catalogs";
+static UBYTE textLocaleCatalogs[] = "LOCALE:Catalogs";
+
 #include <exec/memory.h>
 #include <exec/lists.h>
 #include <proto/exec.h>
@@ -93,7 +98,7 @@ static IPTR _OpenCatalog(const struct Locale *locale, CONST_STRPTR name, STRPTR 
         pref_language = -1;
         DEBUG_OPENCATALOG(dprintf("OpenCatalogA: requested language '%s' @ 0x%lx\n", language, language));
     } else {
-        if((language = locale->loc_PrefLanguages[0]) == NULL) {
+        if((language = AROS_CHAR_BUFFER(locale->loc_PrefLanguages[0])) == NULL) {
             if(def_locale)
                 CloseLocale(def_locale);
             DEBUG_OPENCATALOG(dprintf("OpenCatalogA: no language to use? ..done\n"));
@@ -143,8 +148,8 @@ static IPTR _OpenCatalog(const struct Locale *locale, CONST_STRPTR name, STRPTR 
         ForeachNode(&_localeBase->lb_CatalogList, catalog) {
             if((catalog->ic_Name[0] != '\0') &&
                     (catalog->ic_Catalog.cat_Language) &&
-                    (0 == strcmp(catalog->ic_Name, name)) &&
-                    (0 == strcmp(catalog->ic_Catalog.cat_Language, language))) {
+                    (0 == strcmp(AROS_CSTR(catalog->ic_Name), AROS_CSTR(name))) &&
+                    (0 == strcmp(AROS_CSTR(catalog->ic_Catalog.cat_Language), language))) {
                 DEBUG_OPENCATALOG(dprintf
                                   ("OpenCatalogA: found Catalog 0x%lx\n", catalog));
                 catalog->ic_UseCount++;
@@ -192,13 +197,13 @@ static IPTR _OpenCatalog(const struct Locale *locale, CONST_STRPTR name, STRPTR 
                 return NULL;
             }
 
-            iff->iff_Stream = _OpenCatalog(locale, name, language);
+            iff->iff_Stream = _OpenCatalog(locale, name, AROS_STRPTR_BUFFER(language));
 
             if(iff->iff_Stream)
                 break;
 
             pref_language++;
-            language = locale->loc_PrefLanguages[pref_language];
+            language = AROS_CHAR_BUFFER(locale->loc_PrefLanguages[pref_language]);
         }
 
         DEBUG_OPENCATALOG(dprintf("OpenCatalogA: language 0x%lx\n",
@@ -221,7 +226,7 @@ static IPTR _OpenCatalog(const struct Locale *locale, CONST_STRPTR name, STRPTR 
         DEBUG_OPENCATALOG(dprintf("OpenCatalogA: catalog name <%s>\n",
                                   name));
         catalog =
-            AllocVec(sizeof(struct IntCatalog) + strlen(name) + 1,
+            AllocVec(sizeof(struct IntCatalog) + strlen(AROS_CSTR(name)) + 1,
                      MEMF_CLEAR | MEMF_PUBLIC);
         DEBUG_OPENCATALOG(dprintf("OpenCatalogA: catalog 0x%lx\n",
                                   catalog));
@@ -235,8 +240,8 @@ static IPTR _OpenCatalog(const struct Locale *locale, CONST_STRPTR name, STRPTR 
 
         catalog->ic_UseCount = 1;
         catalog->ic_Catalog.cat_Language = catalog->ic_LanguageName;
-        strcpy(catalog->ic_Name, name);
-        catalog->ic_Catalog.cat_Link.ln_Name = catalog->ic_Name; /* Scout expects this */
+        strcpy(AROS_CHAR_BUFFER(catalog->ic_Name), AROS_CSTR(name));
+        catalog->ic_Catalog.cat_Link.ln_Name = AROS_CHAR_BUFFER(catalog->ic_Name); /* Scout expects this */
 
         InitIFFasDOS(iff);
 
@@ -256,7 +261,7 @@ static IPTR _OpenCatalog(const struct Locale *locale, CONST_STRPTR name, STRPTR 
                                this should be the same as "language" anyway. And if it
                                is not, then maybe OpenCatalogA() should fail :-\ */
 
-                            strcpy(catalog->ic_LanguageName, language);
+                            strcpy(AROS_CHAR_BUFFER(catalog->ic_LanguageName), language);
                         }
 
                         /* Connect this catalog to the list of catalogs */
@@ -486,7 +491,7 @@ static STRPTR Preferred2OnDisk(struct IntLocale *locale, STRPTR language)
     LONG i = 0;
     while(i < 10) {
         if(locale->il_Locale.loc_PrefLanguages[i] &&
-                strcmp(locale->il_Locale.loc_PrefLanguages[i], language) == 0)
+                strcmp(AROS_CSTR(locale->il_Locale.loc_PrefLanguages[i]), AROS_CSTR(language)) == 0)
             return locale->LanguagesOnDiskNames[i];
         i++;
     }
@@ -500,7 +505,7 @@ static IPTR _OpenFile(const struct Locale *locale, STRPTR root, CONST_STRPTR nam
     TEXT filename[FILENAMESIZE];
     IPTR iff_Stream = (IPTR)NULL;
 
-    strcpy(filename, root);
+    strcpy(AROS_CHAR_BUFFER(filename), AROS_CSTR(root));
     DEBUG_OPENCATALOG(dprintf("OpenCatalogA: filename <%s>\n",
                               filename));
     AddPart(filename, language, FILENAMESIZE);
@@ -534,7 +539,7 @@ static IPTR _OpenCatalog(const struct Locale *locale, CONST_STRPTR name, STRPTR 
     if((MyProcess->pr_HomeDir) != BNULL) {
         DEBUG_OPENCATALOG(dprintf
                           ("OpenCatalogA: HomeDir != BNULL..try progdir\n"));
-        iff_Stream = _OpenFile(locale, "PROGDIR:Catalogs", name, language);
+        iff_Stream = _OpenFile(locale, textProgdirCatalogs, name, language);
     }
 
     if(iff_Stream)
@@ -553,7 +558,7 @@ static IPTR _OpenCatalog(const struct Locale *locale, CONST_STRPTR name, STRPTR 
         return iff_Stream;
 #endif
 
-    iff_Stream = _OpenFile(locale, "LOCALE:Catalogs", name, language);
+    iff_Stream = _OpenFile(locale, textLocaleCatalogs, name, language);
 
     if(iff_Stream)
         return iff_Stream;

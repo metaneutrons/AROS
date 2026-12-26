@@ -17,6 +17,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <exec/resident.h>
@@ -36,12 +37,12 @@ static BOOL ResolveModuleDir(struct PamBase *PamBase)
         return TRUE;
     if (!(lock = Lock(PAM_MODULE_DIR, SHARED_LOCK)))
         return FALSE;
-    if (NameFromLock(lock, path, sizeof(path) - 2))
+    if (NameFromLock(lock, AROS_STRPTR_BUFFER(path), sizeof(path) - 2))
     {
         ULONG len = strlen(path);
         if (len && path[len - 1] != ':' && path[len - 1] != '/')
             strcat(path, "/");
-        PamBase->ModuleDir = PamStrDup(PamBase, path);
+        PamBase->ModuleDir = PamStrDup(PamBase, AROS_CONST_STRPTR(path));
     }
     UnLock(lock);
     return PamBase->ModuleDir != NULL;
@@ -80,7 +81,7 @@ static struct Library *LoadModule(struct PamBase *PamBase, CONST_STRPTR path)
     if (!PamTrusted(PamBase, lock, TRUE))
     {
         UnLock(lock);
-        PamLogA(PamBase, NULL, LOGF_Flag_Type_Error, "module '%s' refused: not owned by root or writable by others", (IPTR []){ (IPTR)path });
+        PamLogA(PamBase, NULL, LOGF_Flag_Type_Error, AROS_CONST_STRPTR("module '%s' refused: not owned by root or writable by others"), (IPTR []){ (IPTR)path });
         return NULL;
     }
     UnLock(lock);
@@ -98,7 +99,7 @@ static struct Library *LoadModule(struct PamBase *PamBase, CONST_STRPTR path)
     {
         Permit();
         UnLoadSeg(seglist);
-        PamLogA(PamBase, NULL, LOGF_Flag_Type_Error, "module '%s' refused: a library '%s' is already loaded",
+        PamLogA(PamBase, NULL, LOGF_Flag_Type_Error, AROS_CONST_STRPTR("module '%s' refused: a library '%s' is already loaded"),
                 (IPTR []){ (IPTR)path, (IPTR)rt->rt_Name });
         return NULL;
     }
@@ -123,9 +124,8 @@ static struct Library *LoadModule(struct PamBase *PamBase, CONST_STRPTR path)
 struct PamModule *PamLoadModule(struct PamBase *PamBase, CONST_STRPTR name)
 {
     struct PamModule *m;
-    char path[300];
 
-    if (!name || !name[0] || strlen(name) >= sizeof(m->Name) || strchr(name, ':') || strchr(name, '/'))
+    if (!name || !name[0] || strlen(AROS_CSTR(name)) >= sizeof(m->Name) || strchr(AROS_CSTR(name), ':') || strchr(AROS_CSTR(name), '/'))
         return NULL;
 
     ObtainSemaphore(&PamBase->ModuleSem);
@@ -140,18 +140,19 @@ struct PamModule *PamLoadModule(struct PamBase *PamBase, CONST_STRPTR name)
     }
     if (ResolveModuleDir(PamBase) && (m = AllocVec(sizeof(struct PamModule), MEMF_CLEAR)))
     {
-        strcpy(m->Name, name);
-        strcpy(path, PamBase->ModuleDir);
-        strcat(path, name);
+        char path[300];
+        strcpy(m->Name, AROS_CSTR(name));
+        strcpy(path, AROS_CSTR(PamBase->ModuleDir));
+        strcat(path, AROS_CSTR(name));
         strcat(path, PAM_MODULE_SUFFIX);
-        if ((m->Base = LoadModule(PamBase, path)))
+        if ((m->Base = LoadModule(PamBase, AROS_CONST_STRPTR(path))))
         {
             m->Users = 1;
             AddTail((struct List *)&PamBase->Modules, (struct Node *)m);
         }
         else
         {
-            PamLogA(PamBase, NULL, LOGF_Flag_Type_Error, "module '%s' not loaded", (IPTR []){ (IPTR)path });
+            PamLogA(PamBase, NULL, LOGF_Flag_Type_Error, AROS_CONST_STRPTR("module '%s' not loaded"), (IPTR []){ (IPTR)path });
             FreeVec(m);
             m = NULL;
         }

@@ -24,6 +24,7 @@
 ***************************************************************************/
 
 #include <stdio.h>
+#include <aros/text.h>
 #include <string.h>
 
 #if defined(__amigaos4__)
@@ -1628,7 +1629,7 @@ static LONG DrawEntryTextOnly(struct NLData *data,struct RastPort *rp,LONG ent,L
         rp->TxSpacing = 0;
 
         curclen = afinfo->len;
-        ptr1 = afinfo->strptr;
+        ptr1 = AROS_STRPTR_BUFFER(afinfo->strptr);
 
         TextExtent(rp, ptr1, curclen, &te);
         if ((ni == 0) && (te.te_Extent.MinX < 0))

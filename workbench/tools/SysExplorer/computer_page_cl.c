@@ -1,8 +1,19 @@
 /*
-    Copyright (C) 2013-2021, The AROS Development Team.
+    Copyright (C) 2013-2026, The AROS Development Team.
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE textUnknownCpuFamily[] = "<Unknown CPU Family>";
+static UBYTE textMotorola68k[] = "Motorola 68K";
+static UBYTE textPowerpc[] = "PowerPC";
+static UBYTE textX86[] = "x86";
+static UBYTE textArm[] = "ARM";
+static UBYTE textUnknownEndianNess[] = "<Unknown Endian-ness>";
+static UBYTE textLittleEndian[] = "Little-Endian";
+static UBYTE textBigEndian[] = "Big-Endian";
+
 
 #define MUIMASTER_YES_INLINE_STDARG
 
@@ -119,11 +130,11 @@ struct
     STRPTR Description;
 } ProcessorArchitecture [] =
 {
-    { PROCESSORARCH_UNKNOWN, "<Unknown CPU Family>" },
-    { PROCESSORARCH_M68K, "Motorola 68K" },
-    { PROCESSORARCH_PPC, "PowerPC" },
-    { PROCESSORARCH_X86, "x86" },
-    { PROCESSORARCH_ARM, "ARM" },
+    { PROCESSORARCH_UNKNOWN, textUnknownCpuFamily },
+    { PROCESSORARCH_M68K, textMotorola68k },
+    { PROCESSORARCH_PPC, textPowerpc },
+    { PROCESSORARCH_X86, textX86 },
+    { PROCESSORARCH_ARM, textArm },
     { 0, NULL }
 };
 
@@ -133,9 +144,9 @@ struct
     STRPTR Description;
 } CurrentEndianness [] =
 {
-    { ENDIANNESS_UNKNOWN, "<Unknown Endian-ness>" },
-    { ENDIANNESS_LE, "Little-Endian" },
-    { ENDIANNESS_BE, "Big-Endian" },
+    { ENDIANNESS_UNKNOWN, textUnknownEndianNess },
+    { ENDIANNESS_LE, textLittleEndian },
+    { ENDIANNESS_BE, textBigEndian },
     { 0, NULL}
 };
 
@@ -146,7 +157,7 @@ struct
 #endif
 static VOID ParseProcessorInformation(Object *GrpProcessors)
 {
-    CONST_STRPTR architecturestring = "", endiannessstring = "";
+    CONST_STRPTR architecturestring = AROS_CONST_STRPTR(""), endiannessstring = AROS_CONST_STRPTR("");
     CONST_STRPTR modelstring;
     char    *CPUInfoLabelStr, *CPUInfoStr;
     Object  *CPUInfoLabelObj, *CPUInfoStrObj;
@@ -190,7 +201,7 @@ static VOID ParseProcessorInformation(Object *GrpProcessors)
     sprintf(CPUInfoLabelStr, "Archictecture");
     CPUInfoLabelObj = Label(CPUInfoLabelStr);
 
-    CPUInfoStr = AllocVec(strlen(architecturestring) + strlen(endiannessstring) + 8, MEMF_PUBLIC);
+    CPUInfoStr = AllocVec(strlen(AROS_CSTR(architecturestring)) + strlen(AROS_CSTR(endiannessstring)) + 8, MEMF_PUBLIC);
     sprintf(CPUInfoStr,
             "%s %s/%s",
             CPU_PLATFORM_ARCH,
@@ -225,15 +236,15 @@ static VOID ParseProcessorInformation(Object *GrpProcessors)
         D(bug("[SysExplorer] %s: CPU #%d\n", __func__, i));
 
         if (!modelstring)
-            modelstring = "Unknown";
+            modelstring = AROS_CONST_STRPTR("Unknown");
 
         CPUInfoLabelStr = AllocVec(14, MEMF_PUBLIC);
         snprintf(CPUInfoLabelStr, 14, "CPU Core #%u", (unsigned int)(i + 1));
         CPUInfoLabelObj = Label(CPUInfoLabelStr);
 
-        CPUInfoStr = AllocVec(strlen(modelstring) + 2, MEMF_PUBLIC);
+        CPUInfoStr = AllocVec(strlen(AROS_CSTR(modelstring)) + 2, MEMF_PUBLIC);
         snprintf(CPUInfoStr,
-                strlen(modelstring) + 2,
+                strlen(AROS_CSTR(modelstring)) + 2,
                 "%s",
                 modelstring);
         CPUInfoStrObj = TextObject,
@@ -489,7 +500,7 @@ static Object *ComputerWindow__OM_NEW(Class *cl, Object *self, struct opSet *msg
             const struct Node *owner;
             struct Node unusedtsunit =
             {
-                .ln_Name = _(MSG_AVAILABLE)
+                .ln_Name = AROS_CHAR_BUFFER(_(MSG_AVAILABLE))
             };
             ULONG i = 0;
 

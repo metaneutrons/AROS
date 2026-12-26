@@ -5,6 +5,10 @@
 /*********************************************************************************************/
 
 #include "global.h"
+#include <aros/text.h>
+
+static UBYTE textSystemPrefsTimeCatalog[] = "System/Prefs/Time.catalog";
+
 #include "version.h"
 #include "catalogs/catalog_version.h"
 
@@ -43,7 +47,7 @@ static struct Hook              buttonlayouthook;
 #endif
 static struct RDArgs            *myargs;
 static Object                   *activetimestrobj = NULL;
-static IPTR                     args[NUM_ARGS];
+static SIPTR                     args[NUM_ARGS];
 
 static CONST_STRPTR monthlabels[] =
 {
@@ -679,7 +683,7 @@ static void HandleAll(struct Screen *pScreen)
     {
         returnid = (LONG) DoMethod(app, MUIM_Application_NewInput, (IPTR) &sigs);
 
-        if ((returnid == MUIV_Application_ReturnID_Quit) ||
+        if (((unsigned int)returnid == MUIV_Application_ReturnID_Quit) ||
             (returnid == RETURNID_SAVE) || (returnid == RETURNID_USE)) break;
         
         if (sigs)
@@ -740,7 +744,7 @@ static void HandleAll(struct Screen *pScreen)
 
 int main(int argc, char **argv)
 {
-    InitLocale("System/Prefs/Time.catalog", CATALOG_VERSION);
+    InitLocale(textSystemPrefsTimeCatalog, CATALOG_VERSION);
     InitMenus();
     OpenTimerDev();
     OpenBattClockRes();

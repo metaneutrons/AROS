@@ -12,6 +12,58 @@
  */
 
 #include "debug.h"
+#include <aros/text.h>
+
+static UBYTE textSConnectedToSChannelLd[] = "%s connected to %s (channel %ld).";
+static UBYTE textSDisconnectedFromS[] = "%s disconnected from %s.";
+static UBYTE textSEnablingNotificationsOnSHandle04lxCccd0[] = "%s: enabling notifications on %s (handle %04lx, CCCD %04lx) failed (ATT 0x%02lx).";
+static UBYTE textSNotificationsEnabledOnSHandle04lxS[] = "%s: notifications enabled on %s (handle %04lx%s).";
+static UBYTE textSAskedForALd02ldLd02ldMsConnectionInterv[] = "%s asked for a %ld.%02ld-%ld.%02ld ms connection interval - granted.";
+static UBYTE textSSTheConnectionIntervalWeAskedFor[] = "%s %s the connection interval we asked for.";
+static UBYTE textConnectedToSSLinkHandle04lxS[] = "Connected to %s (%s link, handle %04lx, %s).";
+static UBYTE textDisconnectedFromSS[] = "Disconnected from %s (%s).";
+static UBYTE textConnectionToSFailedS[] = "Connection to %s failed (%s).";
+static UBYTE textWaitingForSToAdvertise[] = "Waiting for %s to advertise.";
+static UBYTE textWaitingForSToConnect[] = "Waiting for %s to connect.";
+static UBYTE textSIsAwakeConnectingWhenTheRadioIsFree[] = "%s is awake - connecting when the radio is free.";
+static UBYTE textSIsAwakeConnecting[] = "%s is awake - connecting.";
+static UBYTE textSIsAwakeReconnecting[] = "%s is awake - reconnecting.";
+static UBYTE textSSdpRecord0x08lxSkippedS[] = "%s: SDP record 0x%08lx skipped (%s).";
+static UBYTE textSSdpServiceSearchFailedS[] = "%s: SDP service search failed (%s).";
+static UBYTE textSCharacteristicsOfServiceLdAreNotReadabl[] = "%s: characteristics of service %ld are not readable (ATT 0x%02lx) - skipped.";
+static UBYTE textSGattDiscoveryFailedAtt0x02lx[] = "%s: GATT discovery failed (ATT 0x%02lx).";
+static UBYTE textSLdServiceSFound[] = "%s: %ld service(s) found.";
+static UBYTE textSServiceEnumerationFailedS[] = "%s: service enumeration failed (%s).";
+static UBYTE textPairedWithS[] = "Paired with %s.";
+static UBYTE textPairingWithSFailedS[] = "Pairing with %s failed (%s).";
+static UBYTE textSPairingWaitsForServiceDiscoveryToFinish[] = "%s: pairing waits for service discovery to finish.";
+static UBYTE textSLePairingAsThePeripheralIsNotSupported[] = "%s: LE pairing as the peripheral is not supported.";
+static UBYTE textSLePairingStartedS[] = "%s: LE pairing started (%s).";
+static UBYTE textSPairingNeedsSSS[] = "%s: pairing needs %s%s%s.";
+static UBYTE textSLePairingAcceptedAsPeripheralAfterUserC[] = "%s: LE pairing accepted as peripheral after user consent (%s).";
+static UBYTE textSLePairingAbortedS[] = "%s: LE pairing aborted - %s.";
+static UBYTE textSLePairingCompleteSSLdByteKeySS[] = "%s: LE pairing complete (%s, %s, %ld-byte key%s%s).";
+static UBYTE textSSIsNotAvailableWithLeSecureConnectionsP[] = "%s: %s is not available with LE Secure Connections - pairing the legacy way.";
+static UBYTE textSLePairingFailedS[] = "%s: LE pairing failed - %s.";
+static UBYTE textSEncryptingTheLinkWithTheStoredLeKey[] = "%s: encrypting the link with the stored LE key.";
+static UBYTE textSRefusedThePairingS0x02lx[] = "%s refused the pairing: %s (0x%02lx).";
+static UBYTE textSRequestsSecurityPairing[] = "%s requests security - pairing.";
+static UBYTE textSWantsToPairAgainAcceptingReplacesTheBon[] = "%s wants to pair again - accepting replaces the bond with it.";
+static UBYTE textSWithdrewItsPairingRequest[] = "%s withdrew its pairing request.";
+static UBYTE textSIsConnectingToUs[] = "%s is connecting to us.";
+static UBYTE textSIsConnectingToUsCancellingOurPage[] = "%s is connecting to us - cancelling our page.";
+static UBYTE textConnectionFromSRejectedS[] = "Connection from %s rejected (%s).";
+static UBYTE textSLinkEncryptedWithTheStoredKey[] = "%s: link encrypted with the stored key.";
+static UBYTE textSTheStoredSKeyWasRejectedSRemoveTheDevic[] = "%s: the stored %s key was rejected (%s) - remove the device and pair it again.";
+static UBYTE textSTheStoredLinkKeyWasRejectedSRemoveTheDe[] = "%s: the stored link key was rejected (%s) - remove the device and pair it again.";
+static UBYTE textSAskedForALd02ldLd02ldMsConnectionIntervAlt[] = "%s asked for a %ld.%02ld-%ld.%02ld ms connection interval - %s.";
+static UBYTE textKeysOfSRemoved[] = "Keys of %s removed.";
+static UBYTE textSCouldNotSubmitTheCccdWriteForS[] = "%s: could not submit the CCCD write for %s.";
+static UBYTE textLookingForS[] = "Looking for %s.";
+static UBYTE textNoAdvertFromSTryingADirectConnection[] = "No advert from %s - trying a direct connection.";
+static UBYTE textSDoesNotAnswerCancellingTheConnectionAtt[] = "%s does not answer - cancelling the connection attempt.";
+static UBYTE textSNoAnswerToTheEncryptionRequestContinuin[] = "%s: no answer to the encryption request - continuing %s.";
+
 
 #include "hwtask.h"
 #include "aes128.h"
@@ -416,7 +468,7 @@ static void bRFCOMMDlcEvent(void *user_data, const struct bt_rfcomm_dlc_event *e
             struct BtEndpoint *bep = hep->hep_Endpoint;
             bep->bep_MaxPktSize = bt_rfcomm_mtu(&cn->cn_RFCOMM, hep->hep_LocalCID);
             btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                           "%s connected to %s (channel %ld).", cn->cn_Device->bd_Name,
+                           textSConnectedToSChannelLd, cn->cn_Device->bd_Name,
                            bep->bep_Service->bsv_Name, (ULONG) bep->bep_RFCOMMChannel);
             btSendEvent(BEHMB_SERVICESCHG, cn->cn_Device, NULL);
         }
@@ -447,7 +499,7 @@ static void bRFCOMMDlcEvent(void *user_data, const struct bt_rfcomm_dlc_event *e
             struct BtService *bsv = hep->hep_Endpoint->bep_Service;
             struct BtDevice *bd = cn->cn_Device;
             btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                           "%s disconnected from %s.", bd->bd_Name, bsv->bsv_Name);
+                           textSDisconnectedFromS, bd->bd_Name, bsv->bsv_Name);
             btLockWriteDevice(bd);
             bsv->bsv_Gone = TRUE;
             btUnlockDevice(bd);
@@ -640,10 +692,10 @@ static bool bRFCOMMAccept(void *context, uint8_t channel, bt_rfcomm_dlc_fn *cb, 
         bsv->bsv_UUID16 = found->bsr_UUID16;
         bUUID16To128(bsv->bsv_UUID16, bsv->bsv_UUID);
         bsv->bsv_Incoming = TRUE;
-        bsv->bsv_Name = btCopyStrFmt("%s (incoming)", found->bsr_Name ? found->bsr_Name : (STRPTR) "Service");
-        bsv->bsv_Node.ln_Name = bsv->bsv_Name;
+        bsv->bsv_Name = btCopyStrFmt(AROS_CONST_STRPTR("%s (incoming)"), found->bsr_Name ? found->bsr_Name : (STRPTR) "Service");
+        bsv->bsv_Node.ln_Name = AROS_CHAR_BUFFER(bsv->bsv_Name);
         bUUIDToStr(bsv->bsv_UUID, (STRPTR) ustr);
-        bsv->bsv_IDString = btCopyStrFmt("%s-in%02lx", ustr, (ULONG) channel);
+        bsv->bsv_IDString = btCopyStrFmt(AROS_CONST_STRPTR("%s-in%02lx"), ustr, (ULONG) channel);
         if((bep = bAllocEndpoint(BluetoothBase, bsv))) {
             bep->bep_Type = BEPT_RFCOMM;
             bep->bep_CanRead = TRUE;
@@ -651,8 +703,8 @@ static bool bRFCOMMAccept(void *context, uint8_t channel, bt_rfcomm_dlc_fn *cb, 
             bep->bep_RFCOMMChannel = channel;
             bep->bep_MaxPktSize = BT_RFCOMM_DEFAULT_MTU;
             bep->bep_Incoming = TRUE;
-            bep->bep_Name = btCopyStrFmt("RFCOMM channel %ld (incoming)", (ULONG) channel);
-            bep->bep_Node.ln_Name = bep->bep_Name;
+            bep->bep_Name = btCopyStrFmt(AROS_CONST_STRPTR("RFCOMM channel %ld (incoming)"), (ULONG) channel);
+            bep->bep_Node.ln_Name = AROS_CHAR_BUFFER(bep->bep_Name);
         }
     }
     btUnlockDevice(bd);
@@ -830,12 +882,12 @@ static void bGATTCCCDComplete(struct bt_gatt_client_completion *completion, void
     cn->cn_CCCDBusy = FALSE;
     if(completion->result != BT_GATT_CLIENT_OK) {
         btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                       "%s: enabling notifications on %s (handle %04lx, CCCD %04lx) failed (ATT 0x%02lx).",
+                       textSEnablingNotificationsOnSHandle04lxCccd0,
                        hep->hep_Conn->cn_Device->bd_Name, bep->bep_Name, (ULONG) bep->bep_Handle,
                        (ULONG) (bep->bep_CCCDHandle ? bep->bep_CCCDHandle : bep->bep_Handle + 1), (ULONG) completion->att_error_code);
     } else {
         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                       "%s: notifications enabled on %s (handle %04lx%s).",
+                       textSNotificationsEnabledOnSHandle04lxS,
                        hep->hep_Conn->cn_Device->bd_Name, bep->bep_Name, (ULONG) bep->bep_Handle,
                        bep->bep_ReportID ? (STRPTR) ", HID report" : (STRPTR) "");
     }
@@ -927,7 +979,7 @@ static bool bConnParamRequest(void *user_data, const struct bt_l2cap_conn_params
         return(FALSE);
     }
     btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                   "%s asked for a %ld.%02ld-%ld.%02ld ms connection interval - granted.",
+                   textSAskedForALd02ldLd02ldMsConnectionInterv,
                    cn->cn_Device->bd_Name,
                    (ULONG) (p->interval_min * 125 / 100), (ULONG) (p->interval_min * 125 % 100),
                    (ULONG) (p->interval_max * 125 / 100), (ULONG) (p->interval_max * 125 % 100));
@@ -940,7 +992,7 @@ static void bConnParamResponse(void *user_data, bool accepted)
     struct BtBase *BluetoothBase = cn->cn_Core->hc_Base;
 
     btAddErrorMsg(accepted ? RETURN_OK : RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                   "%s %s the connection interval we asked for.", cn->cn_Device->bd_Name,
+                   textSSTheConnectionIntervalWeAskedFor, cn->cn_Device->bd_Name,
                    accepted ? "accepted" : "declined (or did not answer)");
 }
 
@@ -1112,7 +1164,7 @@ static void bConnUp(struct BtHWConn *cn, UWORD handle, UBYTE role)
     btUnlockDevice(bd);
 
     btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                   "Connected to %s (%s link, handle %04lx, %s).", bd->bd_Name,
+                   textConnectedToSSLinkHandle04lxS, bd->bd_Name,
                    (cn->cn_LinkType == BDLT_LE) ? "LE" : "BR/EDR", handle,
                    (role == BDR_CENTRAL) ? "central" : "peripheral");
     btSendEvent(BEHMB_DEVICECONNECTED, bd, NULL);
@@ -1281,13 +1333,13 @@ static void bConnDown(struct BtHWConn *cn, LONG error, UBYTE reason)
 
     if(wasup) {
         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                       "Disconnected from %s (%s).", bd->bd_Name,
-                       btNumToStr(BNTS_HCISTATUS, reason, "unknown reason"));
+                       textDisconnectedFromSS, bd->bd_Name,
+                       btNumToStr(BNTS_HCISTATUS, reason, ((UBYTE[]){"unknown reason"})));
         btSendEvent(BEHMB_DEVICEDISCONNECTED, bd, (APTR) (IPTR) reason);
     } else if(!cn->cn_AutoRetry) {
         btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                       "Connection to %s failed (%s).", bd->bd_Name,
-                       btNumToStr(BNTS_HCISTATUS, reason, "unknown reason"));
+                       textConnectionToSFailedS, bd->bd_Name,
+                       btNumToStr(BNTS_HCISTATUS, reason, ((UBYTE[]){"unknown reason"})));
     } else {
         KPRINTF(10, ("auto page of '%s' failed (0x%02x)\n", bd->bd_Name, reason));
     }
@@ -1513,7 +1565,7 @@ static struct BtHWConn * bEnsureConnection(struct BtHWCore *hc, struct BtDevice 
         }
         if(bd->bd_RetryShift == 1) {
             btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                           "Waiting for %s to advertise.", bd->bd_Name);
+                           textWaitingForSToAdvertise, bd->bd_Name);
         }
         bBgScanBoost(hc);
         return(cn);
@@ -1541,7 +1593,7 @@ static struct BtHWConn * bEnsureConnection(struct BtHWCore *hc, struct BtDevice 
         }
         if(bd->bd_RetryShift == 1) {
             btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                           "Waiting for %s to connect.", bd->bd_Name);
+                           textWaitingForSToConnect, bd->bd_Name);
         }
         return(cn);
     }
@@ -1579,7 +1631,7 @@ void bConnAdvertising(struct BtHWCore *hc, struct BtDevice *bd)
            (hc->hc_AdvPending != bd)) {
             hc->hc_AdvPending = bd;
             btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                           "%s is awake - connecting when the radio is free.", bd->bd_Name);
+                           textSIsAwakeConnectingWhenTheRadioIsFree, bd->bd_Name);
         }
         return;
     }
@@ -1588,7 +1640,7 @@ void bConnAdvertising(struct BtHWCore *hc, struct BtDevice *bd)
             cn->cn_WaitAdv = FALSE;
             bd->bd_RetryShift = 0;
             btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                           "%s is awake - connecting.", bd->bd_Name);
+                           textSIsAwakeConnecting, bd->bd_Name);
             bStartNextConnect(hc);
         }
         return;
@@ -1599,7 +1651,7 @@ void bConnAdvertising(struct BtHWCore *hc, struct BtDevice *bd)
     }
     bd->bd_RetryShift = 0;
     btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                   "%s is awake - reconnecting.", bd->bd_Name);
+                   textSIsAwakeReconnecting, bd->bd_Name);
     bEnsureConnection(hc, bd, BDLT_LE, CONN_NOW, &pending, &err);
 }
 /* \\\ */
@@ -1877,7 +1929,7 @@ static void bParseSDPRecord(struct BtBase *BluetoothBase, struct BtDevice *bd, U
             STRPTR nm = btNumToStr(BNTS_UUID16, bsv->bsv_UUID16, NULL);
             bsv->bsv_Name = btCopyStr(nm ? nm : (STRPTR) "Service");
         }
-        bsv->bsv_Node.ln_Name = bsv->bsv_Name;
+        bsv->bsv_Node.ln_Name = AROS_CHAR_BUFFER(bsv->bsv_Name);
         if(hiddesc && hiddesclen) {
             bsv->bsv_HidDescriptor = btAllocVec(hiddesclen);
             if(bsv->bsv_HidDescriptor) {
@@ -1895,7 +1947,7 @@ static void bParseSDPRecord(struct BtBase *BluetoothBase, struct BtDevice *bd, U
         {
             UBYTE ustr[40];
             bUUIDToStr(bsv->bsv_UUID, (STRPTR) ustr);
-            bsv->bsv_IDString = btCopyStrFmt("%s-%08lx", ustr, handle);
+            bsv->bsv_IDString = btCopyStrFmt(AROS_CONST_STRPTR("%s-%08lx"), ustr, handle);
         }
         for(n = 0; n < numpsms; n++) {
             struct BtEndpoint *bep = bAllocEndpoint(BluetoothBase, bsv);
@@ -1906,8 +1958,8 @@ static void bParseSDPRecord(struct BtBase *BluetoothBase, struct BtDevice *bd, U
                 bep->bep_PSM = psms[n];
                 /* BNEP (PAN) needs room for a whole ethernet frame */
                 bep->bep_MaxPktSize = (psms[n] == 0x000f) ? 1691 : BT_L2CAP_DEFAULT_MTU;
-                bep->bep_Name = btCopyStrFmt("L2CAP PSM 0x%04lx", psms[n]);
-                bep->bep_Node.ln_Name = bep->bep_Name;
+                bep->bep_Name = btCopyStrFmt(AROS_CONST_STRPTR("L2CAP PSM 0x%04lx"), psms[n]);
+                bep->bep_Node.ln_Name = AROS_CHAR_BUFFER(bep->bep_Name);
             }
             /* AVDTP carries signalling and media on two separate L2CAP
                channels to the same PSM, opened in that order. Each endpoint
@@ -1924,7 +1976,7 @@ static void bParseSDPRecord(struct BtBase *BluetoothBase, struct BtDevice *bd, U
                     bep->bep_MaxPktSize = BT_L2CAP_DEFAULT_MTU;
                     bep->bep_Secondary = TRUE;
                     bep->bep_Name = btCopyStr("AVDTP transport");
-                    bep->bep_Node.ln_Name = bep->bep_Name;
+                    bep->bep_Node.ln_Name = AROS_CHAR_BUFFER(bep->bep_Name);
                 }
             }
         }
@@ -1935,8 +1987,8 @@ static void bParseSDPRecord(struct BtBase *BluetoothBase, struct BtDevice *bd, U
                 bep->bep_CanRead = TRUE;
                 bep->bep_CanWrite = TRUE;
                 bep->bep_RFCOMMChannel = rfcomm;
-                bep->bep_Name = btCopyStrFmt("RFCOMM channel %ld", rfcomm);
-                bep->bep_Node.ln_Name = bep->bep_Name;
+                bep->bep_Name = btCopyStrFmt(AROS_CONST_STRPTR("RFCOMM channel %ld"), rfcomm);
+                bep->bep_Node.ln_Name = AROS_CHAR_BUFFER(bep->bep_Name);
             }
         }
     }
@@ -2135,7 +2187,7 @@ static void bSDPEnumCB(struct bt_sdp_client_completion *completion, void *user_d
         if(cn->cn_EnumState == ENUM_SDP_ATTRS) {
             /* one unreadable record must not cost the rest of the device */
             btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                           "%s: SDP record 0x%08lx skipped (%s).",
+                           textSSdpRecord0x08lxSkippedS,
                            cn->cn_Device->bd_Name,
                            (ULONG) cn->cn_EnumHandles[cn->cn_EnumIndex], reason);
             cn->cn_SDPIncomplete = TRUE;
@@ -2144,7 +2196,7 @@ static void bSDPEnumCB(struct bt_sdp_client_completion *completion, void *user_d
             return;
         }
         btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                       "%s: SDP service search failed (%s).",
+                       textSSdpServiceSearchFailedS,
                        cn->cn_Device->bd_Name, reason);
         bConnFinishEnum(cn, BTIOERR_REMOTEERROR);
         return;
@@ -2244,13 +2296,13 @@ static void bGATTEnumCB(struct bt_gatt_client_completion *completion, void *user
             /* a service whose characteristics need authentication (phones do
                this for some) is skipped, the rest of the device still enumerates */
             btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                           "%s: characteristics of service %ld are not readable (ATT 0x%02lx) - skipped.",
+                           textSCharacteristicsOfServiceLdAreNotReadabl,
                            bd->bd_Name, (ULONG) cn->cn_EnumIndex, (ULONG) completion->att_error_code);
             cn->cn_EnumIndex++;
             bConnRunEnum(cn);
             return;
         }
-        btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname), "%s: GATT discovery failed (ATT 0x%02lx).",
+        btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname), textSGattDiscoveryFailedAtt0x02lx,
                        bd->bd_Name, (ULONG) completion->att_error_code);
         bConnFinishEnum(cn, BTIOERR_REMOTEERROR);
         return;
@@ -2337,9 +2389,9 @@ static void bGATTEnumCB(struct bt_gatt_client_completion *completion, void *user
                 /* a 128-bit UUID is a vendor's own: no name on record */
                 nm = bsv->bsv_UUID16 ? btNumToStr(BNTS_UUID16, bsv->bsv_UUID16, NULL) : NULL;
                 bsv->bsv_Name = btCopyStr(nm ? nm : (STRPTR) "GATT service");
-                bsv->bsv_Node.ln_Name = bsv->bsv_Name;
+                bsv->bsv_Node.ln_Name = AROS_CHAR_BUFFER(bsv->bsv_Name);
                 bUUIDToStr(bsv->bsv_UUID, (STRPTR) ustr);
-                bsv->bsv_IDString = btCopyStrFmt("%s-%04lx", ustr, bsv->bsv_StartHandle);
+                bsv->bsv_IDString = btCopyStrFmt(AROS_CONST_STRPTR("%s-%04lx"), ustr, bsv->bsv_StartHandle);
             }
         }
         btUnlockDevice(bd);
@@ -2417,9 +2469,9 @@ static void bGATTEnumCB(struct bt_gatt_client_completion *completion, void *user
                     bep->bep_EnumMark = 1;
                     nm = uuid ? btNumToStr(BNTS_UUID16, bep->bep_UUID16, NULL) : NULL;
                     bep->bep_Name = nm ? btCopyStr(nm) :
-                                    (uuid ? btCopyStrFmt("Characteristic 0x%04lx", bep->bep_UUID16) :
+                                    (uuid ? btCopyStrFmt(AROS_CONST_STRPTR("Characteristic 0x%04lx"), bep->bep_UUID16) :
                                             btCopyStr((STRPTR) "Vendor characteristic"));
-                    bep->bep_Node.ln_Name = bep->bep_Name;
+                    bep->bep_Node.ln_Name = AROS_CHAR_BUFFER(bep->bep_Name);
                 }
             }
         }
@@ -2589,14 +2641,14 @@ static void bConnFinishEnum(struct BtHWConn *cn, LONG error)
             bStoreDevConfig(BluetoothBase, bd, TRUE);
         }
         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                       "%s: %ld service(s) found.", bd->bd_Name, bd->bd_NumServices);
+                       textSLdServiceSFound, bd->bd_Name, bd->bd_NumServices);
         btSendEvent(BEHMB_SERVICESCHG, bd, NULL);
         /* if a registered device is connected and services are known,
            the event handler task runs the class scan */
     } else {
         btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                       "%s: service enumeration failed (%s).", bd->bd_Name,
-                       btNumToStr(BNTS_IOERR, error, "unknown"));
+                       textSServiceEnumerationFailedS, bd->bd_Name,
+                       btNumToStr(BNTS_IOERR, error, ((UBYTE[]){"unknown"})));
     }
     if(cn->cn_EnumReq) {
         bReplyChannel(BluetoothBase, cn->cn_EnumReq, error, bd->bd_NumServices);
@@ -2656,11 +2708,11 @@ static void bPairingDone(struct BtHWConn *cn, LONG error, ULONG status)
     btUnlockDevice(bd);
     if(!error) {
         bStoreDevConfig(BluetoothBase, bd, TRUE);
-        btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), "Paired with %s.", bd->bd_Name);
+        btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), textPairedWithS, bd->bd_Name);
         btSendEvent(BEHMB_DEVICEREGISTERED, bd, NULL);
     } else {
-        btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname), "Pairing with %s failed (%s).",
-                       bd->bd_Name, btNumToStr(BNTS_HCISTATUS, status, "unknown"));
+        btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname), textPairingWithSFailedS,
+                       bd->bd_Name, btNumToStr(BNTS_HCISTATUS, status, ((UBYTE[]){"unknown"})));
     }
     btSendEvent(BEHMB_PAIRINGDONE, bd, (APTR) (IPTR) status);
     bShowPairingPopup(BluetoothBase, bd, BPRT_NONE, 0);   /* close a popup still showing for this device */
@@ -2688,7 +2740,7 @@ static void bStartPairing(struct BtHWConn *cn)
             btLockWriteDevice(bd);
             bd->bd_PairingState = BDPS_INPROGRESS;
             btUnlockDevice(bd);
-            btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), "%s: pairing waits for service discovery to finish.", bd->bd_Name);
+            btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), textSPairingWaitsForServiceDiscoveryToFinish, bd->bd_Name);
             return;
         }
         cn->cn_PairState = PAIR_SMP;
@@ -2696,7 +2748,7 @@ static void bStartPairing(struct BtHWConn *cn)
         bd->bd_PairingState = BDPS_INPROGRESS;
         btUnlockDevice(bd);
         if(cn->cn_Role != BDR_CENTRAL) {
-            btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname), "%s: LE pairing as the peripheral is not supported.", bd->bd_Name);
+            btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname), textSLePairingAsThePeripheralIsNotSupported, bd->bd_Name);
             bPairingDone(cn, BTIOERR_NOTSUPPORTED, 0x05);
             return;
         }
@@ -2704,7 +2756,7 @@ static void bStartPairing(struct BtHWConn *cn)
             bPairingDone(cn, BTIOERR_HOSTERROR, 0x05);
             return;
         }
-        btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), "%s: LE pairing started (%s).", bd->bd_Name,
+        btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), textSLePairingStartedS, bd->bd_Name,
                        (cn->cn_SMP.config.features.auth_req & BT_SMP_AUTHREQ_SC) ? (STRPTR) "secure connections offered" : (STRPTR) "legacy");
         /* fresh controller entropy for the pairing randoms, then go */
         want = (hc->hc_RandAvail >= 32) ? 0 : bConnRequestEntropy(hc, 4);
@@ -2743,8 +2795,8 @@ static void bAskUser(struct BtHWConn *cn, UBYTE type, ULONG passkey)
     bd->bd_PairingRequest = type;
     bd->bd_PairingPasskey = passkey;
     btUnlockDevice(bd);
-    btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), "%s: pairing needs %s%s%s.", bd->bd_Name,
-                   btNumToStr(BNTS_PAIRINGREQ, type, "input"),
+    btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), textSPairingNeedsSSS, bd->bd_Name,
+                   btNumToStr(BNTS_PAIRINGREQ, type, ((UBYTE[]){"input"})),
                    ((type == BPRT_NUMERICCOMPARE) || (type == BPRT_PASSKEYDISPLAY)) ? " " : "",
                    ((type == BPRT_NUMERICCOMPARE) || (type == BPRT_PASSKEYDISPLAY)) ? (STRPTR) "(see BDA_PairingPasskey)" : (STRPTR) "");
     btSendEvent(BEHMB_PAIRINGREQUEST, bd, (APTR) (IPTR) type);
@@ -2773,11 +2825,11 @@ static void bSMPAcceptHeld(struct BtHWConn *cn)
     CopyMem(cn->cn_SMPRequest, request, request_len);
     cn->cn_SMPRequestLen = 0;
     if(bt_smp_manager_accept(&cn->cn_SMP, request, request_len, bNowUS(cn->cn_Core)) != BT_OK) {
-        bSMPFail(cn, 0x05, "pairing request could not be accepted");
+        bSMPFail(cn, 0x05, AROS_CONST_STRPTR("pairing request could not be accepted"));
         return;
     }
     btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                   "%s: LE pairing accepted as peripheral after user consent (%s).",
+                   textSLePairingAcceptedAsPeripheralAfterUserC,
                    bd->bd_Name, cn->cn_SMP.negotiation.secure_connections ?
                    (STRPTR) "secure connections" : (STRPTR) "legacy");
 }
@@ -2807,12 +2859,12 @@ static LONG bPairingReply(struct BtHWConn *cn, struct BtPairParams *bpp)
 
             if(!bpp->bpp_HaveConfirm || !bpp->bpp_Confirm) {
                 cn->cn_SMPRequestLen = 0;
-                bSMPFail(cn, 0x05, "pairing was not accepted by the user");
+                bSMPFail(cn, 0x05, AROS_CONST_STRPTR("pairing was not accepted by the user"));
                 return(0);
             }
             if(!bSMPSetup(cn)) {
                 cn->cn_SMPRequestLen = 0;
-                bSMPFail(cn, 0x05, "pairing request could not be accepted");
+                bSMPFail(cn, 0x05, AROS_CONST_STRPTR("pairing request could not be accepted"));
                 return(0);
             }
             /* the randoms and the key we hand out come from the controller,
@@ -2842,7 +2894,7 @@ static LONG bPairingReply(struct BtHWConn *cn, struct BtPairParams *bpp)
             if(bpp->bpp_HavePasskey) {
                 bt_smp_manager_provide_passkey(&cn->cn_SMP, bpp->bpp_Passkey, now);
             } else {
-                bSMPFail(cn, 0x01, "no passkey entered");
+                bSMPFail(cn, 0x01, AROS_CONST_STRPTR("no passkey entered"));
             }
             return(0);
         default:
@@ -2876,7 +2928,7 @@ static LONG bPairingReply(struct BtHWConn *cn, struct BtPairParams *bpp)
         if(!bpp->bpp_PINCode || !*bpp->bpp_PINCode) {
             bSubmitCmd(hc, HC_OP_PIN_CODE_REQ_NEG_REPLY, params, 6, bIgnoreCompletion, hc);
         } else {
-            ULONG len = strlen(bpp->bpp_PINCode);
+            ULONG len = strlen(AROS_CSTR(bpp->bpp_PINCode));
             if(len > 16) {
                 len = 16;
             }
@@ -3137,7 +3189,7 @@ static void bSMPFail(struct BtHWConn *cn, UBYTE reason, CONST_STRPTR why)
     pdu[1] = reason;
     bSMPSend(cn, pdu, 2);
     cn->cn_SMPActive = FALSE;
-    btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname), "%s: LE pairing aborted - %s.", cn->cn_Device->bd_Name, why);
+    btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname), textSLePairingAbortedS, cn->cn_Device->bd_Name, why);
     bPairingDone(cn, BTIOERR_SECURITY, 0x05);
 }
 
@@ -3156,7 +3208,7 @@ static void bSMPUserAction(void *context, enum bt_smp_user_action action, uint32
         bAskUser(cn, BPRT_NUMERICCOMPARE, passkey);
         break;
     default:
-        bSMPFail(cn, 0x05, "out-of-band pairing is not supported");
+        bSMPFail(cn, 0x05, AROS_CONST_STRPTR("out-of-band pairing is not supported"));
         break;
     }
 }
@@ -3191,7 +3243,7 @@ static void bSMPComplete(void *context, enum bt_smp_manager_result result,
         }
         btUnlockDevice(bd);
         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                       "%s: LE pairing complete (%s, %s, %ld-byte key%s%s).", bd->bd_Name,
+                       textSLePairingCompleteSSLdByteKeySS, bd->bd_Name,
                        (neg && neg->secure_connections) ? (STRPTR) "secure connections" : (STRPTR) "legacy",
                        neg ? (STRPTR) assocname[neg->association] : (STRPTR) "?",
                        neg ? (ULONG) neg->encryption_key_size : 0UL,
@@ -3206,13 +3258,13 @@ static void bSMPComplete(void *context, enum bt_smp_manager_result result,
            pairing may still succeed: run the pairing again without offering
            SC (from bConnTick(), not from inside the manager's own callback). */
         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                       "%s: %s is not available with LE Secure Connections - pairing the legacy way.",
+                       textSSIsNotAvailableWithLeSecureConnectionsP,
                        bd->bd_Name, assocname[neg->association]);
         cn->cn_SMPLegacy = TRUE;
         cn->cn_PairRetry = TRUE;
         cn->cn_PairState = PAIR_IDLE;
     } else {
-        btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname), "%s: LE pairing failed - %s.",
+        btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname), textSLePairingFailedS,
                        bd->bd_Name, (result < 7) ? resname[result] : "unknown");
         bPairingDone(cn, BTIOERR_SECURITY, 0x05);
     }
@@ -3234,7 +3286,7 @@ static void bLEReencrypt(struct BtHWConn *cn)
     if(bLEStartEncryption(cn, bd->bd_Keys.bkc_LTK, bd->bd_Keys.bkc_Rand, ediv)) {
         cn->cn_EncryptPending = TRUE;
         cn->cn_EncryptSince = cn->cn_Core->hc_Tick;
-        btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), "%s: encrypting the link with the stored LE key.", bd->bd_Name);
+        btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), textSEncryptingTheLinkWithTheStoredLeKey, bd->bd_Name);
     }
 }
 /* \\\ */
@@ -3265,7 +3317,7 @@ static void bSMPChannelEvent(struct bt_l2cap_channel_event_info *info, void *use
                     "invalid parameters", "DHKey check failed", "numeric comparison failed",
                     "BR/EDR pairing in progress", "cross-transport key not allowed" };
                 UBYTE r = info->data[1];
-                btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname), "%s refused the pairing: %s (0x%02lx).",
+                btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname), textSRefusedThePairingS0x02lx,
                                bd->bd_Name, (r < 15) ? why[r] : "unknown", (ULONG) r);
             }
             bt_smp_manager_on_pdu(&cn->cn_SMP, info->data, info->data_len, info->now_us);
@@ -3274,7 +3326,7 @@ static void bSMPChannelEvent(struct bt_l2cap_channel_event_info *info, void *use
             if((bd->bd_Keys.bkc_Flags & BKCF_LTK) && !cn->cn_Encrypted && !cn->cn_EncryptPending) {
                 bLEReencrypt(cn);
             } else if((cn->cn_PairState == PAIR_IDLE) && !(bd->bd_Flags & BDFF_BONDED)) {
-                btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), "%s requests security - pairing.", bd->bd_Name);
+                btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), textSRequestsSecurityPairing, bd->bd_Name);
                 bStartPairing(cn);
             }
         } else if(info->data[0] == BT_SMP_PAIRING_REQUEST) {
@@ -3299,7 +3351,7 @@ static void bSMPChannelEvent(struct bt_l2cap_channel_event_info *info, void *use
                 cn->cn_SMPRequestLen = 7;
                 if(bd->bd_Flags & BDFF_BONDED) {
                     btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                                   "%s wants to pair again - accepting replaces the bond with it.", bd->bd_Name);
+                                   textSWantsToPairAgainAcceptingReplacesTheBon, bd->bd_Name);
                 }
                 /* stock up on controller entropy while the user decides */
                 if(cn->cn_Core->hc_RandAvail < SMP_RESPONDER_ENTROPY) {
@@ -3312,7 +3364,7 @@ static void bSMPChannelEvent(struct bt_l2cap_channel_event_info *info, void *use
             /* the central gave up on the request we hold: so does the user */
             cn->cn_SMPRequestLen = 0;
             btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                           "%s withdrew its pairing request.", bd->bd_Name);
+                           textSWithdrewItsPairingRequest, bd->bd_Name);
             bPairingDone(cn, BTIOERR_SECURITY, (info->data_len >= 2) ? info->data[1] : 0x08);
         }
         break;
@@ -3497,14 +3549,14 @@ BOOL bConnHandleEvent(struct BtHWCore *hc, UBYTE code, const UBYTE *params, ULON
                 btLockWriteDevice(bd);
                 CopyMem((APTR) params, bd->bd_Address.bd_Addr, 6);
                 bAddrToStr(bd->bd_Address.bd_Addr, (STRPTR) bd->bd_AddrString);
-                bd->bd_IDString = btCopyStrFmt("BT:%s", bd->bd_AddrString);
+                bd->bd_IDString = btCopyStrFmt(AROS_CONST_STRPTR("BT:%s"), bd->bd_AddrString);
                 bd->bd_ClassOfDevice = cod;
                 bd->bd_Flags |= BDFF_CLASSIC;
                 bApplyDevConfig(BluetoothBase, bd);
                 if(!bd->bd_Name) {
                     bd->bd_Name = btCopyStr((STRPTR) bd->bd_AddrString);
                 }
-                bd->bd_Node.ln_Name = bd->bd_Name;
+                bd->bd_Node.ln_Name = AROS_CHAR_BUFFER(bd->bd_Name);
                 btUnlockDevice(bd);
                 btSendEvent(BEHMB_ADDDEVICE, bd, NULL);
                 accept = TRUE;
@@ -3519,7 +3571,7 @@ BOOL bConnHandleEvent(struct BtHWCore *hc, UBYTE code, const UBYTE *params, ULON
                 cn->cn_LastActivity = hc->hc_Tick;
                 reply[6] = 0x01; /* remain peripheral */
                 btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                               "%s is connecting to us.", bd->bd_Name);
+                               textSIsConnectingToUs, bd->bd_Name);
                 bSubmitCmd(hc, HC_OP_ACCEPT_CONN_REQ, reply, 7, bIgnoreCompletion, hc);
                 return(TRUE);
             }
@@ -3528,7 +3580,7 @@ BOOL bConnHandleEvent(struct BtHWCore *hc, UBYTE code, const UBYTE *params, ULON
                    its Connection Complete says it is gone */
                 cn->cn_AcceptPending = TRUE;
                 btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                               "%s is connecting to us - cancelling our page.", bd->bd_Name);
+                               textSIsConnectingToUsCancellingOurPage, bd->bd_Name);
                 bSubmitCmd(hc, HC_OP_CREATE_CONN_CANCEL, bd->bd_Address.bd_Addr, 6, bIgnoreCompletion, hc);
                 return(TRUE);
             }
@@ -3539,7 +3591,7 @@ BOOL bConnHandleEvent(struct BtHWCore *hc, UBYTE code, const UBYTE *params, ULON
                 cn->cn_Role = BDR_PERIPHERAL;
                 reply[6] = 0x01; /* remain peripheral */
                 btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                               "%s is connecting to us.", bd->bd_Name);
+                               textSIsConnectingToUs, bd->bd_Name);
                 bSubmitCmd(hc, HC_OP_ACCEPT_CONN_REQ, reply, 7, bIgnoreCompletion, hc);
                 return(TRUE);
             }
@@ -3548,7 +3600,7 @@ BOOL bConnHandleEvent(struct BtHWCore *hc, UBYTE code, const UBYTE *params, ULON
             UBYTE astr[24];
             bAddrToStr(params, (STRPTR) astr);
             btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                           "Connection from %s rejected (%s).", bd ? bd->bd_Name : (STRPTR) astr,
+                           textConnectionFromSRejectedS, bd ? bd->bd_Name : (STRPTR) astr,
                            (bd && bd->bd_Conns[0]) ? (STRPTR) "already connected" :
                            bd ? (STRPTR) "not registered and not discoverable" : (STRPTR) "unknown device, not discoverable");
         }
@@ -3633,13 +3685,13 @@ BOOL bConnHandleEvent(struct BtHWCore *hc, UBYTE code, const UBYTE *params, ULON
             } else if(cn->cn_EncryptPending) {
                 cn->cn_EncryptPending = FALSE;
                 if(cn->cn_Encrypted) {
-                    btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), "%s: link encrypted with the stored key.", cn->cn_Device->bd_Name);
+                    btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), textSLinkEncryptedWithTheStoredKey, cn->cn_Device->bd_Name);
                 } else {
                     btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                                   "%s: the stored %s key was rejected (%s) - remove the device and pair it again.",
+                                   textSTheStoredSKeyWasRejectedSRemoveTheDevic,
                                    cn->cn_Device->bd_Name,
                                    (cn->cn_LinkType == BDLT_LE) ? "LE" : "link",
-                                   btNumToStr(BNTS_HCISTATUS, params[0], "unknown"));
+                                   btNumToStr(BNTS_HCISTATUS, params[0], ((UBYTE[]){"unknown"})));
                 }
                 bConnSecured(cn);
             }
@@ -3686,8 +3738,8 @@ BOOL bConnHandleEvent(struct BtHWCore *hc, UBYTE code, const UBYTE *params, ULON
             if(params[0]) {
                 cn->cn_EncryptPending = FALSE;
                 btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                               "%s: the stored link key was rejected (%s) - remove the device and pair it again.",
-                               cn->cn_Device->bd_Name, btNumToStr(BNTS_HCISTATUS, params[0], "unknown"));
+                               textSTheStoredLinkKeyWasRejectedSRemoveTheDe,
+                               cn->cn_Device->bd_Name, btNumToStr(BNTS_HCISTATUS, params[0], ((UBYTE[]){"unknown"})));
                 bConnSecured(cn);
             } else if(cn->cn_Encrypted) {
                 /* the peer authenticated and encrypted the link before our
@@ -4053,7 +4105,7 @@ BOOL bConnHandleEvent(struct BtHWCore *hc, UBYTE code, const UBYTE *params, ULON
             }
             if(cn) {
                 btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                               "%s asked for a %ld.%02ld-%ld.%02ld ms connection interval - %s.",
+                               textSAskedForALd02ldLd02ldMsConnectionIntervAlt,
                                cn->cn_Device->bd_Name,
                                (ULONG) (cp.interval_min * 125 / 100), (ULONG) (cp.interval_min * 125 % 100),
                                (ULONG) (cp.interval_max * 125 / 100), (ULONG) (cp.interval_max * 125 % 100),
@@ -4072,8 +4124,8 @@ BOOL bConnHandleEvent(struct BtHWCore *hc, UBYTE code, const UBYTE *params, ULON
             cn = bFindConnByHandle(hc, handle);
             if(cn) {
                 btAddErrorMsg(params[1] ? RETURN_WARN : RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                               params[1] ? "%s: connection update failed (0x%02lx)."
-                                         : "%s: connection interval now %ld.%02ld ms, latency %ld, timeout %ld ms.",
+                               AROS_STRPTR_BUFFER(params[1] ? "%s: connection update failed (0x%02lx)."
+                                         : "%s: connection interval now %ld.%02ld ms, latency %ld, timeout %ld ms."),
                                cn->cn_Device->bd_Name,
                                params[1] ? (ULONG) params[1] : (ULONG) (interval * 125 / 100),
                                (ULONG) (interval * 125 % 100),
@@ -4261,7 +4313,7 @@ BOOL bConnHandleRequest(struct BtHWCore *hc, struct BtChannel *bch)
             if(bd->bd_Conns[1]) {
                 bDisconnect(bd->bd_Conns[1], 0x13);
             }
-            btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), "Keys of %s removed.", bd->bd_Name);
+            btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname), textKeysOfSRemoved, bd->bd_Name);
             bReplyChannel(BluetoothBase, bch, 0, 0);
             return(TRUE);
 
@@ -4531,7 +4583,7 @@ BOOL bConnHandleRequest(struct BtHWCore *hc, struct BtChannel *bch)
                         cn->cn_CCCDBusy = FALSE;
                         hep->hep_State = HEPS_OPEN;   /* try without */
                         btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                                       "%s: could not submit the CCCD write for %s.", bd->bd_Name, bep->bep_Name);
+                                       textSCouldNotSubmitTheCccdWriteForS, bd->bd_Name, bep->bep_Name);
                     }
                 }
                 if((rx = (struct HCRxSDU *) RemHead((struct List *) &hep->hep_RxQueue))) {
@@ -4657,7 +4709,7 @@ static void bConnClassicTick(struct BtHWCore *hc)
         }
         if(bd->bd_RetryShift == 1) {
             btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                           "Looking for %s.", bd->bd_Name);
+                           textLookingForS, bd->bd_Name);
         }
         KPRINTF(10, ("classic reconnect: paging '%s' (shift %ld)\n",
                      bd->bd_Name, (LONG) bd->bd_RetryShift));
@@ -4712,7 +4764,7 @@ void bConnTick(struct BtHWCore *hc)
                     if(!hc->hc_Connecting && !(hc->hc_Hardware->bth_Flags & BTHF_DISCOVERING)) {
                         struct BtBase *BluetoothBase = hc->hc_Base;
                         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                                       "No advert from %s - trying a direct connection.",
+                                       textNoAdvertFromSTryingADirectConnection,
                                        cn->cn_Device->bd_Name);
                         cn->cn_WaitAdv = FALSE;
                         cn->cn_LastActivity = hc->hc_Tick;
@@ -4731,7 +4783,7 @@ void bConnTick(struct BtHWCore *hc)
                 cn->cn_Reason = 0x08;   /* marks the cancel as sent */
                 if(!cn->cn_AutoRetry) {
                     btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                                   "%s does not answer - cancelling the connection attempt.", cn->cn_Device->bd_Name);
+                                   textSDoesNotAnswerCancellingTheConnectionAtt, cn->cn_Device->bd_Name);
                 }
                 bDisconnect(cn, 0x13);
             }
@@ -4769,7 +4821,7 @@ void bConnTick(struct BtHWCore *hc)
             struct BtBase *BluetoothBase = hc->hc_Base;
             cn->cn_EncryptPending = FALSE;
             btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                           "%s: no answer to the encryption request - continuing %s.",
+                           textSNoAnswerToTheEncryptionRequestContinuin,
                            cn->cn_Device->bd_Name, cn->cn_Encrypted ? (STRPTR) "encrypted" : (STRPTR) "unencrypted");
             bConnSecured(cn);
         }

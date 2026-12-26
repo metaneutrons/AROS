@@ -49,6 +49,21 @@
  */
 
 #include <conf.h>
+#include <aros/text.h>
+
+static UBYTE textFatalConfigurationErrorInFileSAtLineLdCo[] = "Fatal configuration error in file %s at line %ld, col %ld\n%s\nAROSTCP will quit";
+static UBYTE textConfigurationErrorInFileSAtLineLdColLdNS[] = "Configuration error in file %s at line %ld, col %ld\n%s";
+static UBYTE textUnableToOpenConfigurationFileNS[] = "Unable to open configuration file\n%s";
+static UBYTE textTooManyAccessControlItemsN[] = "Too many access control items\n";
+static UBYTE textIllegalPortValueN[] = "Illegal port value\n";
+static UBYTE textIllegalMaskValueN[] = "Illegal mask value\n";
+static UBYTE textIllegalHostValueN[] = "Illegal host value\n";
+static UBYTE textIllegalAccessValueN[] = "Illegal access value\n";
+static UBYTE textTooManyFilesIncluded[] = "Too many files included";
+static UBYTE textFatalErrorInNetdbFileSAtLineLdColLdNSNar[] = "Fatal error in NetDB file %s at line %ld, col %ld\n%s\nAROSTCP will quit";
+static UBYTE textErrorInNetdbFileSAtLineLdColLdNS[] = "Error in NetDB file %s at line %ld, col %ld\n%s";
+static UBYTE textUnableToOpenNetdbFileSNS[] = "Unable to open NetDB file %s\n%s";
+
 
 #include <dos/dos.h>
 #include <dos/rdargs.h>
@@ -102,7 +117,7 @@ static int
 ncfg_libs_open(void)
 {
     if(DOSBase == NULL)
-        DOSBase = (struct DosLibrary *)OpenLibrary("dos.library", 36);
+        DOSBase = (struct DosLibrary *)OpenLibrary(AROS_CONST_STRPTR("dos.library"), 36);
     return (DOSBase != NULL);
 }
 
@@ -174,14 +189,14 @@ ncfg_parsefile(UBYTE const *name, UBYTE **errstrp, struct CSource *res)
                 line++;
                 if(*buf == '#')
                     continue;
-                arg.CS_Length = strnlen(buf, CONFIGLINELEN);
+                arg.CS_Length = strnlen(AROS_CSTR(buf), CONFIGLINELEN);
                 arg.CS_CurChr = 0;
                 retval = setvalue(&arg, errstrp, res);
 
                 if(retval == RETURN_OK)
                     continue;
                 if(retval != RETURN_WARN) {  /* severe error */
-                    error_request("Fatal configuration error in file %s at line %ld, col %ld\n%s\nAROSTCP will quit", (IPTR)name,
+                    error_request(textFatalConfigurationErrorInFileSAtLineLdCo, (IPTR)name,
                                   (IPTR)line, (IPTR)arg.CS_CurChr, (IPTR)*errstrp);
                     break;
                 }
@@ -191,7 +206,7 @@ ncfg_parsefile(UBYTE const *name, UBYTE **errstrp, struct CSource *res)
                 D(bug("[AROSTCP](netconfig) parsefile: %s: line %ld, col %ld: %s",
                       name, line, arg.CS_CurChr, *errstrp));
 #endif
-                error_request("Configuration error in file %s at line %ld, col %ld\n%s", (IPTR)name, (IPTR)line, (IPTR)arg.CS_CurChr,
+                error_request(textConfigurationErrorInFileSAtLineLdColLdNS, (IPTR)name, (IPTR)line, (IPTR)arg.CS_CurChr,
                               (IPTR)*errstrp);
                 retval = RETURN_OK;
             }
@@ -209,7 +224,7 @@ ncfg_parsefile(UBYTE const *name, UBYTE **errstrp, struct CSource *res)
             retval = RETURN_ERROR;
         }
         if(!fh)
-            error_request("Unable to open configuration file\n%s", (IPTR)*errstrp);
+            error_request(textUnableToOpenConfigurationFileNS, (IPTR)*errstrp);
 
         FreeMem(buf, CONFIGLINELEN);
     } else {
@@ -229,7 +244,7 @@ ncfg_readconfig(void)
     UBYTE result[REPLYBUFLEN + 1]; /* for error returns */
     struct CSource res;
     struct RDArgs *rdargs = NULL;
-    IPTR args[CL_SIZE] = { 0 };
+    SIPTR args[CL_SIZE] = { 0 };
     UBYTE *errstr;
     LONG error = 0;
 #if defined(__AROS__)
@@ -251,7 +266,7 @@ ncfg_readconfig(void)
             /* VPrintf(): Printf()'s argument walker would be linked into the library */
             IPTR a[1] = { (IPTR)cmd_template };
 
-            VPrintf("Argument error. Template: %s\n", (RAWARG)a);
+            VPrintf(AROS_CONST_STRPTR("Argument error. Template: %s\n"), (RAWARG)a);
         }
         return FALSE;
     }
@@ -272,7 +287,7 @@ ncfg_readconfig(void)
 #endif
         IPTR a[1] = { (IPTR)errstr };
 
-        VPrintf("TCP/IP Configuration: %s\n", (RAWARG)a);
+        VPrintf(AROS_CONST_STRPTR("TCP/IP Configuration: %s\n"), (RAWARG)a);
     }
 
     return ((BOOL)!error);
@@ -296,7 +311,7 @@ ssconfig_parse(struct RDArgs *rdargs)
 
     if(config != NULL) {
 
-        if(ReadArgs(template, (IPTR *)config->args, rdargs)) {
+        if(ReadArgs(AROS_CONST_STRPTR(template), (SIPTR *)config->args, rdargs)) {
             config->rdargs = rdargs;
             config->flags |= SSCF_RDARGS;
             return config;
@@ -551,7 +566,7 @@ node_alloc(size_t nodesize, UBYTE *name, UBYTE **alias, int *aliasp)
     D(bug("[AROSTCP](netconfig) node_alloc()\n"));
 #endif
 
-    nodesize += strnlen(name, MAXHOSTNAMELEN) + 1;	/* Add space needed for the name */
+    nodesize += strnlen(AROS_CSTR(name), MAXHOSTNAMELEN) + 1;	/* Add space needed for the name */
 
     *aliasp = 1;
     nodesize += sizeof(char *);	/* Alias list NULL terminator */
@@ -560,7 +575,7 @@ node_alloc(size_t nodesize, UBYTE *name, UBYTE **alias, int *aliasp)
     if(alias) {
         while(*alias) {
             (*aliasp)++;
-            nodesize += strnlen(*alias++, MAXHOSTNAMELEN) + 1 + sizeof(char *);
+            nodesize += strnlen(AROS_CSTR(*alias++), MAXHOSTNAMELEN) + 1 + sizeof(char *);
         }
     }
     gn = bsd_malloc(nodesize, M_NETDB, M_WAITOK);
@@ -572,7 +587,7 @@ node_alloc(size_t nodesize, UBYTE *name, UBYTE **alias, int *aliasp)
 
 #ifdef DEBUG
     zap_size = nodesize;
-    zap = (char *)gn;
+    zap = AROS_STRPTR_BUFFER((char *)gn);
 #endif
     return gn;
 }
@@ -586,19 +601,19 @@ addwith(struct NetDataBase *ndb,
         UBYTE **errstrp, struct CSource *res, ULONG flags)
 {
     LONG retval = RETURN_OK;
-    IPTR Args[WITHARGS] = { 0 };
+    SIPTR Args[WITHARGS] = { 0 };
     int which;
 
 #if defined(__AROS__)
     D(bug("[AROSTCP](netconfig) addwith()\n"));
 #endif
 
-    if(rdargs = ReadArgs(WITH_TEMPLATE, Args, rdargs)) {
+    if(rdargs = ReadArgs(AROS_CONST_STRPTR(WITH_TEMPLATE), Args, rdargs)) {
         if(Args[WITH_PREFIX] == 0)	/* no prefix given */
             which = -1;
         else {
             /* match given prefix */
-            which = FindArg(NETDBENTRY, (UBYTE *)Args[WITH_PREFIX]);
+            which = FindArg(AROS_CONST_STRPTR(NETDBENTRY), (UBYTE *)Args[WITH_PREFIX]);
             if(which < 0) {
                 *errstrp = ERR_VALUE;
                 retval = RETURN_WARN;
@@ -621,7 +636,7 @@ static int inline setaddr(struct sockaddr_in *sa, char *addr, u_short af)
 {
     sa->sin_len = sizeof(struct sockaddr_in);
     sa->sin_family = af;
-    return __inet_aton(addr, &sa->sin_addr);
+    return __inet_aton(AROS_CONST_STRPTR(addr), &sa->sin_addr);
 }
 
 #if INET6
@@ -713,7 +728,7 @@ addifent(struct NetDataBase *ndb,
     if(flags & (NETDB_IFF_MODIFYOLD | NETDB_IFF_ADDNEW)) {
         ssc = ssconfig_parse(rdargs);
         if(ssc) {
-            ifp = ifunit(ssc->args->a_name);
+            ifp = ifunit(AROS_CHAR_BUFFER(ssc->args->a_name));
             if(ifp && (flags & NETDB_IFF_REPORT) && !(flags & NETDB_IFF_MODIFYOLD)) {
                 /* ADD leaves an existing interface as it is, but says so */
                 *errstrp = ERR_IFEXISTS;
@@ -721,7 +736,7 @@ addifent(struct NetDataBase *ndb,
             }
             if((!ifp) && (flags & NETDB_IFF_ADDNEW)) {
                 DIFCONF(Printf("Adding new interface %s\n", ssc->args->a_name);) {
-                    size_t nlen = strnlen(ssc->args->a_name, IFNAMSIZ - 1);
+                    size_t nlen = strnlen(AROS_CSTR(ssc->args->a_name), IFNAMSIZ - 1);
                     memcpy(ssc->name, ssc->args->a_name, nlen);
                     ssc->name[nlen] = '\0';
                     cp = ssc->name;
@@ -759,13 +774,13 @@ addifent(struct NetDataBase *ndb,
                     }
                     memset(&tsrc, 0, sizeof(tsrc));
                     if(ssc->args->a_tdst &&
-                       tunnel_setaddr(&tdst, ssc->args->a_tdst, nt->nt_carrier)) {
+                       tunnel_setaddr(&tdst, AROS_CHAR_BUFFER(ssc->args->a_tdst), nt->nt_carrier)) {
                         /* TSRC is optional: when omitted (the "any" address)
                          * the outer source is auto-selected from the egress
                          * interface by the carrier's output - robust to DHCP
                          * and correct behind NAT. */
                         if(!ssc->args->a_tsrc ||
-                           !tunnel_setaddr(&tsrc, ssc->args->a_tsrc, nt->nt_carrier)) {
+                           !tunnel_setaddr(&tsrc, AROS_CHAR_BUFFER(ssc->args->a_tsrc), nt->nt_carrier)) {
                             memset(&tsrc, 0, sizeof(tsrc));
                             tsrc.ss_family = nt->nt_carrier;
                         }
@@ -812,7 +827,7 @@ addifent(struct NetDataBase *ndb,
                             break;
                         }
                         if(ssc->args->a_defer && srclen > 0 &&
-                                netdb_defer_add(ssc->args->a_name, srcline, srclen)) {
+                                netdb_defer_add(AROS_CSTR(ssc->args->a_name), srcline, srclen)) {
                             __log(LOG_NOTICE, "%s: device %s not available yet, will keep trying.\n",
                                   ssc->args->a_name, ssc->args->a_dev);
                             if(flags & NETDB_IFF_REPORT) {
@@ -889,7 +904,7 @@ addifent(struct NetDataBase *ndb,
                         ifconf_mark(ifp, SSF_NOUP);
                     }
                     DIFCONF(Printf("> IP address: %s\n", ssc->args->a_ip);)
-                    if(ncfg_keyeq(ssc->args->a_ip, "DHCP")) {
+                    if(ncfg_keyeq(AROS_CSTR(ssc->args->a_ip), "DHCP")) {
                         DIFCONF(Printf("> Using DHCP\n");)
                         ifp->if_data.ifi_aros_usedhcp = 1;
                         if(ssc->args->a_up) {
@@ -898,7 +913,7 @@ addifent(struct NetDataBase *ndb,
                             else
                                 ifconf_mark(ifp, SSF_DELAYUP);
                         }
-                    } else if(ncfg_keyeq(ssc->args->a_ip, "AUTO")) {
+                    } else if(ncfg_keyeq(AROS_CSTR(ssc->args->a_ip), "AUTO")) {
                         /* Automatic: use IPv4LL (RFC 3927) to assign 169.254.x.x */
                         DIFCONF(Printf("> Using Auto (IPv4LL / RFC 3927)\n");)
                         ifp->if_data.ifi_aros_usedhcp = 0;
@@ -910,10 +925,10 @@ addifent(struct NetDataBase *ndb,
                         }
                     } else {
                         ifp->if_data.ifi_aros_usedhcp = 0;
-                        if(setaddr((struct sockaddr_in *)&ifr.ifra_addr, ssc->args->a_ip, AF_INET)) {
+                        if(setaddr((struct sockaddr_in *)&ifr.ifra_addr, AROS_CHAR_BUFFER(ssc->args->a_ip), AF_INET)) {
                             if(ssc->args->a_netmask) {
                                 DIFCONF(Printf("> Netmask: %s\n", ssc->args->a_netmask);)
-                                if(!setaddr((struct sockaddr_in *)&ifr.ifra_mask, ssc->args->a_netmask, AF_UNSPEC)) {
+                                if(!setaddr((struct sockaddr_in *)&ifr.ifra_mask, AROS_CHAR_BUFFER(ssc->args->a_netmask), AF_UNSPEC)) {
                                     *errstrp = ERR_SYNTAX;
                                     retval = RETURN_WARN;
                                 }
@@ -966,12 +981,12 @@ addifent(struct NetDataBase *ndb,
             }
             /* Apply IPv6 address based on configured mode */
             if((ifp) && (flags & NETDB_IFF_MODIFYOLD) && ssc->args->a_ip6 && have6) {
-                if(strncmp(ssc->args->a_ip6, "AUTO", 4) == 0) {
+                if(strncmp(AROS_CSTR(ssc->args->a_ip6), "AUTO", 4) == 0) {
                     /* Link-local only: stack already assigns fe80:: via RA/NDP,
                      * nothing more to do */
                     DIFCONF(Printf("> IPv6: link-local only (AUTO)\n");)
                     ifp->if_data.ifi_aros_usedhcp6 = 0;
-                } else if(strncmp(ssc->args->a_ip6, "DHCP", 4) == 0) {
+                } else if(strncmp(AROS_CSTR(ssc->args->a_ip6), "DHCP", 4) == 0) {
                     /* DHCPv6 */
                     DIFCONF(Printf("> IPv6 address: using DHCPv6\n");)
 #if DHCP6
@@ -993,19 +1008,19 @@ addifent(struct NetDataBase *ndb,
 
                     memset(&in6r, 0, sizeof(in6r));
                     {
-                        size_t nlen = strnlen(ssc->args->a_name,
+                        size_t nlen = strnlen(AROS_CSTR(ssc->args->a_name),
                                               sizeof(in6r.ifra_name) - 1);
                         memcpy(in6r.ifra_name, ssc->args->a_name, nlen);
                     }
 
-                    if(setaddr6(&in6r.ifra_addr, ssc->args->a_ip6)) {
+                    if(setaddr6(&in6r.ifra_addr, AROS_CHAR_BUFFER(ssc->args->a_ip6))) {
                         setprefixmask6(&in6r.ifra_prefixmask, plen);
                         /* For a 6in4 tunnel the IPv6 peer is GW6 - set it as
                          * the point-to-point destination so the peer host
                          * route (and hence the ::/0 route via it) is installed. */
                         if(ssc->args->a_tunnel && ssc->args->a_gw6 &&
                                 ssc->args->a_gw6[0] != '\0') {
-                            setaddr6(&in6r.ifra_dstaddr, ssc->args->a_gw6);
+                            setaddr6(&in6r.ifra_dstaddr, AROS_CHAR_BUFFER(ssc->args->a_gw6));
                         }
                         {
                             int e6 = netfamily_control(AF_INET6, NULL, SIOCAIFADDR_IN6,
@@ -1035,7 +1050,7 @@ addifent(struct NetDataBase *ndb,
                 dst4->sin_family      = AF_INET;
                 dst4->sin_len         = sizeof(*dst4);
                 dst4->sin_addr.s_addr = INADDR_ANY;  /* default route: 0.0.0.0 */
-                if(setaddr(gw4, ssc->args->a_gw, AF_INET)) {
+                if(setaddr(gw4, AROS_CHAR_BUFFER(ssc->args->a_gw), AF_INET)) {
                     route.rt_flags = RTF_UP | RTF_GATEWAY;
                     rtioctl(SIOCADDRT, (caddr_t)&route);
                 }
@@ -1054,7 +1069,7 @@ addifent(struct NetDataBase *ndb,
                  * not a host route to the unspecified address. */
                 mask6.sin6_family = AF_INET6;
                 mask6.sin6_len    = sizeof(mask6);
-                if(setaddr6(&gw6, ssc->args->a_gw6)) {
+                if(setaddr6(&gw6, AROS_CHAR_BUFFER(ssc->args->a_gw6))) {
                     rtrequest(RTM_ADD,
                               (struct sockaddr *)&dst6,
                               (struct sockaddr *)&gw6,
@@ -1091,7 +1106,7 @@ addservent(struct NetDataBase *ndb,
            UBYTE **errstrp, struct CSource *res, ULONG flags)
 {
     LONG retval;
-    IPTR Args[NDBARGS] = { 0 };
+    SIPTR Args[NDBARGS] = { 0 };
     struct ServentNode *sn;
     int aliases, plen;
 
@@ -1099,14 +1114,14 @@ addservent(struct NetDataBase *ndb,
     D(bug("[AROSTCP](netconfig) addservent()\n"));
 #endif
 
-    if(rdargs = ReadArgs(NETDBTEMPLATE, Args, rdargs)) {
+    if(rdargs = ReadArgs(AROS_CONST_STRPTR(NETDBTEMPLATE), Args, rdargs)) {
         /* convert port number */
         UBYTE *s_proto = (UBYTE *)Args[KNDB_DATA];
         LONG tmp;
         if((plen = StrToLong(s_proto, &tmp)) > 0 &&
                 s_proto[plen++] == '/') {
             Args[KNDB_DATA] = tmp;
-            int protonamelen = strnlen(s_proto = s_proto + plen, MAXHOSTNAMELEN) + 1;
+            int protonamelen = strnlen(AROS_CSTR(s_proto = s_proto + plen), MAXHOSTNAMELEN) + 1;
             sn = node_alloc(sizeof(*sn) + protonamelen,
                             (UBYTE *)Args[KNDB_NAME],
                             (UBYTE **)Args[KNDB_ALIAS], &aliases);
@@ -1118,13 +1133,13 @@ addservent(struct NetDataBase *ndb,
                  * stored as the number, which is the same only on a
                  * big-endian machine) */
                 sn->sn_Ent.s_port = htons((u_short)Args[KNDB_DATA]);
-                sn->sn_Ent.s_proto = name;
+                sn->sn_Ent.s_proto = AROS_CHAR_BUFFER(name);
                 memcpy(name, s_proto, protonamelen);
-                sn->sn_Ent.s_name = name + protonamelen;
+                sn->sn_Ent.s_name = AROS_CHAR_BUFFER(name + protonamelen);
                 sn->sn_Ent.s_aliases = (char **)alias;
 
                 /* Copy aliases */
-                aliascpy(sn->sn_Ent.s_name, (UBYTE *)Args[KNDB_NAME],
+                aliascpy(AROS_STRPTR_BUFFER(sn->sn_Ent.s_name), (UBYTE *)Args[KNDB_NAME],
                          alias, (UBYTE **)Args[KNDB_ALIAS]);
                 AddTail((struct List *)&ndb->ndb_Services, (struct Node *)sn);
                 retval = RETURN_OK;
@@ -1156,7 +1171,7 @@ addhostent(struct NetDataBase *ndb,
            UBYTE **errstrp, struct CSource *res, ULONG flags)
 {
     LONG retval;
-    IPTR Args[NDBARGS] = { 0 };
+    SIPTR Args[NDBARGS] = { 0 };
     struct HostentNode *hn;
     struct in_addr addr;
     int aliases;
@@ -1168,7 +1183,7 @@ addhostent(struct NetDataBase *ndb,
     D(bug("[AROSTCP](netconfig) addhostent()\n"));
 #endif
 
-    if(rdargs = ReadArgs(NETDBTEMPLATE, Args, rdargs)) {
+    if(rdargs = ReadArgs(AROS_CONST_STRPTR(NETDBTEMPLATE), Args, rdargs)) {
 #if INET6
         /* an IPv6 address: the same kind of entry, of the other family */
         if(strchr((char *)Args[KNDB_NAME], ':') != NULL &&
@@ -1184,14 +1199,14 @@ addhostent(struct NetDataBase *ndb,
                 hn->hn_Ent.h_addrtype = AF_INET6;
                 hn->hn_Ent.h_length = sizeof(addr6);
                 hn->hn_Ent.h_addr_list = (char **)addrtbl;
-                hn->hn_Ent.h_name = name;
+                hn->hn_Ent.h_name = AROS_CHAR_BUFFER(name);
                 hn->hn_Ent.h_aliases = (char **)alias;
 
                 addrtbl[0] = (struct in6_addr *)(addrtbl + 2);
                 addrtbl[1] = NULL;
                 bcopy(&addr6, addrtbl[0], sizeof(addr6));
 
-                aliascpy(hn->hn_Ent.h_name, (UBYTE *)Args[KNDB_DATA],
+                aliascpy(AROS_STRPTR_BUFFER(hn->hn_Ent.h_name), (UBYTE *)Args[KNDB_DATA],
                          alias, (UBYTE **)Args[KNDB_ALIAS]);
                 AddTail((struct List *)&ndb->ndb_Hosts, (struct Node *)hn);
                 retval = RETURN_OK;
@@ -1202,7 +1217,7 @@ addhostent(struct NetDataBase *ndb,
         } else
 #endif
         /* convert ip address */
-        if(__inet_aton((char *)Args[KNDB_NAME], &addr)) {
+        if(__inet_aton(AROS_CONST_STRPTR((char *)Args[KNDB_NAME]), &addr)) {
             hn = node_alloc(sizeof(*hn) + 2 * sizeof(&addr) + sizeof(addr),
                             (UBYTE *)Args[KNDB_DATA],
                             (UBYTE **)Args[KNDB_ALIAS], &aliases);
@@ -1214,7 +1229,7 @@ addhostent(struct NetDataBase *ndb,
                 hn->hn_Ent.h_addrtype = AF_INET;
                 hn->hn_Ent.h_length = sizeof(addr);
                 hn->hn_Ent.h_addr_list = (char **)addrtbl;
-                hn->hn_Ent.h_name = name;
+                hn->hn_Ent.h_name = AROS_CHAR_BUFFER(name);
                 hn->hn_Ent.h_aliases = (char **)alias;
 
                 /* Make address list */
@@ -1223,7 +1238,7 @@ addhostent(struct NetDataBase *ndb,
                 bcopy(&addr, addrtbl[0], sizeof(addr));
 
                 /* Copy aliases */
-                aliascpy(hn->hn_Ent.h_name, (UBYTE *)Args[KNDB_DATA],
+                aliascpy(AROS_STRPTR_BUFFER(hn->hn_Ent.h_name), (UBYTE *)Args[KNDB_DATA],
                          alias, (UBYTE **)Args[KNDB_ALIAS]);
                 AddTail((struct List *)&ndb->ndb_Hosts, (struct Node *)hn);
                 retval = RETURN_OK;
@@ -1252,7 +1267,7 @@ addnetent(struct NetDataBase *ndb,
           UBYTE **errstrp, struct CSource *res, ULONG flags)
 {
     LONG retval;
-    IPTR Args[NDBARGS] = { 0 };
+    SIPTR Args[NDBARGS] = { 0 };
     struct NetentNode *nn;
     ULONG net;
     int aliases;
@@ -1261,7 +1276,7 @@ addnetent(struct NetDataBase *ndb,
     D(bug("[AROSTCP](netconfig) addnetent()\n"));
 #endif
 
-    if(rdargs = ReadArgs(NETDBTEMPLATE, Args, rdargs)) {
+    if(rdargs = ReadArgs(AROS_CONST_STRPTR(NETDBTEMPLATE), Args, rdargs)) {
         /* the network number, in host order (getnetent(3)), read as
          * inet_network() reads it, as the BSDs do */
         if((net = __inet_network((char *)Args[KNDB_DATA])) != INADDR_NONE) {
@@ -1273,12 +1288,12 @@ addnetent(struct NetDataBase *ndb,
                 UBYTE *name = (UBYTE *)(alias + aliases);
 
                 nn->nn_Ent.n_addrtype = AF_INET;
-                nn->nn_Ent.n_name = name;
+                nn->nn_Ent.n_name = AROS_CHAR_BUFFER(name);
                 nn->nn_Ent.n_aliases = (char **)alias;
                 nn->nn_Ent.n_net = net;
 
                 /* Copy aliases */
-                aliascpy(nn->nn_Ent.n_name, (UBYTE *)Args[KNDB_NAME],
+                aliascpy(AROS_STRPTR_BUFFER(nn->nn_Ent.n_name), (UBYTE *)Args[KNDB_NAME],
                          alias, (UBYTE **)Args[KNDB_ALIAS]);
                 AddTail((struct List *)&ndb->ndb_Networks, (struct Node *)nn);
                 retval = RETURN_OK;
@@ -1307,7 +1322,7 @@ addprotoent(struct NetDataBase *ndb,
             UBYTE **errstrp, struct CSource *res, ULONG flags)
 {
     LONG retval;
-    IPTR Args[NDBARGS] = { 0 };
+    SIPTR Args[NDBARGS] = { 0 };
     struct ProtoentNode *pn;
     int aliases;
 
@@ -1315,7 +1330,7 @@ addprotoent(struct NetDataBase *ndb,
     D(bug("[AROSTCP](netconfig) addprotoent()\n"));
 #endif
 
-    if(rdargs = ReadArgs(PROTOCOL_TEMPLATE, Args, rdargs)) {
+    if(rdargs = ReadArgs(AROS_CONST_STRPTR(PROTOCOL_TEMPLATE), Args, rdargs)) {
 
         if(Args[KNDB_DATA]) {
             pn = node_alloc(sizeof(*pn), (UBYTE *)Args[KNDB_NAME],
@@ -1324,7 +1339,7 @@ addprotoent(struct NetDataBase *ndb,
                 UBYTE **alias = (UBYTE **)(pn + 1);
                 UBYTE *name = (UBYTE *)(alias + aliases);
 
-                pn->pn_Ent.p_name = name;
+                pn->pn_Ent.p_name = AROS_CHAR_BUFFER(name);
                 pn->pn_Ent.p_aliases = (char **)alias;
                 pn->pn_Ent.p_proto = *(LONG *)Args[KNDB_DATA];
 
@@ -1358,14 +1373,14 @@ addrtent(struct NetDataBase *ndb,
          UBYTE **errstrp, struct CSource *res, ULONG flags)
 {
     LONG retval;
-    IPTR Args[RTARGS] = { 0 };
+    SIPTR Args[RTARGS] = { 0 };
     struct ortentry route;
 
 #if defined(__AROS__)
     D(bug("[AROSTCP](netconfig) addrtent()\n"));
 #endif
 
-    if(rdargs = ReadArgs(ROUTE_TEMPLATE, Args, rdargs)) {
+    if(rdargs = ReadArgs(AROS_CONST_STRPTR(ROUTE_TEMPLATE), Args, rdargs)) {
         /* (it was strupr() and strcmp(): the same test, the text left as it is) */
         if(ncfg_keyeq((char *)Args[KRT_DEST], "DEFAULT")) {
             struct sockaddr_in *rodst_saddr = (struct sockaddr_in *)&route.rt_dst;
@@ -1428,7 +1443,7 @@ addnameservent(struct NetDataBase *ndb,
      * (DNS6=, or learned from a Router Advertisement) instead.
      */
     if(!__inet_aton(Buffer, &ns_addr)) {
-        if(!inet6_aton(Buffer, &ns_addr6) || IN6_IS_ADDR_LINKLOCAL(&ns_addr6) ||
+        if(!inet6_aton(AROS_CSTR(Buffer), &ns_addr6) || IN6_IS_ADDR_LINKLOCAL(&ns_addr6) ||
                 IN6_IS_ADDR_UNSPECIFIED(&ns_addr6) || IN6_IS_ADDR_MULTICAST(&ns_addr6)) {
 #if defined(__AROS__)
             D(bug("[AROSTCP](netconfig) addnameservent: error with address\n"));
@@ -1486,7 +1501,7 @@ adddomainent(struct NetDataBase *ndb,
         *errstrp = ERR_SYNTAX;
         return RETURN_WARN;
     }
-    nodesize = sizeof(*dn) + strnlen(Buffer, BufLen) + 1;
+    nodesize = sizeof(*dn) + strnlen(AROS_CSTR(Buffer), BufLen) + 1;
     if((dn = bsd_malloc(nodesize, M_NETDB, M_WAITOK)) == NULL) {
         *errstrp = ERR_MEMORY;
         return RETURN_FAIL;
@@ -1523,7 +1538,7 @@ addrcent(struct NetDataBase *ndb,
         *errstrp = ERR_SYNTAX;
         return RETURN_WARN;
     }
-    nodesize = sizeof(*dn) + strnlen(Buffer, BufLen) + 1;
+    nodesize = sizeof(*dn) + strnlen(AROS_CSTR(Buffer), BufLen) + 1;
     if((dn = bsd_malloc(nodesize, M_NETDB, M_WAITOK)) == NULL) {
         *errstrp = ERR_MEMORY;
         return RETURN_FAIL;
@@ -1548,7 +1563,7 @@ addaccessent(struct NetDataBase *ndb,
              UBYTE **errstrp, struct CSource *res, ULONG ifflags)
 {
     LONG retval = RETURN_WARN;
-    IPTR Args[ACCARGS] = { 0 };
+    SIPTR Args[ACCARGS] = { 0 };
 
     ULONG host, mask;
     UWORD port, flags = ACF_CONTINUE;
@@ -1557,22 +1572,22 @@ addaccessent(struct NetDataBase *ndb,
     D(bug("[AROSTCP](netconfig) addaccessent()\n"));
 #endif
 
-    if(ndb->ndb_AccessCount >= TMPACTSIZE / sizeof(struct AccessItem)) {
-        *errstrp = "Too many access control items\n";
+    if((unsigned long)ndb->ndb_AccessCount >= TMPACTSIZE / sizeof(struct AccessItem)) {
+        *errstrp = textTooManyAccessControlItemsN;
         return retval; /* copy propagation expected */
     }
 
-    if((rdargs = ReadArgs(ACCESS_TEMPLATE, Args, rdargs)) != NULL) {
+    if((rdargs = ReadArgs(AROS_CONST_STRPTR(ACCESS_TEMPLATE), Args, rdargs)) != NULL) {
 
         if(strcmp((char *)Args[KACC_PORT], "*") == 0)
             port = 0;
         else if(strcmp((char *)Args[KACC_PORT], "@") == 0) {
             port = 0;
             flags |= ACF_PRIVONLY;
-        } else if(StrToLong((char *)Args[KACC_PORT], (LONG *)&host) > 0
+        } else if(StrToLong(AROS_CONST_STRPTR((char *)Args[KACC_PORT]), (LONG *)&host) > 0
                   && host != 0) {
             if(host > 0xffff) {
-                *errstrp = "Illegal port value\n";
+                *errstrp = textIllegalPortValueN;
                 goto exit;
             }
             port = host;
@@ -1583,7 +1598,7 @@ addaccessent(struct NetDataBase *ndb,
                         findServentNode(ndb, (char *)Args[KACC_PORT], "tcp")) != NULL)
                 port = ntohs(entNode->sn_Ent.s_port);  /* the table is in host order */
             else {
-                *errstrp = "Illegal port value\n";
+                *errstrp = textIllegalPortValueN;
                 goto exit;
             }
         }
@@ -1614,8 +1629,8 @@ addaccessent(struct NetDataBase *ndb,
 
             if(hm[i] == '/') {
                 hm[i++] = '\0';
-                if(__inet_aton(&hm[i], (struct in_addr *)&mask) == 0) {
-                    *errstrp = "Illegal mask value\n";
+                if(__inet_aton(AROS_CONST_STRPTR(&hm[i]), (struct in_addr *)&mask) == 0) {
+                    *errstrp = textIllegalMaskValueN;
                     goto exit;
                 }
             } else
@@ -1623,8 +1638,8 @@ addaccessent(struct NetDataBase *ndb,
 
             mask &= zmask;
 
-            if(__inet_aton(hm, (struct in_addr *)&host) == 0) {
-                *errstrp = "Illegal host value\n";
+            if(__inet_aton(AROS_CONST_STRPTR(hm), (struct in_addr *)&host) == 0) {
+                *errstrp = textIllegalHostValueN;
                 goto exit;
             }
 #undef hm
@@ -1632,7 +1647,7 @@ addaccessent(struct NetDataBase *ndb,
         if(strcmp((char *)Args[KACC_ACCESS], "allow") == 0)
             flags |= ACF_ALLOW;
         else if(strcmp((char *)Args[KACC_ACCESS], "deny") != 0) {
-            *errstrp = "Illegal access value\n";
+            *errstrp = textIllegalAccessValueN;
             goto exit;
         }
 
@@ -1682,7 +1697,7 @@ addndbent(struct NetDataBase *ndb,
             *errstrp = ERR_SYNTAX;
             return RETURN_WARN;
         }
-        if((which = FindArg(NETDBENTRY, Buffer)) < 0) {
+        if((which = FindArg(AROS_CONST_STRPTR(NETDBENTRY), Buffer)) < 0) {
             DNETDB(Printf("Unknown keyword\n");)
             *errstrp = ERR_UNKNOWN;
             return RETURN_WARN;
@@ -1725,7 +1740,7 @@ read_netdb(struct NetDataBase *ndb, UBYTE *fname,
     LOCK_W_NDB(ndb);
     if(ndb_Lock.ss_NestCount > 10) {
         UNLOCK_NDB(ndb);
-        *errstrp = "Too many files included";
+        *errstrp = textTooManyFilesIncluded;
 #if defined(__AROS__)
         D(bug("[AROSTCP](netconfig) read_netdb: Too many files included\n"));
 #endif
@@ -1785,12 +1800,12 @@ read_netdb(struct NetDataBase *ndb, UBYTE *fname,
                         continue;
                     if(retval != RETURN_WARN) {  /* severe error */
                         if(!ndb_userquit)
-                            error_request("Fatal error in NetDB file %s at line %ld, col %ld\n%s\nAROSTCP will quit",
+                            error_request(textFatalErrorInNetdbFileSAtLineLdColLdNSNar,
                                           (IPTR)fname, (IPTR)line, (IPTR)rdargs->RDA_Source.CS_CurChr, (IPTR)*errstrp);
                         break;
                     }
                     /* Log the error */
-                    error_request("Error in NetDB file %s at line %ld, col %ld\n%s",
+                    error_request(textErrorInNetdbFileSAtLineLdColLdNS,
                                   (IPTR)fname, (IPTR)line, (IPTR)rdargs->RDA_Source.CS_CurChr, (IPTR)*errstrp);
                     __log(LOG_WARNING, "NetDB(%s) line %ld: %s before col %ld\n",
                           fname, (long)line, *errstrp, rdargs->RDA_Source.CS_CurChr);
@@ -1811,12 +1826,12 @@ read_netdb(struct NetDataBase *ndb, UBYTE *fname,
 #if defined(__AROS__)
             D(bug("[AROSTCP](netconfig) read_netdb: ioerror\n"));
 #endif
-            Fault(ioerr, "readnetdb", res->CS_Buffer, res->CS_Length);
+            Fault(ioerr, AROS_CONST_STRPTR("readnetdb"), res->CS_Buffer, res->CS_Length);
             *errstrp = res->CS_Buffer;
             retval = RETURN_ERROR;
         }
         if((!fh) && (ndb_Lock.ss_NestCount == 1))
-            error_request("Unable to open NetDB file %s\n%s", (IPTR)fname, (IPTR)*errstrp);
+            error_request(textUnableToOpenNetdbFileSNS, (IPTR)fname, (IPTR)*errstrp);
 
         /* return old current directory */
         if(lock) {
@@ -2165,7 +2180,7 @@ static void svc_apply_cfg(CONST_STRPTR name)
         if(existing)                        /* already running */
             return;
         if(havepath)
-            svcmgr_launch(name, path, stopsig, policy);
+            svcmgr_launch(name, AROS_CONST_STRPTR(path), stopsig, policy);
         else
             __log(LOG_ERR, "servicemgr: service '%s' has no Path", name);
     } else if(existing) {
@@ -2226,7 +2241,7 @@ static void ncfg_services_scan(void)
     /* One file per service under db/services.d/.  (db/services itself is the
      * IANA port-name database read by getservbyname, hence the ".d" dir name
      * to avoid colliding with it.) */
-    svclock = Lock("services.d", ACCESS_READ);
+    svclock = Lock(AROS_CONST_STRPTR("services.d"), ACCESS_READ);
     if(svclock == BNULL) {
         CurrentDir(old);
         UnLock(dblock);
@@ -2249,7 +2264,7 @@ static void ncfg_services_scan(void)
                 for(k = 0; k < (int)sizeof(found[0].name) - 1 && fib->fib_FileName[k]; k++)
                     found[nfound].name[k] = fib->fib_FileName[k];
                 found[nfound].name[k] = '\0';
-                found[nfound].order = svc_read_order(found[nfound].name);
+                found[nfound].order = svc_read_order(AROS_CONST_STRPTR(found[nfound].name));
                 nfound++;
             } else
                 svc_apply_cfg(fib->fib_FileName);   /* overflow: scan order */
@@ -2264,7 +2279,7 @@ static void ncfg_services_scan(void)
             found[j] = tmp;
         }
         for(i = 0; i < nfound; i++)
-            svc_apply_cfg(found[i].name);
+            svc_apply_cfg(AROS_CONST_STRPTR(found[i].name));
     }
     if(fib != NULL)
         FreeDosObject(DOS_FIB, fib);

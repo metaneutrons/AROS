@@ -422,7 +422,7 @@ int Get_Device_And_Unit (void)
   		sizeof (global->g_device), 0);
   if (len < 0)
     return 0;
-  if (len >= sizeof (global->g_device)) {
+  if (len >= (long long)(sizeof (global->g_device))) {
     fprintf (stderr, "CDROM_DEVICE too long\n");
     exit (1);
   }
@@ -432,7 +432,7 @@ int Get_Device_And_Unit (void)
   		sizeof (buf), 0);
   if (len < 0)
     return 0;
-  if (len >= sizeof (buf)) {
+  if (len >= (long long)(sizeof (buf))) {
     fprintf (stderr, "CDROM_UNIT too long\n");
     exit (1);
   }

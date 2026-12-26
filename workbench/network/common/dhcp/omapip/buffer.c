@@ -249,7 +249,7 @@ static isc_result_t omapi_connection_reader_trace (omapi_object_t *h,
 		c -> in_bytes += read_status;
 		if (buffer -> tail == sizeof buffer -> buf)
 			buffer -> tail = 0;
-		if (read_status < read_len)
+		if ((unsigned int)read_status < read_len)
 			break;
 		bytes_to_read -= read_status;
 	}
@@ -295,7 +295,7 @@ isc_result_t omapi_connection_copyin (omapi_object_t *h,
 		buffer = c -> outbufs;
 	}
 
-	while (bytes_copied < len) {
+	while ((unsigned int)bytes_copied < len) {
 		/* If there is no space available in this buffer,
                    allocate a new one. */
 		if (!BUFFER_BYTES_FREE (buffer)) {
@@ -544,7 +544,7 @@ isc_result_t omapi_connection_writer (omapi_object_t *h)
 			/* If we didn't finish out the write, we filled the
 			   O.S. output buffer and a further write would block,
 			   so stop trying to flush now. */
-			if (bytes_written != bytes_this_write)
+			if ((unsigned int)bytes_written != bytes_this_write)
 				return ISC_R_INPROGRESS;
 		}
 

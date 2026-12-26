@@ -5,6 +5,7 @@
 *********************************************************/
 
 #include <aros/isoascii.h>
+#include <aros/text.h>
 #include <intuition/intuition.h>
 #include <intuition/sghooks.h>
 #include <libraries/gadtools.h>
@@ -127,7 +128,7 @@ BYTE setup_winsearch(Project p, UBYTE replace)
 		UBYTE **str;
 		for(str=SWinTxt+(replace ? 6:8), sum=0, wid=Wid; *str; str++)
 		{
-			len=TextLength(&RPT,*str,strlen(*str))+20;
+			len=TextLength(&RPT,*str,strlen(AROS_CSTR(*str)))+20;
 			if( replace ) *wid++ = len, sum += len;
 			else if( sum < len ) sum = len;
 		}
@@ -149,7 +150,7 @@ BYTE setup_winsearch(Project p, UBYTE replace)
 	NewSWin.Title    = SWinTxt[replace ? 1 : 0];
 
 	/** Compute iconified window dimensions **/
-	SWinZoom[2] = TextLength(&RPT,NewSWin.Title,strlen(NewSWin.Title))+100;
+	SWinZoom[2] = TextLength(&RPT,NewSWin.Title,strlen(AROS_CSTR(NewSWin.Title)))+100;
 	SWinZoom[0] = Scr->Width-SWinZoom[2]-gui.depthwid;
 	SWinZoom[3] = Scr->BarHeight+1;
 	SWinZoom[1] = 0;
@@ -169,17 +170,17 @@ BYTE setup_winsearch(Project p, UBYTE replace)
 		UWORD I;
 		rep = search = sgads = NULL;
 		sg = (void *) CreateContext(&sgads);
-		swin->UserData = NewSWin.Title;
+		swin->UserData = AROS_BYTE_BUFFER(NewSWin.Title);
 
 #ifdef	__GNUC__
 		/* Init strgad hook (v37+ only) */
 		hook.h_Entry    = HookEntry;
-		hook.h_SubEntry = (HOOKFUNC)CheckConfirm;
+                hook.h_SubEntry = CheckConfirm;
 #endif
 
 		/** `Search' string gadget **/
-		if( (NG.ng_LeftEdge = TextLength(&RPT,SWinTxt[2],strlen(SWinTxt[2]))) <
-		    (I              = TextLength(&RPT,SWinTxt[3],strlen(SWinTxt[3]))) )
+		if( (NG.ng_LeftEdge = TextLength(&RPT,SWinTxt[2],strlen(AROS_CSTR(SWinTxt[2])))) <
+		    (I              = TextLength(&RPT,SWinTxt[3],strlen(AROS_CSTR(SWinTxt[3])))) )
 			NG.ng_LeftEdge = I;
 		NG.ng_TopEdge    = swin->BorderTop+5;
 		NG.ng_Width      = swin->Width-swin->BorderLeft-swin->BorderRight-(NG.ng_LeftEdge += 20);
@@ -516,7 +517,8 @@ void ReplaceAllPat( Project p )
 				retcode = HilitePattern(p, find, 0, FULLY_QUIET);
 				/* Show modifications to the line */
 				if((lastline != p->edited || retcode == 0) &&
-				   p->top_line <= nblast && nblast < p->top_line+gui.nbline)
+                                   nblast >= 0 && p->top_line <= (ULONG)nblast &&
+                                   (ULONG)nblast - p->top_line < (ULONG)gui.nbline)
 				{
 					Move(RP,gui.left,(nblast-p->top_line)*YSIZE+gui.topcurs);
 					write_text(p, lastline);
@@ -559,7 +561,7 @@ char HilitePattern(Project p, STRPTR pattern, BYTE direction, BYTE quiet)
 	ln     = p->edited;
 	search = ln->stream + p->nbc + direction;
 	pat    = pattern;
-	len    = strlen( pat );
+	len    = strlen( AROS_CSTR(pat) );
 	nb     = (direction>=0 ? ln->size - p->nbc - len + 1 : p->nbc);
 	nbl    = p->nbl;
 	{
@@ -665,7 +667,8 @@ void goto_line( Project p )
 		if(line_num < 0)             line_num += p->max_lines;
 		else                         line_num --;
 		if(line_num <  0)            line_num = 0;
-		if(line_num >= p->max_lines) line_num = p->max_lines-1;
+                if((ULONG)line_num >= p->max_lines)
+                    line_num = p->max_lines-1;
 
 		move_to_line(p, line_num, LINE_AS_IS);
 	}
@@ -694,7 +697,7 @@ void match_bracket( Project p )
 		/* Can't use HilitePattern because of nested char */
 		ln     = p->edited;
 		cch    = Brackets[ NbBrak-i ];
-		i      = (i <= (NbBrak>>1) ? 1 : -1);
+                i      = ((size_t)i <= (NbBrak>>1) ? 1 : -1);
 		search = ln->stream + p->nbc + i;
 		nb     = (i>0 ? ln->size - p->nbc - 1 : p->nbc);
 		nbl    = p->nbl;
@@ -728,7 +731,7 @@ void match_bracket( Project p )
 		inv_curs(p,FALSE);
 		set_cursor_line(p, nbl, nb);
 		nbl = center_horiz(p);
-		if( nb != p->top_line || nbl != p->left_pos )
+                if( (QUAD)nb != p->top_line || (QUAD)nbl != p->left_pos )
 			scroll_xy(p, nbl, nb, TRUE);
 		if(p->ccp.select) move_selection(p,p->nbrc,p->nbl);
 		inv_curs(p,TRUE);

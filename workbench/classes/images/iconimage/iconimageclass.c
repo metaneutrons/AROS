@@ -20,6 +20,7 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/libraries.h>
 #include <intuition/intuition.h>
 #include <intuition/classes.h>

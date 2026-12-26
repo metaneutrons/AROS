@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2012, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     C99 function setvbuf().
 */
 
 #include <dos/stdio.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <errno.h>
 
@@ -98,7 +99,7 @@
         return EOF;
     }
 
-    retval = (int)SetVBuf(stream->fh, filebuf, mode, bufsize ? bufsize : -1);
+    retval = (int)SetVBuf(stream->fh, AROS_STRPTR_BUFFER(filebuf), mode, bufsize ? bufsize : -1);
 
     return retval;
 } /* setvbuf */

@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2025, The AROS Development Team.
+    Copyright (C) 2025-2026, The AROS Development Team.
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/sysexp.h>
 #include <proto/oop.h>
@@ -24,9 +25,9 @@
 #include "telemetry_classes.h"
 #include "telemetry_intern.h"
 
-CONST_STRPTR telemetrywindowclass_name = "TelemetryWindow.Class";
-CONST_STRPTR devicepageclass_name = "DevicePage.Class";
-CONST_STRPTR genericwindowclass_name = "GenericWindow.Class";
+CONST_STRPTR telemetrywindowclass_name = AROS_CONST_STRPTR("TelemetryWindow.Class");
+CONST_STRPTR devicepageclass_name = AROS_CONST_STRPTR("DevicePage.Class");
+CONST_STRPTR genericwindowclass_name = AROS_CONST_STRPTR("GenericWindow.Class");
 
 void TelemetryStartup(struct SysexpBase *SysexpBase)
 {
@@ -34,7 +35,7 @@ void TelemetryStartup(struct SysexpBase *SysexpBase)
 
     D(bug("[telemetry.sysexp] %s(%p)\n", __func__, SysexpBase));
 
-    SeTelemetryBase = GetBase("Telemetry.Module");
+    SeTelemetryBase = GetBase(AROS_CONST_STRPTR("Telemetry.Module"));
 
     D(bug("[telemetry.sysexp] %s: Telemetry Module Base @ %p\n", __func__, SeTelemetryBase));
 
@@ -44,5 +45,5 @@ void TelemetryStartup(struct SysexpBase *SysexpBase)
 
     RegisterBase(telemetrywindowclass_name, TelemetryWindow_CLASS);
 
-    RegisterClassHandler(CLID_Hidd_Telemetry, 90, TelemetryWindow_CLASS, NULL, NULL);
+    RegisterClassHandler(AROS_CONST_STRPTR(CLID_Hidd_Telemetry), 90, TelemetryWindow_CLASS, NULL, NULL);
 }

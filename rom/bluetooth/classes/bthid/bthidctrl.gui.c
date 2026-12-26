@@ -3,6 +3,10 @@
  */
 
 #include <aros/isoascii.h>
+#include <aros/text.h>
+
+static UBYTE textUnknown[] = "unknown";
+
 #include "debug.h"
 #include "numtostr.h"
 
@@ -356,7 +360,7 @@ AROS_UFH0(void, GM_UNIQUENAME(bHIDCtrlGUITask))
                     break;
                 }
             }
-        } while(retid != MUIV_Application_ReturnID_Quit);
+        } while((unsigned int)(retid) != MUIV_Application_ReturnID_Quit);
         set(nhb->nhb_HCMainWindow, MUIA_Window_Open, FALSE);
     }
     GM_UNIQUENAME(bHIDCtrlGUITaskCleanup)(nhb);
@@ -425,8 +429,8 @@ STRPTR bGetGHCUsageName(struct BTHidBinding *nhb, ULONG uid)
     {
         return(btCopyStr(uname));
     }
-    uname = bNumToStr(nhb, NTS_USAGEPAGE, uid>>16, "unknown");
-    return(btCopyStrFmt("%s (0x%lx)", uname, uid));
+    uname = bNumToStr(nhb, NTS_USAGEPAGE, uid>>16, textUnknown);
+    return(btCopyStrFmt(AROS_CONST_STRPTR("%s (0x%lx)"), uname, uid));
 }
 /* \\\ */
 

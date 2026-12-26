@@ -50,7 +50,7 @@ static BOOL Gadgets2ScreenmodePrefs
 {
     UWORD width, height;
 
-    if (XGET(data->selector, MUIA_List_Active) == MUIV_List_Active_Off)
+    if (XGET(data->selector, MUIA_List_Active) == (unsigned long)(MUIV_List_Active_Off))
     {
         // No active list entry? Reset to defaults
         Prefs_Default();

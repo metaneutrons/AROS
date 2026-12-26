@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 2020-2021, The AROS Development Team. All rights reserved.
+    Copyright (C) 2020-2026, The AROS Development Team. All rights reserved.
 
     POSIX.1-2008 function readdir64().
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <dos/dos.h>
 #include <proto/dos.h>
@@ -132,8 +133,8 @@
                     continue;
             }
           
-            strncpy(dir->ent64.d_name, name, max);
-            dir->ent64.d_reclen = strlen(name);
+            strncpy(dir->ent64.d_name, AROS_CSTR(name), max);
+            dir->ent64.d_reclen = strlen(AROS_CSTR(name));
 
             switch (fib->fib_DirEntryType)
             {

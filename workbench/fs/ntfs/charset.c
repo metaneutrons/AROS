@@ -1,4 +1,5 @@
 #include <dos/dosextens.h>
+#include <aros/text.h>
 #include <dos/dostags.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
@@ -13,7 +14,7 @@ static ULONG readLine(BPTR fh, char *buf, ULONG size)
 {
     char *c;
 
-    if((c = FGets(fh, buf, size)) == NULL)
+    if((c = AROS_CHAR_BUFFER(FGets(fh, AROS_STRPTR_BUFFER(buf), size))) == NULL)
         return FALSE;
 
     for(; *c; c++) {

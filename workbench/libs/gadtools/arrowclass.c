@@ -6,6 +6,7 @@
  
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <exec/libraries.h>
 #include <exec/memory.h>
 #include <proto/dos.h>
@@ -55,13 +56,13 @@ Object *GTArrow__OM_NEW(Class * cl, Object * o, struct opSet *msg)
          {IA_Height       , 0                   },
          {SYSIA_WithBorder, FALSE               },
          {SYSIA_Style     , SYSISTYLE_GADTOOLS  },
-         {TAG_DONE                              }
+         { TAG_DONE, 0 }
     };
     struct TagItem      atags[] =
     {
          {GA_LabelImage , 0UL                   },
          {GA_Image      , 0UL                   },
-         {TAG_MORE                              }
+         { TAG_MORE, 0 }
     };
     WORD                arrowtype;
  
@@ -123,7 +124,7 @@ Object *GTArrow__OM_NEW(Class * cl, Object * o, struct opSet *msg)
     itags[0].ti_Data = arrowtype = GetTagData(GTA_Arrow_Type, LEFTIMAGE, msg->ops_AttrList);
     itags[1].ti_Data = (IPTR)dri;
     
-    arrowimage = NewObjectA(NULL, SYSICLASS, itags);
+    arrowimage = NewObjectA(NULL, AROS_STRPTR_BUFFER(SYSICLASS), itags);
     if (!arrowimage)
         goto failure;
     

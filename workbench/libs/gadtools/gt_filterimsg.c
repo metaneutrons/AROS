@@ -174,7 +174,7 @@
                                     struct TagItem settags[] =
                                     {
                                         {0, 1},
-                                        {TAG_DONE}
+                                        { TAG_DONE, 0 }
                                     };
                                     
                                     D(bug("FilterIMsg: ARROW_KIND\n"));
@@ -327,7 +327,7 @@
                                 struct TagItem settags[] =
                                 {
                                     {contextgad->setattrtag, 1},
-                                    {TAG_DONE}
+                                    { TAG_DONE, 0 }
                                 };
 
                                 old_gadget_value = contextgad->gadget_value;

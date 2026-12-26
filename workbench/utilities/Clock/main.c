@@ -1,9 +1,17 @@
 /*
-    Copyright (C) 1995-2022, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 //#define DEBUG 1
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE textLeft[] = "LEFT";
+static UBYTE textTop[] = "TOP";
+static UBYTE textWidth[] = "WIDTH";
+static UBYTE textHeight[] = "HEIGHT";
+static UBYTE textPubscreen[] = "PUBSCREEN";
+
 
 #include <exec/types.h>
 #include <workbench/startup.h>
@@ -72,11 +80,11 @@ void Cleanup(CONST_STRPTR message)
             && ((struct Process *) FindTask(NULL))->pr_CLI == BNULL
         )
         {
-            ShowMessage("Clock", message, MSG(MSG_OK));
+            ShowMessage(AROS_CONST_STRPTR("Clock"), message, MSG(MSG_OK));
         }
         else
         {
-            Printf("Clock: %s\n", message);
+            Printf(AROS_CONST_STRPTR("Clock: %s\n"), message);
         }
     }
     
@@ -94,11 +102,11 @@ static void GetArguments(int argc, char **argv)
     if (argc == 0) /* started from WB */
     {
         UBYTE **array = ArgArrayInit(argc, (UBYTE **)argv);
-        optionLeft = ArgInt(array, "LEFT", optionLeft);
-        optionTop  = ArgInt(array, "TOP", optionTop);
-        optionWidth = ArgInt(array, "WIDTH", optionWidth);
-        optionHeight = ArgInt(array, "HEIGHT", optionHeight);
-        optionPubscr = StrDup(ArgString(array, "PUBSCREEN", optionPubscr));
+        optionLeft = ArgInt(array, textLeft, optionLeft);
+        optionTop  = ArgInt(array, textTop, optionTop);
+        optionWidth = ArgInt(array, textWidth, optionWidth);
+        optionHeight = ArgInt(array, textHeight, optionHeight);
+        optionPubscr = StrDup(ArgString(array, textPubscreen, optionPubscr));
         ArgArrayDone();
     }
     else
@@ -106,7 +114,7 @@ static void GetArguments(int argc, char **argv)
 #       define TMPSIZE 256
         TEXT           tmp[TMPSIZE];
         struct RDArgs *rdargs = NULL;
-        IPTR           args[NUM_ARGS];
+        SIPTR           args[NUM_ARGS];
 
         memset(args, 0, sizeof(args));
         rdargs = ReadArgs(ARG_TEMPLATE, args, NULL);

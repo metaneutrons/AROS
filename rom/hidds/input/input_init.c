@@ -1,9 +1,10 @@
 /*
-    Copyright (C) 2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 2025-2026, The AROS Development Team. All rights reserved.
 */
 
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <oop/oop.h>
 #include <hidd/hidd.h>
@@ -21,9 +22,9 @@ static int Input_InitClass(struct InputClassBase *LIBBASE)
 {
     struct OOP_ABDescr attrbases[] =
     {
-        {IID_Hidd_Input,    &LIBBASE->icsd.icsd_hiddInputAB },
-        {IID_HW,            &LIBBASE->icsd.icsd_hwAB        },
-        {IID_HW_Input,      &LIBBASE->icsd.icsd_hwInputAB   },
+        {AROS_CONST_STRPTR(IID_Hidd_Input),    &LIBBASE->icsd.icsd_hiddInputAB },
+        {AROS_CONST_STRPTR(IID_HW),            &LIBBASE->icsd.icsd_hwAB        },
+        {AROS_CONST_STRPTR(IID_HW_Input),      &LIBBASE->icsd.icsd_hwInputAB   },
         {NULL,              NULL                            }
     };
 
@@ -48,9 +49,9 @@ static int Input_ExpungeClass(struct InputClassBase *LIBBASE)
 {
     struct OOP_ABDescr attrbases[] =
     {
-        {IID_Hidd_Input,    &LIBBASE->icsd.icsd_hiddInputAB },
-        {IID_HW,            &LIBBASE->icsd.icsd_hwAB        },
-        {IID_HW_Input,      &LIBBASE->icsd.icsd_hwInputAB   },
+        {AROS_CONST_STRPTR(IID_Hidd_Input),    &LIBBASE->icsd.icsd_hiddInputAB },
+        {AROS_CONST_STRPTR(IID_HW),            &LIBBASE->icsd.icsd_hwAB        },
+        {AROS_CONST_STRPTR(IID_HW_Input),      &LIBBASE->icsd.icsd_hwInputAB   },
         {NULL,              NULL                            }
     };
 

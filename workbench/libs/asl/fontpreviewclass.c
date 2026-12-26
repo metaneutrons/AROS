@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 1995-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <proto/alib.h>
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <proto/utility.h>
 #include <proto/intuition.h>
@@ -74,9 +75,9 @@ IPTR AslFontPreview__OM_NEW(Class * cl, Object * o, struct opSet * msg)
     {
         data = INST_DATA(cl, o);
 
-        data->frame = NewObjectA(NULL, FRAMEICLASS, fitags);
+        data->frame = NewObjectA(NULL, AROS_STRPTR_BUFFER(FRAMEICLASS), fitags);
         data->previewtext = (STRPTR)GetTagData(ASLFP_SampleText, 0, msg->ops_AttrList);
-        if (!data->previewtext) data->previewtext = PREVIEW_TEXT;
+        if (!data->previewtext) data->previewtext = AROS_STRPTR_BUFFER(PREVIEW_TEXT);
 
         data->apen = 1;
         data->bpen = 0;
@@ -182,7 +183,7 @@ IPTR AslFontPreview__GM_RENDER(Class *cl, struct Gadget *g, struct gpRender *msg
     {
         {IA_Width       , 0     },
         {IA_Height      , 0     },
-        {TAG_DONE               }
+        { TAG_DONE, 0 }
     };
     struct Region *clip, *oldclip;
 
@@ -266,7 +267,7 @@ IPTR AslFontPreview__GM_RENDER(Class *cl, struct Gadget *g, struct gpRender *msg
         SetFont(rp, font);
         SetSoftStyle(rp, data->drawstyle, AskSoftStyle(rp));
 
-        textlen = strlen(text);
+        textlen = strlen(AROS_CSTR(text));
         pixellen = TextLength(rp, text, textlen);
         if (pixellen <= (x2 - x + 1))
         {

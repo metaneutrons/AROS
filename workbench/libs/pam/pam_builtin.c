@@ -5,6 +5,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <proto/security.h>
@@ -27,8 +28,8 @@ static LONG DenyAuth(struct PamBase *PamBase, struct PamHandle *h, ULONG flags, 
     return PAM_AUTH_ERR;
 }
 
-const struct PamBuiltin PamBuiltinPermit = { "permit", { AlwaysPermit, AlwaysPermit, AlwaysPermit, AlwaysPermit, AlwaysPermit, AlwaysPermit } };
-const struct PamBuiltin PamBuiltinDeny   = { "deny",   { DenyAuth, AlwaysDeny, AlwaysDeny, AlwaysDeny, AlwaysDeny, AlwaysDeny } };
+const struct PamBuiltin PamBuiltinPermit = { AROS_CONST_STRPTR("permit"), { AlwaysPermit, AlwaysPermit, AlwaysPermit, AlwaysPermit, AlwaysPermit, AlwaysPermit } };
+const struct PamBuiltin PamBuiltinDeny   = { AROS_CONST_STRPTR("deny"),   { DenyAuth, AlwaysDeny, AlwaysDeny, AlwaysDeny, AlwaysDeny, AlwaysDeny } };
 
 static const struct PamBuiltin * const Builtins[] =
 {
@@ -40,7 +41,7 @@ const struct PamBuiltin *PamFindBuiltin(CONST_STRPTR name)
     int i;
 
     for (i = 0; Builtins[i]; i++)
-        if (!strcmp(Builtins[i]->Name, name))
+        if (!strcmp(AROS_CSTR(Builtins[i]->Name), AROS_CSTR(name)))
             return Builtins[i];
     return NULL;
 }
@@ -50,7 +51,7 @@ LONG PamSecurityState(struct PamBase *PamBase)
     struct Library *secBase;
     LONG state = PAM_STATE_ABSENT;
 
-    if (!FindResident(SECURITYNAME))
+    if (!FindResident(AROS_CONST_STRPTR(SECURITYNAME)))
         return PAM_STATE_ABSENT;
     state = PAM_STATE_UNCONFIGURED;
     if ((secBase = OpenLibrary(SECURITYNAME, 0)))

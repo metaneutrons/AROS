@@ -1,9 +1,10 @@
 /*
-    Copyright (C) 2013-2020, The AROS Development Team.
+    Copyright (C) 2013-2026, The AROS Development Team.
     $Id: main.c 54142 2017-03-16 01:57:58Z NicJA $
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #define MUIMASTER_YES_INLINE_STDARG
 
@@ -41,10 +42,10 @@
 
 extern void hwEnum(OOP_Object *obj, struct MUI_NListtree_TreeNode *tn);
 
-CONST_STRPTR hwenumfunc_name = "HWEnum.Func";
-CONST_STRPTR devicepageclass_name = "DevicePage.Class";
-CONST_STRPTR genericwindowclass_name = "GenericWindow.Class";
-CONST_STRPTR computerwindowclass_name = "ComputerWindow.Class";
+CONST_STRPTR hwenumfunc_name = AROS_CONST_STRPTR("HWEnum.Func");
+CONST_STRPTR devicepageclass_name = AROS_CONST_STRPTR("DevicePage.Class");
+CONST_STRPTR genericwindowclass_name = AROS_CONST_STRPTR("GenericWindow.Class");
+CONST_STRPTR computerwindowclass_name = AROS_CONST_STRPTR("ComputerWindow.Class");
 
 BOOL ClassNameMatches(const char *classA, const char *classB)
 {
@@ -239,12 +240,12 @@ AROS_LH1(APTR, GetBase,
 
     ForeachNode(&SysexpBase->sesb_GenericBases, IntBase)
     {
-        if (!strcmp(IntBase->seib_Node.ln_Name, BaseID))
+        if (!strcmp(IntBase->seib_Node.ln_Name, AROS_CSTR(BaseID)))
             return IntBase->seib_Base;
     }
     ForeachNode(&SysexpBase->sesb_Modules, IntModule)
     {
-        if (!strcmp(IntModule->seim_Module.sem_Node.ln_Name, BaseID))
+        if (!strcmp(IntModule->seim_Module.sem_Node.ln_Name, AROS_CSTR(BaseID)))
             return IntModule->seim_ModuleBase;
     }
 
@@ -392,7 +393,7 @@ AROS_LH2(struct ClassHandlerNode *, FindClassHandler,
  
     ForeachNode(_handlers, curHandler)
     {
-        if (ClassNameMatches(classid, curHandler->ch_Node.ln_Name))
+        if (ClassNameMatches(AROS_CSTR(classid), curHandler->ch_Node.ln_Name))
         {
             D(bug("[sysexp.library] %s: Returning class '%s'\n", __func__, curHandler->ch_Node.ln_Name));
             return curHandler;
@@ -515,9 +516,9 @@ AROS_LH1(void, RegisterSkipClass,
 
     if (!SkipClass(ClassID))
     {
-        struct Node *skipNode = AllocVec(sizeof(struct Node) + strlen(ClassID) + 1, MEMF_CLEAR);
+        struct Node *skipNode = AllocVec(sizeof(struct Node) + strlen(AROS_CSTR(ClassID)) + 1, MEMF_CLEAR);
         skipNode->ln_Name = (APTR)((IPTR)skipNode + sizeof(struct Node));
-        CopyMem(ClassID, skipNode->ln_Name, strlen(ClassID));
+        CopyMem(ClassID, skipNode->ln_Name, strlen(AROS_CSTR(ClassID)));
         AddTail(&SysexpBase->sesb_ClassIgnore, skipNode);
     }
 
@@ -562,7 +563,7 @@ AROS_LH1(BOOL, SkipClass,
 
     ForeachNode(&SysexpBase->sesb_ClassIgnore, skipNode)
     {
-        if (!strcmp(skipNode->ln_Name, ClassID))
+        if (!strcmp(skipNode->ln_Name, AROS_CSTR(ClassID)))
             return TRUE;
     }
 
@@ -619,16 +620,16 @@ void sysexp_initlib(struct SysexpBase **SysexpBasePtr)
         RegisterBase(computerwindowclass_name, ComputerWindow_CLASS);
 
         /* We dont want the PCI base object to show in the tree */
-        RegisterSkipClass(CLID_Hidd_PCI);
+        RegisterSkipClass(AROS_CONST_STRPTR(CLID_Hidd_PCI));
 
-        RegisterClassHandler(CLID_Hidd_Storage, 90, NULL, hwEnum, NULL);
-        RegisterClassHandler(CLID_Hidd_StorageController, 90, GenericWindow_CLASS, NULL, NULL);
-        RegisterClassHandler(CLID_HW_Gfx, 60, NULL,  hwEnum, NULL);
-        RegisterClassHandler(CLID_Hidd_Gfx, 60, GenericWindow_CLASS, hwEnum, NULL);
-        RegisterClassHandler(CLID_Hidd_System, 30, NULL, hwEnum, NULL);
-        RegisterClassHandler(CLID_HW_Root, 0, ComputerWindow_CLASS,  hwEnum, NULL);
-        RegisterClassHandler(CLID_HW, -30, NULL, hwEnum, NULL);
-        RegisterClassHandler(CLID_Hidd, -60, GenericWindow_CLASS, NULL, NULL);
+        RegisterClassHandler(AROS_CONST_STRPTR(CLID_Hidd_Storage), 90, NULL, hwEnum, NULL);
+        RegisterClassHandler(AROS_CONST_STRPTR(CLID_Hidd_StorageController), 90, GenericWindow_CLASS, NULL, NULL);
+        RegisterClassHandler(AROS_CONST_STRPTR(CLID_HW_Gfx), 60, NULL,  hwEnum, NULL);
+        RegisterClassHandler(AROS_CONST_STRPTR(CLID_Hidd_Gfx), 60, GenericWindow_CLASS, hwEnum, NULL);
+        RegisterClassHandler(AROS_CONST_STRPTR(CLID_Hidd_System), 30, NULL, hwEnum, NULL);
+        RegisterClassHandler(AROS_CONST_STRPTR(CLID_HW_Root), 0, ComputerWindow_CLASS,  hwEnum, NULL);
+        RegisterClassHandler(AROS_CONST_STRPTR(CLID_HW), -30, NULL, hwEnum, NULL);
+        RegisterClassHandler(AROS_CONST_STRPTR(CLID_Hidd), -60, GenericWindow_CLASS, NULL, NULL);
     }
     *SysexpBasePtr = SysexpBase;
 }

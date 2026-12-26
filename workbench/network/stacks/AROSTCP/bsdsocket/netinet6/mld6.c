@@ -321,7 +321,7 @@ mld6_input(struct mbuf *m, int off, int len)
 				if(in6m->in6m_ifp != ifp)
 					continue;
 				if(in6m->in6m_timer == 0 ||
-				   in6m->in6m_timer > maxdelay) {
+				   in6m->in6m_timer > (unsigned int)maxdelay) {
 					in6m->in6m_timer = 1 + (mld6_random() % maxdelay);
 					in6m->in6m_state = newstate;
 					mld6_timer_running = 1;
@@ -333,7 +333,7 @@ mld6_input(struct mbuf *m, int off, int len)
 				if(in6m->in6m_ifp == ifp &&
 				   IN6_ARE_ADDR_EQUAL(&in6m->in6m_addr, &maddr)) {
 					if(in6m->in6m_timer == 0 ||
-					   in6m->in6m_timer > maxdelay) {
+					   in6m->in6m_timer > (unsigned int)maxdelay) {
 						in6m->in6m_timer = 1 + (mld6_random() % maxdelay);
 						in6m->in6m_state = newstate;
 						mld6_timer_running = 1;

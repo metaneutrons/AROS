@@ -22,6 +22,7 @@
 
 // ansi includes
 #include <string.h>
+#include <aros/text.h>
 
 // system includes
 #include <proto/exec.h>
@@ -348,14 +349,14 @@ VOID NBitmap_UpdateImage(uint32 item, STRPTR filename, struct IClass *cl, Object
 static void NBitmap_Convertbuffer(APTR srcbuf, APTR dstbuf, ULONG width, ULONG height, ULONG pixelsize) {
   int i;
   if (pixelsize == 4) {
-    for (i = 0; i < width * height; i++) {
+    for (i = 0; (unsigned int)(i) < width * height; i++) {
       *(ULONG *)((IPTR)dstbuf + i * sizeof(ULONG)) =
         AROS_BE2LONG(*((ULONG *)((IPTR)srcbuf + i * sizeof(ULONG))));
     }
   } else if (pixelsize == 3) {
     UBYTE *src = (UBYTE *)srcbuf;
     UBYTE *dst = (UBYTE *)dstbuf;
-    for (i = 0; i < width * height; i++) {
+    for (i = 0; (unsigned int)(i) < width * height; i++) {
       dst[i*3 + 0] = src[i*3 + 2]; /* B */
       dst[i*3 + 1] = src[i*3 + 1]; /* G */
       dst[i*3 + 2] = src[i*3 + 0]; /* R */
@@ -974,7 +975,7 @@ void NBitmap_DrawImage(struct IClass *cl, Object *obj)
       labelx = (twidth/2) - (data->labelte.te_Width/2);
 
       Move(_rp(obj), x + labelx, _bottom(obj) - 3);
-      Text(_rp(obj), data->label, strlen(data->label));
+      Text(_rp(obj), data->label, strlen(AROS_CSTR(data->label)));
     }
 
     /* draw image */

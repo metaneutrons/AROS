@@ -1,10 +1,11 @@
 /*
-    Copyright © 2012-2025, The AROS Development Team. All rights reserved.
+    Copyright © 2012-2026, The AROS Development Team. All rights reserved.
     $Id$
 */
 
 #define INTUITION_NO_INLINE_STDARG
 #include	<aros/debug.h>
+#include <aros/text.h>
 
 #include	<proto/expansion.h>
 #include	<proto/exec.h>
@@ -135,7 +136,7 @@ static IPTR QPPartition__OM_NEW
     struct TagItem ptAttrs[] = 
     {
         { PT_TYPE, (IPTR)&Part_Type },
-        { TAG_DONE }
+        { TAG_DONE, 0 }
     };
     D(bug("[QuickPart:Part.I] Getting Partition Type Attributes\n"));
     GetPartitionAttrs(Part_PHandle, ptAttrs);
@@ -240,7 +241,7 @@ static IPTR QPPartition__OM_NEW
         data->qppd_Pattern = 0xCCCC;
 
         if (partLabel)
-            data->qppd_Str_Type = StrDup(partLabel);
+            data->qppd_Str_Type = AROS_CHAR_BUFFER(StrDup(AROS_CONST_STRPTR(partLabel)));
 
         D(bug("[QuickPart:Part.I] Self @ %p\n", self));
 
@@ -298,9 +299,9 @@ static IPTR QPPartition__OM_NEW
                 adjustedsize /= 1024;
             }
             sprintf(partLabelTxt, "%u%s", adjustedsize, QP__SizeName[sizecounter]);
-            data->qppd_Str_Size = StrDup(partLabelTxt);
+            data->qppd_Str_Size = AROS_CHAR_BUFFER(StrDup(AROS_CONST_STRPTR(partLabelTxt)));
             sprintf(partLabelTxt, "%s, %s", partLabel, data->qppd_Str_Size);
-            data->qppd_Str_Label = StrDup(partLabelTxt);
+            data->qppd_Str_Label = AROS_CHAR_BUFFER(StrDup(AROS_CONST_STRPTR(partLabelTxt)));
             SET(Part_Label, MUIA_Text_Contents, data->qppd_Str_Label);
             SET(data->qppd_Object_Part, MUIA_ShortHelp, data->qppd_Str_Label);
 
@@ -322,7 +323,7 @@ static IPTR QPPartition__OM_NEW
                 {
                     if ((dl->dol_Task) && (dl->dol_misc.dol_handler.dol_Startup != BNULL))
                     {
-                        char *devNam = AROS_BSTR_ADDR(dl->dol_Name);
+                        char *devNam = AROS_CHAR_BUFFER(AROS_BSTR_ADDR(dl->dol_Name));
                         LONG len = AROS_BSTR_strlen(dl->dol_Name);
                         D(bug("[QuickPart:Part.I] Checking device %s\n", devNam));
                         strncpy(devNmBufTmp, devNam, 64);
@@ -334,7 +335,7 @@ static IPTR QPPartition__OM_NEW
                             if (fsstartup->fssm_Device != BNULL)
                             {
                                 D(bug("[QuickPart:Part.I]         attached to %s:%u\n", AROS_BSTR_ADDR(fsstartup->fssm_Device), fsstartup->fssm_Unit));
-                                if ((strncmp(AROS_BSTR_ADDR(fsstartup->fssm_Device), (const char *)diskDev, ddlen) == 0) && (diskUnit == fsstartup->fssm_Unit))
+                                if ((strncmp(AROS_CSTR(AROS_BSTR_ADDR(fsstartup->fssm_Device)), (const char *)diskDev, ddlen) == 0) && (diskUnit == fsstartup->fssm_Unit))
                                 {
                                     D(bug("[QuickPart:Part.I] DOSDevice is on this disk...\n"));
                                     if (fsstartup->fssm_Environ != BNULL)
@@ -346,7 +347,7 @@ static IPTR QPPartition__OM_NEW
                                             (((fsde->de_HighCyl + 1) * fsde->de_Surfaces * fsde->de_BlocksPerTrack - 1) == (partoff + ((data->qppd_Part_DE.de_HighCyl + 1) * data->qppd_Part_DE.de_Surfaces * data->qppd_Part_DE.de_BlocksPerTrack - 1))))
                                         {
                                             D(bug("[QuickPart:Part.I] Partition Device found!\n"));
-                                            data->qppd_Str_DOSDev = StrDup(devNmBufTmp);
+                                            data->qppd_Str_DOSDev = AROS_CHAR_BUFFER(StrDup(AROS_CONST_STRPTR(devNmBufTmp)));
                                             SET(Part_Desc, MUIA_Text_Contents, (IPTR)devNmBufTmp);
                                             
                                         }

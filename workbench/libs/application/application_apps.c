@@ -5,6 +5,7 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 #include <exec/memory.h>
 #include <dos/dosextens.h>
 #include <workbench/startup.h>
@@ -24,8 +25,8 @@
 static void app_CopyStr(STRPTR dst, CONST_STRPTR src, ULONG size)
 {
     if (!src)
-        src = "";
-    strncpy(dst, src, size - 1);
+        src = AROS_CONST_STRPTR("");
+    strncpy(AROS_CHAR_BUFFER(dst), AROS_CSTR(src), size - 1);
     dst[size - 1] = '\0';
 }
 
@@ -52,7 +53,7 @@ static STRPTR app_ProgramPath(struct TagItem *tags)
              && wbs->sm_NumArgs > 0)
     {
         if (NameFromLock(wbs->sm_ArgList[0].wa_Lock, path, 1024)
-            && AddPart(path, wbs->sm_ArgList[0].wa_Name, 1024))
+            && AddPart(path, AROS_STRPTR_BUFFER(wbs->sm_ArgList[0].wa_Name), 1024))
             return path;
     }
     else
@@ -102,12 +103,12 @@ static void app_BuildIdent(STRPTR dst, struct AppEntry *ae, ULONG n)
         while (v /= 10);
         *--p = '_';
     }
-    strcpy(dst, ae->ae_Name);
-    strcat(dst, p);
+    strcpy(AROS_CHAR_BUFFER(dst), AROS_CSTR(ae->ae_Name));
+    strcat(AROS_CHAR_BUFFER(dst), AROS_CSTR(p));
     if (ae->ae_URL[0])
     {
-        strcat(dst, ".");
-        strncat(dst, ae->ae_URL, APP_IDENTMAX - strlen(dst) - 1);
+        strcat(AROS_CHAR_BUFFER(dst), ".");
+        strncat(AROS_CHAR_BUFFER(dst), AROS_CSTR(ae->ae_URL), APP_IDENTMAX - strlen(AROS_CSTR(dst)) - 1);
     }
 }
 
@@ -146,12 +147,12 @@ static STRPTR app_PrefsName(struct AppEntry *ae, struct TagItem *tags)
         return NULL;
     if (dir && *dir)
     {
-        strncpy(name, dir, APP_PATHMAX - 1);
-        if (name[strlen(name) - 1] != '/' && name[strlen(name) - 1] != ':')
-            strncat(name, "/", APP_PATHMAX - strlen(name) - 1);
+        strncpy(AROS_CHAR_BUFFER(name), AROS_CSTR(dir), APP_PATHMAX - 1);
+        if (name[strlen(AROS_CSTR(name)) - 1] != '/' && name[strlen(AROS_CSTR(name)) - 1] != ':')
+            strncat(AROS_CHAR_BUFFER(name), "/", APP_PATHMAX - strlen(AROS_CSTR(name)) - 1);
     }
-    strncat(name, base, APP_PATHMAX - strlen(name) - 1);
-    strncat(name, ".xml", APP_PATHMAX - strlen(name) - 1);
+    strncat(AROS_CHAR_BUFFER(name), AROS_CSTR(base), APP_PATHMAX - strlen(AROS_CSTR(name)) - 1);
+    strncat(AROS_CHAR_BUFFER(name), ".xml", APP_PATHMAX - strlen(AROS_CSTR(name)) - 1);
     return name;
 }
 
@@ -242,7 +243,7 @@ void app_FreeEntry(struct AppEntry *ae)
     BOOL loadprefs, noted;
     ULONG id = 0;
 
-    if (!name || !*name || strchr(name, ' ') || strlen(name) >= APP_NAMEMAX)
+    if (!name || !*name || strchr(AROS_CSTR(name), ' ') || strlen(AROS_CSTR(name)) >= APP_NAMEMAX)
         return 0;
 
     if (!(ae = AllocVec(sizeof(struct AppEntry), MEMF_ANY | MEMF_CLEAR)))
@@ -251,7 +252,7 @@ void app_FreeEntry(struct AppEntry *ae)
     app_CopyStr(ae->ae_Name, name, sizeof(ae->ae_Name));
     url = (CONST_STRPTR)GetTagData(REGAPP_URLIdentifier, (IPTR)"", tags);
     if (!url)
-        url = "";
+        url = AROS_CONST_STRPTR("");
     if (Strnicmp(url, "www.", 4) == 0)
         url += 4;
     app_CopyStr(ae->ae_URL, url, sizeof(ae->ae_URL));
@@ -851,9 +852,9 @@ fail:
     ForeachNode(&AppBase->ab_Apps, ae)
     {
         struct ApplicationNode *an;
-        ULONG il = strlen(ae->ae_Ident) + 1, nl = strlen(ae->ae_Name) + 1;
-        ULONG dl = ae->ae_Description ? strlen(ae->ae_Description) + 1 : 0;
-        ULONG fl = ae->ae_FileName ? strlen(ae->ae_FileName) + 1 : 0;
+        ULONG il = strlen(AROS_CSTR(ae->ae_Ident)) + 1, nl = strlen(AROS_CSTR(ae->ae_Name)) + 1;
+        ULONG dl = ae->ae_Description ? strlen(AROS_CSTR(ae->ae_Description)) + 1 : 0;
+        ULONG fl = ae->ae_FileName ? strlen(AROS_CSTR(ae->ae_FileName)) + 1 : 0;
         STRPTR p;
 
         if (ae->ae_Flags & APPF_LEAVING)

@@ -5,6 +5,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <exec/memory.h>
+#include <aros/text.h>
 #include <clib/alib_protos.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -302,12 +303,12 @@ static ULONG Levelmeter_ApplyTags(struct Levelmeter_DATA *data,
     }
 
     if (label != data->label
-        && strncmp(label, data->label, sizeof(data->label) - 1) != 0)
+        && strncmp(AROS_CSTR(label), AROS_CSTR(data->label), sizeof(data->label) - 1) != 0)
     {
         /* A label field higher than the default follows the font */
         if ((label[0] != '\0') != (data->label[0] != '\0'))
             changes |= LEVELMETER_CHANGE_RELAYOUT;
-        strncpy(data->label, label, sizeof(data->label) - 1);
+        strncpy(AROS_CHAR_BUFFER(data->label), AROS_CSTR(label), sizeof(data->label) - 1);
         data->label[sizeof(data->label) - 1] = '\0';
         changes |= LEVELMETER_CHANGE_FULL;
     }
@@ -998,7 +999,7 @@ IPTR Levelmeter__MUIM_Draw(struct IClass *cl, Object *obj,
             ULONG fit;
 
             SetFont(rp, _font(obj));
-            fit = TextFit(rp, data->label, strlen(data->label), &te, NULL,
+            fit = TextFit(rp, data->label, strlen(AROS_CSTR(data->label)), &te, NULL,
                 1, width, 32767);
             if (fit && height >= _font(obj)->tf_YSize)
             {

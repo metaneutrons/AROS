@@ -5,6 +5,7 @@
 /****************************************************************************************/
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <datatypes/pictureclass.h>
 
@@ -28,7 +29,7 @@
  */
 #undef IFFParseBase
 #define IFFParseBase        (IconBase->ib_IFFParseBase)
-#define DemandIFFParseBase  DemandOpenLibrary((struct Library **)&IconBase->ib_IFFParseBase, "iffparse.library", IFFParseBase_version)
+#define DemandIFFParseBase  DemandOpenLibrary((struct Library **)&IconBase->ib_IFFParseBase, AROS_CONST_STRPTR("iffparse.library"), IFFParseBase_version)
 
 #define ID_ICON MAKE_ID('I','C','O','N')
 #define ID_FACE MAKE_ID('F','A','C','E')
@@ -380,7 +381,7 @@ STATIC BOOL ReadImage35(struct DiskObject *icon, struct IFFHandle *iff, struct F
         {
             ULONG i, r, g, b;
 
-            for(i = 0; i < numcols; i++)
+            for(i = 0; (long long)(i) < numcols; i++)
             {
                 r = *src++;
                 g = *src++;
@@ -526,7 +527,7 @@ BOOL ReadIcon35(struct NativeIcon *icon, struct Hook *streamhook,
                     cn = CurrentChunk(iff);
 
                     D(bug("inside ParseIFF loop\n"));
-                    if ((cn->cn_ID == ID_FACE) && (cn->cn_Size >= sizeof(struct FileFaceChunk)))
+                    if ((cn->cn_ID == ID_FACE) && (cn->cn_Size >= (long long)(sizeof(struct FileFaceChunk))))
                     {
                         D(bug("ReadIcon35. Found FACE chunk\n"));
                         if (ReadChunkBytes(iff, &fc, sizeof(fc)) == sizeof(fc))
@@ -534,7 +535,7 @@ BOOL ReadIcon35(struct NativeIcon *icon, struct Hook *streamhook,
                             have_face = TRUE;
                         }
                     }
-                    else if (have_face && (cn->cn_ID == ID_IMAG) && (cn->cn_Size >= sizeof(struct FileImageChunk)))
+                    else if (have_face && (cn->cn_ID == ID_IMAG) && (cn->cn_Size >= (long long)(sizeof(struct FileImageChunk))))
                     {
                         /* Once image 1 has been read, any further one is image 2 */
                         int n = have_imag[0] ? 1 : 0;
@@ -660,18 +661,18 @@ static UBYTE *Encode35(struct DiskObject *icon, ULONG depth, UBYTE *dtype, LONG 
 
     for(i = 1; numequal || numcopy;)
     {
-        if(i < size && numequal && (src[i-1] == src[i]))
+        if(i < (long long)(size) && numequal && (src[i-1] == src[i]))
         {
             ++numequal; ++i;
         }
-        else if(i < size && numequal*depth <= 16)
+        else if(i < (long long)(size) && numequal*depth <= 16)
         {
             numcopy += numequal; numequal = 1; ++i;
         }
         else
         {
             /* care for end case, where it maybe better to join the two */
-            if(i == size && numcopy + numequal <= 128 && (numequal-1)*depth <= 8)
+            if(i == (long long)(size) && numcopy + numequal <= 128 && (numequal-1)*depth <= 8)
             {
                 numcopy += numequal; numequal = 0;
             }
@@ -707,7 +708,7 @@ static UBYTE *Encode35(struct DiskObject *icon, ULONG depth, UBYTE *dtype, LONG 
                 }
             }
 
-            if(i < size && !numcopy && !numequal)
+            if(i < (long long)(size) && !numcopy && !numequal)
             {
                 numequal = 1; ++i;
             }
@@ -717,11 +718,11 @@ static UBYTE *Encode35(struct DiskObject *icon, ULONG depth, UBYTE *dtype, LONG 
     if(numbits)
         buf[ressize++] = bitbuf << (8-numbits);
 
-    if(ressize > size) /* no RLE */
+    if(ressize > (long long)(size)) /* no RLE */
     {
         ressize = size;
         *dtype = 0;
-        for(i = 0; i < size; ++i)
+        for(i = 0; (unsigned int)(i) < size; ++i)
             buf[i]= src[i];
     }
     else
@@ -829,7 +830,7 @@ static BOOL WriteARGB35(struct IFFHandle *iff, struct NativeIcon *icon,
         ok = TRUE;
 
         if ((WriteChunkBytes(iff, &ahdr, sizeof(ahdr)) != sizeof(ahdr)) ||
-            (WriteChunkBytes(iff, zdest, zsize) != zsize))
+            (zsize > 0x7fffffffUL || (unsigned long)(WriteChunkBytes(iff, zdest, zsize)) != zsize))
         {
             ok = FALSE;
         }
@@ -1000,7 +1001,7 @@ BOOL WriteIcon35(struct NativeIcon *icon, struct Hook *streamhook,
                     if (icon->ni_Image[1].ImageData &&
                         icon->ni_Image[1].Palette)
                     {
-                        if (icon->ni_Image[1].Pens > cmapentries)
+                        if ((long long)(icon->ni_Image[1].Pens) > cmapentries)
                         {
                             cmapentries = icon->ni_Image[1].Pens;
                         }

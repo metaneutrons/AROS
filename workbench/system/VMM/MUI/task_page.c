@@ -1,4 +1,5 @@
 #include "defs.h"
+#include <aros/text.h>
 
 char *CodeEntries [3];
 char *DataEntries [4];
@@ -110,7 +111,7 @@ if (te == NULL)
   *array++ = (char *)_(msgCode);
   *array++ = (char *)_(msgData);
   strcpy (title_buf, "\33c");
-  strcat (title_buf, _(msgTasksProgs));
+  strcat (title_buf, AROS_CSTR(_(msgTasksProgs)));
   *array++ = title_buf;
   }
 else
@@ -233,7 +234,7 @@ Object *MyButton (IPTR label, IPTR shortcut)
  */
 const char *tmp;
 
-tmp = _(shortcut);
+tmp = AROS_CSTR(_(shortcut));
 return (KeyButton (_(label), *tmp));
 }
 
@@ -242,11 +243,11 @@ return (KeyButton (_(label), *tmp));
 Object *CreateTaskPage (void)
 
 {
-InitHook (&ConstructHook, (HOOKFUNC) ConstructElem);
-InitHook (&DestructHook, (HOOKFUNC) DestructElem);
-InitHook (&DisplayHook, (HOOKFUNC) DisplayElem);
-InitHook (&CompareHook, (HOOKFUNC) CompareElems);
-InitHook (&SelectHook, (HOOKFUNC) SelectElem);
+InitHook (&ConstructHook, ConstructElem);
+InitHook (&DestructHook, DestructElem);
+InitHook (&DisplayHook, DisplayElem);
+InitHook (&CompareHook, CompareElems);
+InitHook (&SelectHook, SelectElem);
 
 DataEntries [0] = CodeEntries [0] = (char *)_(msgDontUseVM);
 DataEntries [1] = CodeEntries [1] = (char *)_(msgUseVM);
@@ -390,12 +391,12 @@ if ((task->tc_Node.ln_Type == NT_PROCESS) && (CLI != NULL) &&
     (CLI->cli_CommandName != NULL))
   {
   unsigned int len;
-  name = AROS_BSTR_ADDR(CLI->cli_CommandName);
+  name = AROS_CHAR_BUFFER(AROS_BSTR_ADDR(CLI->cli_CommandName));
   if (name && ((len = AROS_BSTR_strlen(CLI->cli_CommandName)) != 0))
     {
     strncpy (my_buffer, name, len);
     my_buffer [len] = 0;
-    name = FilePart (my_buffer);
+    name = AROS_CHAR_BUFFER(FilePart (my_buffer));
     }
   else
     name = task->tc_Node.ln_Name;
@@ -502,7 +503,7 @@ DoMethod (win, MUIM_Notify, MUIA_Window_CloseRequest, TRUE,
           win, 
           3, MUIM_Set, MUIA_Window_Open, FALSE);
 
-InitHook (&EntrySelectedHook, (HOOKFUNC) EntrySelected);
+InitHook (&EntrySelectedHook, EntrySelected);
 
 DoMethod (LV_TaskSelect, MUIM_Notify, MUIA_Listview_DoubleClick, TRUE,
           win,

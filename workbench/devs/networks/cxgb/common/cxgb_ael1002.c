@@ -810,7 +810,7 @@ static int ael2005_setup_sr_edc(struct cphy *phy)
 
 	msleep(50);
 
-	for (i = 0; i < ARRAY_SIZE(sr_edc) && !err; i += 2)
+	for (i = 0; i < (long long)(ARRAY_SIZE(sr_edc)) && !err; i += 2)
 		err = mdio_write(phy, MDIO_DEV_PMA_PMD, sr_edc[i],
 				 sr_edc[i + 1]);
 	if (!err)
@@ -1207,7 +1207,7 @@ static int ael2005_setup_twinax_edc(struct cphy *phy, int modtype)
 
 	msleep(50);
 
-	for (i = 0; i < ARRAY_SIZE(twinax_edc) && !err; i += 2)
+	for (i = 0; i < (long long)(ARRAY_SIZE(twinax_edc)) && !err; i += 2)
 		err = mdio_write(phy, MDIO_DEV_PMA_PMD, twinax_edc[i],
 				 twinax_edc[i + 1]);
 	if (!err)
@@ -1338,7 +1338,7 @@ static int ael2005_intr_handler(struct cphy *phy)
 		else
 			edc_needed = edc_sr;
 
-		if (edc_needed != phy->priv) {
+		if (edc_needed != (long long)(phy->priv)) {
 			ret = ael2005_reset(phy, 0);
 			return ret ? ret : cphy_cause_module_change;
 		}
@@ -1901,7 +1901,7 @@ static int ael2020_setup_twinax_edc(struct cphy *phy, int modtype)
 	if (err)
 		return err;
 
-	for (i = 0; i < ARRAY_SIZE(twinax_edc) && !err; i += 2)
+	for (i = 0; i < (long long)(ARRAY_SIZE(twinax_edc)) && !err; i += 2)
 		err = mdio_write(phy, MDIO_DEV_PMA_PMD, twinax_edc[i],
 				 twinax_edc[i + 1]);
 	/* activate uC */
@@ -2090,7 +2090,7 @@ static int ael2020_intr_handler(struct cphy *phy)
 		else
 			edc_needed = edc_sr;
 
-		if (edc_needed != phy->priv) {
+		if (edc_needed != (long long)(phy->priv)) {
 			ret = ael2020_reset(phy, 0);
 			return ret ? ret : cphy_cause_module_change;
 		}

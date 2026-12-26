@@ -1,11 +1,16 @@
 /*
-    Copyright (C) 1995-2001, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
 
 
 #include <proto/exec.h>
+#include <aros/text.h>
+#include <intuition/gadgetclass.h>
+#include <intuition/imageclass.h>
+#include <intuition/icclass.h>
+static UBYTE classIcclass[] = ICCLASS;
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <proto/intuition.h>
@@ -58,19 +63,19 @@
 static const struct TagItem arrowinc_to_prop [] =
 {
     {GA_ID              , ASLSC_Inc     },
-    {TAG_DONE                           }
+    { TAG_DONE, 0 }
 };
 
 static const struct TagItem arrowdec_to_prop [] =
 {
     {GA_ID              , ASLSC_Dec     },
-    {TAG_DONE                           }
+    { TAG_DONE, 0 }
 };
 
 static const struct TagItem prop_to_lv [] =
 {
     {PGA_Top            , ASLLV_TopPixel},
-    {TAG_DONE                           }
+    { TAG_DONE, 0 }
 };
 
 static const struct TagItem lv_to_prop [] =
@@ -79,7 +84,7 @@ static const struct TagItem lv_to_prop [] =
     {ASLLV_TotalPixels  , PGA_Total         },
     {ASLLV_VisiblePixels, PGA_Visible       },
     {ASLLV_DeltaFactor  , ASLSC_DeltaFactor },
-    {TAG_DONE                               }
+    { TAG_DONE, 0 }
 
 };
 
@@ -157,7 +162,7 @@ BOOL makescrollergadget(struct ScrollerGadget *scrollergad, struct LayoutData *l
             {GA_Immediate       , TRUE                          },
             {GA_Previous        , (IPTR)scrollergad->prop       },
             {GA_ID              , ID_ARROWDEC                   },
-            {TAG_DONE                                           }
+            { TAG_DONE, 0 }
         };
 
         if (flags & GFLG_RELRIGHT) arrow_tags[0].ti_Tag = GA_RelRight;
@@ -194,38 +199,38 @@ BOOL makescrollergadget(struct ScrollerGadget *scrollergad, struct LayoutData *l
                     {SYSIA_Style        , SYSISTYLE_GADTOOLS                    },
                     {IA_Width           , aw                                    },
                     {IA_Height          , ah                                    },
-                    {TAG_DONE                                                   }
+                    { TAG_DONE, 0 }
                 };
                 struct Image *im;
 
-                if ((im = NewObjectA(NULL, SYSICLASS, image_tags)))
+                if ((im = NewObjectA(NULL, AROS_STRPTR_BUFFER(SYSICLASS), image_tags)))
                 {
                     SetAttrs(scrollergad->arrow1, GA_Image, (IPTR)im,
                                                   TAG_DONE);
 
                     image_tags[0].ti_Data = (freehoriz ? RIGHTIMAGE : DOWNIMAGE);
 
-                    if ((im = NewObjectA(NULL, SYSICLASS, image_tags)))
+                    if ((im = NewObjectA(NULL, AROS_STRPTR_BUFFER(SYSICLASS), image_tags)))
                     {
                     #if USE_SAFE_NOTIFYING
                         struct TagItem ic_tags [] =
                         {
                             {ICA_MAP , (IPTR) prop_to_lv },
-                            {TAG_DONE                    }
+                            { TAG_DONE, 0 }
                         };
 
-                        if ((scrollergad->prop_ic = NewObjectA(NULL, ICCLASS, ic_tags)))
+                        if ((scrollergad->prop_ic = NewObjectA(NULL, classIcclass, ic_tags)))
                         {
                             ic_tags[0].ti_Data = (IPTR)lv_to_prop;
 
-                            if ((scrollergad->listview_ic = NewObjectA(NULL, ICCLASS, ic_tags)))
+                            if ((scrollergad->listview_ic = NewObjectA(NULL, classIcclass, ic_tags)))
                             {
                     #endif
                                 struct TagItem set_tags [] =
                                 {
                                     {ICA_TARGET , (IPTR) scrollergad->prop      },
                                     {ICA_MAP    , (IPTR) arrowdec_to_prop       },
-                                    {TAG_DONE                                   }
+                                    { TAG_DONE, 0 }
                                 };
 
                                 SetAttrs(scrollergad->arrow2, GA_Image, (IPTR)im,
@@ -326,7 +331,7 @@ void connectscrollerandlistview(struct ScrollerGadget *scrollergad, Object *list
     struct TagItem ic_tags[] =
     {
         {ICA_TARGET     , (IPTR)listview        },
-        {TAG_DONE                               }
+        { TAG_DONE, 0 }
     };
 
     /* ICA_TARGET of prop ic is listview gadget */

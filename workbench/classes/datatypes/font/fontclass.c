@@ -5,6 +5,7 @@
 
 //#define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <graphics/displayinfo.h>
 #include <graphics/gfx.h>
@@ -325,7 +326,7 @@ STATIC PBOOL GetFont(Class *cl, Object *o, struct TagItem *attrs)
                                     struct TagItem bmTags[] = {
                                         {LBMI_BYTESPERROW, (IPTR)&bpr },
                                         {LBMI_BASEADDRESS, (IPTR)&mem },
-                                        {TAG_DONE}
+                                        {TAG_DONE, 0 }
                                     };
                                     SetDTAttrs(o, NULL, NULL,
                                             DTA_ObjName,            Title,
@@ -462,7 +463,7 @@ STATIC PBOOL GetWH(struct RastPort *rp, struct Opts *opt,
         SetFont(rp, f);
         for (J = 0; J < SCnt; J++) {
             CurStr = Strs[J];
-            W = TextLength(rp, CurStr, strlen(CurStr));                         /* Calculate len of this line */
+            W = TextLength(rp, CurStr, strlen(AROS_CSTR(CurStr)));                         /* Calculate len of this line */
             if (W > *w)                                                         /* If larger... */
                 *w = W;                                                         /* Make it new width */
             *h += f->tf_YSize;                                                  /* Add to height */
@@ -491,9 +492,9 @@ STATIC PBOOL Render(struct RastPort *rp, struct Opts *opt,
                 SetFont(rp, F);                                                 /* Make it a current font */
                 for (J = 0; J < SCnt; J++) {
                     CurStr = Strs[J];
-                    X = opt->opt_Center ? (w - TextLength(rp, CurStr, strlen(CurStr)))/2 : 0;
+                    X = opt->opt_Center ? (w - TextLength(rp, CurStr, strlen(AROS_CSTR(CurStr))))/2 : 0;
                     Move(rp, X, Y + F->tf_Baseline);
-                    Text(rp, CurStr, strlen(CurStr));
+                    Text(rp, CurStr, strlen(AROS_CSTR(CurStr)));
                     D(bug("[font.datatype] %s: rendered @ %u,%u\n", __func__, X, Y + F->tf_Baseline));
                     D(bug("[font.datatype] %s: '%s'\n", __func__, CurStr));
                     Y += F->tf_YSize;
@@ -516,7 +517,7 @@ STATIC STRPTR *PrepStrings(struct Opts *opt,
     /* Calculate number of strings */
     Cnt = 2;
     if ((Ss = opt->opt_Strings))                                                /* Strings given */
-        while (CurStr = *Ss++)                                                  /* For each string */
+        while ((CurStr = *Ss++))                                                  /* For each string */
             if (*CurStr)                                                        /* Non-empty string */
                 Cnt++;                                                          /* Increase count */
 
@@ -526,15 +527,15 @@ STATIC STRPTR *PrepStrings(struct Opts *opt,
         S2 = S1 + MAX_CHAR;
         Cnt = 0;
         if ((opt->opt_FontName) && FontName(f)) {                               /* FontName - first */
-                SNPrintf(S2, MAX_CHAR - 1, "%s %ld", FontName(f), f->tf_YSize);
+                SNPrintf(S2, MAX_CHAR - 1, AROS_CONST_STRPTR("%s %ld"), FontName(f), f->tf_YSize);
                 Strs[Cnt++] = S2;                                               /* Init strings array */
         }
         Temp = Cnt;
         if ((Ss = opt->opt_Strings))                                            /* User's strings given */
-            while (CurStr = *Ss++)                                              /* While array not filled */
+            while ((CurStr = *Ss++))                                              /* While array not filled */
                 if (*CurStr)                                                    /* Non-empty string */
                     Strs[Cnt++] = CurStr;                                       /* Fill in array */
-        if ((Cnt == 0) || !Ss && (Cnt == Temp)) {                               /* Use charset */
+        if ((Cnt == 0) || (!Ss && (Cnt == Temp))) {                               /* Use charset */
             for (I = f->tf_LoChar; I <= f->tf_HiChar; I++)
                 S1[I - f->tf_LoChar] = (I) ? (char)I : ' ';                     /* Make ASCII array */
             Strs[Cnt++] = S1;

@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
 
 #include <proto/alib.h>
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
@@ -62,7 +63,7 @@ IPTR AslString__OM_NEW(Class * cl, Object * o, struct opSet * msg)
         eg->Width    -= BORDERSTRINGSPACINGX * 2;
         eg->Height   -= BORDERSTRINGSPACINGY * 2;
 
-        data->frame = NewObjectA(NULL, FRAMEICLASS, fitags);
+        data->frame = NewObjectA(NULL, AROS_STRPTR_BUFFER(FRAMEICLASS), fitags);
         if (!data->frame)
         {
             CoerceMethod(cl, (Object *)eg, OM_DISPOSE);
@@ -103,7 +104,7 @@ IPTR AslString__GM_RENDER(Class *cl, struct Gadget *g, struct gpRender *msg)
         {
             {IA_Width   , 0     },
             {IA_Height  , 0     },
-            {TAG_DONE           }
+            { TAG_DONE, 0 }
         };
         WORD x, y, w, h;
 

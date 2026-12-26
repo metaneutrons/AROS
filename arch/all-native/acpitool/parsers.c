@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 1995-2014, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <ctype.h>
+#include <aros/text.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -124,18 +125,18 @@ static void parse_addr(const char *desc, const ACPI_GENERIC_ADDRESS *addr, void 
     }
 
     if (addr->SpaceId == ACPI_ADR_SPACE_FIXED_HARDWARE)
-        space = _(MSG_SPACE_FIXED);
+        space = AROS_CSTR(_(MSG_SPACE_FIXED));
     else if (addr->SpaceId >= 0x80)
-        space = _(MSG_SPACE_OEM);
+        space = AROS_CSTR(_(MSG_SPACE_OEM));
     else
     {
         space = decode_enum(addr->SpaceId, spaces);
     }
 
     if (space)
-        snprintf(p, len, _(MSG_FMT_KNOWN_SPACE), space);
+        snprintf(p, len, AROS_CSTR(_(MSG_FMT_KNOWN_SPACE)), space);
     else
-        snprintf(p, len, _(MSG_FMT_UNKNOWN_SPACE), addr->SpaceId);
+        snprintf(p, len, AROS_CSTR(_(MSG_FMT_UNKNOWN_SPACE)), addr->SpaceId);
 
     cb(buf);
 }
@@ -270,7 +271,7 @@ static void fadt_parser(const ACPI_TABLE_HEADER *header, void (*cb)(const char *
     header_parser(&fadt->Header, cb);
     cb("");
     
-    parse_enum(_(MSG_PM_PROFILE), fadt->PreferredProfile, Profiles, cb);
+    parse_enum(AROS_CSTR(_(MSG_PM_PROFILE)), fadt->PreferredProfile, Profiles, cb);
 
     MakeString(cb, "%s: %d", _(MSG_SCI_INT), fadt->SciInterrupt);
     MakeString(cb, "%s: 0x%08X", _(MSG_SMI_CMD), fadt->SmiCommand);
@@ -302,7 +303,7 @@ static void fadt_parser(const ACPI_TABLE_HEADER *header, void (*cb)(const char *
     if (fadt->Header.Length < offsetof(ACPI_TABLE_FADT, ResetRegister))
         return;
 
-    parse_addr(_(MSG_RESET_REG), &fadt->ResetRegister, cb);
+    parse_addr(AROS_CSTR(_(MSG_RESET_REG)), &fadt->ResetRegister, cb);
     MakeString(cb, "%s: 0x%02X", _(MSG_RESET_VAL), fadt->ResetValue);
 }
 
@@ -326,8 +327,8 @@ static const char *irq_trigger[] =
 
 static inline void parse_int_flags(UINT16 flags, void (*cb)(const char *))
 {
-    parse_enum(_(MSG_POLARITY), flags & 3, irq_polarity, cb);
-    parse_enum(_(MSG_TRIGGER), (flags >> 2) & 3, irq_trigger, cb);
+    parse_enum(AROS_CSTR(_(MSG_POLARITY)), flags & 3, irq_polarity, cb);
+    parse_enum(AROS_CSTR(_(MSG_TRIGGER)), (flags >> 2) & 3, irq_trigger, cb);
 }
 
 static const char *srcovr_buses[] =
@@ -389,7 +390,7 @@ AROS_UFH3(static void, madt_entry_parser,
         srcovr = (ACPI_MADT_INTERRUPT_OVERRIDE *)entry;
 
         MakeString(cb, "%s:", _(MSG_INT_SRC_OVR));
-        parse_enum(_(MSG_BUS), srcovr->Bus, srcovr_buses, cb);
+        parse_enum(AROS_CSTR(_(MSG_BUS)), srcovr->Bus, srcovr_buses, cb);
         MakeString(cb, "  %s: %u", _(MSG_BUS_IRQ), srcovr->SourceIrq);
         MakeString(cb, "  %s: %u", _(MSG_GLOBAL_IRQ), srcovr->GlobalIrq);
         parse_int_flags(srcovr->IntiFlags, cb);
@@ -444,7 +445,7 @@ AROS_UFH3(static void, madt_entry_parser,
 
         MakeString(cb, "%s:", _(MSG_PLAT_INT_SRC));
         parse_int_flags(intsrc->IntiFlags, cb);
-        parse_enum(_(MSG_PLAT_INT_TYPE), intsrc->Type, int_types, cb);
+        parse_enum(AROS_CSTR(_(MSG_PLAT_INT_TYPE)), intsrc->Type, int_types, cb);
         MakeString(cb, "  %s: 0x%02X", _(MSG_DEST_LSAPIC_ID), intsrc->Id);
         MakeString(cb, "  %s: 0x%02X", _(MSG_DEST_EID), intsrc->Eid);
         MakeString(cb, "  %s: 0x%02X", _(MSG_IOSAPIC_VECTOR), intsrc->IoSapicVector);
@@ -476,7 +477,7 @@ AROS_UFH3(static void, madt_entry_parser,
         break;
 
     default:
-        MakeString(cb, _(MSG_UNKNOWN_ENTRY), entry->Type, entry->Length);
+        MakeString(cb, AROS_CSTR(_(MSG_UNKNOWN_ENTRY)), entry->Type, entry->Length);
         break;
     }
 
@@ -563,10 +564,10 @@ static void hpet_parser(const ACPI_TABLE_HEADER *header, void (*cb)(const char *
     MakeString(cb, "%s: %s", _(MSG_LEGACY_REPLACEMENT), FLAG_VAL(hpet->Id & HPET_LEGACY_REPLACEMENT));
     MakeString(cb, "%s: 0x%04X", _(MSG_PCI_VENDOR),
                (hpet->Id & HPET_PCI_VENDOR_MASK) >> HPET_PCI_VENDOR_SHIFT);
-    parse_addr(_(MSG_BASE_ADDRESS), &hpet->Address, cb);
+    parse_addr(AROS_CSTR(_(MSG_BASE_ADDRESS)), &hpet->Address, cb);
     MakeString(cb, "%s: %u", _(MSG_NUMBER), hpet->Sequence);
     MakeString(cb, "%s: %u", _(MSG_MIN_TICK), hpet->MinimumTick);
-    parse_enum(_(MSG_PAGE_PROTECT), hpet->Flags & HPET_PAGE_PROTECT_MASK,
+    parse_enum(AROS_CSTR(_(MSG_PAGE_PROTECT)), hpet->Flags & HPET_PAGE_PROTECT_MASK,
                hpet_protect, cb);
     MakeString(cb, "%s: 0x%02X", _(MSG_OEM_ATTRS), hpet->Flags >> HPET_OEM_ATTR_SHIFT);
 }
@@ -588,8 +589,8 @@ static void ecdt_parser(const ACPI_TABLE_HEADER *header, void (*cb)(const char *
     header_parser(&ecdt->Header, cb);
     cb("");
 
-    parse_addr(_(MSG_CMD_REG), &ecdt->Control, cb);
-    parse_addr(_(MSG_DATA_REG), &ecdt->Data, cb);
+    parse_addr(AROS_CSTR(_(MSG_CMD_REG)), &ecdt->Control, cb);
+    parse_addr(AROS_CSTR(_(MSG_DATA_REG)), &ecdt->Data, cb);
     MakeString(cb, "%s: 0x%08X", _(MSG_UID), ecdt->Uid);
     MakeString(cb, "%s: %u", _(MSG_SCI_GPE_BIT), ecdt->Gpe);
     MakeString(cb, "%s: %s", _(MSG_NAMESPACE_ID), ecdt->Id);

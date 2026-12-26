@@ -29,6 +29,7 @@
  */
 
 #include <conf.h>
+#include <aros/text.h>
 
 #include <exec/lists.h>
 #include <proto/exec.h>
@@ -584,7 +585,7 @@ host_done:
             }
         }
         /* the number, cut to the buffer as snprintf() would */
-        cs.CS_Buffer = servicename;
+        cs.CS_Buffer = AROS_STRPTR_BUFFER(servicename);
         cs.CS_Length = servicelen;
         cs.CS_CurChr = 0;
         (void)csprintf(&cs, "%lu", (unsigned long)ntohs(port));

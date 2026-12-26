@@ -22,6 +22,7 @@
 */
 
 #include <dos/dos.h>
+#include <aros/text.h>
 #include <dos/dosextens.h>
 #include <exec/memory.h>
 #include <proto/dos.h>
@@ -237,7 +238,7 @@ static LONG count_root(void)
 
 static BOOL mount(void)
 {
-    return run("Mount " VOLUME " FROM " MOUNTLIST) == 0 && exists(VOLUME);
+    return run(AROS_CONST_STRPTR("Mount " VOLUME " FROM " MOUNTLIST)) == 0 && exists(AROS_CONST_STRPTR(VOLUME));
 }
 
 static int test(void);
@@ -261,7 +262,7 @@ static int test(void)
     LONG fails = 0, i;
     BPTR lock;
 
-    if (exists(VOLUME) || exists("FDSK:"))
+    if (exists(AROS_CONST_STRPTR(VOLUME)) || exists(AROS_CONST_STRPTR("FDSK:")))
     {
         printf("FAIL: " VOLUME " or FDSK: already exists; remove it first\n");
         return RETURN_FAIL;
@@ -272,14 +273,14 @@ static int test(void)
     if (!write_image() || !write_mountlist())
     {
         printf("FAIL: cannot write the image to " DIR " (needs about 41 MB)\n");
-        run("Delete " DIR " ALL QUIET");
+        run(AROS_CONST_STRPTR("Delete " DIR " ALL QUIET"));
         return RETURN_FAIL;
     }
-    if (run("Assign FDSK: " DIR) != 0 || run("Mount " VOLUME " FROM " MOUNTLIST) != 0 || !exists(VOLUME))
+    if (run(AROS_CONST_STRPTR("Assign FDSK: " DIR)) != 0 || run(AROS_CONST_STRPTR("Mount " VOLUME " FROM " MOUNTLIST)) != 0 || !exists(AROS_CONST_STRPTR(VOLUME)))
     {
         printf("FAIL: cannot mount " VOLUME " through fdsk.device\n");
-        run("Assign FDSK: REMOVE");
-        run("Delete " DIR " ALL QUIET");
+        run(AROS_CONST_STRPTR("Assign FDSK: REMOVE"));
+        run(AROS_CONST_STRPTR("Delete " DIR " ALL QUIET"));
         return RETURN_FAIL;
     }
 
@@ -327,18 +328,18 @@ static int test(void)
     /* Check what was written, not the handler's cache: inhibit and stop
        the handler, which must write its cache first, and mount again */
     unmount();
-    run("Assign " VOLUME " DISMOUNT");
+    run(AROS_CONST_STRPTR("Assign " VOLUME " DISMOUNT"));
     if (!mount())
     {
         printf("FAIL: cannot mount " VOLUME " again\n");
-        run("Assign FDSK: REMOVE");
-        run("Delete " DIR " ALL QUIET");
+        run(AROS_CONST_STRPTR("Assign FDSK: REMOVE"));
+        run(AROS_CONST_STRPTR("Delete " DIR " ALL QUIET"));
         return RETURN_FAIL;
     }
     for (i = 1; i <= LONGNAMES; i++)
     {
         snprintf(name, sizeof(name), LONGNAME, (long)i);
-        if (!exists(name))
+        if (!exists(AROS_CONST_STRPTR(name)))
         {
             printf("FAIL: %s not found\n", name);
             fails++;
@@ -353,22 +354,22 @@ static int test(void)
     for (i = 1; i <= ENTRIES; i++)
     {
         snprintf(name, sizeof(name), VOLUME "F%02ld.TXT", (long)i);
-        if (!exists(name))
+        if (!exists(AROS_CONST_STRPTR(name)))
         {
             printf("FAIL: %s is gone\n", name);
             fails++;
         }
     }
-    if (!exists(VOLUME "NEWDIR") || !exists(VOLUME "N20.TXT"))
+    if (!exists(AROS_CONST_STRPTR(VOLUME "NEWDIR")) || !exists(AROS_CONST_STRPTR(VOLUME "N20.TXT")))
     {
         printf("FAIL: new entries not found\n");
         fails++;
     }
 
     unmount();
-    run("Assign " VOLUME " DISMOUNT");
-    run("Assign FDSK: REMOVE");
-    if (run("Delete " DIR " ALL QUIET") != 0)
+    run(AROS_CONST_STRPTR("Assign " VOLUME " DISMOUNT"));
+    run(AROS_CONST_STRPTR("Assign FDSK: REMOVE"));
+    if (run(AROS_CONST_STRPTR("Delete " DIR " ALL QUIET")) != 0)
         printf("NOTE: could not delete " DIR "\n");
 
     printf("%s\n", fails ? "FAIL" : "PASS");

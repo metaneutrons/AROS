@@ -1183,7 +1183,7 @@ void parse_client_lease_statement (cfile, is_static)
 	   we put it on the list of leases for this interface which are
 	   still valid but no longer active. */
 	if (client -> active) {
-		if (client -> active -> expiry < cur_time)
+		if ((unsigned int)(client -> active -> expiry) < cur_time)
 			destroy_client_lease (client -> active);
 		else if (client -> active -> address.len ==
 			 lease -> address.len &&
@@ -2238,7 +2238,7 @@ void parse_reject_statement (cfile, config)
 	const char *val;
 	struct iaddrmatch match;
 	struct iaddrmatchlist *list;
-	int i;
+	unsigned int i;
 
 	do {
 		if (!parse_ip_addr_with_subnet (cfile, &match)) {

@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2007, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #define DEBUG 0
@@ -113,11 +113,11 @@
             /* Do we have a match ? */
             if
             (
-                (lci_node->lci_Type   == type )
+                (lci_node->lci_Type   == (unsigned int)(type) )
             &&
-                (lci_node->lci_ID     == id   )
+                (lci_node->lci_ID     == (unsigned int)(id)   )
             &&
-                (lci_node->lci_Ident  == ident)
+                (lci_node->lci_Ident  == (unsigned int)(ident))
             )
                 ReturnPtr ("FindLocalItem",struct LocalContextItem *,lci_node);
 

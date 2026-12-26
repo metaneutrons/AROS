@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2021, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
  */
 
 #include <aros/debug.h>
@@ -33,7 +33,7 @@ LONG convertBackTicks(ShellState *ss, Buffer *in, Buffer *out, BOOL *quoted)
     ess.ss_SysBase = SysBase;
     ess.cliNumber = ss->cliNumber;
 
-    for (++in->cur; in->cur < n; p = c)
+    for (++in->cur; (long long)(in->cur) < n; p = c)
     {
         c = in->buf[in->cur];
 

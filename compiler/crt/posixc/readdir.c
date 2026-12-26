@@ -5,6 +5,7 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <dos/dos.h>
 #include <proto/dos.h>
@@ -132,7 +133,7 @@
                     continue;
             }
           
-            strncpy(dir->ent.d_name, name, max);
+            strncpy(dir->ent.d_name, AROS_CSTR(name), max);
             dir->ent.d_name[max] = '\0';    /* ensure NUL-termination */
             dir->ent.d_reclen = strnlen(dir->ent.d_name, max);
 

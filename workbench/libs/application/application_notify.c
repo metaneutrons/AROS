@@ -5,6 +5,7 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 #include <exec/memory.h>
 #include <dos/dostags.h>
 #include <proto/exec.h>
@@ -20,8 +21,8 @@
 static void ntf_Copy(STRPTR dst, CONST_STRPTR src, ULONG size)
 {
     if (!src)
-        src = "";
-    strncpy(dst, src, size - 1);
+        src = AROS_CONST_STRPTR("");
+    strncpy(AROS_CHAR_BUFFER(dst), AROS_CSTR(src), size - 1);
     dst[size - 1] = '\0';
 }
 

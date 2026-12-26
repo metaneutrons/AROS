@@ -267,8 +267,8 @@ IPTR Radio__OM_SET(struct IClass *cl, Object *obj, struct opSet *msg)
         case MUIA_Radio_Active:
             D(bug("Radio_Set(%p) MUIA_Radio_Active %ld\n",
                     obj, tag->ti_Data));
-            if (tag->ti_Data >= 0 && tag->ti_Data < data->entries_num &&
-                tag->ti_Data != data->entries_active)
+            if (data->entries_num > 0 && tag->ti_Data < (IPTR)data->entries_num &&
+                tag->ti_Data != (unsigned long)(data->entries_active))
             {
                 DoMethod(data->buttons[data->entries_active],
                     MUIM_NoNotifySet, MUIA_Selected, FALSE);

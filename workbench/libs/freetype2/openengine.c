@@ -3,6 +3,7 @@
  * Richard Griffith and the type1.library by Amish S. Dave
  */
 #include "ftglyphengine.h"
+#include <aros/text.h>
 
 #include <aros/debug.h>
 #include <aros/symbolsets.h>
@@ -12,7 +13,7 @@
 
 #include LC_LIBDEFS_FILE
 
-static const UBYTE *EngineName = "freetype2";
+static const UBYTE *EngineName = AROS_CONST_STRPTR("freetype2");
 
 AROS_LH0(struct GlyphEngine *, OpenEngine,
          LIBBASETYPEPTR, LIBBASE, 5, FreeType2
@@ -26,7 +27,7 @@ AROS_LH0(struct GlyphEngine *, OpenEngine,
 
     if ((ge = AllocGE()) != NULL) {
         ge->gle_Library = (struct Library *)LIBBASE;
-        ge->gle_Name = (UBYTE *)EngineName;
+        ge->gle_Name = AROS_CHAR_BUFFER((UBYTE *)EngineName);
     }
 
     D(bug(" returning 0x%p\n", ge));

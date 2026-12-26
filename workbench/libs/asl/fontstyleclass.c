@@ -1,8 +1,14 @@
 /*
-    Copyright (C) 1995-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <proto/alib.h>
+#include <aros/text.h>
+
+static UBYTE textB[] = "B";
+static UBYTE textI[] = "I";
+static UBYTE textU[] = "U";
+
 #include <proto/exec.h>
 #include <proto/utility.h>
 #include <proto/intuition.h>
@@ -60,7 +66,7 @@ IPTR AslFontStyle__OM_NEW(Class * cl, Object * o, struct opSet * msg)
     {
         data = INST_DATA(cl, o);
 
-        data->frame = NewObjectA(NULL, FRAMEICLASS, fitags);
+        data->frame = NewObjectA(NULL, AROS_STRPTR_BUFFER(FRAMEICLASS), fitags);
 
         data->style = GetTagData(ASLFS_Style, FS_NORMAL, msg->ops_AttrList);
 
@@ -72,9 +78,9 @@ IPTR AslFontStyle__OM_NEW(Class * cl, Object * o, struct opSet * msg)
         }
         else
         {
-            data->text[0] = "B";
-            data->text[1] = "I";
-            data->text[2] = "U";
+            data->text[0] = textB;
+            data->text[1] = textI;
+            data->text[2] = textU;
         }
 
     } /* if (o) */
@@ -212,13 +218,13 @@ IPTR AslFontStyle__GM_RENDER(Class *cl, struct Gadget *g, struct gpRender *msg)
         SetAPen(rp, msg->gpr_GInfo->gi_DrInfo->dri_Pens[set ? HIGHLIGHTTEXTPEN : TEXTPEN]);
         SetDrMd(rp, JAM1);
 
-        TextExtent(rp, data->text[i], strlen(data->text[i]), &te);
+        TextExtent(rp, data->text[i], strlen(AROS_CSTR(data->text[i])), &te);
         w = te.te_Extent.MaxX - te.te_Extent.MinX + 1;
 
         Move(rp,
              x + (sw - w) / 2 - te.te_Extent.MinX,
              y + (h - rp->TxHeight) / 2 + rp->TxBaseline);
-        Text(rp, data->text[i], strlen(data->text[i]));
+        Text(rp, data->text[i], strlen(AROS_CSTR(data->text[i])));
 
         x += sw;
     }

@@ -5,6 +5,7 @@
 
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/intuition.h>
 #include <proto/muimaster.h>
@@ -171,7 +172,7 @@ static char *BuildAppInfo(struct IClass *cl, Object *obj)
         if (data->build)
         {
             appendExpandStr(&data->appInfo, "\n");
-            appendExpandStr(&data->appInfo, data->build);
+            appendExpandStr(&data->appInfo, AROS_CSTR(data->build));
         }
         appendExpandStr(&data->appInfo, "\n");
     }
@@ -194,7 +195,7 @@ static char *BuildAppInfo(struct IClass *cl, Object *obj)
 static char *ParseCredits(struct IClass *cl, Object *obj)
 {
     struct Data *data = INST_DATA(cl, obj);
-    const char *credits = data->credits;
+    const char *credits = AROS_CSTR(data->credits);
     char c[2];
     enum { ps_Text, ps_Placeholder } state;
 
@@ -640,13 +641,13 @@ static Object *BuildLogo(struct IClass *cl, Object *obj)
             case 'D':
                 {
                     // try to get the program name the simple way first
-                    if(GetProgramName(data->progName, sizeof(data->progName)) == DOSFALSE)
+                    if(GetProgramName(AROS_STRPTR_BUFFER(data->progName), sizeof(data->progName)) == DOSFALSE)
                     {
                         // no CLI structure, construct the name as "PROGDIR:<task name>"
                         struct Task *me = FindTask(NULL);
 
                         strlcpy(data->progName, "PROGDIR:", sizeof(data->progName));
-                        AddPart(data->progName, me->tc_Node.ln_Name, sizeof(data->progName));
+                        AddPart(AROS_STRPTR_BUFFER(data->progName), me->tc_Node.ln_Name, sizeof(data->progName));
                     }
                     else if(strnicmp(data->progName, "APPDIR:", 7) == 0)
                     {
@@ -654,7 +655,7 @@ static Object *BuildLogo(struct IClass *cl, Object *obj)
 
                         // an APPDIR: path, construct the name as "PROGDIR:<file part of app path>"
                         strlcpy(tempPath, "PROGDIR:", sizeof(tempPath));
-                        AddPart(tempPath, FilePart(data->progName), sizeof(tempPath));
+                        AddPart(AROS_STRPTR_BUFFER(tempPath), FilePart(data->progName), sizeof(tempPath));
                         strlcpy(data->progName, tempPath, sizeof(data->progName));
                     }
 

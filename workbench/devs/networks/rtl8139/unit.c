@@ -20,6 +20,7 @@
 */
 
 #include <string.h>
+#include <aros/text.h>
 
 #include <exec/types.h>
 #include <exec/resident.h>
@@ -1045,12 +1046,12 @@ RTLD(bug("[%s] CreateUnit:   PCI_BaseMem @ 0x%p\n", unit->rtl8139u_name, unit->r
 					unit->rtl8139u_touthandler.is_Data = unit;
 
 					unit->rtl8139u_rx_int.is_Node.ln_Type = NT_INTERRUPT;
-					unit->rtl8139u_rx_int.is_Node.ln_Name = unit->rtl8139u_name;
+					unit->rtl8139u_rx_int.is_Node.ln_Name = AROS_CHAR_BUFFER(unit->rtl8139u_name);
 					//unit->rtl8139u_rx_int.is_Code = RTL8139_RX_IntF;
 					unit->rtl8139u_rx_int.is_Data = unit;
 
 					unit->rtl8139u_tx_int.is_Node.ln_Type = NT_INTERRUPT;
-					unit->rtl8139u_tx_int.is_Node.ln_Name = unit->rtl8139u_name;
+					unit->rtl8139u_tx_int.is_Node.ln_Name = AROS_CHAR_BUFFER(unit->rtl8139u_name);
 					unit->rtl8139u_tx_int.is_Code = (VOID_FUNC)RTL8139_TX_IntF;
 					unit->rtl8139u_tx_int.is_Data = unit;
 

@@ -163,12 +163,12 @@ ip_sysctl_dad_count(const struct netvar *nv, void *oldp, size_t *oldlenp,
 
 static const struct netvar ip_netvars[] = {
     { "ipstat",          &ipstat,          sizeof(ipstat),   NVT_STATS, PF_INET, IPPROTO_IP, IPCTL_STATS },
-    { "icmpstat",        &icmpstat,        sizeof(icmpstat), NVT_STATS },
+    { "icmpstat",        &icmpstat,        sizeof(icmpstat), NVT_STATS, .nv_family = 0 },
     { "ipforwarding",    &ipforwarding,    sizeof(int),      NVT_INT,   PF_INET, IPPROTO_IP, IPCTL_FORWARDING },
     { "ipsendredirects", &ipsendredirects, sizeof(int),      NVT_INT,   PF_INET, IPPROTO_IP, IPCTL_SENDREDIRECTS },
-    { "ipprintfs",       &ipprintfs,       sizeof(int),      NVT_INT },
-    { "icmpprintfs",     &icmpprintfs,     sizeof(int),      NVT_INT },
-    { "useloopback",     &useloopback,     sizeof(int),      NVT_INT },
+    { "ipprintfs",       &ipprintfs,       sizeof(int),      NVT_INT, .nv_family = 0 },
+    { "icmpprintfs",     &icmpprintfs,     sizeof(int),      NVT_INT, .nv_family = 0 },
+    { "useloopback",     &useloopback,     sizeof(int),      NVT_INT, .nv_family = 0 },
     { "ip_dad_count",    (void *)ip_sysctl_dad_count, 0,     NVT_SYSCTL, PF_INET, IPPROTO_IP, IPCTL_DAD_COUNT },
     /* net.inet.tcp.mssdflt is IPv4's default MSS: IPv4's variable, under
      * the name it has always had */
@@ -269,7 +269,7 @@ ip_init()
 #endif
 }
 
-struct	sockaddr_in ipaddr = { sizeof(ipaddr), AF_INET };
+struct	sockaddr_in ipaddr = { sizeof(ipaddr), AF_INET, .sin_port = 0 };
 struct	route ipforward_rt = { 0 };
 
 /*
@@ -409,14 +409,14 @@ next:
     if(in_ifaddr == NULL)
         goto bad;
     ipstat.ips_total++;
-    if(m->m_len < sizeof(struct ip) &&
+    if(m->m_len < (int)(sizeof(struct ip)) &&
             (m = m_pullup(m, sizeof(struct ip))) == 0) {
         ipstat.ips_toosmall++;
         goto next;
     }
     ip = mtod(m, struct ip *);
     hlen = ip->ip_hl << 2;
-    if(hlen < sizeof(struct ip)) {	/* minimum header length */
+    if(hlen < (int)(sizeof(struct ip))) {	/* minimum header length */
         ipstat.ips_badhlen++;
         goto bad;
     }
@@ -485,7 +485,7 @@ next:
      * to be sent and the original packet to be freed).
      */
     ip_nhops = 0;		/* for source routed packets */
-    if(hlen > sizeof(struct ip) && ip_dooptions(m))
+    if(hlen > (int)(sizeof(struct ip)) && ip_dooptions(m))
         goto next;
 
     /*
@@ -981,7 +981,7 @@ struct mbuf *m;
                 break;
             }
             off--;			/* 0 origin */
-            if(off > optlen - sizeof(struct in_addr)) {
+            if((unsigned long)off > optlen - sizeof(struct in_addr)) {
                 /*
                  * End of source route.  Should be for us.
                  */
@@ -1021,7 +1021,7 @@ struct mbuf *m;
              * If no space remains, ignore.
              */
             off--;			/* 0 origin */
-            if(off > optlen - sizeof(struct in_addr))
+            if((unsigned long)off > optlen - sizeof(struct in_addr))
                 break;
             ipaddr.sin_addr = ip->ip_dst;
             /*

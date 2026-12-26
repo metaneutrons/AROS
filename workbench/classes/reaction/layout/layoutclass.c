@@ -6,6 +6,10 @@
 #define DEBUG 0
 
 #include <proto/exec.h>
+#include <aros/text.h>
+
+static UBYTE textBevelImage[] = "bevel.image";
+
 #include <proto/intuition.h>
 #include <proto/utility.h>
 #include <proto/graphics.h>
@@ -987,7 +991,7 @@ IPTR Layout__GM_RENDER(Class *cl, Object *o, struct gpRender *msg)
         {
             if (!data->ld_BevelImage)
             {
-                data->ld_BevelImage = NewObject(NULL, "bevel.image",
+                data->ld_BevelImage = NewObject(NULL, textBevelImage,
                     BEVEL_Style, data->ld_BevelStyle,
                     BEVEL_Transparent, TRUE,
                     data->ld_Label ? BEVEL_Label : TAG_IGNORE,

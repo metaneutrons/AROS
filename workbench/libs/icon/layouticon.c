@@ -78,7 +78,8 @@ static void ScaleRect(ULONG *Target, const ULONG *Source, int SrcWidth, int SrcH
     struct DrawInfo *dri;
     struct ColorMap *cm;
     BOOL ret;
-    int i, j;
+    int i;
+    ULONG j;
     const ULONG bflags = BMF_CLEAR;
     ni = GetNativeIcon(icon, LB(IconBase));
     if (!ni)
@@ -362,7 +363,7 @@ static void ScaleRect(ULONG *Target, const ULONG *Source, int SrcWidth, int SrcH
         /* Synthesize a bitmask for transparentcolor icons */
         D(bug("[%s] TransparentColor %d\n", __func__, image->TransparentColor));
         if (image->TransparentColor >= 0) {
-            int x, y;
+            ULONG x, y;
             UBYTE *row;
             CONST UBYTE *img;
             UWORD bpr = image->BitMap->BytesPerRow;

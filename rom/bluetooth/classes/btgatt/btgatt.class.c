@@ -15,10 +15,14 @@
  */
 
 #include "debug.h"
+#include <aros/text.h>
+
+static UBYTE textGattServerServicesOfferedToConnectingLeD[] = "GATT server: services offered to connecting LE devices";
+
 
 #include "btgatt.h"
 
-static const STRPTR libname = MOD_NAME_STRING;
+static const STRPTR libname = AROS_STRPTR_BUFFER(MOD_NAME_STRING);
 
 #define UtilityBase nh->nh_UtilityBase
 
@@ -362,7 +366,7 @@ AROS_LH3(LONG, btcGetAttrsA,
             }
             if((ti = FindTagItem(BCCA_Description, tags)))
             {
-                *((STRPTR *) ti->ti_Data) = "GATT server: services offered to connecting LE devices";
+                *((STRPTR *) ti->ti_Data) = textGattServerServicesOfferedToConnectingLeD;
                 count++;
             }
             if((ti = FindTagItem(BCCA_HasClassCfgGUI, tags)))
@@ -531,7 +535,7 @@ static BOOL bOpenCfgWindow(struct BTGattBase *nh)
     Forbid();
     if(!nh->nh_GUITask)
     {
-        if((nh->nh_GUITask = btSpawnSubTask(MOD_NAME_STRING " GUI", bGUITask, nh)))
+        if((nh->nh_GUITask = btSpawnSubTask(AROS_STRPTR_BUFFER(MOD_NAME_STRING " GUI"), bGUITask, nh)))
         {
             ret = TRUE;
         }
@@ -648,7 +652,7 @@ static void bFillList(struct BTGattBase *nh)
             ge->ge_Name[sizeof(ge->ge_Name) - 1] = 0;
             strncpy(ge->ge_Owner, owner ? (char *) owner : "", sizeof(ge->ge_Owner) - 1);
             ge->ge_Owner[sizeof(ge->ge_Owner) - 1] = 0;
-            btSafeRawDoFmt((STRPTR) ge->ge_Chars, sizeof(ge->ge_Chars), "%ld", (ULONG) numchars);
+            btSafeRawDoFmt((STRPTR) ge->ge_Chars, sizeof(ge->ge_Chars), AROS_CONST_STRPTR("%ld"), (ULONG) numchars);
             bUUIDString(nh, ge->ge_UUID, uuid16, ge->ge_Key);
             DoMethod(nh->nh_ListObj, MUIM_List_InsertSingle, ge, MUIV_List_Insert_Bottom);
             num++;
@@ -882,7 +886,7 @@ AROS_UFH0(void, bGUITask)
                     DoMethod(nh->nh_ListObj, MUIM_List_GetEntry, MUIV_List_GetEntry_Active, &ge);
                     if(ge && !ge->ge_Mandatory)
                     {
-                        if(retid == ID_OFFER)
+                        if((unsigned int)(retid) == ID_OFFER)
                         {
                             get(nh->nh_OfferObj, MUIA_Selected, &sel);
                         } else {
@@ -908,7 +912,7 @@ AROS_UFH0(void, bGUITask)
                     Forbid();
                     CopyMem(&nh->nh_GUICfg, &nh->nh_Cfg, sizeof(struct BTGattCfg));
                     Permit();
-                    bStoreClassConfig(nh, BluetoothBase, retid == ID_DEF_CONFIG);
+                    bStoreClassConfig(nh, BluetoothBase, (unsigned int)(retid) == ID_DEF_CONFIG);
                     bApplyPolicy(nh, BluetoothBase);
                     retid = MUIV_Application_ReturnID_Quit;
                     break;
@@ -918,7 +922,7 @@ AROS_UFH0(void, bGUITask)
                     MUI_RequestA(nh->nh_App, nh->nh_MainWindow, 0, NULL, "OK", VERSION_STRING, NULL);
                     break;
             }
-            if(retid == MUIV_Application_ReturnID_Quit)
+            if((unsigned int)(retid) == MUIV_Application_ReturnID_Quit)
             {
                 break;
             }

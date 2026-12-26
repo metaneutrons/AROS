@@ -25,6 +25,7 @@
  */
 
 #include <drm/amdgpu_drm.h>
+#include <aros/text.h>
 #include "amdgpu.h"
 #include "amdgpu_atombios.h"
 #include "amdgpu_atomfirmware.h"
@@ -1843,7 +1844,7 @@ static umode_t amdgpu_vbios_version_attrs_is_visible(struct kobject *kobj,
 	struct amdgpu_device *adev = drm_to_adev(ddev);
 	struct atom_context *ctx = adev->mode_info.atom_context;
 
-	if (attr == &dev_attr_vbios_build.attr && !strlen(ctx->build_num))
+	if (attr == &dev_attr_vbios_build.attr && !strlen(AROS_CSTR(ctx->build_num)))
 		return 0;
 
 	return attr->mode;

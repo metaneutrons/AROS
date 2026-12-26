@@ -47,12 +47,12 @@ int ReadRow (struct IFFHandle * iff,
     {
 	if (!Compression)
 	{
-	    for (x=0; x<Width; x++)
+	    for (x=0; (unsigned int)(x)<Width; x++)
 		planes[i][x] = GetByte (iff);
 	}
 	else
 	{
-	    for (x=0; x<Width; )
+	    for (x=0; (unsigned int)(x)<Width; )
 	    {
 		c = GetByte (iff);
 
@@ -106,7 +106,7 @@ int ReadILBM (struct IFFHandle * iff,
     for ( ; t<MAX_PLANES; t++)
 	planes[t] = NULL;
 
-    for (row=0; row<Height; row++)
+    for (row=0; (unsigned int)(row)<Height; row++)
     {
 	if (!ReadRow (iff, planes, Width, Depth, Compression, masking))
 	{
@@ -120,7 +120,7 @@ int ReadILBM (struct IFFHandle * iff,
 
 	Move (rp, 0, row);
 
-	for (x=0; x<Width; x++)
+	for (x=0; (unsigned int)(x)<Width; x++)
 	{
 	    bit = 0x80 >> (x & 7);
 	    byte = x / 8;

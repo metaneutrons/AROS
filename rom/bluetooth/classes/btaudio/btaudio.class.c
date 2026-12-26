@@ -1,6 +1,13 @@
 /* Copyright (C) 2026, The AROS Development Team. All rights reserved. */
 
 #include LC_LIBDEFS_FILE
+#include <aros/text.h>
+
+static UBYTE textBtaudioClass[] = "btaudio.class";
+static UBYTE textCannotSAhiModeForSAhiDeviceUnavailableOr[] = "Cannot %s AHI mode for %s (ahi.device unavailable or mode rejected).";
+static UBYTE textAudioSinkSBoundAtLuHz[] = "Audio sink '%s' bound at %lu Hz.";
+static UBYTE textAudioSinkSReleased[] = "Audio sink %s released.";
+
 #include "btaudio.h"
 #include <exec/memory.h>
 #include <proto/ahi.h>
@@ -78,8 +85,8 @@ static BOOL bMode(struct BtaLink *unit, CONST_STRPTR label, BOOL add)
     }
     ReleaseSemaphore(&unit->modelock);
     if(BluetoothBase) {
-        if(!ok) btAddErrorMsg(RETURN_ERROR, "btaudio.class",
-            "Cannot %s AHI mode for %s (ahi.device unavailable or mode rejected).",
+        if(!ok) btAddErrorMsg(RETURN_ERROR, textBtaudioClass,
+            textCannotSAhiModeForSAhiDeviceUnavailableOr,
             add ? "add" : "remove", unit->want_address);
         CloseLibrary(BluetoothBase);
     }
@@ -102,7 +109,7 @@ void bRefreshMode(struct BtaLink *unit)
     refresh = unit->attached && !unit->binding &&
         (id == AHI_INVALID_ID || unit->mixfreq != unit->modefreq);
     ReleaseSemaphore(&unit->lock);
-    if(refresh) bMode(unit, unit->label, TRUE);
+    if(refresh) bMode(unit, AROS_CONST_STRPTR(unit->label), TRUE);
 }
 
 static struct BtaLink *bBindService(struct BTAudioClass *cls, APTR service)
@@ -129,7 +136,7 @@ static struct BtaLink *bBindService(struct BTAudioClass *cls, APTR service)
     ObtainSemaphore(&cls->lock);
     for(other = (APTR)cls->units.lh_Head; other->node.ln_Succ; other = (APTR)other->node.ln_Succ) {
         if(other->modeid != id) continue;
-        if(other->attached || other->binding || strcmp((char *)other->want_address, address)) {
+        if(other->attached || other->binding || strcmp((char *)other->want_address, AROS_CSTR(address))) {
             ReleaseSemaphore(&cls->lock);
             goto out;
         }
@@ -164,9 +171,9 @@ static struct BtaLink *bBindService(struct BTAudioClass *cls, APTR service)
     ObtainSemaphore(&unit->lock);
     unit->attached = TRUE;
     ReleaseSemaphore(&unit->lock);
-    added = bMode(unit, unit->label, TRUE);
+    added = bMode(unit, AROS_CONST_STRPTR(unit->label), TRUE);
     if(added) {
-        btAddErrorMsg(RETURN_OK, "btaudio.class", "Audio sink '%s' bound at %lu Hz.",
+        btAddErrorMsg(RETURN_OK, textBtaudioClass, textAudioSinkSBoundAtLuHz,
             unit->label, unit->mixfreq);
         goto done;
     }
@@ -197,7 +204,7 @@ static void bReleaseService(struct BTAudioClass *cls, struct BtaLink *unit)
     {
         struct Library *BluetoothBase = OpenLibrary("bluetooth.library", 1);
         if(BluetoothBase) {
-            btAddErrorMsg(RETURN_OK, "btaudio.class", "Audio sink %s released.", unit->want_address);
+            btAddErrorMsg(RETURN_OK, textBtaudioClass, textAudioSinkSReleased, unit->want_address);
             CloseLibrary(BluetoothBase);
         }
     }

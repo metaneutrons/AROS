@@ -17,6 +17,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <proto/usergroup.h>
@@ -65,7 +66,7 @@ static BOOL FileDirWritable(CONST_STRPTR file)
     BPTR lock;
     BOOL ok = TRUE;
 
-    strncpy(dir, file, sizeof(dir) - 1);
+    strncpy(dir, AROS_CSTR(file), sizeof(dir) - 1);
     dir[sizeof(dir) - 1] = '\0';
     *PathPart(dir) = '\0';
     if ((lock = Lock(dir, SHARED_LOCK)))
@@ -81,13 +82,13 @@ static BOOL NetworkDbWritable(void)
 {
     char path[256];
 
-    if (GetVar("SYS/userdb", path, sizeof(path), GVF_GLOBAL_ONLY) <= 0)
+    if (GetVar("SYS/userdb", AROS_STRPTR_BUFFER(path), sizeof(path), GVF_GLOBAL_ONLY) <= 0)
         strcpy(path, "SYS:System/Network/AROSTCP/db/passwd");
-    if (!FileDirWritable(path))
+    if (!FileDirWritable(AROS_CONST_STRPTR(path)))
         return FALSE;
-    if (GetVar("SYS/groupdb", path, sizeof(path), GVF_GLOBAL_ONLY) <= 0)
+    if (GetVar("SYS/groupdb", AROS_STRPTR_BUFFER(path), sizeof(path), GVF_GLOBAL_ONLY) <= 0)
         strcpy(path, "SYS:System/Network/AROSTCP/db/group");
-    return FileDirWritable(path);
+    return FileDirWritable(AROS_CONST_STRPTR(path));
 }
 
 /* security.library's password and configuration (group file) directories */
@@ -120,7 +121,7 @@ BOOL Acc_Init(struct AccountsState *st)
 
     memset(st, 0, sizeof(*st));
 
-    if (FindResident(SECURITYNAME) && (secBase = OpenLibrary(SECURITYNAME, 45)))
+    if (FindResident(AROS_CONST_STRPTR(SECURITYNAME)) && (secBase = OpenLibrary(SECURITYNAME, 45)))
     {
         if (secBase->lib_Version == 45 && secBase->lib_Revision < 14)
         {
@@ -138,7 +139,7 @@ BOOL Acc_Init(struct AccountsState *st)
     st->ReadOnly = !(st->Multi ? SecurityDbWritable() : NetworkDbWritable());
 
     if ((pw = getpwuid(geteuid())))
-        Copy(st->Me, pw->pw_name, sizeof(st->Me));
+        Copy(AROS_STRPTR_BUFFER(st->Me), AROS_CONST_STRPTR(pw->pw_name), sizeof(st->Me));
 
     Acc_LoadGroups(st);
     return Acc_Load(st);
@@ -179,9 +180,9 @@ static STRPTR *CopyMembers(char **from)
     s = (STRPTR)(to + n + 1);
     for (n = 0, m = from; m && *m; m++)
     {
-        strcpy(s, *m);
+        strcpy(AROS_CHAR_BUFFER(s), *m);
         to[n++] = s;
-        s += strlen(s) + 1;
+        s += strlen(AROS_CSTR(s)) + 1;
     }
     to[n] = NULL;
     return to;
@@ -227,14 +228,14 @@ void Acc_LoadGroups(struct AccountsState *st)
             n--;
             continue;
         }
-        Copy(g->Name, gr->gr_name, ACC_NAMESIZE);
+        Copy(AROS_STRPTR_BUFFER(g->Name), AROS_CONST_STRPTR(gr->gr_name), ACC_NAMESIZE);
         g->gid = gr->gr_gid;
         g->Members = CopyMembers(gr->gr_mem);
         if (gi)
         {
-            Copy(gi->GroupID, g->Name, secGROUPIDSIZE);
+            Copy(AROS_STRPTR_BUFFER(gi->GroupID), AROS_CONST_STRPTR(g->Name), secGROUPIDSIZE);
             if (secGetGroupInfo(gi, secKeyType_GroupID))
-                Copy(g->Description, gi->GroupName, ACC_TEXTSIZE);
+                Copy(AROS_STRPTR_BUFFER(g->Description), AROS_CONST_STRPTR(gi->GroupName), ACC_TEXTSIZE);
         }
     }
     endgrent();
@@ -248,14 +249,14 @@ BOOL Acc_Listed(struct GroupEntry *g, CONST_STRPTR name)
     STRPTR *m;
 
     for (m = g->Members; m && *m; m++)
-        if (!strcmp(*m, name))
+        if (!strcmp(AROS_CSTR(*m), AROS_CSTR(name)))
             return TRUE;
     return FALSE;
 }
 
 BOOL Acc_InGroup(struct GroupEntry *g, struct Account *a)
 {
-    return a->gid == g->gid || Acc_Listed(g, a->Name);
+    return a->gid == g->gid || Acc_Listed(g, AROS_CONST_STRPTR(a->Name));
 }
 
 BOOL Acc_Load(struct AccountsState *st)
@@ -287,10 +288,10 @@ BOOL Acc_Load(struct AccountsState *st)
             continue;
         a = &st->Accounts[n++];
 
-        Copy(a->Name, pw->pw_name, sizeof(a->Name));
-        Copy(a->RealName, pw->pw_gecos, sizeof(a->RealName));
-        Copy(a->Home, pw->pw_dir, sizeof(a->Home));
-        Copy(a->Shell, pw->pw_shell, sizeof(a->Shell));
+        Copy(AROS_STRPTR_BUFFER(a->Name), AROS_CONST_STRPTR(pw->pw_name), sizeof(a->Name));
+        Copy(AROS_STRPTR_BUFFER(a->RealName), AROS_CONST_STRPTR(pw->pw_gecos), sizeof(a->RealName));
+        Copy(AROS_STRPTR_BUFFER(a->Home), AROS_CONST_STRPTR(pw->pw_dir), sizeof(a->Home));
+        Copy(AROS_STRPTR_BUFFER(a->Shell), AROS_CONST_STRPTR(pw->pw_shell), sizeof(a->Shell));
         a->uid = pw->pw_uid;
         a->gid = pw->pw_gid;
         if (!st->Multi)
@@ -330,7 +331,7 @@ CONST_STRPTR Acc_GroupName(struct AccountsState *st, LONG gid)
 
     for (i = 0; i < st->NumGroups; i++)
         if (st->Groups[i].gid == gid)
-            return st->Groups[i].Name;
+            return AROS_CONST_STRPTR(st->Groups[i].Name);
     return NULL;
 }
 
@@ -472,19 +473,19 @@ LONG Acc_GroupDelete(struct AccountsState *st, CONST_STRPTR name)
  */
 static const struct { CONST_STRPTR name; LONG uid, gid; CONST_STRPTR real, home, shell; } DefUsers[] =
 {
-    { "root",     0,  0,  "Super User",       "SYS:", "shell" },
-    { "nobody",   -2, -2, "Unprivileged",     "SYS:", "cli"   },
-    { "services", 1,  1,  "Network Services", "SYS:", "cli"   },
-    { "guest",    99, 99, "Guest",            "SYS:", "cli"   },
+    { AROS_CONST_STRPTR("root"),     0,  0,  AROS_CONST_STRPTR("Super User"),       AROS_CONST_STRPTR("SYS:"), AROS_CONST_STRPTR("shell") },
+    { AROS_CONST_STRPTR("nobody"),   -2, -2, AROS_CONST_STRPTR("Unprivileged"),     AROS_CONST_STRPTR("SYS:"), AROS_CONST_STRPTR("cli")   },
+    { AROS_CONST_STRPTR("services"), 1,  1,  AROS_CONST_STRPTR("Network Services"), AROS_CONST_STRPTR("SYS:"), AROS_CONST_STRPTR("cli")   },
+    { AROS_CONST_STRPTR("guest"),    99, 99, AROS_CONST_STRPTR("Guest"),            AROS_CONST_STRPTR("SYS:"), AROS_CONST_STRPTR("cli")   },
 };
 
 static const struct { CONST_STRPTR name; LONG gid; } DefGroups[] =
 {
-    { "admin",    0   },
-    { "nobody",   -2  },
-    { "services", 1   },
-    { "guests",   99  },
-    { "users",    100 },
+    { AROS_CONST_STRPTR("admin"),    0   },
+    { AROS_CONST_STRPTR("nobody"),   -2  },
+    { AROS_CONST_STRPTR("services"), 1   },
+    { AROS_CONST_STRPTR("guests"),   99  },
+    { AROS_CONST_STRPTR("users"),    100 },
 };
 
 BOOL Acc_NeedsDefaults(struct AccountsState *st)
@@ -510,7 +511,7 @@ LONG Acc_AddDefaults(struct AccountsState *st)
         if (getpwnam((char *)DefUsers[i].name) || getpwuid((uid_t)DefUsers[i].uid))
             continue;
         if ((e = Acc_Add(st, DefUsers[i].name, DefUsers[i].uid, DefUsers[i].gid, DefUsers[i].real,
-                         DefUsers[i].home, DefUsers[i].shell, "")) ||
+                         DefUsers[i].home, DefUsers[i].shell, AROS_CONST_STRPTR(""))) ||
             (DefUsers[i].uid != 0 && (e = Acc_Lock(st, DefUsers[i].name, TRUE))))
         {
             if (!err)
@@ -551,12 +552,12 @@ BOOL Acc_ChangeMyPassword(struct AccountsState *st, CONST_STRPTR oldpwd, CONST_S
             return FALSE;
         if (pw->pw_passwd && pw->pw_passwd[0])
         {
-            if (!(c = crypt(oldpwd, pw->pw_passwd)) || strcmp(c, pw->pw_passwd))
+            if (!(c = AROS_STRPTR_BUFFER(crypt(AROS_CSTR(oldpwd), pw->pw_passwd))) || strcmp(AROS_CSTR(c), pw->pw_passwd))
                 return FALSE;
         }
         else if (oldpwd[0])
             return FALSE;
-        return Acc_SetPassword(st, st->Me, newpwd) == 0;
+        return Acc_SetPassword(st, AROS_CONST_STRPTR(st->Me), newpwd) == 0;
     }
 }
 

@@ -121,7 +121,7 @@ static const struct netvar udp_netvars[] = {
     { "udpstat",  &udpstat,  sizeof(udpstat), NVT_STATS, PF_INET, IPPROTO_UDP, UDPCTL_STATS },
     /* the list of UDP's PCBs, which netstat walks: a block read from
      * outside, as the statistics are */
-    { "udb",      &udb,      sizeof(udb),     NVT_STATS },
+    { "udb",      &udb,      sizeof(udb),     NVT_STATS, .nv_family = 0 },
     { "udpcksum", &udpcksum, sizeof(int),     NVT_INT,   PF_INET, IPPROTO_UDP, UDPCTL_CHECKSUM },
     /* (the two buffer sizes are u_long; what is read and set is an int's
      * worth of them, as it always was) */
@@ -535,7 +535,7 @@ udp_output(struct inpcb *inp, struct mbuf *m, struct mbuf *addr,
      * Get room for the UDP header and, in the same mbuf, for the family's
      * network header in front of it, which is left to the family.
      */
-    M_PREPEND(m, sizeof(struct udphdr) + inf->inf_hdrlen, M_DONTWAIT);
+    M_PREPEND(m, (int)(sizeof(struct udphdr) + inf->inf_hdrlen), M_DONTWAIT);
     if(m == 0) {
         error = ENOBUFS;
         goto release;

@@ -12,6 +12,11 @@
 **************************************************************/
 
 #include "filereq.h"
+#include <aros/text.h>
+
+static UBYTE textW[] = "W";
+static UBYTE textValue[] = "-";
+
 
 #define  D(x)
 
@@ -212,7 +217,7 @@ void REGARGS PrintEntry (GlobData *glob, int i)
             sizelenpix = entry->re_SizeLenPix;
         else {
             if (sizestr[0])
-                sizelenpix = StrWidth_noloc (&glob->itxt, sizestr);
+                sizelenpix = StrWidth_noloc (&glob->itxt, AROS_STRPTR_BUFFER(sizestr));
             else
                 sizelenpix = 0;
 
@@ -342,7 +347,7 @@ struct ReqEntry *REGARGS FindEntry (struct BufferData *buff, char *name, int siz
     lastcmp = 1;
     while (curr) {
         if (ctype >= 0 && curr->re_Type > cmptype) break;
-        entryname = curr->re_Name;
+        entryname = AROS_STRPTR_BUFFER(curr->re_Name);
 
         if (curr->re_Type == VOLUME && !(flags & FIND_VOLUMENAME)) {
             cmp = Strnicmp (name, entryname, strlen(name));
@@ -382,16 +387,16 @@ struct ReqEntry *REGARGS AddEntry (GlobData *glob, struct BufferData *buff,
 {
     struct ReqEntry *lastname, *newentry;
     int             pos, len = strlen( name ) + 1, currnum, skipflags;
-    STRPTR          str, findname = name;
+    STRPTR          str, findname = AROS_STRPTR_BUFFER(name);
 
     if( ctype == VOLUME ) {
         findname = SkipDevName( findname );
     }
 
-    lastname = FindEntry( buff, findname, ( ( ctype == FONT ) ? size : MAXINT),
+    lastname = FindEntry( buff, AROS_CHAR_BUFFER(findname), ( ( ctype == FONT ) ? size : MAXINT),
                           ctype, &pos, FIND_VOLUMENAME );
 
-    str = lastname->re_Name;
+    str = AROS_STRPTR_BUFFER(lastname->re_Name);
 
     if( str && !Stricmp( name, str ) ) {
         if( ctype <= MAX_FILE_DIRECTORY ) {
@@ -408,10 +413,10 @@ struct ReqEntry *REGARGS AddEntry (GlobData *glob, struct BufferData *buff,
 
     if( len ) {
         str = ( STRPTR ) newentry + sizeof( struct ReqEntry );
-        strcpy( str, name );
+        strcpy( AROS_CHAR_BUFFER(str), name );
     }
 
-    newentry->re_Name = str;
+    newentry->re_Name = AROS_CHAR_BUFFER(str);
     newentry->re_Size = size;
     newentry->re_Type = ctype;
     newentry->re_Next = lastname->re_Next;
@@ -539,7 +544,7 @@ void REGARGS SelectAll (GlobData *glob, char *pattern)
     pattern_len = strlen(pattern) * 2 + 2;
     selpat = AllocVec(pattern_len, MEMF_PUBLIC);
     if (selpat) {
-        ParsePatternNoCase (pattern, selpat, pattern_len);
+        ParsePatternNoCase (pattern, AROS_STRPTR_BUFFER(selpat), pattern_len);
 
         for (entry = (struct ReqEntry *)glob->firstentry->re_Next;
                 entry;
@@ -589,7 +594,7 @@ BOOL REGARGS FindVolume (GlobData *glob, UBYTE *str, struct ReqEntry *curr)
             entry;
             entry = (struct ReqEntry *)entry->re_Next) {
         if (entry != curr && entry->re_Type == VOLUME) {
-            s = entry->re_Name;
+            s = AROS_STRPTR_BUFFER(entry->re_Name);
             while (*s != ' ') s++;
             while (*s == ' ') s++;
             if (!Stricmp (s, str)) return (TRUE);
@@ -687,7 +692,7 @@ AddDisk(
 
     if( volreqflags && glob->filterhook ) {
         volentry.Type = DLT_DEVICE;
-        volentry.Name = devname;
+        volentry.Name = AROS_CHAR_BUFFER(devname);
         addentry = CallHookPkt( glob->filterhook, glob->freq, &volentry );
     }
 
@@ -703,16 +708,16 @@ AddDisk(
             }
         }
 
-        i = StrWidth_noloc( &glob->itxt, deventry->name ) + StrWidth_noloc( &glob->itxt, "W" );
+        i = StrWidth_noloc( &glob->itxt, deventry->name ) + StrWidth_noloc( &glob->itxt, textW );
 
         if( i > glob->maxvolwidth ) {
             glob->maxvolwidth = i;
         }
 
-        DofmtArgs( buffer, "%s %s", devname, deventry->name );
+        DofmtArgs( AROS_CHAR_BUFFER(buffer), "%s %s", devname, deventry->name );
 
-        if( ( entry = AddEntry( glob, glob->buff, buffer, size, VOLUME ) ) ) {
-            entry->re_VolLen = strlen( devname );
+        if( ( entry = AddEntry( glob, glob->buff, AROS_CHAR_BUFFER(buffer), size, VOLUME ) ) ) {
+            entry->re_VolLen = strlen( AROS_CSTR(devname) );
         }
     }
 }
@@ -726,7 +731,7 @@ AllocDevEntry( GlobData *glob, struct DosList *dlist, STRPTR name )
 
     if( ( deventry = ( struct DeviceEntry * ) AllocVecPooled(
                          glob->buff->pool, sizeof( struct DeviceEntry ) ) ) ) {
-        strcpy( deventry->name, name );
+        strcpy( AROS_CHAR_BUFFER(deventry->name), AROS_CSTR(name) );
         deventry->task = dlist->dol_Task;
         deventry->resolved = FALSE;
     }
@@ -812,7 +817,7 @@ AddDiskNames( GlobData *glob, ULONG volreqflags )
         } else if (dlist->dol_Type == DLT_DIRECTORY ||
                    dlist->dol_Type == DLT_NONBINDING) {
             if (!(volreqflags & VREQF_NOASSIGNS)) {
-                AddEntry(glob, glob->buff, name, -1, ASSIGN);
+                AddEntry(glob, glob->buff, AROS_CHAR_BUFFER(name), -1, ASSIGN);
             }
         }
     }
@@ -845,7 +850,7 @@ AddDiskNames( GlobData *glob, ULONG volreqflags )
              */
             GetVolName( dlist->dol_Name, devname );
 
-            if( ( deventry = AllocDevEntry( glob, dlist, "-" ) ) ) {
+            if( ( deventry = AllocDevEntry( glob, dlist, textValue ) ) ) {
                 deventry->next = lastdeventry;
                 lastdeventry = deventry;
                 AddDisk( glob, deventry, devname, SIZE_NONE, volreqflags );
@@ -860,7 +865,7 @@ AddDiskNames( GlobData *glob, ULONG volreqflags )
     /* Free temp volume list (and add remaining names if ALLDISKS is on) */
     while( ( deventry = lastdeventry ) ) {
         if( !deventry->resolved /* && ( !volreqflags || ( volreqflags & VREQF_ALLDISKS ) ) */ ) {
-            AddDisk( glob, deventry, "-", SIZE_CALCULATE, volreqflags );
+            AddDisk( glob, deventry, textValue, SIZE_CALCULATE, volreqflags );
         }
 
         lastdeventry = deventry->next;
@@ -1117,7 +1122,7 @@ int REGARGS GetModeData (GlobData *glob, ULONG id, int *mon)
 
     if (myGetDisplayInfoData ((UBYTE *)&glob->nameinfo,
                               sizeof (struct NameInfo), DTAG_NAME, id) <= 0) {
-        str = glob->nameinfo.Name;
+        str = AROS_CHAR_BUFFER(glob->nameinfo.Name);
         if ((myGetDisplayInfoData ((UBYTE *)&monitorinfo, sizeof (struct MonitorInfo), DTAG_MNTR, id) > 0)
                 && monitorinfo.Mspc) {
             monstr = monitorinfo.Mspc->ms_Node.xln_Name;
@@ -1220,7 +1225,7 @@ void REGARGS GetModeDimensions (GlobData *glob)
 {
     struct Rectangle *rect;
 
-    if (glob->modeid != INVALID_ID) {
+    if (glob->modeid != (unsigned int)(INVALID_ID)) {
         rect = &(&glob->diminfo.Nominal)[overscantrans[glob->overscantype]];
         glob->defwidth = rect->MaxX - rect->MinX + 1;
         glob->defheight = rect->MaxY - rect->MinY + 1;
@@ -1282,7 +1287,7 @@ void REGARGS UpdateDepthGad (GlobData *glob)
 
 void REGARGS DisplayModeAttrs (GlobData *glob)
 {
-    if (glob->modeid != INVALID_ID) {
+    if (glob->modeid != (unsigned int)(INVALID_ID)) {
         int maxdepth = glob->diminfo.MaxDepth, mindepth = 1;
 
         if( maxdepth < 0 || maxdepth > 24 ) {

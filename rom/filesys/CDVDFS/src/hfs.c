@@ -503,7 +503,7 @@ t_ulong next_node;
 		else
 			goto internal_error;
 
-		if (next_node == -1)
+		if (next_node == (unsigned int)(-1))
 			goto internal_error;
 
 		if (!HFS_Advance_Node(p_volume, p_leaf, next_node))

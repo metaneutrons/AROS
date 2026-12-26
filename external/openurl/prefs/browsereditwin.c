@@ -19,6 +19,7 @@
 ***************************************************************************/
 
 #include "openurl.h"
+#include <aros/text.h>
 
 #define CATCOMP_NUMBERS
 #include "locale.h"
@@ -63,8 +64,8 @@ enum
 
 static CONST_STRPTR syms[] =
 {
-    "%u",
-    "%p",
+    AROS_CONST_STRPTR("%u"),
+    AROS_CONST_STRPTR("%p"),
     NULL
 };
 
@@ -203,14 +204,14 @@ static IPTR mUse(struct IClass *cl, Object *obj, UNUSED Msg msg)
 
     CLEAR_FLAG(bn->ubn_Flags, UNF_NEW);
 
-    strlcpy(bn->ubn_Name, (STRPTR)xget(data->name,MUIA_String_Contents), sizeof(bn->ubn_Name));
-    strlcpy(bn->ubn_Path, (STRPTR)xget(data->path,MUIA_String_Contents), sizeof(bn->ubn_Path));
-    strlcpy(bn->ubn_Port, (STRPTR)xget(data->port,MUIA_String_Contents), sizeof(bn->ubn_Port));
+    strlcpy(bn->ubn_Name, AROS_CSTR((STRPTR)xget(data->name,MUIA_String_Contents)), sizeof(bn->ubn_Name));
+    strlcpy(bn->ubn_Path, AROS_CSTR((STRPTR)xget(data->path,MUIA_String_Contents)), sizeof(bn->ubn_Path));
+    strlcpy(bn->ubn_Port, AROS_CSTR((STRPTR)xget(data->port,MUIA_String_Contents)), sizeof(bn->ubn_Port));
 
-    strlcpy(bn->ubn_ShowCmd, (STRPTR)xget(data->show,MUIA_String_Contents), sizeof(bn->ubn_ShowCmd));
-    strlcpy(bn->ubn_ToFrontCmd, (STRPTR)xget(data->toFront,MUIA_String_Contents), sizeof(bn->ubn_ToFrontCmd));
-    strlcpy(bn->ubn_OpenURLCmd, (STRPTR)xget(data->openURL,MUIA_String_Contents), sizeof(bn->ubn_OpenURLCmd));
-    strlcpy(bn->ubn_OpenURLWCmd, (STRPTR)xget(data->openURLNW,MUIA_String_Contents), sizeof(bn->ubn_OpenURLWCmd));
+    strlcpy(bn->ubn_ShowCmd, AROS_CSTR((STRPTR)xget(data->show,MUIA_String_Contents)), sizeof(bn->ubn_ShowCmd));
+    strlcpy(bn->ubn_ToFrontCmd, AROS_CSTR((STRPTR)xget(data->toFront,MUIA_String_Contents)), sizeof(bn->ubn_ToFrontCmd));
+    strlcpy(bn->ubn_OpenURLCmd, AROS_CSTR((STRPTR)xget(data->openURL,MUIA_String_Contents)), sizeof(bn->ubn_OpenURLCmd));
+    strlcpy(bn->ubn_OpenURLWCmd, AROS_CSTR((STRPTR)xget(data->openURLNW,MUIA_String_Contents)), sizeof(bn->ubn_OpenURLWCmd));
 
     visible = xget(data->browserList, MUIA_List_Visible);
     if (visible!=-1)
@@ -219,10 +220,12 @@ static IPTR mUse(struct IClass *cl, Object *obj, UNUSED Msg msg)
 
         for (i = first; i < (first + visible); i++)
         {
-            DoMethod(data->browserList,MUIM_List_GetEntry,i,(IPTR)&bn);
-            if (!bn) break;
+            struct URL_BrowserNode *entry = NULL;
+            DoMethod(data->browserList,MUIM_List_GetEntry,i,&entry);
+            if (!entry)
+                break;
 
-            if (bn==data->bn)
+            if (entry == bn)
             {
                 DoMethod(data->browserList,MUIM_List_Redraw,i);
                 break;

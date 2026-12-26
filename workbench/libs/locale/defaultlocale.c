@@ -5,6 +5,25 @@
 */
 
 #include <aros/isoascii.h>
+#include <aros/text.h>
+
+static UBYTE textUnitedStatesCountry[] = "united_states.country";
+static UBYTE textEnglishLanguage[] = "english.language";
+static UBYTE textEnglish[] = "english";
+static UBYTE textABEYQMP[] = "%A %B %e %Y %Q:%M %p";
+static UBYTE textABE[] = "%A %B %e";
+static UBYTE textQMSP[] = "%Q:%M:%S %p";
+static UBYTE textMDYQMP[] = "%m/%d/%y %Q:%M %p";
+static UBYTE textMDY[] = "%m/%d/%y";
+static UBYTE textQMP[] = "%Q:%M %p";
+static UBYTE textPeriod[] = ".";
+static UBYTE textValue[] = ",";
+static UBYTE textX03X00[] = "\x03\x00";
+static UBYTE textValueAlt[] = "$";
+static UBYTE textUsd[] = "USD";
+static UBYTE textEmpty[] = "";
+static UBYTE textValueAltAlt[] = "-";
+
 #include <exec/types.h>
 #include <libraries/locale.h>
 #include <libraries/iffparse.h>
@@ -20,10 +39,10 @@
 
 /* We have to be careful not to try and change any of this */
 const struct Locale defLocale = {
-    "united_states.country",        /* Locale Name */
-    "english.language",             /* Language Name */
+    textUnitedStatesCountry,        /* Locale Name */
+    textEnglishLanguage,             /* Language Name */
     {
-        "english", NULL, NULL,
+        textEnglish, NULL, NULL,
         NULL, NULL, NULL,
         NULL, NULL, NULL, NULL
     },   /* Prefered Languages */
@@ -36,26 +55,26 @@ const struct Locale defLocale = {
     CT_7SUN,                        /* Calendar Type */
     { 0, 0 },                       /* Reserved */
 
-    "%A %B %e %Y %Q:%M %p",         /* Date/Time Format */
-    "%A %B %e",                     /* Date Format */
-    "%Q:%M:%S %p",                  /* Time Format */
-    "%m/%d/%y %Q:%M %p",            /* Short Date/Time Format */
-    "%m/%d/%y",                     /* Short Date Format */
-    "%Q:%M %p",                     /* Short Time Format */
+    textABEYQMP,         /* Date/Time Format */
+    textABE,                     /* Date Format */
+    textQMSP,                  /* Time Format */
+    textMDYQMP,            /* Short Date/Time Format */
+    textMDY,                     /* Short Date Format */
+    textQMP,                     /* Short Time Format */
 
-    ".", ",", ".",                  /* Decimal Point, Group Separators */
-    "\x03\x00", "\x03\x00",
+    textPeriod, textValue, textPeriod,                  /* Decimal Point, Group Separators */
+    textX03X00, textX03X00,
 
-    ".", ",", ",",                  /* Monetary Separators (as above) */
-    "\x03\x00", "\x03\x00",         /* Monetary Frac Groupings */
+    textPeriod, textValue, textValue,                  /* Monetary Separators (as above) */
+    textX03X00, textX03X00,         /* Monetary Frac Groupings */
 
     2, 2, { 0, 0 },                 /* Monetary (Reg/Int) Frac Digits, Resvd */
 
-    "$", ISOASCII_CENT, "USD",                /* Currency Symbols */
+    textValueAlt, AROS_STRPTR_BUFFER(ISOASCII_CENT), textUsd,                /* Currency Symbols */
 
     /* Positive Representation */
-    "", SS_NOSPACE, SP_PREC_ALL, CSP_PRECEDES, 0,
+    textEmpty, SS_NOSPACE, SP_PREC_ALL, CSP_PRECEDES, 0,
 
     /* Negative Representation */
-    "-", SS_NOSPACE, SP_PREC_ALL, CSP_PRECEDES, 0,
+    textValueAltAlt, SS_NOSPACE, SP_PREC_ALL, CSP_PRECEDES, 0,
 };

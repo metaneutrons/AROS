@@ -63,6 +63,23 @@
 
 //#define DEBUG 1
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE textSpace[] = "SPACE";
+static UBYTE textStatic[] = "STATIC";
+static UBYTE textAlign[] = "ALIGN";
+static UBYTE textAutoremap[] = "AUTOREMAP";
+static UBYTE textNames[] = "NAMES";
+static UBYTE textSysfont[] = "SYSFONT";
+static UBYTE textLabelfont[] = "LABELFONT";
+static UBYTE textFontsize[] = "FONTSIZE";
+static UBYTE textFakealpha[] = "FAKEALPHA";
+static UBYTE textEnvSysWandererGlobalPrefs[] = "ENV:SYS/Wanderer/global.prefs";
+static UBYTE textImagesBibgfxLeft[] = "Images:bibgfx/left";
+static UBYTE textImagesBibgfxMiddle[] = "Images:bibgfx/middle";
+static UBYTE textImagesBibgfxRight[] = "Images:bibgfx/right";
+static UBYTE textSysPrefsBoingiconbar[] = "SYS:Prefs/BoingIconBar";
+
 
 #include <proto/workbench.h>
 #include <proto/icon.h>
@@ -135,6 +152,7 @@ static void FreeBuffers(void);                                          // free 
 // ------------------------------
 // App data...
  
+#define ICON_LABEL_SEPARATOR ';'
 #define SUM_ICON  200
 #define SUM_LEVELS 11
 #define ICON_ACTIVE (1<<7)
@@ -209,15 +227,15 @@ static BOOL                                     WallpaperPending = FALSE;
 static BOOL                                     FakeAlpha = FALSE;      // FAKEALPHA option
 static BOOL                                     AlphaWindow = FALSE;    // the toolbar window has an alpha surface
 
-static IPTR                                     args[ARG_TOTAL] = {
-                        (IPTR)&Spacing,
-                        (IPTR)&Static,
-                        (IPTR)&argAlign,
+static SIPTR                                     args[ARG_TOTAL] = {
+                        (SIPTR)&Spacing,
+                        (SIPTR)&Static,
+                        (SIPTR)&argAlign,
                         0,
                         0,
                         0,
                         0,
-                        (IPTR)&FontSize,
+                        (SIPTR)&FontSize,
                         0
 };
 
@@ -333,41 +351,41 @@ int main(int argc, char *argv[])
             if (wba && wba->wa_Lock && wba->wa_Name)
             {
                 oldcd=CurrentDir(wba->wa_Lock);
-                if ((dob=GetDiskObjectNew(wba->wa_Name)))
+                if ((dob=GetDiskObjectNew(AROS_STRPTR_BUFFER(wba->wa_Name))))
                 {
                     TEXT *str;
 
-                    if ((str = FindToolType(dob->do_ToolTypes, "SPACE")))
-                        Spacing = atoi(str);
+                    if ((str = FindToolType(dob->do_ToolTypes, textSpace)))
+                        Spacing = atoi(AROS_CSTR(str));
 
-                    if ((str = FindToolType(dob->do_ToolTypes, "STATIC")))
-                        Static = atoi(str);
+                    if ((str = FindToolType(dob->do_ToolTypes, textStatic)))
+                        Static = atoi(AROS_CSTR(str));
 
-                    if ((str = FindToolType(dob->do_ToolTypes, "ALIGN")))
+                    if ((str = FindToolType(dob->do_ToolTypes, textAlign)))
                         ParseAlign(str);
 
-                    if ((str = FindToolType(dob->do_ToolTypes, "AUTOREMAP")))
+                    if ((str = FindToolType(dob->do_ToolTypes, textAutoremap)))
                         Icon_Remap = TRUE;
 
-                    if ((str = FindToolType(dob->do_ToolTypes, "NAMES")))
+                    if ((str = FindToolType(dob->do_ToolTypes, textNames)))
                         B_Labels = TRUE;
 
-                    if ((str = FindToolType(dob->do_ToolTypes, "SYSFONT")))
+                    if ((str = FindToolType(dob->do_ToolTypes, textSysfont)))
                     {
-                        argSysFont = AllocVec(strlen(str) + 1, MEMF_CLEAR);
-                        CopyMem(str, argSysFont, strlen(str));
+                        argSysFont = AllocVec(strlen(AROS_CSTR(str)) + 1, MEMF_CLEAR);
+                        CopyMem(str, argSysFont, strlen(AROS_CSTR(str)));
                     }
 
-                    if ((str = FindToolType(dob->do_ToolTypes, "LABELFONT")))
+                    if ((str = FindToolType(dob->do_ToolTypes, textLabelfont)))
                     {
-                        argLabelFont = AllocVec(strlen(str) + 1, MEMF_CLEAR);
-                        CopyMem(str, argLabelFont, strlen(str));
+                        argLabelFont = AllocVec(strlen(AROS_CSTR(str)) + 1, MEMF_CLEAR);
+                        CopyMem(str, argLabelFont, strlen(AROS_CSTR(str)));
                     }
 
-                    if ((str = FindToolType(dob->do_ToolTypes, "FONTSIZE")))
-                        FontSize = atoi(str);
+                    if ((str = FindToolType(dob->do_ToolTypes, textFontsize)))
+                        FontSize = atoi(AROS_CSTR(str));
 
-                    if ((str = FindToolType(dob->do_ToolTypes, "FAKEALPHA")))
+                    if ((str = FindToolType(dob->do_ToolTypes, textFakealpha)))
                         FakeAlpha = TRUE;
                 }
                 CurrentDir(oldcd);
@@ -405,7 +423,7 @@ int main(int argc, char *argv[])
         NotRequest = AllocVec(sizeof(struct NotifyRequest), MEMF_CLEAR);
         if (NotRequest)
         {
-            NotRequest->nr_Name = BIB_PREFS;
+            NotRequest->nr_Name = AROS_STRPTR_BUFFER(BIB_PREFS);
             NotRequest->nr_Flags = NRF_SEND_MESSAGE;
             NotRequest->nr_stuff.nr_Msg.nr_Port = BIBport;
 
@@ -438,7 +456,7 @@ int main(int argc, char *argv[])
         WallpaperNotRequest = AllocVec(sizeof(struct NotifyRequest), MEMF_CLEAR);
         if (WallpaperNotRequest)
         {
-            WallpaperNotRequest->nr_Name = "ENV:SYS/Wanderer/global.prefs";
+            WallpaperNotRequest->nr_Name = textEnvSysWandererGlobalPrefs;
             WallpaperNotRequest->nr_Flags = NRF_SEND_MESSAGE;
             WallpaperNotRequest->nr_stuff.nr_Msg.nr_Port = WallpaperPort;
 
@@ -488,17 +506,17 @@ int main(int argc, char *argv[])
 
     if (argLabelFont)
     {
-        LabelFont.ta_Name = argLabelFont;
+        LabelFont.ta_Name = AROS_STRPTR_BUFFER(argLabelFont);
     }
 
     if (argSysFont)
     {
-        SysFont.ta_Name = argSysFont;
+        SysFont.ta_Name = AROS_STRPTR_BUFFER(argSysFont);
         SysFont.ta_Flags = FPF_DISKFONT;
         if((TF_SysFont = OpenDiskFont(&SysFont)) == NULL)
         {
             printf("Failed to open %s:%u font - Resorting to %s:%u\n", SysFont.ta_Name, SysFont.ta_YSize, sysfontName, 8);
-            SysFont.ta_Name = (char *)sysfontName;
+            SysFont.ta_Name = AROS_STRPTR_BUFFER((char *)sysfontName);
             SysFont.ta_Flags = FPF_ROMFONT;
         }
     }
@@ -765,7 +783,7 @@ static STRPTR TrimStr(STRPTR s)
     if (*s == '\0')
         return s;
 
-    end = s + strlen(s) - 1;
+    end = s + strlen(AROS_CSTR(s)) - 1;
     while (end > s && (*end == ' ' || *end == '\t'))
         *end-- = '\0';
 
@@ -787,7 +805,7 @@ static BOOL ReadPrefs(void)
     {
         FGets(Prefs, Icons[0].Icon_Path, 255);
 
-        if(strncmp(Icons[0].Icon_Path, "BOING_PREFS", 11) != 0)
+        if(strncmp(AROS_CSTR(Icons[0].Icon_Path), "BOING_PREFS", 11) != 0)
         {
             Close(Prefs);
             puts("Prefs error\n");
@@ -798,7 +816,7 @@ static BOOL ReadPrefs(void)
         {
             while(FGets(Prefs, Icons[IconCounter].Icon_Path, 255) && IconCounter < SUM_ICON)
             {
-                NumberCharacters = strlen(Icons[IconCounter].Icon_Path);
+                NumberCharacters = strlen(AROS_CSTR(Icons[IconCounter].Icon_Path));
                 Icons[IconCounter].Icon_Path[NumberCharacters-1] = '\0';
                 if(Icons[IconCounter].Icon_Path[0] == ';')
                 {
@@ -815,7 +833,7 @@ static BOOL ReadPrefs(void)
                             Levels[LevelCounter].Level_Name[x-1] = Icons[IconCounter].Icon_Path[x];
                         }
 
-                        strcpy(BufferList, Levels[LevelCounter].Level_Name);
+                        strcpy(AROS_CHAR_BUFFER(BufferList), AROS_CSTR(Levels[LevelCounter].Level_Name));
                         LengthText = IntuiTextLength(&Names);
                         if(LengthText > Length)
                             Length = LengthText;
@@ -835,11 +853,11 @@ static BOOL ReadPrefs(void)
 
                     // Optional ";CustomName" suffix: use it as the icon label
                     // and strip it from the path before loading the icon.
-                    semi = strchr(Icons[IconCounter].Icon_Path, ';');
+                    semi = strchr(AROS_CHAR_BUFFER(Icons[IconCounter].Icon_Path), ICON_LABEL_SEPARATOR);
                     if (semi)
                     {
                         if (semi[1] != '\0')
-                            custom = TrimStr(semi + 1);
+                            custom = TrimStr(AROS_STRPTR_BUFFER(semi + 1));
                         *semi = '\0';
                     }
 
@@ -869,7 +887,7 @@ static BOOL ReadPrefs(void)
 
                         if (custom && *custom != '\0')
                         {
-                            strncpy(Icons[IconCounter].IK_LabelBuf, custom, 63);
+                            strncpy(AROS_CHAR_BUFFER(Icons[IconCounter].IK_LabelBuf), AROS_CSTR(custom), 63);
                             Icons[IconCounter].IK_LabelBuf[63] = '\0';
                             Icons[IconCounter].IK_Label = Icons[IconCounter].IK_LabelBuf;
                         }
@@ -909,16 +927,16 @@ static BOOL ReadPrefs(void)
             CurrentLevel= 0;
 
             // add Settings menu entry
-            sprintf(Levels[LevelCounter].Level_Name, "%s", _(MSG_MENU_SETTINGS));
-            sprintf(Names.IText, "%s", Levels[LevelCounter].Level_Name);
+            sprintf(AROS_CHAR_BUFFER(Levels[LevelCounter].Level_Name), "%s", _(MSG_MENU_SETTINGS));
+            sprintf(AROS_CHAR_BUFFER(Names.IText), "%s", Levels[LevelCounter].Level_Name);
             LengthText = IntuiTextLength(&Names);
             if(LengthText > Length)
                 Length = LengthText;
             LevelCounter++;
 
             // add Quit menu entry
-            sprintf(Levels[LevelCounter].Level_Name, "%s", _(MSG_MENU_QUIT));
-            sprintf(Names.IText, "%s", Levels[LevelCounter].Level_Name);
+            sprintf(AROS_CHAR_BUFFER(Levels[LevelCounter].Level_Name), "%s", _(MSG_MENU_QUIT));
+            sprintf(AROS_CHAR_BUFFER(Names.IText), "%s", Levels[LevelCounter].Level_Name);
             LengthText = IntuiTextLength(&Names);
             if(LengthText > Length)
                 Length = LengthText;
@@ -938,9 +956,9 @@ static void LoadBackground(void)
     LONG x;
     IPTR iw, ih;
 
-    STRPTR names[3] = {"Images:bibgfx/left",
-        "Images:bibgfx/middle",
-        "Images:bibgfx/right"};
+    STRPTR names[3] = {textImagesBibgfxLeft,
+        textImagesBibgfxMiddle,
+        textImagesBibgfxRight};
 
     for(x=0; x<3; x++)
     {
@@ -1128,14 +1146,14 @@ static BOOL SetWindowParameters(void)
 
                 // ------------- Calculate lenght of Label
 
-                strncpy(IT_Labels, Icons[x].IK_Label, sizeof(IT_Labels) - 1);
+                strncpy(AROS_CHAR_BUFFER(IT_Labels), AROS_CSTR(Icons[x].IK_Label), sizeof(IT_Labels) - 1);
                 IT_Labels[sizeof(IT_Labels) - 1] = '\0';
 
-                for(z=strlen(IT_Labels); z>1; z--)
+                for(z=strlen(AROS_CSTR(IT_Labels)); z>1; z--)
                 {
                     IT_Labels[z - 1] = '\0';
 
-                    if(IntuiTextLength(&Labels) < Icons[x].Icon_Width + Spacing)
+                    if((IPTR)IntuiTextLength(&Labels) < Icons[x].Icon_Width + Spacing)
                     {
                         Icons[x].IK_Label_Length = z;
                         break;
@@ -1792,7 +1810,7 @@ static void OpenMenuWindow(void)
             else
                 Names.FrontPen = 1;
 
-            strcpy(BufferList, Levels[x].Level_Name);
+            strcpy(AROS_CHAR_BUFFER(BufferList), AROS_CSTR(Levels[x].Level_Name));
 
             PrintIText(MenuWindow->RPort,
                 &Names,
@@ -1921,7 +1939,7 @@ static void Launch_Program(STRPTR Program)
 
 static void Settings(void)
 {
-    OpenWorkbenchObject("SYS:Prefs/BoingIconBar", TAG_DONE);
+    OpenWorkbenchObject(textSysPrefsBoingiconbar, TAG_DONE);
 }
 
 
@@ -2139,9 +2157,9 @@ static void ParseAlign(STRPTR str)
 {
     if (str)
     {
-        if (stricmp(str, "LEFT") == 0)
+        if (stricmp(AROS_CSTR(str), "LEFT") == 0)
             Align = 1;
-        else if (stricmp(str, "RIGHT") == 0)
+        else if (stricmp(AROS_CSTR(str), "RIGHT") == 0)
             Align = 2;
         else
             Align = 0;

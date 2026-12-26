@@ -163,7 +163,7 @@ again:
              * to send then the probe will be the FIN
              * itself.
              */
-            if(off < so->so_snd.sb_cc)
+            if((unsigned long)off < so->so_snd.sb_cc)
                 flags &= ~TH_FIN;
             win = 1;
         } else {
@@ -172,7 +172,7 @@ again:
         }
     }
 
-    len = MIN(so->so_snd.sb_cc, win) - off;
+    len = MIN(so->so_snd.sb_cc, (u_long)win) - off;
 
     /*
      * Send buffer autosizing (as FreeBSD): when the buffer, not the
@@ -185,7 +185,7 @@ again:
             so->so_snd.sb_hiwat < tcp_autosndbuf_max &&
             tp->snd_wnd / 4 * 5 >= so->so_snd.sb_hiwat &&
             so->so_snd.sb_cc >= so->so_snd.sb_hiwat / 8 * 7 &&
-            win >= so->so_snd.sb_cc - off)
+            (unsigned long)win >= so->so_snd.sb_cc - off)
         (void)tcp_autobuf_grow(tp, &so->so_snd, so->so_snd.sb_hiwat + TCP_AUTOSNDBUF_INC,
                                tcp_autosndbuf_max);
 
@@ -248,11 +248,11 @@ again:
             goto send;
         if((idle || tp->t_flags & TF_NODELAY) &&
                 (tp->t_flags & TF_NOPUSH) == 0 &&
-                len + off >= so->so_snd.sb_cc)
+                (unsigned long)(len + off) >= so->so_snd.sb_cc)
             goto send;
         if(tp->t_force)
             goto send;
-        if(len >= tp->max_sndwnd / 2 && tp->max_sndwnd > 0)
+        if((unsigned long)len >= tp->max_sndwnd / 2 && tp->max_sndwnd > 0)
             goto send;
         if(SEQ_LT(tp->snd_nxt, tp->snd_max))
             goto send;
@@ -590,7 +590,7 @@ skip_sack:
         }
         m->m_data += nethdr;
         m->m_len = hdrlen;
-        if(len <= MHLEN - hdrlen - nethdr) {
+        if((unsigned long)len <= MHLEN - hdrlen - nethdr) {
             m_copydata(so->so_snd.sb_mb, off, (int) len,
                        mtod(m, caddr_t) + hdrlen);
             m->m_len += len;
@@ -606,7 +606,7 @@ skip_sack:
          * give data to the user when a buffer fills or
          * a PUSH comes in.)
          */
-        if(off + len == so->so_snd.sb_cc)
+        if((unsigned long)(off + len) == so->so_snd.sb_cc)
             flags |= TH_PUSH;
     } else {
         if(tp->t_flags & TF_ACKNOW)

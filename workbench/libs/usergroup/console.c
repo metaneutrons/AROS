@@ -15,6 +15,10 @@
 #endif
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE textXxx[] = "XXX";
+
 
 #include <aros/libcall.h>
 #include <dos/dosextens.h>
@@ -82,13 +86,13 @@ char *i_GetConsoleName(struct MsgPort *consoletask, char *buffer, ULONG size)
             (consoletask->mp_Node.ln_Type != PA_SIGNAL &&
              consoletask->mp_Node.ln_Type != PA_SOFTINT) ||
             portowner->ln_Name == NULL) {
-        poname = "XXX";
+        poname = textXxx;
     } else {
         /* OK, port owner has got a name, use it */
-        poname = portowner->ln_Name;
+        poname = AROS_STRPTR_BUFFER(portowner->ln_Name);
     }
 
-    i = strlen(poname);
+    i = strlen(AROS_CSTR(poname));
     if (i > 6)
         i = 6;
     if (i > size)

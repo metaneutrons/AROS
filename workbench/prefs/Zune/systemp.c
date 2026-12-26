@@ -3,6 +3,7 @@
 */
 
 #include <aros/isoascii.h>
+#include <aros/text.h>
 #include <graphics/gfx.h>
 #include <graphics/view.h>
 #include <dos/dos.h>
@@ -115,7 +116,7 @@ LONG PopPublicScreenStrObjFunc(struct Hook *hook, Object *popup, Object *str)
             break;
         }
         
-        if (stricmp(strtext, listentry) == 0)
+        if (stricmp(AROS_CSTR(strtext), AROS_CSTR(listentry)) == 0)
         {
             set(data->list, MUIA_List_Active, index);
             break;
@@ -133,7 +134,7 @@ void PopPublicScreenObjStrFunc(struct Hook *hook, Object *popup, Object *str)
 
     if (listentry)
     {
-        if (strcmp(listentry, PSD_NAME_DEFAULT) == 0)
+        if (strcmp(AROS_CSTR(listentry), PSD_NAME_DEFAULT) == 0)
             set(str, MUIA_String_Contents, "");
         else
             set(str, MUIA_String_Contents, listentry);
@@ -162,11 +163,11 @@ IPTR PopPublicScreen__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
         data->list = list;
         
         data->strobj_hook.h_Entry = HookEntry;
-        data->strobj_hook.h_SubEntry = (HOOKFUNC)PopPublicScreenStrObjFunc;
+        data->strobj_hook.h_SubEntry = PopPublicScreenStrObjFunc;
         data->strobj_hook.h_Data = data;
         
         data->objstr_hook.h_Entry = HookEntry;
-        data->objstr_hook.h_SubEntry = (HOOKFUNC)PopPublicScreenObjStrFunc;
+        data->objstr_hook.h_SubEntry = PopPublicScreenObjStrFunc;
         data->objstr_hook.h_Data = data;
         
         SetAttrs(obj, MUIA_Popobject_StrObjHook, (IPTR)&data->strobj_hook,
@@ -211,7 +212,7 @@ static IPTR ExecuteScreenInspectorFunc(struct Hook *hook, Object *caller, void *
         { SYS_Input,    0               },
         { SYS_Output,   0               },
         { NP_StackSize, AROS_STACKSIZE  },
-        { TAG_DONE                      }
+        { TAG_DONE, 0 }
     };
     
     if (SystemTagList("sys:prefs/psi", tags) == -1)
@@ -383,8 +384,8 @@ BOOPSI_DISPATCHER_END
  * Class descriptor.
  */
 const struct __MUIBuiltinClass _MUIP_System_desc = {
-    "System",
-    MUIC_Group,
+    AROS_CONST_STRPTR("System"),
+    AROS_CONST_STRPTR(MUIC_Group),
     sizeof(struct MUI_SystemPData),
     (void*)SystemP_Dispatcher
 };

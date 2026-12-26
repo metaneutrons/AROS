@@ -6,6 +6,7 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <proto/exec.h>
@@ -31,7 +32,7 @@ BPTR CreateTemporary(STRPTR buffer, CONST_STRPTR prefix)
     
     while (TRUE)
     {
-        sprintf(buffer, "%s%08lx", prefix, (long)GetUniqueID());
+        sprintf(AROS_CHAR_BUFFER(buffer), "%s%08lx", prefix, (long)GetUniqueID());
         fh = Open(buffer, MODE_NEWFILE);
         
         if (fh != BNULL)

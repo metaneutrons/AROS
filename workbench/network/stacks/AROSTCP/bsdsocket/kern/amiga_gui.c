@@ -27,6 +27,18 @@
  */
 
 #include "conf.h"
+#include <aros/text.h>
+
+static UBYTE textOn[] = ">On";
+static UBYTE textOf[] = ">Of";
+static UBYTE textSu[] = ">Su";
+static UBYTE textOnl[] = "Onl";
+static UBYTE textOff[] = "Off";
+static UBYTE textSus[] = "Sus";
+static UBYTE textShow[] = "Show";
+static UBYTE textHide[] = "Hide";
+static UBYTE textQuit[] = "Quit";
+
 
 #include <devices/timer.h>
 #include <dos/dos.h>
@@ -59,17 +71,17 @@ static long panely = 50;
 volatile LONG admin_gui_procs = 0;
 
 static STRPTR strings[] = {
-    ">On",
-    ">Of",
-    ">Su",
-    "Onl",
-    "Off",
-    "Sus",
-    "Show",
-    "Hide",
-    "Quit",
-    "Onl",
-    "Off"
+    textOn,
+    textOf,
+    textSu,
+    textOnl,
+    textOff,
+    textSus,
+    textShow,
+    textHide,
+    textQuit,
+    textOnl,
+    textOff
 };
 
 void SAVEDS gui_async_op(ULONG code, ULONG unit)
@@ -209,11 +221,11 @@ void admin_gui_open(void)
     }
     gui_timerio = CreateIORequest(logPort, sizeof(struct timerequest));
     if(gui_timerio) {
-        if(!OpenDevice("timer.device", UNIT_VBLANK, (struct IORequest *)gui_timerio, 0)) {
+        if(!OpenDevice(AROS_CONST_STRPTR("timer.device"), UNIT_VBLANK, (struct IORequest *)gui_timerio, 0)) {
 //	      NameFromLock(GetProgramDir(), panel_path, FILENAME_MAX);
-            AddPart(panel_path, "LIBS:", FILENAME_MAX);
+            AddPart(panel_path, AROS_CONST_STRPTR("LIBS:"), FILENAME_MAX);
             AddPart(panel_path, gui_config.PanelName, FILENAME_MAX);
-            len = strnlen(panel_path, FILENAME_MAX);
+            len = strnlen(AROS_CSTR(panel_path), FILENAME_MAX);
             if(len + sizeof(".MiamiPanel") <= FILENAME_MAX)
                 memcpy(panel_path + len, ".MiamiPanel", sizeof(".MiamiPanel"));
             DGUI(KPrintF("Opening GUI: %s...\n", panel_path);)
@@ -246,7 +258,7 @@ void admin_gui_open(void)
                                 ifstate = MIAMIPANELV_AddInterface_State_Offline;
                                 ifspeed[0] = 0;
                             }
-                            MiamiPanelAddInterface(ifp->if_index, ifname, ifstate, ifp->if_data.ifi_aros_ontime.tv_secs, ifspeed);
+                            MiamiPanelAddInterface(ifp->if_index, AROS_STRPTR_BUFFER(ifname), ifstate, ifp->if_data.ifi_aros_ontime.tv_secs, AROS_STRPTR_BUFFER(ifspeed));
                         }
                     }
                     DGUI(KPrintF("Opening the panel...\n");)
@@ -363,7 +375,7 @@ void admin_gui_process_msg(struct SysLogPacket *msg)
                     getbaud(ifspeed, ifp->if_baudrate);
                 } else
                     ifspeed[0] = 0;
-                MiamiPanelSetInterfaceSpeed(ifp->if_index, ifspeed);
+                MiamiPanelSetInterfaceSpeed(ifp->if_index, AROS_STRPTR_BUFFER(ifspeed));
             }
             break;
         case GUICMD_CLOSE:

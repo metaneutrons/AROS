@@ -23,6 +23,7 @@
 */
 
 #include <dos/dos.h>
+#include <aros/text.h>
 #include <dos/dosextens.h>
 #include <exec/memory.h>
 #include <proto/dos.h>
@@ -332,8 +333,8 @@ static BOOL check_parent(const char *child, const char *expected)
     BPTR lock, up = BNULL, parent = BNULL;
     BOOL ok, named;
 
-    snprintf(path, sizeof(path), (CONST_STRPTR)VOLUME "%s", child);
-    snprintf(parent_path, sizeof(parent_path), (CONST_STRPTR)VOLUME "%s", expected);
+    snprintf(path, sizeof(path), AROS_CSTR((CONST_STRPTR)VOLUME "%s"), child);
+    snprintf(parent_path, sizeof(parent_path), AROS_CSTR((CONST_STRPTR)VOLUME "%s"), expected);
     snprintf(wanted, sizeof(wanted), "%s%s", canonical_root, child);
     lock = Lock((CONST_STRPTR)path, SHARED_LOCK);
     if (!check(lock != BNULL, "child lock exists"))

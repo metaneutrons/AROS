@@ -520,7 +520,7 @@ CDROM_OBJ *Iso_Create_Directory_Obj(VOLUME *p_volume, uint32_t p_location)
     len = Dir_Data_Length(dir);
     for (;;)
     {
-        if (offset >= len)
+        if (offset >= (long long)(len))
         {
             D(bug("[CDVDFS]\tNo more elements.\n"));
             return NULL;
@@ -598,7 +598,7 @@ CDROM_OBJ *Iso_Open_Obj_In_Directory(CDROM_OBJ *p_dir, char *p_name)
     offset += dir->length;
     for (;;)
     {
-        if (offset >= len)
+        if (offset >= (long long)(len))
         {
             D(bug("[CDVDFS]\tNo more directory records\n"));
             global->iso_errno = ISOERR_NOT_FOUND;

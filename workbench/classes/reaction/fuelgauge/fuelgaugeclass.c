@@ -6,6 +6,10 @@
 #define DEBUG 0
 
 #include <proto/exec.h>
+#include <aros/text.h>
+
+static UBYTE textBevelImage[] = "bevel.image";
+
 #include <proto/intuition.h>
 #include <proto/utility.h>
 #include <proto/graphics.h>
@@ -308,7 +312,7 @@ IPTR FuelGauge__GM_RENDER(Class *cl, Object *o, struct gpRender *msg)
     {
         if (!data->fgd_BevelImage)
         {
-            data->fgd_BevelImage = NewObject(NULL, "bevel.image",
+            data->fgd_BevelImage = NewObject(NULL, textBevelImage,
                 BEVEL_Style, BVS_FIELD,
                 BEVEL_Transparent, TRUE,
                 TAG_END);
@@ -338,7 +342,7 @@ IPTR FuelGauge__GM_RENDER(Class *cl, Object *o, struct gpRender *msg)
         if (text && text[0] && dri)
         {
             struct TextFont *oldFont = NULL;
-            ULONG len = strlen(text);
+            ULONG len = strlen(AROS_CSTR(text));
             WORD tx, ty, th, tb;
 
             if (!rp->Font && dri->dri_Font)

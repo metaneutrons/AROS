@@ -4,7 +4,7 @@
     Desc: Drawer.image - shows the default icon for drawers
 */
 
-#define ICONIMAGE_NAMES "drawer"
+#define ICONIMAGE_NAMES AROS_CONST_STRPTR("drawer")
 #define ICONIMAGE_TYPE  WBDRAWER
 
 #include "../iconimageclass.c"

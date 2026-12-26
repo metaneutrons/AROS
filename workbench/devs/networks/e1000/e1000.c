@@ -184,7 +184,7 @@ static void e1000func_configure_tx(struct net_device *unit)
     D(bug("[%s]: %s(unit @ %p)\n", unit->e1ku_name, __func__, unit));
 
     /* Setup the HW Tx Head and Tail descriptor pointers */
-    for (i = 0; i < unit->e1ku_txRing_QueueSize; i++)
+    for (i = 0; (unsigned int)(i) < unit->e1ku_txRing_QueueSize; i++)
     {
         D(bug("[%s] %s: Tx Queue %d @ %p)\n", unit->e1ku_name, __func__, i, &unit->e1ku_txRing[i]));
         D(bug("[%s] %s: Tx Queue count = %d)\n", unit->e1ku_name, __func__, unit->e1ku_txRing[i].count));
@@ -374,7 +374,7 @@ static void e1000func_configure_rx(struct net_device *unit)
 
     /* Setup the HW Rx Head and Tail Descriptor Pointers and
      * the Base and Length of the Rx Descriptor Ring */
-    for (i = 0; i < unit->e1ku_rxRing_QueueSize; i++)
+    for (i = 0; (unsigned int)(i) < unit->e1ku_rxRing_QueueSize; i++)
     {
         D(bug("[%s] %s: Rx Queue %d @ %p\n", unit->e1ku_name, __func__, i, &unit->e1ku_rxRing[i]));
         D(bug("[%s] %s:        count = %d\n", unit->e1ku_name, __func__, unit->e1ku_rxRing[i].count));
@@ -860,7 +860,7 @@ int e1000func_setup_all_tx_resources(struct net_device *unit)
 {
     int i, err = 0;
 
-    for (i = 0; i < unit->e1ku_txRing_QueueSize; i++)
+    for (i = 0; (unsigned int)(i) < unit->e1ku_txRing_QueueSize; i++)
     {
         err = e1000func_setup_tx_resources(unit, &unit->e1ku_txRing[i]);
         if (err)
@@ -971,7 +971,7 @@ int e1000func_setup_all_rx_resources(struct net_device *unit)
     unit->e1ku_rx_assembling = FALSE;
     unit->e1ku_rx_frag_ok = FALSE;
 
-    for (i = 0; i < unit->e1ku_rxRing_QueueSize; i++)
+    for (i = 0; (unsigned int)(i) < unit->e1ku_rxRing_QueueSize; i++)
     {
         err = e1000func_setup_rx_resources(unit, &unit->e1ku_rxRing[i]);
         if (err)
@@ -1235,7 +1235,7 @@ void e1000func_configure(struct net_device *unit)
     /* call E1000_DESC_UNUSED which always leaves
      * at least 1 descriptor unused to make sure
      * next_to_use != next_to_clean */
-    for (i = 0; i < unit->e1ku_rxRing_QueueSize; i++)
+    for (i = 0; (unsigned int)(i) < unit->e1ku_rxRing_QueueSize; i++)
     {
         D(bug("[%s] %s: Allocating Rx Buffers for queue %d\n", unit->e1ku_name, __func__, i));
         struct e1000_rx_ring *ring = &unit->e1ku_rxRing[i];

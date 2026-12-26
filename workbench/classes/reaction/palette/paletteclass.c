@@ -6,6 +6,10 @@
 #define DEBUG 0
 
 #include <proto/exec.h>
+#include <aros/text.h>
+
+static UBYTE textBevelImage[] = "bevel.image";
+
 #include <proto/intuition.h>
 #include <proto/utility.h>
 #include <proto/graphics.h>
@@ -181,7 +185,7 @@ IPTR Palette__GM_RENDER(Class *cl, Object *o, struct gpRender *msg)
             {
                 if (!data->pd_SelBevel)
                 {
-                    data->pd_SelBevel = NewObject(NULL, "bevel.image",
+                    data->pd_SelBevel = NewObject(NULL, textBevelImage,
                         BEVEL_Style, BVS_BUTTON,
                         BEVEL_Transparent, TRUE,
                         TAG_END);

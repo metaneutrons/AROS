@@ -22,6 +22,7 @@
 #endif
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <exec/libraries.h>
 #include <aros/libcall.h>
 #include <aros/symbolsets.h>
@@ -184,7 +185,7 @@ AROS_LH1(LONG, NetModuleAttach,
 
     if(NetCoreBase != NULL)
         return NMA_RESULT(NMA_ATTACHED);
-    NetCoreBase = OpenLibrary(NETCORE_LIBNAME, NETCORE_LIBVERSION);
+    NetCoreBase = OpenLibrary(AROS_CONST_STRPTR(NETCORE_LIBNAME), NETCORE_LIBVERSION);
     if(NetCoreBase == NULL)
         return NMA_RESULT(NMA_NOCORE);
     nc = NetCoreServices(NETCORE_VERSION);

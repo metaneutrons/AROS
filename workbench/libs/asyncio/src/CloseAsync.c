@@ -45,7 +45,7 @@
 			if( !file->af_ReadMode )
 			{
 				/* this will flush out any pending data in the write buffer */
-				if( file->af_BufferSize > file->af_BytesLeft )
+				if( (long long)(file->af_BufferSize) > file->af_BytesLeft )
 				{
 					result = Write(
 						file->af_File,

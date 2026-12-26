@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2020-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 2020-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <stdio.h>
+#include <aros/text.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -63,7 +64,8 @@ BOOL writeKeyMap(struct config *cfg)
     BOOL doverbose = cfg->verbose;
     D(doverbose = TRUE;)
     ULONG tmp;
-    int r = 0, i;
+    ULONG r = 0;
+    int i;
 
     char *kmname = basename(cfg->keymap);
     struct AmiKMap_Hunk *hunkRaw;
@@ -71,7 +73,7 @@ BOOL writeKeyMap(struct config *cfg)
     APTR hunkData;
 
     if (doverbose)
-        CONSOUT("creating keymap '%s' ('%s')\n", cfg->keymap, kmname);
+        CONSOUT(AROS_CONST_STRPTR("creating keymap '%s' ('%s')\n"), cfg->keymap, kmname);
 
     reloctmp = 0;
     for (i = 0; i < 0x40; i ++)
@@ -105,13 +107,15 @@ BOOL writeKeyMap(struct config *cfg)
 
     if (doverbose)
     {
-        CONSOUT("allocating %lu bytes for raw keymap data (%u bytes string data)\n", sizeof(struct AmiKMap_Hunk) + strlen(kmname) + 1 + stdtsize, stdtsize);
-        CONSOUT("creating %u relocations\n", reloccnt + 9);
+        CONSOUT(AROS_CONST_STRPTR("allocating %lu bytes for raw keymap data (%u bytes string data)\n"), sizeof(struct AmiKMap_Hunk) + strlen(kmname) + 1 + stdtsize, stdtsize);
+        CONSOUT(AROS_CONST_STRPTR("creating %u relocations\n"), reloccnt + 9);
     }
 
     hunksize = (sizeof(struct AmiKMap_Hunk) + stdtsize + strlen(kmname) + 1 + MKAKM_HUNKALIGN) & ~MKAKM_HUNKALIGN;
 
     hunkRaw = malloc(hunksize);
+    if (!hunkRaw)
+        return FALSE;
     hunkRaw->Hunk = htonl(HUNK_CODE);
     hunkRaw->Length = htonl((hunksize >> 2) - 2);
 
@@ -120,6 +124,11 @@ BOOL writeKeyMap(struct config *cfg)
     memcpy(&hunkRaw->kh_LoRepeatable[0], cfg->LoRepeatable, 0x8);
 
     relocData = malloc((reloccnt + 12) << 2);
+    if (!relocData)
+    {
+        free(hunkRaw);
+        return FALSE;
+    }
     relocData[r++] = htonl(HUNK_RELOC32);
     relocData[r++] = htonl(reloccnt + 9);
     relocData[r++] = 0;
@@ -187,13 +196,13 @@ BOOL writeKeyMap(struct config *cfg)
 
     if ((r - 3) != (reloccnt + 9))
     {
-        CONSOUT("expected %u relocations - %u performed\n", (reloccnt + 9), (r - 3));
+        CONSOUT(AROS_CONST_STRPTR("expected %u relocations - %u performed\n"), (reloccnt + 9), (r - 3));
     }
 
     out = fopen(cfg->keymap, "w");
     if (out==NULL)
     {
-        CONSERR("Could not write %s\n", cfg->keymap);
+        CONSERR(AROS_CONST_STRPTR("Could not write %s\n"), cfg->keymap);
         exit(20);
     }
 
@@ -212,13 +221,13 @@ BOOL writeKeyMap(struct config *cfg)
     fwrite(&tmp, 4, 1, out);
 
     if (doverbose)
-        CONSOUT("wrote 6x4 (24) bytes hunk exe header\n");
+        CONSOUT(AROS_CONST_STRPTR("wrote 6x4 (24) bytes hunk exe header\n"));
 
     /* write hunk code */
     fwrite(hunkRaw, hunksize, 1, out);
 
     if (doverbose)
-        CONSOUT("wrote %u bytes hunk code\n", (ntohl(hunkRaw->Length) << 2));
+        CONSOUT(AROS_CONST_STRPTR("wrote %u bytes hunk code\n"), (ntohl(hunkRaw->Length) << 2));
 
     /* write relocs .. */
     fwrite(relocData, ((reloccnt + 12) << 2), 1, out);
@@ -226,10 +235,15 @@ BOOL writeKeyMap(struct config *cfg)
     fwrite(&tmp, 4, 1, out);
 
     if (doverbose)
-        CONSOUT("wrote %u bytes relocation data\n", ((reloccnt + 12) << 2));
+        CONSOUT(AROS_CONST_STRPTR("wrote %u bytes relocation data\n"), ((reloccnt + 12) << 2));
 
     tmp = htonl(HUNK_END);
     fwrite(&tmp, 4, 1, out);
 
-    fclose(out);
+    BOOL ok = !ferror(out);
+    if (fclose(out) != 0)
+        ok = FALSE;
+    free(relocData);
+    free(hunkRaw);
+    return ok;
 }

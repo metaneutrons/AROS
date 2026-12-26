@@ -9,6 +9,7 @@
  */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 #include <exec/exec.h>
 #include <exec/errors.h>
 #include <proto/exec.h>
@@ -133,7 +134,7 @@ static ULONG vbtp_BuildHIDRecord(UBYTE *buf, ULONG handle, const struct VBTFakeD
 {
     UBYTE *p = buf;
     CONST_STRPTR name = fd ? fd->fd_Name : (CONST_STRPTR) "HID device";
-    ULONG namelen = strlen(name);
+    ULONG namelen = strlen(AROS_CSTR(name));
     ULONG desclen;
     const UBYTE *desc = vbtp_HidReportDesc(fd, &desclen);
     UBYTE *seqlen;
@@ -393,7 +394,7 @@ static void vbtp_ATTRequest(struct VBTHCIUnit *unit, struct VBTLink *ln, const U
         handle = req[1] | (req[2] << 8);
         switch(handle) {
         case 0x0003: { /* device name */
-            ULONG n = strlen(name);
+            ULONG n = strlen(AROS_CSTR(name));
             if(n > 22) {
                 n = 22;
             }

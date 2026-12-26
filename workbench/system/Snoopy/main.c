@@ -3,6 +3,7 @@
 */
 
 #include <aros/config.h>
+#include <aros/text.h>
 #include <aros/debug.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -33,9 +34,9 @@ int main(void)
 
 static void prettyprint(CONST_STRPTR str, LONG minlen)
 {
-    if ( ! str) str = "";
-    LONG len = strlen(str);
-    RawPutChars("| ", 2);
+    if ( ! str) str = AROS_CONST_STRPTR("");
+    LONG len = strlen(AROS_CSTR(str));
+    RawPutChars(AROS_CONST_STRPTR("| "), 2);
     RawPutChars(str, len);
     LONG i;
     for (i = len ; i < minlen ; i++)
@@ -68,7 +69,7 @@ void main_output(CONST_STRPTR action, CONST_STRPTR target, CONST_STRPTR option,
     char pathbuf[MAX_STR_LEN+1];
 
     struct Task *thistask = FindTask(NULL);
-    STRPTR name = thistask->tc_Node.ln_Name;
+    STRPTR name = AROS_STRPTR_BUFFER(thistask->tc_Node.ln_Name);
 
     if (setup.onlyShowFails && result) return;
     if (setup.ignoreWB)
@@ -90,7 +91,7 @@ void main_output(CONST_STRPTR action, CONST_STRPTR target, CONST_STRPTR option,
     // FIXME: Can Forbid/Permit cause locks?
     Forbid();
 
-    RawPutChars("SNOOP ", 7);
+    RawPutChars(AROS_CONST_STRPTR("SNOOP "), 7);
 
     prettyprint(name, setup.nameLen);
 
@@ -112,8 +113,8 @@ void main_output(CONST_STRPTR action, CONST_STRPTR target, CONST_STRPTR option,
         if (expand)
         {
             //Expand filename to full path
-            target = MyNameFromLock(((struct Process *)thistask)->pr_CurrentDir,
-                (char *)target, pathbuf, MAX_STR_LEN);
+            target = AROS_CONST_STRPTR(MyNameFromLock(((struct Process *)thistask)->pr_CurrentDir,
+                (char *)target, pathbuf, MAX_STR_LEN));
         }
     }
     prettyprint(target, setup.targetLen);

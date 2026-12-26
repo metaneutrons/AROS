@@ -732,7 +732,7 @@ static char *escape(const char *str)
 /* Append arg string to argptr increasing argptr if needed */
 static char *appendarg(char *argptr, int *argptrsize, const char *arg, APTR pool)
 {
-    while(strlen(argptr) + strlen(arg) + 2 > *argptrsize)
+    while(strlen(argptr) + strlen(arg) + 2 > (size_t)*argptrsize)
     {
         char *argptr2;
         int argptrsize2 = 2*(*argptrsize);

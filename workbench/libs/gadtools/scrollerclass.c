@@ -44,7 +44,7 @@ STATIC IPTR scroller_set(Class * cl, Object * o, struct opSet * msg, int newobj)
         {PGA_Total      , 0     },
         {PGA_Top        , 0     },
         {PGA_Visible    , 0     },
-        {TAG_MORE               }
+        { TAG_MORE, 0 }
     };
     struct TagItem *tstate = msg->ops_AttrList;
 
@@ -126,7 +126,7 @@ STATIC IPTR scroller_set(Class * cl, Object * o, struct opSet * msg, int newobj)
                     struct TagItem set_tags[] =
                     {
                         {GA_Disabled    , tag->ti_Data  },
-                        {TAG_DONE                       }
+                        { TAG_DONE, 0 }
                     };
                     
                     if (data->arrow1)

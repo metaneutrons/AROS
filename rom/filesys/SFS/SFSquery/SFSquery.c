@@ -1,4 +1,5 @@
 #include <dos/dos.h>
+#include <aros/text.h>
 #include <dos/dosextens.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
@@ -17,10 +18,10 @@ LONG main() {
   struct {char *name;} arglist={NULL};
 
   if((DOSBase=(struct DosLibrary *)OpenLibrary("dos.library",37))!=0) {
-    if((readarg=ReadArgs(template,(IPTR *)&arglist,0))!=0) {
+    if((readarg=ReadArgs(template,(SIPTR *)&arglist,0))!=0) {
       struct MsgPort *msgport;
       struct DosList *dl;
-      UBYTE *devname=arglist.name;
+      UBYTE *devname=AROS_STRPTR_BUFFER(arglist.name);
 
       while(*devname!=0) {
         if(*devname==':') {
@@ -125,7 +126,7 @@ LONG main() {
         }
       }
       else {
-        Printf("Couldn't find device '%s:'.\n",arglist.name);
+        Printf(AROS_CONST_STRPTR("Couldn't find device '%s:'.\n"),arglist.name);
         UnLockDosList(LDF_DEVICES|LDF_READ);
       }
 

@@ -20,10 +20,14 @@
  */
 
 #include "debug.h"
+#include <aros/text.h>
+
+static UBYTE textSdpServerClassicServicesOfferedToConnect[] = "SDP server: classic services offered to connecting devices";
+
 
 #include "btsdp.h"
 
-static const STRPTR libname = MOD_NAME_STRING;
+static const STRPTR libname = AROS_STRPTR_BUFFER(MOD_NAME_STRING);
 
 #define UtilityBase nh->nh_UtilityBase
 
@@ -296,7 +300,7 @@ AROS_LH3(LONG, btcGetAttrsA,
             }
             if((ti = FindTagItem(BCCA_Description, tags)))
             {
-                *((STRPTR *) ti->ti_Data) = "SDP server: classic services offered to connecting devices";
+                *((STRPTR *) ti->ti_Data) = textSdpServerClassicServicesOfferedToConnect;
                 count++;
             }
             if((ti = FindTagItem(BCCA_HasClassCfgGUI, tags)))
@@ -465,7 +469,7 @@ static BOOL bOpenCfgWindow(struct BTSdpBase *nh)
     Forbid();
     if(!nh->nh_GUITask)
     {
-        if((nh->nh_GUITask = btSpawnSubTask(MOD_NAME_STRING " GUI", bGUITask, nh)))
+        if((nh->nh_GUITask = btSpawnSubTask(AROS_STRPTR_BUFFER(MOD_NAME_STRING " GUI"), bGUITask, nh)))
         {
             ret = TRUE;
         }
@@ -566,7 +570,7 @@ static void bFillList(struct BTSdpBase *nh)
             bHex16(se->se_UUID, se->se_Key.sk_UUID16);
             if(se->se_Key.sk_Protocol == BSVP_RFCOMM)
             {
-                btSafeRawDoFmt((STRPTR) se->se_Via, sizeof(se->se_Via), "RFCOMM channel %ld",
+                btSafeRawDoFmt((STRPTR) se->se_Via, sizeof(se->se_Via), AROS_CONST_STRPTR("RFCOMM channel %ld"),
                                 (ULONG) se->se_Key.sk_Port);
             } else {
                 strcpy(se->se_Via, "L2CAP PSM ");
@@ -802,7 +806,7 @@ AROS_UFH0(void, bGUITask)
                     DoMethod(nh->nh_ListObj, MUIM_List_GetEntry, MUIV_List_GetEntry_Active, &se);
                     if(se)
                     {
-                        if(retid == ID_OFFER)
+                        if((unsigned int)(retid) == ID_OFFER)
                         {
                             get(nh->nh_OfferObj, MUIA_Selected, &sel);
                         } else {
@@ -828,7 +832,7 @@ AROS_UFH0(void, bGUITask)
                     Forbid();
                     CopyMem(&nh->nh_GUICfg, &nh->nh_Cfg, sizeof(struct BTSdpCfg));
                     Permit();
-                    bStoreClassConfig(nh, BluetoothBase, retid == ID_DEF_CONFIG);
+                    bStoreClassConfig(nh, BluetoothBase, (unsigned int)(retid) == ID_DEF_CONFIG);
                     bApplyPolicy(nh, BluetoothBase, FALSE);
                     retid = MUIV_Application_ReturnID_Quit;
                     break;
@@ -838,7 +842,7 @@ AROS_UFH0(void, bGUITask)
                     MUI_RequestA(nh->nh_App, nh->nh_MainWindow, 0, NULL, "OK", VERSION_STRING, NULL);
                     break;
             }
-            if(retid == MUIV_Application_ReturnID_Quit)
+            if((unsigned int)(retid) == MUIV_Application_ReturnID_Quit)
             {
                 break;
             }

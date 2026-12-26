@@ -3,6 +3,11 @@
 */
 
 #include <proto/alib.h>
+#include <aros/text.h>
+
+static UBYTE textEnvHdtoolboxPrefs[] = "ENV:hdtoolbox.prefs";
+static UBYTE textSystemToolsHdtoolboxCatalog[] = "System/Tools/HDToolBox.catalog";
+
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <proto/intuition.h>
@@ -60,7 +65,7 @@ LONG initEnv(char *device)
     if (retval != ERR_NONE)
         return retval;
 
-    LoadPrefs("ENV:hdtoolbox.prefs");
+    LoadPrefs(textEnvHdtoolboxPrefs);
 
     return ERR_NONE;
 }
@@ -108,7 +113,7 @@ int main(int argc, char **argv)
 
     D(bug("[HDToolBox] main()\n"));
 
-    InitLocale("System/Tools/HDToolBox.catalog", CATALOG_VERSION);
+    InitLocale(textSystemToolsHdtoolboxCatalog, CATALOG_VERSION);
     device = argc > 1 ? argv[1] : NULL;
     if ((error=initEnv(device))==ERR_NONE)
     {

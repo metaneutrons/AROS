@@ -1,12 +1,13 @@
 /*
     Copyright (C) 1995-1997 Stefan Stuntz.
-    Copyright (C) 2009-2020, The AROS Development Team.
+    Copyright (C) 2009-2026, The AROS Development Team.
     All rights reserved.
 
 */
 
 #define DEBUG 0
 #include "aros/debug.h"
+#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/intuition.h>
@@ -34,7 +35,7 @@ struct DispIDlist_Data
 
 IPTR DispIDlist_DisplayFunc(struct Hook *hook, char **array, struct NameInfo *ni)
 {
-    *array = ni->Name;
+    *array = AROS_CHAR_BUFFER(ni->Name);
     return 0;
 }
 
@@ -42,7 +43,7 @@ IPTR DispIDlist_DisplayFunc(struct Hook *hook, char **array, struct NameInfo *ni
 
 IPTR DispIDlist_CompareFunc(struct Hook *hook, struct NameInfo *n1, struct NameInfo *n2)
 {
-    return stricmp(n1->Name, n2->Name);
+    return stricmp(AROS_CSTR(n1->Name), AROS_CSTR(n2->Name));
 }
 
 /****************************************************************************************/
@@ -68,13 +69,13 @@ IPTR DispIDlist_ConstructFunc(struct Hook *hook, APTR pool, ULONG modeid)
     if (!(handle = FindDisplayInfo(modeid)))
         return 0;
 
-    if (!GetDisplayInfoData(handle, (char *)&NameInfo, sizeof(struct NameInfo), DTAG_NAME, 0))
+    if (!GetDisplayInfoData(handle, AROS_STRPTR_BUFFER((char *)&NameInfo), sizeof(struct NameInfo), DTAG_NAME, 0))
         return 0;
 
-    if (!GetDisplayInfoData(handle, (char *)&DisplayInfo, sizeof(struct DisplayInfo), DTAG_DISP, 0))
+    if (!GetDisplayInfoData(handle, AROS_STRPTR_BUFFER((char *)&DisplayInfo), sizeof(struct DisplayInfo), DTAG_DISP, 0))
         return 0;
 
-    if (!GetDisplayInfoData(handle, (char *)&DimensionInfo, sizeof(struct DimensionInfo), DTAG_DIMS, 0))
+    if (!GetDisplayInfoData(handle, AROS_STRPTR_BUFFER((char *)&DimensionInfo), sizeof(struct DimensionInfo), DTAG_DIMS, 0))
         return 0;
 
     if (!(DisplayInfo.PropertyFlags & DIPF_IS_WB))

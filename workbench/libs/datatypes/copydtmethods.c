@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -72,13 +72,13 @@
 
     if(inc != NULL)
     {
-        while(*inc++ != ~0)
+        while(*inc++ != (unsigned int)(~0))
             nMethods++;
     }
 
     if(exc != NULL)
     {
-        while(*exc != ~0)
+        while(*exc != (unsigned int)(~0))
         {
             if(FindMethod(methods, *exc) != NULL)
                 nMethods--;
@@ -87,7 +87,7 @@
         }
     }
 
-    while(*met++ != ~0)
+    while(*met++ != (unsigned int)(~0))
         nMethods++;
 
     newM = AllocVec((nMethods + 1)*sizeof(ULONG), MEMF_PUBLIC);
@@ -102,12 +102,12 @@
     /* Copy new methods */
     if(include != NULL)
     {
-        while(*include != ~0)
+        while(*include != (unsigned int)(~0))
             *newmets++ = *include++;
     }
  
     /* Copy old methods except the excluded ones */
-    while(*met != ~0)
+    while(*met != (unsigned int)(~0))
     {
         if(FindMethod(exclude, *met) == NULL)
             *newmets++ = *met;

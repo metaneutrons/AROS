@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2021, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 /* "TODO: fs support" */
@@ -7,6 +7,7 @@
 #define __CONSOLE_NOLIBBASE__
 
 #include <proto/alib.h>
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <proto/console.h>
@@ -267,8 +268,8 @@ AROS_UFH3(void, display_function,
     }
     else
     {
-        strings[0] = MSG(WORD_Changed);
-        strings[1] = MSG(WORD_Name);
+        strings[0] = AROS_CSTR(MSG(WORD_Changed));
+        strings[1] = AROS_CSTR(MSG(WORD_Name));
     }
 
     AROS_USERFUNC_EXIT
@@ -297,7 +298,7 @@ LONG askSave(STRPTR name)
     struct EasyStruct es =
     {
         sizeof(struct EasyStruct), 0,
-        "HDToolBox",
+        AROS_CONST_STRPTR("HDToolBox"),
         MSG(MSG_ASK_SAVE),
         NULL
     };
@@ -305,8 +306,8 @@ LONG askSave(STRPTR name)
 
     D(bug("[HDToolBox] askSave('%s')\n", name));
 
-    sprintf(yesno, "%s|%s|%s", MSG_STD(YESSTR), MSG(WORD_All), MSG_STD(NOSTR));
-    es.es_GadgetFormat = yesno;
+    sprintf(yesno, "%s|%s|%s", AROS_CSTR(MSG_STD(YESSTR)), MSG(WORD_All), AROS_CSTR(MSG_STD(NOSTR)));
+    es.es_GadgetFormat = AROS_CONST_STRPTR(yesno);
     return EasyRequestArgs(0, &es, 0, (RAWARG)&name);
 }
 
@@ -333,7 +334,7 @@ LONG saveChanges(struct ListNode *iln, LONG asksave)
             {
                 LONG result=1;
                 if (asksave)
-                    result = askSave(iln->ln.ln_Name);
+                    result = askSave(AROS_STRPTR_BUFFER(iln->ln.ln_Name));
                 if (result == 2)
                     asksave = FALSE;
                 if (result)
@@ -378,7 +379,7 @@ AROS_UFH3(void, buttons_function,
 
             get(adddevicegadgets.file, MUIA_String_Contents, &str);
             if (str[0])
-                dn = addDeviceName(str);
+                dn = addDeviceName(AROS_STRPTR_BUFFER(str));
 
             if (!dn) {
                 /* FIXME: Should we fail here? */
@@ -414,7 +415,7 @@ AROS_UFH3(void, buttons_function,
 
             DoMethod(gadgets.leftlv, MUIM_List_GetEntry, active, (IPTR)&iln);
             get(object, MUIA_String_Contents, &str);
-            partitiontypegadgets.type.id_len=strcpyESC(partitiontypegadgets.type.id, str);
+            partitiontypegadgets.type.id_len=strcpyESC(partitiontypegadgets.type.id, AROS_STRPTR_BUFFER(str));
         }
         else if (object == partitiontypegadgets.lv)
         {
@@ -528,7 +529,7 @@ AROS_UFH3(void, buttons_function,
             nnset(resizemovegadgets.lowcyl, MUIA_String_Integer, de->de_LowCyl);
             nnset(resizemovegadgets.highcyl, MUIA_String_Integer, de->de_HighCyl);
             nnset(resizemovegadgets.totalcyl, MUIA_String_Integer, de->de_HighCyl-de->de_LowCyl+1);
-            getSizeStr(str, (((de->de_HighCyl - de->de_LowCyl + 1) * de->de_Surfaces * de->de_BlocksPerTrack)-1)/2);
+            getSizeStr(AROS_STRPTR_BUFFER(str), (((de->de_HighCyl - de->de_LowCyl + 1) * de->de_Surfaces * de->de_BlocksPerTrack)-1)/2);
             nnset(resizemovegadgets.size, MUIA_String_Contents, str);
             D(bug("[HDToolBox] buttons_function() - Resize/Move Partition Display successful\n"));
         }
@@ -566,7 +567,7 @@ AROS_UFH3(void, buttons_function,
                         set(resizemovegadgets.pt, PTCT_PartitionTable, table);
                         getSizeStr
                         (
-                            str,
+                            AROS_STRPTR_BUFFER(str),
                             (
                                 (
                                     (partition->de.de_HighCyl-partition->de.de_LowCyl+1)*
@@ -628,7 +629,7 @@ AROS_UFH3(void, buttons_function,
                         nnset(resizemovegadgets.pt, PTCT_PartitionTable, table);
                         getSizeStr
                         (
-                            str,
+                            AROS_STRPTR_BUFFER(str),
                             (
                                 (
                                     (partition->de.de_HighCyl-partition->de.de_LowCyl+1)*
@@ -685,7 +686,7 @@ AROS_UFH3(void, buttons_function,
                         set(resizemovegadgets.pt, PTCT_PartitionTable, table);
                         getSizeStr
                         (
-                            str,
+                            AROS_STRPTR_BUFFER(str),
                             (
                                 (
                                     (partition->de.de_HighCyl-partition->de.de_LowCyl+1)*
@@ -740,7 +741,7 @@ AROS_UFH3(void, buttons_function,
             set(resizemovegadgets.totalcyl, MUIA_String_Acknowledge, TRUE);
             getSizeStr
             (
-                val,
+                AROS_STRPTR_BUFFER(val),
                 (
                     (
                         (de->de_HighCyl-de->de_LowCyl+1)*
@@ -757,10 +758,10 @@ AROS_UFH3(void, buttons_function,
 
             partition = (struct HDTBPartition *)renamegadgets.iln;
             get(renamegadgets.name, MUIA_String_Contents, &name);
-            if (strcmp(name, partition->listnode.ln.ln_Name) != 0)
+            if (strcmp(AROS_CSTR(name), partition->listnode.ln.ln_Name) != 0)
             {
                 SetPartitionAttrsA(partition->ph, PT_NAME, name, TAG_DONE);
-                strcpy(partition->listnode.ln.ln_Name, name);
+                strcpy(partition->listnode.ln.ln_Name, AROS_CSTR(name));
                 renamegadgets.iln->parent->flags |= LNF_ToSave;
                 setChanged(renamegadgets.iln);
             }
@@ -782,7 +783,7 @@ AROS_UFH3(void, buttons_function,
                 changed = TRUE;
             }
             get(dosenvecgadgets.maxtransfer, MUIA_String_Contents, &str);
-            value = strtoul(str, &end, 0);
+            value = strtoul(AROS_CSTR(str), &end, 0);
             if (*end == 0)
             {
                 if (value != partition->de.de_MaxTransfer)
@@ -1265,7 +1266,7 @@ AROS_UFH3(void, createml_function,
     struct HDTBPartition *partition = NULL;
 
     get(gadgets.leftlv, MUIA_List_Active, &active);
-    if (active != MUIV_List_Active_Off)
+    if (active != (unsigned long)MUIV_List_Active_Off)
     {
         struct FileRequester *req;
         struct TagItem asltags[] =
@@ -1286,14 +1287,14 @@ AROS_UFH3(void, createml_function,
         
         if (MUI_AslRequest(req, NULL))
         {
-            ULONG len = strlen(req->fr_Drawer) + strlen(req->fr_File) + 2;
+            ULONG len = strlen(AROS_CSTR(req->fr_Drawer)) + strlen(AROS_CSTR(req->fr_File)) + 2;
             STRPTR pathname = AllocMem(len, MEMF_ANY);
 
             if (pathname)
             {
                 BPTR file;
 
-                strcpy(pathname, req->fr_Drawer);
+                strcpy(AROS_CHAR_BUFFER(pathname), AROS_CSTR(req->fr_Drawer));
                 AddPart(pathname, req->fr_File, len);
 
                 file = Open(pathname, MODE_NEWFILE);
@@ -1307,8 +1308,8 @@ AROS_UFH3(void, createml_function,
                     struct FileSysEntry *fse;
                     ULONG startcyl = GetStartCyl(partition);
 
-                    args[ 0] = "";
-                    args[ 1] = partition->ph->bd->ioreq->iotd_Req.io_Device->dd_Library.lib_Node.ln_Name;
+                    args[ 0] = AROS_CONST_STRPTR("");
+                    args[ 1] = AROS_CONST_STRPTR(partition->ph->bd->ioreq->iotd_Req.io_Device->dd_Library.lib_Node.ln_Name);
 
                     argu[ 0] = ((struct HDNode *)partition->root)->unit;
                     argu[ 1] = partition->de.de_SizeBlock * 4;  /* block size in longs */
@@ -1564,7 +1565,7 @@ BOOPSI_DISPATCHER(IPTR, LeftListview_Dispatcher, CLASS, self, message)
                 keyEvent.ie_Qualifier = msg->imsg->Qualifier;
                 keyEvent.ie_EventAddress = (APTR) (msg->imsg->IAddress);
 
-                numchars = RawKeyConvert(&keyEvent, (char *)buffer, sizeof(buffer), NULL);
+                numchars = RawKeyConvert(&keyEvent, AROS_STRPTR_BUFFER((char *)buffer), sizeof(buffer), NULL);
 
                 if ((numchars == 1) && (buffer[0] == 13))
                 {
@@ -1709,7 +1710,7 @@ AROS_UFH3(void, lv_click,
                 partition = (struct HDTBPartition *)iln;
                 getSizeStr
                 (
-                    sizestr,
+                    AROS_STRPTR_BUFFER(sizestr),
                     (
                         (
                             (partition->de.de_HighCyl-partition->de.de_LowCyl+1)*
@@ -1724,14 +1725,14 @@ AROS_UFH3(void, lv_click,
                 {
                     struct TableTypeNode *ttn;
                     ttn = findTableTypeNode(partition->table->type);
-                    strcat(str, ttn->pti->pti_Name);
+                    strcat(str, AROS_CSTR(ttn->pti->pti_Name));
                     DoMethod(gadgets.rightlv, MUIM_List_InsertSingle, (IPTR)str, MUIV_List_Insert_Bottom);
                     sprintf(str, "%s: %d", MSG(WORD_Partitions), (int)countNodes(&iln->list, LNT_Partition));
                     DoMethod(gadgets.rightlv, MUIM_List_InsertSingle, (IPTR)str, MUIV_List_Insert_Bottom);
                 }
                 else
                 {
-                    strcat(str, MSG(WORD_Unknown));
+                    strcat(str, AROS_CSTR(MSG(WORD_Unknown)));
                     DoMethod(gadgets.rightlv, MUIM_List_InsertSingle, (IPTR)str, MUIV_List_Insert_Bottom);
                 }
                 if (iln->ln.ln_Type == LNT_Partition)
@@ -1742,25 +1743,25 @@ AROS_UFH3(void, lv_click,
                     if (type)
                         strcat(str, type->ln.ln_Name);
                     else
-                        strcat(str, MSG(WORD_Unknown));
+                        strcat(str, AROS_CSTR(MSG(WORD_Unknown)));
                     DoMethod(gadgets.rightlv, MUIM_List_InsertSingle, (IPTR)str, MUIV_List_Insert_Bottom);
                     sprintf(str, "%s: ", MSG(WORD_Active));
                     if (partition->flags & PNF_ACTIVE)
-                        strcat(str, MSG_STD(YESSTR));
+                        strcat(str, AROS_CSTR(MSG_STD(YESSTR)));
                     else
-                        strcat(str, MSG_STD(NOSTR));
+                        strcat(str, AROS_CSTR(MSG_STD(NOSTR)));
                     DoMethod(gadgets.rightlv, MUIM_List_InsertSingle, (IPTR)str, MUIV_List_Insert_Bottom);
                     sprintf(str, "%s: ", MSG(WORD_Bootable));
                     if (partition->flags & PNF_BOOTABLE)
-                        strcat(str, MSG_STD(YESSTR));
+                        strcat(str, AROS_CSTR(MSG_STD(YESSTR)));
                     else
-                        strcat(str, MSG_STD(NOSTR));
+                        strcat(str, AROS_CSTR(MSG_STD(NOSTR)));
                     DoMethod(gadgets.rightlv, MUIM_List_InsertSingle, (IPTR)str, MUIV_List_Insert_Bottom);
                     sprintf(str, "%s: ", MSG(WORD_Automount));
                     if (partition->flags & PNF_AUTOMOUNT)
-                        strcat(str, MSG_STD(YESSTR));
+                        strcat(str, AROS_CSTR(MSG_STD(YESSTR)));
                     else
-                        strcat(str, MSG_STD(NOSTR));
+                        strcat(str, AROS_CSTR(MSG_STD(NOSTR)));
                     DoMethod(gadgets.rightlv, MUIM_List_InsertSingle, (IPTR)str, MUIV_List_Insert_Bottom);
                     enableObject(gadgets.buttons[GB_REMOVE_ENTRY]);
                     enableObject(gadgets.buttons[GB_RENAME]);

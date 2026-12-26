@@ -322,7 +322,7 @@ matcher(
 	}
 	if (nmatch > 1) {
 		assert(m->pmatch != NULL);
-		for (i = 1; i < nmatch; i++)
+		for (i = 1; (unsigned long)(i) < nmatch; i++)
 			if (i <= m->g->nsub)
 				pmatch[i] = m->pmatch[i];
 			else {

@@ -1,9 +1,10 @@
 /*
-    Copyright (C) 2005-2016, The AROS Development Team. All rights reserved.
+    Copyright (C) 2005-2026, The AROS Development Team. All rights reserved.
 */
 
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <utility/tagitem.h>
 #include <libraries/prometheus.h>
 
@@ -279,12 +280,12 @@ static UPINT GetOwner(struct LibBase *base, PCIBoard *board)
 
       if (new_owner)
       {
-         CONST_STRPTR new_str = new_owner->ln_Name;
+         CONST_STRPTR new_str = AROS_CONST_STRPTR(new_owner->ln_Name);
          CONST_STRPTR old_str;
 
          /* Just in case. We cannot specify NULL owner to PCIDevice::Obtain() */
          if (!new_str)
-            new_str = base->lib_header.lib_Node.ln_Name;
+            new_str = AROS_CONST_STRPTR(base->lib_header.lib_Node.ln_Name);
          
          old_str = HIDD_PCIDevice_Obtain(board->aros_board, new_str);
          if (!old_str)

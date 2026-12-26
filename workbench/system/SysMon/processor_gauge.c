@@ -1,9 +1,10 @@
 /*
-    Copyright (C) 2017, The AROS Development Team. All rights reserved.
+    Copyright (C) 2017-2026, The AROS Development Team. All rights reserved.
 */
 
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/utility.h>
 #include <proto/intuition.h>
@@ -48,7 +49,7 @@ Object *ProcessorGauge__OM_NEW(Class *CLASS, Object *self, struct opSet *message
 
         DoMethod(self, OM_ADDMEMBER, (IPTR)HVSpace);
 
-        for (i = 0; i < processorcount; i++)
+        for (i = 0; (unsigned int)(i) < processorcount; i++)
         {
             data->pg_Gauges[i] = GaugeObject,
                             GaugeFrame,
@@ -142,7 +143,7 @@ IPTR ProcessorGauge__MUIM_ProcessorGrp_Update(Class *CLASS, Object *self, Msg me
         GetCoreInfo(i, tags);
         usage = ((usage >> 16) * 1000) >> 16;
 #endif
-        __sprintf(buffer, "CPU %d\n%d.%d %%", i, usage / 10, usage % 10);
+        __sprintf(buffer, AROS_CONST_STRPTR("CPU %d\n%d.%d %%"), i, usage / 10, usage % 10);
         set(data->pg_Gauges[i], MUIA_Gauge_Current, usage);
         set(data->pg_Gauges[i], MUIA_Gauge_InfoText, (IPTR)buffer);
     }

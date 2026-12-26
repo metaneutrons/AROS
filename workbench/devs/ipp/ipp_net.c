@@ -8,6 +8,7 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -188,7 +189,7 @@ static BOOL startJob(struct IPPBase *IPPBase, struct IPPUnit *iu)
     iu->iu_Started = TRUE;
     if (!t->it_IPP)
         return TRUE;
-    GetVar("USER", user, sizeof(user), 0);
+    GetVar("USER", AROS_STRPTR_BUFFER(user), sizeof(user), 0);
     reqlen = buildPrintJob(req, sizeof(req), iu->iu_JobId, iu->iu_Config.ic_URI, user, iu->iu_Config.ic_Format);
     if (reqlen < 0) {
         setError(iu, "the job's attributes do not fit the request", NULL);

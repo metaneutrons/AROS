@@ -1,11 +1,12 @@
 /*
     Copyright (C) 1995-1997 Stefan Stuntz.
-    Copyright (C) 2009-2020, The AROS Development Team.
+    Copyright (C) 2009-2026, The AROS Development Team.
     All rights reserved.
 
 */
 
 #include <proto/intuition.h>
+#include <aros/text.h>
 #include <proto/muimaster.h>
 #include <proto/utility.h>
 
@@ -56,7 +57,7 @@ IPTR EditWindow_New(struct IClass *cl, Object *obj, struct opSet *msg)
 
         data->panel = panel;
 
-        strcpy(data->wtitle, GetStr(MSG_TITLE_PUBSCREENWINDOW));
+        strcpy(data->wtitle, AROS_CSTR(GetStr(MSG_TITLE_PUBSCREENWINDOW)));
         strcat(data->wtitle, " ");
         strcat(data->wtitle, (char *)GetTagData(MUIA_EditWindow_Title, (IPTR)"", msg->ops_AttrList));
 

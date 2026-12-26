@@ -1,8 +1,13 @@
 /*
-    Copyright (C) 1995-2008, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <proto/alib.h>
+#include <aros/text.h>
+#include <intuition/gadgetclass.h>
+#include <intuition/imageclass.h>
+#include <intuition/icclass.h>
+static UBYTE classFrameiclass[] = FRAMEICLASS;
 #include <proto/exec.h>
 #include <proto/graphics.h>
 #include <proto/intuition.h>
@@ -209,7 +214,7 @@ STATIC IPTR pt_new(Class *cl, Object *obj, struct opSet *msg)
         {IA_Height,     0UL             },
         {IA_Resolution, 0UL             },
         {IA_FrameType,  FRAME_BUTTON    },
-        {TAG_DONE                       }
+        { TAG_DONE, 0 }
     };
 
     D(bug("[HDToolBox] pt_new()\n"));
@@ -224,7 +229,7 @@ STATIC IPTR pt_new(Class *cl, Object *obj, struct opSet *msg)
     flags = GetTagData(PTCT_Flags, 0, msg->ops_AttrList);
     tags[2].ti_Data = (dri->dri_Resolution.X << 16) + dri->dri_Resolution.Y;
 
-    frame = (struct Image *) NewObjectA(NULL, FRAMEICLASS, tags);
+    frame = (struct Image *) NewObjectA(NULL, classFrameiclass, tags);
     if (!frame)
         return (IPTR)NULL;
 
@@ -557,7 +562,7 @@ STATIC VOID notify_all(Class *cl, Object *obj, struct GadgetInfo *gi, BOOL inter
         {PTCT_PartitionTable, (IPTR)data->table    },
         {PTCT_PartitionMove,  (IPTR)data->move     },
         {PTCT_Selected,       (IPTR)data->selected },
-        {TAG_DONE                                  }
+        { TAG_DONE, 0 }
     };
 
     D(bug("[HDToolBox] notify_all()\n"));
@@ -675,7 +680,7 @@ ULONG underflow_add(ULONG a, LONG b)
 {
     ULONG result;
 
-    if (a<-b)
+    if (a<(unsigned int)(-b))
         result = 0;
     else
         result = a+b;
@@ -906,7 +911,7 @@ STATIC IPTR pt_render(Class *cl, Object *obj, struct gpRender *msg)
         {
             {OBP_Precision, PRECISION_EXACT },
             {OBP_FailIfBad, TRUE                },
-            {TAG_DONE                           }
+            { TAG_DONE, 0 }
         };
 
         WORD i;

@@ -6,6 +6,11 @@
  
 
 #include <proto/exec.h>
+#include <aros/text.h>
+#include <intuition/gadgetclass.h>
+#include <intuition/imageclass.h>
+#include <intuition/icclass.h>
+static UBYTE classFrameiclass[] = FRAMEICLASS;
 #include <exec/libraries.h>
 #include <exec/memory.h>
 #include <proto/dos.h>
@@ -286,10 +291,10 @@ STATIC VOID RenderFrame(struct PaletteData *data, struct RastPort *rp, struct IB
             {IA_Resolution    , (dri->dri_Resolution.X << 16) +  dri->dri_Resolution.Y},
             {IA_FrameType    , FRAME_BUTTON},
             {IA_EdgesOnly    , edgesonly},
-            {TAG_DONE}
+            { TAG_DONE, 0 }
         };
 
-        data->pd_Frame = NewObjectA(NULL, FRAMEICLASS, frame_tags);
+        data->pd_Frame = NewObjectA(NULL, classFrameiclass, frame_tags);
     }
      
     if (data->pd_Frame)
@@ -300,7 +305,7 @@ STATIC VOID RenderFrame(struct PaletteData *data, struct RastPort *rp, struct IB
             {IA_Height      , gadbox->Height},
             {IA_Recessed    , recessed},
             {IA_EdgesOnly   , edgesonly},
-            {TAG_DONE}
+            { TAG_DONE, 0 }
         };
         
         SetAttrsA(data->pd_Frame, frameset_tags);

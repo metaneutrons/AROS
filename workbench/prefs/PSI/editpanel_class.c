@@ -1,6 +1,6 @@
 /*
     Copyright (C) 1995-1997 Stefan Stuntz.
-    Copyright (C) 2009-2020, The AROS Development Team.
+    Copyright (C) 2009-2026, The AROS Development Team.
     All rights reserved.
 
 */
@@ -8,6 +8,7 @@
 #define MUI_OBSOLETE
 
 #include <libraries/muiscreen.h>
+#include <aros/text.h>
 
 #include <proto/muiscreen.h>
 #include <proto/intuition.h>
@@ -690,7 +691,7 @@ IPTR EditPanel_Update(struct IClass *cl, Object *obj, struct MUIP_EditPanel_Upda
     {
         DoMethod(data->LI_Modes, MUIM_List_GetEntry, MUIV_List_GetEntry_Active, &ni);
 
-        if (ni && GetDisplayInfoData(NULL, (char *)&DimensionInfo, sizeof(DimensionInfo), DTAG_DIMS, ni->Header.DisplayID))
+        if (ni && GetDisplayInfoData(NULL, AROS_STRPTR_BUFFER((char *)&DimensionInfo), sizeof(DimensionInfo), DTAG_DIMS, ni->Header.DisplayID))
         {
             /*set(data->GR_SysPots,MUIA_Coloradjust_ModeID,ni->Header.DisplayID); !!!*/
 

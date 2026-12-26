@@ -17,6 +17,7 @@
 */
 
 #include "arda.h"
+#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -49,7 +50,7 @@ static void ctl_dos_err(struct Arda *a, const char *what)
 {
     char fault[128];
 
-    Fault(IoErr(), NULL, fault, sizeof(fault));
+    Fault(IoErr(), NULL, AROS_STRPTR_BUFFER(fault), sizeof(fault));
     arda_resp_reset(&a->resp);
     arda_resp_line(&a->resp, "ERR 500 %s: %s", what, fault[0] ? fault : "dos error");
 }
@@ -154,7 +155,7 @@ void arda_cmd_put(struct Arda *a, char *args)
         arda_resp_err(&a->resp, 400, "size too large");
         return;
     }
-    fh = Open(path, MODE_NEWFILE);
+    fh = Open(AROS_CONST_STRPTR(path), MODE_NEWFILE);
     if (!fh)
     {
         ctl_dos_err(a, "cannot create file");
@@ -238,7 +239,7 @@ void arda_cmd_get(struct Arda *a, char *args)
         arda_resp_err(&a->resp, 400, "usage: GET <path>");
         return;
     }
-    lock = Lock(path, ACCESS_READ);
+    lock = Lock(AROS_CONST_STRPTR(path), ACCESS_READ);
     if (!lock)
     {
         arda_resp_err(&a->resp, 404, "no such file");
@@ -256,7 +257,7 @@ void arda_cmd_get(struct Arda *a, char *args)
     size = fib->fib_Size;
     FreeDosObject(DOS_FIB, fib);
     UnLock(lock);
-    fh = Open(path, MODE_OLDFILE);
+    fh = Open(AROS_CONST_STRPTR(path), MODE_OLDFILE);
     if (!fh)
     {
         ctl_dos_err(a, "cannot open file");
@@ -308,7 +309,7 @@ void arda_cmd_dir(struct Arda *a, char *args)
     if (!ctl_enabled(a))
         return;
     ctl_word(args, path, sizeof(path));
-    lock = Lock(path[0] ? path : "", ACCESS_READ);
+    lock = Lock(AROS_CONST_STRPTR(path[0] ? path : ""), ACCESS_READ);
     if (!lock)
     {
         arda_resp_err(&a->resp, 404, "no such directory");
@@ -328,12 +329,12 @@ void arda_cmd_dir(struct Arda *a, char *args)
     {
         while (ExNext(lock, fib))
         {
-            arda_safe_str(name, sizeof(name), fib->fib_FileName);
+            arda_safe_str(name, sizeof(name), AROS_CSTR(fib->fib_FileName));
             memset(&dt, 0, sizeof(dt));
             dt.dat_Stamp = fib->fib_Date;
             dt.dat_Format = FORMAT_INT;
-            dt.dat_StrDate = date;
-            dt.dat_StrTime = date + 16;
+            dt.dat_StrDate = AROS_STRPTR_BUFFER(date);
+            dt.dat_StrTime = AROS_STRPTR_BUFFER(date + 16);
             date[0] = date[16] = '\0';
             DateToStr(&dt);
             arda_resp_line(&a->resp, "ENTRY NAME=\"%s\" TYPE=%s SIZE=%lu DATE=\"%s %s\"", name,
@@ -344,7 +345,7 @@ void arda_cmd_dir(struct Arda *a, char *args)
     }
     else
     {
-        arda_safe_str(name, sizeof(name), fib->fib_FileName);
+        arda_safe_str(name, sizeof(name), AROS_CSTR(fib->fib_FileName));
         arda_resp_line(&a->resp, "ENTRY NAME=\"%s\" TYPE=file SIZE=%lu", name, (unsigned long)fib->fib_Size);
         count++;
     }
@@ -366,7 +367,7 @@ void arda_cmd_delete(struct Arda *a, char *args)
         arda_resp_err(&a->resp, 400, "usage: DELETE <path>");
         return;
     }
-    if (!DeleteFile(path))
+    if (!DeleteFile(AROS_CONST_STRPTR(path)))
     {
         ctl_dos_err(a, "delete failed");
         return;
@@ -387,7 +388,7 @@ void arda_cmd_mkdir(struct Arda *a, char *args)
         arda_resp_err(&a->resp, 400, "usage: MKDIR <path>");
         return;
     }
-    lock = CreateDir(path);
+    lock = CreateDir(AROS_CONST_STRPTR(path));
     if (!lock)
     {
         ctl_dos_err(a, "mkdir failed");
@@ -414,11 +415,11 @@ void arda_cmd_setenv(struct Arda *a, char *args)
     }
     if (!*value)
     {
-        DeleteVar(name, GVF_GLOBAL_ONLY | LV_VAR);
+        DeleteVar(AROS_CONST_STRPTR(name), GVF_GLOBAL_ONLY | LV_VAR);
         arda_resp_ok(&a->resp, "UNSET");
         return;
     }
-    if (!SetVar(name, value, -1, GVF_GLOBAL_ONLY | LV_VAR))
+    if (!SetVar(AROS_CONST_STRPTR(name), AROS_CONST_STRPTR(value), -1, GVF_GLOBAL_ONLY | LV_VAR))
     {
         ctl_dos_err(a, "setvar failed");
         return;
@@ -438,7 +439,7 @@ void arda_cmd_getenv(struct Arda *a, char *args)
         arda_resp_err(&a->resp, 400, "usage: GETENV <name>");
         return;
     }
-    if (GetVar(name, value, sizeof(value), GVF_GLOBAL_ONLY | LV_VAR) < 0)
+    if (GetVar(AROS_CONST_STRPTR(name), AROS_STRPTR_BUFFER(value), sizeof(value), GVF_GLOBAL_ONLY | LV_VAR) < 0)
     {
         arda_resp_err(&a->resp, 404, "no such variable");
         return;
@@ -457,11 +458,11 @@ static void arda_job_entry(void)
     BPTR out, in;
     LONG rc;
 
-    out = Open(job->output, MODE_NEWFILE);
-    in = Open("NIL:", MODE_OLDFILE);
+    out = Open(AROS_CONST_STRPTR(job->output), MODE_NEWFILE);
+    in = Open(AROS_CONST_STRPTR("NIL:"), MODE_OLDFILE);
     if (out)
     {
-        rc = SystemTags(job->command,
+        rc = SystemTags(AROS_CONST_STRPTR(job->command),
                         SYS_Input, (IPTR)in,
                         SYS_Output, (IPTR)out,
                         SYS_Asynch, FALSE,

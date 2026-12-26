@@ -15,6 +15,7 @@
 #endif
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include "base.h"
 #include <exec/memory.h>
@@ -46,7 +47,7 @@ struct CredentialResource *CredentialInit(const char *name)
         CopyMem(VSTRING, res->r_vstring, sizeof(VSTRING));
 
         res->r_Lib.lib_Node.ln_Type = NT_RESOURCE;
-        res->r_Lib.lib_Node.ln_Name =  (STRPTR)res->r_name;
+        res->r_Lib.lib_Node.ln_Name =  AROS_CHAR_BUFFER((STRPTR)res->r_name);
         res->r_Lib.lib_Flags = LIBF_SUMUSED | LIBF_CHANGED;
         /* res->r_Lib.lib_NegSize = 0; */
         res->r_Lib.lib_PosSize = ressize;

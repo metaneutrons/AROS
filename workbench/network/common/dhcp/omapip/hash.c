@@ -510,7 +510,7 @@ int hash_lookup (vp, table, key, len, file, line)
 
 int hash_foreach (struct hash_table *table, hash_foreach_func func)
 {
-	int i;
+	unsigned int i;
 	struct hash_bucket *bp, *next;
 	int count = 0;
 

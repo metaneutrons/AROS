@@ -77,6 +77,7 @@
 
 #define MUIMASTER_YES_INLINE_STDARG
 #include <libraries/mui.h>
+#include <aros/text.h>
 #include <proto/muimaster.h>
 
 #include <dos/dosextens.h>
@@ -155,15 +156,15 @@ AROS_UFH3S(LONG, dispfunc,
     static char s[128];
     
     strcpy(s, "(");
-    if (strlen(entry->volumeName))
+    if (strlen(AROS_CSTR(entry->volumeName)))
     {
-    	strcat(s, entry->volumeName);
+        strcat(s, AROS_CSTR(entry->volumeName));
     	strcat(s, ", ");
     }
-    strcat(s, entry->capacityInfo);
+    strcat(s, AROS_CSTR(entry->capacityInfo));
     strcat(s, ")");
     
-    *array++ = entry->deviceName;
+    *array++ = AROS_CHAR_BUFFER(entry->deviceName);
     *array = s;
     
     return 0;
@@ -210,7 +211,7 @@ void ComputeCapacity(struct DosList *pdlVolume, struct InfoData *pInfoData)
 	ULLONG cUnits;
 	/* The unit symbols go up to exabytes, since the maximum
            possible disk size is 2^64 bytes = 16 exabytes. */
-	const char * pchUnitSymbol = _(MSG_UNITS);
+	const char * pchUnitSymbol = AROS_CSTR(_(MSG_UNITS));
 
 	D(Printf("Calculating capacity info...\n"));
 	cUnits = ibyEnd - ibyStart;
@@ -241,8 +242,8 @@ void VolumesToList(Object* listObject)
     while((device = NextDosEntry(device, flags - LDF_VOLUMES)) != NULL)
     {
 	TEXT name[128];
-	strcpy(name, AROS_BSTR_ADDR(device->dol_Name));
-	strcat(name, ":");
+	strcpy(AROS_CHAR_BUFFER(name), AROS_CSTR(AROS_BSTR_ADDR(device->dol_Name)));
+	strcat(AROS_CHAR_BUFFER(name), ":");
 		
 	/* exclude RAM, NIL, RAW, CON, ... */
 	if (!ObjectTypeOk(device)) continue;
@@ -269,19 +270,19 @@ void VolumesToList(Object* listObject)
 	if (addDevice)
 	{
 	    struct SFormatEntry entry;
-	    strcpy(entry.deviceName, AROS_BSTR_ADDR(device->dol_Name));
+	    strcpy(AROS_CHAR_BUFFER(entry.deviceName), AROS_CSTR(AROS_BSTR_ADDR(device->dol_Name)));
 	    volume = adl;            
     	    
     	    do
     	    {
 		if ((volume = NextDosEntry(volume, LDF_VOLUMES)) == 0) break;
-	    } while (strcmp(AROS_BSTR_ADDR(volume->dol_Name), AROS_BSTR_ADDR(device->dol_Name)) != 0);
+	    } while (strcmp(AROS_CSTR(AROS_BSTR_ADDR(volume->dol_Name)), AROS_CSTR(AROS_BSTR_ADDR(device->dol_Name))) != 0);
 	
-	    if (volume) strcpy(entry.volumeName, AROS_BSTR_ADDR(volume->dol_Name));
-	    else strcpy(entry.volumeName, "");
+	    if (volume) strcpy(AROS_CHAR_BUFFER(entry.volumeName), AROS_CSTR(AROS_BSTR_ADDR(volume->dol_Name)));
+	    else strcpy(AROS_CHAR_BUFFER(entry.volumeName), "");
 	
 	    ComputeCapacity(volume, pInfoData);
-	    strcpy(entry.capacityInfo, szCapacityInfo);
+	    strcpy(AROS_CHAR_BUFFER(entry.capacityInfo), szCapacityInfo);
 	
 	    DoMethod(listObject, MUIM_List_InsertSingle, &entry,
 		MUIV_List_Insert_Top);				
@@ -296,8 +297,8 @@ struct SFormatEntry* SelectDevice(void)
     Object *app, *wnd, *list, *ok, *cancel;
     
     list_consfunc_hook.h_Entry = (HOOKFUNC)consfunc;
-    list_desfunc_hook.h_Entry = (HOOKFUNC)desfunc;
-    list_dispfunc_hook.h_Entry = (HOOKFUNC)dispfunc;
+    list_desfunc_hook.h_Entry = desfunc;
+    list_dispfunc_hook.h_Entry = dispfunc;
 
     app = (Object *)ApplicationObject,
            MUIA_Application_Title, __(MSG_APPLICATION_TITLE),
@@ -426,7 +427,7 @@ AROS_UFH3S(void, btn_format_function,
     {
 	char szVolumeId[11 + MAX_FS_NAME_LEN];
 	if(pdlVolume)
-	    RawDoFmtSz( szVolumeId, "%b", pdlVolume->dol_Name );
+	    RawDoFmtSz( szVolumeId, AROS_CONST_STRPTR("%b"), pdlVolume->dol_Name );
 	else
 	    RawDoFmtSz( szVolumeId, _(MSG_IN_DEVICE), szDosDevice );
 	if( MUI_Request ( app, formatwin, 0,
@@ -506,7 +507,7 @@ int rcGuiMain(void)
 	{
 	    D(Printf("Object specified by name: %s\n", _WBenchMsg->sm_ArgList[1].wa_Name);)
 	    /* it's a device */
-	    if( !bSetSzDosDeviceFromSz(_WBenchMsg->sm_ArgList[1].wa_Name) ) {
+	    if( !bSetSzDosDeviceFromSz(AROS_CHAR_BUFFER(_WBenchMsg->sm_ArgList[1].wa_Name)) ) {
 		D(Printf("Bad device name wrom Workbench: %s\n", _WBenchMsg->sm_ArgList[1].wa_Name));
 		/* Workbench is playing silly buggers */
 		goto cleanup;
@@ -539,7 +540,7 @@ int rcGuiMain(void)
 		ReportErrSz( ertFailure, ERROR_DEVICE_NOT_MOUNTED, 0 );
 		goto cleanup;
 	    }
-	    RawDoFmtSz( szDosDevice, "%b", pdlDevice->dol_Name );
+	    RawDoFmtSz( szDosDevice, AROS_CONST_STRPTR("%b"), pdlDevice->dol_Name );
 	    pchDosDeviceColon = szDosDevice + strlen(szDosDevice);
 	    *(pchDosDeviceColon+1) = 0;
 	}
@@ -552,7 +553,7 @@ int rcGuiMain(void)
 	ComputeCapacity(pdlVolume, &dinf );
 	
 	if (pdlVolume)
-	    strcpy(szVolumeName, AROS_BSTR_ADDR(pdlVolume->dol_Name)); 
+	    strcpy(szVolumeName, AROS_CSTR(AROS_BSTR_ADDR(pdlVolume->dol_Name)));
     }
     else if ( _WBenchMsg->sm_NumArgs == 1 )
     {
@@ -560,10 +561,10 @@ int rcGuiMain(void)
 	struct SFormatEntry* entry = SelectDevice();
 	if (!entry)
 	    goto cleanup;
-	strcpy(szDosDevice, entry->deviceName);
+	strcpy(szDosDevice, AROS_CSTR(entry->deviceName));
 	strcat(szDosDevice, ":");
-	strcpy(szVolumeName, entry->volumeName);
-	strcpy(szCapacityInfo, entry->capacityInfo);
+	strcpy(szVolumeName, AROS_CSTR(entry->volumeName));
+	strcpy(szCapacityInfo, AROS_CSTR(entry->capacityInfo));
 	FreeMem(entry, sizeof(struct SFormatEntry));
 
         D(Printf("Object name selected via SelectDevice: %s\n", szDosDevice));
@@ -583,7 +584,7 @@ int rcGuiMain(void)
     {
 	Object *btn_format, *btn_qformat, *btn_cancel, *btn_stop;
 
-	btn_format_hook.h_Entry = (HOOKFUNC)btn_format_function;
+        btn_format_hook.h_Entry = btn_format_function;
 
 	RawDoFmtSz( szDeviceInfo, _(MSG_DEVICE), szDosDevice );
 	RawDoFmtSz( szVolumeInfo, _(MSG_VOLUME), szVolumeName );

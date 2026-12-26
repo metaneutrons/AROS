@@ -28,6 +28,7 @@ ISG BOOL                  DestMode
 */
 
 #include <stdio.h>
+#include <aros/text.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -1489,8 +1490,8 @@ IPTR DT_Draw(struct IClass *cl, struct Gadget *g, struct dtDraw *msg)
     {
     long SrcX, SrcY, DestX, DestY, SizeX, SizeY;
 
-        SrcX = MIN( msg->dtd_TopHoriz, pd->DestWidth );
-        SrcY = MIN( msg->dtd_TopVert, pd->DestHeight );
+        SrcX = MIN( (QUAD)msg->dtd_TopHoriz, (QUAD)pd->DestWidth );
+        SrcY = MIN( (QUAD)msg->dtd_TopVert, (QUAD)pd->DestHeight );
         DestX = msg->dtd_Left;
         DestY = msg->dtd_Top;
         SizeX = MIN( pd->DestWidth - SrcX, msg->dtd_Width );
@@ -1754,7 +1755,7 @@ IPTR DT_Write(struct IClass *cl, Object *o, struct dtWrite *msg)
     offset += 4; //4    
     ulbuff = AROS_LONG2BE(fileSize);
     memcpy(byteBuffer, &ulbuff, 4);
-    WriteBytes(fileHandle, byteBuffer, offset, 4);
+    WriteBytes(fileHandle, AROS_CHAR_BUFFER(byteBuffer), offset, 4);
     
     //* Write typeID 'ILBM'.  *//
     offset += 4; //8   
@@ -1769,7 +1770,7 @@ IPTR DT_Write(struct IClass *cl, Object *o, struct dtWrite *msg)
     LONG chunkSize = 20;
     ulbuff = AROS_LONG2BE(chunkSize);
     memcpy(byteBuffer, &ulbuff, 4);    
-    WriteBytes( fileHandle, byteBuffer, offset, 4 );
+    WriteBytes( fileHandle, AROS_CHAR_BUFFER(byteBuffer), offset, 4 );
     
     
     //* PREPARE TO WRITE BMHD TO FILE *//
@@ -1799,7 +1800,7 @@ IPTR DT_Write(struct IClass *cl, Object *o, struct dtWrite *msg)
         
     //* Write BMHD to File. *//   
     offset += 4; //offset = 20;    
-    WriteBytes( fileHandle, BMHD, offset, 20 );
+    WriteBytes( fileHandle, AROS_CHAR_BUFFER(BMHD), offset, 20 );
 
     D(bug("picture.datatype/DTM_Write - DTWM_IFF/Write BMHD to File \n"));
 		
@@ -1837,7 +1838,7 @@ IPTR DT_Write(struct IClass *cl, Object *o, struct dtWrite *msg)
         LONG cmapChunkSize = numcolors*3;
         ulbuff = AROS_LONG2BE(cmapChunkSize);
         memcpy(byteBuffer, &ulbuff, 4);
-        WriteBytes( fileHandle, byteBuffer, offset, 4 ); 
+        WriteBytes( fileHandle, AROS_CHAR_BUFFER(byteBuffer), offset, 4 );
 
         //* Convert ColorMap to CMAP. *//
         UBYTE Cmap[numcolors * 3];
@@ -1849,7 +1850,7 @@ IPTR DT_Write(struct IClass *cl, Object *o, struct dtWrite *msg)
         }        
         //* Write CMAP to File. *//
         offset += 4;        
-        WriteBytes( fileHandle, Cmap, offset, (numcolors*3) );       
+        WriteBytes( fileHandle, AROS_CHAR_BUFFER(Cmap), offset, (numcolors*3) );
     
     
     bug("picture.datatype/DTM_Write - DTWM_IFF/Write CMAP to File \n");
@@ -1869,7 +1870,7 @@ IPTR DT_Write(struct IClass *cl, Object *o, struct dtWrite *msg)
     offset += 4;    
     ulbuff = AROS_LONG2BE(bodySize);
     memcpy(byteBuffer, &ulbuff, 4);
-    WriteBytes( fileHandle, byteBuffer, offset, 4 );    
+    WriteBytes( fileHandle, AROS_CHAR_BUFFER(byteBuffer), offset, 4 );
     
     
     //* WRITE ILBM BODY TO FILE *//
@@ -1888,7 +1889,7 @@ IPTR DT_Write(struct IClass *cl, Object *o, struct dtWrite *msg)
         {
             src = bm->Planes[p] + (y * bytesPerRow);            
 
-            WriteBytes(fileHandle, src, offset, bytesPerRow);
+            WriteBytes(fileHandle, AROS_CHAR_BUFFER(src), offset, bytesPerRow);
             offset += bytesPerRow;
         }
     }
@@ -1914,7 +1915,7 @@ IPTR DT_Write(struct IClass *cl, Object *o, struct dtWrite *msg)
 	offset += 4;    
 	ulbuff = AROS_LONG2BE(bodySize);
 	memcpy(byteBuffer, &ulbuff, 4);
-	WriteBytes( fileHandle, byteBuffer, offset, 4 );    
+	WriteBytes( fileHandle, AROS_CHAR_BUFFER(byteBuffer), offset, 4 );
 	    
 	    
 	//* WRITE ILBM BODY TO FILE *//
@@ -2055,7 +2056,7 @@ IPTR DT_Write(struct IClass *cl, Object *o, struct dtWrite *msg)
 		
 		//* Write Planar ScanLine to File. *//		
 		int pOffset = offset;        
-		WriteBytes(fileHandle, planarBuffer, pOffset, (bytesPerRow * numplanes));        
+		WriteBytes(fileHandle, AROS_CHAR_BUFFER(planarBuffer), pOffset, (bytesPerRow * numplanes));
 		offset += scanLength;		
 	
 	} //End For - Loop ( y-offset )

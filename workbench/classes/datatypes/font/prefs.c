@@ -5,6 +5,7 @@
 
 //#define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <exec/types.h>
 #include <exec/memory.h>
@@ -56,10 +57,10 @@ struct PrefsHandle *GetFontPrefs(struct Opts *opts)
             if ((PH->ph_RDA2 = AllocDosObject(DOS_RDARGS, NULL))) {
 
                 if (ThisProcessS->pr_HomeDir)                           /* PROGDIR: exists? */
-                    Res = ReadPrefs(PH, opts, PREFS_PATH1);             /* Try first path */
+                    Res = ReadPrefs(PH, opts, AROS_STRPTR_BUFFER(PREFS_PATH1));             /* Try first path */
 
                 if (!Res)                                               /* Args not read so far */
-                    Res = ReadPrefs(PH, opts, PREFS_PATH2);             /* Try second path */
+                    Res = ReadPrefs(PH, opts, AROS_STRPTR_BUFFER(PREFS_PATH2));             /* Try second path */
 
                 if (Res)
                     return(PH);
@@ -102,7 +103,7 @@ STATIC PBOOL ReadPrefs(struct PrefsHandle *ph,
             Buf = Buffer;
             Size = BUF_SIZE - 1;
             while((Size > 0) && FGets(FH, Buf, Size)) {
-                Len = strlen(Buf);
+                Len = strlen(AROS_CSTR(Buf));
                 if (Buf[Len-1] == '\n')
                     Buf[Len-1] = ' ';
                 Buf += Len;
@@ -114,13 +115,13 @@ STATIC PBOOL ReadPrefs(struct PrefsHandle *ph,
             RDA2->RDA_Source.CS_Buffer = Buffer;                        /* Set up buffer to read from */
 
             /* Read args */
-            if ((ph->ph_Args = ReadArgsBuf(TEMPLATE, (SIPTR *)opts, RDA1))) {
+            if ((ph->ph_Args = ReadArgsBuf(AROS_STRPTR_BUFFER(TEMPLATE), (SIPTR *)opts, RDA1))) {
                 opts->opt_DPIFlag =
-                        ReadSubPrefs(RDA2, opts->opt_DPIStr, TEMPLATEDPI, &opts->opt_XDPI, 2);
+                        ReadSubPrefs(RDA2, opts->opt_DPIStr, AROS_STRPTR_BUFFER(TEMPLATEDPI), &opts->opt_XDPI, 2);
                 opts->opt_ForeFlag =
-                        ReadSubPrefs(RDA2, opts->opt_ForeStr, TEMPLATECOL, opts->opt_ForeCol, 3);
+                        ReadSubPrefs(RDA2, opts->opt_ForeStr, AROS_STRPTR_BUFFER(TEMPLATECOL), opts->opt_ForeCol, 3);
                 opts->opt_BackFlag =
-                        ReadSubPrefs(RDA2, opts->opt_BackStr, TEMPLATECOL, opts->opt_BackCol, 3);
+                        ReadSubPrefs(RDA2, opts->opt_BackStr, AROS_STRPTR_BUFFER(TEMPLATECOL), opts->opt_BackCol, 3);
             }
             FreeMem(Buffer, BUF_SIZE);
         }
@@ -141,7 +142,7 @@ STATIC PBOOL ReadSubPrefs(struct RDArgs *rda,
     D(bug("[font.datatype] %s()\n", __func__));
 
     if (argStr) {
-        strcpy((char *)rda->RDA_Source.CS_Buffer, argStr);
+        strcpy((char *)rda->RDA_Source.CS_Buffer, AROS_CSTR(argStr));
         if ((Args = ReadArgsBuf(argtmplt, (SIPTR *)SubOpts, rda))) {
             Res = TRUE;
             for (I = 0;  I < optCnt; I++)
@@ -156,13 +157,13 @@ STATIC PBOOL ReadSubPrefs(struct RDArgs *rda,
 STATIC struct RDArgs *ReadArgsBuf(STRPTR argtmplt,
                                     SIPTR *opts, struct RDArgs *rda)
 {
-    STRPTR Buffer = (char *)rda->RDA_Source.CS_Buffer;
+    STRPTR Buffer = AROS_STRPTR_BUFFER((char *)rda->RDA_Source.CS_Buffer);
     LONG Len;
 
     D(bug("[font.datatype] %s()\n", __func__));
 
     /* Prepare buffer */
-    Len = strlen(Buffer);                               /* Get size of buffer */
+    Len = strlen(AROS_CSTR(Buffer));                               /* Get size of buffer */
     Buffer[Len] = '\n';                                 /* New line char */
     Buffer[Len + 1] = '\0';                             /* String terminator */
 
