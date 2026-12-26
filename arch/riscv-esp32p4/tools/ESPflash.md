@@ -17,7 +17,7 @@ make P4_BOARD=jc1060p470c-v2 P4_FLASH_LAYOUT=ab P4_WIFI=1 esp32p4-partition-tabl
 make P4_BOARD=jc1060p470c-v2 P4_FLASH_LAYOUT=ab P4_WIFI=1 kernel-package-esp32p4-ab
 make P4_BOARD=jc1060p470c-v2 P4_FLASH_LAYOUT=ab P4_WIFI=1 \
     BASE_SSH_AUTHORIZED_KEYS=/path/to/authorized_key.pub kernel-basevolume-esp32p4-riscv
-python3 /path/to/flashdeploy.py seed-otadata otadata.bin
+python3 /path/to/espflash-deploy.py seed-otadata otadata.bin
 ```
 
 | Address | Size | Initial artifact |
@@ -66,13 +66,17 @@ Once the new layout is provisioned, use the host helper with a previously
 trusted SSH host key:
 
 ```sh
-python3 /path/to/flashdeploy.py deploy p4 aros-esp32p4.bin
+python3 /path/to/espflash-deploy.py deploy p4 aros-esp32p4.bin
 ```
 
 The target writes and verifies the inactive app before making its OTA
 record bootable. The confirmed slot is preserved in the other OTA metadata
 sector. The host requests a cold reboot and confirms the trial after SSH
-reports the expected image ID. `C:FlashDeploy STATUS` reports the slot,
+reports the expected image ID. `C:ESPflash STATUS` reports the slot,
 state and image ID. Slots `0` and `1` mean A and B. State `1` means pending
 and `2` means confirmed. Recovery, NVS and SD contents are independent of
 firmware updates.
+
+`espflash-deploy.py` is unrelated to the `espflash` tool for ESP32 boards.
+Do not use that tool here: by default it also writes its own bootloader and
+partition table.

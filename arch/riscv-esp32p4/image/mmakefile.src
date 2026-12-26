@@ -125,15 +125,15 @@ BASE_NETDB := general.config group hosts inet.access interfaces netdb \
 ifeq ($(P4_FLASH_LAYOUT),ab)
 ifeq ($(P4_SYSTEM_VOLUME),sd)
 # The 64 MB card keeps the everyday commands above
-BASE_C += FlashDeploy Run WirelessManager
+BASE_C += ESPflash Run WirelessManager
 else
-BASE_C := Assign Copy Delete FlashDeploy Info List MakeDir Reboot Run scp Type
+BASE_C := Assign Copy Delete ESPflash Info List MakeDir Reboot Run scp Type
 endif
 ifeq ($(RECOVERY_BUILD),1)
 BASE_C += Protect Setenv NVS
 #MM- kernel-basevolume-esp32p4-riscv : tools-nvs-esp32p4-riscv tools-sddeploy-esp32p4-riscv workbench-c-shellcommands
 endif
-#MM- kernel-basevolume-esp32p4-riscv : tools-flashdeploy-esp32p4-riscv workbench-network-wirelessmanager
+#MM- kernel-basevolume-esp32p4-riscv : tools-espflash-esp32p4-riscv workbench-network-wirelessmanager
 endif
 
 #MM kernel-distribution-esp32p4-riscv : kernel-package-esp32p4-ab kernel-basevolume-esp32p4-riscv
