@@ -126,6 +126,10 @@ ifeq ($(P4_FLASH_LAYOUT),ab)
 ifeq ($(P4_SYSTEM_VOLUME),sd)
 # The 64 MB card keeps the everyday commands above
 BASE_C += ESPflash Run
+ifeq ($(P4_WIFI),1)
+BASE_C += WirelessManager
+#MM- kernel-basevolume-esp32p4-riscv : workbench-network-wirelessmanager
+endif
 else
 BASE_C := Assign Copy Delete ESPflash Info List MakeDir Reboot Run scp Type
 endif
@@ -232,6 +236,19 @@ endif
 endif
 	@$(CP) $(SRCDIR)/$(CURDIR)/content/System/Network/AROSTCP/db/* \
 	    $(BASESTAGE)/System/Network/AROSTCP/db/
+ifeq ($(P4_SYSTEM_VOLUME)-$(P4_WIFI),sd-1)
+	@# The WLAN, joined by WirelessManager. The two variables are the ones
+	@# the network preferences write and AROSTCP's Package-Startup reads;
+	@# the Startup-Sequence reads them the same way. DEFER: WirelessManager
+	@# holds the device while it joins, so AROSTCP opens wlan0 once it is
+	@# free instead of skipping the interface.
+	@$(ECHO) "wlan0 DEV=DEVS:Networks/esphosted.device UNIT=0 IP=DHCP DEFER UP" \
+	    >> $(BASESTAGE)/System/Network/AROSTCP/db/interfaces
+	@$(MKDIR) -p $(BASESTAGE)/Prefs/Env-Archive/AROSTCP
+	@printf '%s' "DEVS:Networks/esphosted.device" \
+	    > $(BASESTAGE)/Prefs/Env-Archive/AROSTCP/WirelessDevice
+	@printf '%s' "True" > $(BASESTAGE)/Prefs/Env-Archive/AROSTCP/WirelessAutoRun
+endif
 	@# Debug information alone would not fit the volume; the symbols the
 	@# loader relocates against stay
 	@for f in $(BASESTAGE)/C/* $(BASESTAGE)/Libs/* \
