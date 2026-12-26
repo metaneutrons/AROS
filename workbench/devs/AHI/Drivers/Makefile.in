@@ -26,6 +26,7 @@ VPATH           = @srcdir@
 HAVE_ASMIO      = @HAVE_ASMIO@
 HAVE_OPENPCI    = @HAVE_OPENPCI@
 HAVE_DMA_H      = @HAVE_DMA_H@
+HAVE_ESP32P4BOARD_H = @HAVE_ESP32P4BOARD_H@
 
 HAVE_ALSA       = @HAVE_ALSA@
 HAVE_OSS        = @HAVE_OSS@
@@ -93,6 +94,12 @@ SUBDIRS		+= RPiPWM
 SUBDIRS		+= RPiHDMI
 SUBDIRS		+= RPiI2S
 endif
+endif
+
+#
+# ESP32-P4 audio driver (requires the board resource's include)
+ifneq ($(strip $(HAVE_ESP32P4BOARD_H)),)
+SUBDIRS		+= ESP32P4
 endif
 
 all:

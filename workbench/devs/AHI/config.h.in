@@ -26,6 +26,9 @@
 /* Define to 1 if you have the <proto/oss.h> header file. */
 #undef HAVE_PROTO_OSS_H
 
+/* Define to 1 if you have the <resources/esp32p4board.h> header file. */
+#undef HAVE_RESOURCES_ESP32P4BOARD_H
+
 /* Define to 1 if you have the <stdint.h> header file. */
 #undef HAVE_STDINT_H
 
