@@ -37,6 +37,10 @@ TARGET_LLVM_RUNTIMES_STYLE    := @target_llvm_runtimes_style@
 TARGET_RUST                   := @aros_enable_rust@
 TARGET_RUST_VER               := @target_rust_version@
 
+# yes when glslang is built into the crosstools. Lives here so metamake can
+# expand it in #MM dependency lines.
+GLSLANG_BUILD                 := @aros_build_glslang@
+
 # Bootloader to use on platforms that support it
 AROS_TARGET_BOOTLOADER        := @aros_target_bootloader@
 
