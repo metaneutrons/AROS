@@ -22,6 +22,12 @@ If EXISTS C:WirelessManager
     EndIf
 EndIf
 
+; USB keyboards, mice and disks.  In the background, as a device that is slow
+; to answer must not hold up the desktop
+If EXISTS S:USB-Startup
+    Run >NIL: QUIET Execute S:USB-Startup
+EndIf
+
 ; Bluetooth keyboards and mice.  In the background: opening the controller
 ; waits until the ESP32-C6 is up
 If EXISTS S:Bluetooth-Startup
