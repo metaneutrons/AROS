@@ -33,15 +33,15 @@
 
 ssize_t writev (int fd, const struct iovec *iov, int iovcnt)
 {
-  int written = 0;
-  int res;
+  ssize_t written = 0;
 
   while (iovcnt--)
     {
-      res = write( fd, iov->iov_base, iov->iov_len);
+      ssize_t res = write( fd, iov->iov_base, iov->iov_len);
       if (res == -1) return -1;
       written += res;
-      if (res < iov->iov_len) break;
+      if ((size_t)res < iov->iov_len)
+        break;
       iov++;
     }
 
