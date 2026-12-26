@@ -2,6 +2,7 @@
     Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
 #include <graphics/gfx.h>
 #include <graphics/view.h>
 #include <clib/alib_protos.h>
@@ -595,8 +596,8 @@ BOOPSI_DISPATCHER_END
 
 const struct __MUIBuiltinClass _MUI_Popobject_desc =
 {
-    MUIC_Popobject,
-    MUIC_Popstring,
+    AROS_CONST_STRPTR(MUIC_Popobject),
+    AROS_CONST_STRPTR(MUIC_Popstring),
     sizeof(struct Popobject_DATA),
     (void *) Popobject_Dispatcher
 };
