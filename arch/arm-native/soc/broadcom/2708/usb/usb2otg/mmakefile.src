@@ -1,28 +1,27 @@
 
 include $(SRCDIR)/config/aros.cfg
 
-USER_LDFLAGS := -static
+USER_INCLUDES := -I$(SRCDIR)/rom/usb/usb2otg
 
-FILES := \
-    usb2otg_device \
-    usb2otg_core \
-    usb2otg_intr \
-    usb2otg_hub \
-    usb2otg_schedule \
-    usb2otg_iso
+BCM2708USB2OTGFILES := usb2otg_bcm2708
 
-WBUSBHARDWAREDIR := $(AROSDIR)/Devs/USBHardware
+#MM- kernel-usb-usb2otg-raspi-arm : kernel-openfirmware-includes kernel-mbox-bcm2708-includes
+#MM- kernel-usb-usb2otg-raspi-armeb : kernel-openfirmware-includes kernel-mbox-bcm2708-includes
+#MM- kernel-usb-usb2otg-raspi-aarch64 : kernel-openfirmware-includes kernel-mbox-bcm2708-includes
 
-#MM
-kernel-usb-usb2otg-directories ::
-    %mkdirs_q $(WBUSBHARDWAREDIRS)
+%build_archspecific \
+  mainmmake=kernel-usb-usb2otg maindir=rom/usb/usb2otg \
+  arch=raspi-arm modname=usb2otg \
+  files="$(BCM2708USB2OTGFILES)"
 
-#MM- kernel-usb-usb2otg : kernel-usb-usb2otg-directories kernel-openfirmware-includes
+%build_archspecific \
+  mainmmake=kernel-usb-usb2otg maindir=rom/usb/usb2otg \
+  arch=raspi-armeb modname=usb2otg \
+  files="$(BCM2708USB2OTGFILES)"
 
-%build_module mmake=kernel-usb-usb2otg \
-    modname=usb2otg modtype=device \
-    moduledir=Devs/USBHardware \
-    files="$(FILES)" \
-    uselibs="hiddstubs debug"
+%build_archspecific \
+  mainmmake=kernel-usb-usb2otg maindir=rom/usb/usb2otg \
+  arch=raspi-aarch64 modname=usb2otg \
+  files="$(BCM2708USB2OTGFILES)"
 
 %common

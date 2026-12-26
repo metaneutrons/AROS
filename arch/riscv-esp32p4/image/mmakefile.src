@@ -89,6 +89,17 @@ BASE_BT_C    := AddBTClasses AddBTHardware BTCtrl BTDevLister BTErrorLog \
                 BTStackLoader
 BUILD_BLUETOOTH := $(if $(filter ab,$(P4_FLASH_LAYOUT)),$(if $(filter sd,$(P4_SYSTEM_VOLUME)),1))
 #MM- kernel-basevolume-esp32p4-riscv : kernel-bluetooth-esp32p4-riscv
+# USB host on the high-speed OTG controller: Poseidon with the hub, HID and
+# mass storage classes, and Trident to look after it
+BASE_USB_C       := AddUSBClasses AddUSBHardware PsdDevLister PsdErrorlog \
+                    PsdStackLoader
+BASE_USB_CLASSES := hid hub massstorage
+BUILD_USB        := $(BUILD_BLUETOOTH)
+#MM- kernel-basevolume-esp32p4-riscv : kernel-usb-poseidon \
+#MM     poseidon-usb-shellcommands kernel-usb-classes-hid \
+#MM     kernel-usb-classes-hub kernel-usb-classes-massstorage \
+#MM     kernel-usb-usb2otg kernel-usb-trident \
+#MM     iconset-GorillaSmall-additional-icons-aros-prefs
 BUILD_DESKTOP := $(if $(filter sd,$(P4_SYSTEM_VOLUME)),1,$(if $(filter factory,$(P4_FLASH_LAYOUT)),1))
 
 # Network drivers
@@ -199,6 +210,23 @@ ifeq ($(BUILD_BLUETOOTH),1)
 	    $(SRCDIR)/rom/bluetooth/prefs/Bluetooth.info $(BASESTAGE)/Prefs/
 	@$(CP) $(SRCDIR)/$(CURDIR)/content/S/Bluetooth-Startup $(BASESTAGE)/S/
 endif
+ifeq ($(BUILD_USB),1)
+	@for f in $(BASE_USB_C) ; do \
+	    $(CP) $(AROSDIR)/C/$$f $(BASESTAGE)/C/$$f || exit 1 ; \
+	done
+	@$(MKDIR) -p $(BASESTAGE)/Classes/USB $(BASESTAGE)/Devs/USBHardware \
+	    $(BASESTAGE)/Prefs
+	@$(CP) $(AROSDIR)/Libs/poseidon.library $(BASESTAGE)/Libs/
+	@for f in $(BASE_USB_CLASSES) ; do \
+	    $(CP) $(AROSDIR)/Classes/USB/$$f.class $(BASESTAGE)/Classes/USB/ \
+	        || exit 1 ; \
+	done
+	@$(CP) $(AROSDIR)/Devs/USBHardware/usb2otg.device \
+	    $(BASESTAGE)/Devs/USBHardware/
+	@$(CP) $(AROSDIR)/Prefs/Trident $(AROSDIR)/Prefs/Trident.info \
+	    $(BASESTAGE)/Prefs/
+	@$(CP) $(SRCDIR)/$(CURDIR)/content/S/USB-Startup $(BASESTAGE)/S/
+endif
 	@for f in $(BASE_NET) ; do \
 	    $(MKDIR) -p $(BASESTAGE)/`dirname $$f` && \
 	    $(CP) $(AROSDIR)/$$f $(BASESTAGE)/$$f || exit 1 ; \
@@ -271,6 +299,8 @@ endif
 	@for f in $(BASESTAGE)/C/* $(BASESTAGE)/Libs/* \
 	          $(BASESTAGE)/Classes/Bluetooth/* $(BASESTAGE)/Devs/Bluetooth/* \
 	          $(BASESTAGE)/Prefs/Bluetooth \
+	          $(BASESTAGE)/Classes/USB/* $(BASESTAGE)/Devs/USBHardware/* \
+	          $(BASESTAGE)/Prefs/Trident \
 	          $(BASESTAGE)/Devs/Networks/* \
 	          $(BASESTAGE)/Classes/Zune/* $(BASESTAGE)/Classes/DataTypes/* \
 	          $(BASESTAGE)/System/Wanderer/Wanderer \
