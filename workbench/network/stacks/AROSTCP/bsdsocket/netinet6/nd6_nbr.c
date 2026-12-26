@@ -198,7 +198,7 @@ nd6_ns_output(struct ifnet *ifp, struct in6_addr *src,
 void
 nd6_ns_input(struct mbuf *m, int off, int icmp6len)
 {
-    struct ip6_hdr *ip6 = mtod(m, struct ip6_hdr *);
+    const struct ip6_hdr *ip6 = mtod(m, struct ip6_hdr *);
     struct nd_neighbor_solicit *nd_ns;
     struct in6_addr tgt;
     struct in6_ifaddr *ia;
@@ -232,8 +232,9 @@ nd6_ns_input(struct mbuf *m, int off, int icmp6len)
         goto bad;
     }
 
-    /* DAD detection: source is unspecified */
-    is_dad = IN6_IS_ADDR_UNSPECIFIED(&ip6->ip6_src);
+    /* DAD detection: source is unspecified. The header is packed. */
+    const struct in6_addr ip6src = ip6->ip6_src;
+    is_dad = IN6_IS_ADDR_UNSPECIFIED(&ip6src);
 
     /* parse options */
     nd6_option_init(nd_ns + 1,
@@ -407,7 +408,7 @@ nd6_na_output(struct ifnet *ifp, struct in6_addr *dst,
 void
 nd6_na_input(struct mbuf *m, int off, int icmp6len)
 {
-    struct ip6_hdr *ip6 = mtod(m, struct ip6_hdr *);
+    const struct ip6_hdr *ip6 = mtod(m, struct ip6_hdr *);
     struct nd_neighbor_advert *nd_na;
     struct in6_addr tgt;
     struct llinfo_nd6 *ln;
@@ -449,8 +450,10 @@ nd6_na_input(struct mbuf *m, int off, int icmp6len)
         goto bad;
     }
 
-    /* if destination is multicast, solicited flag must be zero */
-    if(IN6_IS_ADDR_MULTICAST(&ip6->ip6_dst) && is_solicited) {
+    /* if destination is multicast, solicited flag must be zero. The
+     * header is packed. */
+    const struct in6_addr ip6dst = ip6->ip6_dst;
+    if(IN6_IS_ADDR_MULTICAST(&ip6dst) && is_solicited) {
         nd6stat.nd6s_rcv_badna++;
         goto bad;
     }
