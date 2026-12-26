@@ -1384,9 +1384,10 @@ void FNAME_DEV(StartChannel)(struct USB2OTGUnit *otg_Unit, int chan, int quick)
      * armed a non-split ctrl outside the SOF window. Round-2 precedent:
      * this core insta-deschedules non-split (BULK-type) arms in that
      * window. Spin to mid-frame (uframe 2..5, ≤625 µs, worker context)
-     * like the completion-chained arms that work.
+     * like the completion-chained arms that work. A full- or low-speed
+     * root port has no microframes to wait for.
      */
-    if (quick == 0)
+    if (quick == 0 && !usb2otg_root_slow)
     {
         struct IOUsbHWReq *gate_req = otg_Unit->hu_Channel[chan].hc_Request;
 
@@ -1505,7 +1506,7 @@ void FNAME_DEV(ScheduleCtrlTDs)(struct USB2OTGUnit *otg_Unit)
         struct IOUsbHWReq *candidate, *cnext;
         int ctrl_chan = -1;
         BOOL flip;
-        ULONG now = (rd32le(USB2OTG_HOSTFRAMENO) & 0x3fff) >> 3;
+        ULONG now = usb2otg_frame();
 
         Disable();
         KrnSpinLock(&otg_Unit->hu_Lock, NULL, SPINLOCK_MODE_WRITE);
@@ -1639,7 +1640,7 @@ void FNAME_DEV(ScheduleIntTDs)(struct USB2OTGUnit *otg_Unit)
     if (!usb2otg_require_cpu0(USB2OTGBase, __PRETTY_FUNCTION__))
         return;
 
-    ULONG frnm = (rd32le(USB2OTG_HOSTFRAMENO) & 0x3fff) >> 3;
+    ULONG frnm = usb2otg_frame();
 
     /* Every ready INT request gets a channel while one is free. */
     for (slot = 0; slot < 8; slot++)

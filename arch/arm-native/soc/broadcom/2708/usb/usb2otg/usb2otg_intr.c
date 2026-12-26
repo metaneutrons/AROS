@@ -271,7 +271,7 @@ static BOOL usb2otg_periodic_queue_jammed(void)
 static void usb2otg_recover_periodic_queue(struct USB2OTGUnit *USBUnit)
 {
     ULONG hptx_before = rd32le(USB2OTG_HOSTFIFOSTATUS);
-    ULONG frnm = (rd32le(USB2OTG_HOSTFRAMENO) & 0x3fff) >> 3;
+    ULONG frnm = usb2otg_frame();
     int chan;
 
     bug("[USB2OTG] PTXQ-RECOVERY: HPTX=%08x — halting periodic channels, flushing PTX queue\n",
@@ -947,7 +947,7 @@ void FNAME_DEV(WorkerTask)(struct USB2OTGUnit *otg_Unit)
             if (otg_Unit->hu_SofGated && otg_Unit->hu_SofGateWakeFrame != 0xffff)
             {
                 ULONG left = (otg_Unit->hu_SofGateWakeFrame -
-                              ((rd32le(USB2OTG_HOSTFRAMENO) & 0x3fff) >> 3)) & 0x7ff;
+                              usb2otg_frame()) & 0x7ff;
 
                 if (left == 0 || left > 0x400 || !usb2otg_sof_gate_arm(otg_Unit, left))
                     usb2otg_sof_gate_wake(otg_Unit);
@@ -1160,7 +1160,7 @@ static void usb2otg_sof_gate_try(struct USB2OTGUnit *USBUnit)
     struct IOUsbHWReq *req;
     ULONG mindist = 0x800;
     /* Re-read: handle_SOF can span a frame, which arms the wake late. */
-    ULONG frnm = (rd32le(USB2OTG_HOSTFRAMENO) & 0x3fff) >> 3;
+    ULONG frnm = usb2otg_frame();
     int chan, guard = 0;
 
 #if !USB2OTG_SOF_GATE
@@ -1297,7 +1297,8 @@ void FNAME_DEV(GlobalIRQHandler)(struct USB2OTGUnit *USBUnit, struct ExecBase *S
     Disable();
 
     volatile unsigned int otg_RegVal;
-    ULONG frnm = (rd32le(USB2OTG_HOSTFRAMENO) & 0x3fff);
+    ULONG hfnum = rd32le(USB2OTG_HOSTFRAMENO);
+    ULONG frnm = usb2otg_hfnum_uframe(hfnum);
 
     otg_RegVal = rd32le(USB2OTG_INTR);
 
@@ -1320,7 +1321,7 @@ void FNAME_DEV(GlobalIRQHandler)(struct USB2OTGUnit *USBUnit, struct ExecBase *S
     if (otg_RegVal & USB2OTG_INTRCORE_DMASTARTOFFRAME)
     {
         handle_SOF(USBUnit, SysBase, frnm);
-        usb2otg_iso_sof(USBUnit, frnm);
+        usb2otg_iso_sof(USBUnit, hfnum);
         usb2otg_sof_gate_try(USBUnit);
     }
 
@@ -3136,7 +3137,7 @@ static BOOL usb2otg_process_naktimeout(struct USB2OTGUnit *otg_Unit)
                              (intr & (0x10 | 0x40)) /* NAK or NYET */)
                     {
                         /* INT NAK missed by IRQ — requeue, don't time out. */
-                        ULONG frnm = (rd32le(USB2OTG_HOSTFRAMENO) & 0x3fff) >> 3;
+                        ULONG frnm = usb2otg_frame();
                         ULONG interval = usb2otg_clamp_interval(req->iouh_Interval);
                         ULONG next = (frnm + interval) & 0x7ff;
 
@@ -3334,7 +3335,7 @@ static BOOL usb2otg_process_naktimeout(struct USB2OTGUnit *otg_Unit)
                         !(req->iouh_Flags & UHFF_SPLITTRANS) &&
                         (w_intr & USB2OTG_INTRCHAN_NEGATIVEACKNOWLEDGE))
                     {
-                        ULONG frnm_now = (rd32le(USB2OTG_HOSTFRAMENO) & 0x3fff) >> 3;
+                        ULONG frnm_now = usb2otg_frame();
                         ULONG interval = usb2otg_clamp_interval(req->iouh_Interval);
 
                         Disable();
@@ -3615,7 +3616,7 @@ static BOOL usb2otg_process_naktimeout(struct USB2OTGUnit *otg_Unit)
 
                         if (wedges <= USB2OTG_INT_WEDGE_RETRY_LIMIT)
                         {
-                            ULONG frnm_now = (rd32le(USB2OTG_HOSTFRAMENO) & 0x3fff) >> 3;
+                            ULONG frnm_now = usb2otg_frame();
                             ULONG interval = usb2otg_clamp_interval(req->iouh_Interval);
 
                             if ((req->iouh_Flags & UHFF_SPLITTRANS) && interval < 2)
@@ -3680,7 +3681,7 @@ static BOOL usb2otg_process_naktimeout(struct USB2OTGUnit *otg_Unit)
     /* Safety net: promote overdue INT transfers SOF may have missed. */
     {
         struct IOUsbHWReq *req = NULL, *next = NULL;
-        ULONG frnm = (rd32le(USB2OTG_HOSTFRAMENO) & 0x3fff) >> 3;
+        ULONG frnm = usb2otg_frame();
         BOOL promoted = FALSE;
         int q_count = 0, s_count = 0, f_count = 0;
 
@@ -3982,6 +3983,7 @@ static BOOL usb2otg_process_naktimeout(struct USB2OTGUnit *otg_Unit)
             break;
         case 3: /* settled 1 tick — report the change */
         {
+            usb2otg_port_enabled();
             bug("[USB2OTG:RECOVER] port bring-up done (HPRT=%08x)\n",
                 rd32le(USB2OTG_HOSTPORT));
             usb2otg_dump_core_state("recover");
