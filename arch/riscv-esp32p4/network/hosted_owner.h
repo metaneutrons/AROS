@@ -116,6 +116,13 @@ struct p4_hosted_owner {
 int p4_hosted_owner_ids_init(struct p4_hosted_owner *owner,
                              uint32_t generation, uint32_t now_us);
 
+/* Revalidate a completed exchange under the shared host lock. Retry only
+ * busy acquisitions within the original request deadline. Never send or
+ * consume data here. The caller cancels the session on failure. */
+int p4_hosted_owner_confirm_session(struct p4_hosted_owner *owner,
+    const struct p4_hosted_fifo *fifo, const struct p4_hosted_owner_ops *ops,
+    uint32_t generation, uint32_t start, uint32_t timeout_us);
+
 /* Send one already-encoded request matching the active owner->ids reservation,
  * then receive until its exact UID/response ID is found or the single absolute
  * deadline expires. timeout_us must be 1..10s. Each host acquisition is at

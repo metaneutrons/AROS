@@ -496,9 +496,104 @@ static int test_busy_acquire_retry_cap_remains(void)
     return 1;
 }
 
+/* Contention after a matched AP-info RPC must not resubmit it. */
+static int busy_once(void *context, uint32_t wait_us)
+{
+    struct fixture *f = context;
+    ++f->acquire_calls;
+    if (f->acquire_calls == 1u) {
+        if (wait_us != P4_HOSTED_OWNER_MAX_ACQUIRE_US)
+            return -1;
+        f->clock_us += wait_us;
+        return 0;
+    }
+    return wait_us == 5000u ? 1 : -1;
+}
+
+static int fail_acquire(void *context, uint32_t wait_us)
+{
+    struct fixture *f = context;
+    (void)wait_us;
+    ++f->acquire_calls;
+    return -1;
+}
+
+static int late_acquire(void *context, uint32_t wait_us)
+{
+    struct fixture *f = context;
+    f->clock_us += wait_us;
+    return acquire(context, wait_us);
+}
+
+static int stop_after_wait(void *context)
+{
+    return ((struct fixture *)context)->waits != 0u;
+}
+
+static int test_link_confirmation(void)
+{
+    static struct fixture f;
+    uint32_t start;
+
+    CHECK(setup(&f, RX_REPLY_AFTER_FRAMES, 0u, 1u, 0u));
+    CHECK(exchange(&f));
+    CHECK(f.result.matched == 1u && f.tx_writes == 1u);
+    f.acquire_calls = f.release_calls = f.waits = 0u;
+    f.owner_ops.acquire = busy_once;
+    f.clock_step = 0u;
+    start = f.clock_us = UINT32_MAX - 10000u;
+    CHECK(p4_hosted_owner_confirm_session(&f.owner, &f.fifo, &f.owner_ops,
+        f.generation, start, 25000u));
+    CHECK(f.acquire_calls == 2u && f.release_calls == 1u && f.waits == 1u);
+    CHECK(f.tx_writes == 1u && !f.owner.poisoned && !f.fifo.poisoned);
+
+    /* Expiry while busy cannot grant a new deadline. */
+    f.acquire_calls = f.release_calls = 0u;
+    CHECK(!p4_hosted_owner_confirm_session(&f.owner, &f.fifo, &f.owner_ops,
+        f.generation, f.clock_us, P4_HOSTED_OWNER_MAX_ACQUIRE_US));
+    CHECK(f.acquire_calls == 1u && !f.release_calls);
+
+    f.acquire_calls = f.waits = 0u;
+    f.owner_ops.stopping = stop_after_wait;
+    CHECK(!p4_hosted_owner_confirm_session(&f.owner, &f.fifo, &f.owner_ops,
+        f.generation, f.clock_us, 25000u));
+    CHECK(f.acquire_calls == 1u && f.waits == 1u && !f.release_calls);
+    f.owner_ops.stopping = stopping;
+
+    f.acquire_calls = f.waits = 0u;
+    f.owner_ops.acquire = fail_acquire;
+    CHECK(!p4_hosted_owner_confirm_session(&f.owner, &f.fifo, &f.owner_ops,
+        f.generation, f.clock_us, 25000u));
+    CHECK(f.acquire_calls == 1u && !f.waits && !f.release_calls);
+
+    f.acquire_calls = 0u;
+    f.owner_ops.acquire = late_acquire;
+    CHECK(!p4_hosted_owner_confirm_session(&f.owner, &f.fifo, &f.owner_ops,
+        f.generation, f.clock_us, 1000u));
+    CHECK(f.acquire_calls == 1u && f.release_calls == 1u);
+
+    /* An acquired host from another generation must still be released. */
+    f.owner_ops.acquire = acquire;
+    ++f.generation;
+    f.acquire_calls = f.release_calls = 0u;
+    CHECK(!p4_hosted_owner_confirm_session(&f.owner, &f.fifo, &f.owner_ops,
+        TEST_GENERATION, f.clock_us, 25000u));
+    CHECK(f.acquire_calls == 1u && f.release_calls == 1u);
+
+    /* A frozen timer cannot turn contention into an infinite loop. */
+    f.busy_after_submit = 1u;
+    f.acquire_calls = f.release_calls = 0u;
+    CHECK(!p4_hosted_owner_confirm_session(&f.owner, &f.fifo, &f.owner_ops,
+        TEST_GENERATION, f.clock_us, 25000u));
+    CHECK(f.acquire_calls == P4_HOSTED_OWNER_MAX_POLLS && !f.release_calls);
+    CHECK(f.tx_writes == 1u);
+    return 1;
+}
+
 int main(void)
 {
-    if (!test_more_than_500_productive_frames() ||
+    if (!test_link_confirmation() ||
+        !test_more_than_500_productive_frames() ||
         !test_stalled_clock_fails_closed() ||
         !test_absolute_deadline_with_productive_stream() ||
         !test_idle_retry_cap_remains() ||

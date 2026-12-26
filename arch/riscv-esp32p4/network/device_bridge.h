@@ -82,6 +82,8 @@ struct p4_wifi_link_info {
     UBYTE ssid[33];
     ULONG ssid_length;
     UBYTE bssid[6];
+    /* ABI12 alignment gap on RV32. Only valid in observed_ap on DOWN. */
+    UWORD disconnect_reason;
     ULONG channel;
     ULONG authmode;
 };

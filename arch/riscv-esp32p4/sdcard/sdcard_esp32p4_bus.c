@@ -918,4 +918,11 @@ void FNAME_P4SD(BusPostIRQInit)(struct sdcard_Bus *bus)
         return;
     p4sd_bus_post_init_locked(bus);
     FNAME_P4SDBUS(EndTransaction)(bus);
+
+    /* This hook runs in the SD bus task. With both slots in use, polling
+     * each sector at priority 10 starves normal-priority network tasks.
+     * Keep the startup priority through enumeration and release the host
+     * before changing it. The radio resident may not be initialized yet. */
+    if (FindResident("esphosted.resource"))
+        SetTaskPri(FindTask(NULL), 0);
 }
