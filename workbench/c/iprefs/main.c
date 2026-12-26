@@ -68,6 +68,7 @@ static UBYTE textSerial[] = "serial";
 static UBYTE textPrinter[] = "printer";
 static UBYTE textPointer[] = "pointer";
 static UBYTE textOverscan[] = "overscan";
+static UBYTE textBacklight[] = "backlight";
 static UBYTE textIprefs[] = "IPrefs";
 static UBYTE textOk[] = "Ok";
 static UBYTE textErrorExpandingEnvToFullName[] = "Error expanding \"ENV:\" to full name!";
@@ -134,6 +135,7 @@ preftable[] =
     {textPrinter      , printerprefsname   , PrinterPrefs_Handler, .nr = { 0 } },
     {textPointer      , pointerprefsname   , PointerPrefs_Handler, .nr = { 0 } },
     {textOverscan     , overscanprefsname  , NULL, .nr = { 0 } },
+    {textBacklight    , backlightprefsname , BacklightPrefs_Handler, .nr = { 0 } },
     { 0 }
 
 };

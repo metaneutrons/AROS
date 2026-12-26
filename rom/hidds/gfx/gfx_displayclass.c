@@ -541,6 +541,70 @@ VOID Display__Root__Dispose(OOP_Class *cl, OOP_Object *o, OOP_Msg msg)
     OOP_DoSuperMethod(cl, o, msg);
 }
 
+/*****************************************************************************************
+
+    NAME
+        aoHidd_Display_BacklightLevelSteps
+
+    SYNOPSIS
+        [..G], ULONG
+
+    LOCATION
+        hidd.gfx.display
+
+    FUNCTION
+        Returns the number of levels aoHidd_Display_BacklightLevel takes. A driver
+        that controls the backlight of its display returns at least 2.
+
+    NOTES
+
+    EXAMPLE
+
+    BUGS
+
+    SEE ALSO
+        aoHidd_Display_BacklightLevel
+
+    INTERNALS
+        The base class returns 0: there is no backlight to control.
+
+*****************************************************************************************/
+
+/*****************************************************************************************
+
+    NAME
+        aoHidd_Display_BacklightLevel
+
+    SYNOPSIS
+        [.SG], ULONG
+
+    LOCATION
+        hidd.gfx.display
+
+    FUNCTION
+        Gets or sets the backlight level of the display, from 0 (backlight off) to
+        aoHidd_Display_BacklightLevelSteps - 1 (brightest).
+
+        Getting it returns the level last set, or the one the hardware started with.
+        It does not depend on aoHidd_Display_DPMSLevel: after the display has been
+        switched off and on again, the level is the same.
+
+    NOTES
+        Programs use MA_BacklightLevel of Intuition's monitorclass, which passes only
+        valid levels on.
+
+    EXAMPLE
+
+    BUGS
+
+    SEE ALSO
+        aoHidd_Display_BacklightLevelSteps, aoHidd_Display_DPMSLevel
+
+    INTERNALS
+        The base class returns 0 and ignores a level that is set.
+
+*****************************************************************************************/
+
 VOID Display__Root__Get(OOP_Class *cl, OOP_Object *o, struct pRoot_Get *msg)
 {
     struct Library *OOPBase = CSD(cl)->cs_OOPBase;
@@ -591,6 +655,10 @@ VOID Display__Root__Get(OOP_Class *cl, OOP_Object *o, struct pRoot_Get *msg)
         return;
     case aoHidd_Display_SupportsGamma:
         *msg->storage = 0;
+        return;
+    case aoHidd_Display_BacklightLevelSteps:
+    case aoHidd_Display_BacklightLevel:
+        *msg->storage = 0;      /* no backlight control */
         return;
     case aoHidd_Display_ConnectorType:
         *msg->storage = data->connectortype;

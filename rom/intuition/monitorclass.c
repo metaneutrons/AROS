@@ -887,6 +887,105 @@ Object *MonitorClass__OM_NEW(Class *cl, Object *o, struct opSet *msg)
 /*i***************************************************************************
 
     NAME
+        MA_BacklightControl
+
+    SYNOPSIS
+        [..G], BOOL
+
+    LOCATION
+        MONITORCLASS
+
+    FUNCTION
+        Query if the backlight level of the monitor can be controlled.
+
+    NOTES
+        Compatible with MorphOS, which has this attribute with the same value
+        and meaning.
+
+    EXAMPLE
+
+    BUGS
+
+    SEE ALSO
+        MA_BacklightLevelSteps, MA_BacklightLevel
+
+    INTERNALS
+
+*****************************************************************************/
+
+/*i***************************************************************************
+
+    NAME
+        MA_BacklightLevelSteps
+
+    SYNOPSIS
+        [..G], ULONG
+
+    LOCATION
+        MONITORCLASS
+
+    FUNCTION
+        Query the number of levels MA_BacklightLevel supports. It is 0 if
+        MA_BacklightControl is FALSE.
+
+    NOTES
+        Compatible with MorphOS, which has this attribute with the same value
+        and meaning.
+
+    EXAMPLE
+
+    BUGS
+
+    SEE ALSO
+        MA_BacklightControl, MA_BacklightLevel
+
+    INTERNALS
+
+*****************************************************************************/
+
+/*i***************************************************************************
+
+    NAME
+        MA_BacklightLevel
+
+    SYNOPSIS
+        [.SG], ULONG
+
+    LOCATION
+        MONITORCLASS
+
+    FUNCTION
+        Change the backlight level. Allowed values are from 0 (backlight
+        disabled) up to MA_BacklightLevelSteps - 1.
+
+        Getting the attribute returns the current level, or 0 if
+        MA_BacklightControl is FALSE.
+
+    NOTES
+        Compatible with MorphOS, which has this attribute with the same value
+        and range. Its SDK describes setting it. That it can be read as well
+        is specified here.
+
+        A higher value than allowed sets the highest level. Without backlight
+        control the attribute is ignored.
+
+        MM_EnterPowerSaveMode and MM_ExitBlanker do not change the level.
+
+    EXAMPLE
+
+    BUGS
+
+    SEE ALSO
+        MA_BacklightControl, MA_BacklightLevelSteps
+
+    INTERNALS
+        The level is kept by the display driver.
+
+*****************************************************************************/
+
+/*i***************************************************************************
+
+    NAME
         MA_Windowed
 
     SYNOPSIS
@@ -991,6 +1090,18 @@ IPTR MonitorClass__OM_GET(Class *cl, Object *o, struct opGet *msg)
         *msg->opg_Storage = memTags[0].ti_Data;
         break;
 
+    case MA_BacklightControl:
+        *msg->opg_Storage = OOP_GET(data->handle->display, aHidd_Display_BacklightLevelSteps) ? TRUE : FALSE;
+        break;
+
+    case MA_BacklightLevelSteps:
+        OOP_GetAttr(data->handle->display, aHidd_Display_BacklightLevelSteps, msg->opg_Storage);
+        break;
+
+    case MA_BacklightLevel:
+        OOP_GetAttr(data->handle->display, aHidd_Display_BacklightLevel, msg->opg_Storage);
+        break;
+
     case MA_Windowed:
         OOP_GetAttr(data->handle->gfxhidd, aHidd_Gfx_IsWindowed, msg->opg_Storage);
         break;
@@ -1007,6 +1118,27 @@ IPTR MonitorClass__OM_GET(Class *cl, Object *o, struct opGet *msg)
 }
 
 /*i**************************************************************************/
+
+/* Set the backlight level; the driver only gets levels it supports */
+static void SetBacklightLevel(Class *cl, Object *o, IPTR level)
+{
+    struct IntuitionBase *IntuitionBase = (struct IntuitionBase *)cl->cl_UserData;
+    struct Library *OOPBase = GetPrivIBase(IntuitionBase)->OOPBase;
+    OOP_AttrBase HiddDisplayAttrBase = GetPrivIBase(IntuitionBase)->HiddDisplayAttrBase;
+    struct IMonitorNode *data = INST_DATA(cl, o);
+    IPTR steps = OOP_GET(data->handle->display, aHidd_Display_BacklightLevelSteps);
+    struct TagItem tags[] =
+    {
+        {aHidd_Display_BacklightLevel, level},
+        {TAG_DONE                    , 0    }
+    };
+
+    if (!steps)
+        return;
+    if (level >= steps)
+        tags[0].ti_Data = steps - 1;
+    OOP_SetAttrs(data->handle->display, tags);
+}
 
 IPTR MonitorClass__OM_SET(Class *cl, Object *o, struct opSet *msg)
 {
@@ -1030,6 +1162,10 @@ IPTR MonitorClass__OM_SET(Class *cl, Object *o, struct opSet *msg)
         case MA_BottomMiddleMonitor:
         case MA_BottomRightMonitor:
             data->NEIGHBOUR(tag->ti_Tag) = (Object *)tag->ti_Data;
+            break;
+
+        case MA_BacklightLevel:
+            SetBacklightLevel(cl, o, tag->ti_Data);
             break;
 
         case MA_PointerVisible:
