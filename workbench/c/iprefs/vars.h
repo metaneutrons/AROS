@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -45,5 +45,6 @@ VAR UBYTE   	    	    	serialprefsname[256];
 VAR UBYTE   	    	    	printerprefsname[256];
 VAR UBYTE   	    	    	pointerprefsname[256];
 VAR UBYTE   	    	    	overscanprefsname[256];
+VAR UBYTE                       backlightprefsname[256];
 
 VAR BOOL    	    	    	patches_installed;
