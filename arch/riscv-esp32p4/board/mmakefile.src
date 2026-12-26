@@ -6,13 +6,17 @@ include $(SRCDIR)/arch/riscv-esp32p4/board/board.mk
 # (board.h), so the drivers stay portable.  The profiles are data; this is
 # the code that turns them into objects: the I2C bus, the touch controller
 # on it and the touchscreen driver for both.  It is what a device tree
-# would do on a machine that had one, and RTC and audio codec belong here
-# too when they arrive.  esp32p4board.c is common; the board's own file
+# would do on a machine that had one, and the RTC belongs here too when it
+# gets a driver.  For drivers loaded from disk it describes the wiring in
+# <resources/esp32p4board.h>.  esp32p4board.c is common; the board's own file
 # ($(P4_BOARD_SETUP), from board.mk) holds its wiring code.
 #
 
 #MM kernel-esp32p4board : kernel-hidd-i2c-esp32p4 kernel-hidd-touchscreen \
 #MM     hidd-gt911
+
+INCLUDE_FILES := include/esp32p4board.h
+%copy_includes path=resources dir=include
 
 USER_CPPFLAGS := $(P4_BOARD_CPPFLAGS)
 

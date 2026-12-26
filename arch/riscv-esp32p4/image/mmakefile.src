@@ -100,6 +100,10 @@ BUILD_USB        := $(BUILD_BLUETOOTH)
 #MM     kernel-usb-classes-hub kernel-usb-classes-massstorage \
 #MM     kernel-usb-usb2otg kernel-usb-trident \
 #MM     iconset-GorillaSmall-additional-icons-aros-prefs
+# Sound: AHI with the driver for the board's codec, and its preferences. AHI
+# reads the mode file when a program first opens it.
+BUILD_AUDIO      := $(BUILD_BLUETOOTH)
+#MM- kernel-basevolume-esp32p4-riscv : workbench-devs-AHI-subsystem
 BUILD_DESKTOP := $(if $(filter sd,$(P4_SYSTEM_VOLUME)),1,$(if $(filter factory,$(P4_FLASH_LAYOUT)),1))
 
 # Network drivers
@@ -227,6 +231,15 @@ ifeq ($(BUILD_USB),1)
 	    $(BASESTAGE)/Prefs/
 	@$(CP) $(SRCDIR)/$(CURDIR)/content/S/USB-Startup $(BASESTAGE)/S/
 endif
+ifeq ($(BUILD_AUDIO),1)
+	@$(MKDIR) -p $(BASESTAGE)/Devs/AHI $(BASESTAGE)/Devs/AudioModes \
+	    $(BASESTAGE)/Prefs
+	@$(CP) $(AROSDIR)/Devs/ahi.device $(BASESTAGE)/Devs/
+	@$(CP) $(AROSDIR)/Devs/AHI/esp32p4.audio $(BASESTAGE)/Devs/AHI/
+	@$(CP) $(AROSDIR)/Devs/AudioModes/ESP32P4 $(BASESTAGE)/Devs/AudioModes/
+	@$(CP) $(AROSDIR)/Prefs/AHI $(AROSDIR)/Prefs/AHI.info $(BASESTAGE)/Prefs/
+	@$(CP) $(AROSDIR)/C/AddAudioModes $(BASESTAGE)/C/
+endif
 	@for f in $(BASE_NET) ; do \
 	    $(MKDIR) -p $(BASESTAGE)/`dirname $$f` && \
 	    $(CP) $(AROSDIR)/$$f $(BASESTAGE)/$$f || exit 1 ; \
@@ -301,6 +314,8 @@ endif
 	          $(BASESTAGE)/Prefs/Bluetooth \
 	          $(BASESTAGE)/Classes/USB/* $(BASESTAGE)/Devs/USBHardware/* \
 	          $(BASESTAGE)/Prefs/Trident \
+	          $(BASESTAGE)/Devs/ahi.device $(BASESTAGE)/Devs/AHI/* \
+	          $(BASESTAGE)/Prefs/AHI \
 	          $(BASESTAGE)/Devs/Networks/* \
 	          $(BASESTAGE)/Classes/Zune/* $(BASESTAGE)/Classes/DataTypes/* \
 	          $(BASESTAGE)/System/Wanderer/Wanderer \

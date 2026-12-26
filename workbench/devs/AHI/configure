@@ -646,6 +646,7 @@ HAVE_WASAPI
 HAVE_PULSEAUDIO
 HAVE_ALSA
 HAVE_OSS
+HAVE_ESP32P4BOARD_H
 HAVE_DMA_H
 HAVE_OPENPCI
 HAVE_ASMIO
@@ -5477,6 +5478,20 @@ done
 
 
 
+       for ac_header in resources/esp32p4board.h
+do :
+  ac_fn_c_check_header_compile "$LINENO" "resources/esp32p4board.h" "ac_cv_header_resources_esp32p4board_h" "$ac_includes_default"
+if test "x$ac_cv_header_resources_esp32p4board_h" = xyes
+then :
+  printf "%s\n" "#define HAVE_RESOURCES_ESP32P4BOARD_H 1" >>confdefs.h
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: ESP32-P4 board resource found - its audio driver will be built" >&5
+printf "%s\n" "ESP32-P4 board resource found - its audio driver will be built" >&6; }; HAVE_ESP32P4BOARD_H=1
+fi
+
+done
+
+
+
        for ac_header in proto/oss.h
 do :
   ac_fn_c_check_header_compile "$LINENO" "proto/oss.h" "ac_cv_header_proto_oss_h" "$ac_includes_default"
@@ -6015,7 +6030,7 @@ printf "%s\n" "#define AC_APPLE_UNIVERSAL_BUILD 1" >>confdefs.h
 
 
 
-ac_config_files="$ac_config_files Makefile AHI/Makefile AHI-Handler/Makefile AddAudioModes/Makefile Device/Makefile Docs/Makefile Drivers/Makefile Drivers/Common/Makefile.common Drivers/Device/Makefile Drivers/Filesave/Makefile Drivers/Void/Makefile Drivers/ac97/Makefile Drivers/VIA-AC97/Makefile Drivers/HDAudio/Makefile Drivers/CMI8738/Makefile Drivers/SB128/Makefile Drivers/EMU10kx/Makefile Drivers/Envy24HT/Makefile Drivers/Envy24/Makefile Drivers/Alsa/Makefile Drivers/OSS/Makefile Drivers/PulseAudio/Makefile Drivers/WASAPI/Makefile Drivers/RPiPWM/Makefile Drivers/RPiHDMI/Makefile Drivers/RPiI2S/Makefile Drivers/NVHDMI/Makefile Drivers/AMDHDMI/Makefile Examples/Makefile Examples/Device/PlayTest/Makefile Examples/Extras/CloneAudioModes/Makefile Examples/Low-level/PlaySineEverywhere/Makefile Examples/Low-level/Test-7.1/Makefile Examples/Low-level/ScanAudioModes/Makefile Include/Makefile"
+ac_config_files="$ac_config_files Makefile AHI/Makefile AHI-Handler/Makefile AddAudioModes/Makefile Device/Makefile Docs/Makefile Drivers/Makefile Drivers/Common/Makefile.common Drivers/Device/Makefile Drivers/Filesave/Makefile Drivers/Void/Makefile Drivers/ac97/Makefile Drivers/VIA-AC97/Makefile Drivers/HDAudio/Makefile Drivers/CMI8738/Makefile Drivers/SB128/Makefile Drivers/EMU10kx/Makefile Drivers/Envy24HT/Makefile Drivers/Envy24/Makefile Drivers/Alsa/Makefile Drivers/OSS/Makefile Drivers/PulseAudio/Makefile Drivers/WASAPI/Makefile Drivers/RPiPWM/Makefile Drivers/RPiHDMI/Makefile Drivers/RPiI2S/Makefile Drivers/ESP32P4/Makefile Drivers/NVHDMI/Makefile Drivers/AMDHDMI/Makefile Examples/Makefile Examples/Device/PlayTest/Makefile Examples/Extras/CloneAudioModes/Makefile Examples/Low-level/PlaySineEverywhere/Makefile Examples/Low-level/Test-7.1/Makefile Examples/Low-level/ScanAudioModes/Makefile Include/Makefile"
 
 ac_config_commands="$ac_config_commands default"
 
@@ -6739,6 +6754,7 @@ do
     "Drivers/RPiPWM/Makefile") CONFIG_FILES="$CONFIG_FILES Drivers/RPiPWM/Makefile" ;;
     "Drivers/RPiHDMI/Makefile") CONFIG_FILES="$CONFIG_FILES Drivers/RPiHDMI/Makefile" ;;
     "Drivers/RPiI2S/Makefile") CONFIG_FILES="$CONFIG_FILES Drivers/RPiI2S/Makefile" ;;
+    "Drivers/ESP32P4/Makefile") CONFIG_FILES="$CONFIG_FILES Drivers/ESP32P4/Makefile" ;;
     "Drivers/NVHDMI/Makefile") CONFIG_FILES="$CONFIG_FILES Drivers/NVHDMI/Makefile" ;;
     "Drivers/AMDHDMI/Makefile") CONFIG_FILES="$CONFIG_FILES Drivers/AMDHDMI/Makefile" ;;
     "Examples/Makefile") CONFIG_FILES="$CONFIG_FILES Examples/Makefile" ;;

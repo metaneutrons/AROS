@@ -120,6 +120,28 @@
 #define P4_BOARD_TOUCH_Y_MAX            599U
 
 /*
+ * Audio: ES8311 codec on the touch controller's I2C bus, CE pulled to ground
+ * (R1), so address 0x18. Its differential DAC output drives an NS4150
+ * amplifier and one speaker connector (CN1); there is no second channel.
+ * GPIO11 (PA_CTRL) enables the amplifier, R19 pulls it off until driven.
+ * From the schematic; the vendor's esp32_p4_function_ev_board.h agrees. The
+ * schematic calls the line from the codec's ADC ES7210_SDOUT.
+ */
+#define P4_BOARD_AUDIO_ES8311           1
+#define P4_BOARD_AUDIO_I2C_PORT         P4_BOARD_TOUCH_I2C_PORT
+#define P4_BOARD_AUDIO_SDA_GPIO         P4_BOARD_I2C0_SDA_GPIO
+#define P4_BOARD_AUDIO_SCL_GPIO         P4_BOARD_I2C0_SCL_GPIO
+#define P4_BOARD_AUDIO_I2C_HZ           100000
+#define P4_BOARD_AUDIO_ADDR             0x18
+#define P4_BOARD_AUDIO_MCLK_GPIO        13
+#define P4_BOARD_AUDIO_BCLK_GPIO        12
+#define P4_BOARD_AUDIO_WS_GPIO          10
+#define P4_BOARD_AUDIO_DOUT_GPIO        9
+#define P4_BOARD_AUDIO_DIN_GPIO         48
+#define P4_BOARD_AUDIO_AMP_GPIO         11
+#define P4_BOARD_AUDIO_AMP_LEVEL        1
+
+/*
  * MicroSD: slot 0 IOMUX pins 39-44, 4-bit, like the D1001. There is no
  * card-detect contact, and the card supply (VO4 through a P-FET whose gate
  * is tied low) is always on: the GPIO45 control resistor is not fitted.
