@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2018-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 2018-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <proto/exec.h>
@@ -7,6 +7,7 @@
 #include <proto/alib.h>
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include "globals.h"
 #include "fontinfo_class.h"
@@ -34,7 +35,7 @@ static void usage(void)
     char myname[256];
     APTR a[2];
 
-    GetProgramName(myname, sizeof(myname));
+    GetProgramName(AROS_STRPTR_BUFFER(myname), sizeof(myname));
     a[0]=(APTR) myname;
     a[1]=0;
     VFPrintf(out, "Usage: %s " ARG_TEMPLATE "\n", (APTR) a);
@@ -56,17 +57,17 @@ static void usage(void)
  * If OUTFONT was supplied by command line, use outfont.
  * If not, build basename based on filename of TTF Font
  *****************************************************************************/
-static void get_basename(STRPTR basename, STRPTR outfont, STRPTR ttf_name)
+static void get_basename(char *basename, STRPTR outfont, STRPTR ttf_name)
 {
     /* get basename for .otag/.font files */
     if(outfont != NULL)
     {
-        strncpy(basename, outfont, 255);
+        strncpy(basename, AROS_CSTR(outfont), 255);
     }
     else
     {
-        STRPTR b = FilePart(ttf_name);
-        STRPTR dot = strrchr(b, '.');
+        const char *b = AROS_CSTR(FilePart(ttf_name));
+        const char *dot = strrchr(b, '.');
         if(dot == NULL)
         {
             strncpy(basename, b, 255);
@@ -159,13 +160,13 @@ int ftmanager_cli(void)
     BOOL                 copy = TRUE;
     TT_OS2              *os2;
     FT_Error             error;
-    IPTR                 args[] = { (IPTR) FALSE,
-                                    (IPTR) NULL,
-                                    (IPTR) NULL,
-                                    (IPTR) NULL,
-                                    (IPTR) NULL,
-                                    (IPTR) NULL,
-                                    (IPTR) NULL };
+    SIPTR                args[] = { (SIPTR) FALSE,
+                                    (SIPTR) NULL,
+                                    (SIPTR) NULL,
+                                    (SIPTR) NULL,
+                                    (SIPTR) NULL,
+                                    (SIPTR) NULL,
+                                    (SIPTR) NULL };
     char basename[256];
     char ttf_source[256];
 
@@ -220,18 +221,18 @@ int ftmanager_cli(void)
     {
         if(args[ARG_TO] != 0)
         {
-            strncpy(ttf_source, (STRPTR) args[ARG_TO], 255);
+            strncpy(ttf_source, AROS_CSTR((STRPTR) args[ARG_TO]), 255);
         }
         else
         {
             strcpy(ttf_source, "FONTS:TrueType");
         }
         D(bug("copy %s to %s\n", (STRPTR) args[ARG_TTFFONT], ttf_source));
-        AddPart(ttf_source, FilePart((STRPTR) args[ARG_TTFFONT]), 255);
+        AddPart(AROS_STRPTR_BUFFER(ttf_source), FilePart((STRPTR) args[ARG_TTFFONT]), 255);
 
-        if(copy_file((STRPTR) args[ARG_TTFFONT], ttf_source))
+        if(copy_file((STRPTR) args[ARG_TTFFONT], AROS_STRPTR_BUFFER(ttf_source)))
         {
-            dat->Filename=ttf_source;
+            dat->Filename=AROS_STRPTR_BUFFER(ttf_source);
         }
         else
         {
@@ -250,7 +251,7 @@ int ftmanager_cli(void)
     get_basename(basename, (STRPTR) args[ARG_OUTFONT], dat->Filename);
 
 
-    if(error=FT_New_Face(ftlibrary, dat->Filename, 0, &dat->Face))
+    if((error = FT_New_Face(ftlibrary, AROS_CSTR(dat->Filename), 0, &dat->Face)))
     {
       printf("ERROR: opening \"%s\" failed (error code: %d)\n", dat->Filename, error);
       FT_Done_FreeType(ftlibrary);
@@ -336,11 +337,13 @@ int ftmanager_cli(void)
 
     if(args[ARG_FONTDIR] == 0)
     {
-        fiWriteFiles(dat, basename, "FONTS:", sizeof(ULONG) + (tag - dat->OTags + 2) * sizeof(UQUAD));
+        UBYTE fonts_dir[] = "FONTS:";
+
+        fiWriteFiles(dat, AROS_STRPTR_BUFFER(basename), fonts_dir, sizeof(ULONG) + (tag - dat->OTags + 2) * sizeof(UQUAD));
     }
     else
     {
-        fiWriteFiles(dat, basename, (STRPTR) args[ARG_FONTDIR], sizeof(ULONG) + (tag - dat->OTags + 2) * sizeof(UQUAD));
+        fiWriteFiles(dat, AROS_STRPTR_BUFFER(basename), (STRPTR) args[ARG_FONTDIR], sizeof(ULONG) + (tag - dat->OTags + 2) * sizeof(UQUAD));
     }
 
     FT_Done_Face(dat->Face);
