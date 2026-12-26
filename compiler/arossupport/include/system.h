@@ -33,15 +33,13 @@
 */
 
 #if defined(__GNUC__) || defined(__clang__)
-#if !defined(AROS_SAFE_HEADERINLINE)
-    #if defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)
-        #define __header_inline static inline __attribute__((__always_inline__, __unused__))
-    #else
-        /* Versions before C99 don't define inline keyword */
-        #define __header_inline static
-    #endif
-#else
+#if defined(__cplusplus) || defined(AROS_SAFE_HEADERINLINE)
     #define __header_inline static inline
+#elif defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)
+    #define __header_inline static inline __attribute__((__always_inline__, __unused__))
+#else
+    /* Versions before C99 don't define the inline keyword. */
+    #define __header_inline static
 #endif
 #elif defined(__VBCC__)
     /* VBCC supports inline but not always consistently in headers */
