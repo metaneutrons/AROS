@@ -90,6 +90,7 @@ struct p4sd_private
 #define P4SD_CMD_TIMEOUT_US            250000UL
 #define P4SD_DATA_TIMEOUT_US           5000000UL
 #define P4SD_BUSY_TIMEOUT_US           1000000UL
+#define P4SD_STOP_TRIES                3
 #define P4SD_POWER_DELAY_US            100000UL
 #define P4SD_RECOVERY_BUDGET_US        10000000UL
 /*
