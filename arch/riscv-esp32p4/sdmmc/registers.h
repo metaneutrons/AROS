@@ -11,6 +11,7 @@
 #define P4_SDMMC_BASE                  (P4_HPPERIPH0_BASE + 0x83000)
 #define P4SD_CTRL                      0x0000
 #define  P4SD_CTRL_RESET_ALL           0x00000007UL
+#define  P4SD_CTRL_CONTROLLER_RESET    (1UL << 0)
 #define  P4SD_CTRL_FIFO_RESET          (1UL << 1)
 #define  P4SD_CTRL_DMA_RESET           (1UL << 2)
 #define  P4SD_CTRL_DMA_ENABLE          (1UL << 5)

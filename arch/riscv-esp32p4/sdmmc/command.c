@@ -1,6 +1,7 @@
 /* Copyright (C) 2026, The AROS Development Team. All rights reserved. */
 #include <proto/exec.h>
 #include "command.h"
+#include "clock.h"
 #include "memory.h"
 #include "dma.h"
 #include "registers.h"
@@ -31,6 +32,17 @@ static BOOL command_wait(struct P4SDMMCHost *host, ULONG offset,
         if (!--polls || (ULONG)(host->now_us() - start) >= limit)
             return FALSE;
     }
+}
+
+/* Let the card finish its answer. A stop sent while it still answers is
+ * lost. The controller also reports a command done that got no answer. */
+static void command_finish(struct P4SDMMCHost *host)
+{
+    ULONG start = host->now_us(), polls = P4HOST_COMMAND_POLLS;
+    while (!(command_read(P4SD_RINTSTS) & P4SD_INT_CMD_DONE))
+        if (!p4host_budget_ok(host) || !--polls ||
+            (ULONG)(host->now_us() - start) >= P4HOST_ANSWER_TIMEOUT_US)
+            break;
 }
 
 static BOOL command_valid(struct P4SDMMCHost *host,
@@ -91,7 +103,7 @@ BOOL p4host_command(struct P4SDMMCHost *host,
 {
     struct P4HostCommandResult outcome;
     ULONG command, start, limit, polls, response[4] = {0, 0, 0, 0};
-    BOOL prepared = FALSE, cmd_done = FALSE, data_over = FALSE;
+    BOOL prepared = FALSE, cmd_done = FALSE, data_over = FALSE, aborted = TRUE;
     if (!result)
         return FALSE;
     p4host_zero(&outcome, sizeof(outcome));
@@ -310,7 +322,14 @@ BOOL p4host_command(struct P4SDMMCHost *host,
     command_write(P4SD_RINTSTS, P4SD_INT_CMD_DATA_MASK);
     goto finished;
 failed:
-    if (prepared && !host->dma_reset(host))
+    /* Only multi-block transfers are still under way on the card. */
+    if (prepared && outcome.started &&
+        (request->index == 18 || request->index == 25))
+    {
+        command_finish(host);
+        aborted = p4host_abort_data(host, request->slot);
+    }
+    if (prepared && (!host->dma_reset(host) || !aborted))
     {
         host->dma_faulted = TRUE;
         host->invalidate(host);
