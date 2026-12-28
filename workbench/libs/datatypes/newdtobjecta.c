@@ -56,7 +56,7 @@ static UBYTE textAscii[] = "ascii";
                         contains the numeric clipboard unit.
 
     DTA_Handle      --  Can be used instead of the 'name' field. If the
-                        source is DTST_FILE, ths must be a valid FileHandle;
+                        source is DTST_FILE, this must be a valid file lock;
                         must be a valid IFFHandle if source is DTST_CLIPBOARD.
 
     DTA_DataType    --  The class of the data. Data is a pointer to a valid
