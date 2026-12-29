@@ -5,6 +5,35 @@
 */
 #include "genmodule.h"
 
+static void write_text_adapter(FILE *out)
+{
+    /* Dispatch on the original C expression, then evaluate it exactly once.
+     * Keep the typed default path for NULL and ordinary AROS string pointers.
+     * C++ already uses plain char for STRPTR. */
+    fputs("#ifndef __AROS_INLINE_CONST_STRPTR\n"
+          "#if !defined(__cplusplus) && defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L\n"
+          "static inline CONST_STRPTR __aros_text_from_char(const char *s)\n"
+          "{\n"
+          "    return (CONST_STRPTR)s;\n"
+          "}\n"
+          "static inline CONST_STRPTR __aros_text_from_strptr(CONST_STRPTR s)\n"
+          "{\n"
+          "    return s;\n"
+          "}\n"
+          "#define __AROS_INLINE_CONST_STRPTR(...) _Generic((__VA_ARGS__), char *: __aros_text_from_char, const char *: __aros_text_from_char, default: __aros_text_from_strptr)((__VA_ARGS__))\n"
+          "#else\n"
+          "#define __AROS_INLINE_CONST_STRPTR(...) (__VA_ARGS__)\n"
+          "#endif\n"
+          "#endif\n", out);
+}
+
+static void write_register_argument(FILE *out, const struct functionarg *arg, int count)
+{
+    if (!strcmp(arg->type, "CONST_STRPTR") || !strcmp(arg->type, "ClassID"))
+        fputs("__AROS_INLINE_CONST_STRPTR", out);
+    fprintf(out, "(arg%d), ", count);
+}
+
 static void writeinlineregister(FILE *, struct functionhead *, struct config *);
 static void writeinlinestackcall(FILE *, struct functionhead *, struct config *);
 static void writeinlinevararg(FILE *, struct functionhead *, struct config *, char *);
@@ -43,6 +72,7 @@ void writeincinline(struct config *cfg)
             "\n",
             cfg->includenameupper, cfg->includenameupper, banner, cfg->modulename
     );
+    write_text_adapter(out);
     if ((cfg->options & OPTION_RELLINKLIB) || (cfg->options & OPTION_DUPBASE))
     {
         fprintf(out,
@@ -336,7 +366,7 @@ writeinlineregister(FILE *out, struct functionhead *funclistit, struct config *c
          arglistit != NULL;
          arglistit = arglistit->next, count++
     )
-        fprintf(out, "(arg%d), ", count);
+        write_register_argument(out, arglistit, count);
     fprintf(out, "__%s_LIBBASE)\n", cfg->includenameupper);
 }
 
