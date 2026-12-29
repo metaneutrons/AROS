@@ -9,6 +9,142 @@
 #define SHOWFLAGS 1  /* Set to 1 to show Flags in the keylist */
 
 #include <aros/isoascii.h>
+#include <aros/text.h>
+
+static UBYTE textUsa[] = "usa";
+static UBYTE textAmerican[] = "American";
+static UBYTE textCountriesUnitedStates[] = "Countries/United_States";
+static UBYTE textUsa0[] = "usa0";
+static UBYTE textUs[] = "us";
+static UBYTE textUsx[] = "usx";
+static UBYTE textCol[] = "col";
+static UBYTE textColemakUs[] = "Colemak (US)";
+static UBYTE textD[] = "d";
+static UBYTE textDeutsch[] = "Deutsch";
+static UBYTE textCountriesGermany[] = "Countries/Germany";
+static UBYTE textB[] = "b";
+static UBYTE textBelge[] = "Belge";
+static UBYTE textCountriesBelgium[] = "Countries/Belgium";
+static UBYTE textBy[] = "by";
+static UBYTE textBelarussian[] = "Belarussian";
+static UBYTE textCountriesBelarus[] = "Countries/Belarus";
+static UBYTE textBr[] = "br";
+static UBYTE textBrasileiro[] = "Brasileiro";
+static UBYTE textCountriesBrazil[] = "Countries/Brazil";
+static UBYTE textGb[] = "gb";
+static UBYTE textBritish[] = "British";
+static UBYTE textCountriesUnitedKingdom[] = "Countries/United_Kingdom";
+static UBYTE textGbx[] = "gbx";
+static UBYTE textBritishExtended[] = "British Extended";
+static UBYTE textBg[] = "bg";
+static UBYTE textBulgarian[] = "Bulgarian";
+static UBYTE textCountriesBulgaria[] = "Countries/Bulgaria";
+static UBYTE textCdn[] = "cdn";
+static UBYTE textCountriesQuebec[] = "Countries/Quebec";
+static UBYTE textCz[] = "cz";
+static UBYTE textCzech[] = "Czech";
+static UBYTE textCountriesCzechRepublic[] = "Countries/Czech_Republic";
+static UBYTE textDk[] = "dk";
+static UBYTE textDansk[] = "Dansk";
+static UBYTE textCountriesDenmark[] = "Countries/Denmark";
+static UBYTE textNl[] = "nl";
+static UBYTE textDutch[] = "Dutch";
+static UBYTE textCountriesNetherlands[] = "Countries/Netherlands";
+static UBYTE textDvx[] = "dvx";
+static UBYTE textDvorak[] = "Dvorak";
+static UBYTE textMiscUnknown[] = "Misc/Unknown";
+static UBYTE textUsa2[] = "usa2";
+static UBYTE textDvl[] = "dvl";
+static UBYTE textDvorakLeftHanded[] = "Dvorak Left-handed";
+static UBYTE textDvr[] = "dvr";
+static UBYTE textDvorakRightHanded[] = "Dvorak Right-handed";
+static UBYTE textIrl[] = "irl";
+static UBYTE textEnglishIreland[] = "English Ireland";
+static UBYTE textCountriesIreland[] = "Countries/Ireland";
+static UBYTE textE[] = "e";
+static UBYTE textCountriesSpain[] = "Countries/Spain";
+static UBYTE textSp[] = "sp";
+static UBYTE textEst[] = "est";
+static UBYTE textEesti[] = "Eesti";
+static UBYTE textCountriesEstonia[] = "Countries/Estonia";
+static UBYTE textFin[] = "fin";
+static UBYTE textFinnish[] = "Finnish";
+static UBYTE textCountriesFinland[] = "Countries/Finland";
+static UBYTE textF[] = "f";
+static UBYTE textCountriesFrance[] = "Countries/France";
+static UBYTE textIl[] = "il";
+static UBYTE textHebrew[] = "Hebrew";
+static UBYTE textCountriesIsrael[] = "Countries/Israel";
+static UBYTE textGr[] = "gr";
+static UBYTE textHellenic[] = "Hellenic";
+static UBYTE textCountriesGreece[] = "Countries/Greece";
+static UBYTE textHr[] = "hr";
+static UBYTE textHrvatski[] = "Hrvatski";
+static UBYTE textCountriesCroatia[] = "Countries/Croatia";
+static UBYTE textIs[] = "is";
+static UBYTE textCountriesIceland[] = "Countries/Iceland";
+static UBYTE textI[] = "i";
+static UBYTE textItaliana[] = "Italiana";
+static UBYTE textCountriesItaly[] = "Countries/Italy";
+static UBYTE textLa[] = "la";
+static UBYTE textLatinAmerican[] = "Latin American";
+static UBYTE textLv[] = "lv";
+static UBYTE textLatvijas[] = "Latvijas";
+static UBYTE textCountriesLatvia[] = "Countries/Latvia";
+static UBYTE textLt[] = "lt";
+static UBYTE textLietuvos[] = "Lietuvos";
+static UBYTE textCountriesLithuania[] = "Countries/Lithuania";
+static UBYTE textH[] = "h";
+static UBYTE textMagyar[] = "Magyar";
+static UBYTE textCountriesHungary[] = "Countries/Hungary";
+static UBYTE textNAlt[] = "n";
+static UBYTE textNorsk[] = "Norsk";
+static UBYTE textCountriesNorway[] = "Countries/Norway";
+static UBYTE textPl[] = "pl";
+static UBYTE textPolski[] = "Polski";
+static UBYTE textCountriesPoland[] = "Countries/Poland";
+static UBYTE textP[] = "p";
+static UBYTE textCountriesPortugal[] = "Countries/Portugal";
+static UBYTE textRo[] = "ro";
+static UBYTE textCountriesRomania[] = "Countries/Romania";
+static UBYTE textRus[] = "rus";
+static UBYTE textRussian[] = "Russian";
+static UBYTE textCountriesRussia[] = "Countries/Russia";
+static UBYTE textCh1[] = "ch1";
+static UBYTE textSchweizer[] = "Schweizer";
+static UBYTE textCountriesSwitzerland[] = "Countries/Switzerland";
+static UBYTE textAl[] = "al";
+static UBYTE textShqip[] = "Shqip";
+static UBYTE textCountriesAlbania[] = "Countries/Albania";
+static UBYTE textSk[] = "sk";
+static UBYTE textSlovak[] = "Slovak";
+static UBYTE textCountriesSlovakia[] = "Countries/Slovakia";
+static UBYTE textCh2[] = "ch2";
+static UBYTE textSuisse[] = "Suisse";
+static UBYTE textS[] = "s";
+static UBYTE textSvenskt[] = "Svenskt";
+static UBYTE textCountriesSweden[] = "Countries/Sweden";
+static UBYTE textTr[] = "tr";
+static UBYTE textCountriesTurkey[] = "Countries/Turkey";
+static UBYTE textUa[] = "ua";
+static UBYTE textUkranian[] = "Ukranian";
+static UBYTE textCountriesUkraine[] = "Countries/Ukraine";
+static UBYTE textAmiga[] = "amiga";
+static UBYTE textAmigaAlt[] = "Amiga";
+static UBYTE textPc104[] = "pc104";
+static UBYTE textPc104Alt[] = "PC 104";
+static UBYTE textPc105[] = "pc105";
+static UBYTE textPc105Alt[] = "PC 105";
+static UBYTE textSun[] = "sun";
+static UBYTE textSunAlt[] = "Sun";
+static UBYTE textLine54[] = "Canadien Fran" ISOASCII_ccedil "ais";
+static UBYTE textLine63[] = "Espa" ISOASCII_ntilde "ol";
+static UBYTE textLine64[] = "Espa" ISOASCII_ntilde "ol no deadkeys";
+static UBYTE textLine67[] = "Fran" ISOASCII_ccedil "ais";
+static UBYTE textLine79[] = "Portugu" ISOASCII_ecirc "s";
+static UBYTE textLine80[] = "Rom" ISOASCII_acirc "nesc";
+static UBYTE textLine87[] = "T" ISOASCII_uuml "rk" ISOASCII_ccedil "e";
+
 #include <libraries/kms.h>
 
 #include <proto/alib.h>
@@ -39,61 +175,61 @@ struct List         keymap_list;
 
 static const struct nameexp layout_expansion_table[] =
 {
-    {"usa"  , "American"            , "Countries/United_States" },
-    {"usa0" , "American"            , "Countries/United_States" },
-    {"us"   , "American"            , "Countries/United_States" },
-    {"usx"  , "American"            , "Countries/United_States" },
-    {"col"  , "Colemak (US)"        , "Countries/United_States" },
-    {"d"    , "Deutsch"             , "Countries/Germany"       },
-    {"b"    , "Belge"               , "Countries/Belgium"       },
-    {"by"   , "Belarussian"         , "Countries/Belarus"       },
-    {"br"   , "Brasileiro"          , "Countries/Brazil"        },
-    {"gb"   , "British"             , "Countries/United_Kingdom"},
-    {"gbx"  , "British Extended"    , "Countries/United_Kingdom"},
-    {"bg"   , "Bulgarian"           , "Countries/Bulgaria"      },
-    {"cdn"  , "Canadien Fran" ISOASCII_ccedil "ais"   , "Countries/Quebec"        },
-    {"cz"   , "Czech"               , "Countries/Czech_Republic"},
-    {"dk"   , "Dansk"               , "Countries/Denmark"       },
-    {"nl"   , "Dutch"               , "Countries/Netherlands"   },
-    {"dvx"  , "Dvorak"              , "Misc/Unknown"            },
-    {"usa2" , "Dvorak"              , "Misc/Unknown"            },
-    {"dvl"  , "Dvorak Left-handed"  , "Misc/Unknown"            },
-    {"dvr"  , "Dvorak Right-handed" , "Misc/Unknown"            },
-    {"irl"  , "English Ireland"     , "Countries/Ireland"       },
-    {"e"    , "Espa" ISOASCII_ntilde "ol"             , "Countries/Spain"         },
-    {"sp"   , "Espa" ISOASCII_ntilde "ol no deadkeys" , "Countries/Spain"         },
-    {"est"  , "Eesti"               , "Countries/Estonia"       },
-    {"fin"  , "Finnish"             , "Countries/Finland"       },
-    {"f"    , "Fran" ISOASCII_ccedil "ais"            , "Countries/France"        },
-    {"il"   , "Hebrew"              , "Countries/Israel"        },
-    {"gr"   , "Hellenic"            , "Countries/Greece"        },
-    {"hr"   , "Hrvatski"            , "Countries/Croatia"       },
-    {"is"   , ISOASCII_Iacute "slenska"            , "Countries/Iceland"       },
-    {"i"    , "Italiana"            , "Countries/Italy"         },
-    {"la"   , "Latin American"      , "Misc/Unknown"            },
-    {"lv"   , "Latvijas"            , "Countries/Latvia"        },
-    {"lt"   , "Lietuvos"            , "Countries/Lithuania"     },
-    {"h"    , "Magyar"              , "Countries/Hungary"       },
-    {"n"    , "Norsk"               , "Countries/Norway"        },
-    {"pl"   , "Polski"              , "Countries/Poland"        },
-    {"p"    , "Portugu" ISOASCII_ecirc "s"           , "Countries/Portugal"      },
-    {"ro"   , "Rom" ISOASCII_acirc "nesc"            , "Countries/Romania"       },
-    {"rus"  , "Russian"             , "Countries/Russia"        },
-    {"ch1"  , "Schweizer"           , "Countries/Switzerland"   },
-    {"al"   , "Shqip"               , "Countries/Albania"       },
-    {"sk"   , "Slovak"              , "Countries/Slovakia"      },
-    {"ch2"  , "Suisse"              , "Countries/Switzerland"   },
-    {"s"    , "Svenskt"             , "Countries/Sweden"        },
-    {"tr"   , "T" ISOASCII_uuml "rk" ISOASCII_ccedil "e"              , "Countries/Turkey"        },
-    {"ua"   , "Ukranian"            , "Countries/Ukraine"       },
+    {textUsa  , textAmerican            , textCountriesUnitedStates },
+    {textUsa0 , textAmerican            , textCountriesUnitedStates },
+    {textUs   , textAmerican            , textCountriesUnitedStates },
+    {textUsx  , textAmerican            , textCountriesUnitedStates },
+    {textCol  , textColemakUs        , textCountriesUnitedStates },
+    {textD    , textDeutsch             , textCountriesGermany       },
+    {textB    , textBelge               , textCountriesBelgium       },
+    {textBy   , textBelarussian         , textCountriesBelarus       },
+    {textBr   , textBrasileiro          , textCountriesBrazil        },
+    {textGb   , textBritish             , textCountriesUnitedKingdom},
+    {textGbx  , textBritishExtended    , textCountriesUnitedKingdom},
+    {textBg   , textBulgarian           , textCountriesBulgaria      },
+    {textCdn  , textLine54   , textCountriesQuebec        },
+    {textCz   , textCzech               , textCountriesCzechRepublic},
+    {textDk   , textDansk               , textCountriesDenmark       },
+    {textNl   , textDutch               , textCountriesNetherlands   },
+    {textDvx  , textDvorak              , textMiscUnknown            },
+    {textUsa2 , textDvorak              , textMiscUnknown            },
+    {textDvl  , textDvorakLeftHanded  , textMiscUnknown            },
+    {textDvr  , textDvorakRightHanded , textMiscUnknown            },
+    {textIrl  , textEnglishIreland     , textCountriesIreland       },
+    {textE    , textLine63             , textCountriesSpain         },
+    {textSp   , textLine64 , textCountriesSpain         },
+    {textEst  , textEesti               , textCountriesEstonia       },
+    {textFin  , textFinnish             , textCountriesFinland       },
+    {textF    , textLine67            , textCountriesFrance        },
+    {textIl   , textHebrew              , textCountriesIsrael        },
+    {textGr   , textHellenic            , textCountriesGreece        },
+    {textHr   , textHrvatski            , textCountriesCroatia       },
+    {textIs   , AROS_STRPTR_BUFFER(ISOASCII_Iacute "slenska")            , textCountriesIceland       },
+    {textI    , textItaliana            , textCountriesItaly         },
+    {textLa   , textLatinAmerican      , textMiscUnknown            },
+    {textLv   , textLatvijas            , textCountriesLatvia        },
+    {textLt   , textLietuvos            , textCountriesLithuania     },
+    {textH    , textMagyar              , textCountriesHungary       },
+    {textNAlt    , textNorsk               , textCountriesNorway        },
+    {textPl   , textPolski              , textCountriesPoland        },
+    {textP    , textLine79           , textCountriesPortugal      },
+    {textRo   , textLine80            , textCountriesRomania       },
+    {textRus  , textRussian             , textCountriesRussia        },
+    {textCh1  , textSchweizer           , textCountriesSwitzerland   },
+    {textAl   , textShqip               , textCountriesAlbania       },
+    {textSk   , textSlovak              , textCountriesSlovakia      },
+    {textCh2  , textSuisse              , textCountriesSwitzerland   },
+    {textS    , textSvenskt             , textCountriesSweden        },
+    {textTr   , textLine87              , textCountriesTurkey        },
+    {textUa   , textUkranian            , textCountriesUkraine       },
     {NULL   , NULL                  , NULL                      }
 };
 
 static const struct typeexp type_expansion_table[] = {
-    {"amiga", "Amiga" },
-    {"pc104", "PC 104"},
-    {"pc105", "PC 105"},
-    {"sun"  , "Sun"   },
+    {textAmiga, textAmigaAlt },
+    {textPc104, textPc104Alt},
+    {textPc105, textPc105Alt},
+    {textSun  , textSunAlt   },
     {NULL   , NULL    }
 };
 
@@ -121,9 +257,9 @@ static void ExpandName(struct ListviewEntry *entry)
     char *type = NULL;
     const struct nameexp *exp;
 
-    strcpy(entry->layoutname, entry->realname);
+    strcpy(AROS_CHAR_BUFFER(entry->layoutname), AROS_CSTR(entry->realname));
 
-    sp = strchr(entry->realname, '_');
+    sp = strchr(AROS_CSTR(entry->realname), '_');
     if (sp)
     {
         /*
@@ -137,9 +273,9 @@ static void ExpandName(struct ListviewEntry *entry)
              *sp = 0;
              for (te = type_expansion_table; te->shortname; te++)
              {
-                if (!strcmp(entry->realname, te->shortname))
+                if (!strcmp(AROS_CSTR(entry->realname), AROS_CSTR(te->shortname)))
                 {
-                    type = te->longname;
+                    type = AROS_CHAR_BUFFER(te->longname);
                     break;
                 }
             }
@@ -148,21 +284,21 @@ static void ExpandName(struct ListviewEntry *entry)
         sp++;
     }
     else
-        sp = entry->realname;
+        sp = AROS_CHAR_BUFFER(entry->realname);
 
     for (exp = layout_expansion_table; exp->shortname; exp++)
     {
-        if (stricmp(exp->shortname, sp) == 0)
+        if (stricmp(AROS_CSTR(exp->shortname), sp) == 0)
         {
             if (type)
-                snprintf(entry->layoutname, sizeof(entry->layoutname), "%s (%s)", exp->longname, type);
+                snprintf(AROS_CHAR_BUFFER(entry->layoutname), sizeof(entry->layoutname), "%s (%s)", exp->longname, type);
             else
-                strcpy(entry->layoutname, exp->longname);
+                strcpy(AROS_CHAR_BUFFER(entry->layoutname), AROS_CSTR(exp->longname));
 
             if (exp->flag != NULL)
             {
 #if SHOWFLAGS == 1
-                sprintf(entry->displayflag, "\033I[5:Locale:Flags/%s]", exp->flag);
+                sprintf(AROS_CHAR_BUFFER(entry->displayflag), "\033I[5:Locale:Flags/%s]", exp->flag);
 #else
                 entry->displayflag[0] = '\0';
 #endif
@@ -209,15 +345,15 @@ void Prefs_ScanDirectory(STRPTR pattern, struct List *list, LONG entrysize)
     entry = AllocPooled(mempool, entrysize);
     if (entry)
     {
-        strcpy(entry->layoutname, "American (Default)");
-        strcpy(entry->realname  , DEFAULT_KEYMAP);
+        strcpy(AROS_CHAR_BUFFER(entry->layoutname), "American (Default)");
+        strcpy(AROS_CHAR_BUFFER(entry->realname)  , DEFAULT_KEYMAP);
 #if SHOWFLAGS == 1
-        strcpy(entry->displayflag, "\033I[5:Locale:Flags/Countries/United_States]");
+        strcpy(AROS_CHAR_BUFFER(entry->displayflag), "\033I[5:Locale:Flags/Countries/United_States]");
 #else
         entry->displayflag[0] = '\0';
 #endif
 
-        entry->node.ln_Name = entry->layoutname;
+        entry->node.ln_Name = AROS_CHAR_BUFFER(entry->layoutname);
         AddTail(&templist, &entry->node);
     }
 
@@ -229,16 +365,16 @@ void Prefs_ScanDirectory(STRPTR pattern, struct List *list, LONG entrysize)
             entry = (struct ListviewEntry *)AllocPooled((APTR)mempool, entrysize);
             if (entry)
             {
-                entry->node.ln_Name = entry->layoutname;
+                entry->node.ln_Name = AROS_CHAR_BUFFER(entry->layoutname);
                 CopyMem(ap.ap_Info.fib_FileName, entry->realname, sizeof(entry->realname));
                 entry->realname[sizeof(entry->realname) - 1] = '\0';
 
-                sp = strchr(entry->realname, '_');
+                sp = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(entry->realname), '_'));
                 if (sp)
                    sp++;
                 else
                    sp = entry->realname;
-                strcpy(entry->layoutname, sp);
+                strcpy(AROS_CHAR_BUFFER(entry->layoutname), AROS_CSTR(sp));
 
                 ExpandName(entry);
                 AddTail(&templist, &entry->node);
@@ -310,7 +446,7 @@ BOOL Prefs_ImportFH(BPTR fh)
                             if (size > sizeof(struct FileInputPrefs))
                                 size = sizeof(struct FileInputPrefs);
 
-                            if (ReadChunkBytes(iff, &loadprefs, size) == size)
+                            if (ReadChunkBytes(iff, &loadprefs, size) == (long long)(size))
                             {
                                 D(Printf("LoadPrefs: Reading chunk successful.\n"));
 
@@ -339,7 +475,7 @@ BOOL Prefs_ImportFH(BPTR fh)
                             if (size > sizeof(struct FileKMSPrefs))
                                 size = sizeof(struct FileKMSPrefs);
 
-                            if (ReadChunkBytes(iff, &loadkmsprefs, size) == size)
+                            if (ReadChunkBytes(iff, &loadkmsprefs, size) == (long long)(size))
                             {
                                 D(Printf("LoadPrefs: Reading chunk successful.\n"));
 
@@ -507,20 +643,20 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
     {
         if (!Prefs_Load(from))
         {
-            ShowMessage("Can't read from input file");
+            ShowMessage(AROS_CONST_STRPTR("Can't read from input file"));
             return FALSE;
         }
     }
     else
     {
-        if (!Prefs_Load(PREFS_PATH_ENV))
+        if (!Prefs_Load(AROS_STRPTR_BUFFER(PREFS_PATH_ENV)))
         {
-            if (!Prefs_Load(PREFS_PATH_ENVARC))
+            if (!Prefs_Load(AROS_STRPTR_BUFFER(PREFS_PATH_ENVARC)))
             {
                 ShowMessage
                 (
-                    "Can't read from file " PREFS_PATH_ENVARC
-                    ".\nUsing default values."
+                    AROS_CONST_STRPTR("Can't read from file " PREFS_PATH_ENVARC
+                    ".\nUsing default values.")
                 );
                 Prefs_Default();
             }
@@ -537,7 +673,7 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
         }
         else
         {
-            ShowMessage("Can't open " PREFS_PATH_ENV " for writing.");
+            ShowMessage(AROS_CONST_STRPTR("Can't open " PREFS_PATH_ENV " for writing."));
         }
     }
     if (save)
@@ -550,7 +686,7 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
         }
         else
         {
-            ShowMessage("Can't open " PREFS_PATH_ENVARC " for writing.");
+            ShowMessage(AROS_CONST_STRPTR("Can't open " PREFS_PATH_ENVARC " for writing."));
         }
     }
     return TRUE;

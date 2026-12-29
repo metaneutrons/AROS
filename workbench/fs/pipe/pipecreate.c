@@ -17,6 +17,7 @@
 */
 
 #include   <libraries/dos.h>
+#include <aros/text.h>
 #include   <libraries/dosextens.h>
 #include   <libraries/filehandler.h>
 #include   <exec/exec.h>
@@ -437,7 +438,7 @@ OPENTAPERR:
     }
 
   Lock= (BPTR) IoErr ();
-  CstrtoBSTR (tapname, Bname, OPENTAP_STRSIZE);
+  CstrtoBSTR (tapname, AROS_BYTE_BUFFER(Bname), OPENTAP_STRSIZE);
 
   handle->fh_Pos= -1;
   handle->fh_End= -1;

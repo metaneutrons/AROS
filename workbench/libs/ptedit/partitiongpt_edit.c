@@ -21,6 +21,7 @@
  */
 
 #include <exec/memory.h>
+#include <aros/text.h>
 #include <libraries/partition.h>
 #include <proto/debug.h>
 #include <proto/exec.h>
@@ -302,7 +303,7 @@ static LONG PartitionGPTSetPartitionAttrs(struct Library *PartitionBase, struct 
             strncpy(GPTH(ph)->name, (char *)tag->ti_Data, 36);
             GPTH(ph)->name[36] = 0;
             memset(part->Name, 0, sizeof(part->Name));
-            ToUTF16(part->Name, GPTH(ph)->name, 36);
+            ToUTF16(AROS_CHAR_BUFFER(part->Name), GPTH(ph)->name, 36);
             break;
 
         case PT_TYPE:

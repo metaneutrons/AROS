@@ -264,7 +264,7 @@ D(bug("[wave.dt] %s: chunk size = %d\n", __PRETTY_FUNCTION__, chunk.size));
 				    }
 
 				    Status = Read(file, fmt, chunk.size);
-				    if (Status != chunk.size) {
+				    if (Status != (long long)(chunk.size)) {
 					    Error = ReadError(Status);
 					    break;
 				    }

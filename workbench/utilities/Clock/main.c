@@ -1,9 +1,17 @@
 /*
-    Copyright (C) 1995-2022, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 //#define DEBUG 1
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE textLeft[] = "LEFT";
+static UBYTE textTop[] = "TOP";
+static UBYTE textWidth[] = "WIDTH";
+static UBYTE textHeight[] = "HEIGHT";
+static UBYTE textPubscreen[] = "PUBSCREEN";
+
 
 #include <exec/types.h>
 #include <workbench/startup.h>
@@ -110,11 +118,11 @@ void Cleanup(CONST_STRPTR message)
             && ((struct Process *) FindTask(NULL))->pr_CLI == BNULL
         )
         {
-            ShowMessage("Clock", message, MSG(MSG_OK));
+            ShowMessage(AROS_CONST_STRPTR("Clock"), message, MSG(MSG_OK));
         }
         else
         {
-            Printf("Clock: %s\n", message);
+            Printf(AROS_CONST_STRPTR("Clock: %s\n"), message);
         }
     }
     
@@ -134,15 +142,15 @@ static void GetArguments(int argc, char **argv)
         wbstartup = (struct WBStartup *)argv;
 
         UBYTE **array = ArgArrayInit(argc, (UBYTE **)argv);
-        options.digital   = FindToolType((CONST STRPTR *)array, "DIGITAL") != NULL;
-        options.left      = ArgInt(array, "LEFT", options.left);
-        options.top       = ArgInt(array, "TOP", options.top);
-        options.width     = ArgInt(array, "WIDTH", options.width);
-        options.height    = ArgInt(array, "HEIGHT", options.height);
-        options.hour24    = FindToolType((CONST STRPTR *)array, "24HOUR") != NULL;
-        options.seconds   = FindToolType((CONST STRPTR *)array, "SECONDS") != NULL;
-        options.date      = FindToolType((CONST STRPTR *)array, "DATE") != NULL;
-        options.pubscreen = StrDup(ArgString(array, "PUBSCREEN", NULL));
+        options.digital   = FindToolType((CONST STRPTR *)array, AROS_CONST_STRPTR("DIGITAL")) != NULL;
+        options.left      = ArgInt(array, textLeft, options.left);
+        options.top       = ArgInt(array, textTop, options.top);
+        options.width     = ArgInt(array, textWidth, options.width);
+        options.height    = ArgInt(array, textHeight, options.height);
+        options.hour24    = FindToolType((CONST STRPTR *)array, AROS_CONST_STRPTR("24HOUR")) != NULL;
+        options.seconds   = FindToolType((CONST STRPTR *)array, AROS_CONST_STRPTR("SECONDS")) != NULL;
+        options.date      = FindToolType((CONST STRPTR *)array, AROS_CONST_STRPTR("DATE")) != NULL;
+        options.pubscreen = StrDup(ArgString(array, textPubscreen, NULL));
         ArgArrayDone();
     }
     else
@@ -150,7 +158,7 @@ static void GetArguments(int argc, char **argv)
 #       define TMPSIZE 256
         TEXT           tmp[TMPSIZE];
         struct RDArgs *rdargs = NULL;
-        IPTR           args[NUM_ARGS];
+        SIPTR           args[NUM_ARGS];
 
         memset(args, 0, sizeof(args));
         rdargs = ReadArgs(ARG_TEMPLATE, args, NULL);

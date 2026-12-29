@@ -1,4 +1,5 @@
 #include "defs.h"
+#include <aros/text.h>
 
 const char *Pages [4];
 
@@ -62,9 +63,9 @@ BOOL CreateGUI (void)
 
 {
 /* creates the GUI, opens the window and returns an application object */
-Pages [0] = _(msgTasksProgs);
-Pages [1] = _(msgMemory);
-Pages [2] = _(msgMisc);
+Pages [0] = AROS_CSTR(_(msgTasksProgs));
+Pages [1] = AROS_CSTR(_(msgMemory));
+Pages [2] = AROS_CSTR(_(msgMisc));
 Pages [3] = NULL;
 
 Menu [0].nm_Label   = _(msgProject);
@@ -199,9 +200,9 @@ MUI_DisposeObject (Application);
 BOOL ValidSettings (void)
 
 {
-ULONG PageDev;
-char *PartName,
-     *FileName;
+IPTR PageDev = 0;
+char *PartName = NULL,
+     *FileName = NULL;
 
 get (CY_Device, MUIA_Cycle_Active, &PageDev);
 get (ST_PartName, MUIA_String_Contents, &PartName);
@@ -226,8 +227,8 @@ int HandleMUIId (ULONG id)
 
 {
 struct TaskEntry *te;
-LONG pos, val;
-char *name;
+IPTR pos = 0, val = 0;
+char *name = NULL;
 
 if (id >= FIRST_MENU_ID && id <= LAST_MENU_ID)
   {
@@ -294,7 +295,7 @@ switch (id)
                                ASLFR_DoSaveMode, FALSE,
                                TAG_DONE, 0L))
          {
-         AddNamed (AddProgReq->fr_File);
+         AddNamed (AROS_CHAR_BUFFER(AddProgReq->fr_File));
          }
 
        MUI_FreeAslRequest (AddProgReq);
@@ -320,13 +321,13 @@ switch (id)
                                ASLFR_DoSaveMode, FALSE,
                                TAG_DONE, 0L))
          {
-         strcpy (directory, AddDirReq->fr_Drawer);
+         strcpy (directory, AROS_CSTR(AddDirReq->fr_Drawer));
          if (index (directory, ':') == 0)
            {
            /* Obtain a fully qualified path */
            DirLock = Lock (directory, ACCESS_READ);
-           if (!NameFromLock (DirLock, directory, 300))
-             strcpy (directory, AddDirReq->fr_Drawer);
+           if (!NameFromLock (DirLock, AROS_STRPTR_BUFFER(directory), 300))
+             strcpy (directory, AROS_CSTR(AddDirReq->fr_Drawer));
            UnLock (DirLock);
            }
          if (*(directory + strlen (directory) - 1) != ':')
@@ -409,6 +410,8 @@ switch (id)
        DoMethod (LV_TaskList, MUIM_List_GetEntry, 
                  MUIV_List_GetEntry_Active, &te);
        get (ST_CurrentTask, MUIA_String_Contents, &name);
+       if (!name)
+           break;
        FreeMem (te->te_TaskName, (ULONG)te->te_teif.NameLen);
        te->te_teif.NameLen = strlen (name) + 1;
        if ((te->te_TaskName = AllocMem ((ULONG)te->te_teif.NameLen, MEMF_PUBLIC)) == NULL)

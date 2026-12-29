@@ -14,6 +14,7 @@
 */
 
 #include "arda.h"
+#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -52,12 +53,12 @@ struct UtilityBase *UtilityBase = NULL;
 
 void arda_sys_init(struct Arda *a)
 {
-    TaskResBase   = OpenResource("task.resource");
-    KernelBase    = OpenResource("kernel.resource");
-    ProcessorBase = OpenResource("processor.resource");
-    ArosBase      = OpenLibrary(AROSLIBNAME, 0);
-    DebugBase     = OpenLibrary("debug.library", 0);
-    UtilityBase   = (struct UtilityBase *)OpenLibrary("utility.library", 0);
+    TaskResBase   = OpenResource(AROS_CONST_STRPTR("task.resource"));
+    KernelBase    = OpenResource(AROS_CONST_STRPTR("kernel.resource"));
+    ProcessorBase = OpenResource(AROS_CONST_STRPTR("processor.resource"));
+    ArosBase      = OpenLibrary(AROS_CONST_STRPTR(AROSLIBNAME), 0);
+    DebugBase     = OpenLibrary(AROS_CONST_STRPTR("debug.library"), 0);
+    UtilityBase   = (struct UtilityBase *)OpenLibrary(AROS_CONST_STRPTR("utility.library"), 0);
     arda_log(a, "ARDA: resources: task=%s kernel=%s processor=%s aros=%s debug=%s",
              TaskResBase ? "yes" : "no", KernelBase ? "yes" : "no",
              ProcessorBase ? "yes" : "no", ArosBase ? "yes" : "no", DebugBase ? "yes" : "no");
@@ -89,6 +90,16 @@ static const char *arch_name(ULONG arch)
     }
 }
 
+static void report_cpu_isa(struct ArdaResp *r, CONST_STRPTR isa)
+{
+    if (isa)
+    {
+        char buf[128];
+        safe_str(buf, sizeof(buf), AROS_CSTR(isa));
+        arda_resp_line(r, "CPU_ISA=%s", buf);
+    }
+}
+
 void arda_cmd_sysinfo(struct Arda *a, char *args)
 {
     struct ArdaResp *r = &a->resp;
@@ -115,9 +126,12 @@ void arda_cmd_sysinfo(struct Arda *a, char *args)
         arda_resp_line(r, "AROS_VERSION=%lu", (unsigned long)version);
         arda_resp_line(r, "AROS_RELEASE=%lu.%lu", (unsigned long)relmajor, (unsigned long)relminor);
         arda_resp_line(r, "AROS_ABI=%ld", (long)abi);
-        safe_str(buf, sizeof(buf), builddate); arda_resp_line(r, "AROS_BUILD_DATE=%s", buf);
-        safe_str(buf, sizeof(buf), variant);   arda_resp_line(r, "AROS_VARIANT=%s", buf);
-        safe_str(buf, sizeof(buf), arch);      arda_resp_line(r, "AROS_ARCHITECTURE=%s", buf);
+        safe_str(buf, sizeof(buf), AROS_CSTR(builddate));
+        arda_resp_line(r, "AROS_BUILD_DATE=%s", buf);
+        safe_str(buf, sizeof(buf), AROS_CSTR(variant));
+        arda_resp_line(r, "AROS_VARIANT=%s", buf);
+        safe_str(buf, sizeof(buf), AROS_CSTR(arch));
+        arda_resp_line(r, "AROS_ARCHITECTURE=%s", buf);
     }
     else
         arda_resp_line(r, "AROS_INQUIRE=unavailable");
@@ -168,8 +182,9 @@ void arda_cmd_sysinfo(struct Arda *a, char *args)
         arda_resp_line(r, "CPU_ENDIAN=%s", endian == ENDIANNESS_LE ? "little" :
                                            endian == ENDIANNESS_BE ? "big" : "unknown");
         arda_resp_line(r, "CPU_FAMILY=%lu", (unsigned long)family);
-        safe_str(buf, sizeof(buf), model); arda_resp_line(r, "CPU_MODEL=%s", buf);
-        if (isa) { safe_str(buf, sizeof(buf), isa); arda_resp_line(r, "CPU_ISA=%s", buf); }
+        safe_str(buf, sizeof(buf), AROS_CSTR(model));
+        arda_resp_line(r, "CPU_MODEL=%s", buf);
+        report_cpu_isa(r, isa);
         arda_resp_line(r, "CPU_MHZ=%lu", (unsigned long)(speed / 1000000));
         arda_resp_line(r, "CPU_VECTOR_UNIT=%lu", (unsigned long)vector);
         arda_resp_line(r, "CPU_L1_KB=%lu", (unsigned long)l1);
@@ -195,8 +210,8 @@ void arda_cmd_sysinfo(struct Arda *a, char *args)
         memset(&dt, 0, sizeof(dt));
         dt.dat_Stamp   = ds;
         dt.dat_Format  = FORMAT_INT;
-        dt.dat_StrDate = date;
-        dt.dat_StrTime = time;
+        dt.dat_StrDate = AROS_STRPTR_BUFFER(date);
+        dt.dat_StrTime = AROS_STRPTR_BUFFER(time);
         if (DateToStr(&dt))
             arda_resp_line(r, "DOS_TIME=%s %s", date, time);
         arda_resp_line(r, "DATESTAMP=%ld,%ld,%ld", (long)ds.ds_Days, (long)ds.ds_Minute, (long)ds.ds_Tick);
@@ -380,7 +395,7 @@ void arda_cmd_tasks(struct Arda *a, char *args)
                 struct CommandLineInterface *cli = BADDR(pr->pr_CLI);
                 s->cli = TRUE;
                 if (cli->cli_CommandName && AROS_BSTR_strlen(cli->cli_CommandName))
-                    name = AROS_BSTR_ADDR(cli->cli_CommandName);
+                    name = AROS_CSTR(AROS_BSTR_ADDR(cli->cli_CommandName));
             }
         }
         safe_str(s->name, sizeof(s->name), name);

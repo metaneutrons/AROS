@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: LocStrToDate - locale.library's private replacement
           of dos.library/StrToDate function. IPrefs will install
@@ -8,6 +8,7 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <dos/datetime.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -103,15 +104,15 @@ AROS_UFH3(ULONG, LocStrToDateGetCharFunc,
 
         DateStamp(&curr);
 
-        if (!stricmp(buf, GetLocaleStr(loc, YESTERDAYSTR)))
+        if (!stricmp(AROS_CSTR(buf), AROS_CSTR(GetLocaleStr(loc, YESTERDAYSTR))))
         {
             datetime->dat_Stamp.ds_Days = curr.ds_Days - 1;
         }
-        else if (!stricmp(buf, GetLocaleStr(loc, TODAYSTR)))
+        else if (!stricmp(AROS_CSTR(buf), AROS_CSTR(GetLocaleStr(loc, TODAYSTR))))
         {
             datetime->dat_Stamp.ds_Days = curr.ds_Days;
         }
-        else if (!stricmp(buf, GetLocaleStr(loc, TOMORROWSTR)))
+        else if (!stricmp(AROS_CSTR(buf), AROS_CSTR(GetLocaleStr(loc, TOMORROWSTR))))
         {
             datetime->dat_Stamp.ds_Days = curr.ds_Days + 1;
         }
@@ -121,7 +122,7 @@ AROS_UFH3(ULONG, LocStrToDateGetCharFunc,
 
             for (i = 0; i < 7; i++)
             {
-                if (!stricmp(buf, GetLocaleStr(loc, DAY_1 + i)))
+                if (!stricmp(AROS_CSTR(buf), AROS_CSTR(GetLocaleStr(loc, DAY_1 + i))))
                     break;
             }
 
@@ -179,16 +180,16 @@ AROS_UFH3(ULONG, LocStrToDateGetCharFunc,
                 switch (datetime->dat_Format)
                 {
                 case FORMAT_INT:
-                    fstring = YEAR_FORMAT "-%b-%d";
-                    altfstring = YEAR_FORMAT "-%m-%d";
+                    fstring = AROS_CONST_STRPTR(YEAR_FORMAT "-%b-%d");
+                    altfstring = AROS_CONST_STRPTR(YEAR_FORMAT "-%m-%d");
                     break;
 
                 case FORMAT_USA:
-                    altfstring = fstring = "%m-%d-" YEAR_FORMAT;
+                    altfstring = fstring = AROS_CONST_STRPTR("%m-%d-" YEAR_FORMAT);
                     break;
 
                 case FORMAT_CDN:
-                    altfstring = fstring = "%d-%m-" YEAR_FORMAT;
+                    altfstring = fstring = AROS_CONST_STRPTR("%d-%m-" YEAR_FORMAT);
                     break;
 
                 case FORMAT_DEF:
@@ -196,8 +197,8 @@ AROS_UFH3(ULONG, LocStrToDateGetCharFunc,
                     break;
 
                 default:       /* FORMAT_DOS */
-                    fstring = "%d-%b-" YEAR_FORMAT;
-                    altfstring = "%d-%m-" YEAR_FORMAT;
+                    fstring = AROS_CONST_STRPTR("%d-%b-" YEAR_FORMAT);
+                    altfstring = AROS_CONST_STRPTR("%d-%m-" YEAR_FORMAT);
                     break;
 
                 }

@@ -9,6 +9,10 @@
  */
 
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE text0331[] = "\033#1";
+
 #include <aros/printertag.h>
 
 #include <exec/errors.h>
@@ -45,11 +49,11 @@ const TEXT driverID[] = "printer.driver";
 const struct EasyStruct driverMisuse = { \
     .es_StructSize = sizeof(struct EasyStruct),
     .es_Flags = 0,
-    .es_Title = "Improper use of printer.device",
-    .es_TextFormat = "\"%s\" attempted to use the private\n"
+    .es_Title = AROS_CONST_STRPTR("Improper use of printer.device"),
+    .es_TextFormat = AROS_CONST_STRPTR("\"%s\" attempted to use the private\n"
                      "printer.driver method %s.\n"
-                     "Only CMD_RAWWRITE is supported.\n",
-    .es_GadgetFormat = "Ok",
+                     "Only CMD_RAWWRITE is supported.\n"),
+    .es_GadgetFormat = AROS_CONST_STRPTR("Ok"),
 };
 
 /* Internal, private message
@@ -67,7 +71,7 @@ struct PrinterMessage {
         pd->pd_Device.dd_Device.lib_IdString != driverID) {             \
         struct Library *IntuitionBase;                                  \
         if ((IntuitionBase = TaggedOpenLibrary(TAGGEDOPEN_INTUITION))) {\
-            CONST_STRPTR args[] = { FindTask(NULL)->tc_Node.ln_Name,    \
+            const char *args[] = { FindTask(NULL)->tc_Node.ln_Name,    \
                                     __func__ };                         \
             EasyRequestArgs(NULL, (struct EasyStruct *)&driverMisuse,   \
                             0, (RAWARG)&args[0]);                       \
@@ -142,7 +146,7 @@ static void pd_QueryJobInfo(struct PrinterData *pd)
 static void pd_SetJobApplication(struct PrinterUnit *pu)
 {
     struct Task *task = FindTask(NULL);
-    CONST_STRPTR name = task->tc_Node.ln_Name;
+    CONST_STRPTR name = AROS_CONST_STRPTR(task->tc_Node.ln_Name);
     TEXT command[64];
 
     if (task->tc_Node.ln_Type == NT_PROCESS && ((struct Process *)task)->pr_CLI != BNULL) {
@@ -164,7 +168,7 @@ static void pd_SetJobApplication(struct PrinterUnit *pu)
             name = start;
         }
     }
-    strncpy(pu->pu_JobApplication, name ? (const char *)name : "", sizeof(pu->pu_JobApplication) - 1);
+    strncpy(AROS_CHAR_BUFFER(pu->pu_JobApplication), name ? (const char *)name : "", sizeof(pu->pu_JobApplication) - 1);
     pu->pu_JobApplication[sizeof(pu->pu_JobApplication) - 1] = 0;
     pu->pu_JobDocument[0] = 0;
 }
@@ -497,14 +501,14 @@ static LONG pd_CallErrHook(struct Hook *hook, union printerIO *ior, struct PrtEr
 static CONST_STRPTR pd_ErrorText(LONG err)
 {
     switch (err) {
-    case PDERR_NOTGRAPHICS:     return "The printer cannot print graphics.";
-    case PDERR_BADDIMENSION:    return "The print dimensions are not valid.";
-    case PDERR_INTERNALMEMORY:  return "Not enough memory to print.";
-    case PDERR_BUFFERMEMORY:    return "Not enough memory for the print buffer.";
-    case PDERR_BADPREFERENCES:  return "The printer preferences are not valid.";
-    case IOERR_NOCMD:           return "The printer does not support this command.";
-    case IOERR_BADLENGTH:       return "The request has a bad length.";
-    default:                    return "The printer driver reported an error.";
+    case PDERR_NOTGRAPHICS:     return AROS_CONST_STRPTR("The printer cannot print graphics.");
+    case PDERR_BADDIMENSION:    return AROS_CONST_STRPTR("The print dimensions are not valid.");
+    case PDERR_INTERNALMEMORY:  return AROS_CONST_STRPTR("Not enough memory to print.");
+    case PDERR_BUFFERMEMORY:    return AROS_CONST_STRPTR("Not enough memory for the print buffer.");
+    case PDERR_BADPREFERENCES:  return AROS_CONST_STRPTR("The printer preferences are not valid.");
+    case IOERR_NOCMD:           return AROS_CONST_STRPTR("The printer does not support this command.");
+    case IOERR_BADLENGTH:       return AROS_CONST_STRPTR("The request has a bad length.");
+    default:                    return AROS_CONST_STRPTR("The printer driver reported an error.");
     }
 }
 
@@ -535,20 +539,20 @@ static void pd_ReportError(struct PrinterData *pd, union printerIO *pio, LONG er
 {
     static const struct EasyStruct outputError = {
         .es_StructSize = sizeof(struct EasyStruct),
-        .es_Title = "Printer error",
-        .es_TextFormat = "%s:\ncannot write to %s unit %s (error %s).",
-        .es_GadgetFormat = "OK",
+        .es_Title = AROS_CONST_STRPTR("Printer error"),
+        .es_TextFormat = AROS_CONST_STRPTR("%s:\ncannot write to %s unit %s (error %s)."),
+        .es_GadgetFormat = AROS_CONST_STRPTR("OK"),
     };
     static const struct EasyStruct commandError = {
         .es_StructSize = sizeof(struct EasyStruct),
-        .es_Title = "Printer error",
-        .es_TextFormat = "%s:\n%s (error %s)",
-        .es_GadgetFormat = "OK",
+        .es_Title = AROS_CONST_STRPTR("Printer error"),
+        .es_TextFormat = AROS_CONST_STRPTR("%s:\n%s (error %s)"),
+        .es_GadgetFormat = AROS_CONST_STRPTR("OK"),
     };
     struct PrinterUnit *pu = pd->pd_PUnit;
     struct PrinterExtendedData *ped = &pd->pd_SegmentData->ps_PED;
     struct Hook *hook = pu->pu_ErrHook;
-    CONST_STRPTR name = pd->pd_Device.dd_Device.lib_Node.ln_Name;
+    CONST_STRPTR name = AROS_CONST_STRPTR(pd->pd_Device.dd_Device.lib_Node.ln_Name);
     TEXT code[16], unit[16];
     IPTR args[4];
     struct PrtErrMsg pem = {
@@ -629,9 +633,9 @@ static LONG pd_Query(struct IOStdReq *sio)
     TASK_PRINTERDATA(pd);
 
     D(bug("%s:\n", __func__));
-    if ((strcmp(pd->pd_PUnit->pu_OpenName, "parallel.device") != 0 &&
-         strcmp(pd->pd_PUnit->pu_OpenName, "usbparallel.device") != 0 &&
-         strcmp(pd->pd_PUnit->pu_OpenName, "serial.device") != 0) ||
+    if ((strcmp(AROS_CSTR(pd->pd_PUnit->pu_OpenName), "parallel.device") != 0 &&
+         strcmp(AROS_CSTR(pd->pd_PUnit->pu_OpenName), "usbparallel.device") != 0 &&
+         strcmp(AROS_CSTR(pd->pd_PUnit->pu_OpenName), "serial.device") != 0) ||
         (pd->pd_Flags & PDF_NOIO)) {
         sio->io_Actual = 0;
         return IOERR_OPENFAIL;
@@ -1003,7 +1007,7 @@ static LONG pd_DriverTask(VOID)
                     pu->pu_DriverOpen = TRUE;
                     pu->pu_IOError = 0;
                     pd_SendJobInfo(pd);
-                    Printer_Text_Write(pd, "\033#1", 3); /* aRIN */
+                    Printer_Text_Write(pd, text0331, 3); /* aRIN */
                     /* a printer that is not ready fails the first write, not the open */
                     pd_Drain(pd);
                 }
@@ -1025,7 +1029,7 @@ static LONG pd_DriverTask(VOID)
                     size = sizeof(pu->pu_JobDocument);
                 }
                 if (dest != NULL) {
-                    strncpy(dest, tag->ti_Data ? (const char *)tag->ti_Data : "", size - 1);
+                    strncpy(AROS_CHAR_BUFFER(dest), tag->ti_Data ? (const char *)tag->ti_Data : "", size - 1);
                     dest[size - 1] = 0;
                 }
             }
@@ -1122,7 +1126,7 @@ static void pd_SyncPrefs(struct PrinterData *pd)
 
     dprefs->PrinterType = pd->pd_PrinterType;
 
-    strncpy(dprefs->PrinterFilename, uprefs->pp_Txt.pt_Driver,
+    strncpy(AROS_CHAR_BUFFER(dprefs->PrinterFilename), AROS_CSTR(uprefs->pp_Txt.pt_Driver),
             sizeof(dprefs->PrinterFilename));
     dprefs->PrinterFilename[sizeof(dprefs->PrinterFilename)-1] = 0;
 
@@ -1141,37 +1145,37 @@ static void pd_SyncPrefs(struct PrinterData *pd)
 
     if (uprefs->pp_Unit.pu_DeviceName[0] == 0) {
         if (uprefs->pp_Txt.pt_Port == PP_PARALLEL) {
-            strcpy(openname, "parallel.device");
+            strcpy(AROS_CHAR_BUFFER(openname), "parallel.device");
         } else if (uprefs->pp_Txt.pt_Port == PP_SERIAL) {
-            strcpy(openname, "serial.device");
+            strcpy(AROS_CHAR_BUFFER(openname), "serial.device");
         } else {
-            strcpy(openname, "printtofile.device");
+            strcpy(AROS_CHAR_BUFFER(openname), "printtofile.device");
         }
     } else {
         /* The name passed to OpenDevice(), as on AmigaOS. Older AROS
            preferences left out ".device". */
         CopyMem(uprefs->pp_Unit.pu_DeviceName, openname, DEVICENAMESIZE - 1);
         openname[DEVICENAMESIZE - 1] = 0;
-        len = strlen(openname);
-        if (len < 7 || strcmp(&openname[len - 7], ".device") != 0)
-            strcat(openname, ".device");
+        len = strlen(AROS_CSTR(openname));
+        if (len < 7 || strcmp(AROS_CSTR(&openname[len - 7]), ".device") != 0)
+            strcat(AROS_CHAR_BUFFER(openname), ".device");
     }
 
     /* Preferences.PrtDevName leaves out ".device" and has room for 15
        characters; the device is opened by its full name. */
-    len = strlen(openname) - 7;
+    len = strlen(AROS_CSTR(openname)) - 7;
     if (len > sizeof(dprefs->PrtDevName) - 1)
         len = sizeof(dprefs->PrtDevName) - 1;
     CopyMem(openname, dprefs->PrtDevName, len);
     dprefs->PrtDevName[len] = 0;
 
-    if (strcmp(openname, "parallel.device") == 0 ||
-        strcmp(openname, "usbparallel.device") == 0) {
+    if (strcmp(AROS_CSTR(openname), "parallel.device") == 0 ||
+        strcmp(AROS_CSTR(openname), "usbparallel.device") == 0) {
         pd->pd_ior0.pd_p0.IOPar.io_Message.mn_Length = sizeof(pd->pd_ior0.pd_p0);
         pd->pd_ior0.pd_p0.io_ParFlags = PARF_SHARED;
         pd->pd_ior1.pd_p1.IOPar.io_Message.mn_Length = sizeof(pd->pd_ior1.pd_p1);
         pd->pd_ior1.pd_p1.io_ParFlags = PARF_SHARED;
-    } else if (strcmp(openname, "serial.device") == 0) {
+    } else if (strcmp(AROS_CSTR(openname), "serial.device") == 0) {
         pd->pd_ior0.pd_s0.IOSer.io_Message.mn_Length = sizeof(pd->pd_ior0.pd_s0);
         pd->pd_ior0.pd_s0.io_SerFlags = SERF_SHARED;
         pd->pd_ior1.pd_s1.IOSer.io_Message.mn_Length = sizeof(pd->pd_ior1.pd_s1);
@@ -1245,7 +1249,7 @@ struct PrinterUnit *Printer_Unit(struct PrinterBase *PrinterBase, LONG unitnum)
                     /* Update pd->pd_Preferences from pu->pu_Prefs */
                     pd_SyncPrefs(pd);
 
-                    dev->dd_Library.lib_Node.ln_Name = pu->pu_Prefs.pp_DeviceUnit.pd_UnitName;
+                    dev->dd_Library.lib_Node.ln_Name = AROS_CHAR_BUFFER(pu->pu_Prefs.pp_DeviceUnit.pd_UnitName);
                     dev->dd_Library.lib_Version  = prtseg->ps_Version;
                     dev->dd_Library.lib_Revision = prtseg->ps_Revision;
                     /* Magic token for TASK_PRINTERDATA() macro */

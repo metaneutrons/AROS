@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2019, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 /*********************************************************************************************/
 
 #include <intuition/intuition.h>
+#include <aros/text.h>
 #include <libraries/asl.h>
 #include <libraries/gadtools.h>
 #include <proto/exec.h>
@@ -31,21 +32,21 @@ struct Library *AslBase;
 
 static struct NewMenu nm[] =
 {
-    {NM_TITLE, (STRPTR)MSG_MEN_PROJECT                  },
-     {NM_ITEM, (STRPTR)MSG_MEN_PROJECT_OPEN             },
-     {NM_ITEM, NM_BARLABEL                              },
-     {NM_ITEM, (STRPTR)MSG_MEN_PROJECT_SAVEAS           },
-     {NM_ITEM, NM_BARLABEL                              },
-     {NM_ITEM, (STRPTR)MSG_MEN_PROJECT_PRINT            },
-     {NM_ITEM, (STRPTR)MSG_MEN_PROJECT_ABOUT            },
-     {NM_ITEM, NM_BARLABEL                              },
-     {NM_ITEM, (STRPTR)MSG_MEN_PROJECT_QUIT             },
-    {NM_TITLE, (STRPTR)MSG_MEN_NAVIGATION               },
-     {NM_ITEM, (STRPTR)MSG_MEN_NAVIGATION_FIND          },
-     {NM_ITEM, (STRPTR)MSG_MEN_NAVIGATION_FIND_NEXT     },
-     {NM_ITEM, (STRPTR)MSG_MEN_NAVIGATION_FIND_PREV     },
-     {NM_ITEM, NM_BARLABEL                              },
-     {NM_ITEM, (STRPTR)MSG_MEN_NAVIGATION_JUMP          },
+    { .nm_Type = NM_TITLE, .nm_Label = (STRPTR)MSG_MEN_PROJECT },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_OPEN },
+     { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_SAVEAS },
+     { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_PRINT },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_ABOUT },
+     { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_PROJECT_QUIT },
+    { .nm_Type = NM_TITLE, .nm_Label = (STRPTR)MSG_MEN_NAVIGATION },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_NAVIGATION_FIND },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_NAVIGATION_FIND_NEXT },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_NAVIGATION_FIND_PREV },
+     { .nm_Type = NM_ITEM, .nm_Label = NM_BARLABEL },
+     { .nm_Type = NM_ITEM, .nm_Label = (STRPTR)MSG_MEN_NAVIGATION_JUMP },
     {NM_END}
 };
 
@@ -113,7 +114,7 @@ STRPTR GetFile(BOOL open)
         filebuffer[sizeof(filebuffer) - 1] = 0;
         pathbuffer[sizeof(pathbuffer) - 1] = 0;
 
-        strncpy(filebuffer, FilePart(filenamebuffer), sizeof(filebuffer) - 1);
+        strncpy(AROS_CHAR_BUFFER(filebuffer), AROS_CSTR(FilePart(filenamebuffer)), sizeof(filebuffer) - 1);
         CopyMem(filenamebuffer, pathbuffer, 300);
         *(FilePart(pathbuffer)) = 0;
 
@@ -132,7 +133,7 @@ STRPTR GetFile(BOOL open)
         {
             if (AslRequest(req, NULL))
             {
-                strncpy(filebuffer, req->fr_Drawer, sizeof filebuffer - 1);
+                strncpy(AROS_CHAR_BUFFER(filebuffer), AROS_CSTR(req->fr_Drawer), sizeof filebuffer - 1);
                 AddPart(filebuffer, req->fr_File, sizeof filebuffer - 1);
 
                 retval = filebuffer;

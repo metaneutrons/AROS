@@ -647,7 +647,7 @@ IPTR mNL_Draw(struct IClass *cl,Object *obj,struct MUIP_Draw *msg)
   }
 
 /*D(bug("%lx|draw1=%ld\n",obj,data->DRAW));*/
-  if (data->actbackground == -1)
+  if (data->actbackground == (unsigned long)(-1))
   { SetBackGround(data->NList_ListBackGround);
   }
 

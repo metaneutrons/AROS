@@ -235,8 +235,8 @@ static void tstpow (void)
   val[1] = DBL_POS_INF;
   val[2] = DBL_NEG_INF;
 
-  for (i = 0; i < sizeof (val) / sizeof (val[0]); i++)
-    for (j = 0; j < sizeof (val) / sizeof (val[0]); j++)
+  for (i = 0; i < (long long)(sizeof (val) / sizeof (val[0])); i++)
+    for (j = 0; j < (long long)(sizeof (val) / sizeof (val[0])); j++)
       {
         double p;
         p = pow (val[i], val[j]);

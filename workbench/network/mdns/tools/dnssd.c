@@ -85,6 +85,7 @@
 ******************************************************************************/
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/libraries.h>
 #include <dos/dos.h>
 #include <proto/exec.h>
@@ -128,7 +129,7 @@ static void
 DSDomainNote(CONST_STRPTR domain)
 {
     if (!DSDomainLocal(domain)) {
-        SDPrintf("(note: domain \"%s\" is not served; using local)\n", domain);
+        SDPrintf(AROS_CONST_STRPTR("(note: domain \"%s\" is not served; using local)\n"), domain);
     }
 }
 
@@ -137,10 +138,10 @@ static int
 DSEnded(CONST_STRPTR what, LONG rc)
 {
     if (rc == DNSSD_ERR_BUSY) {
-        SDPrintf("\n%s: more answers came than could be kept; run it again.\n",
+        SDPrintf(AROS_CONST_STRPTR("\n%s: more answers came than could be kept; run it again.\n"),
             what);
     } else if (rc == DNSSD_ERR_STALE || rc == DNSSD_ERR_NOENGINE) {
-        SDPrintf("\n%s: mdnsd ended.\n", what);
+        SDPrintf(AROS_CONST_STRPTR("\n%s: mdnsd ended.\n"), what);
     } else {
         SDAppPrintError(what, rc);
     }
@@ -168,15 +169,15 @@ DSPrintService(CONST_STRPTR action, const struct SDService *sv)
 {
     char address[64];
 
-    SDPrintf("%-8s %-28s %-22s ", action, sv->sv_Name, sv->sv_Type);
+    SDPrintf(AROS_CONST_STRPTR("%-8s %-28s %-22s "), action, sv->sv_Name, sv->sv_Type);
     if (sv->sv_AddressCount != 0) {
         SDAddressText(&sv->sv_Addresses[0], address, (LONG)sizeof(address));
     } else {
         SDStrCopy(address, "-", (LONG)sizeof(address));
     }
-    SDPrintf("%-15s %5ld  ", address, (LONG)sv->sv_Port);
+    SDPrintf(AROS_CONST_STRPTR("%-15s %5ld  "), address, (LONG)sv->sv_Port);
     SDPrintTXT(sv->sv_TXT, sv->sv_TXTLength);
-    SDPrintf("\n");
+    SDPrintf(AROS_CONST_STRPTR("\n"));
 }
 
 /*------------------------------------------------------------------------*/
@@ -186,9 +187,9 @@ DSPrintService(CONST_STRPTR action, const struct SDService *sv)
 static int
 DSEnumDomains(CONST_STRPTR which)
 {
-    SDPrintf("Domains for %s:\n", which);
-    SDPrintf("  Added     local\n");
-    SDPrintf("\n(multicast DNS serves only the local domain)\n");
+    SDPrintf(AROS_CONST_STRPTR("Domains for %s:\n"), which);
+    SDPrintf(AROS_CONST_STRPTR("  Added     local\n"));
+    SDPrintf(AROS_CONST_STRPTR("\n(multicast DNS serves only the local domain)\n"));
     return 0;
 }
 
@@ -198,7 +199,7 @@ DSEnumDomains(CONST_STRPTR which)
 static int
 DSVersion(void)
 {
-    SDPrintf("%s %ld.%ld\n", DNSSDNAME,
+    SDPrintf(AROS_CONST_STRPTR("%s %ld.%ld\n"), DNSSDNAME,
         (LONG)DNSSDBase->lib_Version, (LONG)DNSSDBase->lib_Revision);
     return 0;
 }
@@ -208,25 +209,25 @@ DSRecordType(CONST_STRPTR word)
 {
     LONG value;
 
-    if (SDStrEqual(word, "A")) {
+    if (SDStrEqual(AROS_CSTR(word), "A")) {
         return DS_DNS_A;
     }
-    if (SDStrEqual(word, "PTR")) {
+    if (SDStrEqual(AROS_CSTR(word), "PTR")) {
         return DS_DNS_PTR;
     }
-    if (SDStrEqual(word, "TXT")) {
+    if (SDStrEqual(AROS_CSTR(word), "TXT")) {
         return DS_DNS_TXT;
     }
-    if (SDStrEqual(word, "AAAA")) {
+    if (SDStrEqual(AROS_CSTR(word), "AAAA")) {
         return DS_DNS_AAAA;
     }
-    if (SDStrEqual(word, "SRV")) {
+    if (SDStrEqual(AROS_CSTR(word), "SRV")) {
         return DS_DNS_SRV;
     }
-    if (SDStrEqual(word, "ANY")) {
+    if (SDStrEqual(AROS_CSTR(word), "ANY")) {
         return DS_DNS_ANY;
     }
-    if (!SDParseNum(word, &value) || value < 1 || value > 65535) {
+    if (!SDParseNum(AROS_CSTR(word), &value) || value < 1 || value > 65535) {
         return 0;
     }
     return (UWORD)value;
@@ -249,7 +250,7 @@ DSPrintAddress(const struct DNSSDAddress *a)
     char text[64];
 
     SDAddressText(a, text, (LONG)sizeof(text));
-    SDPrintf("%s", text);
+    SDPrintf(AROS_CONST_STRPTR("%s"), text);
 }
 
 static void
@@ -261,21 +262,21 @@ DSPrintRecord(const struct DNSSDEvent *e)
     static char name[512];
 
     SDEventName(e, &e->de_Name, name, (LONG)sizeof(name));
-    SDPrintf("%s%s.  type %ld  ttl %ld  ", (CONST_STRPTR)
+    SDPrintf(AROS_CONST_STRPTR("%s%s.  type %ld  ttl %ld  "), (CONST_STRPTR)
         ((e->de_Flags & DNSSD_EVENTF_REMOVED) ? "(gone) " : ""), name,
         (LONG)e->de_RRType, (LONG)e->de_TTL);
     if (data == NULL) {
         length = 0;
     }
     if (e->de_RRType == DS_DNS_A && length == 4) {
-        SDPrintf("%ld.%ld.%ld.%ld", (LONG)data[0], (LONG)data[1],
+        SDPrintf(AROS_CONST_STRPTR("%ld.%ld.%ld.%ld"), (LONG)data[0], (LONG)data[1],
             (LONG)data[2], (LONG)data[3]);
     } else if (e->de_RRType == DS_DNS_PTR &&
                DSDataName(data, length, name, (LONG)sizeof(name))) {
-        SDPrintf("%s", name);
+        SDPrintf(AROS_CONST_STRPTR("%s"), name);
     } else if (e->de_RRType == DS_DNS_SRV && length > 6 &&
                DSDataName(data + 6, length - 6, name, (LONG)sizeof(name))) {
-        SDPrintf("%ld %ld %ld %s",
+        SDPrintf(AROS_CONST_STRPTR("%ld %ld %ld %s"),
             (LONG)((data[0] << 8) | data[1]), (LONG)((data[2] << 8) | data[3]),
             (LONG)((data[4] << 8) | data[5]), name);
     } else if (e->de_RRType == DS_DNS_AAAA && length == 16) {
@@ -292,10 +293,10 @@ DSPrintRecord(const struct DNSSDEvent *e)
         LONG i;
 
         for (i = 0; i < length && i < 32; i++) {
-            SDPrintf("%02lx", (LONG)data[i]);
+            SDPrintf(AROS_CONST_STRPTR("%02lx"), (LONG)data[i]);
         }
     }
-    SDPrintf("\n");
+    SDPrintf(AROS_CONST_STRPTR("\n"));
 }
 
 /*------------------------------------------------------------------------*/
@@ -304,14 +305,14 @@ DSPrintRecord(const struct DNSSDEvent *e)
 static void
 DSPrintZone(const struct SDService *sv)
 {
-    SDPrintf("%s.local.\tPTR\t%s.%s.local.\n", sv->sv_Type, sv->sv_Name,
+    SDPrintf(AROS_CONST_STRPTR("%s.local.\tPTR\t%s.%s.local.\n"), sv->sv_Type, sv->sv_Name,
         sv->sv_Type);
-    SDPrintf("%s.%s.local.\tSRV\t0 0 %ld %s.\n", sv->sv_Name, sv->sv_Type,
+    SDPrintf(AROS_CONST_STRPTR("%s.%s.local.\tSRV\t0 0 %ld %s.\n"), sv->sv_Name, sv->sv_Type,
         (LONG)sv->sv_Port, sv->sv_Target);
     if (sv->sv_TXTLength > 0) {
-        SDPrintf("%s.%s.local.\tTXT\t", sv->sv_Name, sv->sv_Type);
+        SDPrintf(AROS_CONST_STRPTR("%s.%s.local.\tTXT\t"), sv->sv_Name, sv->sv_Type);
         SDPrintTXT(sv->sv_TXT, sv->sv_TXTLength);
-        SDPrintf("\n");
+        SDPrintf(AROS_CONST_STRPTR("\n"));
     }
     {
         UWORD i;
@@ -322,7 +323,7 @@ DSPrintZone(const struct SDService *sv)
 
             a.da_Interface = 0;             /* a zone is no part of the record */
             SDAddressText(&a, text, (LONG)sizeof(text));
-            SDPrintf("%s.\t%s\t%s\n", sv->sv_Target, (CONST_STRPTR)
+            SDPrintf(AROS_CONST_STRPTR("%s.\t%s\t%s\n"), sv->sv_Target, (CONST_STRPTR)
                 (a.da_Family == DNSSD_FAMILY_IPV4 ? "A" : "AAAA"), text);
         }
     }
@@ -340,25 +341,25 @@ DSBrowse(CONST_STRPTR type, CONST_STRPTR domain, int zone)
     DSDomainNote(domain);
     sv = AllocVec(sizeof(*sv), MEMF_ANY | MEMF_CLEAR);
     if (sv == NULL) {
-        SDAppPrintError("browse", DNSSD_ERR_NOMEM);
+        SDAppPrintError(AROS_CONST_STRPTR("browse"), DNSSD_ERR_NOMEM);
         return 20;
     }
     if ((rc = SDSessionOpen(&session, 0)) != DNSSD_OK) {
         FreeVec(sv);
-        SDAppPrintError("browse", rc);
+        SDAppPrintError(AROS_CONST_STRPTR("browse"), rc);
         return 20;
     }
     if ((rc = SDFinderStart(&finder, &session, type)) != DNSSD_OK) {
         SDSessionClose(&session);
         FreeVec(sv);
-        SDAppPrintError("browse", rc);
+        SDAppPrintError(AROS_CONST_STRPTR("browse"), rc);
         return 20;
     }
     if (zone) {
-        SDPrintf("; browsing %s (Ctrl-C to stop)\n\n", type);
+        SDPrintf(AROS_CONST_STRPTR("; browsing %s (Ctrl-C to stop)\n\n"), type);
     } else {
-        SDPrintf("Browsing %s (Ctrl-C to stop)...\n\n", type);
-        SDPrintf("%-8s %-28s %-22s %-15s %5s  TXT\n",
+        SDPrintf(AROS_CONST_STRPTR("Browsing %s (Ctrl-C to stop)...\n\n"), type);
+        SDPrintf(AROS_CONST_STRPTR("%-8s %-28s %-22s %-15s %5s  TXT\n"),
             "Event", "Instance", "Type", "Address", "Port");
     }
     while (result < 0 && (why = SDSessionWait(&session)) == SD_WAIT_EVENTS) {
@@ -367,10 +368,10 @@ DSBrowse(CONST_STRPTR type, CONST_STRPTR domain, int zone)
         while (result < 0 && (e = SDSessionRead(&session, &rc)) != NULL) {
             switch (SDFinderEvent(&finder, e, sv, &rc)) {
             case SD_FOUND_TYPE:
-                SDPrintf("%-8s %s\n", "TYPE", sv->sv_Type);
+                SDPrintf(AROS_CONST_STRPTR("%-8s %s\n"), "TYPE", sv->sv_Type);
                 break;
             case SD_FOUND_NOTYPE:
-                SDPrintf("%-8s %s\n", "NO TYPE", sv->sv_Type);
+                SDPrintf(AROS_CONST_STRPTR("%-8s %s\n"), "NO TYPE", sv->sv_Type);
                 break;
             case SD_FOUND_ADD:
                 if (zone) {
@@ -382,7 +383,7 @@ DSBrowse(CONST_STRPTR type, CONST_STRPTR domain, int zone)
             case SD_FOUND_UPDATE:
                 /* what it says changed: addresses, port, host or TXT */
                 if (zone) {
-                    SDPrintf("; update %s.%s.local.\n", sv->sv_Name, sv->sv_Type);
+                    SDPrintf(AROS_CONST_STRPTR("; update %s.%s.local.\n"), sv->sv_Name, sv->sv_Type);
                     DSPrintZone(sv);
                 } else {
                     DSPrintService((CONST_STRPTR)"UPDATE", sv);
@@ -390,7 +391,7 @@ DSBrowse(CONST_STRPTR type, CONST_STRPTR domain, int zone)
                 break;
             case SD_FOUND_REMOVE:
                 if (zone) {
-                    SDPrintf("; remove %s.%s.local.\n", sv->sv_Name, sv->sv_Type);
+                    SDPrintf(AROS_CONST_STRPTR("; remove %s.%s.local.\n"), sv->sv_Name, sv->sv_Type);
                 } else {
                     DSPrintService((CONST_STRPTR)"REMOVE", sv);
                 }
@@ -405,7 +406,7 @@ DSBrowse(CONST_STRPTR type, CONST_STRPTR domain, int zone)
         }
     }
     if (result < 0) {
-        SDPrintf("\n(Ctrl-C)\n");
+        SDPrintf(AROS_CONST_STRPTR("\n(Ctrl-C)\n"));
         result = 0;
     }
     SDFinderStop(&finder);
@@ -428,16 +429,16 @@ DSResolve(CONST_STRPTR name, CONST_STRPTR type, CONST_STRPTR domain)
 
     DSDomainNote(domain);
     if ((rc = SDSessionOpen(&session, 0)) != DNSSD_OK) {
-        SDAppPrintError("resolve", rc);
+        SDAppPrintError(AROS_CONST_STRPTR("resolve"), rc);
         return 20;
     }
     rc = DNSSD_Resolve(session.bs_Session, name, type, &op, TAG_DONE);
     if (rc != DNSSD_OK) {
         SDSessionClose(&session);
-        SDAppPrintError("resolve", rc);
+        SDAppPrintError(AROS_CONST_STRPTR("resolve"), rc);
         return 20;
     }
-    SDPrintf("Resolving \"%s\" %s (Ctrl-C to stop)...\n", name, type);
+    SDPrintf(AROS_CONST_STRPTR("Resolving \"%s\" %s (Ctrl-C to stop)...\n"), name, type);
     while (result < 0 && (why = SDSessionWait(&session)) == SD_WAIT_EVENTS) {
         const struct DNSSDEvent *e;
 
@@ -449,21 +450,21 @@ DSResolve(CONST_STRPTR name, CONST_STRPTR type, CONST_STRPTR domain)
                 ULONG i;
 
                 SDEventName(e, &e->de_Target, target, (LONG)sizeof(target));
-                SDPrintf("%-8s %-28s %s:%ld\n", "RESOLVED", name, target,
+                SDPrintf(AROS_CONST_STRPTR("%-8s %-28s %s:%ld\n"), "RESOLVED", name, target,
                     (LONG)e->de_Port);
                 for (i = 0; a != NULL && i < e->de_AddressCount; i++) {
-                    SDPrintf("         address ");
+                    SDPrintf(AROS_CONST_STRPTR("         address "));
                     DSPrintAddress(&a[i]);
-                    SDPrintf("\n");
+                    SDPrintf(AROS_CONST_STRPTR("\n"));
                 }
                 if (e->de_TXT.dr_Size != 0) {
-                    SDPrintf("         TXT     ");
+                    SDPrintf(AROS_CONST_STRPTR("         TXT     "));
                     SDPrintTXT(SDEventPart(e, &e->de_TXT), (LONG)e->de_TXT.dr_Size);
-                    SDPrintf("\n");
+                    SDPrintf(AROS_CONST_STRPTR("\n"));
                 }
                 result = 0;
             } else if (e->de_Kind == DNSSD_EVENT_END) {
-                SDPrintf("Not resolved.\n");
+                SDPrintf(AROS_CONST_STRPTR("Not resolved.\n"));
                 result = 5;
             }
         }
@@ -490,27 +491,27 @@ DSLookup(CONST_STRPTR family, CONST_STRPTR host)
     char name[256];
     LONG rc;
 
-    if (SDStrEqual(family, "v4")) {
+    if (SDStrEqual(AROS_CSTR(family), "v4")) {
         which = DNSSD_FAMILY_IPV4;
-    } else if (SDStrEqual(family, "v6")) {
+    } else if (SDStrEqual(AROS_CSTR(family), "v6")) {
         which = DNSSD_FAMILY_IPV6;
-    } else if (SDStrEqual(family, "v4v6")) {
+    } else if (SDStrEqual(AROS_CSTR(family), "v4v6")) {
         which = DNSSD_FAMILY_ANY;
     } else {
-        SDPrintf("dnssd -G: v4, v6 or v4v6\n");
+        SDPrintf(AROS_CONST_STRPTR("dnssd -G: v4, v6 or v4v6\n"));
         return 5;
     }
     DSLocalName(host, name, (LONG)sizeof(name));
     rc = DNSSD_LookupAddressSync((CONST_STRPTR)name, addresses, &count,
         DNSSD_Family, which, TAG_DONE);
     if (rc != DNSSD_OK) {
-        SDAppPrintError("lookup", rc);
+        SDAppPrintError(AROS_CONST_STRPTR("lookup"), rc);
         return rc == DNSSD_ERR_TIMEOUT ? 5 : 20;
     }
     for (i = 0; i < count; i++) {
-        SDPrintf("%s  ", host);
+        SDPrintf(AROS_CONST_STRPTR("%s  "), host);
         DSPrintAddress(&addresses[i]);
-        SDPrintf("\n");
+        SDPrintf(AROS_CONST_STRPTR("\n"));
     }
     return 0;
 }
@@ -529,22 +530,22 @@ DSQuery(CONST_STRPTR name, CONST_STRPTR typeWord)
     int result = -1;
 
     if (type == 0) {
-        SDPrintf("dnssd -q: unknown record type \"%s\"\n", typeWord);
+        SDPrintf(AROS_CONST_STRPTR("dnssd -q: unknown record type \"%s\"\n"), typeWord);
         return 5;
     }
     DSLocalName(name, owner, (LONG)sizeof(owner));
     if ((rc = SDSessionOpen(&session, 0)) != DNSSD_OK) {
-        SDAppPrintError("query", rc);
+        SDAppPrintError(AROS_CONST_STRPTR("query"), rc);
         return 20;
     }
     rc = DNSSD_QueryRecord(session.bs_Session, (CONST_STRPTR)owner, type, &op,
         TAG_DONE);
     if (rc != DNSSD_OK) {
         SDSessionClose(&session);
-        SDAppPrintError("query", rc);
+        SDAppPrintError(AROS_CONST_STRPTR("query"), rc);
         return 20;
     }
-    SDPrintf("Asking for %s %s (Ctrl-C to stop)...\n\n", owner, typeWord);
+    SDPrintf(AROS_CONST_STRPTR("Asking for %s %s (Ctrl-C to stop)...\n\n"), owner, typeWord);
     while (result < 0 && (why = SDSessionWait(&session)) == SD_WAIT_EVENTS) {
         const struct DNSSDEvent *e;
 
@@ -562,7 +563,7 @@ DSQuery(CONST_STRPTR name, CONST_STRPTR typeWord)
         }
     }
     if (result < 0) {
-        SDPrintf("\n(Ctrl-C)\n");
+        SDPrintf(AROS_CONST_STRPTR("\n(Ctrl-C)\n"));
         result = 0;
     }
     DNSSD_Cancel(op);
@@ -590,18 +591,18 @@ DSRegister(CONST_STRPTR name, CONST_STRPTR type, CONST_STRPTR domain,
     /* "-t seconds" before the text: how long the records may live */
     if (txtArgc >= 2 && SDStrEqual(txtArgv[0], "-t")) {
         if (!SDParseNum(txtArgv[1], &ttl) || ttl < 1 || ttl > 4500) {
-            SDPrintf("dnssd: TTL must be 1-4500 seconds.\n");
+            SDPrintf(AROS_CONST_STRPTR("dnssd: TTL must be 1-4500 seconds.\n"));
             return 5;
         }
         txtArgv += 2;
     }
     if (!DSDomainLocal(domain)) {
-        SDPrintf("(note: domain \"%s\" is not served; registering in local)\n",
+        SDPrintf(AROS_CONST_STRPTR("(note: domain \"%s\" is not served; registering in local)\n"),
             domain);
     }
     txtLength = SDTXTFromItems(txt, (LONG)sizeof(txt), txtArgv);
     if (txtLength < 0) {
-        SDPrintf("dnssd: TXT record is too long, or an escape is not \\xNN.\n");
+        SDPrintf(AROS_CONST_STRPTR("dnssd: TXT record is too long, or an escape is not \\xNN.\n"));
         return 5;
     }
     SDItemsText(items, (LONG)sizeof(items), txtArgv);
@@ -626,13 +627,13 @@ DSRegister(CONST_STRPTR name, CONST_STRPTR type, CONST_STRPTR domain,
     tags[nt].ti_Data = 0;
 
     if ((rc = SDSessionOpen(&session, 0)) != DNSSD_OK) {
-        SDAppPrintError("register", rc);
+        SDAppPrintError(AROS_CONST_STRPTR("register"), rc);
         return 20;
     }
     rc = DNSSD_RegisterA(session.bs_Session, name, type, port, &op, tags);
     if (rc != DNSSD_OK) {
         SDSessionClose(&session);
-        SDAppPrintError("register", rc);
+        SDAppPrintError(AROS_CONST_STRPTR("register"), rc);
         return 20;
     }
     while (result < 0 && (why = SDSessionWait(&session)) == SD_WAIT_EVENTS) {
@@ -650,12 +651,12 @@ DSRegister(CONST_STRPTR name, CONST_STRPTR type, CONST_STRPTR domain,
                 instance[i] = '\0';
                 /* the name it has: another one ("Name (2)") if another
                  * host had it */
-                SDPrintf("Registered \"%s\" %s port %ld", instance, type,
+                SDPrintf(AROS_CONST_STRPTR("Registered \"%s\" %s port %ld"), instance, type,
                     (LONG)port);
                 if (items[0] != '\0') {
-                    SDPrintf(" txt=\"%s\"", items);
+                    SDPrintf(AROS_CONST_STRPTR(" txt=\"%s\""), items);
                 }
-                SDPrintf("\nPress Ctrl-C to deregister...\n");
+                SDPrintf(AROS_CONST_STRPTR("\nPress Ctrl-C to deregister...\n"));
             } else if (e->de_Kind == DNSSD_EVENT_END) {
                 result = DSEnded((CONST_STRPTR)"register", e->de_Result);
             }
@@ -667,7 +668,7 @@ DSRegister(CONST_STRPTR name, CONST_STRPTR type, CONST_STRPTR domain,
     DNSSD_Cancel(op);
     SDSessionClose(&session);
     if (result < 0) {
-        SDPrintf("Deregistered.\n");
+        SDPrintf(AROS_CONST_STRPTR("Deregistered.\n"));
         result = 0;
     }
     return result;
@@ -676,26 +677,26 @@ DSRegister(CONST_STRPTR name, CONST_STRPTR type, CONST_STRPTR domain,
 static void
 DSUsage(void)
 {
-    SDPrintf("dnssd - DNS-SD tool (dnssd.library)\n\n");
-    SDPrintf("  dnssd -E                      list registration domains\n");
-    SDPrintf("  dnssd -F                      list browsing domains\n");
-    SDPrintf("  dnssd -R name type dom port [-t seconds] [k=v ...]  register a service\n");
-    SDPrintf("  dnssd -P name type dom port host ip [k=v ...]  register for another host\n");
-    SDPrintf("                                (ip: IPv4, or IPv6 - fe80::1%%2 with its interface)\n");
-    SDPrintf("  dnssd -B type [domain]        browse a service type\n");
-    SDPrintf("  dnssd -L name type [domain]   look up (resolve) an instance\n");
-    SDPrintf("  dnssd -Z type [domain]        browse, complete zone records\n");
-    SDPrintf("  dnssd -q name rrtype          ask for any DNS record\n");
-    SDPrintf("  dnssd -G v4|v6|v4v6 hostname  look up a host's addresses\n");
-    SDPrintf("  dnssd -V                      show library version\n");
-    SDPrintf("  dnssd -h                      this help\n\n");
-    SDPrintf("Examples:\n");
-    SDPrintf("  dnssd -B _http._tcp\n");
-    SDPrintf("  dnssd -B _services._dns-sd._udp     (list service types)\n");
-    SDPrintf("  dnssd -L \"My Mac\" _companion-link._tcp\n");
-    SDPrintf("  dnssd -q _http._tcp.local PTR\n");
-    SDPrintf("  dnssd -G v4 printer.local\n");
-    SDPrintf("  dnssd -R AmigaShare _http._tcp . 80 path=/ vers=1\n");
+    SDPrintf(AROS_CONST_STRPTR("dnssd - DNS-SD tool (dnssd.library)\n\n"));
+    SDPrintf(AROS_CONST_STRPTR("  dnssd -E                      list registration domains\n"));
+    SDPrintf(AROS_CONST_STRPTR("  dnssd -F                      list browsing domains\n"));
+    SDPrintf(AROS_CONST_STRPTR("  dnssd -R name type dom port [-t seconds] [k=v ...]  register a service\n"));
+    SDPrintf(AROS_CONST_STRPTR("  dnssd -P name type dom port host ip [k=v ...]  register for another host\n"));
+    SDPrintf(AROS_CONST_STRPTR("                                (ip: IPv4, or IPv6 - fe80::1%%2 with its interface)\n"));
+    SDPrintf(AROS_CONST_STRPTR("  dnssd -B type [domain]        browse a service type\n"));
+    SDPrintf(AROS_CONST_STRPTR("  dnssd -L name type [domain]   look up (resolve) an instance\n"));
+    SDPrintf(AROS_CONST_STRPTR("  dnssd -Z type [domain]        browse, complete zone records\n"));
+    SDPrintf(AROS_CONST_STRPTR("  dnssd -q name rrtype          ask for any DNS record\n"));
+    SDPrintf(AROS_CONST_STRPTR("  dnssd -G v4|v6|v4v6 hostname  look up a host's addresses\n"));
+    SDPrintf(AROS_CONST_STRPTR("  dnssd -V                      show library version\n"));
+    SDPrintf(AROS_CONST_STRPTR("  dnssd -h                      this help\n\n"));
+    SDPrintf(AROS_CONST_STRPTR("Examples:\n"));
+    SDPrintf(AROS_CONST_STRPTR("  dnssd -B _http._tcp\n"));
+    SDPrintf(AROS_CONST_STRPTR("  dnssd -B _services._dns-sd._udp     (list service types)\n"));
+    SDPrintf(AROS_CONST_STRPTR("  dnssd -L \"My Mac\" _companion-link._tcp\n"));
+    SDPrintf(AROS_CONST_STRPTR("  dnssd -q _http._tcp.local PTR\n"));
+    SDPrintf(AROS_CONST_STRPTR("  dnssd -G v4 printer.local\n"));
+    SDPrintf(AROS_CONST_STRPTR("  dnssd -R AmigaShare _http._tcp . 80 path=/ vers=1\n"));
 }
 
 int
@@ -715,33 +716,33 @@ main(int argc, char **argv)
     }
     if ((SDStrEqual(argv[1], "-B") || SDStrEqual(argv[1], "-Z")) &&
         argc < 3) {
-        SDPrintf("dnssd %s needs a <type>\n", argv[1]);
+        SDPrintf(AROS_CONST_STRPTR("dnssd %s needs a <type>\n"), argv[1]);
         return 5;
     }
     if (SDStrEqual(argv[1], "-L") && argc < 4) {
-        SDPrintf("dnssd -L needs <name> <type> [domain]\n");
+        SDPrintf(AROS_CONST_STRPTR("dnssd -L needs <name> <type> [domain]\n"));
         return 5;
     }
     if (SDStrEqual(argv[1], "-q") && argc < 4) {
-        SDPrintf("dnssd -q needs <name> <rrtype>\n");
+        SDPrintf(AROS_CONST_STRPTR("dnssd -q needs <name> <rrtype>\n"));
         return 5;
     }
     if (SDStrEqual(argv[1], "-G") && argc < 4) {
-        SDPrintf("dnssd -G needs v4|v6|v4v6 <hostname>\n");
+        SDPrintf(AROS_CONST_STRPTR("dnssd -G needs v4|v6|v4v6 <hostname>\n"));
         return 5;
     }
     if (SDStrEqual(argv[1], "-R") && argc < 6) {
-        SDPrintf("dnssd -R needs <name> <type> <domain> <port>\n");
+        SDPrintf(AROS_CONST_STRPTR("dnssd -R needs <name> <type> <domain> <port>\n"));
         return 5;
     }
     if (SDStrEqual(argv[1], "-P") &&
         (argc < 8 || !SDParseAddress(argv[7], &proxyAddr))) {
-        SDPrintf("dnssd -P needs <name> <type> <domain> <port> <host> <ip>\n");
+        SDPrintf(AROS_CONST_STRPTR("dnssd -P needs <name> <type> <domain> <port> <host> <ip>\n"));
         return 5;
     }
     if ((SDStrEqual(argv[1], "-R") || SDStrEqual(argv[1], "-P")) &&
         (!SDParseNum(argv[5], &port) || port < 1 || port > 65535)) {
-        SDPrintf("dnssd: port must be 1-65535.\n");
+        SDPrintf(AROS_CONST_STRPTR("dnssd: port must be 1-65535.\n"));
         return 5;
     }
     if (!SDStrEqual(argv[1], "-B") && !SDStrEqual(argv[1], "-Z") &&
@@ -749,13 +750,13 @@ main(int argc, char **argv)
         !SDStrEqual(argv[1], "-P") && !SDStrEqual(argv[1], "-E") &&
         !SDStrEqual(argv[1], "-F") && !SDStrEqual(argv[1], "-V") &&
         !SDStrEqual(argv[1], "-q") && !SDStrEqual(argv[1], "-G")) {
-        SDPrintf("Unknown mode: %s\n", argv[1]);
+        SDPrintf(AROS_CONST_STRPTR("Unknown mode: %s\n"), argv[1]);
         DSUsage();
         return 5;
     }
 
     if (!SDAppOpen()) {
-        SDPrintf("Cannot open %s version %ld\n", DNSSDNAME, (LONG)DNSSD_VERSION);
+        SDPrintf(AROS_CONST_STRPTR("Cannot open %s version %ld\n"), DNSSDNAME, (LONG)DNSSD_VERSION);
         return 20;
     }
     if (SDStrEqual(argv[1], "-V")) {

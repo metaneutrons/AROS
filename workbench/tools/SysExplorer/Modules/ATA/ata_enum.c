@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2015-2019, The AROS Development Team.
+    Copyright (C) 2015-2026, The AROS Development Team.
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #define __STORAGE_NOLIBBASE__
 
@@ -73,7 +74,7 @@ AROS_UFH3S(BOOL, ataunitenumFunc,
     if (!unit)
         return TRUE;
 
-    AtaBase = GetBase("ATA.Module");
+    AtaBase = GetBase(AROS_CONST_STRPTR("ATA.Module"));
     msg.winClass = AtaBase->seab_ATAUnitWindowCLASS;
     SysexpBase->GlobalCount++;
 
@@ -105,7 +106,7 @@ void ATAStartup(struct SysexpBase *SysexpBase)
     struct SysexpATABase *AtaBase;
     D(bug("[ata.sysexp] %s(%p)\n", __func__, SysexpBase));
 
-    StorageBase = GetBase("Storage.Module");
+    StorageBase = GetBase(AROS_CONST_STRPTR("Storage.Module"));
     D(bug("[ata.sysexp] %s: StorageBase @ %p\n", __func__, StorageBase));
     if (!StorageBase)
     {
@@ -114,19 +115,19 @@ void ATAStartup(struct SysexpBase *SysexpBase)
             "ATA enumerator requires `storage.sysexp'.", NULL
         );
     }
-    AtaBase = GetBase("ATA.Module");
+    AtaBase = GetBase(AROS_CONST_STRPTR("ATA.Module"));
     D(bug("[ata.sysexp] %s: AtaBase @ %p\n", __func__, AtaBase));
 
     privatehookdata.ed_sysexpbase = SysexpBase;
 
-    AtaBase->seab_DevicePageCLASS = GetBase("DevicePage.Class");
-    AtaBase->seab_GenericWindowCLASS = GetBase("GenericWindow.Class");
+    AtaBase->seab_DevicePageCLASS = GetBase(AROS_CONST_STRPTR("DevicePage.Class"));
+    AtaBase->seab_GenericWindowCLASS = GetBase(AROS_CONST_STRPTR("GenericWindow.Class"));
 
     ATABusWindow_Initialize(SysexpBase);
     ATAUnitWindow_Initialize(SysexpBase);
 
-    RegisterStorageControllerHandler(CLID_Hidd_ATA, 90, AtaBase->seab_GenericWindowCLASS, NULL, NULL);
-    RegisterStorageBusHandler(CLID_Hidd_ATABus, 90, AtaBase->seab_ATABusWindowCLASS, ataBusEnum, NULL);
+    RegisterStorageControllerHandler(AROS_CONST_STRPTR(CLID_Hidd_ATA), 90, AtaBase->seab_GenericWindowCLASS, NULL, NULL);
+    RegisterStorageBusHandler(AROS_CONST_STRPTR(CLID_Hidd_ATABus), 90, AtaBase->seab_ATABusWindowCLASS, ataBusEnum, NULL);
 }
 
 void ATAShutdown(struct SysexpBase *SysexpBase)

@@ -5,6 +5,7 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -38,7 +39,7 @@ static ssize_t readlink_upath(struct DevProc *dvp, const char *path,
             SetIoErr(ERROR_NO_FREE_STORE);
             return -1;
         }
-        res = ReadLink(dvp->dvp_Port, dvp->dvp_Lock, (STRPTR)path, tmp, size);
+        res = ReadLink(dvp->dvp_Port, dvp->dvp_Lock, (STRPTR)path, AROS_STRPTR_BUFFER(tmp), size);
         /* -2 or a result that fills the buffer: the target may be longer */
         if ((res == -2 || (res > 0 && (size_t)res >= size))
             && size < UPATH_LINK_MAX)
@@ -129,7 +130,7 @@ static ssize_t readlink_upath(struct DevProc *dvp, const char *path,
     if (PosixCBase->doupath)
         res = readlink_upath(dvp, path, buf, bufsize);
     else
-        res = ReadLink(dvp->dvp_Port, dvp->dvp_Lock, path, buf, bufsize);
+        res = ReadLink(dvp->dvp_Port, dvp->dvp_Lock, path, AROS_STRPTR_BUFFER(buf), bufsize);
     if (res == 0) {
         /* Filesystems that don't implement ACTION_READ_LINK (e.g. FAT)
            answer it with DOSFALSE (0). POSIX readlink() must fail with

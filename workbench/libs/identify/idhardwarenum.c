@@ -400,7 +400,7 @@
                 struct TagItem tags [] = 
                 {
                     { GCIT_ProcessorSpeed, (IPTR)&speed },
-                    { TAG_DONE }
+                    { TAG_DONE, 0 }
                 };
                 GetCPUInfo(tags);
             }

@@ -1,7 +1,7 @@
 /*
  * ntfs.handler - New Technology FileSystem handler
  *
- * Copyright (C) 2012-2025 The AROS Development Team
+ * Copyright (C) 2012-2026 The AROS Development Team
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the same terms as AROS itself.
@@ -10,6 +10,7 @@
  */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <dos/dos.h>
 #include <dos/notify.h>
 #include <proto/exec.h>
@@ -103,7 +104,7 @@ void SendNotifyByDirEntry(struct FSData *sb, struct DirEntry *de)
         if (InitDirHandle(sb, &sdh, TRUE) != 0)
             continue;
 
-        if (GetDirEntryByPath(&sdh, nn->nr->nr_FullName, strlen(nn->nr->nr_FullName), &sde) != 0)
+        if (GetDirEntryByPath(&sdh, nn->nr->nr_FullName, strlen(AROS_CSTR(nn->nr->nr_FullName)), &sde) != 0)
             continue;
 
         if (sde.cluster == de->cluster && sde.no == de->no)

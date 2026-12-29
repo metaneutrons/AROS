@@ -1,4 +1,5 @@
 #include <string.h>
+#include <aros/text.h>
 #include <stdio.h>
 #include <proto/dos.h>
 #include "setup.h"
@@ -7,9 +8,9 @@ char *setuptemplate = "DEVICE/K/A,UNIT/K/N/A,PARTITION/K,SCRIPT/K";
 
 LONG setup(char *name, STRPTR args) {
 BOOL retval = RETURN_FAIL;
-IPTR myargs[]={0,0,0,0};
+SIPTR myargs[]={0,0,0,0};
 struct RDArgs *rdargs;
-struct RDArgs rda = {{args, strlen(args), 0}, 0, 0, 0, NULL, 0};
+struct RDArgs rda = {{args, strlen(AROS_CSTR(args)), 0}, 0, 0, 0, NULL, 0};
 
 	rda.RDA_Source.CS_Buffer[rda.RDA_Source.CS_Length]='\n';
 	rdargs = ReadArgs(setuptemplate,myargs, &rda);

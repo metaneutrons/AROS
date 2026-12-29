@@ -24,6 +24,7 @@
 ***************************************************************************/
 
 #include <string.h>
+#include <aros/text.h>
 #include <ctype.h>
 
 #include <dos/dos.h>
@@ -107,27 +108,27 @@ LONG DeadKeyConvert(struct NLData *data,struct IntuiMessage *msg,STRPTR buf,LONG
  */
   switch (msg->Code & 0x7F)
   {
-    case 0x41 : strlcpy(text,"bs", bufsize); break;
-    case 0x42 : strlcpy(text,"tab", bufsize); break;
-    case 0x43 : strlcpy(text,"enter", bufsize); break;
-    case 0x44 : strlcpy(text,"return", bufsize); break;
-    case 0x45 : strlcpy(text,"esc", bufsize); break;
-    case 0x46 : strlcpy(text,"del", bufsize); break;
-    case 0x4C : strlcpy(text,"up", bufsize); break;
-    case 0x4D : strlcpy(text,"down", bufsize); break;
-    case 0x4E : strlcpy(text,"right", bufsize); break;
-    case 0x4F : strlcpy(text,"left", bufsize); break;
-    case 0x50 : strlcpy(text,"f1", bufsize); break;
-    case 0x51 : strlcpy(text,"f2", bufsize); break;
-    case 0x52 : strlcpy(text,"f3", bufsize); break;
-    case 0x53 : strlcpy(text,"f4", bufsize); break;
-    case 0x54 : strlcpy(text,"f5", bufsize); break;
-    case 0x55 : strlcpy(text,"f6", bufsize); break;
-    case 0x56 : strlcpy(text,"f7", bufsize); break;
-    case 0x57 : strlcpy(text,"f8", bufsize); break;
-    case 0x58 : strlcpy(text,"f9", bufsize); break;
-    case 0x59 : strlcpy(text,"f10", bufsize); break;
-    case 0x5F : strlcpy(text,"help", bufsize); break;
+    case 0x41 : strlcpy(AROS_CHAR_BUFFER(text),"bs", bufsize); break;
+    case 0x42 : strlcpy(AROS_CHAR_BUFFER(text),"tab", bufsize); break;
+    case 0x43 : strlcpy(AROS_CHAR_BUFFER(text),"enter", bufsize); break;
+    case 0x44 : strlcpy(AROS_CHAR_BUFFER(text),"return", bufsize); break;
+    case 0x45 : strlcpy(AROS_CHAR_BUFFER(text),"esc", bufsize); break;
+    case 0x46 : strlcpy(AROS_CHAR_BUFFER(text),"del", bufsize); break;
+    case 0x4C : strlcpy(AROS_CHAR_BUFFER(text),"up", bufsize); break;
+    case 0x4D : strlcpy(AROS_CHAR_BUFFER(text),"down", bufsize); break;
+    case 0x4E : strlcpy(AROS_CHAR_BUFFER(text),"right", bufsize); break;
+    case 0x4F : strlcpy(AROS_CHAR_BUFFER(text),"left", bufsize); break;
+    case 0x50 : strlcpy(AROS_CHAR_BUFFER(text),"f1", bufsize); break;
+    case 0x51 : strlcpy(AROS_CHAR_BUFFER(text),"f2", bufsize); break;
+    case 0x52 : strlcpy(AROS_CHAR_BUFFER(text),"f3", bufsize); break;
+    case 0x53 : strlcpy(AROS_CHAR_BUFFER(text),"f4", bufsize); break;
+    case 0x54 : strlcpy(AROS_CHAR_BUFFER(text),"f5", bufsize); break;
+    case 0x55 : strlcpy(AROS_CHAR_BUFFER(text),"f6", bufsize); break;
+    case 0x56 : strlcpy(AROS_CHAR_BUFFER(text),"f7", bufsize); break;
+    case 0x57 : strlcpy(AROS_CHAR_BUFFER(text),"f8", bufsize); break;
+    case 0x58 : strlcpy(AROS_CHAR_BUFFER(text),"f9", bufsize); break;
+    case 0x59 : strlcpy(AROS_CHAR_BUFFER(text),"f10", bufsize); break;
+    case 0x5F : strlcpy(AROS_CHAR_BUFFER(text),"help", bufsize); break;
     default:
       data->ievent.ie_NextEvent = NULL;
       data->ievent.ie_Class = IECLASS_RAWKEY;
@@ -152,7 +153,7 @@ LONG DeadKeyConvert(struct NLData *data,struct IntuiMessage *msg,STRPTR buf,LONG
       }
       break;
   }
-  return ((LONG)strlen(buf));
+  return ((LONG)strlen(AROS_CSTR(buf)));
 }
 
 
@@ -304,7 +305,7 @@ BOOL NL_Read_Format(struct NLData *data,char *strformat,BOOL oldlist)
             pos2++;
 /*D(bug("col %ld ->%s",column,sf));*/
 
-          ptr->RDA_Source.CS_Buffer = sf;
+          ptr->RDA_Source.CS_Buffer = AROS_STRPTR_BUFFER(sf);
           ptr->RDA_Source.CS_Length = strlen(sf);
           ptr->RDA_Source.CS_CurChr = 0;
           ptr->RDA_DAList = 0;
@@ -738,7 +739,7 @@ static LONG CopyToFile(STRPTR filename, STRPTR buffer)
     if((file = Open(filename, MODE_NEWFILE)) != 0)
     {
       LONG pstr = 0;
-      LONG lstr = strlen(buffer);
+      LONG lstr = strlen(AROS_CSTR(buffer));
       LONG ret = 0;
 
       while(lstr > 0 && (ret = Write(file, &buffer[pstr], lstr)) >= 0)
@@ -872,13 +873,18 @@ SIPTR NL_CopyTo(struct NLData *data,LONG pos,char *filename,ULONG clipnum,APTR *
       break;
   }
 
-  if(filename != NULL)
+  /* Never publish an incomplete selection or measure a missing string. */
+  if(!ok || clipstr == NULL)
   {
-    ok = CopyToFile(filename, clipstr);
+    ok = (filename != NULL || (LONG)clipnum >= 0) ? MUIV_NLCT_Failed : 0;
+  }
+  else if(filename != NULL)
+  {
+    ok = CopyToFile(AROS_STRPTR_BUFFER(filename), AROS_STRPTR_BUFFER(clipstr));
   }
   else if((LONG)clipnum >= 0)
   {
-    ok = StringToClipboard(clipnum, clipstr);
+    ok = StringToClipboard(clipnum, AROS_STRPTR_BUFFER(clipstr));
   }
   else
   {

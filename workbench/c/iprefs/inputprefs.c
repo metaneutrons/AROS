@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -7,6 +7,7 @@
 /*********************************************************************************************/
 
 #include "global.h"
+#include <aros/text.h>
 
 #include <prefs/prefhdr.h>
 #include <prefs/input.h>
@@ -57,7 +58,7 @@ static void SetInputPrefs(struct FileInputPrefs *prefs)
         keymap = prefs->ip_Keymap;
     D(bug("[InputPrefs] Keymap name: %s\n", keymap));
 
-    kmn = OpenKeymap(keymap);
+    kmn = OpenKeymap(AROS_STRPTR_BUFFER(keymap));
     if (kmn)
         SetKeyMapDefault(&kmn->kn_KeyMap);
 
@@ -164,7 +165,7 @@ void InputPrefs_Handler(STRPTR filename)
                         D(bug("Attempting to use AltKeymap name @ 0x%p\n", kmsprefs->kms_AltKeymap));
                         D(bug("AltKeymap name '%s'\n", kmsprefs->kms_AltKeymap));
 
-                        alt_km = OpenKeymap(kmsprefs->kms_AltKeymap);
+                        alt_km = OpenKeymap(AROS_STRPTR_BUFFER(kmsprefs->kms_AltKeymap));
 
                         D(bug("Keymap @ 0x%p\n", alt_km));
 

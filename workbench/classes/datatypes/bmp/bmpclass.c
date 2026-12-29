@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
     $Id: BMPclass.c 30902 2009-03-14 13:38:20Z mazze $ 2020-01-04 miker.
 */
 
@@ -184,7 +184,7 @@ static BOOL LoadBMP_Colormap(BMPHandleType *BMPhandle, int numcolors,
             D(bug("[bmp.datatype] %s: colormap loading failed\n", __func__));
             return FALSE;
         }
-        for (j = 0, i = 0; i < numcolors; i++)
+        for (j = 0, i = 0; (long long)(i) < numcolors; i++)
         {
             /* BGR0 format for MS Win files, BGR format for OS/2 files */
             colormap[i].blue = *(BMPhandle->filebufpos)++;

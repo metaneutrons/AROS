@@ -8,6 +8,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <proto/alib.h>
+#include <aros/text.h>
 #include <proto/intuition.h>
 #include <proto/muimaster.h>
 
@@ -29,9 +30,9 @@ int main(int argc, char **argv)
     if (ReadArguments(argc, argv))
     {
         /* Load existing config */
-        InitFirewallPrefs(PREFS_PATH_ENV);
+        InitFirewallPrefs(AROS_STRPTR_BUFFER(PREFS_PATH_ENV));
         if (numFilterRules == 0 && numNatRules == 0)
-            InitFirewallPrefs(PREFS_PATH_ENVARC);
+            InitFirewallPrefs(AROS_STRPTR_BUFFER(PREFS_PATH_ENVARC));
 
         if (ARG(USE) || ARG(SAVE))
         {

@@ -41,7 +41,7 @@ STATIC VOID notifylevel(Class *cl, Object *o, WORD level, struct GadgetInfo *gin
     struct TagItem ntags[] =
     {
         {GTSL_Level     , (IPTR)NULL    },
-        {TAG_DONE                       }
+        { TAG_DONE, 0 }
     };
 
     ntags[0].ti_Data = (IPTR)level;

@@ -1,5 +1,5 @@
 /*
-   Copyright (C) 1995-2021, The AROS Development Team. All rights reserved.
+   Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
 Desc:
  */
@@ -193,7 +193,7 @@ BOOL Gadgets2IControlPrefs(struct IControlEditor_DATA *data)
 
     IPTR active = 0;
     STRPTR key = NULL;
-    struct InputXpression ix = {IX_VERSION, 0};
+    struct InputXpression ix = { .ix_Version = IX_VERSION };
 
     // Clear options we are about to set..
     prefs->ic_Flags &= ~(ICF_POPUPMENUS | ICF_3DMENUS | ICF_PULLDOWNTITLEMENUS | ICF_STICKYMENUS | ICF_OFFSCREENLAYERS | ICF_DEFPUBSCREEN);

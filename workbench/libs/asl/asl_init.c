@@ -1,11 +1,17 @@
 /*
-    Copyright (C) 1995-2018, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     ASL initialization code.
 */
 
 
 #include <stddef.h>
+#include <aros/text.h>
+
+static UBYTE textEmpty[] = "";
+static UBYTE textValue[] = "#?";
+static UBYTE textTopaz[] = "topaz";
+
 #include <exec/libraries.h>
 #include <exec/lists.h>
 #include <exec/resident.h>
@@ -56,12 +62,13 @@ const struct IntFileReq def_filereq =
         NULL,                   /* NegativeText         */
         -1, -1,                 /* --> center on screen */
         DEF_WIDTH, DEF_HEIGHT,  /* Width/Height         */
-        IF_POPTOFRONT
+        IF_POPTOFRONT,
+        .ir_BasePtr = NULL
     },
 
-    "",                         /* File                 */
-    "",                         /* Drawer               */
-    "#?",                       /* Pattern              */
+    textEmpty,                         /* File                 */
+    textEmpty,                         /* Drawer               */
+    textValue,                       /* Pattern              */
     NULL,                       /* AcceptPattern        */ /* def. = "#?", but must be ParsePatternNoCase'ed */
     NULL,                       /* RejectPattern        */ /* def. = "~(#?)", but must be ParsePatternNoCase'ed */
     0,                          /* Flags1               */
@@ -99,7 +106,8 @@ const struct IntSMReq def_smreq =
         NULL,                           /* NegativeText         */
         -1, -1,                         /* --> center on screen */
         DEF_WIDTH, DEF_HEIGHT,          /* Width/Height         */
-        IF_POPTOFRONT
+        IF_POPTOFRONT,
+        .ir_BasePtr = NULL
     },
 
     NULL,                               /* CustomSMList         */
@@ -123,7 +131,8 @@ const struct IntSMReq def_smreq =
     16384,                              /* MaxHeight            */
     20,                                 /* InfoLeftEdge         */
     20,                                 /* InfoTopEdge          */
-    FALSE                               /* InfoOpened           */
+    FALSE,                               /* InfoOpened           */
+    .ism_Overscan1Text = NULL
 };
 
 /*****************************************************************************************/
@@ -148,9 +157,10 @@ const struct IntFontReq def_fontreq =
         NULL,                           /* NegativeText         */
         -1, -1,                         /* --> center on screen */
         DEF_WIDTH, DEF_HEIGHT,          /* Width/Height         */
-        IF_POPTOFRONT
+        IF_POPTOFRONT,
+        .ir_BasePtr = NULL
     },
-    {"topaz", 8, FS_NORMAL,FPF_ROMFONT},/* Default textattr     */
+    {textTopaz, 8, FS_NORMAL,FPF_ROMFONT},/* Default textattr     */
     1,                                  /* FrontPen             */
     0,                                  /* BackPen              */
     JAM1,                               /* DrawMode             */
@@ -167,6 +177,7 @@ const struct IntFontReq def_fontreq =
     NULL,                               /* FrontPens            */
     NULL,                               /* BackPens             */
 
+    .ifo_BackPens = NULL
 };
 
 /* coolimages may fail to open */

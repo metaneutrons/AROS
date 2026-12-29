@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2004, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include "mathieeesingbas_intern.h"
@@ -40,7 +40,7 @@
 {
     AROS_LIBFUNC_INIT
     
-    if (0 == y || 0x80000000 == y)
+    if (0 == y || 0x80000000 == (unsigned int)(y))
     {
         SetSR( Zero_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
         return (IEEESPSign_Mask ^ y);

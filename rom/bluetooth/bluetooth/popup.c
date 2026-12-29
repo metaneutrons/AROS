@@ -12,6 +12,10 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <exec/types.h>
+#include <aros/text.h>
+
+static UBYTE textBluetoothPairingPopup[] = "Bluetooth Pairing Popup";
+
 #include <exec/memory.h>
 #include <exec/ports.h>
 #include <intuition/classusr.h>
@@ -286,7 +290,7 @@ static BOOL bStartPopup(struct BtBase *BluetoothBase)
        locks while starting up (as the event broadcaster does). */
     ReleaseSemaphore(&BluetoothBase->bt_ReentrantLock);
 
-    if(btSpawnSubTask("Bluetooth Pairing Popup", bPopupTask, BluetoothBase))
+    if(btSpawnSubTask(textBluetoothPairingPopup, bPopupTask, BluetoothBase))
         Wait(1UL << bp->bp_ReadySignal);
 
     bp->bp_ReadySigTask = NULL;

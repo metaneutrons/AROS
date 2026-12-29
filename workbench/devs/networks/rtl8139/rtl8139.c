@@ -20,6 +20,7 @@
 */
 
 #include "rtl8139.h"
+#include <aros/text.h>
 
 #include <exec/types.h>
 #include <exec/resident.h>
@@ -401,7 +402,7 @@ RTLD(bug("[%s] rtl8139nic_set_mac()\n",unit->rtl8139u_name))
 RTLD(
 	/* Read it back to be certain! */
 	TEXT	newmac[6];
-	rtl8139nic_get_mac(unit, newmac, FALSE);
+	rtl8139nic_get_mac(unit, AROS_CHAR_BUFFER(newmac), FALSE);
 
 	bug("[%s] rtl8139nic_set_mac: New MAC Address %02x:%02x:%02x:%02x:%02x:%02x\n", unit->rtl8139u_name,
 			newmac[0], newmac[1], newmac[2],
@@ -423,12 +424,12 @@ static void rtl8139nic_initialize(struct net_device *unit)
 	}
 RTLD(bug("[%s] Chipset brought out of low power mode.\n", unit->rtl8139u_name))
 
-	rtl8139nic_get_mac(unit, np->orig_mac, TRUE);
+	rtl8139nic_get_mac(unit, AROS_CHAR_BUFFER(np->orig_mac), TRUE);
 
 	int phy, phy_idx = 0;
 	if (unit->rtl8139u_rtl_chipcapabilities & RTLc_HAS_MII_XCVR)
 	{
-		for (phy = 0; phy < 32 && phy_idx < sizeof(np->mii_phys); phy++)
+		for (phy = 0; phy < 32 && phy_idx < (long long)(sizeof(np->mii_phys)); phy++)
 		{
 			int mii_status = mdio_read(unit, phy, 1);
 			if (mii_status != 0xffff && mii_status != 0x0000)

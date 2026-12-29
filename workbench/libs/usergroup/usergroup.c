@@ -160,6 +160,7 @@
 #endif
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <aros/libcall.h>
 #include <dos/dos.h>
@@ -468,7 +469,7 @@ AROS_LH2 (int, ug_SetupContextTagList,
 
     if (UserGroupBase->owner != NULL && UserGroupBase->owner != caller) {
         /* We should */
-        InMsg("ug_SetupContextTags: not an UserGroupBase->owner (%lx)", caller);
+        InMsg(AROS_CONST_STRPTR("ug_SetupContextTags: not an UserGroupBase->owner (%lx)"), caller);
         return -1;
     }
 
@@ -479,7 +480,7 @@ AROS_LH2 (int, ug_SetupContextTagList,
 
     UserGroupBase->_ProgramName = name;
 
-    if (tag = FindTagItem(UGT_OWNER, tagargs)) {
+    if ((tag = FindTagItem(UGT_OWNER, tagargs))) {
         short error;
 
         ObtainSemaphore(&UserGroupBase->ni_lock);
@@ -503,15 +504,15 @@ AROS_LH2 (int, ug_SetupContextTagList,
         }
     }
 
-    if (tag = FindTagItem(UGT_ERRNOLPTR, tagargs)) {
+    if ((tag = FindTagItem(UGT_ERRNOLPTR, tagargs))) {
         UserGroupBase->errnop = (void *)tag->ti_Data;
         UserGroupBase->errnosize = es_long;
     }
-    if (tag = FindTagItem(UGT_ERRNOWPTR, tagargs)) {
+    if ((tag = FindTagItem(UGT_ERRNOWPTR, tagargs))) {
         UserGroupBase->errnop = (void *)tag->ti_Data;
         UserGroupBase->errnosize = es_word;
     }
-    if (tag = FindTagItem(UGT_ERRNOBPTR, tagargs)) {
+    if ((tag = FindTagItem(UGT_ERRNOBPTR, tagargs))) {
         UserGroupBase->errnop = (void *)tag->ti_Data;
         UserGroupBase->errnosize = es_byte;
     }

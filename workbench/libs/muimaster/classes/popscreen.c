@@ -5,6 +5,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <exec/memory.h>
+#include <aros/text.h>
 #include <clib/alib_protos.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -104,7 +105,7 @@ LONG PopscreenStrObjFunc(struct Hook *hook, Object *popup, Object *str)
             break;
         }
 
-        if (stricmp(strtext, listentry) == 0)
+        if (stricmp(AROS_CSTR(strtext), AROS_CSTR(listentry)) == 0)
         {
             set(data->list, MUIA_List_Active, index);
             break;
@@ -159,11 +160,11 @@ IPTR Popscreen__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
         data->list = list;
 
         data->strobj_hook.h_Entry = HookEntry;
-        data->strobj_hook.h_SubEntry = (HOOKFUNC) PopscreenStrObjFunc;
+        data->strobj_hook.h_SubEntry = PopscreenStrObjFunc;
         data->strobj_hook.h_Data = data;
 
         data->objstr_hook.h_Entry = HookEntry;
-        data->objstr_hook.h_SubEntry = (HOOKFUNC) PopscreenObjStrFunc;
+        data->objstr_hook.h_SubEntry = PopscreenObjStrFunc;
         data->objstr_hook.h_Data = data;
 
         SetAttrs(obj, MUIA_Popobject_StrObjHook, (IPTR) & data->strobj_hook,

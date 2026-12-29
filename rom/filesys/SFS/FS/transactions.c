@@ -17,7 +17,6 @@
 
 #include "globals.h"
 
-extern void outputcachebuffer(struct CacheBuffer *cb);
 
 extern void setchecksum(struct CacheBuffer *);
 extern BOOL checkchecksum(struct CacheBuffer *);

@@ -96,7 +96,7 @@ ULONG          amt;
   src=  pb->buf + pb->tail;
 
   if (pb->tail >= pb->head)     /* then have to wrap around */
-    { if ((ct= (pb->len - pb->tail)) > amtleft)
+    { if (((unsigned int)(ct= (pb->len - pb->tail))) > amtleft)
         ct= amtleft;     /* more than needed in end of pipebuf */
 
       CopyMem (src, dest, ct);
@@ -108,7 +108,7 @@ ULONG          amt;
     }
 
   if ( (amtleft > 0) && (ct= (pb->head - pb->tail)) )
-    { if (ct > amtleft)
+    { if ((unsigned int)ct > amtleft)
         ct= amtleft;     /* more than needed */
 
       CopyMem (src, dest, ct);
@@ -146,7 +146,7 @@ ULONG          amt;
   dest= pb->buf + pb->head;
 
   if (pb->head >= pb->tail)     /* then have to wrap around */
-    { if ((ct= (pb->len - pb->head)) > amtleft)
+    { if (((unsigned int)(ct= (pb->len - pb->head))) > amtleft)
         ct= amtleft;     /* more than will fit in end of pipebuf */
 
       CopyMem (src, dest, ct);
@@ -158,7 +158,7 @@ ULONG          amt;
     }
 
   if ( (amtleft > 0) && (ct= (pb->tail - pb->head)) )
-    { if (ct > amtleft)
+    { if ((unsigned int)ct > amtleft)
         ct= amtleft;     /* more than will fit */
 
       CopyMem (src, dest, ct);

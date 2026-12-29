@@ -19,6 +19,7 @@
 ***************************************************************************/
 
 #include "lib.h"
+#include <aros/text.h>
 
 #include <proto/dos.h>
 #include <proto/exec.h>
@@ -64,7 +65,7 @@ static STRPTR expandPlaceHolders(STRPTR template, struct placeHolder *ph, int nu
         for (i = 0; i<num; i++)
         {
             if ((*p=='%') && (*(p+1)== ph[i].ph_Char))
-                length += strlen(ph[i].ph_String);
+                length += strlen(AROS_CSTR(ph[i].ph_String));
         }
 
         length++;
@@ -80,8 +81,8 @@ static STRPTR expandPlaceHolders(STRPTR template, struct placeHolder *ph, int nu
 
             if (i<num)
             {
-                strcpy(p,ph[i].ph_String);
-                p += strlen(ph[i].ph_String);
+                strcpy(AROS_CHAR_BUFFER(p),AROS_CSTR(ph[i].ph_String));
+                p += strlen(AROS_CSTR(ph[i].ph_String));
                 template++;
                 continue;
             }
@@ -107,7 +108,7 @@ static BOOL writeToFile(STRPTR fileName, STRPTR str)
 
     if((fh = Open(fileName, MODE_NEWFILE)))
     {
-        LONG len = strlen(str);
+        LONG len = strlen(AROS_CSTR(str));
 
         if(Write(fh, str, len)==len)
             res = TRUE;
@@ -135,14 +136,14 @@ static STRPTR findRexxPort(struct List *list,STRPTR name)
         ULONG len;
         struct Node *n;
 
-        len = strlen(name);
+        len = strlen(AROS_CSTR(name));
 
         for(n = list->lh_Head; n->ln_Succ; n = n->ln_Succ)
         {
-            if(n->ln_Name != NULL && strncmp(n->ln_Name, name, len) == 0 &&
-                (n->ln_Name[len] == '\0' || (n->ln_Name[len] == '.' && isdigits(&n->ln_Name[len+1]))))
+            if(n->ln_Name != NULL && strncmp(n->ln_Name, AROS_CSTR(name), len) == 0 &&
+                (n->ln_Name[len] == '\0' || (n->ln_Name[len] == '.' && isdigits(AROS_STRPTR_BUFFER(&n->ln_Name[len+1])))))
             {
-                portName = n->ln_Name;
+                portName = AROS_STRPTR_BUFFER(n->ln_Name);
                 break;
             }
         }
@@ -307,7 +308,7 @@ static LONG readNeededStack(STRPTR cmdtemplate)
 
     /* Command path will either be a first string without space or complete
        string*/
-    p = strstr(cmdtemplate, " ");
+    p = AROS_STRPTR_BUFFER(strstr(AROS_CSTR(cmdtemplate), " "));
     if (p != NULL)
     {
         c = *p;
@@ -355,23 +356,23 @@ BOOL sendToBrowser(STRPTR URL, struct List *portlist, ULONG flags, STRPTR pubScr
         if(bn->ubn_Path[0] == '\0')
             continue;
 
-        port = findRexxPort(portlist,bn->ubn_Port);
+        port = findRexxPort(portlist,AROS_STRPTR_BUFFER(bn->ubn_Port));
 
         if (port)
         {
             /* send uniconify msg */
 
             if (isFlagSet(flags, SENDTOF_SHOW) && *bn->ubn_ShowCmd)
-                sendRexxMsg(port,bn->ubn_ShowCmd);
+                sendRexxMsg(port,AROS_STRPTR_BUFFER(bn->ubn_ShowCmd));
 
             /* send screentofront command */
 
             if (isFlagSet(flags, SENDTOF_TOFRONT) && *bn->ubn_ToFrontCmd)
-                sendRexxMsg(port,bn->ubn_ToFrontCmd);
+                sendRexxMsg(port,AROS_STRPTR_BUFFER(bn->ubn_ToFrontCmd));
 
             /* try sending openurl msg */
 
-            if (!(cmd = expandPlaceHolders(isFlagSet(flags, SENDTOF_NEWWINDOW) ? bn->ubn_OpenURLWCmd : bn->ubn_OpenURLCmd,ph,PH_COUNT_BROWSER)))
+            if (!(cmd = expandPlaceHolders(AROS_STRPTR_BUFFER(isFlagSet(flags, SENDTOF_NEWWINDOW) ? bn->ubn_OpenURLWCmd : bn->ubn_OpenURLCmd),ph,PH_COUNT_BROWSER)))
                 goto done;
 
             if (!(res = sendRexxMsg(port,cmd)))
@@ -409,7 +410,7 @@ BOOL sendToBrowser(STRPTR URL, struct List *portlist, ULONG flags, STRPTR pubScr
         if (strstr(bn->ubn_Path,"%u")) startOnly = TRUE;
         else startOnly = FALSE;
 
-        if (!(cmd = expandPlaceHolders(bn->ubn_Path,ph,PH_COUNT_BROWSER)))
+        if (!(cmd = expandPlaceHolders(AROS_STRPTR_BUFFER(bn->ubn_Path),ph,PH_COUNT_BROWSER)))
             goto done;
 
         filePart = (STRPTR)FilePart(bn->ubn_Path);
@@ -424,7 +425,7 @@ BOOL sendToBrowser(STRPTR URL, struct List *portlist, ULONG flags, STRPTR pubScr
 
         if (filePart) *filePart = c;
 
-        stack = readNeededStack(bn->ubn_Path);
+        stack = readNeededStack(AROS_STRPTR_BUFFER(bn->ubn_Path));
 
         /* start the browser */
 
@@ -451,12 +452,12 @@ BOOL sendToBrowser(STRPTR URL, struct List *portlist, ULONG flags, STRPTR pubScr
 
             /* send urlopen command */
 
-            if (!(cmd = expandPlaceHolders(bn->ubn_OpenURLCmd,ph,PH_COUNT_BROWSER)))
+            if (!(cmd = expandPlaceHolders(AROS_STRPTR_BUFFER(bn->ubn_OpenURLCmd),ph,PH_COUNT_BROWSER)))
                 goto done;
 
             /* wait for the port to appear */
 
-            if ((rxport = waitForRexxPort(bn->ubn_Port)))
+            if ((rxport = waitForRexxPort(AROS_STRPTR_BUFFER(bn->ubn_Port))))
                 res = sendRexxMsg(rxport,cmd);
 
             break;
@@ -503,19 +504,19 @@ BOOL sendToFTP(STRPTR URL, struct List *portlist, ULONG flags, STRPTR pubScreenN
         if(isFlagSet(fn->ufn_Flags, UNF_DISABLED))
             continue;
 
-        port = findRexxPort(portlist,fn->ufn_Port);
+        port = findRexxPort(portlist,AROS_STRPTR_BUFFER(fn->ufn_Port));
 
         if (port)
         {
             /* send uniconify msg */
 
             if (isFlagSet(flags, SENDTOF_SHOW) && *fn->ufn_ShowCmd)
-                sendRexxMsg(port,fn->ufn_ShowCmd);
+                sendRexxMsg(port,AROS_STRPTR_BUFFER(fn->ufn_ShowCmd));
 
             /* send screentofront command */
 
             if (isFlagSet(flags, SENDTOF_TOFRONT) && *fn->ufn_ToFrontCmd)
-                sendRexxMsg(port,fn->ufn_ToFrontCmd);
+                sendRexxMsg(port,AROS_STRPTR_BUFFER(fn->ufn_ToFrontCmd));
 
             /* try sending openurl msg */
 
@@ -524,7 +525,7 @@ BOOL sendToFTP(STRPTR URL, struct List *portlist, ULONG flags, STRPTR pubScreenN
             else
                 ph[0].ph_String = URL+6;
 
-            if (!(cmd = expandPlaceHolders(isFlagSet(flags, SENDTOF_NEWWINDOW) ? fn->ufn_OpenURLWCmd : fn->ufn_OpenURLCmd,ph,PH_COUNT_FTP)))
+            if (!(cmd = expandPlaceHolders(AROS_STRPTR_BUFFER(isFlagSet(flags, SENDTOF_NEWWINDOW) ? fn->ufn_OpenURLWCmd : fn->ufn_OpenURLCmd),ph,PH_COUNT_FTP)))
                 goto done;
 
             if (!(res = sendRexxMsg(port,cmd)))
@@ -568,7 +569,7 @@ BOOL sendToFTP(STRPTR URL, struct List *portlist, ULONG flags, STRPTR pubScreenN
         else
             ph[0].ph_String = URL+6;
 
-        if (!(cmd = expandPlaceHolders(fn->ufn_Path,ph,PH_COUNT_FTP)))
+        if (!(cmd = expandPlaceHolders(AROS_STRPTR_BUFFER(fn->ufn_Path),ph,PH_COUNT_FTP)))
             goto done;
 
         filePart = (STRPTR)FilePart(fn->ufn_Path);
@@ -607,12 +608,12 @@ BOOL sendToFTP(STRPTR URL, struct List *portlist, ULONG flags, STRPTR pubScreenN
 
             /* send urlopen command */
 
-            if (!(cmd = expandPlaceHolders(fn->ufn_OpenURLCmd,ph,PH_COUNT_FTP)))
+            if (!(cmd = expandPlaceHolders(AROS_STRPTR_BUFFER(fn->ufn_OpenURLCmd),ph,PH_COUNT_FTP)))
                 goto done;
 
             /* wait for the port to appear */
 
-            if ((rxport = waitForRexxPort(fn->ufn_Port)))
+            if ((rxport = waitForRexxPort(AROS_STRPTR_BUFFER(fn->ufn_Port))))
                 res = sendRexxMsg(rxport,cmd);
 
             break;
@@ -690,19 +691,19 @@ BOOL sendToMailer(STRPTR URL, struct List *portlist, ULONG flags, STRPTR pubScre
         {
             tag = &address;
             offset = 7;
-            end = strchr(start+offset,'?');
+            end = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(start+offset),'?'));
         }
         else if ((!Strnicmp(start,"?subject=",9)) || (!Strnicmp(start,"&subject=",9)))
         {
             tag = &subject;
             offset = 9;
-            end = strchr(start+offset,'&');
+            end = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(start+offset),'&'));
         }
         else if ((!Strnicmp(start,"?body=",6)) || (!Strnicmp(start,"&body=",6)))
         {
             tag = &body;
             offset = 6;
-            end = strchr(start+offset,'&');
+            end = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(start+offset),'&'));
         }
 
         /* if we found some data && we even found it the first time ! */
@@ -711,23 +712,23 @@ BOOL sendToMailer(STRPTR URL, struct List *portlist, ULONG flags, STRPTR pubScre
             data=start+offset;
 
             if (end) len=end-data;
-            else len=strlen(data);
+            else len=strlen(AROS_CSTR(data));
 
             if(!(*tag = allocArbitrateVecPooled(len+1)))
               goto done;
 
-            strncpy(*tag,data,len);
+            strncpy(AROS_CHAR_BUFFER(*tag),AROS_CSTR(data),len);
             *((*tag)+len)='\0';
 
             /* decode %XX sequences in urls */
             data=*tag;
             while (data)
             {
-                if ((data=strchr(data,'%')) && (trans[(int)data[1]]!=-1) && (trans[(int)data[2]]!=-1))
+                if ((data=AROS_STRPTR_BUFFER(strchr(AROS_CSTR(data),'%'))) && (trans[(int)data[1]]!=-1) && (trans[(int)data[2]]!=-1))
                 {
                     *data=(trans[(int)data[1]]<<4)|trans[(int)data[2]];
                     data++;
-                    memmove(data,data+2,strlen(data+2)+1);
+                    memmove(data,data+2,strlen(AROS_CSTR(data+2))+1);
                 }
             }
         }
@@ -748,7 +749,8 @@ BOOL sendToMailer(STRPTR URL, struct List *portlist, ULONG flags, STRPTR pubScre
     ph[0].ph_Char = 'a'; ph[0].ph_String = address ? address : (STRPTR)"";
     ph[1].ph_Char = 's'; ph[1].ph_String = subject ? subject : (STRPTR)"";//URL;
     ph[2].ph_Char = 'b'; ph[2].ph_String = body ? body : (STRPTR)"";
-    ph[3].ph_Char = 'f'; ph[3].ph_String = fileName;
+    ph[3].ph_Char = 'f';
+    ph[3].ph_String = AROS_STRPTR_BUFFER(fileName);
     ph[4].ph_Char = 'u'; ph[4].ph_String = URL;
     ph[5].ph_Char = 'p'; ph[5].ph_String = pubScreenName ? pubScreenName : (STRPTR)"Workbench";
 
@@ -763,28 +765,28 @@ BOOL sendToMailer(STRPTR URL, struct List *portlist, ULONG flags, STRPTR pubScre
         if(isFlagSet(mn->umn_Flags, UNF_DISABLED))
             continue;
 
-        rxport = findRexxPort(portlist,mn->umn_Port);
+        rxport = findRexxPort(portlist,AROS_STRPTR_BUFFER(mn->umn_Port));
 
         if (rxport)
         {
             /* send uniconify msg */
 
             if (isFlagSet(flags, SENDTOF_SHOW) && *mn->umn_ShowCmd)
-                sendRexxMsg(rxport,mn->umn_ShowCmd);
+                sendRexxMsg(rxport,AROS_STRPTR_BUFFER(mn->umn_ShowCmd));
 
             /* send screentofront command */
 
             if (isFlagSet(flags, SENDTOF_TOFRONT) && *mn->umn_ToFrontCmd)
-                sendRexxMsg(rxport,mn->umn_ToFrontCmd);
+                sendRexxMsg(rxport,AROS_STRPTR_BUFFER(mn->umn_ToFrontCmd));
 
             /* write to temp file */
 
             if (!written && strstr(mn->umn_WriteMailCmd,"%f"))
-                written = writeToFile(fileName,body);
+                written = writeToFile(AROS_STRPTR_BUFFER(fileName),body);
 
             /* try sending writemail msg */
 
-            if (!(cmd = expandPlaceHolders(mn->umn_WriteMailCmd,ph,PH_COUNT_MAILER)))
+            if (!(cmd = expandPlaceHolders(AROS_STRPTR_BUFFER(mn->umn_WriteMailCmd),ph,PH_COUNT_MAILER)))
                 goto done;
 
             /* now split each message at the ';' and send fragments */
@@ -849,9 +851,9 @@ BOOL sendToMailer(STRPTR URL, struct List *portlist, ULONG flags, STRPTR pubScre
             startOnly = FALSE;
 
         if (!written && strstr(mn->umn_Path,"%f"))
-            written = writeToFile(fileName,body);
+            written = writeToFile(AROS_STRPTR_BUFFER(fileName),body);
 
-        if (!(cmd = expandPlaceHolders(mn->umn_Path,ph,PH_COUNT_MAILER)))
+        if (!(cmd = expandPlaceHolders(AROS_STRPTR_BUFFER(mn->umn_Path),ph,PH_COUNT_MAILER)))
             goto done;
 
         filePart = (STRPTR)FilePart(mn->umn_Path);
@@ -891,14 +893,14 @@ BOOL sendToMailer(STRPTR URL, struct List *portlist, ULONG flags, STRPTR pubScre
             /* send write mail command */
 
             if (!written && strstr(mn->umn_WriteMailCmd,"%f"))
-                /*written = */writeToFile(fileName,body);
+                /*written = */writeToFile(AROS_STRPTR_BUFFER(fileName),body);
 
-            if (!(cmd = expandPlaceHolders(mn->umn_WriteMailCmd,ph,PH_COUNT_MAILER)))
+            if (!(cmd = expandPlaceHolders(AROS_STRPTR_BUFFER(mn->umn_WriteMailCmd),ph,PH_COUNT_MAILER)))
                 goto done;
 
             /* wait for the port to appear */
 
-            if ((rxport = waitForRexxPort(mn->umn_Port)))
+            if ((rxport = waitForRexxPort(AROS_STRPTR_BUFFER(mn->umn_Port))))
             {
                 start = end = cmd;
                 while (*start)

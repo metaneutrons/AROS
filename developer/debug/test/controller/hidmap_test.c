@@ -10,6 +10,7 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <dos/dos.h>
 #include <exec/rawfmt.h>
 #include <proto/exec.h>
@@ -49,7 +50,7 @@ static void check(const char *what, LONG got, LONG expected)
     if (got != expected)
     {
         g_failures++;
-        Printf("FAIL %s: expected %ld, got %ld\n", what, expected, got);
+        Printf(AROS_CONST_STRPTR("FAIL %s: expected %ld, got %ld\n"), what, expected, got);
     }
 }
 
@@ -92,7 +93,7 @@ static void test_ds4(void)
     static const UBYTE report[] = { 0x80, 0x80, 0xFF, 0x00, 0x22, 0x01, 0x00, 0x40, 0xC0 };
     ULONG n;
 
-    Printf("ds4:\n");
+    Printf(AROS_CONST_STRPTR("ds4:\n"));
     n = hidctrl_Build(ds4_items, sizeof(ds4_items) / sizeof(ds4_items[0]), t);
     check("ds4 mapped controls", n, 21);
     check("ds4 root", t->hct_RootUsage, HIDCTRL_COLL_GAMEPAD);
@@ -144,7 +145,7 @@ static void test_generic(void)
     struct pHidd_Controller_RawReport r;
     static const UBYTE report[] = { 0x7F, 0x7F, 0xFF, 0x03 };
 
-    Printf("generic:\n");
+    Printf(AROS_CONST_STRPTR("generic:\n"));
     check("generic mapped", hidctrl_Build(generic_items, sizeof(generic_items) / sizeof(generic_items[0]), t), 12);
     check("generic root", t->hct_RootUsage, HIDCTRL_COLL_JOYSTICK);
     check("generic buttons", t->hct_Buttons, 10);
@@ -179,7 +180,7 @@ static void test_composite(void)
     static const UBYTE report2[] = { 0x00, 0x80, 0xFF, 0x7F, 0x02, 0xC0, 0x00 };
     ULONG i, ncontrols = 0;
 
-    Printf("composite:\n");
+    Printf(AROS_CONST_STRPTR("composite:\n"));
     check("composite mapped", hidctrl_Build(composite_items, sizeof(composite_items) / sizeof(composite_items[0]), t), 5);
     check("composite buttons (gap filled)", t->hct_Buttons, 3);
     check("composite axes", t->hct_Axes, 3);
@@ -207,7 +208,7 @@ static void test_keyboard(void)
 {
     struct HidCtrlTable *t = AllocVec(sizeof(struct HidCtrlTable), MEMF_CLEAR);
 
-    Printf("keyboard:\n");
+    Printf(AROS_CONST_STRPTR("keyboard:\n"));
     check("keyboard root", hidctrl_FindRoot(keyboard_items, 2), 0);
     check("keyboard mapped", hidctrl_Build(keyboard_items, 2, t), 0);
     FreeVec(t);
@@ -223,7 +224,7 @@ static void test_extract(void)
     static const UBYTE b3[] = { 0xF8, 0x1F, 0x00 };
     LONG v = 0;
 
-    Printf("extract:\n");
+    Printf(AROS_CONST_STRPTR("extract:\n"));
     check("extract s16", hidctrl_Extract(&s16, b1, 3, &v), TRUE); check("extract s16 value", v, -32768);
     check("extract u12", hidctrl_Extract(&u12, b2, 3, &v), TRUE); check("extract u12 value", v, 4095);
     check("extract s10", hidctrl_Extract(&s10, b3, 3, &v), TRUE); check("extract s10 value", v, -1);
@@ -232,7 +233,7 @@ static void test_extract(void)
 
 int main(void)
 {
-    IPTR args[1] = { 0 };
+    SIPTR args[1] = { 0 };
     struct RDArgs *rda = ReadArgs("SERIAL/S", args, NULL);
 
     g_serial = args[0] ? TRUE : FALSE;
@@ -243,7 +244,7 @@ int main(void)
     test_keyboard();
     test_extract();
 
-    Printf("hidmap_test: %lu check(s), %lu failure(s)\n", g_checks, g_failures);
+    Printf(AROS_CONST_STRPTR("hidmap_test: %lu check(s), %lu failure(s)\n"), g_checks, g_failures);
     if (rda)
         FreeArgs(rda);
     return g_failures ? RETURN_ERROR : RETURN_OK;

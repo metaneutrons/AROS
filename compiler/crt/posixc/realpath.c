@@ -1,9 +1,10 @@
 /*
-    Copyright (C) 1995-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #define DEBUG 1
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <errno.h>
 #include <fcntl.h>
@@ -233,7 +234,7 @@ __realpath_ados(const char *path, char *resolved_path)
         errno = __stdc_ioerr2errno(IoErr());
         return NULL;
     }
-    if (!NameFromLock(lock, resolved_path, PATH_MAX)) {
+    if (!NameFromLock(lock, AROS_STRPTR_BUFFER(resolved_path), PATH_MAX)) {
         errno = __stdc_ioerr2errno(IoErr());
         UnLock(lock);
         return NULL;

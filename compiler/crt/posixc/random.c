@@ -465,7 +465,7 @@ setstate(char *arg_state)
 		return (NULL);
 	char *ostate = (char *)(&rs->rst_state[-1]);
 
-	if (type != TYPE_0 && rear >= degrees[type])
+	if (type != TYPE_0 && rear >= (unsigned int)(degrees[type]))
 		return (NULL);
 	if (rs->rst_type == TYPE_0)
 		rs->rst_state[-1] = rs->rst_type;

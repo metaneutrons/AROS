@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2018-2019, The AROS Development Team.
+    Copyright (C) 2018-2026, The AROS Development Team.
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #define __STORAGE_NOLIBBASE__
 
@@ -45,9 +46,9 @@ extern OOP_AttrBase HiddAHCIUnitAB;
 
 struct MUI_CustomClass *DevicePage_CLASS;
 
-CONST_STRPTR ahcienumfunc_name = "AHCIBusEnum.Func";
-CONST_STRPTR devicepageclass_name = "DevicePage.Class";
-CONST_STRPTR genericwindowclass_name = "GenericWindow.Class";
+CONST_STRPTR ahcienumfunc_name = AROS_CONST_STRPTR("AHCIBusEnum.Func");
+CONST_STRPTR devicepageclass_name = AROS_CONST_STRPTR("DevicePage.Class");
+CONST_STRPTR genericwindowclass_name = AROS_CONST_STRPTR("GenericWindow.Class");
 
 AROS_UFH3S(BOOL, ahciunitenumFunc,
     AROS_UFHA(struct Hook *, h,  A0),
@@ -76,7 +77,7 @@ AROS_UFH3S(BOOL, ahciunitenumFunc,
     if (!unit)
         return TRUE;
 
-    AhciBase = GetBase("AHCI.Module");
+    AhciBase = GetBase(AROS_CONST_STRPTR("AHCI.Module"));
     msg.winClass = AhciBase->seab_AHCIUnitWindowCLASS;
     SysexpBase->GlobalCount++;
 
@@ -108,7 +109,7 @@ void AHCIStartup(struct SysexpBase *SysexpBase)
     struct SysexpAHCIBase *AhciBase;
     D(bug("[ahci.sysexp] %s(%p)\n", __func__, SysexpBase));
 
-    StorageBase = GetBase("Storage.Module");
+    StorageBase = GetBase(AROS_CONST_STRPTR("Storage.Module"));
     D(bug("[ahci.sysexp] %s: StorageBase @ %p\n", __func__, StorageBase));
     if (!StorageBase)
     {
@@ -117,7 +118,7 @@ void AHCIStartup(struct SysexpBase *SysexpBase)
             "AHCI enumerator requires `storage.sysexp'.", NULL
         );
     }
-    AhciBase = GetBase("AHCI.Module");
+    AhciBase = GetBase(AROS_CONST_STRPTR("AHCI.Module"));
     D(bug("[ahci.sysexp] %s: AhciBase @ %p\n", __func__, AhciBase));
 
     privatehookdata.ed_sysexpbase = SysexpBase;

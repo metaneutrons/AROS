@@ -35,6 +35,7 @@ MA 02111-1307, USA.
 #endif
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/expansion.h>
 #include <proto/utility.h>
 #include <proto/dos.h>
@@ -340,7 +341,7 @@ struct DevData *DevInit(REG(d0, ULONG num), REG(a0, void *seglist),
       sizeof(struct DevData), 0))
       {
         dd->dd_Lib.lib_Node.ln_Type = NT_DEVICE;
-        dd->dd_Lib.lib_Node.ln_Name = (TEXT *)romtag.rt_Name;
+        dd->dd_Lib.lib_Node.ln_Name = AROS_CHAR_BUFFER((TEXT *)romtag.rt_Name);
         dd->dd_Lib.lib_Flags = LIBF_CHANGED | LIBF_SUMUSED;
         dd->dd_Lib.lib_Version = DEV_VERSION;
         dd->dd_Lib.lib_Revision = DEV_REVISION;
@@ -860,7 +861,7 @@ struct UnitData *InitializeUnit(struct DevData *dd, LONG unit)
             ud->ud_PrometheusBase = dd->dd_PrometheusBase;
             ud->ud_DOSBase = dd->dd_DOSBase;
             ud->ud_TimerBase = dd->dd_TimerBase;
-            strcpy(ud->ud_Name, "prm-rtl8029.device (x)");
+            strcpy(AROS_CHAR_BUFFER(ud->ud_Name), "prm-rtl8029.device (x)");
             ud->ud_Name[20] = '0' + unit;
             ud->ud_RxQueue.mlh_Head = (struct MinNode*)&ud->ud_RxQueue.mlh_Tail;
             ud->ud_RxQueue.mlh_Tail = NULL;
@@ -1184,7 +1185,7 @@ LONG InstallInterrupt(struct UnitData *ud)
     if (intr = AllocMem(sizeof(struct Interrupt), MEMF_PUBLIC | MEMF_CLEAR))
       {
         intr->is_Node.ln_Type = NT_INTERRUPT;
-        intr->is_Node.ln_Name = ud->ud_Name;
+        intr->is_Node.ln_Name = AROS_CHAR_BUFFER(ud->ud_Name);
         intr->is_Data = ud;
         intr->is_Code = (APTR)IntCode;
         Prm_AddIntServer(ud->ud_Board, intr);

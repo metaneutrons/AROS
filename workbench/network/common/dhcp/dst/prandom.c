@@ -258,7 +258,7 @@ do_ls(dst_work *work)
 	else if (i==1) /* if starting a new round cut what we accept */
 		d_round += (tv.tv_sec - d_round)/2;
 
-	if (buf.st_atime < d_round) 
+	if ((unsigned long)buf.st_atime < d_round)
 		return (0);
 
 	EREPORT(("do_ls i %d filled %4d in_temp %4d\n",
@@ -378,7 +378,7 @@ digest_file(dst_work *work)
 	}
 	if (access(name, R_OK) || stat(name, &st))
 		return (0); /* no such file or not allowed to read it */
-	if (strncmp(name, "/proc/", 6) && st.st_mtime < f_round)  
+	if (strncmp(name, "/proc/", 6) && (unsigned long)st.st_mtime < f_round)
 		return(0); /* file has not changed recently enough */
 	if (dst_sign_data(SIG_MODE_INIT, work->file_digest, &ctx, 
 			  NULL, 0, NULL, 0)) {
@@ -455,13 +455,13 @@ do_hash(dst_work *work, prand_hash *hash, const u_char *input, unsigned size)
 		tmp_size = size / hash->step + 2;
 		abuf = tp = malloc(tmp_size);
 		tmp = tp;
-		for (cnt = 0, i = hash->curr; i < size; i += hash->step, cnt++)
+		for (cnt = 0, i = hash->curr; (unsigned int)i < size; i += hash->step, cnt++)
 			*(tp++) = input[i];
 		/* calcutate the starting point in the next input set */
 		hash->curr = (hash->step - (i - size)) % hash->step;
 	}
 	/* digest the data in block sizes */
-	for (n = 0; n < cnt; n += needed) {
+	for (n = 0; (unsigned int)n < cnt; n += needed) {
 		avail = (cnt - n);
 		needed = hash->block - hash->digested;
 		dig = (avail < needed) ? avail : needed;
@@ -519,8 +519,8 @@ get_hmac_key(int step, int block)
 {
 
 	u_char *buff;
-	int temp = 0, n = 0;
-	unsigned size = 70;
+	int temp;
+	unsigned n = 0, size = 70;
 	DST_KEY *new_key = NULL;
 	prand_hash *new = NULL;
 
@@ -684,8 +684,8 @@ own_random(dst_work *work)
 int
 dst_s_random(u_char *output, unsigned size)
 {
-	int n = 0, i;
-	unsigned s;
+	int i;
+	unsigned n, s;
 	static u_char old_unused[DST_HASH_SIZE * DST_NUM_HASHES];
 	static unsigned unused = 0;
 
@@ -711,7 +711,7 @@ dst_s_random(u_char *output, unsigned size)
 			memcpy(output, old_unused, need);
 			n += need;
 			unused -= need;
-			memcpy(old_unused, &old_unused[need], unused);
+			memmove(old_unused, &old_unused[need], unused);
 		}
 	}
 	/*
@@ -824,7 +824,7 @@ dst_s_semi_random(u_char *output, unsigned size)
 		cnt = 0;
 	}
 /* if old data around use it first */
-	if (semi_loc < hb_size) {
+	if ((unsigned int)semi_loc < hb_size) {
 		if (size <= hb_size - semi_loc) {	/* need less */
 			memcpy(output, &semi_old[semi_loc], size);
 			semi_loc += size;

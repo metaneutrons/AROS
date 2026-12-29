@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2009-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 2009-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <libraries/muiscreen.h>
@@ -74,7 +74,7 @@
 
         int def_pens[] = { 0, 1, 1, 2, 1, 3, 1, 0, 2, 1, 2, 1 };
         int i;
-        for(i = 0; i < sizeof(def_pens)/sizeof(def_pens[0]); i++)
+        for(i = 0; i < (long long)(sizeof(def_pens)/sizeof(def_pens[0])); i++)
         {
             psd->SystemPens[i] = def_pens[i];
         }

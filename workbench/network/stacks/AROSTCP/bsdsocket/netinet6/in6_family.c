@@ -183,7 +183,7 @@ in6_tpoutput(struct mbuf *m, struct inpcb *inp, const void *laddr, const void *f
         m->m_len += sizeof(struct ip6_hdr);
         m->m_pkthdr.len += sizeof(struct ip6_hdr);
     } else {
-        M_PREPEND(m, sizeof(struct ip6_hdr), M_DONTWAIT);
+        M_PREPEND(m, (int)(sizeof(struct ip6_hdr)), M_DONTWAIT);
         if(m == NULL)
             return (ENOBUFS);
         /*
@@ -191,7 +191,7 @@ in6_tpoutput(struct mbuf *m, struct inpcb *inp, const void *laddr, const void *f
          * leaving the transport header in the following mbuf. Pull up as far
          * as the checksum field, so the store below lands on it.
          */
-        if(m->m_len < sizeof(struct ip6_hdr) + cksumoff + sizeof(u_int16_t) &&
+        if(m->m_len < (int)(sizeof(struct ip6_hdr) + cksumoff + sizeof(u_int16_t)) &&
                 (m = m_pullup(m, sizeof(struct ip6_hdr) + cksumoff + sizeof(u_int16_t))) == NULL)
             return (ENOBUFS);
     }

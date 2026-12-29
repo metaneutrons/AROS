@@ -13,6 +13,7 @@
  */
 
 #include "smbfs.h"
+#include <aros/text.h>
 
 /*****************************************************************************/
 
@@ -156,7 +157,7 @@ smba_connect (smba_connect_parameters_t * p, unsigned int ip_addr, int use_E, ch
 	}
 
 	strlcpy (data.service, p->service, sizeof(data.service));
-	StringToUpper (data.service);
+	StringToUpper (AROS_STRPTR_BUFFER(data.service));
 	strlcpy (data.username, p->username, sizeof(data.username));
 	strlcpy (data.password, p->password, sizeof(data.password));
 
@@ -187,7 +188,7 @@ smba_connect (smba_connect_parameters_t * p, unsigned int ip_addr, int use_E, ch
 		strlcpy (data.server_name, p->server_ipname, sizeof(data.server_name));
 	}
 
-	StringToUpper (data.server_name);
+	StringToUpper (AROS_STRPTR_BUFFER(data.server_name));
 
 	if (data.client_name[0] == '\0')
 	{
@@ -199,7 +200,7 @@ smba_connect (smba_connect_parameters_t * p, unsigned int ip_addr, int use_E, ch
 		}
 
 		strlcpy (data.client_name, hostname, sizeof(data.client_name));
-		StringToUpper (data.client_name);
+		StringToUpper (AROS_STRPTR_BUFFER(data.client_name));
 	}
 
 	res->server.mount_data = data;
@@ -440,7 +441,7 @@ smba_read (smba_file_t * f, char *data, long len, long offset)
 	{
 		SHOWVALUE(f->server->server.max_buffer_size);
 
-		if(len <= f->server->server.max_raw_size)
+		if((unsigned long)len <= f->server->server.max_raw_size)
 		{
 			result = smb_proc_read_raw (&f->server->server, &f->dirent, offset, len, data);
 			if(result > 0)
@@ -457,7 +458,7 @@ smba_read (smba_file_t * f, char *data, long len, long offset)
 
 			do
 			{
-				n = min(len,f->server->server.max_raw_size);
+				n = min((dword)len,f->server->server.max_raw_size);
 
 				result = smb_proc_read_raw (&f->server->server, &f->dirent, offset, n, data);
 				if(result <= 0)
@@ -654,7 +655,7 @@ smba_write (smba_file_t * f, char *data, long len, long offset)
 	 * at writing some data. Hence we update the cached file
 	 * size here.
 	 */
-	if (offset + num_bytes_written > f->dirent.size)
+	if ((unsigned long)(offset + num_bytes_written) > f->dirent.size)
 		f->dirent.size = offset + num_bytes_written;
 
 	return result;
@@ -1008,7 +1009,7 @@ invalidate_dircache (struct smba_server * server, char * path)
 	else
 		SHOWMSG("-- directory cache is empty --");
 
-	if(path == NULL || (dircache->cache_for != NULL && CompareNames(other_path,dircache->cache_for->dirent.complete_path) == SAME))
+	if(path == NULL || (dircache->cache_for != NULL && CompareNames(AROS_STRPTR_BUFFER(other_path),AROS_STRPTR_BUFFER(dircache->cache_for->dirent.complete_path)) == SAME))
 	{
 		SHOWMSG("clearing directory cache");
 
@@ -1140,7 +1141,7 @@ close_path (smba_server_t * s, char *path)
 	     p->node.mln_Succ != NULL;
 	     p = (smba_file_t *)p->node.mln_Succ)
 	{
-		if (p->is_valid && CompareNames(p->dirent.complete_path, path) == SAME)
+		if (p->is_valid && CompareNames(AROS_STRPTR_BUFFER(p->dirent.complete_path), AROS_STRPTR_BUFFER(path)) == SAME)
 		{
 			if (p->dirent.opened)
 				smb_proc_close (&s->server, p->dirent.fileid, p->dirent.mtime);
@@ -1500,7 +1501,7 @@ smba_start(char * service,char *opt_workgroup,char *opt_username,char *opt_passw
 	}
 
 	strlcpy(username,opt_username,sizeof(username));
-	StringToUpper(username);
+	StringToUpper(AROS_STRPTR_BUFFER(username));
 
 	if (strlen(opt_workgroup) > 15)
 	{
@@ -1510,7 +1511,7 @@ smba_start(char * service,char *opt_workgroup,char *opt_username,char *opt_passw
 	}
 
 	strlcpy (workgroup, opt_workgroup, sizeof(workgroup));
-	StringToUpper (workgroup);
+	StringToUpper (AROS_STRPTR_BUFFER(workgroup));
 
 	if(opt_servername != NULL)
 	{

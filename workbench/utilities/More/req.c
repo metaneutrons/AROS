@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 1995-2003, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <exec/memory.h>
+#include <aros/text.h>
 #include <dos/dos.h>
 #include <intuition/intuition.h>
 #include <intuition/imageclass.h>
@@ -57,7 +58,7 @@ static struct RastPort  temprp;
 static struct Window    *gotowin, *findwin;
 static struct Gadget    *gotogad, *findgad, *gad, *gotogadlist, *findgadlist;
 static struct NewGadget ng;
-static WORD             fontwidth, fontheight;
+static WORD             fontheight;
 
 static char             searchtext[256];
 
@@ -65,7 +66,6 @@ static char             searchtext[256];
 
 static BOOL Init(void)
 {
-    fontwidth = dri->dri_Font->tf_XSize;
     fontheight = dri->dri_Font->tf_YSize;
 
     InitRastPort(&temprp);
@@ -106,8 +106,8 @@ void Make_Goto_Requester(void)
                 gadheight * 2 +
                 GAD_SPACING_Y;
 
-    gadwidth = TextLength(&temprp, MSG(MSG_OK), strlen(MSG(MSG_OK)));
-    w = TextLength(&temprp, MSG(MSG_CANCEL), strlen(MSG(MSG_CANCEL)));
+    gadwidth = TextLength(&temprp, MSG(MSG_OK), strlen(AROS_CSTR(MSG(MSG_OK))));
+    w = TextLength(&temprp, MSG(MSG_CANCEL), strlen(AROS_CSTR(MSG(MSG_CANCEL))));
     if (w > gadwidth) gadwidth = w;
 
     gadwidth += GAD_EXTRA_WIDTH;
@@ -278,8 +278,8 @@ void Make_Find_Requester(void)
                 gadheight * 2 +
                 GAD_SPACING_Y;
 
-    gadwidth = TextLength(&temprp, MSG(MSG_OK), strlen(MSG(MSG_OK)));
-    w = TextLength(&temprp, MSG(MSG_CANCEL), strlen(MSG(MSG_CANCEL)));
+    gadwidth = TextLength(&temprp, MSG(MSG_OK), strlen(AROS_CSTR(MSG(MSG_OK))));
+    w = TextLength(&temprp, MSG(MSG_CANCEL), strlen(AROS_CSTR(MSG(MSG_CANCEL))));
     if (w > gadwidth) gadwidth = w;
 
     gadwidth += GAD_EXTRA_WIDTH;

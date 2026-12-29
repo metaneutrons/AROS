@@ -68,6 +68,7 @@
 //#define DEBUG 1
 
 #include <aros/debug.h>
+#include <aros/text.h>
 #include <datatypes/datatypes.h>
 #include <datatypes/pictureclass.h>
 #include <intuition/classes.h>
@@ -161,7 +162,7 @@ static LONG CaptureScreenToFile(CONST_STRPTR screenname, CONST_STRPTR filename,
         GetDTAttrs(image, PDTA_BitMapHeader, (IPTR)&bmhd, TAG_DONE);
         if (bmhd)
         {
-            ULONG y;
+            LONG y;
             struct pdtBlitPixelArray dtb;
 
             dtb.MethodID = PDTM_WRITEPIXELARRAY;
@@ -288,7 +289,7 @@ AROS_UFH3(void, select_function,
 
     ULONG active = XGET(object, MUIA_List_Active);
 
-    if (active != MUIV_List_Active_Off)
+    if (active != (ULONG)MUIV_List_Active_Off)
     {
         struct PubScreenNode *psn;
         struct Screen *screen;
@@ -297,7 +298,7 @@ AROS_UFH3(void, select_function,
         DoMethod(object, MUIM_List_GetEntry, active, (IPTR)&psn);
         screen=psn->psn_Screen;
 
-        snprintf(buff, sizeof(buff)-1, _(MSG_SCREEN_PARM),
+        snprintf(buff, sizeof(buff)-1, AROS_CSTR(_(MSG_SCREEN_PARM)),
             screen->Width, screen->Height, GetBitMapAttr(screen->RastPort.BitMap,BMA_DEPTH));
         set(Size, MUIA_Text_Contents, buff);
         set(Title, MUIA_Text_Contents, screen->Title);
@@ -374,7 +375,7 @@ AROS_UFH3(void, grab_function,
                 GetDTAttrs(DTImage, PDTA_BitMapHeader, (IPTR)&bmhd, TAG_DONE);
                 if (bmhd)
                 {
-                    ULONG y;
+                    LONG y;
                     struct pdtBlitPixelArray dtb;
                     dtb.MethodID = PDTM_WRITEPIXELARRAY;
                     dtb.pbpa_PixelData = dst;
@@ -440,14 +441,14 @@ AROS_UFH3(void, save_function,
     filename = (UBYTE*)XGET(FilenameString, MUIA_String_Contents);
 
     // Does file or icon already exist?
-    infofilename = AllocVec(strlen(filename) + 6, MEMF_ANY);
+    infofilename = AllocVec(strlen(AROS_CSTR(filename)) + 6, MEMF_ANY);
     if ( infofilename == NULL )
     {
         MUI_Request(app, MainWindow, 0, _(MSG_ERROR_TITLE), _(MSG_GAD_OK), _(MSG_NORAM), NULL);
         return;
     }
-    strcpy(infofilename, filename);
-    strcat(infofilename, ".info");
+    strcpy(AROS_CHAR_BUFFER(infofilename), AROS_CSTR(filename));
+    strcat(AROS_CHAR_BUFFER(infofilename), ".info");
 
     oldfile = Open(filename, MODE_OLDFILE);
     oldinfofile = Open(infofilename, MODE_OLDFILE);
@@ -625,12 +626,12 @@ int main(int argc, char **argv)
 
     if (argc)
     {
-        IPTR args[ARG_COUNT] = { 0 };
-        struct RDArgs *rda = ReadArgs(ARG_TEMPLATE, args, NULL);
+        SIPTR args[ARG_COUNT] = { 0 };
+        struct RDArgs *rda = ReadArgs(AROS_CONST_STRPTR(ARG_TEMPLATE), args, NULL);
 
         if (!rda)
         {
-            PrintFault(IoErr(), APPNAME);
+            PrintFault(IoErr(), AROS_CONST_STRPTR(APPNAME));
             return RETURN_FAIL;
         }
 
@@ -647,18 +648,18 @@ int main(int argc, char **argv)
         {
             /* Capturing without the GUI needs a file name */
             FreeArgs(rda);
-            PrintFault(ERROR_REQUIRED_ARG_MISSING, APPNAME);
+            PrintFault(ERROR_REQUIRED_ARG_MISSING, AROS_CONST_STRPTR(APPNAME));
             return RETURN_FAIL;
         }
         FreeArgs(rda);
 
-        cxname=argv[0];
+        cxname=AROS_STRPTR_BUFFER(argv[0]);
     }
     else
     {
         wbstartup = (struct WBStartup *)argv;
         wb_arg    = wbstartup->sm_ArgList;
-        cxname    = wb_arg->wa_Name;
+        cxname    = AROS_STRPTR_BUFFER(wb_arg->wa_Name);
     }
     disko = GetDiskObject(cxname);
 

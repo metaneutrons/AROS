@@ -212,7 +212,7 @@ static void NotifyGun(Object * obj, struct MUI_PaletteData *data, LONG gun)
         { MUIA_NoNotify, TRUE},
         { 0, 0},
         { MUIA_Coloradjust_RGB, 0},
-        { TAG_DONE}
+        { TAG_DONE, 0 }
     };
 
     tags[1].ti_Tag = guntotag[gun];
@@ -236,7 +236,7 @@ static LONG setcolor_func(struct Hook *hook, APTR * obj, struct MUIP_PalNotifyMs
     ULONG gun = msg->palGun;
 
     LONG entrie = XGET(data->list, MUIA_List_Active);
-    if ((entrie < 0) || (entrie >= data->numentries))
+    if ((entrie < 0) || ((unsigned int)entrie >= data->numentries))
         return 0;
     if (mode == 1)
     {
@@ -282,7 +282,6 @@ IPTR Palette__OM_NEW(struct IClass * cl, Object * obj, struct opSet * msg)
     //struct TagItem                  *tag, *tags;
     struct MUI_Palette_Entry *e;
     Object *list, *coloradjust;
-    int i;
 
     obj = (Object *) DoSuperNewTags(cl, obj, NULL,
         GroupFrame,
@@ -334,7 +333,7 @@ IPTR Palette__OM_NEW(struct IClass * cl, Object * obj, struct opSet * msg)
 
     if (data->numentries > 0)
     {
-        for (i = 0; i < data->numentries; i++)
+        for (unsigned int i = 0; i < data->numentries; i++)
             DoMethod(data->list, MUIM_List_InsertSingle, &data->entries[i],
                 MUIV_List_Insert_Bottom);
 

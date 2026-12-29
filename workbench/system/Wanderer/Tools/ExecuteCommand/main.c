@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 2003-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 2003-2026, The AROS Development Team. All rights reserved.
 */
 
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/alib.h>
 #include <proto/intuition.h>
@@ -52,7 +53,7 @@ int main(int argc, char **argv)
         if (startup->sm_NumArgs > 1)
         {
             parent  = startup->sm_ArgList[1].wa_Lock;
-            initial = startup->sm_ArgList[1].wa_Name;
+            initial = AROS_STRPTR_BUFFER(startup->sm_ArgList[1].wa_Name);
         }
     }
             

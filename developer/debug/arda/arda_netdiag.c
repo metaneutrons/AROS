@@ -17,6 +17,7 @@
 */
 
 #include "arda.h"
+#include <aros/text.h>
 
 /* Enable the Roadshow-style extensions of bsdsocket.library's headers. */
 #define BSDSOCKET_ROADSHOW_ROUTING
@@ -322,7 +323,7 @@ static void cmd_net_interfaces(struct Arda *a)
                 { IFQ_State,           (IPTR)&state   },
                 { TAG_DONE,            0              }
             };
-            QueryInterfaceTagList(ifs[i].name, tags);
+            QueryInterfaceTagList(AROS_STRPTR_BUFFER(ifs[i].name), tags);
         }
 
         fmt_flags(flags, if_flags, flagnames, sizeof(flagnames));
@@ -490,7 +491,7 @@ static BOOL sysctl_stats(int proto, int id, void *buf, LONG len, LONG *got)
     return err == 0;
 }
 
-#define STAT(prefix, field, name) arda_resp_line(r, prefix "_" name "=%lu", (unsigned long)(field))
+#define STAT(prefix, field, name) arda_resp_line(r, prefix "_" name "=%lu", (unsigned long)field)
 
 static void cmd_net_stats(struct Arda *a, const char *which)
 {
@@ -512,7 +513,7 @@ static void cmd_net_stats(struct Arda *a, const char *which)
         }
     }
 
-    MiamiBase = OpenLibrary("miami.library", 0);
+    MiamiBase = OpenLibrary(AROS_CONST_STRPTR("miami.library"), 0);
     if (!MiamiBase)
     {
         arda_resp_err(r, 501, "miami.library not available: the stack's sysctl MIB is needed for statistics");
@@ -593,7 +594,7 @@ static void cmd_net_status(struct Arda *a)
     arda_resp_begin(r);
     arda_resp_line(r, "BSDSOCKET_VERSION=%u.%u", SocketBase->lib_Version, SocketBase->lib_Revision);
     SocketBaseTags(SBTM_GETREF(SBTC_RELEASESTRPTR), (IPTR)&release, TAG_DONE);
-    arda_safe_str(buf, sizeof(buf), release);
+    arda_safe_str(buf, sizeof(buf), AROS_CSTR(release));
     arda_resp_line(r, "STACK_RELEASE=%s", buf);
 
     buf[0] = '\0';
@@ -604,7 +605,7 @@ static void cmd_net_status(struct Arda *a)
         arda_resp_line(r, "HOSTNAME=%s", h);
     }
     buf[0] = '\0';
-    if (GetDefaultDomainName(buf, sizeof(buf)) && buf[0])
+    if (GetDefaultDomainName(AROS_STRPTR_BUFFER(buf), sizeof(buf)) && buf[0])
     {
         char d[128];
         arda_safe_str(d, sizeof(d), buf);
@@ -630,7 +631,7 @@ static void cmd_net_status(struct Arda *a)
              dn->dnsn_MinNode.mln_Succ; dn = (struct DomainNameServerNode *)dn->dnsn_MinNode.mln_Succ)
         {
             char addr[64];
-            arda_safe_str(addr, sizeof(addr), dn->dnsn_Address);
+            arda_safe_str(addr, sizeof(addr), AROS_CSTR(dn->dnsn_Address));
             arda_resp_line(r, "DNS=%s USECOUNT=%ld", addr, (long)dn->dnsn_UseCount);
             count++;
         }
@@ -640,7 +641,7 @@ static void cmd_net_status(struct Arda *a)
     else
         arda_resp_line(r, "DNS_COUNT=unavailable");
 
-    miami = OpenLibrary("miami.library", 0);
+    miami = OpenLibrary(AROS_CONST_STRPTR("miami.library"), 0);
     arda_resp_line(r, "STATS=%s", miami ? "available" : "unavailable");
     if (miami)
         CloseLibrary(miami);

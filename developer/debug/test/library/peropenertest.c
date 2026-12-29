@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2008-2009, The AROS Development Team. All rights reserved.
+    Copyright (C) 2008-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/peropener.h>
 #include <proto/pertask.h>
@@ -61,7 +62,7 @@ void testperopener_stack()
 
     /* Check .unusedlibbase option with base1 */
     if (PeropenerNoLib() != 1)
-        Printf("Error calling PeropenerNoLib()\n");
+        Printf(AROS_CONST_STRPTR("Error calling PeropenerNoLib()\n"));
 
     /* Set value for base2 */
     PeropenerBase = base2;
@@ -69,7 +70,7 @@ void testperopener_stack()
 
     /* Check .function option with base2 */
     if (PeropenerNameChange() != 1)
-        Printf("Error calling PeropenerNameChange()\n");
+        Printf(AROS_CONST_STRPTR("Error calling PeropenerNameChange()\n"));
 
     /* Check value for base2 */
     Printf((STRPTR)"Checking value for base2: 2 == %ld %s\n",
@@ -110,7 +111,7 @@ int main (int argc, char ** argv)
     if (seglist != (BPTR)NULL)
     {
         SetProgramName("peropenertest_child");
-        RunCommand(seglist, 10*1024, "\n", 1);
+        RunCommand(seglist, 10*1024, ((UBYTE[]){"\n"}), 1);
         UnLoadSeg(seglist);
     }
     else

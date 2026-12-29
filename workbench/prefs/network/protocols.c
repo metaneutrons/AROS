@@ -10,6 +10,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <libraries/mui.h>
 #include <intuition/classes.h>
 #include <proto/exec.h>
@@ -82,7 +83,7 @@ AROS_UFH3S(LONG, protoDisplayFunc,
             if (ph->ph_Node.ln_Name)
                 strlcpy(famBuf, ph->ph_Node.ln_Name, sizeof(famBuf));
             if (ph->ph_Display)
-                ph->ph_Display(entry, addrBuf, sizeof(addrBuf));
+                ph->ph_Display(entry, AROS_STRPTR_BUFFER(addrBuf), sizeof(addrBuf));
         }
 
         *array++ = famBuf;
@@ -91,8 +92,9 @@ AROS_UFH3S(LONG, protoDisplayFunc,
     else
     {
         /* Column header row */
-        *array++ = (STRPTR)"Protocol";
-        *array   = (STRPTR)_(MSG_IP);
+        static char protocolLabel[] = "Protocol";
+        *array++ = protocolLabel;
+        *array   = AROS_CHAR_BUFFER((STRPTR)_(MSG_IP));
     }
 
     return 0;

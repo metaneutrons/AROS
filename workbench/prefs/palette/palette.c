@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 2020-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <aros/debug.h>
@@ -112,7 +112,7 @@ static void NotifyGun(Object * self, struct PEPalette_DATA *data, LONG gun)
         { MUIA_NoNotify, TRUE},
         { 0, 0},
         { MUIA_Coloradjust_RGB, 0},
-        { TAG_DONE}
+        { TAG_DONE, 0 }
     };
 
     tags[1].ti_Tag = guntotag[gun];
@@ -129,7 +129,7 @@ static LONG setcolor_func(struct Hook *hook, APTR * self, struct MUIP_PalNotifyM
     ULONG val = msg->palVal;
 
     LONG entry = XGET(data->list, MUIA_List_Active);
-    if ((entry < 0) || (entry >= data->numentries))
+    if ((entry < 0) || ((unsigned int)entry >= data->numentries))
         return 0;
     if (mode == 1)
     {
@@ -261,7 +261,7 @@ static LONG setcolor_func(struct Hook *hook, APTR * self, struct MUIP_PalNotifyM
 
 VOID initPenMap(ULONG *penmap, ULONG size)
 {
-    int i;
+    unsigned int i;
     for (i = 0; i < size; i ++)
     {
         if (i == 5)
@@ -361,7 +361,7 @@ IPTR PEPalette__OM_NEW(Class *CLASS, Object *self, struct opSet * msg)
         initPenMap(data->penmap4, 4);
         initPenMap(data->penmap8, 8);
 
-        for (i = 0; (i < data->numentries) && (data->entries[i].mpe_ID != MUIV_Palette_Entry_End); i++)
+        for (i = 0; ((unsigned int)i < data->numentries) && (data->entries[i].mpe_ID != MUIV_Palette_Entry_End); i++)
         {
             DoMethod(data->list, MUIM_List_InsertSingle, &data->entries[i],
                 MUIV_List_Insert_Bottom);
@@ -410,7 +410,7 @@ IPTR PEPalette__OM_SET(Class *CLASS, Object *self, struct opSet * msg)
 
                 /* now update the "current" selection */
                 entry = XGET(data->list, MUIA_List_Active);
-                if ((entry >= 0) && (entry < data->numentries))
+                if ((entry >= 0) && ((unsigned int)entry < data->numentries))
                 {
                     data->rgb[0] = data->entries[data->penmap[entry]].mpe_Red;
                     data->rgb[1] = data->entries[data->penmap[entry]].mpe_Green;
@@ -516,7 +516,7 @@ IPTR PEPalette__MUIM_Setup
 
     /* create the clut colorfield objects ...*/
     active = XGET(data->list, MUIA_List_Active);
-    if ((active < 0) || (active >= data->numentries))
+    if ((active < 0) || ((unsigned int)active >= data->numentries))
         active = 0;
 
     D(bug("[PaletteEditor:Palette] %s: creating clut cf objects ... (active = %d)\n", __func__, active);)

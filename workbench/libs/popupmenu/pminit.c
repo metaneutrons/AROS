@@ -8,6 +8,7 @@
 #define INIT 1
 
 #include "pmpriv.h"
+#include <aros/text.h>
 
 
 //
@@ -85,7 +86,7 @@ BOOL __asm __saveds OpenLibs(register __a6 struct PopupMenuBase *l)
 							if((MemPool = CreatePool(MEMF_ANY, 10240L, 10240L))) {
 						#endif
 
-								PM_Prefs_Load(PMP_PATH);
+								PM_Prefs_Load(AROS_STRPTR_BUFFER(PMP_PATH));
 
 								return TRUE;
 							}

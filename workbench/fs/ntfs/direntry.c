@@ -10,6 +10,10 @@
  */
 
 #include <aros/macros.h>
+#include <aros/text.h>
+
+static UBYTE textIndx[] = "INDX";
+
 #include <exec/types.h>
 #include <dos/dos.h>
 #include <proto/exec.h>
@@ -281,7 +285,7 @@ LONG GetDirEntry(struct DirHandle *dh, ULONG no, struct DirEntry *de)
                     if ((ReadMFTAttrib
                             (&dh->idx_attr, de->key->indx, i * (dh->ioh.data->idx_size << SECTORSIZE_SHIFT),
                              (dh->ioh.data->idx_size << SECTORSIZE_SHIFT), 0))
-                            || (PostProcessMFTRecord(dh->ioh.data, (struct MFTRecordEntry *)de->key->indx, dh->ioh.data->idx_size, "INDX"))) {
+                            || (PostProcessMFTRecord(dh->ioh.data, (struct MFTRecordEntry *)de->key->indx, dh->ioh.data->idx_size, textIndx))) {
                         ret = ERROR_UNKNOWN;
                         goto done;
                     }
@@ -657,7 +661,7 @@ LONG FillFIB (struct ExtFileLock *fl, struct FileInfoBlock *fib)
 
     /* Warning: TODO - technically if the $data is resident it doesnt take any space (since its embeded in the mft record) */
     fib->fib_NumBlocks = gl->size / (fs_data->mft_size << SECTORSIZE_SHIFT);
-    if (fib->fib_NumBlocks << SECTORSIZE_SHIFT != gl->size)
+    if ((unsigned long)(fib->fib_NumBlocks << SECTORSIZE_SHIFT) != gl->size)
         fib->fib_NumBlocks += 1;
 
     fib->fib_EntryType = fib->fib_DirEntryType;

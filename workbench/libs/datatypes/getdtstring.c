@@ -1,10 +1,35 @@
 /*
-    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
 
 #include "datatypes_intern.h"
+#include <aros/text.h>
+
+static UBYTE textUnknownDataTypeForS[] = "Unknown data type for %s";
+static UBYTE textCouldnTSaveS[] = "Couldn't save %s";
+static UBYTE textCouldnTOpenS[] = "Couldn't open %s";
+static UBYTE textCouldnTSendMessage[] = "Couldn't send message";
+static UBYTE textCouldnTOpenClipboard[] = "Couldn't open clipboard";
+static UBYTE textUnknownDataType[] = "Unknown data type";
+static UBYTE textUnknownCompressionType[] = "Unknown compression type";
+static UBYTE textNotEnoughData[] = "Not enough data";
+static UBYTE textInvalidData[] = "Invalid data";
+static UBYTE textBinary[] = "Binary";
+static UBYTE textAscii[] = "ASCII";
+static UBYTE textIff[] = "IFF";
+static UBYTE textMiscellaneous[] = "Miscellaneous";
+static UBYTE textSystem[] = "System";
+static UBYTE textText[] = "Text";
+static UBYTE textDocument[] = "Document";
+static UBYTE textSound[] = "Sound";
+static UBYTE textInstrument[] = "Instrument";
+static UBYTE textMusic[] = "Music";
+static UBYTE textPicture[] = "Picture";
+static UBYTE textAnimation[] = "Animation";
+static UBYTE textMovie[] = "Movie";
+
 #include <proto/locale.h>
 
 
@@ -16,28 +41,28 @@ struct StringDef
 
 struct StringDef __dtStrings[]=
 {
-    { DTERROR_UNKNOWN_DATATYPE,       "Unknown data type for %s" },
-    { DTERROR_COULDNT_SAVE,           "Couldn't save %s" },
-    { DTERROR_COULDNT_OPEN,           "Couldn't open %s" },
-    { DTERROR_COULDNT_SEND_MESSAGE,   "Couldn't send message" },
-    { DTERROR_COULDNT_OPEN_CLIPBOARD, "Couldn't open clipboard" },
-    { DTERROR_Reserved,               "Unknown data type" },
-    { DTERROR_UNKNOWN_COMPRESSION,    "Unknown compression type" },
-    { DTERROR_NOT_ENOUGH_DATA,        "Not enough data" },
-    { DTERROR_INVALID_DATA,           "Invalid data" },
-    { DTMSG_TYPE_OFFSET + DTF_BINARY, "Binary" },
-    { DTMSG_TYPE_OFFSET + DTF_ASCII,  "ASCII" },
-    { DTMSG_TYPE_OFFSET + DTF_IFF,    "IFF" },
-    { DTMSG_TYPE_OFFSET + DTF_MISC,   "Miscellaneous" },
-    { GID_SYSTEM,                     "System" },
-    { GID_TEXT,                       "Text" },
-    { GID_DOCUMENT,                   "Document" },
-    { GID_SOUND,                      "Sound" },
-    { GID_INSTRUMENT,                 "Instrument" },
-    { GID_MUSIC,                      "Music" },
-    { GID_PICTURE,                    "Picture" },
-    { GID_ANIMATION,                  "Animation" },
-    { GID_MOVIE,                      "Movie" },
+    { DTERROR_UNKNOWN_DATATYPE,       textUnknownDataTypeForS },
+    { DTERROR_COULDNT_SAVE,           textCouldnTSaveS },
+    { DTERROR_COULDNT_OPEN,           textCouldnTOpenS },
+    { DTERROR_COULDNT_SEND_MESSAGE,   textCouldnTSendMessage },
+    { DTERROR_COULDNT_OPEN_CLIPBOARD, textCouldnTOpenClipboard },
+    { DTERROR_Reserved,               textUnknownDataType },
+    { DTERROR_UNKNOWN_COMPRESSION,    textUnknownCompressionType },
+    { DTERROR_NOT_ENOUGH_DATA,        textNotEnoughData },
+    { DTERROR_INVALID_DATA,           textInvalidData },
+    { DTMSG_TYPE_OFFSET + DTF_BINARY, textBinary },
+    { DTMSG_TYPE_OFFSET + DTF_ASCII,  textAscii },
+    { DTMSG_TYPE_OFFSET + DTF_IFF,    textIff },
+    { DTMSG_TYPE_OFFSET + DTF_MISC,   textMiscellaneous },
+    { GID_SYSTEM,                     textSystem },
+    { GID_TEXT,                       textText },
+    { GID_DOCUMENT,                   textDocument },
+    { GID_SOUND,                      textSound },
+    { GID_INSTRUMENT,                 textInstrument },
+    { GID_MUSIC,                      textMusic },
+    { GID_PICTURE,                    textPicture },
+    { GID_ANIMATION,                  textAnimation },
+    { GID_MOVIE,                      textMovie },
     { 0,                              NULL }
 };
 

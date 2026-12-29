@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2002-2006, The AROS Development Team. All rights reserved.
+    Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <string.h>
+#include <aros/text.h>
 #include <graphics/gfx.h>
 #include <graphics/view.h>
 #include <clib/alib_protos.h>
@@ -207,7 +208,7 @@ static IPTR ButtonsP_GadgetsToConfig(struct IClass *cl, Object *obj,
     STRPTR str;
 
 /* Font */
-    str = getstring(data->text_font_string);
+    str = AROS_STRPTR_BUFFER(getstring(data->text_font_string));
     DoMethod(msg->configdata, MUIM_Configdata_SetFont, MUICFG_Font_Button, (IPTR)str);
 
 /* Backgrounds */
@@ -263,8 +264,8 @@ BOOPSI_DISPATCHER_END
  * Class descriptor.
  */
 const struct __MUIBuiltinClass _MUIP_Buttons_desc = {
-    "Buttons",
-    MUIC_Group,
+    AROS_CONST_STRPTR("Buttons"),
+    AROS_CONST_STRPTR(MUIC_Group),
     sizeof(struct MUI_ButtonsPData),
     (void*)ButtonsP_Dispatcher
 };

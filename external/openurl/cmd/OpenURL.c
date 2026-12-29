@@ -19,6 +19,7 @@
 ***************************************************************************/
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/intuition.h>
 #include <proto/openurl.h>
@@ -124,7 +125,7 @@ int main(int argc,char **argv)
             /* Prepare argument parsing */
             memset(&args, 0, sizeof(args));
             memset(&smart_args, 0, sizeof(smart_args));
-            smart_args.sa_Template = TEMPLATE;
+            smart_args.sa_Template = AROS_CONST_STRPTR(TEMPLATE);
             smart_args.sa_Parameter = (IPTR*)args;
             smart_args.sa_FileParameter = A_URL;
             smart_args.sa_Window = (STRPTR)"CON:////OpenURL/AUTO/CLOSE/WAIT";
@@ -175,12 +176,12 @@ int main(int argc,char **argv)
                   {
                      if (NameFromLock(lock,filename,MAXIMUM_URL_LENGTH))
                      {
-                        strlcpy(real_url,"file://localhost/",MAXIMUM_URL_LENGTH);
-                        strlcat(real_url,filename,MAXIMUM_URL_LENGTH);
+                        strlcpy(AROS_CHAR_BUFFER(real_url),"file://localhost/",MAXIMUM_URL_LENGTH);
+                        strlcat(AROS_CHAR_BUFFER(real_url),AROS_CSTR(filename),MAXIMUM_URL_LENGTH);
                      }
                      else
                      {
-                        error_cause = "Error obtaining full filename";
+                        error_cause = AROS_CONST_STRPTR("Error obtaining full filename");
                         error_code  = IoErr();
                      }
 
@@ -188,7 +189,7 @@ int main(int argc,char **argv)
                   }
                   else
                   {
-                     error_cause = "Error opening input file";
+                     error_cause = AROS_CONST_STRPTR("Error opening input file");
                      error_code  = IoErr();
                   }
                }
@@ -197,7 +198,7 @@ int main(int argc,char **argv)
                   /* Simply use the URL passed in arguments, assuming it is
                    * an already fully qualified URL of any protocol. Possible
                    * errors are now treated by the browser. */
-                  strlcpy(real_url,(STRPTR)args[A_URL],MAXIMUM_URL_LENGTH);
+                  strlcpy(AROS_CHAR_BUFFER(real_url),AROS_CSTR((STRPTR)args[A_URL]),MAXIMUM_URL_LENGTH);
                }
 
                if (error_code==0)
@@ -239,18 +240,18 @@ int main(int argc,char **argv)
                      error_code = 0;
                      if (args[A_NOLAUNCH])
                      {
-                        error_cause = "Could not find browser port";
+                        error_cause = AROS_CONST_STRPTR("Could not find browser port");
                      }
                      else
                      {
-                        error_cause = "Could not launch browser";
+                        error_cause = AROS_CONST_STRPTR("Could not launch browser");
                      }
                   }
                }
             }
             else
             {
-               error_cause = "Error in arguments";
+               error_cause = AROS_CONST_STRPTR("Error in arguments");
             }
 
             /* Free extended read args (even in case of error) */
@@ -265,7 +266,7 @@ int main(int argc,char **argv)
          }
          else
          {
-            error_cause = "Could not find 'openurl.library', version " OPENURL_VERSION_STR;
+            error_cause = AROS_CONST_STRPTR("Could not find 'openurl.library', version " OPENURL_VERSION_STR);
          }
 
          DROPINTERFACE(IUtility);
@@ -296,7 +297,7 @@ int main(int argc,char **argv)
    }
    else if (error_cause!=NULL)
    {
-      strncpy(error_buffer,error_cause,MAXIMUM_ERROR_LENGTH-1);
+      strncpy(AROS_CHAR_BUFFER(error_buffer),AROS_CSTR(error_cause),MAXIMUM_ERROR_LENGTH-1);
    }
 
    /* Display error message in CLI or Requester (if any) */

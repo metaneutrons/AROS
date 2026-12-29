@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 1995-2016, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 # define  DEBUG 0
 # include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/utility.h>
@@ -322,7 +323,7 @@ struct Conductor *createConductor(BOOL private, LONG *error, STRPTR name,
         return NULL;
     }
 
-    cd->cdt_Link.ln_Name = name;
+    cd->cdt_Link.ln_Name = AROS_CHAR_BUFFER(name);
 
     NEWLIST(&cd->cdt_Players);
     InitSemaphore(&cd->cdt_Lock);

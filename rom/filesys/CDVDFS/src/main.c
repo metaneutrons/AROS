@@ -314,7 +314,7 @@ void Show_Directory (CDROM *p_cd, uint32_t p_location, uint32_t p_length)
     exit (1);
   }
 
-  while (cnt < p_length) {
+  while (cnt < (long long)(p_length)) {
     directory_record *dir = (directory_record *) (p_cd->buffer + pos);
 
     if (dir->length == 0)
@@ -322,7 +322,7 @@ void Show_Directory (CDROM *p_cd, uint32_t p_location, uint32_t p_length)
     Show_Directory_Record (dir);
     cnt += dir->length;
     pos += dir->length;
-    if (cnt < p_length) {
+    if (cnt < (long long)(p_length)) {
       printf ("------------------------------------------------------------\n");
       if (pos >= 2048) {
 	if (!Read_Chunk (p_cd, ++p_location)) {
@@ -525,7 +525,7 @@ void Print_System_Use_Fields (CDROM *p_cd, directory_record *p_dir,
   system_use_pos += p_skip_size;
 
   /* the system use field must be at least 4 bytes long */
-  while (system_use_pos + 3 < length) {
+  while (system_use_pos + 3 < (long long)(length)) {
     slen = buf[system_use_pos+2];
     /* look for continuation area: */
     if (buf[system_use_pos] == 'C' &&
@@ -729,7 +729,7 @@ int Get_Device_And_Unit (void)
   		sizeof (global->g_device), 0);
   if (len < 0)
     return 0;
-  if (len >= sizeof (global->g_device)) {
+  if (len >= (long long)(sizeof (global->g_device))) {
     fprintf (stderr, "CDROM_DEVICE too long\n");
     exit (1);
   }
@@ -739,7 +739,7 @@ int Get_Device_And_Unit (void)
   		sizeof (buf), 0);
   if (len < 0)
     return 0;
-  if (len >= sizeof (buf)) {
+  if (len >= (long long)(sizeof (buf))) {
     fprintf (stderr, "CDROM_UNIT too long\n");
     exit (1);
   }

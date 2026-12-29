@@ -8,6 +8,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/bsdsocket.h>
 #include <string.h>
@@ -41,7 +42,7 @@ static void AddRealm(struct NIPCBase *NIPCBase, const UBYTE *chunk, ULONG size, 
 
     if (size < 68 || !(r = AllocVec(sizeof(struct Realm), MEMF_CLEAR | MEMF_PUBLIC)))
         return;
-    CopyField(r->Name, sizeof(r->Name), chunk, 64);
+    CopyField(AROS_STRPTR_BUFFER(r->Name), sizeof(r->Name), chunk, 64);
     r->Local = local;
     r->Address = nipc_get32(chunk + 64);
     if (local)
@@ -90,13 +91,13 @@ static BOOL ParsePrefs(struct NIPCBase *NIPCBase, const UBYTE *data, ULONG len)
             break;
         if (!memcmp(data + pos, "HOST", 4) && clen >= 132)
         {
-            CopyField(NIPCBase->Config.HostName, sizeof(NIPCBase->Config.HostName), c, 64);
-            CopyField(NIPCBase->Config.RealmName, sizeof(NIPCBase->Config.RealmName), c + 64, 64);
+            CopyField(AROS_STRPTR_BUFFER(NIPCBase->Config.HostName), sizeof(NIPCBase->Config.HostName), c, 64);
+            CopyField(AROS_STRPTR_BUFFER(NIPCBase->Config.RealmName), sizeof(NIPCBase->Config.RealmName), c + 64, 64);
             NIPCBase->Config.RealmServer = nipc_get32(c + 128);
             if (clen > 132)
             {
                 UBYTE flags = c[167];
-                CopyField(NIPCBase->Config.Owner, sizeof(NIPCBase->Config.Owner), c + 132, 32);
+                CopyField(AROS_STRPTR_BUFFER(NIPCBase->Config.Owner), sizeof(NIPCBase->Config.Owner), c + 132, 32);
                 NIPCBase->Config.UseRealmServer = (flags & 0x01) ? TRUE : FALSE;
                 NIPCBase->Config.IsRealmServer = (flags & 0x02) ? TRUE : FALSE;
                 NIPCBase->Config.Gateway = (flags & 0x04) ? TRUE : FALSE;
@@ -161,7 +162,7 @@ void LoadConfig(struct NIPCBase *NIPCBase)
     memset(&NIPCBase->Config, 0, sizeof(NIPCBase->Config));
     FreeRealms(NIPCBase);
 
-    if (!ReadPrefsFile(NIPCBase, "ENV:Envoy/nipc.prefs") && !ReadPrefsFile(NIPCBase, "ENVARC:Envoy/nipc.prefs"))
+    if (!ReadPrefsFile(NIPCBase, AROS_CONST_STRPTR("ENV:Envoy/nipc.prefs")) && !ReadPrefsFile(NIPCBase, AROS_CONST_STRPTR("ENVARC:Envoy/nipc.prefs")))
     {
         /* no Envoy preferences: the stack's host name, first label only */
         char name[256];

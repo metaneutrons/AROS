@@ -3,6 +3,7 @@
  */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/alib.h>
 #include <proto/codesets.h>
@@ -303,14 +304,14 @@ AROS_UFH3
 
 static struct Hook charset_popup_to_string_hook = {
     {NULL, NULL},
-    (HOOKFUNC)AROS_ASMSYMNAME(charset_popup_to_string),
+    AROS_ASMSYMNAME(charset_popup_to_string),
     NULL,
     NULL
 };
 
 static struct Hook charset_string_to_popup_hook = {
     {NULL, NULL},
-    (HOOKFUNC)AROS_ASMSYMNAME(charset_string_to_popup),
+    AROS_ASMSYMNAME(charset_string_to_popup),
     NULL,
     NULL
 };
@@ -341,7 +342,7 @@ static Object *handle_New_error(Object *obj, struct IClass *cl, char *error)
 {
     struct Language_DATA *data;
 
-    ShowMessage(error);
+    ShowMessage(AROS_CONST_STRPTR(error));
     D(bug("[LocalePrefs-LanguageClass] %s\n"));
 
     if(!obj)
@@ -525,7 +526,7 @@ Object *Language__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     );
 
     /* move hooks */
-    hook_available.h_Entry    = (HOOKFUNC) hook_func_available;
+    hook_available.h_Entry    = hook_func_available;
     hook_available.h_Data     = data ;
     DoMethod
     (
@@ -533,7 +534,7 @@ Object *Language__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
         (IPTR) data->available, 2, MUIM_CallHook, (IPTR) &hook_available
     );
 
-    hook_preferred.h_Entry    = (HOOKFUNC) hook_func_preferred;
+    hook_preferred.h_Entry    = hook_func_preferred;
     hook_preferred.h_Data     = data ;
     DoMethod
     (
@@ -542,7 +543,7 @@ Object *Language__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     );
 
     /* clear hook */
-    hook_clear.h_Entry    = (HOOKFUNC) hook_func_clear;
+    hook_clear.h_Entry    = hook_func_clear;
     hook_clear.h_Data     = data ;
     DoMethod
     (
@@ -590,7 +591,7 @@ static IPTR Language__OM_GET(struct IClass *cl, Object *obj, struct opGet *msg)
     case MUIA_Language_Characterset:
         GetAttr(MUIA_List_Active, data->cslist, (IPTR *)&i);
         D(bug("[LocalePrefs-LanguageClass] Get: MUIA_Language_Characterset = %d\n", i));
-        if((i == 0) || (i == MUIV_List_Active_Off))
+        if((i == 0) || (i == (IPTR)MUIV_List_Active_Off))
             *msg->opg_Storage = 0;
         else
             GetAttr(MUIA_Text_Contents, data->charset, msg->opg_Storage);

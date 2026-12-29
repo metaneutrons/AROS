@@ -6,6 +6,7 @@
 #define DEBUG 0
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/intuition.h>
 #include <proto/utility.h>
 #include <proto/graphics.h>
@@ -236,7 +237,7 @@ IPTR Label__OM_GET(Class *cl, Object *o, struct opGet *msg)
                     InitRastPort(&rp);
                     SetFont(&rp, scr->RastPort.Font);
                     w = label_text_pixel_width(&rp, data->ld_Text,
-                        strlen(data->ld_Text), data->ld_Underscore);
+                        strlen(AROS_CSTR(data->ld_Text)), data->ld_Underscore);
                     UnlockPubScreen(NULL, scr);
                 }
             }
@@ -391,7 +392,7 @@ IPTR Label__IM_DRAW(Class *cl, Object *o, struct impDraw *msg)
     /* Draw text label */
     if (data->ld_Text)
     {
-        ULONG len = strlen(data->ld_Text);
+        ULONG len = strlen(AROS_CSTR(data->ld_Text));
         WORD textX, textY;
         ULONG pixelWidth;
         struct TextFont *oldFont = NULL;

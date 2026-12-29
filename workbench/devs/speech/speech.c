@@ -1,6 +1,7 @@
 /* Copyright (C) 2026, The AROS Development Team. All rights reserved. */
 
 #include <aros/libcall.h>
+#include <aros/text.h>
 #include <aros/symbolsets.h>
 #include <devices/audio.h>
 #include <devices/narrator.h>
@@ -35,13 +36,13 @@ static const UWORD SupportedCommands[] = {
     CMD_RESET, CMD_WRITE, CMD_STOP, CMD_START, CMD_FLUSH,
     SDCMD_QUERY, NSCMD_DEVICEQUERY, 0
 };
-static CONST_STRPTR NarratorLanguages[] = { "en-US", NULL };
-static CONST_STRPTR NarratorVoices[] = { "male", "female", NULL };
-static CONST_STRPTR NarratorStyles[] = { "natural", "robotic", NULL };
+static CONST_STRPTR NarratorLanguages[] = { AROS_CONST_STRPTR("en-US"), NULL };
+static CONST_STRPTR NarratorVoices[] = { AROS_CONST_STRPTR("male"), AROS_CONST_STRPTR("female"), NULL };
+static CONST_STRPTR NarratorStyles[] = { AROS_CONST_STRPTR("natural"), AROS_CONST_STRPTR("robotic"), NULL };
 static const struct SpeechEngineInfo NarratorInfo = {
     .sei_Size = sizeof(struct SpeechEngineInfo),
-    .sei_Name = "narrator",
-    .sei_DisplayName = "AROS Narrator",
+    .sei_Name = AROS_CONST_STRPTR("narrator"),
+    .sei_DisplayName = AROS_CONST_STRPTR("AROS Narrator"),
     .sei_Languages = NarratorLanguages,
     .sei_Capabilities = SPEECHCAP_UTF8 | SPEECHCAP_PLAYBACK | SPEECHCAP_RATE |
         SPEECHCAP_PITCH | SPEECHCAP_VOLUME | SPEECHCAP_VOICE |
@@ -59,7 +60,7 @@ static const struct SpeechDeviceQuery SpeechQuery = {
     .sdq_APIVersion = SPEECH_API_VERSION,
     .sdq_EngineCount = 1,
     .sdq_Engines = SpeechEngines,
-    .sdq_DefaultEngine = "narrator"
+    .sdq_DefaultEngine = AROS_CONST_STRPTR("narrator")
 };
 
 struct Playback
@@ -335,16 +336,16 @@ static BYTE NarratorSpeak(struct IOSpeech *request, struct SpeechBase *base)
     memset(&playback, 0, sizeof(playback));
     playback.base = base;
 
-    if (engine == NULL || strcmp(engine, "narrator") != 0)
+    if (engine == NULL || strcmp(AROS_CSTR(engine), "narrator") != 0)
         return SDERR_NOENGINE;
-    if (language == NULL || (strcmp(language, "en-US") != 0 &&
-                             strcmp(language, "en") != 0))
+    if (language == NULL || (strcmp(AROS_CSTR(language), "en-US") != 0 &&
+                             strcmp(AROS_CSTR(language), "en") != 0))
         return SDERR_BADLANGUAGE;
-    if (voice_name == NULL || (strcmp(voice_name, "male") != 0 &&
-                               strcmp(voice_name, "female") != 0))
+    if (voice_name == NULL || (strcmp(AROS_CSTR(voice_name), "male") != 0 &&
+                               strcmp(AROS_CSTR(voice_name), "female") != 0))
         return SDERR_BADVOICE;
-    if (style_name == NULL || (strcmp(style_name, "natural") != 0 &&
-                               strcmp(style_name, "robotic") != 0))
+    if (style_name == NULL || (strcmp(AROS_CSTR(style_name), "natural") != 0 &&
+                               strcmp(AROS_CSTR(style_name), "robotic") != 0))
         return SDERR_BADSTYLE;
     if (sample_frequency < MINFREQ || sample_frequency > MAXFREQ)
         return SDERR_BADFREQUENCY;
@@ -403,8 +404,8 @@ static BYTE NarratorSpeak(struct IOSpeech *request, struct SpeechBase *base)
     playback.audio_buffer[1] = base->sb_AudioBuffer[1];
 
     SCDefaultParams(&params);
-    params.sex = strcmp(voice_name, "female") == 0;
-    params.mode = strcmp(style_name, "robotic") == 0;
+    params.sex = strcmp(AROS_CSTR(voice_name), "female") == 0;
+    params.mode = strcmp(AROS_CSTR(style_name), "robotic") == 0;
     params.sample_frequency = (UWORD)sample_frequency;
     scaled = ((UQUAD)DEFRATE * rate) >> 16;
     params.rate = (UWORD)(scaled < MINRATE ? MINRATE
@@ -599,7 +600,7 @@ static int GM_UNIQUENAME(Init)(LIBBASETYPEPTR base)
     }
     memset(&base->sb_Resource, 0, sizeof(base->sb_Resource));
     base->sb_ResourceMemory = LoadSpeechResource(base->sb_DOSBase,
-                                                    RESOURCE_PATH,
+                                                    AROS_CONST_STRPTR(RESOURCE_PATH),
                                                     &base->sb_Resource);
     base->sb_Task = NewCreateTask(TASKTAG_NAME, "speech.device",
         TASKTAG_PRI, 0, TASKTAG_STACKSIZE, SPEECH_STACK,

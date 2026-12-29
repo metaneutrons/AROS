@@ -5,6 +5,7 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/iffparse.h>
 #include "locale_intern.h"
@@ -49,7 +50,7 @@ static struct Library *OpenOnDiskLanguage(STRPTR lName)
     struct Library *lang = NULL;
     TEXT fileBuf[PATH_MAX];
 
-    snprintf(fileBuf, PATH_MAX, "%s.language", lName);
+    snprintf(AROS_CHAR_BUFFER(fileBuf), PATH_MAX, "%s.language", lName);
     fileBuf[PATH_MAX - 1] = 0;
 
     /* Try and open the specified language */
@@ -84,7 +85,7 @@ static struct Library *OpenOnDiskLanguage(STRPTR lName)
            LOCALE:Languages/xxx.language
          */
 
-        snprintf(fileBuf, PATH_MAX,
+        snprintf(AROS_CHAR_BUFFER(fileBuf), PATH_MAX,
                  "LOCALE:Languages/%s.language", lName);
         fileBuf[PATH_MAX - 1] = 0;
 
@@ -98,7 +99,7 @@ static struct Library *OpenOnDiskLanguage(STRPTR lName)
            Ok, so we are still NULL, lets then try for
            PROGDIR:Languages/xxx.language
          */
-        snprintf(fileBuf, PATH_MAX,
+        snprintf(AROS_CHAR_BUFFER(fileBuf), PATH_MAX,
                  "PROGDIR:Languages/%s.language", lName);
         fileBuf[PATH_MAX - 1] = 0;
 
@@ -125,7 +126,7 @@ static void BuildPreferredLanguages(struct IntLocale *locale)
                 nlang = AROS_CALL1(CONST_STRPTR, __AROS_GETVECADDR(lang, (3 + 6)),
                                    AROS_LCA(ULONG, LANG_NAME, D0), struct LocaleBase *, LocaleBase);
 
-                strncpy(locale->PreferredLanguages[i], nlang, 30);
+                strncpy(AROS_CHAR_BUFFER(locale->PreferredLanguages[i]), AROS_CSTR(nlang), 30);
 
                 CloseLibrary(lang);
             }
@@ -147,7 +148,7 @@ static ULONG LanguageCodeSet(CONST_STRPTR languagename)
     struct Library *CharsetBase = OpenLibrary(CHARSETNAME, 1);
     ULONG mibenum = 0;
 
-    if(strncmp(languagename, "english", 7) == 0 &&
+    if(strncmp(AROS_CSTR(languagename), "english", 7) == 0 &&
             (languagename[7] == '\0' || languagename[7] == '.'))
         mibenum = 4;
 
@@ -203,7 +204,7 @@ void SetLocaleLanguage(struct IntLocale *il, struct LocaleBase *LocaleBase)
 
                 if(lang) {
                     /* Native name is expected in loc_LanguageName */
-                    sprintf(il->LanguageName, "%s.language", lName);
+                    sprintf(AROS_CHAR_BUFFER(il->LanguageName), "%s.language", lName);
                     il->il_Locale.loc_CodeSet =
                         LanguageCodeSet(il->LanguagesOnDiskNames[i]);
                 }
@@ -215,7 +216,7 @@ void SetLocaleLanguage(struct IntLocale *il, struct LocaleBase *LocaleBase)
     }
 
     if(lang == NULL) {
-        strcpy(il->LanguageName, defLocale.loc_LanguageName);
+        strcpy(AROS_CHAR_BUFFER(il->LanguageName), AROS_CSTR(defLocale.loc_LanguageName));
     }
 
     il->il_Locale.loc_LanguageName = &il->LanguageName[0];
@@ -295,7 +296,7 @@ void InitLocale(STRPTR filename, struct IntLocale *locale,
 
     cp = &lp->lp_CountryData;
 
-    strncpy(locale->LocaleName, FilePart(filename), sizeof(locale->LocaleName) - 1);
+    strncpy(AROS_CHAR_BUFFER(locale->LocaleName), AROS_CSTR(FilePart(filename)), sizeof(locale->LocaleName) - 1);
     locale->il_Locale.loc_LocaleName = &locale->LocaleName[0];
 
     /* Configuration contains on-disk language names */
@@ -319,8 +320,8 @@ void InitLocale(STRPTR filename, struct IntLocale *locale,
 
         DEBUG_INITLOCALE(dprintf
                          ("InitLocale: user set no preferred lang\n"));
-        strcpy(locale->PreferredLanguages[0],
-               defLocale.loc_PrefLanguages[0]);
+        strcpy(AROS_CHAR_BUFFER(locale->PreferredLanguages[0]),
+               AROS_CSTR(defLocale.loc_PrefLanguages[0]));
         locale->il_Locale.loc_PrefLanguages[0] =
             locale->PreferredLanguages[0];
     }
@@ -334,7 +335,7 @@ void InitLocale(STRPTR filename, struct IntLocale *locale,
        SetLocaleLanguage(), which also sets up the default locale while
        locale.library initialises, before ENV: may exist.) */
     if(!locale->il_CurrentLanguage)
-        locale->il_Locale.loc_CodeSet = LanguageCodeSet("english");
+        locale->il_Locale.loc_CodeSet = LanguageCodeSet(AROS_CONST_STRPTR("english"));
 
     locale->il_Locale.loc_Flags = lp->lp_Flags;
     locale->il_Locale.loc_CountryCode = cp->cp_CountryCode;

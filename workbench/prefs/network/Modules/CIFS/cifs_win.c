@@ -12,6 +12,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <libraries/mui.h>
 #include <intuition/classes.h>
 #include <proto/exec.h>
@@ -144,24 +145,24 @@ static IPTR CIFSWin__MUIM_PAWin_Apply(Class *cl, Object *obj,
     struct CIFSWin_Data *data = INST_DATA(cl, obj);
     struct MountedShare *ms = (struct MountedShare *)msg->pa;
 
-    strlcpy(ms->ms_device,
-            (STRPTR)XGET(data->cw_deviceObj, MUIA_String_Contents),
+    strlcpy(AROS_CHAR_BUFFER(ms->ms_device),
+            AROS_CSTR((STRPTR)XGET(data->cw_deviceObj, MUIA_String_Contents)),
             sizeof(ms->ms_device));
     ms->ms_active = XGET(data->cw_activeObj, MUIA_Selected) ? TRUE : FALSE;
-    strlcpy(ms->ms_host,
-            (STRPTR)XGET(data->cw_hostObj, MUIA_String_Contents),
+    strlcpy(AROS_CHAR_BUFFER(ms->ms_host),
+            AROS_CSTR((STRPTR)XGET(data->cw_hostObj, MUIA_String_Contents)),
             sizeof(ms->ms_host));
-    strlcpy(ms->ms_extra,
-            (STRPTR)XGET(data->cw_groupObj, MUIA_String_Contents),
+    strlcpy(AROS_CHAR_BUFFER(ms->ms_extra),
+            AROS_CSTR((STRPTR)XGET(data->cw_groupObj, MUIA_String_Contents)),
             sizeof(ms->ms_extra));
-    strlcpy(ms->ms_volume,
-            (STRPTR)XGET(data->cw_shareObj, MUIA_String_Contents),
+    strlcpy(AROS_CHAR_BUFFER(ms->ms_volume),
+            AROS_CSTR((STRPTR)XGET(data->cw_shareObj, MUIA_String_Contents)),
             sizeof(ms->ms_volume));
-    strlcpy(ms->ms_user,
-            (STRPTR)XGET(data->cw_userObj, MUIA_String_Contents),
+    strlcpy(AROS_CHAR_BUFFER(ms->ms_user),
+            AROS_CSTR((STRPTR)XGET(data->cw_userObj, MUIA_String_Contents)),
             sizeof(ms->ms_user));
-    strlcpy(ms->ms_secret,
-            (STRPTR)XGET(data->cw_passObj, MUIA_String_Contents),
+    strlcpy(AROS_CHAR_BUFFER(ms->ms_secret),
+            AROS_CSTR((STRPTR)XGET(data->cw_passObj, MUIA_String_Contents)),
             sizeof(ms->ms_secret));
     return 0;
 }

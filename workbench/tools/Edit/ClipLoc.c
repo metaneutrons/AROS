@@ -9,6 +9,7 @@
 **********************************************************/
 
 #include <libraries/gadtools.h>
+#include <aros/text.h>
 #include <libraries/iffparse.h>
 #include <libraries/locale.h>
 #include <exec/memory.h>
@@ -32,34 +33,81 @@
 struct IFFHandle * clip = NULL;
 
 /** All messages of JanoEditor **/
+static UBYTE messageErrBados[] = ERR_BADOS_STR;
+static UBYTE messageErrNoaslreq[] = ERR_NOASLREQ_STR;
+static UBYTE messageErrNomem[] = ERR_NOMEM_STR;
+static UBYTE messageErrNogui[] = ERR_NOGUI_STR;
+static UBYTE messageErrNoname[] = ERR_NONAME_STR;
+static UBYTE messageErrWriteclip[] = ERR_WRITECLIP_STR;
+static UBYTE messageErrOpenclip[] = ERR_OPENCLIP_STR;
+static UBYTE messageErrLoadfile[] = ERR_LOADFILE_STR;
+static UBYTE messageErrNotxtinclip[] = ERR_NOTXTINCLIP_STR;
+static UBYTE messageErrWrongType[] = ERR_WRONG_TYPE_STR;
+static UBYTE messageErrReadclip[] = ERR_READCLIP_STR;
+static UBYTE messageErrNobracket[] = ERR_NOBRACKET_STR;
+static UBYTE messageErrNotFound[] = ERR_NOT_FOUND_STR;
+static UBYTE messageErrLoadfont[] = ERR_LOADFONT_STR;
+static UBYTE messageErrNoprefeditor[] = ERR_NOPREFEDITOR_STR;
+static UBYTE messageErrBadprefsfile[] = ERR_BADPREFSFILE_STR;
+static UBYTE messageErrFilemodified[] = ERR_FILEMODIFIED_STR;
+static UBYTE messageErrSlc[] = ERR_SLC_STR;
+static UBYTE messageErrNosearchtext[] = ERR_NOSEARCHTEXT_STR;
+static UBYTE messageErrFileexists[] = ERR_FILEEXISTS_STR;
+static UBYTE messageErrOc[] = ERR_OC_STR;
+static UBYTE messageWarnRecord[] = WARN_RECORD_STR;
+static UBYTE messageWarnRecorded[] = WARN_RECORDED_STR;
+static UBYTE messageWarnRec[] = WARN_REC_STR;
+static UBYTE messageMsgAbout[] = MSG_ABOUT_STR;
+static UBYTE messageMsgFormatinfo[] = MSG_FORMATINFO_STR;
+static UBYTE messageMsgContinue[] = MSG_CONTINUE_STR;
+static UBYTE messageMsgByte[] = MSG_BYTE_STR;
+static UBYTE messageMsgBytes[] = MSG_BYTES_STR;
+static UBYTE messageMsgLine[] = MSG_LINE_STR;
+static UBYTE messageMsgLines[] = MSG_LINES_STR;
+static UBYTE messageMsgSearchwindow[] = MSG_SEARCHWINDOW_STR;
+static UBYTE messageMsgReplacewindow[] = MSG_REPLACEWINDOW_STR;
+static UBYTE messageMsgSearchstring[] = MSG_SEARCHSTRING_STR;
+static UBYTE messageMsgReplacestring[] = MSG_REPLACESTRING_STR;
+static UBYTE messageMsgOptcase[] = MSG_OPTCASE_STR;
+static UBYTE messageMsgOptwords[] = MSG_OPTWORDS_STR;
+static UBYTE messageMsgButtonreplace[] = MSG_BUTTONREPLACE_STR;
+static UBYTE messageMsgButtonrepall[] = MSG_BUTTONREPALL_STR;
+static UBYTE messageMsgButtonsearch[] = MSG_BUTTONSEARCH_STR;
+static UBYTE messageMsgNextsearch[] = MSG_NEXTSEARCH_STR;
+static UBYTE messageMsgUsesearch[] = MSG_USESEARCH_STR;
+static UBYTE messageMsgCancelsearch[] = MSG_CANCELSEARCH_STR;
+static UBYTE messageMsgReplaceall[] = MSG_REPLACEALL_STR;
+static UBYTE messageMsgOccurency[] = MSG_OCCURENCY_STR;
+static UBYTE messageMsgOccurencies[] = MSG_OCCURENCIES_STR;
+
 STRPTR JanoMessages[] = {
 
 	/* Global error messages */
-	ERR_BADOS_STR,         ERR_NOASLREQ_STR,
-	ERR_NOMEM_STR,         ERR_NOGUI_STR,
-	ERR_NONAME_STR,        ERR_WRITECLIP_STR,
-	ERR_OPENCLIP_STR,      ERR_LOADFILE_STR,
-	ERR_NOTXTINCLIP_STR,   ERR_WRONG_TYPE_STR,
-	ERR_READCLIP_STR,      ERR_NOBRACKET_STR,
-	ERR_NOT_FOUND_STR,     ERR_LOADFONT_STR,
-	ERR_NOPREFEDITOR_STR,  ERR_BADPREFSFILE_STR,
-	ERR_FILEMODIFIED_STR,  ERR_SLC_STR,
-	ERR_NOSEARCHTEXT_STR,  ERR_FILEEXISTS_STR,
-	ERR_OC_STR,            WARN_RECORD_STR,
-	WARN_RECORDED_STR,     WARN_REC_STR,
+	messageErrBados,         messageErrNoaslreq,
+	messageErrNomem,         messageErrNogui,
+	messageErrNoname,        messageErrWriteclip,
+	messageErrOpenclip,      messageErrLoadfile,
+	messageErrNotxtinclip,   messageErrWrongType,
+	messageErrReadclip,      messageErrNobracket,
+	messageErrNotFound,     messageErrLoadfont,
+	messageErrNoprefeditor,  messageErrBadprefsfile,
+	messageErrFilemodified,  messageErrSlc,
+	messageErrNosearchtext,  messageErrFileexists,
+	messageErrOc,            messageWarnRecord,
+	messageWarnRecorded,     messageWarnRec,
 
 	/* About messages */
-	MSG_ABOUT_STR,         MSG_FORMATINFO_STR,
-	MSG_CONTINUE_STR,      MSG_BYTE_STR,
-	MSG_BYTES_STR,         MSG_LINE_STR,
-	MSG_LINES_STR,
+	messageMsgAbout,         messageMsgFormatinfo,
+	messageMsgContinue,      messageMsgByte,
+	messageMsgBytes,         messageMsgLine,
+	messageMsgLines,
 
 	/* Search window messages */
-	MSG_SEARCHWINDOW_STR,  MSG_REPLACEWINDOW_STR, MSG_SEARCHSTRING_STR,
-	MSG_REPLACESTRING_STR, MSG_OPTCASE_STR,       MSG_OPTWORDS_STR,
-	MSG_BUTTONREPLACE_STR, MSG_BUTTONREPALL_STR,  MSG_BUTTONSEARCH_STR,
-	MSG_NEXTSEARCH_STR,    MSG_USESEARCH_STR,     MSG_CANCELSEARCH_STR, NULL,
-	MSG_REPLACEALL_STR,    MSG_OCCURENCY_STR,     MSG_OCCURENCIES_STR
+	messageMsgSearchwindow,  messageMsgReplacewindow, messageMsgSearchstring,
+	messageMsgReplacestring, messageMsgOptcase,       messageMsgOptwords,
+	messageMsgButtonreplace, messageMsgButtonrepall,  messageMsgButtonsearch,
+	messageMsgNextsearch,    messageMsgUsesearch,     messageMsgCancelsearch, NULL,
+	messageMsgReplaceall,    messageMsgOccurency,     messageMsgOccurencies
 };
 
 /*** Open the clipboard using iffparse library***/
@@ -240,7 +288,7 @@ void InitLocale(void)
 		}
 		/* Translate all other messages */
 		{	register STRPTR * str;
-			for(n = 0, str = JanoMessages; n < sizeof(JanoMessages)/sizeof(STRPTR); n++, str++)
+			for(n = 0, str = JanoMessages; (unsigned long)n < sizeof(JanoMessages)/sizeof(STRPTR); n++, str++)
 				if (*str != NULL)
 					*str = (STRPTR) GetCatalogStr( catalog, n + ERR_BADOS, *str );
 		}

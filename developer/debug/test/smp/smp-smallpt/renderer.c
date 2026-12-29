@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2017-2022, The AROS Development Team. All rights reserved.
+    Copyright (C) 2017-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 #include <aros/atomic.h>
 
 #include <proto/exec.h>
@@ -134,7 +135,7 @@ void Renderer(struct ExecBase *ExecBase, struct MsgPort *ParentMailbox)
         }
 
         messages = AllocMem(sizeof(struct MyMessage) * numberOfCores * 10, MEMF_PUBLIC | MEMF_CLEAR);
-        for (int i=0; i < numberOfCores * 10; i++)
+        for (ULONG i=0; i < numberOfCores * 10; i++)
             FreeMyMessage(&msgPool, &messages[i]);
 
         D(bug("[SMP-Smallpt-Renderer] creating %d workers\n", numberOfCores));
@@ -150,7 +151,7 @@ void Renderer(struct ExecBase *ExecBase, struct MsgPort *ParentMailbox)
             KrnGetCPUMask(i, coreAffinity);
 
             workers[i].name = AllocMem(30, MEMF_PUBLIC | MEMF_CLEAR);
-            NewRawDoFmt("SMP-SmallPT Worker.#%03u", RAWFMTFUNC_STRING, workers[i].name, i);
+            NewRawDoFmt(AROS_CONST_STRPTR("SMP-SmallPT Worker.#%03u"), RAWFMTFUNC_STRING, workers[i].name, i);
 
             workers[i].task = NewCreateTask(TASKTAG_NAME,   workers[i].name,
                                     TASKTAG_AFFINITY,       coreAffinity,

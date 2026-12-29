@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     POSIX.1-2008 function access().
 */
 
 #include <errno.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <string.h>
 
@@ -90,7 +91,7 @@
     apath = __path_u2a(path);
     D(bug("[access] AROS path: %s\n", apath));
     /* Check if the volume exists. Calling Lock on non-existing volume will bring up System Requester */
-    if (SplitName(apath, ':', vol, 0, sizeof(vol)-1) != -1)
+    if (SplitName(apath, ':', AROS_STRPTR_BUFFER(vol), 0, sizeof(vol)-1) != -1)
     {
         D(bug("[access] Volume name: %s\n", vol));
         if(strcmp(vol, "PROGDIR") != 0)

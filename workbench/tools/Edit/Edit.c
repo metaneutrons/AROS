@@ -43,11 +43,11 @@ BYTE move_stream_selection(Project p, LONG xn, LONG yn)
 	WORD y;			/* VPos of item sel */
 
 	/* Vertical autoscroll ? */
-	ret = (yn<p->top_line ? 2 : (yn>=(LONG)(p->top_line+gui.nbline) ? 1 : 0));
+	ret = (yn<(long long)(p->top_line) ? 2 : (yn>=(LONG)(p->top_line+gui.nbline) ? 1 : 0));
 
 	if(yn<0)
             yn=0;
-        if(yn>=p->max_lines)
+        if(yn>=(long long)(p->max_lines))
         {
             yn=p->max_lines-1;
             ret=0;
@@ -59,11 +59,11 @@ BYTE move_stream_selection(Project p, LONG xn, LONG yn)
 
 	/* If new selection point is situated after the prece- **
 	** eding one (ie:looking afterward in linked list)     */
-	if( yn>yline || (yn==yline && xn>p->ccp.xp) )
+	if( yn>yline || (yn==yline && xn>(long long)(p->ccp.xp)) )
 		for(; yline<yn; yline++, ln=ln->next, y+=YSIZE)
 		{
-			if(ln->flags && yline<=p->ccp.yp)
-				if(yline == p->ccp.yp )
+			if(ln->flags && yline<=(long long)(p->ccp.yp))
+				if(yline == (long long)(p->ccp.yp) )
 					p->ccp.startsel = (p->ccp.select != WORD_TYPE ? p->ccp.xp :
 					                   x2pos(ln, backward_word(ln, find_nbc(ln,p->ccp.xp)))),
 					ln->flags       = (p->ccp.select == LINE_TYPE ? WHOLESEL : FIRSTSEL);
@@ -76,8 +76,8 @@ BYTE move_stream_selection(Project p, LONG xn, LONG yn)
 		/* New selection point is before the previous */
 		for(; yline>yn; yline--, ln=ln->prev, y-=YSIZE)
 		{
-			if(ln->flags && yline>=p->ccp.yp)
-				if(yline == p->ccp.yp)
+			if(ln->flags && yline>=(long long)(p->ccp.yp))
+				if(yline == (long long)(p->ccp.yp))
 					p->ccp.endsel = (p->ccp.select != WORD_TYPE ? p->ccp.xp :
 					                 x2pos(ln, forward_word(ln, find_nbc(ln,p->ccp.xp)))),
 					ln->flags     = (p->ccp.select == LINE_TYPE ? WHOLESEL : LASTSEL);
@@ -93,14 +93,14 @@ BYTE move_stream_selection(Project p, LONG xn, LONG yn)
 	/* Update last-selected line */
 	{	register UBYTE Set = 0;
 		if(p->ccp.select != LINE_TYPE)
-			if(yn == p->ccp.yp)
+			if(yn == (long long)(p->ccp.yp))
 			{
 				ln->flags = FIRSTSEL | LASTSEL;
-				if(xn < p->ccp.xp) p->ccp.startsel=xn, p->ccp.endsel=p->ccp.xp;
+				if(xn < (long long)(p->ccp.xp)) p->ccp.startsel=xn, p->ccp.endsel=p->ccp.xp;
 				else p->ccp.startsel=p->ccp.xp, p->ccp.endsel=xn;
 				Set = 3;
 			} else
-				if( yn > p->ccp.yp )
+				if( yn > (long long)(p->ccp.yp) )
 					ln->flags=LASTSEL, p->ccp.endsel=xn, Set = 2;
 				else
 					ln->flags=FIRSTSEL,p->ccp.startsel=xn, Set = 1;
@@ -132,7 +132,7 @@ BYTE move_column_selection(Project p, LONG xn, LONG yn)
 	BYTE rdw = 0;
 
 	/** Vertical autoscroll ? **/
-	ret = (yn<p->top_line ? 2 : (yn>=(LONG)(p->top_line+gui.nbline) ? 1 : 0));
+	ret = (yn<(long long)(p->top_line) ? 2 : (yn>=(LONG)(p->top_line+gui.nbline) ? 1 : 0));
 	if(p->nbrc<p->ccp.startsel && gui.topcurs <= p->ycurs && p->ycurs <= gui.botcurs)
 		p->ccp.select=0,inv_curs(p,0),p->ccp.select=COLUMN_TYPE;
 	clear=FALSE;
@@ -141,15 +141,15 @@ BYTE move_column_selection(Project p, LONG xn, LONG yn)
 	left_pos=p->left_pos; left=gui.left; nbcol=gui.nbcol;
 
 	gui.left += XSIZE * ( (
-	p->left_pos = MIN(MIN(p->ccp.xp,p->ccp.xc), xn)) - left_pos);
-	yline = MAX(MAX(p->ccp.xp,p->ccp.xc), xn);
+	p->left_pos = MIN(MIN(p->ccp.xp,p->ccp.xc), (ULONG)xn)) - left_pos);
+	yline = MAX(MAX(p->ccp.xp,p->ccp.xc), (ULONG)xn);
 	gui.nbcol = yline - p->left_pos + tabstop(yline);
-	if(p->left_pos+gui.nbcol > left_pos+nbcol)
+	if((long long)(p->left_pos+gui.nbcol) > left_pos+nbcol)
 		gui.nbcol = left_pos+nbcol-p->left_pos;
 
 	if(yn<0)
             yn=0;
-        if(yn>=p->max_lines)
+        if(yn>=(long long)(p->max_lines))
         {
             yn=p->max_lines-1;
             ret=0;
@@ -159,7 +159,7 @@ BYTE move_column_selection(Project p, LONG xn, LONG yn)
 	y=(yline-p->top_line)*YSIZE+gui.topcurs;
 
 	/** Update start & end selection pos **/
-	if( xn < p->ccp.xp )
+	if( xn < (long long)(p->ccp.xp) )
 		p->ccp.endsel = p->ccp.xp, p->ccp.startsel = xn;
 	else
 		p->ccp.startsel = p->ccp.xp, p->ccp.endsel = xn;
@@ -170,31 +170,31 @@ BYTE move_column_selection(Project p, LONG xn, LONG yn)
 		/* Search is afterward */
 		for(; yline<yn; y+=YSIZE, yline++, ln=ln->next)
 		{
-			if(yline < p->ccp.yp) ln->flags=0;
+			if(yline < (long long)(p->ccp.yp)) ln->flags=0;
 			else ln->flags=FIRSTSEL | LASTSEL;
 			if(gui.topcurs <= y && y <= gui.botcurs)
 				Move(RP,gui.left,y),write_text(p,ln);
 		}
 		/* If user has changed vertical position of selection an **
 		** update of part of selected buffer will be required:   */
-		if(xn != p->ccp.xc) {
+		if(xn != (long long)(p->ccp.xc)) {
 			if(p->ccp.yp < p->ccp.yc) rdw=6;
-			else if(p->ccp.yp > yn) rdw=1;
+			else if((long long)(p->ccp.yp) > yn) rdw=1;
 		}
 	} else {
 		/* Scan is backward */
 		for(; yline>yn; y-=YSIZE, yline--, ln=ln->prev)
 		{
-			if(yline > p->ccp.yp) ln->flags=0;
+			if(yline > (long long)(p->ccp.yp)) ln->flags=0;
 			else ln->flags=FIRSTSEL | LASTSEL;
 			if(gui.topcurs <= y && y <= gui.botcurs)
 				Move(RP,gui.left,y),write_text(p,ln);
 		}
 		/* If user has changed vertical position of selection an **
 		** update of part of selected buffer will be required:   */
-		if(xn != p->ccp.xc) {
+		if(xn != (long long)(p->ccp.xc)) {
 			if(p->ccp.yp > p->ccp.yc) rdw=5;
-			else if(p->ccp.yp < yn) rdw=2;
+			else if((long long)(p->ccp.yp) < yn) rdw=2;
 		}
 	}
 
@@ -215,20 +215,20 @@ BYTE move_column_selection(Project p, LONG xn, LONG yn)
 		else ptr=ln, yc=y;
 
 		/* Reduces number of columns to redraw */
-		if(p->ccp.xc < xn)
+		if((long long)(p->ccp.xc) < xn)
 			p->left_pos=p->ccp.xc, gui.nbcol=xn-p->ccp.xc+1+tabstop(xn);
 		else
 			p->left_pos=xn, gui.nbcol=p->ccp.xc-xn+1+tabstop(p->ccp.xc);
 		gui.left = left + XSIZE*(p->left_pos-left_pos);
 
 		/* Be sure lines won't erase right border of window */
-		if(p->left_pos+gui.nbcol > left_pos+nbcol) gui.nbcol = left_pos+nbcol-p->left_pos;
+		if((long long)(p->left_pos+gui.nbcol) > left_pos+nbcol) gui.nbcol = left_pos+nbcol-p->left_pos;
 
 		if(rdw&1) {
-			for(; yc<=gui.botcurs && yline<=p->ccp.yp; yline++, yc+=YSIZE, ptr=ptr->next)
+			for(; yc<=gui.botcurs && yline<=(long long)(p->ccp.yp); yline++, yc+=YSIZE, ptr=ptr->next)
 				if(yc>=gui.topcurs) Move(RP,gui.left,yc),write_text(p,ptr);
 		} else {
-			for(; yc>=gui.topcurs && yline>=p->ccp.yp; yline--, yc-=YSIZE, ptr=ptr->prev)
+			for(; yc>=gui.topcurs && yline>=(long long)(p->ccp.yp); yline--, yc-=YSIZE, ptr=ptr->prev)
 				if(yc<=gui.botcurs) Move(RP,gui.left,yc),write_text(p,ptr);
 		}
 	}

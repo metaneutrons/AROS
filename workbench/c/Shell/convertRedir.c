@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 1995-2021, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
  */
 
 #include <proto/dos.h>
+#include <aros/text.h>
 
 #include <string.h>
 
@@ -59,7 +60,7 @@ LONG convertRedir(ShellState *ss, Buffer *in, Buffer *out)
             return ERROR_LINE_TOO_LONG;
         }
 
-        strcpy(ss->errorFile, file);
+        strcpy(AROS_CHAR_BUFFER(ss->errorFile), AROS_CSTR(file));
         return 0;
     }
 

@@ -19,6 +19,7 @@
 ***************************************************************************/
 
 #include <stdio.h>
+#include <aros/text.h>
 
 #include "openurl.h"
 
@@ -293,7 +294,7 @@ int main(void)
     {
         TEXT buf[256];
 
-        snprintf(buf, sizeof(buf), getString(error), arg0, arg1);
+        snprintf(AROS_CHAR_BUFFER(buf), sizeof(buf), AROS_CSTR(getString(error)), arg0, arg1);
 
         if (MUIMasterBase)
         {

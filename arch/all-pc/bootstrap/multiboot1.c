@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 /* #define DEBUG */
@@ -266,7 +266,7 @@ unsigned long mb1_parse(struct multiboot *mb, struct mb_mmap **mmap_addr, unsign
         D(kprintf("[%s] GRUB has loaded %d files\n", str_BSMultiboot, mb->mods_count);)
 
         /* Go through the list of modules loaded by GRUB */
-        for (i=0; i < mb->mods_count; i++)
+        for (i=0; (unsigned int)(i) < mb->mods_count; i++)
         {
             usable = AddModule(mod->mod_start, mod->mod_end, usable);
             mod++;

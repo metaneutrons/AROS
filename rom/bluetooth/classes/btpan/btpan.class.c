@@ -5,12 +5,22 @@
  */
 
 #include <aros/isoascii.h>
+#include <aros/text.h>
+
+static UBYTE textNetworkOnSSAtBtpanDeviceUnitLd[] = "Network on '%s' (%s) at btpan.device unit %ld.";
+static UBYTE textNetworkOnSReleasedUnitLdStaysReserved[] = "Network on '%s' released (unit %ld stays reserved).";
+static UBYTE textNetworkingPanBnepViaBtpanDevice[] = "Networking (PAN/BNEP) via btpan.device";
+static UBYTE textBtpanDeviceUnitLdBnepConnectionEstablish[] = "btpan.device unit %ld: BNEP connection established.";
+static UBYTE textBtpanDeviceUnitLdBnepSetupRefused0x04lx[] = "btpan.device unit %ld: BNEP setup refused (0x%04lx).";
+static UBYTE textBtpanDeviceUnitLdBnepConnectionRecovered[] = "btpan.device unit %ld: BNEP connection recovered.";
+static UBYTE textBtpanDeviceUnitLdBnepConnectionLostRetry[] = "btpan.device unit %ld: BNEP connection lost - retrying.";
+
 #include "debug.h"
 
 #include "btpan.h"
 
 /* /// "Lib Stuff" */
-static const STRPTR libname = MOD_NAME_STRING;
+static const STRPTR libname = AROS_STRPTR_BUFFER(MOD_NAME_STRING);
 
 static
 const APTR DevFuncTable[] =
@@ -393,7 +403,7 @@ struct BTPanUnit * GM_UNIQUENAME(bForceServiceBinding)(struct BTPanBase *nh, str
 
     bLoadBindingConfig(ncp);
 
-    btSafeRawDoFmt(buf, 64, "btpan.class<%08lx>", (IPTR) ncp);
+    btSafeRawDoFmt(buf, 64, AROS_CONST_STRPTR("btpan.class<%08lx>"), (IPTR) ncp);
     ncp->ncp_ReadySignal = SIGB_SINGLE;
     ncp->ncp_ReadySigTask = FindTask(NULL);
     SetSignal(0, SIGF_SINGLE);
@@ -404,7 +414,7 @@ struct BTPanUnit * GM_UNIQUENAME(bForceServiceBinding)(struct BTPanBase *nh, str
         {
             ncp->ncp_ReadySigTask = NULL;
             btAddErrorMsg(RETURN_OK, (STRPTR) libname,
-                           "Network on '%s' (%s) at btpan.device unit %ld.",
+                           textNetworkOnSSAtBtpanDeviceUnitLd,
                            devname ? devname : (STRPTR) "device",
                            (uuid16 == 0x1116) ? (STRPTR) "NAP" : (STRPTR) "GN",
                            ncp->ncp_UnitNo);
@@ -455,7 +465,7 @@ void GM_UNIQUENAME(bReleaseServiceBinding)(struct BTPanBase *nh, struct BTPanUni
     ncp->ncp_ReadySigTask = NULL;
     btGetAttrs(BGA_DEVICE, ncp->ncp_Device, BDA_Name, &devname, TAG_END);
     btAddErrorMsg(RETURN_OK, (STRPTR) libname,
-                   "Network on '%s' released (unit %ld stays reserved).",
+                   textNetworkOnSReleasedUnitLdStaysReserved,
                    devname ? devname : (STRPTR) "device", ncp->ncp_UnitNo);
     CloseLibrary(BluetoothBase);
 }
@@ -535,7 +545,7 @@ AROS_LH3(LONG, btcGetAttrsA,
              }
              if((ti = FindTagItem(BCCA_Description, tags)))
              {
-                 *((STRPTR *) ti->ti_Data) = "Networking (PAN/BNEP) via btpan.device";
+                 *((STRPTR *) ti->ti_Data) = textNetworkingPanBnepViaBtpanDevice;
                  count++;
              }
              if((ti = FindTagItem(BCCA_HasClassCfgGUI, tags)))
@@ -835,7 +845,7 @@ LONG bOpenBindingCfgWindow(struct BTPanBase *nh, struct BTPanUnit *ncp)
     Forbid();
     if(!ncp->ncp_GUITask)
     {
-        if((ncp->ncp_GUITask = btSpawnSubTask(MOD_NAME_STRING " GUI", bGUITask, ncp)))
+        if((ncp->ncp_GUITask = btSpawnSubTask(AROS_STRPTR_BUFFER(MOD_NAME_STRING " GUI"), bGUITask, ncp)))
         {
             Permit();
             CloseLibrary(BluetoothBase);
@@ -972,14 +982,14 @@ static void bBNEPControl(struct BTPanUnit *ncp, const UBYTE *p, ULONG len)
                         if(!ncp->ncp_EstLogged)
                         {
                             btAddErrorMsg(RETURN_OK, (STRPTR) libname,
-                                           "btpan.device unit %ld: BNEP connection established.",
+                                           textBtpanDeviceUnitLdBnepConnectionEstablish,
                                            ncp->ncp_UnitNo);
                             ncp->ncp_EstLogged = TRUE;
                         }
                     } else {
                         ncp->ncp_BNEPState = BPS_DOWN;
                         btAddErrorMsg(RETURN_WARN, (STRPTR) libname,
-                                       "btpan.device unit %ld: BNEP setup refused (0x%04lx).",
+                                       textBtpanDeviceUnitLdBnepSetupRefused0x04lx,
                                        ncp->ncp_UnitNo, (ULONG) code);
                         /* try again when the next write is served */
                         btDelayMS(2000);
@@ -1093,7 +1103,7 @@ static void bBNEPInput(struct BTPanUnit *ncp, const UBYTE *p, ULONG len)
     if(ncp->ncp_LossLogged)
     {
         btAddErrorMsg(RETURN_OK, (STRPTR) libname,
-                       "btpan.device unit %ld: BNEP connection recovered.",
+                       textBtpanDeviceUnitLdBnepConnectionRecovered,
                        ncp->ncp_UnitNo);
         ncp->ncp_LossLogged = FALSE;
     }
@@ -1158,7 +1168,7 @@ AROS_UFH0(void, bEthTask)
                         if((ncp->ncp_BNEPState == BPS_UP) && !ncp->ncp_LossLogged)
                         {
                             btAddErrorMsg(RETURN_WARN, (STRPTR) libname,
-                                           "btpan.device unit %ld: BNEP connection lost - retrying.",
+                                           textBtpanDeviceUnitLdBnepConnectionLostRetry,
                                            ncp->ncp_UnitNo);
                             ncp->ncp_LossLogged = TRUE;
                         }
@@ -1203,7 +1213,7 @@ AROS_UFH0(void, bEthTask)
                         if((ncp->ncp_BNEPState == BPS_UP) && !ncp->ncp_LossLogged)
                         {
                             btAddErrorMsg(RETURN_WARN, (STRPTR) libname,
-                                           "btpan.device unit %ld: BNEP connection lost - retrying.",
+                                           textBtpanDeviceUnitLdBnepConnectionLostRetry,
                                            ncp->ncp_UnitNo);
                             ncp->ncp_LossLogged = TRUE;
                         }
@@ -1813,7 +1823,7 @@ AROS_UFH0(void, bGUITask)
         return;
     }
 
-    btSafeRawDoFmt(macaddr, 20, "%02lx:%02lx:%02lx:%02lx:%02lx:%02lx",
+    btSafeRawDoFmt(macaddr, 20, AROS_CONST_STRPTR("%02lx:%02lx:%02lx:%02lx:%02lx:%02lx"),
                     ncp->ncp_CDC->cdc_MACAddress[0],
                     ncp->ncp_CDC->cdc_MACAddress[1],
                     ncp->ncp_CDC->cdc_MACAddress[2],
@@ -1956,13 +1966,13 @@ AROS_UFH0(void, bGUITask)
                 case ID_STORE_CONFIG:
                 case MUIV_Application_ReturnID_Quit:
                 {
-                    CONST_STRPTR tmpstr = "";
+                    CONST_STRPTR tmpstr = AROS_CONST_STRPTR("");
                     get(ncp->ncp_UnitObj, MUIA_String_Integer, &ncp->ncp_CDC->cdc_DefaultUnit);
                     get(ncp->ncp_MACAddressObj, MUIA_String_Contents, &tmpstr);
 
                     bGetMACAddress(ncp->ncp_CDC->cdc_MACAddress, tmpstr);
 
-                    if(retid == ID_DEF_CONFIG)
+                    if((unsigned int)(retid) == ID_DEF_CONFIG)
                     {
                         pic = btGetClsCfg(libname);
                         if(!pic)
@@ -1988,7 +1998,7 @@ AROS_UFH0(void, bGUITask)
                         {
                             if(btAddCfgEntry(pic, ncp->ncp_CDC))
                             {
-                                if(retid != MUIV_Application_ReturnID_Quit)
+                                if((unsigned int)(retid) != MUIV_Application_ReturnID_Quit)
                                 {
                                     btSaveCfgToDisk(NULL, FALSE);
                                 }
@@ -2005,7 +2015,7 @@ AROS_UFH0(void, bGUITask)
                     MUI_RequestA(ncp->ncp_App, ncp->ncp_MainWindow, 0, NULL, "Phat!", VERSION_STRING, NULL);
                     break;
             }
-            if(retid == MUIV_Application_ReturnID_Quit)
+            if((unsigned int)(retid) == MUIV_Application_ReturnID_Quit)
             {
                 break;
             }

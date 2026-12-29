@@ -63,6 +63,7 @@
 ******************************************************************************/
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/io.h>
 #include <exec/memory.h>
 #include <exec/errors.h>
@@ -92,7 +93,7 @@ struct Token
     ULONG               CID;
 };
 
-static CONST_STRPTR devname = FIDO_DEVNAME;
+static CONST_STRPTR devname = AROS_CONST_STRPTR(FIDO_DEVNAME);
 static ULONG touchticks = 30 * TICKS_PER_SECOND;
 
 /* ------------------------------------------------------------------------ */
@@ -102,7 +103,7 @@ static void HexDump(const UBYTE *p, ULONG n, ULONG max)
     ULONG i;
 
     for (i = 0; i < n && i < max; i++)
-        Printf("%02lx", (IPTR)p[i]);
+        Printf(AROS_CONST_STRPTR("%02lx"), (IPTR)p[i]);
     if (n > max)
         PutStr("...");
 }
@@ -288,7 +289,7 @@ static LONG U2F(struct Token *t, UBYTE ins, UBYTE p1, const UBYTE *data, ULONG l
     if ((r = Transact(t, CTAPHID_MSG, apdu, 9 + len, answer, &n, &err)) != 1)
     {
         if (err)
-            Printf("  the key answered CTAPHID error 0x%02lx\n", (IPTR)err);
+            Printf(AROS_CONST_STRPTR("  the key answered CTAPHID error 0x%02lx\n"), (IPTR)err);
         return r;
     }
     if (n < 2)
@@ -343,21 +344,21 @@ static void ShowUnit(ULONG unit, struct Token *t)
     UBYTE info[CTAPHID_INIT_RESPLEN + 8];
     ULONG n = sizeof(info);
 
-    Printf("Unit %lu of %s:\n", (IPTR)unit, (IPTR)devname);
+    Printf(AROS_CONST_STRPTR("Unit %lu of %s:\n"), (IPTR)unit, (IPTR)devname);
     memset(&ui, 0, sizeof(ui));
     t->IO->io_Command = FIDOCMD_UNITINFO;
     t->IO->io_Data = &ui;
     t->IO->io_Length = sizeof(ui);
     if (!DoIO((struct IORequest *)t->IO))
     {
-        Printf("  vendor %04lx product %04lx \"%s\", %lu-byte reports%s\n", (IPTR)ui.VendorID, (IPTR)ui.ProductID,
+        Printf(AROS_CONST_STRPTR("  vendor %04lx product %04lx \"%s\", %lu-byte reports%s\n"), (IPTR)ui.VendorID, (IPTR)ui.ProductID,
                (IPTR)ui.Product, (IPTR)ui.ReportSize, (IPTR)((ui.Flags & FIDOUF_NOOUTENDPOINT) ? " (sent by SET_REPORT)" : ""));
     }
     else
-        Printf("  no unit information (error %ld)\n", (IPTR)t->IO->io_Error);
+        Printf(AROS_CONST_STRPTR("  no unit information (error %ld)\n"), (IPTR)t->IO->io_Error);
     if (TokenInit(t, info, &n) == 1)
     {
-        Printf("  CTAPHID: channel %08lx, protocol %lu, firmware %lu.%lu.%lu, capabilities 0x%02lx%s%s%s\n",
+        Printf(AROS_CONST_STRPTR("  CTAPHID: channel %08lx, protocol %lu, firmware %lu.%lu.%lu, capabilities 0x%02lx%s%s%s\n"),
                (IPTR)t->CID, (IPTR)info[12], (IPTR)info[13], (IPTR)info[14], (IPTR)info[15], (IPTR)info[16],
                (IPTR)((info[16] & CTAPHID_CAP_WINK) ? " wink" : ""), (IPTR)((info[16] & 0x04) ? " cbor" : ""),
                (IPTR)((info[16] & 0x08) ? " no-msg(U2F)" : " u2f"));
@@ -376,7 +377,7 @@ static BOOL Wink(struct Token *t)
         PutStr("  blinked\n");
         return TRUE;
     }
-    Printf("  the key does not wink%s\n", (IPTR)(err ? " (error answer)" : ""));
+    Printf(AROS_CONST_STRPTR("  the key does not wink%s\n"), (IPTR)(err ? " (error answer)" : ""));
     return FALSE;
 }
 
@@ -389,10 +390,10 @@ static BOOL Version(struct Token *t)
     if (U2F(t, U2F_VERSION, 0, NULL, 0, resp, &n, &sw) == 1 && sw == U2F_SW_NO_ERROR)
     {
         resp[n] = '\0';
-        Printf("  U2F version: %s\n", (IPTR)resp);
+        Printf(AROS_CONST_STRPTR("  U2F version: %s\n"), (IPTR)resp);
         return TRUE;
     }
-    Printf("  no U2F version (status %04lx)\n", (IPTR)sw);
+    Printf(AROS_CONST_STRPTR("  no U2F version (status %04lx)\n"), (IPTR)sw);
     return FALSE;
 }
 
@@ -428,30 +429,30 @@ static BOOL Test(struct Token *t, CONST_STRPTR appid)
     UWORD sw = 0;
     LONG r;
 
-    Printf("Registration for application id \"%s\":\n", (IPTR)appid);
+    Printf(AROS_CONST_STRPTR("Registration for application id \"%s\":\n"), (IPTR)appid);
     mbedtls_sha256((const unsigned char *)"FidoTool registration challenge", 31, req, 0);
-    mbedtls_sha256((const unsigned char *)appid, strlen(appid), req + U2F_PARAMSIZE, 0);
+    mbedtls_sha256((const unsigned char *)appid, strlen(AROS_CSTR(appid)), req + U2F_PARAMSIZE, 0);
     n = sizeof(resp);
     if ((r = U2FTouch(t, U2F_REGISTER, U2F_AUTH_ENFORCE, req, 2 * U2F_PARAMSIZE, resp, &n, &sw)) != 1)
         return FALSE;
     if (sw != U2F_SW_NO_ERROR)
     {
-        Printf("  the key refused: status %04lx\n", (IPTR)sw);
+        Printf(AROS_CONST_STRPTR("  the key refused: status %04lx\n"), (IPTR)sw);
         return FALSE;
     }
     khlen = (n > 1 + U2F_PUBKEYSIZE) ? resp[1 + U2F_PUBKEYSIZE] : 0;
     if (n < 1 + U2F_PUBKEYSIZE + 1 + khlen || resp[0] != U2F_REGISTER_ID || resp[1] != 0x04 || !khlen)
     {
-        Printf("  malformed registration answer (%lu bytes)\n", (IPTR)n);
+        Printf(AROS_CONST_STRPTR("  malformed registration answer (%lu bytes)\n"), (IPTR)n);
         return FALSE;
     }
     memcpy(pub, resp + 1, U2F_PUBKEYSIZE);
     memcpy(kh, resp + 1 + U2F_PUBKEYSIZE + 1, khlen);
     PutStr("  public key: ");
     HexDump(pub, U2F_PUBKEYSIZE, 16);
-    Printf("\n  key handle: %lu bytes ", (IPTR)khlen);
+    Printf(AROS_CONST_STRPTR("\n  key handle: %lu bytes "), (IPTR)khlen);
     HexDump(kh, khlen, 16);
-    Printf("\n  attestation and signature: %lu bytes\n", (IPTR)(n - (1 + U2F_PUBKEYSIZE + 1 + khlen)));
+    Printf(AROS_CONST_STRPTR("\n  attestation and signature: %lu bytes\n"), (IPTR)(n - (1 + U2F_PUBKEYSIZE + 1 + khlen)));
 
     /* the login first asks every registered handle whether it is this key's */
     req[2 * U2F_PARAMSIZE] = (UBYTE)khlen;
@@ -459,23 +460,23 @@ static BOOL Test(struct Token *t, CONST_STRPTR appid)
     n = sizeof(resp);
     if (U2F(t, U2F_AUTHENTICATE, U2F_AUTH_CHECK_ONLY, req, 2 * U2F_PARAMSIZE + 1 + khlen, resp, &n, &sw) != 1)
         return FALSE;
-    Printf("  check-only authentication: status %04lx (%s)\n", (IPTR)sw,
+    Printf(AROS_CONST_STRPTR("  check-only authentication: status %04lx (%s)\n"), (IPTR)sw,
            (IPTR)(sw == U2F_SW_CONDITIONS_NOT_SATISFIED ? "the handle is this key's" : "unexpected"));
 
     for (round = 1, counter = 0; round <= 2; round++)
     {
-        Printf("Authentication %lu:\n", (IPTR)round);
+        Printf(AROS_CONST_STRPTR("Authentication %lu:\n"), (IPTR)round);
         mbedtls_sha256((const unsigned char *)&round, sizeof(round), req, 0);  /* a fresh challenge parameter */
         n = sizeof(resp);
         if ((r = U2FTouch(t, U2F_AUTHENTICATE, U2F_AUTH_ENFORCE, req, 2 * U2F_PARAMSIZE + 1 + khlen, resp, &n, &sw)) != 1)
             return FALSE;
         if (sw != U2F_SW_NO_ERROR || n < 1 + 4 + 8)
         {
-            Printf("  the key refused: status %04lx, %lu bytes\n", (IPTR)sw, (IPTR)n);
+            Printf(AROS_CONST_STRPTR("  the key refused: status %04lx, %lu bytes\n"), (IPTR)sw, (IPTR)n);
             return FALSE;
         }
         counter2 = ((ULONG)resp[1] << 24) | ((ULONG)resp[2] << 16) | ((ULONG)resp[3] << 8) | resp[4];
-        Printf("  presence %s, counter %lu, signature %lu bytes: ", (IPTR)((resp[0] & U2F_PRESENCE) ? "yes" : "NO"),
+        Printf(AROS_CONST_STRPTR("  presence %s, counter %lu, signature %lu bytes: "), (IPTR)((resp[0] & U2F_PRESENCE) ? "yes" : "NO"),
                (IPTR)counter2, (IPTR)(n - 5));
         memcpy(signed_data, req + U2F_PARAMSIZE, U2F_PARAMSIZE);     /* application parameter */
         memcpy(signed_data + U2F_PARAMSIZE, resp, 5);
@@ -502,7 +503,7 @@ static BOOL Test(struct Token *t, CONST_STRPTR appid)
 
 int main(void)
 {
-    IPTR args[ARG_COUNT] = { 0 };
+    SIPTR args[ARG_COUNT] = { 0 };
     struct RDArgs *rda;
     struct Token t;
     ULONG unit, first = 0, last = MAXUNITS - 1, found = 0;
@@ -534,7 +535,7 @@ int main(void)
             UBYTE info[CTAPHID_INIT_RESPLEN + 8];
             ULONG n = sizeof(info);
 
-            Printf("Unit %lu of %s:\n", (IPTR)unit, (IPTR)devname);
+            Printf(AROS_CONST_STRPTR("Unit %lu of %s:\n"), (IPTR)unit, (IPTR)devname);
             if (TokenInit(&t, info, &n) != 1)
             {
                 PutStr("  no answer to CTAPHID INIT\n");
@@ -557,7 +558,7 @@ int main(void)
     }
     if (!found)
     {
-        Printf("FidoTool: no key on %s%s\n", (IPTR)devname,
+        Printf(AROS_CONST_STRPTR("FidoTool: no key on %s%s\n"), (IPTR)devname,
                (IPTR)(args[ARG_UNIT] ? "" : " (is a FIDO key plugged in, and fido.class loaded?)"));
         rc = RETURN_WARN;
     }

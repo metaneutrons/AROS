@@ -241,7 +241,7 @@ static struct protosw transportsw[] = {
 
 static struct domain transportdomain = {
     AF_UNSPEC, "transport", NULL, NULL, NULL,
-    transportsw, &transportsw[sizeof(transportsw) / sizeof(transportsw[0])], NULL
+    transportsw, &transportsw[sizeof(transportsw) / sizeof(transportsw[0])], NULL, .dom_refs = 0
 };
 
 /*

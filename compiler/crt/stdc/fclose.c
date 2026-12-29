@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2021, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     C99 function fclose().
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -62,7 +63,7 @@
 
     if (stream->flags & __STDCIO_STDIO_TMP)
     {
-        if (!NameFromFH(stream->fh, s, L_tmpnam+20))
+        if (!NameFromFH(stream->fh, AROS_STRPTR_BUFFER(s), L_tmpnam+20))
         {
             /* Just leave the file in T: */
             D(bug("[%s] %s: Could not get name from fh, IoErr()=%d\n", STDCNAME, __func__, IoErr()));

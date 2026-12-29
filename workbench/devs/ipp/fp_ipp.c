@@ -196,9 +196,9 @@ static LONG post(const char *uri, const UBYTE *data, LONG datalen, UBYTE *buf, L
     memset(&sin, 0, sizeof(sin));
     sin.sin_family = AF_INET;
     sin.sin_port = htons(port);
-    sin.sin_addr.s_addr = inet_addr((STRPTR)host);
+    sin.sin_addr.s_addr = inet_addr((const char *)host);
     if (sin.sin_addr.s_addr == INADDR_NONE) {
-        if (!(he = gethostbyname((STRPTR)host)) || he->h_addrtype != AF_INET)
+        if (!(he = gethostbyname((const char *)host)) || he->h_addrtype != AF_INET)
             return -1;
         memcpy(&sin.sin_addr, he->h_addr, sizeof(sin.sin_addr));
     }

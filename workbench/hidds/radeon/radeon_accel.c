@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2004-2017, The AROS Development Team. All rights reserved.
+    Copyright (C) 2004-2026, The AROS Development Team. All rights reserved.
 */
 
 #include "ati.h"
@@ -44,7 +44,8 @@ void RADEONWaitForFifoFunction(struct ati_staticdata *sd, int entries)
             sd->Card.FIFOSlots =
                 INREG(RADEON_RBBM_STATUS) & RADEON_RBBM_FIFOCNT_MASK;
             if (sd->Card.FIFOSlots == 64) sd->Card.Busy = FALSE;
-            if (sd->Card.FIFOSlots >= entries) return;
+            if ((long long)(sd->Card.FIFOSlots) >= entries)
+                return;
         }
         D(bug("[ATI] FIFO timed out: %d entries, stat=0x%08x\n",
                      INREG(RADEON_RBBM_STATUS) & RADEON_RBBM_FIFOCNT_MASK,

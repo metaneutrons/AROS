@@ -64,7 +64,7 @@ enum {
 #define ADV_10G_FULL	AQBIT(c)
 
 #define AQ_WRITE_REGS(phy, regs) do { \
-	int i; \
+	size_t i; \
 	for (i = 0; i < ARRAY_SIZE(regs); i++) { \
 		(void) mdio_write(phy, regs[i].mmd, regs[i].reg, regs[i].val); \
 	} \

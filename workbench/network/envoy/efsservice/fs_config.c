@@ -9,6 +9,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <exec/memory.h>
@@ -49,7 +50,7 @@ static void ExportVolume(struct FSServer *srv, struct Export *e)
     }
     if (e->Name[0] && e->Name[0] != ':' && !(e->Flags & EXPF_REMOVABLE))
     {
-        EfsPutCStr((UBYTE *)e->VolName, sizeof(e->VolName), e->Name);
+        EfsPutCStr((UBYTE *)e->VolName, sizeof(e->VolName), AROS_CONST_STRPTR(e->Name));
         return;
     }
     strcpy(e->VolName, "Unnamed");
@@ -70,7 +71,7 @@ static void ExportOpen(struct FSServer *srv, struct Export *e)
         return;
     }
     e->IsFS = IsFileSystem(e->Path);
-    if (!NameFromLock(e->RootLock, e->RootPath, sizeof(e->RootPath)))
+    if (!NameFromLock(e->RootLock, AROS_STRPTR_BUFFER(e->RootPath), sizeof(e->RootPath)))
         strcpy(e->RootPath, e->Path);
     ExportVolume(srv, e);
     FSLOG(srv, "export '%s' = %s (%s), flags 0x%lx, %lu access entries, volume '%s' id 0x%lx\n",
@@ -84,8 +85,8 @@ static void AddExport(struct FSServer *srv, struct MinList *list, const UBYTE *c
 
     if (len < 132 || !(e = AllocVec(sizeof(struct Export), MEMF_CLEAR | MEMF_PUBLIC)))
         return;
-    EfsGetCStr(chunk, len, 0, e->Path, sizeof(e->Path));
-    EfsGetCStr(chunk, len, 64, e->Name, sizeof(e->Name));
+    EfsGetCStr(chunk, len, 0, AROS_STRPTR_BUFFER(e->Path), sizeof(e->Path));
+    EfsGetCStr(chunk, len, 64, AROS_STRPTR_BUFFER(e->Name), sizeof(e->Name));
     e->Flags = EfsGet32(chunk + 128);
     e->NumAccess = (len - 132) / 4;
     if (e->NumAccess)
@@ -155,7 +156,7 @@ struct Export *ConfigFindExport(struct FSServer *srv, CONST_STRPTR name)
     ForeachNode(&srv->Exports, e)
     {
         /* the match name: the export name, or the path when there is no usable name (§5.2) */
-        CONST_STRPTR match = (e->Name[0] && e->Name[0] != ':' && !(e->Flags & EXPF_REMOVABLE)) ? e->Name : e->Path;
+        CONST_STRPTR match = AROS_CONST_STRPTR((e->Name[0] && e->Name[0] != ':' && !(e->Flags & EXPF_REMOVABLE)) ? e->Name : e->Path);
         if (!Stricmp(match, name))
             return e;
     }
@@ -169,8 +170,8 @@ void ConfigLoad(struct FSServer *srv)
     struct Mount *m;
 
     NEWLIST((struct List *)&fresh);
-    if (!LoadFile(srv, &fresh, FS_PREFS_ENV))
-        LoadFile(srv, &fresh, FS_PREFS_ENVARC);
+    if (!LoadFile(srv, &fresh, AROS_CONST_STRPTR(FS_PREFS_ENV)))
+        LoadFile(srv, &fresh, AROS_CONST_STRPTR(FS_PREFS_ENVARC));
 
     /* take over the volume identity of unchanged exports */
     ForeachNode(&fresh, e)

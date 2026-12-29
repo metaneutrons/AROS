@@ -398,6 +398,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <utility/tagitem.h>
+#include <aros/text.h>
 #include <libraries/mui.h>
 #include <libraries/security.h>
 #include <dos/dos.h>
@@ -478,7 +479,7 @@ static CONST_STRPTR LoginWindow_ImageBase(void)
 
     UnLockDosList(LDF_ASSIGNS | LDF_READ);
 
-    return assigned ? IMAGES_ASSIGN : IMAGES_SYSPATH;
+    return AROS_CONST_STRPTR(assigned ? IMAGES_ASSIGN : IMAGES_SYSPATH);
 }
 
 /* Builds a MUI external-image spec ("3:<path>") for one of the images */
@@ -491,8 +492,8 @@ static CONST_STRPTR LoginWindow_ImageBase(void)
 static void LoginWindow_ImageSpec(char *spec, CONST_STRPTR base, CONST_STRPTR image)
 {
     strcpy(spec, "3:");
-    strcat(spec, base);
-    strcat(spec, image);
+    strcat(spec, AROS_CSTR(base));
+    strcat(spec, AROS_CSTR(image));
 }
 
 
@@ -520,8 +521,6 @@ Object *LoginWindow__OM_NEW
     CONST_STRPTR            imageBase           = LoginWindow_ImageBase();
     char                    logoSpec[IMAGESPEC_MAX],
                             userSpec[IMAGESPEC_MAX];
-    IPTR                    logoFrame           = 0,
-                            detailsFrame        = 0;
     BOOL                    localLogins         = TRUE,
                             nametypeset         = FALSE,
                             methodtypeset       = FALSE;
@@ -560,7 +559,7 @@ Object *LoginWindow__OM_NEW
 
     tag = FindTagItem(WindowContents, message->ops_AttrList);
 
-    localLoginStr = StrDup("Local Logon\0");
+    localLoginStr = StrDup(AROS_CONST_STRPTR("Local Logon\0"));
     title = StrDup(_(MSG_LOGINREQ_GUI));
 
     D(bug("LOGINWINDOW checking tags..\n"));
@@ -587,7 +586,7 @@ Object *LoginWindow__OM_NEW
         case MUIA_LoginWindow_UserName:
             //if (user) FreeVec(user);
             user = StrDup((STRPTR) tag->ti_Data);
-            if (user == NULL) user = StrDup("<USERNAME>");
+            if (user == NULL) user = StrDup(AROS_CONST_STRPTR("<USERNAME>"));
             break;
 
         case MUIA_LoginWindow_LoginLogo:
@@ -595,7 +594,7 @@ Object *LoginWindow__OM_NEW
             break;
 
         case MUIA_LoginWindow_Method:
-            authmethodList[authm_count] = StrDup((STRPTR) tag->ti_Data);
+            authmethodList[authm_count] = AROS_CHAR_BUFFER(StrDup((STRPTR) tag->ti_Data));
             authm_count++;
             break;
 
@@ -616,11 +615,7 @@ Object *LoginWindow__OM_NEW
             break;
 
         case MUIA_LoginWindow_LogoFrame:
-            logoFrame = (IPTR) tag->ti_Data;
-            break;
-
         case MUIA_LoginWindow_DetailsFrame:
-            detailsFrame = (IPTR) tag->ti_Data;
             break;
 
         case TAG_IGNORE:
@@ -698,7 +693,7 @@ Object *LoginWindow__OM_NEW
     {
         if (localLogins)
         {
-            authmethodList[authm_count] = localLoginStr;
+            authmethodList[authm_count] = AROS_CHAR_BUFFER(localLoginStr);
             authm_count++;
             local_login = TRUE;
         }
@@ -717,39 +712,42 @@ Object *LoginWindow__OM_NEW
         STRPTR                  version         = NULL,
                                 hostname        = NULL;
 
-        if (GetVar("Kickstart", &tmpversion[0], 8, GVF_GLOBAL_ONLY) == -1)
+        if (GetVar("Kickstart", AROS_STRPTR_BUFFER(&tmpversion[0]), 8, GVF_GLOBAL_ONLY) == -1)
         {
             ArosInquire( AI_ArosVersion, (IPTR)&i, TAG_DONE);
-            __sprintf(&tmpversion[0],"%d\0",i);
+            __sprintf(AROS_STRPTR_BUFFER(&tmpversion[0]),AROS_CONST_STRPTR("%d\0"),i);
         }
-        version = StrDup( &tmpversion[0] );
+        version = StrDup( AROS_CONST_STRPTR(&tmpversion[0]) );
 
-        if (GetVar("HostName", &tmphostname[0], 32, GVF_GLOBAL_ONLY) == -1) hostname = StrDup( "?" );
+        if (GetVar("HostName", AROS_STRPTR_BUFFER(&tmphostname[0]), 32, GVF_GLOBAL_ONLY) == -1) hostname = StrDup( AROS_CONST_STRPTR("?") );
         else
         {
-            for (i = 0; tmphostname[i] && (tmphostname[i] != '.'); i++);
+            for (i = 0; tmphostname[i] && (tmphostname[i] != '.'); i++)
+                {
+                    /* Scan to the end of the host label. */
+                }
             {
                 if (tmphostname[i] == '.') tmphostname[i] = '\0';
             }
-            hostname = StrDup( &tmphostname[0] );
+            hostname = StrDup( AROS_CONST_STRPTR(&tmphostname[0]) );
 
         }
 
-        __sprintf(&strbuff[0],_(MSG_LOGINPROMPT_GUI),version,hostname);
+        __sprintf(AROS_STRPTR_BUFFER(&strbuff[0]),_(MSG_LOGINPROMPT_GUI),version,hostname);
 
         if (hostname) FreeVec(hostname);
         if (version) FreeVec(version);
 
         contents = TextObject,
-            MUIA_Text_Contents, (IPTR)StrDup(strbuff),
+            MUIA_Text_Contents, (IPTR)StrDup(AROS_CONST_STRPTR(strbuff)),
         End;
     }
 
     D(bug("LOGINWINDOW checking Logo..\n"));
 
     /* Setup image ---------------------------------------------------------*/
-    LoginWindow_ImageSpec(logoSpec, imageBase, LOGOTYPE_IMAGE);
-    LoginWindow_ImageSpec(userSpec, imageBase, USERTYPE_IMAGE);
+    LoginWindow_ImageSpec(logoSpec, imageBase, AROS_CONST_STRPTR(LOGOTYPE_IMAGE));
+    LoginWindow_ImageSpec(userSpec, imageBase, AROS_CONST_STRPTR(USERTYPE_IMAGE));
 
     if (!img_logo)
     {
@@ -989,7 +987,6 @@ IPTR LoginWindow__OM_DISPOSE
 )
 {
     struct LoginWindow_DATA *data = INST_DATA(CLASS, self);
-    char                    *authmethodList[20];
     UBYTE                    i;
     APTR                     ptrs[] =
     {

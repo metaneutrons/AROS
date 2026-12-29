@@ -25,6 +25,7 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <dos/dostags.h>
 #include <dos/notify.h>
@@ -73,7 +74,7 @@ static void spool_dir(struct PrintSpoolBase *PrintSpoolBase, STRPTR buf, LONG si
     BOOL spool = FindDosEntry(dl, "SPOOL", LDF_ALL) != NULL;
 
     UnLockDosList(LDF_ALL | LDF_READ);
-    strncpy(buf, spool ? "SPOOL:" : "T:PrintSpool", size - 1);
+    strncpy(AROS_CHAR_BUFFER(buf), spool ? "SPOOL:" : "T:PrintSpool", size - 1);
     buf[size - 1] = '\0';
 }
 
@@ -82,8 +83,8 @@ static void job_path(struct PrintSpoolBase *PrintSpoolBase, CONST_STRPTR name,
 {
     spool_dir(PrintSpoolBase, buf, size);
     AddPart(buf, name, size);
-    if (strlen(buf) + strlen(suffix) < (size_t)size)
-        strcat(buf, suffix);
+    if (strlen(AROS_CSTR(buf)) + strlen(AROS_CSTR(suffix)) < (size_t)size)
+        strcat(AROS_CHAR_BUFFER(buf), AROS_CSTR(suffix));
 }
 
 /* SetVar() makes the variable's file but not its directory. The state is
@@ -93,7 +94,7 @@ static BOOL set_status(struct PrintSpoolBase *PrintSpoolBase, CONST_STRPTR text)
 {
     BPTR lock;
 
-    if (text != NULL && strcmp(text, PrintSpoolBase->ps_Status) == 0)
+    if (text != NULL && strcmp(AROS_CSTR(text), AROS_CSTR(PrintSpoolBase->ps_Status)) == 0)
         return TRUE;
     lock = Lock("ENV:PrintSpool", SHARED_LOCK);
     if (lock == BNULL)
@@ -104,7 +105,7 @@ static BOOL set_status(struct PrintSpoolBase *PrintSpoolBase, CONST_STRPTR text)
         return TRUE;
     if (!SetVar("PrintSpool/Status", text, -1, GVF_GLOBAL_ONLY))
         return FALSE;
-    strncpy(PrintSpoolBase->ps_Status, text, sizeof(PrintSpoolBase->ps_Status) - 1);
+    strncpy(AROS_CHAR_BUFFER(PrintSpoolBase->ps_Status), AROS_CSTR(text), sizeof(PrintSpoolBase->ps_Status) - 1);
     return TRUE;
 }
 
@@ -119,8 +120,8 @@ static void job_event(struct PrintSpoolBase *PrintSpoolBase, CONST_STRPTR name, 
 {
     TEXT text[512];
 
-    __sprintf(text, "Job=%s\nUnit=%ld\nDevice=%s\nDeviceUnit=%ld\nState=%s\nReason=%s\n"
-        "Application=%s\nDocument=%s\n", name, (long)unit, device, (long)devunit, state,
+    __sprintf(text, AROS_CONST_STRPTR("Job=%s\nUnit=%ld\nDevice=%s\nDeviceUnit=%ld\nState=%s\nReason=%s\n"
+        "Application=%s\nDocument=%s\n"), name, (long)unit, device, (long)devunit, state,
         reason ? reason : (CONST_STRPTR)"", app, doc);
     set_status(PrintSpoolBase, NULL);
     SetVar("PrintSpool/Job", text, -1, GVF_GLOBAL_ONLY);
@@ -134,19 +135,19 @@ static void job_info(struct PrintSpoolBase *PrintSpoolBase, CONST_STRPTR name,
     BPTR fh;
 
     app[0] = doc[0] = '\0';
-    job_path(PrintSpoolBase, name, ".info", path, sizeof(path));
+    job_path(PrintSpoolBase, name, AROS_CONST_STRPTR(".info"), path, sizeof(path));
     if ((fh = Open(path, MODE_OLDFILE)) == BNULL)
         return;
     while (FGets(fh, line, sizeof(line)))
     {
-        LONG n = strlen(line);
+        LONG n = strlen(AROS_CSTR(line));
 
         while (n && (line[n - 1] == '\n' || line[n - 1] == '\r'))
             line[--n] = '\0';
-        if (strncmp(line, "Application=", 12) == 0 && n - 12 < appsize)
-            strcpy(app, line + 12);
-        else if (strncmp(line, "Document=", 9) == 0 && n - 9 < docsize)
-            strcpy(doc, line + 9);
+        if (strncmp(AROS_CSTR(line), "Application=", 12) == 0 && n - 12 < appsize)
+            strcpy(AROS_CHAR_BUFFER(app), AROS_CSTR(line + 12));
+        else if (strncmp(AROS_CSTR(line), "Document=", 9) == 0 && n - 9 < docsize)
+            strcpy(AROS_CHAR_BUFFER(doc), AROS_CSTR(line + 9));
     }
     Close(fh);
 }
@@ -201,23 +202,23 @@ static BOOL next_job(struct PrintSpoolBase *PrintSpoolBase, STRPTR name, LONG si
     {
         while (ExNext(lock, fib))
         {
-            LONG len = strlen(fib->fib_FileName);
+            LONG len = strlen(AROS_CSTR(fib->fib_FileName));
 
             TEXT candidate[64];
 
             if (len <= 4 || len - 4 >= size || len - 4 >= (LONG)sizeof(candidate)
-                || strcmp(fib->fib_FileName + len - 4, JOB_SUFFIX) != 0)
+                || strcmp(AROS_CSTR(fib->fib_FileName + len - 4), JOB_SUFFIX) != 0)
                 continue;
             *queued = TRUE;
             CopyMem(fib->fib_FileName, candidate, len - 4);
             candidate[len - 4] = '\0';
             /* a held job still goes, to be dropped, once it is cancelled */
-            if (held(PrintSpoolBase, candidate) && !has_flag(PrintSpoolBase, candidate, ".cancel"))
+            if (held(PrintSpoolBase, candidate) && !has_flag(PrintSpoolBase, candidate, AROS_CONST_STRPTR(".cancel")))
                 continue;
             /* Names start with a ten-digit sequence, so they sort by age. */
-            if (!found || strcmp(candidate, name) < 0)
+            if (!found || strcmp(AROS_CSTR(candidate), AROS_CSTR(name)) < 0)
             {
-                strcpy(name, candidate);
+                strcpy(AROS_CHAR_BUFFER(name), AROS_CSTR(candidate));
                 found = TRUE;
             }
         }
@@ -262,7 +263,7 @@ static BOOL hold_job(struct PrintSpoolBase *PrintSpoolBase, CONST_STRPTR name, C
     BPTR file;
     BOOL ok;
 
-    job_path(PrintSpoolBase, name, ".hold", path, sizeof(path));
+    job_path(PrintSpoolBase, name, AROS_CONST_STRPTR(".hold"), path, sizeof(path));
     if ((file = Open(path, MODE_NEWFILE)) == BNULL)
         return FALSE;
     ok = FPuts(file, why) == 0;
@@ -302,11 +303,11 @@ static void give_up(struct IOStdReq *io, BOOL jobs)
     DoIO((struct IORequest *)io);
 }
 
-#define cancelled(base, name) has_flag(base, name, ".cancel")
+#define cancelled(base, name) has_flag(base, name, AROS_CONST_STRPTR(".cancel"))
 
 static LONG job_unit(CONST_STRPTR name)
 {
-    CONST_STRPTR u = strstr(name, "-u");
+    CONST_STRPTR u = AROS_CONST_STRPTR(strstr(AROS_CSTR(name), "-u"));
 
     return u != NULL && u[2] >= '0' && u[2] <= '9' ? u[2] - '0' : 0;
 }
@@ -314,7 +315,7 @@ static LONG job_unit(CONST_STRPTR name)
 /* Paused by the spooler UI: its unit's queue, or the job itself. */
 static BOOL held(struct PrintSpoolBase *PrintSpoolBase, CONST_STRPTR name)
 {
-    return PrintSpoolBase->ps_Paused[job_unit(name)] || has_flag(PrintSpoolBase, name, ".hold");
+    return PrintSpoolBase->ps_Paused[job_unit(name)] || has_flag(PrintSpoolBase, name, AROS_CONST_STRPTR(".hold"));
 }
 
 /* "<device> <unit>" from PrintSpool/Unit<n>. */
@@ -326,18 +327,18 @@ static void unit_target(struct PrintSpoolBase *PrintSpoolBase, LONG unit, STRPTR
     STRPTR space;
 
     var[15] = '0' + unit;
-    strcpy(device, "parallel.device");
+    strcpy(AROS_CHAR_BUFFER(device), "parallel.device");
     *devunit = 0;
     if (GetVar(var, value, sizeof(value), GVF_GLOBAL_ONLY) <= 0)
         return;
-    space = strchr(value, ' ');
+    space = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(value), ' '));
     if (space != NULL)
     {
         *space++ = '\0';
         StrToLong(space, devunit);
     }
-    if ((LONG)strlen(value) < size)
-        strcpy(device, value);
+    if ((LONG)strlen(AROS_CSTR(value)) < size)
+        strcpy(AROS_CHAR_BUFFER(device), AROS_CSTR(value));
 }
 
 /* Writers hand over their closed jobs: close them and rename them to .job. */
@@ -355,7 +356,7 @@ static void publish_finished(struct PrintSpoolBase *PrintSpoolBase)
         {
             BPTR info;
 
-            job_path(PrintSpoolBase, fj->fj_Name, ".info", to, sizeof(to));
+            job_path(PrintSpoolBase, fj->fj_Name, AROS_CONST_STRPTR(".info"), to, sizeof(to));
             if ((info = Open(to, MODE_NEWFILE)) != BNULL)
             {
                 FPuts(info, "Application=");
@@ -366,8 +367,8 @@ static void publish_finished(struct PrintSpoolBase *PrintSpoolBase)
                 Close(info);
             }
         }
-        job_path(PrintSpoolBase, fj->fj_Name, TMP_SUFFIX, from, sizeof(from));
-        job_path(PrintSpoolBase, fj->fj_Name, JOB_SUFFIX, to, sizeof(to));
+        job_path(PrintSpoolBase, fj->fj_Name, AROS_CONST_STRPTR(TMP_SUFFIX), from, sizeof(from));
+        job_path(PrintSpoolBase, fj->fj_Name, AROS_CONST_STRPTR(JOB_SUFFIX), to, sizeof(to));
         Rename(from, to);
         FreeMem(fj, sizeof(*fj));
         ObtainSemaphore(&PrintSpoolBase->ps_Lock);
@@ -396,13 +397,13 @@ static void housekeep(struct PrintSpoolBase *PrintSpoolBase, CONST_STRPTR active
         if (Examine(lock, fib))
             while (count < 8 && ExNext(lock, fib))
             {
-                LONG len = strlen(fib->fib_FileName);
+                LONG len = strlen(AROS_CSTR(fib->fib_FileName));
 
-                if (len <= 7 || len - 7 >= 64 || strcmp(fib->fib_FileName + len - 7, ".cancel") != 0)
+                if (len <= 7 || len - 7 >= 64 || strcmp(AROS_CSTR(fib->fib_FileName + len - 7), ".cancel") != 0)
                     continue;
                 CopyMem(fib->fib_FileName, names[count], len - 7);
                 names[count][len - 7] = '\0';
-                if (active == NULL || strcmp(names[count], active) != 0)
+                if (active == NULL || strcmp(AROS_CSTR(names[count]), AROS_CSTR(active)) != 0)
                     count++;
             }
         UnLock(lock);
@@ -411,7 +412,7 @@ static void housekeep(struct PrintSpoolBase *PrintSpoolBase, CONST_STRPTR active
     for (i = 0; i < count; i++)
         for (k = 0; k < (LONG)(sizeof(suffixes) / sizeof(suffixes[0])); k++)
         {
-            job_path(PrintSpoolBase, names[i], suffixes[k], path, sizeof(path));
+            job_path(PrintSpoolBase, names[i], AROS_CONST_STRPTR(suffixes[k]), path, sizeof(path));
             DeleteFile(path);
         }
 }
@@ -425,7 +426,7 @@ static BOOL watch_queue(struct PrintSpoolBase *PrintSpoolBase, struct NotifyRequ
     BPTR lock;
 
     spool_dir(PrintSpoolBase, dir, sizeof(dir));
-    if (strcmp(dir, watched) == 0)
+    if (strcmp(AROS_CSTR(dir), AROS_CSTR(watched)) == 0)
         return notified;
     if (notified)
         EndNotify(nr);
@@ -437,7 +438,7 @@ static BOOL watch_queue(struct PrintSpoolBase *PrintSpoolBase, struct NotifyRequ
         return FALSE;
     }
     UnLock(lock);
-    strncpy(watched, dir, size - 1);
+    strncpy(AROS_CHAR_BUFFER(watched), AROS_CSTR(dir), size - 1);
     watched[size - 1] = '\0';
     memset(nr, 0, sizeof(*nr));
     nr->nr_Name = watched;
@@ -475,7 +476,7 @@ static void spooler_main(void)
         tr = NULL;
     }
 
-    set_status(PrintSpoolBase, "idle");
+    set_status(PrintSpoolBase, AROS_CONST_STRPTR("idle"));
     for (;;)
     {
         BPTR file;
@@ -494,7 +495,7 @@ static void spooler_main(void)
         if (chunk == NULL || io == NULL || !next_job(PrintSpoolBase, name, sizeof(name), &queued))
         {
             ULONG tsig = 0, got;
-            BOOL again = !set_status(PrintSpoolBase, "idle") || (queued && !notified);
+            BOOL again = !set_status(PrintSpoolBase, AROS_CONST_STRPTR("idle")) || (queued && !notified);
 
             if (tr != NULL && again)
             {
@@ -519,7 +520,7 @@ static void spooler_main(void)
 
         unit = job_unit(name);
         unit_target(PrintSpoolBase, unit, device, sizeof(device), &devunit);
-        job_path(PrintSpoolBase, name, JOB_SUFFIX, path, sizeof(path));
+        job_path(PrintSpoolBase, name, AROS_CONST_STRPTR(JOB_SUFFIX), path, sizeof(path));
         file = Open(path, MODE_OLDFILE);
         if (file == BNULL)
         {
@@ -533,7 +534,7 @@ static void spooler_main(void)
             if (cancelled(PrintSpoolBase, name))
                 break;
             /* held or stopped from the spooler UI before it got going: left as it is */
-            if (held(PrintSpoolBase, name) || has_flag(PrintSpoolBase, name, ".stop"))
+            if (held(PrintSpoolBase, name) || has_flag(PrintSpoolBase, name, AROS_CONST_STRPTR(".stop")))
             {
                 keep = TRUE;
                 break;
@@ -544,12 +545,12 @@ static void spooler_main(void)
                 jobs = knows_jobs(io);
                 break;
             }
-            __sprintf(status, "%s: waiting, cannot open %s unit %ld", name, device, (long)devunit);
+            __sprintf(status, AROS_CONST_STRPTR("%s: waiting, cannot open %s unit %ld"), name, device, (long)devunit);
             set_status(PrintSpoolBase, status);
-            if (strcmp(reason, "unreachable") != 0)
+            if (strcmp(AROS_CSTR(reason), "unreachable") != 0)
             {
-                strcpy(reason, "unreachable");
-                job_event(PrintSpoolBase, name, unit, device, devunit, "waiting", reason, app, doc);
+                strcpy(AROS_CHAR_BUFFER(reason), "unreachable");
+                job_event(PrintSpoolBase, name, unit, device, devunit, AROS_CONST_STRPTR("waiting"), reason, app, doc);
             }
             /* Jobs closed meanwhile become .job now, not when this printer answers:
                a .tmp is taken for half written after a crash. */
@@ -558,10 +559,10 @@ static void spooler_main(void)
         }
         if (keep)
         {
-            if (has_flag(PrintSpoolBase, name, ".stop"))
+            if (has_flag(PrintSpoolBase, name, AROS_CONST_STRPTR(".stop")))
             {
-                set_flag(PrintSpoolBase, name, ".hold", TRUE);
-                set_flag(PrintSpoolBase, name, ".stop", FALSE);
+                set_flag(PrintSpoolBase, name, AROS_CONST_STRPTR(".hold"), TRUE);
+                set_flag(PrintSpoolBase, name, AROS_CONST_STRPTR(".stop"), FALSE);
             }
             Close(file);
             continue;
@@ -569,12 +570,12 @@ static void spooler_main(void)
         if (cancelled(PrintSpoolBase, name))
         {
             done = TRUE;
-            __sprintf(status, "%s: cancelled", name);
+            __sprintf(status, AROS_CONST_STRPTR("%s: cancelled"), name);
             set_status(PrintSpoolBase, status);
         }
         else
         {
-            job_event(PrintSpoolBase, name, unit, device, devunit, "printing", NULL, app, doc);
+            job_event(PrintSpoolBase, name, unit, device, devunit, AROS_CONST_STRPTR("printing"), NULL, app, doc);
             started = TRUE;
             reason[0] = '\0';
         }
@@ -593,14 +594,14 @@ static void spooler_main(void)
             /* The spooler UI: held or paused waits here with the device kept;
                stopped keeps the job and holds it; restarted sends it again. */
             while (held(PrintSpoolBase, name) && !cancelled(PrintSpoolBase, name)
-                   && !has_flag(PrintSpoolBase, name, ".stop") && !has_flag(PrintSpoolBase, name, ".restart"))
+                   && !has_flag(PrintSpoolBase, name, AROS_CONST_STRPTR(".stop")) && !has_flag(PrintSpoolBase, name, AROS_CONST_STRPTR(".restart")))
             {
                 if (!paused)
                 {
                     paused = TRUE;
-                    __sprintf(status, "%s: paused, %ld/%ld KB", name, (long)(sent / 1024), (long)(total / 1024));
+                    __sprintf(status, AROS_CONST_STRPTR("%s: paused, %ld/%ld KB"), name, (long)(sent / 1024), (long)(total / 1024));
                     set_status(PrintSpoolBase, status);
-                    job_event(PrintSpoolBase, name, unit, device, devunit, "paused", NULL, app, doc);
+                    job_event(PrintSpoolBase, name, unit, device, devunit, AROS_CONST_STRPTR("paused"), NULL, app, doc);
                 }
                 housekeep(PrintSpoolBase, name);
                 Delay(TICKS_PER_SECOND);
@@ -608,21 +609,21 @@ static void spooler_main(void)
             if (paused)
             {
                 paused = FALSE;
-                job_event(PrintSpoolBase, name, unit, device, devunit, "printing", NULL, app, doc);
+                job_event(PrintSpoolBase, name, unit, device, devunit, AROS_CONST_STRPTR("printing"), NULL, app, doc);
             }
             if (cancelled(PrintSpoolBase, name))
             {
                 done = TRUE;
                 break;
             }
-            if (has_flag(PrintSpoolBase, name, ".stop") || has_flag(PrintSpoolBase, name, ".restart"))
+            if (has_flag(PrintSpoolBase, name, AROS_CONST_STRPTR(".stop")) || has_flag(PrintSpoolBase, name, AROS_CONST_STRPTR(".restart")))
             {
                 keep = done = TRUE;
                 break;
             }
             /* Jobs closed meanwhile are published while this one prints. */
             housekeep(PrintSpoolBase, name);
-            __sprintf(status, "%s: printing on %s unit %ld, %ld/%ld KB", name, device,
+            __sprintf(status, AROS_CONST_STRPTR("%s: printing on %s unit %ld, %ld/%ld KB"), name, device,
                 (long)devunit, (long)(sent / 1024), (long)(total / 1024));
             set_status(PrintSpoolBase, status);
             for (taken = 0;;)
@@ -641,7 +642,7 @@ static void spooler_main(void)
                     {
                         /* going again after a wait */
                         reason[0] = '\0';
-                        job_event(PrintSpoolBase, name, unit, device, devunit, "printing", NULL, app, doc);
+                        job_event(PrintSpoolBase, name, unit, device, devunit, AROS_CONST_STRPTR("printing"), NULL, app, doc);
                     }
                     break;
                 }
@@ -661,25 +662,25 @@ static void spooler_main(void)
                 }
                 /* Out of paper, offline, unplugged: wait, then send the rest of the chunk
                    again - what the device took before it failed is not sent twice. */
-                __sprintf(status, "%s: waiting, %s error %ld", name, device, (long)io->io_Error);
+                __sprintf(status, AROS_CONST_STRPTR("%s: waiting, %s error %ld"), name, device, (long)io->io_Error);
                 set_status(PrintSpoolBase, status);
-                if (strcmp(reason, "error") != 0)
+                if (strcmp(AROS_CSTR(reason), "error") != 0)
                 {
-                    strcpy(reason, "error");
-                    job_event(PrintSpoolBase, name, unit, device, devunit, "waiting", reason, app, doc);
+                    strcpy(AROS_CHAR_BUFFER(reason), "error");
+                    job_event(PrintSpoolBase, name, unit, device, devunit, AROS_CONST_STRPTR("waiting"), reason, app, doc);
                 }
                 do
                 {
                     housekeep(PrintSpoolBase, name);
                     Delay(RETRY_TICKS);
                 } while (held(PrintSpoolBase, name) && !cancelled(PrintSpoolBase, name)
-                         && !has_flag(PrintSpoolBase, name, ".stop") && !has_flag(PrintSpoolBase, name, ".restart"));
+                         && !has_flag(PrintSpoolBase, name, AROS_CONST_STRPTR(".stop")) && !has_flag(PrintSpoolBase, name, AROS_CONST_STRPTR(".restart")));
                 if (cancelled(PrintSpoolBase, name))
                 {
                     done = TRUE;
                     break;
                 }
-                if (has_flag(PrintSpoolBase, name, ".stop") || has_flag(PrintSpoolBase, name, ".restart"))
+                if (has_flag(PrintSpoolBase, name, AROS_CONST_STRPTR(".stop")) || has_flag(PrintSpoolBase, name, AROS_CONST_STRPTR(".restart")))
                 {
                     keep = done = TRUE;
                     break;
@@ -691,9 +692,9 @@ static void spooler_main(void)
         {
             LONG err = IoErr();
 
-            __sprintf(status, "%s: held, the job file could not be read (error %ld)", name, (long)err);
+            __sprintf(status, AROS_CONST_STRPTR("%s: held, the job file could not be read (error %ld)"), name, (long)err);
             set_status(PrintSpoolBase, status);
-            job_event(PrintSpoolBase, name, unit, device, devunit, "held", "unreadable", app, doc);
+            job_event(PrintSpoolBase, name, unit, device, devunit, AROS_CONST_STRPTR("held"), AROS_CONST_STRPTR("unreadable"), app, doc);
             if (io->io_Device != NULL)
             {
                 give_up(io, jobs);
@@ -701,7 +702,7 @@ static void spooler_main(void)
                 io->io_Device = NULL;
             }
             Close(file);
-            if (!hold_job(PrintSpoolBase, name, "the job file could not be read"))
+            if (!hold_job(PrintSpoolBase, name, AROS_CONST_STRPTR("the job file could not be read")))
                 Delay(RETRY_TICKS);
             continue;
         }
@@ -739,75 +740,75 @@ static void spooler_main(void)
         Close(file);
         if (dropped && !cancelled(PrintSpoolBase, name))
         {
-            if (strcmp(resend_name, name) != 0)
+            if (strcmp(AROS_CSTR(resend_name), AROS_CSTR(name)) != 0)
             {
-                strcpy(resend_name, name);
+                strcpy(AROS_CHAR_BUFFER(resend_name), AROS_CSTR(name));
                 resends = 0;
             }
             if (++resends < MAX_RESENDS)
             {
-                __sprintf(status, "%s: %s unit %ld dropped the job, sending it again (%ld of %ld)", name,
+                __sprintf(status, AROS_CONST_STRPTR("%s: %s unit %ld dropped the job, sending it again (%ld of %ld)"), name,
                     device, (long)devunit, (long)resends + 1, (long)MAX_RESENDS);
                 set_status(PrintSpoolBase, status);
-                job_event(PrintSpoolBase, name, unit, device, devunit, "waiting", "dropped", app, doc);
+                job_event(PrintSpoolBase, name, unit, device, devunit, AROS_CONST_STRPTR("waiting"), AROS_CONST_STRPTR("dropped"), app, doc);
                 Delay(RETRY_TICKS);
                 continue;
             }
             resend_name[0] = '\0';
-            __sprintf(status, "%s: held, %s unit %ld dropped it %ld times", name, device,
+            __sprintf(status, AROS_CONST_STRPTR("%s: held, %s unit %ld dropped it %ld times"), name, device,
                 (long)devunit, (long)MAX_RESENDS);
             set_status(PrintSpoolBase, status);
-            job_event(PrintSpoolBase, name, unit, device, devunit, "held", "dropped", app, doc);
-            if (!hold_job(PrintSpoolBase, name, "the printer dropped it every time it was sent"))
+            job_event(PrintSpoolBase, name, unit, device, devunit, AROS_CONST_STRPTR("held"), AROS_CONST_STRPTR("dropped"), app, doc);
+            if (!hold_job(PrintSpoolBase, name, AROS_CONST_STRPTR("the printer dropped it every time it was sent")))
                 Delay(RETRY_TICKS);
             continue;
         }
         if (unconfirmed && !cancelled(PrintSpoolBase, name))
         {
-            if (strcmp(resend_name, name) == 0)
+            if (strcmp(AROS_CSTR(resend_name), AROS_CSTR(name)) == 0)
                 resend_name[0] = '\0';
-            __sprintf(status, "%s: held, sent to %s unit %ld, but the printer did not confirm it", name,
+            __sprintf(status, AROS_CONST_STRPTR("%s: held, sent to %s unit %ld, but the printer did not confirm it"), name,
                 device, (long)devunit);
             set_status(PrintSpoolBase, status);
-            job_event(PrintSpoolBase, name, unit, device, devunit, "held", "unconfirmed", app, doc);
-            if (!hold_job(PrintSpoolBase, name, "sent, but the printer did not confirm it"))
+            job_event(PrintSpoolBase, name, unit, device, devunit, AROS_CONST_STRPTR("held"), AROS_CONST_STRPTR("unconfirmed"), app, doc);
+            if (!hold_job(PrintSpoolBase, name, AROS_CONST_STRPTR("sent, but the printer did not confirm it")))
                 Delay(RETRY_TICKS);
             continue;
         }
         if (refused && !cancelled(PrintSpoolBase, name))
         {
-            if (strcmp(resend_name, name) == 0)
+            if (strcmp(AROS_CSTR(resend_name), AROS_CSTR(name)) == 0)
                 resend_name[0] = '\0';
-            __sprintf(status, "%s: held, %s unit %ld refused it (error %ld)", name, device,
+            __sprintf(status, AROS_CONST_STRPTR("%s: held, %s unit %ld refused it (error %ld)"), name, device,
                 (long)devunit, (long)failure);
             set_status(PrintSpoolBase, status);
-            job_event(PrintSpoolBase, name, unit, device, devunit, "held", "refused", app, doc);
-            if (!hold_job(PrintSpoolBase, name, "the printer refused it"))
+            job_event(PrintSpoolBase, name, unit, device, devunit, AROS_CONST_STRPTR("held"), AROS_CONST_STRPTR("refused"), app, doc);
+            if (!hold_job(PrintSpoolBase, name, AROS_CONST_STRPTR("the printer refused it")))
                 Delay(RETRY_TICKS);
             continue;
         }
-        if (strcmp(resend_name, name) == 0)
+        if (strcmp(AROS_CSTR(resend_name), AROS_CSTR(name)) == 0)
             resend_name[0] = '\0';
         if (keep)
         {
             /* the printer may have printed some of it; the job is sent whole again */
-            BOOL stopped = has_flag(PrintSpoolBase, name, ".stop");
+            BOOL stopped = has_flag(PrintSpoolBase, name, AROS_CONST_STRPTR(".stop"));
 
-            set_flag(PrintSpoolBase, name, stopped ? ".stop" : ".restart", FALSE);
+            set_flag(PrintSpoolBase, name, AROS_CONST_STRPTR(stopped ? ".stop" : ".restart"), FALSE);
             if (stopped)
-                set_flag(PrintSpoolBase, name, ".hold", TRUE);
-            job_event(PrintSpoolBase, name, unit, device, devunit, stopped ? "stopped" : "queued", NULL, app, doc);
+                set_flag(PrintSpoolBase, name, AROS_CONST_STRPTR(".hold"), TRUE);
+            job_event(PrintSpoolBase, name, unit, device, devunit, AROS_CONST_STRPTR(stopped ? "stopped" : "queued"), NULL, app, doc);
             continue;
         }
         /* The device has the whole job (ipp.device has heard back from the printer). */
         job_event(PrintSpoolBase, name, unit, device, devunit,
-            done || !started ? "cancelled" : "done", NULL, app, doc);
+            AROS_CONST_STRPTR(done || !started ? "cancelled" : "done"), NULL, app, doc);
         DeleteFile(path);
-        job_path(PrintSpoolBase, name, ".cancel", path, sizeof(path));
+        job_path(PrintSpoolBase, name, AROS_CONST_STRPTR(".cancel"), path, sizeof(path));
         DeleteFile(path);
-        job_path(PrintSpoolBase, name, ".info", path, sizeof(path));
+        job_path(PrintSpoolBase, name, AROS_CONST_STRPTR(".info"), path, sizeof(path));
         DeleteFile(path);
-        set_flag(PrintSpoolBase, name, ".hold", FALSE);
+        set_flag(PrintSpoolBase, name, AROS_CONST_STRPTR(".hold"), FALSE);
         D(bug("[printspool] %s done\n", name));
     }
 
@@ -841,11 +842,11 @@ static void purge_unfinished(struct PrintSpoolBase *PrintSpoolBase)
     {
         while (ExNext(lock, fib))
         {
-            LONG len = strlen(fib->fib_FileName);
+            LONG len = strlen(AROS_CSTR(fib->fib_FileName));
 
-            if (len <= 4 || strcmp(fib->fib_FileName + len - 4, TMP_SUFFIX) != 0)
+            if (len <= 4 || strcmp(AROS_CSTR(fib->fib_FileName + len - 4), TMP_SUFFIX) != 0)
                 continue;
-            strcpy(path, dir);
+            strcpy(AROS_CHAR_BUFFER(path), AROS_CSTR(dir));
             if (AddPart(path, fib->fib_FileName, sizeof(path)))
                 DeleteFile(path);
         }
@@ -900,8 +901,8 @@ static LONG write_job(struct PrintSpoolBase *PrintSpoolBase, struct IOStdReq *io
         if (PrintSpoolBase->ps_Sequence == 0)
             PrintSpoolBase->ps_Sequence = last_sequence(PrintSpoolBase);
         seq = ++PrintSpoolBase->ps_Sequence;
-        __sprintf(pu->pu_Name, "%010lu-u%ld", (unsigned long)seq, (long)unit);
-        job_path(PrintSpoolBase, pu->pu_Name, TMP_SUFFIX, path, sizeof(path));
+        __sprintf(pu->pu_Name, AROS_CONST_STRPTR("%010lu-u%ld"), (unsigned long)seq, (long)unit);
+        job_path(PrintSpoolBase, pu->pu_Name, AROS_CONST_STRPTR(TMP_SUFFIX), path, sizeof(path));
         pu->pu_Job = Open(path, MODE_NEWFILE);
         if (pu->pu_Job == BNULL)
         {
@@ -950,14 +951,14 @@ static BOOL write_target(struct PrintSpoolBase *PrintSpoolBase, CONST_STRPTR dir
 {
     TEXT path[40];
     BPTR fh, lock;
-    LONG len = strlen(text);
+    LONG len = strlen(AROS_CSTR(text));
 
-    strcpy(path, dir);
-    strcat(path, "PrintSpool");
+    strcpy(AROS_CHAR_BUFFER(path), AROS_CSTR(dir));
+    strcat(AROS_CHAR_BUFFER(path), "PrintSpool");
     if ((lock = Lock(path, SHARED_LOCK)) != BNULL || (lock = CreateDir(path)) != BNULL)
         UnLock(lock);
-    strcat(path, "/Unit0");
-    path[strlen(path) - 1] = '0' + unit;
+    strcat(AROS_CHAR_BUFFER(path), "/Unit0");
+    path[strlen(AROS_CSTR(path)) - 1] = '0' + unit;
     if ((fh = Open(path, MODE_NEWFILE)) == BNULL)
         return FALSE;
     if (Write(fh, (APTR)text, len) != len)
@@ -999,7 +1000,7 @@ static LONG get_destination(struct PrintSpoolBase *PrintSpoolBase, struct IOStdR
             *(const Tag **)tag->ti_Data = dest_tags;
             break;
         case PDA_Device:
-            strcpy((STRPTR)tag->ti_Data, device);
+            strcpy(AROS_CHAR_BUFFER((STRPTR)tag->ti_Data), AROS_CSTR(device));
             break;
         case PDA_Unit:
             *(LONG *)tag->ti_Data = devunit;
@@ -1024,10 +1025,10 @@ static LONG set_destination(struct PrintSpoolBase *PrintSpoolBase, struct IOStdR
         switch (tag->ti_Tag)
         {
         case PDA_Device:
-            if (tag->ti_Data == 0 || strlen((STRPTR)tag->ti_Data) >= sizeof(device)
-                || strchr((STRPTR)tag->ti_Data, ' ') != NULL)
+            if (tag->ti_Data == 0 || strlen(AROS_CSTR((STRPTR)tag->ti_Data)) >= sizeof(device)
+                || strchr(AROS_CSTR((STRPTR)tag->ti_Data), ' ') != NULL)
                 return IOERR_BADADDRESS;
-            strcpy(device, (STRPTR)tag->ti_Data);
+            strcpy(AROS_CHAR_BUFFER(device), AROS_CSTR((STRPTR)tag->ti_Data));
             changed = TRUE;
             break;
         case PDA_Unit:
@@ -1042,11 +1043,11 @@ static LONG set_destination(struct PrintSpoolBase *PrintSpoolBase, struct IOStdR
     if (!changed)
         return 0;
     /* never back into itself */
-    if (device[0] == '\0' || devunit < 0 || is_self(device, strlen(device)))
+    if (device[0] == '\0' || devunit < 0 || is_self(device, strlen(AROS_CSTR(device))))
         return IOERR_BADADDRESS;
-    __sprintf(value, "%s %ld", device, (long)devunit);
-    if (!write_target(PrintSpoolBase, "ENV:", unit, value)
-        || (save && !write_target(PrintSpoolBase, "ENVARC:", unit, value)))
+    __sprintf(value, AROS_CONST_STRPTR("%s %ld"), device, (long)devunit);
+    if (!write_target(PrintSpoolBase, AROS_CONST_STRPTR("ENV:"), unit, value)
+        || (save && !write_target(PrintSpoolBase, AROS_CONST_STRPTR("ENVARC:"), unit, value)))
         return IOERR_OPENFAIL;
     return 0;
 }
@@ -1147,7 +1148,7 @@ AROS_LH1(void, BeginIO,
             }
             if (dest != NULL)
             {
-                strncpy(dest, tag->ti_Data ? (const char *)tag->ti_Data : "", size - 1);
+                strncpy(AROS_CHAR_BUFFER(dest), tag->ti_Data ? (const char *)tag->ti_Data : "", size - 1);
                 dest[size - 1] = '\0';
             }
         }
@@ -1239,9 +1240,9 @@ static int GM_UNIQUENAME(Close)(struct PrintSpoolBase *PrintSpoolBase, struct IO
         if (fj != NULL)
         {
             fj->fj_File = pu->pu_Job;
-            strcpy(fj->fj_Name, pu->pu_Name);
-            strcpy(fj->fj_Application, pu->pu_Application);
-            strcpy(fj->fj_Document, pu->pu_Document);
+            strcpy(AROS_CHAR_BUFFER(fj->fj_Name), AROS_CSTR(pu->pu_Name));
+            strcpy(AROS_CHAR_BUFFER(fj->fj_Application), AROS_CSTR(pu->pu_Application));
+            strcpy(AROS_CHAR_BUFFER(fj->fj_Document), AROS_CSTR(pu->pu_Document));
             ADDTAIL((struct List *)&finished, (struct Node *)fj);
             pu->pu_Job = BNULL;
             pu->pu_Application[0] = pu->pu_Document[0] = '\0';

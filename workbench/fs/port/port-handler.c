@@ -5,6 +5,7 @@
  */
 
 #include <string.h>
+#include <aros/text.h>
 
 #include <aros/debug.h>
 
@@ -223,21 +224,21 @@ static SIPTR decodeStartup(struct portBase *pb, BPTR startup)
     switch ((SIPTR)startup) {
     case 0:
         pb->pb_Mode = PORT_SERIAL;
-        strcpy(pb->pb_DeviceName, "serial.device");
+        strcpy(AROS_CHAR_BUFFER(pb->pb_DeviceName), "serial.device");
         pa->pa_DeviceUnit = 0;
         pb->pb_DeviceFlags = 0;
         portSerialDefaults(pa);
         break;
     case 1:
         pb->pb_Mode = PORT_PARALLEL;
-        strcpy(pb->pb_DeviceName, "parallel.device");
+        strcpy(AROS_CHAR_BUFFER(pb->pb_DeviceName), "parallel.device");
         pa->pa_DeviceUnit = 0;
         pb->pb_DeviceFlags = 0;
         break;
     case 2:
         pb->pb_Mode = PORT_PRINTER;
         pa->pa_Printer.pr_Type = PRT_COOKED;
-        strcpy(pb->pb_DeviceName, "printer.device");
+        strcpy(AROS_CHAR_BUFFER(pb->pb_DeviceName), "printer.device");
         pa->pa_DeviceUnit = 0;
         pb->pb_DeviceFlags = 0;
         break;
@@ -249,7 +250,7 @@ static SIPTR decodeStartup(struct portBase *pb, BPTR startup)
         }
 
         len = AROS_BSTR_strlen(fssm->fssm_Device);
-        if (len > sizeof(pb->pb_DeviceName)-1) {
+        if (len > (long long)(sizeof(pb->pb_DeviceName)-1)) {
             ret = ERROR_NO_DISK;
             break;
         }

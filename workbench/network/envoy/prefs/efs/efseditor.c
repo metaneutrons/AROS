@@ -11,6 +11,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <zune/customclasses.h>
+#include <aros/text.h>
 #include <zune/prefseditor.h>
 #include <libraries/asl.h>
 #include <envoy/envoy.h>
@@ -104,7 +105,7 @@ AROS_UFH3S(IPTR, ExportDisplay,
     if (e)
     {
         array[0] = e->Name[0] ? (CONST_STRPTR)e->Name : _(MSG_NONAME);
-        array[1] = e->Path;
+        array[1] = AROS_CONST_STRPTR(e->Path);
     }
     else
     {
@@ -126,13 +127,13 @@ AROS_UFH3S(IPTR, AccessDisplay,
 
     if (entry && data->cur && i < data->cur->NumAccess)
     {
-        array[0] = data->cur->AccessName[i];
+        array[0] = AROS_CONST_STRPTR(data->cur->AccessName[i]);
         array[1] = data->cur->AccessGroup[i] ? _(MSG_GROUP) : _(MSG_USER);
     }
     else
     {
-        array[0] = "";
-        array[1] = "";
+        array[0] = AROS_CONST_STRPTR("");
+        array[1] = AROS_CONST_STRPTR("");
     }
     return 0;
     AROS_USERFUNC_EXIT
@@ -396,7 +397,7 @@ IPTR EfsEditor__MUIM_EfsEditor_Add(Class *CLASS, Object *self, Msg message)
 
     if (!e)
         return 0;
-    strcpy(e->Name, _(MSG_NEWEXPORT));
+    strcpy(e->Name, AROS_CSTR(_(MSG_NEWEXPORT)));
     e->Flags = EXPF_FULLSECURITY;               /* the original editor's default */
     AddTail((struct List *)&Exports, (struct Node *)e);
     DoMethod(data->list, MUIM_List_InsertSingle, (IPTR)e, MUIV_List_Insert_Bottom);

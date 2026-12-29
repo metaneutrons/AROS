@@ -14,7 +14,7 @@
 
 /* Basic UEFI Types */
 
-typedef UWORD 			CHAR16;
+typedef UWORD           CHAR16;
 
 typedef QUAD            EFI_STATUS;
 typedef UQUAD           EFI_TPL;
@@ -24,7 +24,7 @@ typedef UQUAD           EFI_ALLOCATE_TYPE;
 typedef UQUAD           EFI_MEMORY_TYPE;
 typedef UQUAD           EFI_INTERFACE_TYPE;
 
-typedef uuid_t			EFI_GUID;
+typedef uuid_t          EFI_GUID;
 
 /* UEFI physical address and counts */
 typedef UQUAD           EFI_PHYSICAL_ADDRESS;

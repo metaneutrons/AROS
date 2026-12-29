@@ -11,6 +11,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <string.h>
@@ -106,7 +107,7 @@ static BOOL InGroup(struct FSServer *srv, struct Mount *m, UWORD gid)
     if (!m->Authenticated || !AccountsBase)
         return FALSE;
     memset(&ui, 0, sizeof(ui));
-    EfsPutCStr((UBYTE *)ui.ui_UserName, sizeof(ui.ui_UserName), m->User);
+    EfsPutCStr((UBYTE *)ui.ui_UserName, sizeof(ui.ui_UserName), AROS_CONST_STRPTR(m->User));
     ui.ui_UserID = m->Uid;
     ui.ui_PrimaryGroupID = m->Gid;
     ui.ui_Flags = m->AccFlags;

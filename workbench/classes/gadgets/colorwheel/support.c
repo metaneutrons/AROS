@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2015, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Support functions for the colorwheel class
 */
@@ -287,9 +287,9 @@ STATIC VOID TrueWheel(struct ColorWheelData *data, struct RastPort *rp, struct I
         for(y = 0; y < height; y++)
         {
             UWORD        startX = 0, w = width;
-            ULONG       *p = data->rgblinebuffer;
+            LONG        *p = data->rgblinebuffer;
         #if USE_SYMMETRIC_SPEEDUP
-                ULONG   *p2 = &p[width];
+                LONG    *p2 = &p[width];
             for(x = 0; x < width / 2; x++)
             
         #else
@@ -666,7 +666,7 @@ VOID RenderWheel(struct ColorWheelData *data, struct RastPort *rp, struct IBox *
                 {
                     {IA_Width   , box->Width    },
                     {IA_Height  , box->Height   },
-                    {TAG_DONE                   }
+                    { TAG_DONE, 0 }
                 };
                                 
                 SetAttrsA(data->frame, fitags);
@@ -950,7 +950,8 @@ BOOL getPens( struct ColorWheelData *data )
 {
     struct ColorMap *cm = data->scr->ViewPort.ColorMap;
     LONG                 r,g,b, levels = data->levels, range = data->range, i;
-    WORD                *p, *donation = data->donation;
+    WORD                *p;
+    const UWORD         *donation = data->donation;
 
     for(p = data->pens, i = levels-1, r = 0 ; r < levels ; r++)
     {
@@ -960,7 +961,7 @@ BOOL getPens( struct ColorWheelData *data )
             {
                 if( r == i || g == i || b == i )
                 {
-                    if( donation && *donation != -1 )
+                    if( donation && *donation != (UWORD)-1 )
                     {
                         ULONG   tab[] =
                         {
@@ -980,7 +981,7 @@ BOOL getPens( struct ColorWheelData *data )
                         {
                             {OBP_Precision, PRECISION_EXACT},
                             {OBP_FailIfBad, TRUE},
-                            {TAG_DONE}
+                            { TAG_DONE, 0 }
                         };
 
                         if( ( *p++ = ObtainBestPenA( cm,
@@ -1002,7 +1003,7 @@ BOOL getPens( struct ColorWheelData *data )
                                             break;
                                         }
                                     }
-                                    while( *donation++ != -1 );
+                                    while( *donation++ != (UWORD)-1 );
                                 }
 
                                 ReleasePen( cm, *p2++ );
@@ -1065,7 +1066,7 @@ void freePens( struct ColorWheelData *data )
         {
             if( data->pens[i] != -1 )
             {
-                WORD    *donation;
+                const UWORD *donation;
 
                 if( ( donation = data->donation ) )
                 {
@@ -1077,7 +1078,7 @@ void freePens( struct ColorWheelData *data )
                             break;
                         }
                     }
-                    while( *donation++ != -1 );
+                    while( *donation++ != (UWORD)-1 );
                 }
 
                 ReleasePen( cm, data->pens[i] );

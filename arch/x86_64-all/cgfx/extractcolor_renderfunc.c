@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 2025-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -80,7 +80,7 @@ ULONG extcol_render(struct extcol_render_data *ecrd, LONG x_src, LONG y_src,
         __m128i cmpval = _mm_set1_epi32(ecrd->pixel);
         __m128i cmpmask = _mm_set1_epi32(ecrd->mask);
 
-        for (y = 0; y < tocopy_h; y++)
+        for (y = 0; (unsigned int)y < tocopy_h; y++)
         {
             LONG x_aligned = 0;
             LONG width = tocopy_w;

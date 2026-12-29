@@ -6,6 +6,7 @@
  
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <exec/libraries.h>
 #include <exec/memory.h>
 #include <proto/dos.h>
@@ -43,7 +44,7 @@ STATIC VOID rendercyclelabel(Class *cl, struct Gadget *gad, STRPTR string,
 {
     UWORD   *pens = ginfo->gi_DrInfo->dri_Pens;
     WORD    x,y,h;
-    int     len = strlen(string);
+    int     len = strlen(AROS_CSTR(string));
 
     SetABPenDrMd(rp, pens[TEXTPEN], pens[BACKGROUNDPEN], JAM1);
     Move(rp,
@@ -140,7 +141,7 @@ IPTR GTCycle__OM_NEW(Class *cl, Object *objcl, struct opSet *msg)
     imgtags[0].ti_Data = (IPTR)g->Width;
     imgtags[1].ti_Data = (IPTR)g->Height;
 
-    g->GadgetRender = NewObjectA(NULL, FRAMEICLASS, imgtags);
+    g->GadgetRender = NewObjectA(NULL, ((UBYTE[]){FRAMEICLASS}), imgtags);
     if (!(g->GadgetRender))
     {
         CoerceMethod(cl, (Object *)g, OM_DISPOSE);

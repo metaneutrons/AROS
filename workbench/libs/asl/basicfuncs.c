@@ -5,6 +5,10 @@
 */
 
 #include <proto/alib.h>
+#include <aros/text.h>
+
+static UBYTE textTopazFont[] = "topaz.font";
+
 #include <proto/exec.h>
 #include <proto/utility.h>
 #include <proto/intuition.h>
@@ -457,12 +461,12 @@ struct LayoutData *AllocCommon
         {
             {SYSIA_DrawInfo     , (IPTR)ld->ld_Dri      },
             {SYSIA_Which        , SIZEIMAGE             },
-            {TAG_DONE                                   }
+            { TAG_DONE, 0 }
         };
 
         Object *im;
 
-        if ((im = NewObjectA(NULL, SYSICLASS, sysi_tags)))
+        if ((im = NewObjectA(NULL, AROS_STRPTR_BUFFER(SYSICLASS), sysi_tags)))
         {
             IPTR height;
 
@@ -491,7 +495,7 @@ struct LayoutData *AllocCommon
         {
             {OC_BuiltInLanguage , (IPTR)"english"},
             {OC_Version         , CATALOG_VERSION},
-            {TAG_DONE                            }
+            { TAG_DONE, 0 }
         };
 
         intreq->ir_Catalog = OpenCatalogA(intreq->ir_Locale, "System/Libs/asl.catalog", tags);
@@ -636,7 +640,7 @@ BOOL GetRequesterFont(struct LayoutData *ld, struct AslBase_intern *AslBase)
 
     BOOL                success = FALSE;
 
-    static struct TextAttr         topaz8 = {"topaz.font", 8, 0, 0 };
+    static struct TextAttr         topaz8 = {textTopazFont, 8, 0, 0 };
 
     /* Default to satisfy GCC */
     usedattr = &topaz8;
@@ -721,11 +725,11 @@ BOOL GetRequesterFont(struct LayoutData *ld, struct AslBase_intern *AslBase)
         STRPTR fontname;
         /* We have to store the used textattr for later */
 
-        fontname = AllocVec (strlen (usedattr->ta_Name) + 1, MEMF_ANY);
+        fontname = AllocVec (strlen (AROS_CSTR(usedattr->ta_Name)) + 1, MEMF_ANY);
 
         if (fontname)
         {
-            strcpy (fontname, usedattr->ta_Name);
+            strcpy (AROS_CHAR_BUFFER(fontname), AROS_CSTR(usedattr->ta_Name));
 
             ld->ld_TextAttr.ta_Name  = fontname;
             ld->ld_TextAttr.ta_YSize = usedattr->ta_YSize;
@@ -872,7 +876,7 @@ UWORD BiggestTextLength(STRPTR          *strarray,
 
     for (i = 0; strarray[i] && i < numstrings; i ++)
     {
-        new_w = TextLength(rp, strarray[i], strlen(strarray[i]));
+        new_w = TextLength(rp, strarray[i], strlen(AROS_CSTR(strarray[i])));
         if (new_w > w)
         {
             w = new_w;
@@ -1267,7 +1271,7 @@ AROS_UFH3(ULONG, StringEditFunc,
                         * Could do something smarter like skipping keys that can't change string..
                         * - Piru
                         */
-                        if (strcmp(sgw->WorkBuffer, sgw->PrevBuffer) != 0)
+                        if (strcmp(AROS_CSTR(sgw->WorkBuffer), AROS_CSTR(sgw->PrevBuffer)) != 0)
                         {
                             sgw->Code    = STRINGCODE_STRCHANGED;
                             sgw->Actions = SGA_USE | SGA_END;

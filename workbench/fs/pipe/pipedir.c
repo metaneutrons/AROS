@@ -18,6 +18,7 @@
 */
 
 #include   <libraries/dos.h>
+#include <aros/text.h>
 #include   <libraries/dosextens.h>
 #include   <libraries/filehandler.h>
 #include   <exec/exec.h>
@@ -563,7 +564,7 @@ struct DateStamp      *Datep;
 { fib->fib_DiskKey=      DiskKey;
   fib->fib_DirEntryType= Type;
 
-  CstrtoFIB (FileName, fib->fib_FileName, sizeof (fib->fib_FileName));
+  CstrtoFIB (FileName, AROS_BYTE_BUFFER(fib->fib_FileName), sizeof (fib->fib_FileName));
 
   fib->fib_Protection=   Protection;
   fib->fib_EntryType=    Type;     /* ??? */

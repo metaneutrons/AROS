@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2007, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Free memory allocated by CreateMenusA()
 */
@@ -71,7 +71,7 @@
          */
         BarLabels       =       *p;
         DEBUG_FREEMENUS(bug("FreeMenus: BarLabels %ld\n", BarLabels));
-        for (i=0;i<BarLabels;i++)
+        for (i=0;(unsigned int)(i)<BarLabels;i++)
         {
                 // get the next Image pointer address
                 p = (ULONG *)((IPTR) p - sizeof(APTR));

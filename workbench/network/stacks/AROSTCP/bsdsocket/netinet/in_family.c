@@ -213,12 +213,12 @@ in_tpoutput(struct mbuf *m, struct inpcb *inp, const void *laddr, const void *fa
         m->m_len += sizeof(struct ip);
         m->m_pkthdr.len += sizeof(struct ip);
     } else {
-        M_PREPEND(m, sizeof(struct ip), M_DONTWAIT);
+        M_PREPEND(m, (int)(sizeof(struct ip)), M_DONTWAIT);
         if(m == NULL)
             return (ENOBUFS);
         /* no room in front: the header is in an mbuf of its own, and the
          * checksum field must be where the store below puts it */
-        if(m->m_len < sizeof(struct ip) + cksumoff + sizeof(u_int16_t) &&
+        if(m->m_len < (int)(sizeof(struct ip) + cksumoff + sizeof(u_int16_t)) &&
                 (m = m_pullup(m, sizeof(struct ip) + cksumoff + sizeof(u_int16_t))) == NULL)
             return (ENOBUFS);
     }

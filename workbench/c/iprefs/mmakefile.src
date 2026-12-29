@@ -18,7 +18,8 @@ FILES := \
         screenmodeprefs \
         serialprefs \
         trackdiskprefs \
-        wbpatternprefs
+        wbpatternprefs \
+        backlightprefs
 
 EXEDIR := $(AROS_C)
 

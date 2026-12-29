@@ -7,6 +7,20 @@
 #   define DEBUG 0
 #endif
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE textPlay[] = "Play";
+static UBYTE textPlayAlt[] = "PLAY";
+static UBYTE textStop[] = "Stop";
+static UBYTE textStopAlt[] = "STOP";
+static UBYTE textPause[] = "Pause";
+static UBYTE textPauseAlt[] = "PAUSE";
+static UBYTE textRewind[] = "Rewind";
+static UBYTE textRewindAlt[] = "REWIND";
+static UBYTE textFastForward[] = "Fast Forward";
+static UBYTE textFf[] = "FF";
+static UBYTE textTapedeckGadget[] = "tapedeck.gadget";
+
 
 #include <clib/alib_protos.h>
 #include <proto/exec.h>
@@ -100,12 +114,12 @@ const IPTR SupportedMethods[] =
 
 struct DTMethod SupportedTriggerMethods[] =
 {
-    { "Play",                   "PLAY",		        STM_PLAY        },
-    { "Stop",                   "STOP",		        STM_STOP        },
-    { "Pause",                  "PAUSE",	        STM_PAUSE       },
+    { textPlay,                   textPlayAlt,		        STM_PLAY        },
+    { textStop,                   textStopAlt,		        STM_STOP        },
+    { textPause,                  textPauseAlt,	        STM_PAUSE       },
 
-    { "Rewind",                 "REWIND",	        STM_REWIND      },
-    { "Fast Forward",           "FF",		        STM_FASTFORWARD },
+    { textRewind,                 textRewindAlt,	        STM_REWIND      },
+    { textFastForward,           textFf,		        STM_FASTFORWARD },
 
     { NULL,                     NULL,                   0               },
 };
@@ -186,7 +200,7 @@ IPTR DT_InitPlayer(struct IClass *cl, struct Gadget *g, Msg msg)
         GetAttr(DTA_Name, (Object *)g, (IPTR *)&projName);
         if (projName)
         {
-            animd->ad_BaseName = FilePart(projName);
+            animd->ad_BaseName = AROS_CHAR_BUFFER(FilePart(projName));
             animd->ad_ProcessData->pp_BufferingName = GenTaskName(animd->ad_BaseName, "Buffering");
             animd->ad_ProcessData->pp_PlayBackName = GenTaskName(animd->ad_BaseName, "Playback");
         }
@@ -1236,7 +1250,7 @@ IPTR DT_NewMethod(struct IClass *cl, Object *o, struct opSet *msg)
         D(bug("[animation.datatype] %s: Prepare controls.. \n", __func__);)
 
         /* create a tapedeck gadget */
-        if ((animd->ad_Tapedeck = NewObjectA(NULL, "tapedeck.gadget", tdtags)) != NULL)
+        if ((animd->ad_Tapedeck = NewObjectA(NULL, textTapedeckGadget, tdtags)) != NULL)
         {
             D(bug("[animation.datatype] %s: Tapedeck @ 0x%p\n", __func__, animd->ad_Tapedeck);)
         }
@@ -1348,7 +1362,7 @@ IPTR DT_HandleInputMethod(struct IClass *cl, struct Gadget *g, struct gpInput *m
     IPTR retval = GMR_MEACTIVE;
     IPTR tdHeight = 0;
     BOOL redraw = FALSE;
-    ULONG condstate = 0;
+    LONG condstate = 0;
 
    D(bug("[animation.datatype]: %s(%d,%d)\n", __func__, msg->gpi_Mouse.X, msg->gpi_Mouse.Y);)
 
@@ -1524,11 +1538,11 @@ IPTR DT_Layout(struct IClass *cl, struct Gadget *g, struct gpLayout *msg)
         animd->ad_Flags |= ANIMDF_SHOWPANEL;
 
         // try to adjust to accomodate it ..
-        if (gadBox->Height >= totalheight)
+        if (gadBox->Height >= 0 && (IPTR)gadBox->Height >= totalheight)
             tdAttrs[1].ti_Data = animd->ad_RenderTop + animd->ad_BitMapHeader.bmh_Height;
         else
         {
-            if (gadBox->Height > tdAttrs[3].ti_Data)
+            if (gadBox->Height > 0 && (IPTR)gadBox->Height > tdAttrs[3].ti_Data)
             {
                 animd->ad_RenderHeight = gadBox->Height - tdAttrs[3].ti_Data;
                 tdAttrs[1].ti_Data = animd->ad_RenderTop + animd->ad_RenderHeight;

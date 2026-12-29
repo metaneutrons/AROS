@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 /*
@@ -24,6 +24,7 @@
 */
 
 #include <stdlib.h>
+#include <aros/text.h>
 #include <string.h>
 
 #include <exec/types.h>
@@ -71,36 +72,37 @@ BOOL ReadPrefs(struct Picture_Data *pd)
         if((fh = Open(FILENAME, MODE_OLDFILE)))
         {
                 UBYTE buf[256];
-                IPTR para[ARG_MAX];
+                SIPTR para[ARG_MAX];
                 LONG i;
 
                 D(bug("picture.datatype/ReadPrefs: File %s opened\n",FILENAME));
                 while(FGets(fh,buf,sizeof(buf)))
                 {
                         // D(bug("picture.datatype/ReadPrefs: Line: %s",buf));
-                        i=strlen(buf);
+                        i=strlen(AROS_CSTR(buf));
                         if( i>1 && (buf[i-1]=='\n' && (rdargs=(struct RDArgs *)AllocDosObject(DOS_RDARGS,NULL))) )
                         {
                                 rdargs->RDA_Source.CS_Buffer = buf;
-                                rdargs->RDA_Source.CS_Length = strlen(buf);
+                                rdargs->RDA_Source.CS_Length = strlen(AROS_CSTR(buf));
 
                                 for(i=0 ; i<ARG_MAX ; i++)
                                         para[i]=0;
 
-                                if((args = ReadArgs(PREFSTEMPLATE,(IPTR *) para,rdargs)))
+                                if((args = ReadArgs(PREFSTEMPLATE,para,rdargs)))
                                 {
                                         if(para[ARG_MAXPENS])
-                                                pd->MaxDitherPens = *((IPTR *) para[ARG_MAXPENS]);
+                                                pd->MaxDitherPens = *((LONG *) para[ARG_MAXPENS]);
                                         if(para[ARG_DITHERQ])
-                                                pd->DitherQuality = *((IPTR *) para[ARG_DITHERQ]);
+                                                pd->DitherQuality = *((LONG *) para[ARG_DITHERQ]);
                                         if(para[ARG_SCALEQ])
-                                                pd->ScaleQuality = *((IPTR *) para[ARG_SCALEQ]);
+                                                pd->ScaleQuality = *((LONG *) para[ARG_SCALEQ]);
                                         if(para[ARG_FREESRC])
                                                 pd->FreeSource = para[ARG_FREESRC];
                                         if(para[ARG_USECM])
                                                 pd->DestMode = !para[ARG_USECM];
                                         if(para[ARG_NODELAY])
                                                 pd->NoDelay = para[ARG_NODELAY];
+                                        FreeArgs(args);
                                 }
                                 FreeDosObject(DOS_RDARGS , rdargs);
                         }

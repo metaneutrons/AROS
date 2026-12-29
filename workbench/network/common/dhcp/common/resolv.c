@@ -172,7 +172,7 @@ struct name_server *first_name_server ()
 	struct stat st;
 
 	/* Check /etc/resolv.conf and reload it if it's changed. */
-	if (cur_time > rcdate) {
+	if (cur_time > (unsigned int)rcdate) {
 		if (stat (path_resolv_conf, &st) < 0) {
 			log_error ("Can't stat %s", path_resolv_conf);
 			return (struct name_server *)0;

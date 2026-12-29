@@ -8,6 +8,7 @@
 */
 
 #include <dos/dos.h>
+#include <aros/text.h>
 #include <hidd/hidd.h>
 #include <hidd/telemetry.h>
 #include <hidd/thermal.h>
@@ -30,11 +31,11 @@ OOP_AttrBase MetaAttrBase;
 
 static struct OOP_ABDescr abd[] =
 {
-    {IID_Hidd,           &HiddAttrBase},
-    {IID_Hidd_Telemetry, &HiddTelemetryAB},
-    {IID_Hidd_Thermal,   &HiddThermalAB},
-    {IID_Hidd_Fan,       &HiddFanAB},
-    {IID_Meta,           &MetaAttrBase},
+    {AROS_CONST_STRPTR(IID_Hidd),           &HiddAttrBase},
+    {AROS_CONST_STRPTR(IID_Hidd_Telemetry), &HiddTelemetryAB},
+    {AROS_CONST_STRPTR(IID_Hidd_Thermal),   &HiddThermalAB},
+    {AROS_CONST_STRPTR(IID_Hidd_Fan),       &HiddFanAB},
+    {AROS_CONST_STRPTR(IID_Meta),           &MetaAttrBase},
     {NULL, NULL}
 };
 
@@ -174,8 +175,8 @@ int main(void)
         return RETURN_FAIL;
     }
 
-    thermalClass = makeClass(CLID_Hidd_Thermal, IID_Hidd_Thermal, thermalMethods, num_Hidd_Thermal_Methods);
-    fanClass = makeClass(CLID_Hidd_Fan, IID_Hidd_Fan, fanMethods, num_Hidd_Fan_Methods);
+    thermalClass = makeClass(AROS_CONST_STRPTR(CLID_Hidd_Thermal), AROS_CONST_STRPTR(IID_Hidd_Thermal), thermalMethods, num_Hidd_Thermal_Methods);
+    fanClass = makeClass(AROS_CONST_STRPTR(CLID_Hidd_Fan), AROS_CONST_STRPTR(IID_Hidd_Fan), fanMethods, num_Hidd_Fan_Methods);
     check(thermalClass != NULL, "a driver class on CLID_Hidd_Thermal");
     check(fanClass != NULL, "a driver class on CLID_Hidd_Fan");
 
@@ -203,11 +204,11 @@ int main(void)
         OOP_GetAttr(zone, aHidd_Thermal_Temperature, &val);
         check((LONG)val == 45500, "aHidd_Thermal_Temperature is the sensor's reading");
 
-        check(entryIs(zone, 0, "Temperature", vHW_TelemetryUnit_MilliCelsius, 45500, 0, 0, TRUE), "entry 0 is the temperature");
-        check(entryIs(zone, 1, "Passive", vHW_TelemetryUnit_MilliCelsius, 90000, 0, 0, TRUE), "entry 1 is the passive point");
-        check(entryIs(zone, 2, "Critical", vHW_TelemetryUnit_MilliCelsius, 105000, 0, 0, TRUE), "entry 2 is the critical point (no hot point declared)");
+        check(entryIs(zone, 0, AROS_CONST_STRPTR("Temperature"), vHW_TelemetryUnit_MilliCelsius, 45500, 0, 0, TRUE), "entry 0 is the temperature");
+        check(entryIs(zone, 1, AROS_CONST_STRPTR("Passive"), vHW_TelemetryUnit_MilliCelsius, 90000, 0, 0, TRUE), "entry 1 is the passive point");
+        check(entryIs(zone, 2, AROS_CONST_STRPTR("Critical"), vHW_TelemetryUnit_MilliCelsius, 105000, 0, 0, TRUE), "entry 2 is the critical point (no hot point declared)");
         check(!getEntry(zone, 3, &e), "a point that fails to read is not answered (not shown as 0)");
-        check(entryIs(zone, 4, "Active0", vHW_TelemetryUnit_MilliCelsius, -5250, 0, 0, TRUE), "entry 4 is the first active point, below zero");
+        check(entryIs(zone, 4, AROS_CONST_STRPTR("Active0"), vHW_TelemetryUnit_MilliCelsius, -5250, 0, 0, TRUE), "entry 4 is the first active point, below zero");
         check(!getEntry(zone, 5, &e), "no entry past the last");
         check(!HIDD_Telemetry_SetEntryValue(zone, 0, 1), "a temperature cannot be set");
     }
@@ -233,11 +234,11 @@ int main(void)
         OOP_GetAttr(fan, aHidd_Fan_Writable, &val);
         check(val == vHidd_FanF(vHidd_Fan_Duty), "a value the fan does not have cannot be writable");
 
-        check(entryIs(fan, 0, "Speed", vHW_TelemetryUnit_RPM, 1500, 0, 0, TRUE), "entry 0 is the speed, read-only");
-        check(entryIs(fan, 1, "Duty", vHW_TelemetryUnit_Percent, 40, 30, 100, FALSE), "entry 1 is the duty with its range, writable");
+        check(entryIs(fan, 0, AROS_CONST_STRPTR("Speed"), vHW_TelemetryUnit_RPM, 1500, 0, 0, TRUE), "entry 0 is the speed, read-only");
+        check(entryIs(fan, 1, AROS_CONST_STRPTR("Duty"), vHW_TelemetryUnit_Percent, 40, 30, 100, FALSE), "entry 1 is the duty with its range, writable");
         check(!HIDD_Telemetry_SetEntryValue(fan, 0, 2000), "the speed cannot be set");
         check(HIDD_Telemetry_SetEntryValue(fan, 1, 55), "the duty can be set");
-        check(entryIs(fan, 1, "Duty", vHW_TelemetryUnit_Percent, 55, 30, 100, FALSE), "and reads back");
+        check(entryIs(fan, 1, AROS_CONST_STRPTR("Duty"), vHW_TelemetryUnit_Percent, 55, 30, 100, FALSE), "and reads back");
         check(!HIDD_Telemetry_SetEntryValue(fan, 1, 10), "the driver refuses a value outside its range");
         check(!HIDD_Telemetry_SetEntryValue(fan, 2, 1), "no entry past the last");
     }

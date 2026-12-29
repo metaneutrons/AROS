@@ -140,7 +140,7 @@ static int GM_UNIQUENAME(Init)(LIBBASETYPEPTR LIBBASE)
                hook/CreateUnit reject non-matching products */
             for (i = 0; cards[i].vendorID != 0; i++)
             {
-                if (cards[i].vendorID == lastvendor)
+                if ((unsigned long)(cards[i].vendorID) == lastvendor)
                     continue;
                 lastvendor = Requirements[0].ti_Data = cards[i].vendorID;
                 OOP_DoMethod(LIBBASE->rtl816xb_PCI, (OOP_Msg)msg);

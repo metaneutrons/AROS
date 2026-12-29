@@ -21,6 +21,7 @@
  *
  */
 #include <linux/pci.h>
+#include <aros/text.h>
 
 #include "amdgpu.h"
 #include "amdgpu_i2c.h"
@@ -64,9 +65,9 @@ static bool is_fru_eeprom_supported(struct amdgpu_device *adev, u32 *fru_addr)
 		switch (adev->asic_type) {
 		case CHIP_VEGA20:
 			/* D161 and D163 are the VG20 server SKUs */
-			if (atom_ctx && (strnstr(atom_ctx->vbios_pn, "D161",
+			if (atom_ctx && (strnstr(AROS_CSTR(atom_ctx->vbios_pn), "D161",
 						 sizeof(atom_ctx->vbios_pn)) ||
-					 strnstr(atom_ctx->vbios_pn, "D163",
+					 strnstr(AROS_CSTR(atom_ctx->vbios_pn), "D163",
 						 sizeof(atom_ctx->vbios_pn)))) {
 				if (fru_addr)
 					*fru_addr = FRU_EEPROM_MADDR_6;
@@ -79,9 +80,9 @@ static bool is_fru_eeprom_supported(struct amdgpu_device *adev, u32 *fru_addr)
 			return false;
 		}
 	case IP_VERSION(11, 0, 7):
-		if (atom_ctx && strnstr(atom_ctx->vbios_pn, "D603",
+		if (atom_ctx && strnstr(AROS_CSTR(atom_ctx->vbios_pn), "D603",
 					sizeof(atom_ctx->vbios_pn))) {
-			if (strnstr(atom_ctx->vbios_pn, "D603GLXE",
+			if (strnstr(AROS_CSTR(atom_ctx->vbios_pn), "D603GLXE",
 				    sizeof(atom_ctx->vbios_pn))) {
 				return false;
 			}
@@ -95,7 +96,7 @@ static bool is_fru_eeprom_supported(struct amdgpu_device *adev, u32 *fru_addr)
 		}
 	case IP_VERSION(13, 0, 2):
 		/* All Aldebaran SKUs have an FRU */
-		if (atom_ctx && !strnstr(atom_ctx->vbios_pn, "D673",
+		if (atom_ctx && !strnstr(AROS_CSTR(atom_ctx->vbios_pn), "D673",
 					 sizeof(atom_ctx->vbios_pn)))
 			if (fru_addr)
 				*fru_addr = FRU_EEPROM_MADDR_6;
@@ -222,7 +223,7 @@ int amdgpu_fru_get_product_info(struct amdgpu_device *adev)
 	 * Read Manufacturer Name field whose length is [3].
 	 */
 	addr = 3;
-	if (addr + 1 >= len)
+        if (addr + 1 >= (u32)len)
 		goto Out;
 	memcpy(fru_info->manufacturer_name, pia + addr + 1,
 	       min_t(size_t, sizeof(fru_info->manufacturer_name),
@@ -232,7 +233,7 @@ int amdgpu_fru_get_product_info(struct amdgpu_device *adev)
 
 	/* Read Product Name field. */
 	addr += 1 + (pia[addr] & 0x3F);
-	if (addr + 1 >= len)
+        if (addr + 1 >= (u32)len)
 		goto Out;
 	memcpy(fru_info->product_name, pia + addr + 1,
 	       min_t(size_t, sizeof(fru_info->product_name), pia[addr] & 0x3F));
@@ -240,7 +241,7 @@ int amdgpu_fru_get_product_info(struct amdgpu_device *adev)
 
 	/* Go to the Product Part/Model Number field. */
 	addr += 1 + (pia[addr] & 0x3F);
-	if (addr + 1 >= len)
+        if (addr + 1 >= (u32)len)
 		goto Out;
 	memcpy(fru_info->product_number, pia + addr + 1,
 	       min_t(size_t, sizeof(fru_info->product_number),
@@ -252,7 +253,7 @@ int amdgpu_fru_get_product_info(struct amdgpu_device *adev)
 
 	/* Go to the Product Serial Number field. */
 	addr += 1 + (pia[addr] & 0x3F);
-	if (addr + 1 >= len)
+        if (addr + 1 >= (u32)len)
 		goto Out;
 	memcpy(fru_info->serial, pia + addr + 1,
 	       min_t(size_t, sizeof(fru_info->serial), pia[addr] & 0x3F));
@@ -263,7 +264,7 @@ int amdgpu_fru_get_product_info(struct amdgpu_device *adev)
 
 	/* FRU File Id field. This could be 'null'. */
 	addr += 1 + (pia[addr] & 0x3F);
-	if ((addr + 1 >= len) || !(pia[addr] & 0x3F))
+        if ((addr + 1 >= (u32)len) || !(pia[addr] & 0x3F))
 		goto Out;
 	memcpy(fru_info->fru_id, pia + addr + 1,
 	       min_t(size_t, sizeof(fru_info->fru_id), pia[addr] & 0x3F));

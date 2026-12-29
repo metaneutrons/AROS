@@ -25,6 +25,7 @@
 ***************************************************************************/
 
 #include <string.h>
+#include <aros/text.h>
 #include <stdlib.h>
 
 #include <proto/dos.h>
@@ -79,9 +80,9 @@ LONG StringToClipboard(ULONG unit, STRPTR str)
   // lock out other tasks
   if(AttemptSemaphore(serverLock))
   {
-    if(str != NULL && strlen(str) > 0)
+    if(str != NULL && strlen(AROS_CSTR(str)) > 0)
     {
-      struct ServerData sd;
+      struct ServerData sd = { 0 };
 
       // set up the data packet
       sd.sd_Command = SERVER_WRITE;
@@ -89,7 +90,7 @@ LONG StringToClipboard(ULONG unit, STRPTR str)
       sd.sd_String = str;
 
       // set up the message, send it and wait for a reply
-      msg.mn_Node.ln_Name = (STRPTR)&sd;
+      msg.mn_Node.ln_Name = (char *)&sd;
       replyPort.mp_SigTask = FindTask(NULL);
 
       PutMsg(serverPort, &msg);
@@ -126,7 +127,7 @@ static LONG WriteToClipboard(ULONG unit, STRPTR str)
 
       if(OpenIFF(iff, IFFF_WRITE) == 0)
       {
-        LONG size = strlen(str);
+        LONG size = strlen(AROS_CSTR(str));
 
         PushChunk(iff, ID_FTXT, ID_FORM, IFFSIZE_UNKNOWN);
         PushChunk(iff, 0, ID_CHRS, IFFSIZE_UNKNOWN);
@@ -191,7 +192,7 @@ static SAVEDS ASM LONG ClipboardServer(UNUSED REG(a0, STRPTR args), UNUSED REG(d
       BOOL running = TRUE;
 
       // return something as a valid reply
-      msg->mn_Node.ln_Name = (STRPTR)mp;
+      msg->mn_Node.ln_Name = (char *)mp;
       ReplyMsg(msg);
 
       D(DBF_CLIPBOARD, "clipboard server main loop");
@@ -302,7 +303,7 @@ BOOL StartClipboardServer(void)
       NewList(&replyPort.mp_MsgList);
 
       msg.mn_ReplyPort = &replyPort;
-      msg.mn_Node.ln_Name = (STRPTR)NULL;
+      msg.mn_Node.ln_Name = (char *)NULL;
 
       // send out the startup message and wait for a reply
       PutMsg(&serverProcess->pr_MsgPort, &msg);
@@ -333,11 +334,11 @@ void ShutdownClipboardServer(void)
 {
   if(serverPort != NULL)
   {
-    struct ServerData sd;
+    struct ServerData sd = { 0 };
 
     sd.sd_Command = SERVER_SHUTDOWN;
 
-    msg.mn_Node.ln_Name = (STRPTR)&sd;
+    msg.mn_Node.ln_Name = (char *)&sd;
     replyPort.mp_SigTask = FindTask(NULL);
 
     PutMsg(serverPort, &msg);

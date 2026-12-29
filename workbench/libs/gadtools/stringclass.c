@@ -146,7 +146,7 @@ IPTR GTString__OM_NEW(Class *cl, Object *o, struct opSet *msg)
 
             if (data->font)
             {
-                struct TagItem sftags[] = {{STRINGA_Font, (IPTR)NULL}, {TAG_DONE, }};
+                struct TagItem sftags[] = {{STRINGA_Font, (IPTR)NULL}, { TAG_DONE, 0 }};
                 
                 sftags[0].ti_Data = (IPTR)data->font;
 
@@ -213,7 +213,7 @@ IPTR GTString__GM_RENDER(Class *cl, struct Gadget *g, struct gpRender *msg)
         {
             {IA_Width,  0L},
             {IA_Height, 0L},
-            {TAG_DONE,}
+            { TAG_DONE, 0 }
         };
         
         D(bug("Full redraw\n"));

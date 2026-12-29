@@ -34,5 +34,11 @@ BOOL HandleMenuChoice (ULONG id);
 void AddNamed (char *name);
 BOOL ValidSettings (void);
 
-void InitHook (struct Hook *hook, HOOKFUNC func);
+#ifdef __AROS__
+typedef APTR VMMHookEntry;
+#else
+typedef HOOKFUNC VMMHookEntry;
+#endif
+
+void InitHook (struct Hook *hook, VMMHookEntry func);
 ULONG MaxAvailMem (ULONG flags);

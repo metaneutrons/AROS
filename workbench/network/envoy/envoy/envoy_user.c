@@ -7,6 +7,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/utility.h>
 #include <proto/intuition.h>
 #include <proto/muimaster.h>
@@ -50,7 +51,7 @@ static void AddEntry(struct Req *req, struct UserReq *ur, CONST_STRPTR name, UBY
 
     if (!(e = AllocVec(sizeof(struct UserEntry), MEMF_CLEAR | MEMF_PUBLIC)))
         return;
-    ReqCopyOut(e->Entry.Name, sizeof(e->Entry.Name), name);
+    ReqCopyOut(AROS_STRPTR_BUFFER(e->Entry.Name), sizeof(e->Entry.Name), name);
     e->Entry.Kind = kind;
     e->Entry.Tag = (kind == KIND_GROUP) ? EnvoyStr(EnvoyBase, MSG_ELIB_GROUPTAG) : (CONST_STRPTR)"";
     AddTail(&ur->Entries, &e->Node);
@@ -93,7 +94,7 @@ static BOOL UserSetup(struct Req *req)
         if (ur->UserList)
         {
             ForeachNode(ur->UserList, n)
-                AddEntry(req, ur, n->ln_Name, KIND_USER);
+                AddEntry(req, ur, AROS_CONST_STRPTR(n->ln_Name), KIND_USER);
         }
         else
         {
@@ -112,7 +113,7 @@ static BOOL UserSetup(struct Req *req)
         if (ur->GroupList)
         {
             ForeachNode(ur->GroupList, n)
-                AddEntry(req, ur, n->ln_Name, KIND_GROUP);
+                AddEntry(req, ur, AROS_CONST_STRPTR(n->ln_Name), KIND_GROUP);
         }
         else
         {
@@ -145,13 +146,13 @@ static BOOL UserEvent(struct Req *req, ULONG id)
             /* the caller's buffers follow every click, as the original's do */
             if (e->Kind == KIND_USER)
             {
-                ReqCopyOut(ur->UserBuff, ur->UserLen, e->Name);
+                ReqCopyOut(ur->UserBuff, ur->UserLen, AROS_CONST_STRPTR(e->Name));
                 if (ur->GroupBuff)
                     ur->GroupBuff[0] = '\0';
             }
             else
             {
-                ReqCopyOut(ur->GroupBuff, ur->GroupLen, e->Name);
+                ReqCopyOut(ur->GroupBuff, ur->GroupLen, AROS_CONST_STRPTR(e->Name));
                 if (ur->UserBuff)
                     ur->UserBuff[0] = '\0';
             }

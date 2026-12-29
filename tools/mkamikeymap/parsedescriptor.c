@@ -6,6 +6,7 @@
 */
 
 #include <string.h>
+#include <aros/text.h>
 #include <stdio.h>
 #include <stdlib.h>
 #if !defined(__USE_XOPEN)
@@ -21,7 +22,6 @@
 
 static unsigned int     slen = 0; /* The allocation length pointed to be line */
 static char             *line = NULL; /* The current read file */
-static unsigned int     lineno = 0; /* The line number, will be increased by one everytime a line is read */
 
 #define TYPE_STRINGDESC (1 << 0)
 #define TYPE_DEADDESC   (1 << 1)
@@ -75,7 +75,6 @@ char *readline(FILE *descf)
     }
     else
         line[0]='\0';
-    lineno++;
 
     return line;
 }
@@ -178,7 +177,7 @@ void GetEncodedChar(char *s, UBYTE *dchar, ULONG *len)
             break;
 
         default:
-            CONSOUT("support for char sequence needs implemented\n");
+            CONSOUT(AROS_CONST_STRPTR("support for char sequence needs implemented\n"));
             break;
         }
     }
@@ -216,7 +215,7 @@ void GetEncodedBytes(char *s, UBYTE *strbuffer, ULONG *count)
                 ULONG clen;
                 char cbyte;
 
-                GetEncodedChar(&ptr[1], &cbyte, &clen);
+                GetEncodedChar(&ptr[1], AROS_STRPTR_BUFFER(&cbyte), &clen);
                 D(CONSOUT("decoded %u bytes into char '%c' (%02x)\n", clen, cbyte, (UBYTE)cbyte);)
                 *out = cbyte;
                 *count = *count + 1;
@@ -406,7 +405,7 @@ BOOL processSectTypes(struct config *cfg, FILE *descf, UBYTE *typesptr, UBYTE cn
         const unsigned int nums = sizeof(types)/sizeof(char *);
         unsigned int type;
         char *atend;
-        int i;
+        unsigned int i;
 
         s = line;
         atend = line + strlen(line);
@@ -463,7 +462,7 @@ BOOL processSectTypes(struct config *cfg, FILE *descf, UBYTE *typesptr, UBYTE cn
         }
         if (keyno >= cnt)
         {
-            CONSERR("error, too many key types defined (%d >= %d)\n", keyno, cnt);
+            CONSERR(AROS_CONST_STRPTR("error, too many key types defined (%d >= %d)\n"), keyno, cnt);
             exit(20);
         }
         typesptr[keyno] = keytypes;
@@ -508,7 +507,7 @@ BOOL processSectMap(struct config *cfg, FILE *descf, IPTR *map, UBYTE *typesptr,
         {
             if (strncmp(line, "id:", 3)!=0)
             {
-                CONSOUT("ERROR: string/deadkey ID expected!\n");
+                CONSOUT(AROS_CONST_STRPTR("ERROR: string/deadkey ID expected!\n"));
                 return FALSE;
             }
             s = line+3;
@@ -517,17 +516,17 @@ BOOL processSectMap(struct config *cfg, FILE *descf, IPTR *map, UBYTE *typesptr,
             D(CONSOUT("string/deadkey ID '%s'\n", s);)
             if ((map[i] = FindListEntry(cfg, s)) == 0)
             {
-                CONSOUT("ERROR: string/deadkey descriptor '%s' missing!\n", s);
+                CONSOUT(AROS_CONST_STRPTR("ERROR: string/deadkey descriptor '%s' missing!\n"), s);
                 return FALSE;
             }
             else if ((typesptr[i] & KCF_DEAD) && (((struct Node *)map[i])->ln_Type == TYPE_STRINGDESC))
             {
-                CONSOUT("ERROR: deadkey descriptor type mismatch!\n");
+                CONSOUT(AROS_CONST_STRPTR("ERROR: deadkey descriptor type mismatch!\n"));
                 return FALSE;
             }
             else if ((typesptr[i] & KCF_STRING) && (((struct Node *)map[i])->ln_Type == TYPE_DEADDESC))
             {
-                CONSOUT("ERROR: string descriptor type mismatch!\n");
+                CONSOUT(AROS_CONST_STRPTR("ERROR: string descriptor type mismatch!\n"));
                 return FALSE;
             }
         }
@@ -569,7 +568,6 @@ BOOL processSectCapsRep(struct config *cfg, FILE *descf, UBYTE *flags, UBYTE cnt
         }
 
         char *atend;
-        int i;
 
         caps = 0;
         rowstart = keyno;
@@ -609,7 +607,7 @@ BOOL processSectCapsRep(struct config *cfg, FILE *descf, UBYTE *flags, UBYTE cnt
         }
         if ((keyno >> 3) > cnt)
         {
-            CONSERR("error, too many rows of keys defined (%u > %u)\n", (keyno >> 3), cnt);
+            CONSERR(AROS_CONST_STRPTR("error, too many rows of keys defined (%u > %u)\n"), (keyno >> 3), cnt);
             exit(20);
         }
         flags[rowstart >> 3] = caps;
@@ -623,7 +621,7 @@ BOOL processSectCapsRep(struct config *cfg, FILE *descf, UBYTE *flags, UBYTE cnt
  */
 BOOL processDescriptor(struct config *cfg, FILE *descf)
 {
-    char *s, *s2;
+    char *s;
 
     while ((readline(descf))!=NULL)
     {
@@ -635,7 +633,7 @@ BOOL processDescriptor(struct config *cfg, FILE *descf)
             };
             const unsigned int nums = sizeof(parts)/sizeof(char *);
             unsigned int partnum;
-            int i, atend = 0;
+            unsigned int i;
 
             s = line+2;
             while (isspace(*s)) s++;
@@ -646,7 +644,7 @@ BOOL processDescriptor(struct config *cfg, FILE *descf)
             s += 5;
             if (!isspace(*s))
             {
-                CONSERR("expected space after 'begin'\n");
+                CONSERR(AROS_CONST_STRPTR("expected space after 'begin'\n"));
                 exit(20);
             }
             while (isspace(*s)) s++;
@@ -660,14 +658,14 @@ BOOL processDescriptor(struct config *cfg, FILE *descf)
                     while (isspace(*s)) s++;
                     if (*s!='\0')
                     {
-                        CONSERR("unexpected character at position %d\n", (int)(s-line));
+                        CONSERR(AROS_CONST_STRPTR("unexpected character at position %d\n"), (int)(s-line));
                         exit(20);
                     }
                 }
             }
             if (partnum==0)
             {
-                CONSERR("unknown section start\n");
+                CONSERR(AROS_CONST_STRPTR("unknown section start\n"));
                 exit(20);
             }
             switch (partnum)
@@ -675,7 +673,7 @@ BOOL processDescriptor(struct config *cfg, FILE *descf)
             case 1: /* config */
                 if (!processSectConfig(cfg, descf))
                 {
-                    CONSERR("error processing config section\n");
+                    CONSERR(AROS_CONST_STRPTR("error processing config section\n"));
                     exit(20);
                 }
                 break;
@@ -683,7 +681,7 @@ BOOL processDescriptor(struct config *cfg, FILE *descf)
             case 2: /* lokeymaptypes */
                 if (!processSectTypes(cfg, descf, cfg->LoKeyMapTypes, 0x40))
                 {
-                    CONSERR("error processing lokey map-types section\n");
+                    CONSERR(AROS_CONST_STRPTR("error processing lokey map-types section\n"));
                     exit(20);
                 }
                 break;
@@ -691,7 +689,7 @@ BOOL processDescriptor(struct config *cfg, FILE *descf)
             case 3: /* lokeymap */
                 if (!processSectMap(cfg, descf, cfg->LoKeyMap, cfg->LoKeyMapTypes, 0x40))
                 {
-                    CONSERR("error processing lokey map section\n");
+                    CONSERR(AROS_CONST_STRPTR("error processing lokey map section\n"));
                     exit(20);
                 }
                 break;
@@ -699,7 +697,7 @@ BOOL processDescriptor(struct config *cfg, FILE *descf)
             case 4: /* locapsable */
                 if (!processSectCapsRep(cfg, descf, cfg->LoCapsable, 0x8, cfg->bitorder))
                 {
-                    CONSERR("error processing lokey capsable section\n");
+                    CONSERR(AROS_CONST_STRPTR("error processing lokey capsable section\n"));
                     exit(20);
                 }
                 break;
@@ -707,7 +705,7 @@ BOOL processDescriptor(struct config *cfg, FILE *descf)
             case 5: /* lorepeatable */
                 if (!processSectCapsRep(cfg, descf, cfg->LoRepeatable, 0x8, cfg->bitorder))
                 {
-                    CONSERR("error processing lokey repeatable section\n");
+                    CONSERR(AROS_CONST_STRPTR("error processing lokey repeatable section\n"));
                     exit(20);
                 }
                 break;
@@ -715,7 +713,7 @@ BOOL processDescriptor(struct config *cfg, FILE *descf)
             case 6: /* hikeymaptypes */
                 if (!processSectTypes(cfg, descf, cfg->HiKeyMapTypes, 0x38))
                 {
-                    CONSERR("error processing hikey map-types section\n");
+                    CONSERR(AROS_CONST_STRPTR("error processing hikey map-types section\n"));
                     exit(20);
                 }
                 break;
@@ -723,7 +721,7 @@ BOOL processDescriptor(struct config *cfg, FILE *descf)
             case 7: /* hikeymap */
                 if (!processSectMap(cfg, descf, cfg->HiKeyMap, cfg->HiKeyMapTypes, 0x38))
                 {
-                    CONSERR("error processing hikey map section\n");
+                    CONSERR(AROS_CONST_STRPTR("error processing hikey map section\n"));
                     exit(20);
                 }
                 break;
@@ -731,7 +729,7 @@ BOOL processDescriptor(struct config *cfg, FILE *descf)
             case 8: /* hicapsable */
                 if (!processSectCapsRep(cfg, descf, cfg->HiCapsable, 0x7, cfg->bitorder))
                 {
-                    CONSERR("error processing hikey capsable section\n");
+                    CONSERR(AROS_CONST_STRPTR("error processing hikey capsable section\n"));
                     exit(20);
                 }
                 break;
@@ -739,7 +737,7 @@ BOOL processDescriptor(struct config *cfg, FILE *descf)
             case 9: /* hirepeatable */
                 if (!processSectCapsRep(cfg, descf, cfg->HiRepeatable, 0x7, cfg->bitorder))
                 {
-                    CONSERR("error processing hikey repeatable section\n");
+                    CONSERR(AROS_CONST_STRPTR("error processing hikey repeatable section\n"));
                     exit(20);
                 }
                 break;
@@ -747,7 +745,7 @@ BOOL processDescriptor(struct config *cfg, FILE *descf)
             case 10: /* string */
                 if (!processSectString(cfg, descf))
                 {
-                    CONSERR("error processing string section\n");
+                    CONSERR(AROS_CONST_STRPTR("error processing string section\n"));
                     exit(20);
                 }
                 break;
@@ -755,7 +753,7 @@ BOOL processDescriptor(struct config *cfg, FILE *descf)
             case 11: /* deadkey */
                 if (!processSectDeadkey(cfg, descf))
                 {
-                    CONSERR("error processing deadkey section\n");
+                    CONSERR(AROS_CONST_STRPTR("error processing deadkey section\n"));
                     exit(20);
                 }
                 break;

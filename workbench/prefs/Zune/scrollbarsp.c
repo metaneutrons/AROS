@@ -3,6 +3,7 @@
 */
 
 #include <graphics/gfx.h>
+#include <aros/text.h>
 #include <graphics/view.h>
 #include <clib/alib_protos.h>
 #include <libraries/asl.h>
@@ -325,8 +326,8 @@ BOOPSI_DISPATCHER_END
  * Class descriptor.
  */
 const struct __MUIBuiltinClass _MUIP_Scrollbars_desc = {
-    "Scrollbars",
-    MUIC_Group,
+    AROS_CONST_STRPTR("Scrollbars"),
+    AROS_CONST_STRPTR(MUIC_Group),
     sizeof(struct MUI_ScrollbarsPData),
     (void*)ScrollbarsP_Dispatcher
 };

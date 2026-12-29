@@ -8,6 +8,7 @@
 #define TimerBase ardatrace_TimerBase
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/timer.h>
 
 #include <exec/memory.h>
@@ -41,13 +42,13 @@ static void timer_init(void)
     timer_tried = TRUE;
     memset(&timereq, 0, sizeof(timereq));
     timereq.tr_node.io_Message.mn_Length = sizeof(timereq);
-    if (OpenDevice(TIMERNAME, UNIT_VBLANK, &timereq.tr_node, 0) == 0)
+    if (OpenDevice(AROS_CONST_STRPTR(TIMERNAME), UNIT_VBLANK, &timereq.tr_node, 0) == 0)
         ardatrace_TimerBase = timereq.tr_node.io_Device;
 }
 
 void ArdaTraceTime(ULONG *secs, ULONG *micro)
 {
-    struct timeval tv = { 0, 0 };
+    struct timeval tv = { 0 };
 
     timer_init();
     if (ardatrace_TimerBase)
@@ -74,7 +75,7 @@ struct ArdaTraceRing *ArdaTraceOpen(void)
         return ring;
 
     Forbid();
-    sem = FindSemaphore(ARDATRACE_SEMNAME);
+    sem = FindSemaphore(AROS_CONST_STRPTR(ARDATRACE_SEMNAME));
     if (sem)
     {
         struct ArdaTraceRing *r = (struct ArdaTraceRing *)sem;

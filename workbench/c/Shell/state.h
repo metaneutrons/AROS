@@ -27,7 +27,7 @@ struct SArg
 struct ShellArguments
 {
     struct SArg args[MAXARGS];
-    IPTR values[MAXARGS];
+    SIPTR values[MAXARGS];
 };
 
 typedef struct _ShellState

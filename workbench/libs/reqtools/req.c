@@ -3,6 +3,10 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE textFillrectclass[] = "fillrectclass";
+
 
 #include <exec/types.h>
 #include <exec/io.h>
@@ -71,7 +75,8 @@ extern struct GfxBase *GfxBase;
 /****************************************************************************************/
 
 struct FmtBuff {
-    LONG numlines, bufflen;
+    ULONG numlines;
+    LONG bufflen;
 };
 
 #define DOFMT_COUNTNEWLINES        0
@@ -196,7 +201,7 @@ ULONG ASM SAVEDS GetString (
     glob->mode = mode;
     glob->checksum = checksum;
     glob->value = value;
-    glob->stringbuff = stringbuff;
+    glob->stringbuff = AROS_CHAR_BUFFER(stringbuff);
     glob->fkeys = rtLockPrefs()->Flags & RTPRF_FKEYS;
     rtUnlockPrefs();
 
@@ -350,7 +355,7 @@ ULONG ASM SAVEDS GetString (
     idcmpflags = glob->idcmp | IDCMP_REFRESHWINDOW|IDCMP_GADGETUP|IDCMP_RAWKEY;
     if (mode != IS_EZREQUEST) idcmpflags |= IDCMP_MOUSEBUTTONS|IDCMP_ACTIVEWINDOW;
 
-    if (!glob->prwin || (IPTR) glob->prwin == ~0L || !glob->prwin->UserPort
+    if (!glob->prwin || (IPTR) glob->prwin == (unsigned long)(~0L) || !glob->prwin->UserPort
             || (glob->prwin->UserPort->mp_SigTask != ThisProcess()))
         glob->shareidcmp = FALSE;
 
@@ -394,7 +399,7 @@ ULONG ASM SAVEDS GetString (
         glob->reqflags |= EZREQF_NORETURNKEY;
     } else {
         glob->reqflags &= EZREQ_FLAGS;
-        glob->textfmt = stringbuff;
+        glob->textfmt = AROS_CHAR_BUFFER(stringbuff);
         textfmtargs = (APTR)(IPTR)maxlen;
     }
 
@@ -485,12 +490,12 @@ ULONG ASM SAVEDS GetString (
 
         if (glob->minmax) {
             height += glob->fontht + spacing + 4;
-            if (min == 0x80000000)
-                DofmtArgs (glob->minmaxstr, GetStr (glob->catalog, MSG_MAX_FMT), max);
+            if ((unsigned int)(min) == 0x80000000)
+                DofmtArgs (AROS_CHAR_BUFFER(glob->minmaxstr), GetStr (glob->catalog, MSG_MAX_FMT), max);
             else if (max != 0x7FFFFFFF)
-                DofmtArgs (glob->minmaxstr, GetStr (glob->catalog, MSG_MIN_MAX_FMT), min, max);
+                DofmtArgs (AROS_CHAR_BUFFER(glob->minmaxstr), GetStr (glob->catalog, MSG_MIN_MAX_FMT), min, max);
             else
-                DofmtArgs (glob->minmaxstr, GetStr (glob->catalog, MSG_MIN_FMT), min);
+                DofmtArgs (AROS_CHAR_BUFFER(glob->minmaxstr), GetStr (glob->catalog, MSG_MIN_FMT), min);
             itxt.IText = glob->minmaxstr;
             glob->minmaxlen = IntuiTextLength (&itxt) + 8;
             if (glob->minmaxlen + 16 > glob->width) glob->width = glob->minmaxlen + 16;
@@ -546,7 +551,7 @@ ULONG ASM SAVEDS GetString (
 
             ng.ng_LeftEdge = gadposptr[i];
             ng.ng_Width = gadlenptr[i];
-            ng.ng_GadgetText = glob->gadstrbuff[i];
+            ng.ng_GadgetText = AROS_CONST_STRPTR(glob->gadstrbuff[i]);
             ng.ng_TextAttr = fontattr;
 
             if ((val = (ng.ng_GadgetID == retnum
@@ -615,14 +620,14 @@ ULONG ASM SAVEDS GetString (
         }
 
         if (mode < ENTER_NUMBER)
-            gad = my_CreateStringGadget (gad, &ng, maxlen, stringbuff);
+            gad = my_CreateStringGadget (gad, &ng, maxlen, AROS_CHAR_BUFFER(stringbuff));
         else
             gad = my_CreateIntegerGadget (gad, &ng, 16, *value, GACT_STRINGCENTER);
 
         glob->strgad = gad;
         if (gad) {
             glob->strinfo = (struct StringInfo *)glob->strgad->SpecialInfo;
-            glob->arg.buffer = glob->strinfo->Buffer;
+            glob->arg.buffer = AROS_CHAR_BUFFER(glob->strinfo->Buffer);
 
             if (mode == ENTER_NUMBER && !showdef) *glob->arg.buffer = 0;
             if (invisible) {
@@ -674,7 +679,7 @@ ULONG ASM SAVEDS GetString (
             if (val < 35) val = 35;
             bodyitxt[i].LeftEdge = val;
             bodyitxt[i].TopEdge += j;
-            bodyitxt[i].IText = glob->buff[i];
+            bodyitxt[i].IText = AROS_STRPTR_BUFFER(glob->buff[i]);
 
             if (i) bodyitxt[i-1].NextText = &bodyitxt[i];
         }
@@ -759,7 +764,7 @@ static struct Image * REGARGS CreateRectImage (Req_GlobData *glob,
 
     if (!previmg) return (NULL);
 
-    img = NewObject (NULL, "fillrectclass",
+    img = NewObject (NULL, textFillrectclass,
                      IA_Left, x, IA_Top, y,
                      IA_Width, w, IA_Height, h,
                      IA_FGPen, glob->drinfo->dri_Pens[pen],

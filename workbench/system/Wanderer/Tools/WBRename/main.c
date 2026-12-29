@@ -6,6 +6,11 @@
 
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE textValue[] = "/:";
+static UBYTE textEmpty[] = "";
+
 
 #include <proto/alib.h>
 #include <proto/exec.h>
@@ -38,7 +43,7 @@ static Object *app, *window, *bt_ok, *bt_cancel, *str_name;
 static struct Hook bt_ok_hook;
 static STRPTR oldname;
 static TEXT str_line[256];
-static STRPTR illegal_chars = "/:";
+static STRPTR illegal_chars = textValue;
 static BOOL isInfoFile = FALSE;
 static BOOL isVolume = FALSE;
 
@@ -49,14 +54,14 @@ static STRPTR wbobjname = NULL;
 
 static BOOL checkIfInfoFile(CONST_STRPTR path)
 {
-    return (strncmp(path + strlen(path) - 5, ".info", 5) == 0);
+    return (strncmp(AROS_CSTR(path + strlen(AROS_CSTR(path)) - 5), ".info", 5) == 0);
 }
 
 static BOOL checkIfVolume(BPTR lock, CONST_STRPTR path)
 {
     BOOL _ret = FALSE;
 
-    if (strcmp(path, "") == 0)
+    if (strcmp(AROS_CSTR(path), "") == 0)
     {
         struct FileInfoBlock *fib = AllocDosObject(DOS_FIB, NULL);
         Examine(lock, fib);
@@ -86,7 +91,7 @@ int main(int argc, char **argv)
        Cleanup(_(MSG_NEEDS_MORE_ARGS));
 
     parentlock = startup->sm_ArgList[1].wa_Lock;
-    oldname    = startup->sm_ArgList[1].wa_Name;
+    oldname    = AROS_STRPTR_BUFFER(startup->sm_ArgList[1].wa_Name);
 
     if ((parentlock == BNULL) || (oldname == NULL))
        Cleanup(_(MSG_INVALID_LOCK));
@@ -100,14 +105,14 @@ int main(int argc, char **argv)
     {
         isVolume = TRUE;
         volname = StrDup(wbobjname);
-        volname[strlen(volname) - 1] = '\0'; /* Cut the ':' at end */
+        volname[strlen(AROS_CSTR(volname)) - 1] = '\0'; /* Cut the ':' at end */
         oldname = volname;
     }
 
     if (!isVolume && checkIfInfoFile(oldname))
     {
         isInfoFile = TRUE;
-        WORD len = strlen(oldname);
+        WORD len = strlen(AROS_CSTR(oldname));
         oldname[len - 5] = '\0';
     }
 
@@ -120,7 +125,7 @@ int main(int argc, char **argv)
     UpdateWorkbenchObject(wbobjname, WBDRAWER, TAG_DONE);
 
     if (isVolume)
-        UpdateWorkbenchObject("", WBAPPICON, TAG_DONE); /* Hack to refresh desktop */
+        UpdateWorkbenchObject(textEmpty, WBAPPICON, TAG_DONE); /* Hack to refresh desktop */
 
     Cleanup(NULL);
     return RETURN_OK;
@@ -130,7 +135,7 @@ int main(int argc, char **argv)
 static void MakeGUI(void)
 {
     bt_ok_hook.h_Entry = (APTR)bt_ok_hook_function;
-    sprintf(str_line, _(MSG_LINE), oldname);
+    sprintf(AROS_CHAR_BUFFER(str_line), AROS_CSTR(_(MSG_LINE)), oldname);
     app = (Object *)ApplicationObject,
     MUIA_Application_Title      , __(MSG_TITLE),
     MUIA_Application_Version    , (IPTR) versionstring,
@@ -280,13 +285,13 @@ static STRPTR getDevNameForVolume(STRPTR volumeName)
 static BOOL doRelabel(const STRPTR oldname, const STRPTR newname)
 {
     TEXT buff[128];
-    strcpy(buff, "");
-    strcat(buff, oldname);
-    strcat(buff, ":"); /* Volume name with ':' at end */
+    strcpy(AROS_CHAR_BUFFER(buff), "");
+    strcat(AROS_CHAR_BUFFER(buff), AROS_CSTR(oldname));
+    strcat(AROS_CHAR_BUFFER(buff), ":"); /* Volume name with ':' at end */
     STRPTR tmp = getDevNameForVolume(buff);
-    strcpy(buff, "");
-    strcat(buff, tmp);
-    strcat(buff, ":"); /* Device name with ':' at end */
+    strcpy(AROS_CHAR_BUFFER(buff), "");
+    strcat(AROS_CHAR_BUFFER(buff), AROS_CSTR(tmp));
+    strcat(AROS_CHAR_BUFFER(buff), ":"); /* Device name with ':' at end */
 
     return Relabel(buff, newname);
 }
@@ -302,25 +307,25 @@ static BOOL doRename(const STRPTR oldname, const STRPTR newname)
     BOOL infoexists=FALSE;
     BPTR test;
 
-    oldinfoname = AllocVec(strlen(oldname) + 6, MEMF_ANY);
+    oldinfoname = AllocVec(strlen(AROS_CSTR(oldname)) + 6, MEMF_ANY);
     if (!oldinfoname)
     {
         MUI_Request(app, window, 0, _(MSG_ERROR_TITLE), _(MSG_OK), _(MSG_OUTOFMEMORY));
         goto end;
     }
-    strcpy(oldinfoname, oldname);
-    strcat(oldinfoname, ".info");
+    strcpy(AROS_CHAR_BUFFER(oldinfoname), AROS_CSTR(oldname));
+    strcat(AROS_CHAR_BUFFER(oldinfoname), ".info");
 
-    newinfoname = AllocVec(strlen(newname) + 6, MEMF_ANY);
+    newinfoname = AllocVec(strlen(AROS_CSTR(newname)) + 6, MEMF_ANY);
     if (!newinfoname)
     {
         MUI_Request(app, window, 0, _(MSG_ERROR_TITLE), _(MSG_OK), _(MSG_OUTOFMEMORY));
         goto end;
     }
-    strcpy(newinfoname, newname);
-    strcat(newinfoname, ".info");
+    strcpy(AROS_CHAR_BUFFER(newinfoname), AROS_CSTR(newname));
+    strcat(AROS_CHAR_BUFFER(newinfoname), ".info");
 
-    if (strpbrk(newname, illegal_chars))
+    if (strpbrk(AROS_CSTR(newname), AROS_CSTR(illegal_chars)))
     {
         MUI_Request(app, window, 0, _(MSG_ERROR_TITLE), _(MSG_OK), _(MSG_ILLEGAL_CHARS), newname);
         goto end;

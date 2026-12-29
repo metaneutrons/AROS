@@ -366,14 +366,14 @@ static void FixColRegs(ULONG numcolors, UBYTE *srcstart)
 
     /* Check if all color elements have an empty lower nibble */
     src = srcstart;
-    for (i = 0; i < numcolors * 3; i++)
+    for (i = 0; (unsigned int)i < numcolors * 3; i++)
         n |= *src++;
     src = srcstart;
 
     /* If so, scale all color elements */
     if ((n & 0xf) == 0)
     {
-        for (i = 0; i < numcolors * 3; i++)
+        for (i = 0; (unsigned int)i < numcolors * 3; i++)
         {
             n = *src;
             n |= n >> 4;
@@ -409,7 +409,7 @@ static void CopyColRegs(Object *o, ULONG numcolors, UBYTE *srcstart, BOOL ehb)
             for(j = 0; j <= cnt; j++)
             {
                 src = srcstart;
-                for(i = 0; i < numcolors; i++)
+                for(i = 0; (unsigned int)i < numcolors; i++)
                 {
                     r = *src++;
                     g = *src++;

@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2006, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
 
 #include <dos/dosextens.h>
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <proto/nvdisk.h>
 
@@ -74,8 +75,8 @@
     if(appName == NULL || itemName == NULL)
         return FALSE;
 
-    if(strpbrk(appName, ":/") != NULL ||
-       strpbrk(itemName, ":/") != NULL)
+    if(strpbrk(AROS_CSTR(appName), ":/") != NULL ||
+       strpbrk(AROS_CSTR(itemName), ":/") != NULL)
         return FALSE;
 
     if(killRequesters)

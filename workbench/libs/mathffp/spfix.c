@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2004, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include "mathffp_intern.h"
@@ -67,7 +67,8 @@
         return 0;
     }
     
-    if (0x80000000 == Res) return 0x7fffffff;
+    if (0x80000000 == (unsigned int)(Res))
+        return 0x7fffffff;
     
     
     /* Test for a negative sign */

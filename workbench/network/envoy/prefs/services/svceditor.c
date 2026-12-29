@@ -9,6 +9,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <zune/customclasses.h>
+#include <aros/text.h>
 #include <zune/prefseditor.h>
 #include <libraries/asl.h>
 #include <proto/exec.h>
@@ -44,9 +45,9 @@ AROS_UFH3S(LONG, DisplayFunc,
 
     if (e)
     {
-        array[0] = e->pe_Name;
+        array[0] = AROS_CONST_STRPTR(e->pe_Name);
         array[1] = e->pe_Active ? _(MSG_YES) : _(MSG_NO);
-        array[2] = e->pe_Path;
+        array[2] = AROS_CONST_STRPTR(e->pe_Path);
     }
     else
     {
@@ -95,7 +96,7 @@ static void Prefs2Gadgets(struct SvcEditor_DATA *data)
 
 static void CopyString(char *dst, ULONG size, CONST_STRPTR src)
 {
-    ULONG n = src ? strlen(src) : 0;
+    ULONG n = src ? strlen(AROS_CSTR(src)) : 0;
 
     if (n > size - 1)
         n = size - 1;
@@ -120,7 +121,7 @@ Object *SvcEditor__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
     {
         SETUP_INST_DATA;
 
-        data->displayhook.h_Entry = (HOOKFUNC)AROS_ASMSYMNAME(DisplayFunc);
+        data->displayhook.h_Entry = AROS_ASMSYMNAME(DisplayFunc);
 
         child = VGroup,
             Child, (IPTR)VGroup,
@@ -241,7 +242,7 @@ IPTR SvcEditor__MUIM_SvcEditor_Add(Class *CLASS, Object *self, Msg message)
     SETUP_INST_DATA;
     struct PrefsEntry *e;
 
-    if (!(e = AddPrefsEntry(&SvcList, _(MSG_NEWSERVICE), "SYS:System/Network/Envoy/Services/", TRUE)))
+    if (!(e = AddPrefsEntry(&SvcList, _(MSG_NEWSERVICE), AROS_CONST_STRPTR("SYS:System/Network/Envoy/Services/"), TRUE)))
         return 0;
     DoMethod(data->list, MUIM_List_InsertSingle, (IPTR)e, MUIV_List_Insert_Bottom);
     SET(data->list, MUIA_List_Active, MUIV_List_Active_Bottom);
@@ -273,7 +274,7 @@ IPTR SvcEditor__MUIM_SvcEditor_Remove(Class *CLASS, Object *self, Msg message)
  */
 static BOOL IsOurPath(CONST_STRPTR filename)
 {
-    return filename && !strcmp(filename, PREFS_PATH);
+    return filename && !strcmp(AROS_CSTR(filename), PREFS_PATH);
 }
 
 IPTR SvcEditor__MUIM_PrefsEditor_Import(Class *CLASS, Object *self, struct MUIP_PrefsEditor_Import *message)
@@ -287,7 +288,7 @@ IPTR SvcEditor__MUIM_PrefsEditor_Import(Class *CLASS, Object *self, struct MUIP_
         return FALSE;
     }
     if (IsOurPath(message->filename))
-        Prefs_LoadAutoRun(PREFS_AUTORUN);
+        Prefs_LoadAutoRun(AROS_CONST_STRPTR(PREFS_AUTORUN));
     Prefs2Gadgets(data);
     return TRUE;
 }
@@ -297,7 +298,7 @@ IPTR SvcEditor__MUIM_PrefsEditor_Export(Class *CLASS, Object *self, struct MUIP_
     if (!Prefs_Save(message->filename))
         return FALSE;
     if (IsOurPath(message->filename))
-        Prefs_SaveAutoRun(PREFS_AUTORUN);
+        Prefs_SaveAutoRun(AROS_CONST_STRPTR(PREFS_AUTORUN));
     return TRUE;
 }
 

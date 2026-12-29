@@ -7,6 +7,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/utility.h>
 #include <string.h>
 
@@ -522,7 +523,7 @@ UWORD CreateServerLink(struct NIPCBase *NIPCBase, struct Entity *owner, CONST_ST
 
     if (!(link = AllocEntity(NIPCBase, srcname, ENTF_LINK | ENTF_SERVERLINK)))
         return 0;
-    strncpy(link->HostName, srchost, NIPC_HOSTSIZE - 1);
+    strncpy(link->HostName, AROS_CSTR(srchost), NIPC_HOSTSIZE - 1);
     link->Owner = owner;
     if (!(conn = RdpOpenPassive(NIPCBase, 0, FALSE, ServerDataIn, ServerStatus, link)))
     {
@@ -637,7 +638,7 @@ void FinderResDataIn(struct RdpConn *conn, UBYTE *data, ULONG len, APTR userdata
         FinderDone(NIPCBase, f, NULL, ENVOYERR_UNKNOWNENTITY);
         return;
     }
-    if (!(link = AllocEntity(NIPCBase, f->EntityName, ENTF_LINK)))
+    if (!(link = AllocEntity(NIPCBase, AROS_CONST_STRPTR(f->EntityName), ENTF_LINK)))
     {
         FinderDone(NIPCBase, f, NULL, ENVOYERR_NORESOURCES);
         return;
@@ -717,7 +718,7 @@ static void StartFinder(struct NIPCBase *NIPCBase, struct SuperReq *req)
 
     req->Result = NULL;
     req->Error = ENVOYERR_UNKNOWNHOST;
-    if (!req->Host || !req->Host[0] || strlen(req->Host) > 128 || !req->Name || strlen(req->Name) > 79)
+    if (!req->Host || !req->Host[0] || strlen(AROS_CSTR(req->Host)) > 128 || !req->Name || strlen(AROS_CSTR(req->Name)) > 79)
     {
         ReplySuperReq(NIPCBase, req);
         return;
@@ -729,7 +730,7 @@ static void StartFinder(struct NIPCBase *NIPCBase, struct SuperReq *req)
         return;
     }
     f->Req = req;
-    strncpy(f->EntityName, req->Name, 79);
+    strncpy(f->EntityName, AROS_CSTR(req->Name), 79);
     AddTail((struct List *)&NIPCBase->Finders, (struct Node *)f);
 
     if (ParseDottedQuad(req->Host, &ip))
@@ -748,16 +749,16 @@ static void StartFinder(struct NIPCBase *NIPCBase, struct SuperReq *req)
 
     /* "realm:host" */
     realm[0] = '\0';
-    if ((colon = strchr(req->Host, ':')))
+    if ((colon = AROS_CONST_STRPTR(strchr(AROS_CSTR(req->Host), ':'))))
     {
         ULONG rl = colon - req->Host;
         if (rl >= sizeof(realm)) rl = sizeof(realm) - 1;
         CopyMem((APTR)req->Host, realm, rl);
         realm[rl] = '\0';
-        strncpy(host, colon + 1, sizeof(host) - 1);
+        strncpy(host, AROS_CSTR(colon + 1), sizeof(host) - 1);
     }
     else
-        strncpy(host, req->Host, sizeof(host) - 1);
+        strncpy(host, AROS_CSTR(req->Host), sizeof(host) - 1);
     host[sizeof(host) - 1] = '\0';
     if (!host[0])
     {
@@ -771,7 +772,7 @@ local:
         {
             struct Entity *e;
             ObtainSemaphore(&NIPCBase->Sem);
-            if ((e = FindPublicEntity(NIPCBase, f->EntityName)))
+            if ((e = FindPublicEntity(NIPCBase, AROS_CONST_STRPTR(f->EntityName))))
                 e->UseCount++;
             ReleaseSemaphore(&NIPCBase->Sem);
             FinderDone(NIPCBase, f, e, ENVOYERR_UNKNOWNENTITY);

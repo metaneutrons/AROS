@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2002-2006, The AROS Development Team. All rights reserved.
+    Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <graphics/gfx.h>
+#include <aros/text.h>
 #include <graphics/view.h>
 #include <clib/alib_protos.h>
 #include <libraries/asl.h>
@@ -241,8 +242,8 @@ BOOPSI_DISPATCHER_END
  * Class descriptor.
  */
 const struct __MUIBuiltinClass _MUIP_Cycles_desc = {
-    "Cycles",
-    MUIC_Group,
+    AROS_CONST_STRPTR("Cycles"),
+    AROS_CONST_STRPTR(MUIC_Group),
     sizeof(struct MUI_CyclesPData),
     (void*)CyclesP_Dispatcher
 };

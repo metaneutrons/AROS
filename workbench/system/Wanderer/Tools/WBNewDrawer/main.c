@@ -6,6 +6,12 @@
 
 //#define DEBUG 1
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE textValue[] = "/:";
+static UBYTE textEmpty[] = "";
+static UBYTE textRenameMe[] = "Rename_Me";
+
 
 #include <proto/alib.h>
 #include <proto/exec.h>
@@ -38,7 +44,7 @@ static Object *app, *window, *bt_ok, *bt_cancel, *cm_icons, *str_name;
 static struct Hook bt_ok_hook;
 static BPTR dirlock = (BPTR)-1;
 static BPTR oldlock = (BPTR)-1;
-static STRPTR illegal_chars = "/:";
+static STRPTR illegal_chars = textValue;
 
 int main(int argc, char **argv)
 {
@@ -74,7 +80,7 @@ int main(int argc, char **argv)
 
 static void MakeGUI(void)
 {
-    CONST_STRPTR defname = SelectDefaultName("");
+    CONST_STRPTR defname = SelectDefaultName(textEmpty);
     bt_ok_hook.h_Entry = (APTR)bt_ok_hook_function;
     app = (Object *)ApplicationObject,
     MUIA_Application_Title      , __(MSG_TITLE),
@@ -168,12 +174,12 @@ static BOOL doNewDrawer(void)
     D(bug("WBNewDrawer name %s icon %d\n", name, icon));
 
     // No name specified
-    if(strlen(name) == 0)
+    if(strlen(AROS_CSTR(name)) == 0)
     {
         return FALSE;
     }
 
-    if (strpbrk(name, illegal_chars))
+    if (strpbrk(AROS_CSTR(name), AROS_CSTR(illegal_chars)))
     {
         MUI_Request(app, window, 0, _(MSG_ERROR_TITLE), _(MSG_OK), _(MSG_ILLEGAL_CHARS), name);
         goto end;
@@ -230,22 +236,22 @@ end:
 static CONST_STRPTR SelectDefaultName(STRPTR basename)
 {
     if (basename == NULL)
-        basename = "Rename_Me";
+        basename = textRenameMe;
 
     BPTR test;
     LONG number = 0;
-    STRPTR buffer = AllocVec(strlen(basename) + 3, MEMF_ANY);
+    STRPTR buffer = AllocVec(strlen(AROS_CSTR(basename)) + 3, MEMF_ANY);
     if (!buffer)
         return 0;
 
-    if(strlen(basename))
+    if(strlen(AROS_CSTR(basename)))
     {
         do
         {
             if (number == 0)
-                strcpy(buffer, basename);
+                strcpy(AROS_CHAR_BUFFER(buffer), AROS_CSTR(basename));
             else
-                sprintf(buffer,"%s_%d", basename, (int)number);
+                sprintf(AROS_CHAR_BUFFER(buffer),"%s_%d", basename, (int)number);
 
             test = Lock(buffer, ACCESS_READ);
             UnLock(test);
@@ -255,7 +261,7 @@ static CONST_STRPTR SelectDefaultName(STRPTR basename)
     else
     {
         // Empty buffer by default
-        sprintf(buffer,"%s", basename);
+        sprintf(AROS_CHAR_BUFFER(buffer),"%s", basename);
     }
     return buffer;
 }

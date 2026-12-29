@@ -11,6 +11,7 @@
 /****************************************************************************************/
 
 #include <stdio.h>
+#include <aros/text.h>
 #include <stddef.h>
 #include <string.h>
 
@@ -448,7 +449,7 @@ static struct Image * ReadImage (struct DiskObject *icon, struct Hook * streamho
          */
         if (streamhook == &(LB(IconBase)->dsh))
         {
-            if (FRead(file, image->ImageData, 1, size) != size)
+            if (size > 0x7fffffffUL || FRead(file, image->ImageData, 1, size) != (LONG)size)
                 return NULL;
         }
         else
@@ -692,7 +693,7 @@ static int WriteIconString (struct Hook * streamhook, BPTR file, STRPTR str)
 
     struct IconBase *IconBase = streamhook->h_Data;
 
-    len = strlen (str) + 1;
+    len = strlen (AROS_CSTR(str)) + 1;
 
     if (!WriteLong (streamhook, len, (APTR)file))
         return FALSE;

@@ -1,4 +1,15 @@
 #include <clib/macros.h>
+#include <aros/text.h>
+
+static UBYTE textBlockAtOffsetLdIsAlreadyInUseWhileMarkin[] = "Block at offset %ld is already in use while marking %ld blocks from %ld.\n";
+static UBYTE textErrorWhileMarkingLdBlocksFromLdCouldOnly[] = "Error while marking %ld blocks from %ld.  Could only mark %ld blocks.\n";
+static UBYTE textErrorcodeLdWhileLocatingBnodeLdOfObjectS[] = "Errorcode %ld while locating BNode %ld of Object '%s' in ObjectContainer at block %ld.\n";
+static UBYTE textErrorInObjectSInObjectcontainerAtBlockLd[] = "Error in Object '%s' in ObjectContainer at block %ld:\nBNode %ld has incorrect key.  It is %ld while it should be %ld.\n";
+static UBYTE textErrorInObjectSInObjectcontainerAtBlockLdAlt[] = "Error in Object '%s' in ObjectContainer at block %ld:\nBNode %ld has incorrect previous.  It is 0x%08lx.\n";
+static UBYTE textErrorInObjectSInObjectcontainerAtBlockLdAltAlt[] = "Error in Object '%s' in ObjectContainer at block %ld:\nBNode %ld has a zero block count!\n";
+static UBYTE textErrorInObjectSInObjectcontainerAtBlockLdAltAltAlt[] = "Error in Object '%s' in ObjectContainer at block %ld:\nBNode %ld points to space already in use:\n  %s";
+static UBYTE textAdminspacecontainerAtLdOccupiesAlreadyUs[] = "AdminSpaceContainer at %ld occupies already used space:\n  %s";
+
 #include <devices/scsidisk.h>
 #include <devices/trackdisk.h>
 #include <dos/dos.h>
@@ -93,7 +104,8 @@ LONG main() {
   struct {char *device;
           ULONG lock;
           ULONG *lines;
-          ULONG *readaheadsize;} arglist={NULL};
+          ULONG *readaheadsize;
+  } arglist={ 0 };
 
   globals = AllocMem(sizeof(struct SFSBase), MEMF_PUBLIC | MEMF_CLEAR);
   if(globals==NULL)
@@ -103,9 +115,9 @@ LONG main() {
   if((DOSBase=(struct DosLibrary *)OpenLibrary("dos.library",39))!=0) {
     if((IntuitionBase=(APTR)OpenLibrary("intuition.library",39))!=0) {
       if((pool=CreatePool(0,16384,8192))!=0) {
-        if((readarg=ReadArgs(template,(IPTR *)&arglist,0))!=0) {
+        if((readarg=ReadArgs(template,(SIPTR *)&arglist,0))!=0) {
           struct DosList *dl;
-          UBYTE *devname=arglist.device;
+          UBYTE *devname=AROS_STRPTR_BUFFER(arglist.device);
 
           while(*devname!=0) {
             if(*devname==':') {
@@ -203,7 +215,7 @@ LONG main() {
             }
           }
           else {
-            Printf("Unknown device %s\n", arglist.device);
+            Printf(AROS_CONST_STRPTR("Unknown device %s\n"), arglist.device);
             UnLockDosList(LDF_DEVICES|LDF_READ);
           }
 
@@ -217,8 +229,6 @@ LONG main() {
   }
   return(returncode);
 }
-
-
 
 /*
             else if(SetSignal(0L,SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C) {
@@ -235,14 +245,10 @@ BOOL validblock(ULONG block) {
   return(FALSE);
 }
 
-
-
 LONG read2(ULONG block) {
 //  return(transfer(DIO_READ, buffer, block, 1));
   return(read(block, buffer, 1));
 }
-
-
 
 BOOL checkchecksum(void *d) {
   ULONG *data=(ULONG *)d;
@@ -253,8 +259,6 @@ BOOL checkchecksum(void *d) {
   return(FALSE);
 }
 
-
-
 BOOL checkobjectcontainerblock(struct fsObjectContainer *b, ULONG block) {
   if(isblockvalid(b,block,OBJECTCONTAINER_ID)!=FALSE) {
 
@@ -262,8 +266,6 @@ BOOL checkobjectcontainerblock(struct fsObjectContainer *b, ULONG block) {
 
   return(FALSE);
 }
-
-
 
 BOOL checkbitmapblock(struct fsBitmap *b, ULONG block, ULONG sequencenumber) {
   if(isblockvalid(b,block,BITMAP_ID)!=FALSE) {
@@ -281,7 +283,7 @@ BOOL checkbitmapblock(struct fsBitmap *b, ULONG block, ULONG sequencenumber) {
 
     if(n<0) {
       if(sequencenumber==blocks_bitmap) {
-        if((bmffo(b->bitmap, blocks_inbitmap>>5, globals->blocks_total - ((blocks_bitmap-1) * blocks_inbitmap) ))==blocks_inbitmap) {
+        if(((unsigned int)(bmffo(b->bitmap, blocks_inbitmap>>5, globals->blocks_total - ((blocks_bitmap-1) * blocks_inbitmap) )))==blocks_inbitmap) {
           return(TRUE);
         }
         else {
@@ -302,12 +304,10 @@ BOOL checkbitmapblock(struct fsBitmap *b, ULONG block, ULONG sequencenumber) {
   return(FALSE);
 }
 
-
-
 BOOL checkbitmap(ULONG block) {
   LONG n;
 
-  for(n=1; n<=blocks_bitmap; n++) {
+  for(n=1; (unsigned int)n<=blocks_bitmap; n++) {
     read2(block);
     if(checkbitmapblock((struct fsBitmap *)buffer, block, n)==FALSE) {
       printf("...error in bitmap block at block %ld\n",(long)block);
@@ -318,8 +318,6 @@ BOOL checkbitmap(ULONG block) {
 
   return(TRUE);
 }
-
-
 
 BOOL checkrootblock(struct fsRootBlock *b, ULONG block) {
   if(isblockvalid(b,block,L2BE(DOSTYPE_ID))!=FALSE) {
@@ -349,8 +347,6 @@ BOOL checkrootblock(struct fsRootBlock *b, ULONG block) {
   return(FALSE);
 }
 
-
-
 BOOL isblockvalid(void *bh, ULONG block, ULONG id) {
   struct fsBlockHeader *b=(struct fsBlockHeader *)bh;
 
@@ -374,8 +370,6 @@ BOOL isblockvalid(void *bh, ULONG block, ULONG id) {
   return(FALSE);
 }
 
-
-
 BOOL iszero(void *a,LONG size) {
   UBYTE *adr=(UBYTE *)a;
 
@@ -387,8 +381,6 @@ BOOL iszero(void *a,LONG size) {
   }
   return(TRUE);
 }
-
-
 
 struct fsObject *nextobject(struct fsObject *o) {
   UBYTE *p;
@@ -414,8 +406,6 @@ struct fsObject *nextobject(struct fsObject *o) {
   return((struct fsObject *)p);
 }
 
-
-
 WORD isobject(struct fsObject *o, struct fsObjectContainer *oc) {
   UBYTE *endadr;
 
@@ -426,8 +416,6 @@ WORD isobject(struct fsObject *o, struct fsObjectContainer *oc) {
   }
   return(FALSE);
 }
-
-
 
 BOOL checkobjectcontainerfornode(ULONG block, ULONG node) {
   struct fsObjectContainer *oc=(struct fsObjectContainer *)buffer;
@@ -452,8 +440,6 @@ BOOL checkobjectcontainerfornode(ULONG block, ULONG node) {
   printf("ObjectContainer at block %ld is invalid and doesn't contain node %ld\n",(long)block,(long)node);
   return(FALSE);
 }
-
-
 
 BOOL checknodecontainers2(ULONG block, ULONG parent, ULONG nodenumber, ULONG nodes) {
   struct fsNodeContainer *b;
@@ -499,7 +485,7 @@ BOOL checknodecontainers2(ULONG block, ULONG parent, ULONG nodenumber, ULONG nod
             struct fsObjectNode *on=(struct fsObjectNode *)b->be_node;
 
             for(n=0; n<maxnodes; n++) {
-              if(BE2L(on->node.be_data)!=0 && BE2L(on->node.be_data)!=-1) {
+              if(BE2L(on->node.be_data)!=0 && BE2L(on->node.be_data)!=(unsigned int)(-1)) {
                 if(checkobjectcontainerfornode(BE2L(on->node.be_data),nodenumber+n)==FALSE) {
                   FreeVec(b);
                   return(FALSE);
@@ -544,25 +530,21 @@ BOOL checknodecontainers(ULONG block) {
   return(checknodecontainers2(block,0,1,0));
 }
 
-
-
 UBYTE *mark(LONG offset, LONG blocks) {
   LONG result;
 
   result=bmffo(bitmap, (globals->blocks_total+31)>>5, offset);
 
-  if(result!=((globals->blocks_total+31)&(~0x1f)) && result < offset+blocks) {
-    return(tostring("Block at offset %ld is already in use while marking %ld blocks from %ld.\n",result,blocks,offset));
+  if((unsigned int)result!=((globals->blocks_total+31)&(~0x1f)) && result < offset+blocks) {
+    return(tostring(textBlockAtOffsetLdIsAlreadyInUseWhileMarkin,result,blocks,offset));
   }
 
   if((result=bmset(bitmap, (globals->blocks_total+31)>>5, offset, blocks))!=blocks) {
-    return(tostring("Error while marking %ld blocks from %ld.  Could only mark %ld blocks.\n",blocks,offset,result));
+    return(tostring(textErrorWhileMarkingLdBlocksFromLdCouldOnly,blocks,offset,result));
   }
 
   return(0);
 }
-
-
 
 LONG findnode(BLCK nodeindex,UWORD nodesize,NODE nodeno,struct fsNode **returned_node) {
   LONG errorcode;
@@ -589,8 +571,6 @@ LONG findnode(BLCK nodeindex,UWORD nodesize,NODE nodeno,struct fsNode **returned
 
   return(errorcode);
 }
-
-
 
 BOOL checkobjectcontainers2(ULONG block, ULONG previous, ULONG parent) {
   struct fsObjectContainer *oc;
@@ -626,31 +606,31 @@ BOOL checkobjectcontainers2(ULONG block, ULONG previous, ULONG parent) {
 
                       while(next!=0) {
                         if((errorcode=findbnode(block_extentbnoderoot, next, (struct BNode **)&ebn))!=0) {
-                          if(error("Errorcode %ld while locating BNode %ld of Object '%s' in ObjectContainer at block %ld.\n",errorcode,BE2L(o->object.file.be_data),o->name,block)) {
+                          if(error(textErrorcodeLdWhileLocatingBnodeLdOfObjectS,errorcode,BE2L(o->object.file.be_data),o->name,block)) {
                             break;
                           }
                         }
 
                         if(BE2L(ebn->be_key)!=next) {
-                          if(error("Error in Object '%s' in ObjectContainer at block %ld:\nBNode %ld has incorrect key.  It is %ld while it should be %ld.\n",o->name,block,next,BE2L(ebn->be_key),next)) {
+                          if(error(textErrorInObjectSInObjectcontainerAtBlockLd,o->name,block,next,BE2L(ebn->be_key),next)) {
                             break;
                           }
                         }
 
                         if((prev!=0 && BE2L(ebn->be_prev)!=prev) || (prev==0 && BE2L(ebn->be_prev)!=(BE2L(o->be_objectnode) | 0x80000000))) {
-                          if(error("Error in Object '%s' in ObjectContainer at block %ld:\nBNode %ld has incorrect previous.  It is 0x%08lx.\n",o->name,block,next,BE2L(ebn->be_prev))) {
+                          if(error(textErrorInObjectSInObjectcontainerAtBlockLdAlt,o->name,block,next,BE2L(ebn->be_prev))) {
                             break;
                           }
                         }
 
                         if(BE2W(ebn->be_blocks)==0) {
-                          if(error("Error in Object '%s' in ObjectContainer at block %ld:\nBNode %ld has a zero block count!\n",o->name,block,next)) {
+                          if(error(textErrorInObjectSInObjectcontainerAtBlockLdAltAlt,o->name,block,next)) {
                             break;
                           }
                         }
 
                         if((str=mark(BE2L(ebn->be_key), BE2W(ebn->be_blocks)))!=0) {
-                          if(error("Error in Object '%s' in ObjectContainer at block %ld:\nBNode %ld points to space already in use:\n  %s",o->name,block,next,str)) {
+                          if(error(textErrorInObjectSInObjectcontainerAtBlockLdAltAltAlt,o->name,block,next,str)) {
                             freestring(str);
                             break;
                           }
@@ -715,13 +695,9 @@ BOOL checkobjectcontainers2(ULONG block, ULONG previous, ULONG parent) {
   return(FALSE);
 }
 
-
-
 BOOL checkobjectcontainers(ULONG block) {
   return(checkobjectcontainers2(block,0,0));
 }
-
-
 
 void dumpblock(ULONG block, void *data, ULONG bytes) {
   ULONG *d=(ULONG *)data;
@@ -766,8 +742,6 @@ void dumpblock(ULONG block, void *data, ULONG bytes) {
   }
 }
 
-
-
 BOOL checkadminspacecontainers(ULONG block) {
   struct fsAdminSpaceContainer *asc;
 
@@ -791,7 +765,7 @@ BOOL checkadminspacecontainers(ULONG block) {
               UBYTE *str;
 
               if((str=mark(adminblock,32))!=0) {
-                if(error("AdminSpaceContainer at %ld occupies already used space:\n  %s",block,str)) {
+                if(error(textAdminspacecontainerAtLdOccupiesAlreadyUs,block,str)) {
                   freestring(str);
                   break;
                 }
@@ -866,8 +840,6 @@ BOOL checkadminspacecontainers(ULONG block) {
   return(FALSE);
 }
 
-
-
 void sfscheck(void) {
   ULONG block_bitmapbase;
   ULONG block_adminspacecontainer;
@@ -894,7 +866,7 @@ void sfscheck(void) {
       block_objectnodesbase=BE2L(b->be_objectnoderoot);
 
       if((str=mark(block_bitmapbase,blocks_bitmap))!=0) {
-        Printf("Error while marking bitmap space:\n  %s",str);
+        Printf(AROS_CONST_STRPTR("Error while marking bitmap space:\n  %s"),str);
         freestring(str);
       }
 
@@ -951,8 +923,6 @@ void sfscheck(void) {
   }
 }
 
-
-
 struct BNode *searchforbnode(ULONG key,struct BTreeContainer *tc) {
   struct BNode *tn;
   WORD n=BE2W(tc->be_nodecount)-1;
@@ -967,8 +937,6 @@ struct BNode *searchforbnode(ULONG key,struct BTreeContainer *tc) {
     n--;
   }
 }
-
-
 
 LONG findbnode(BLCK rootblock,ULONG key,struct BNode **returned_bnode) {
   LONG errorcode;
@@ -987,15 +955,11 @@ LONG findbnode(BLCK rootblock,ULONG key,struct BNode **returned_bnode) {
   return(errorcode);
 }
 
-
-
 void freestring(UBYTE *str) {
   if(str!=emptystring) {
     FreeVec(str);
   }
 }
-
-
 
 UBYTE *tostring(UBYTE *fmt, ... ) {
   UBYTE *buf;
@@ -1012,8 +976,6 @@ UBYTE *tostring(UBYTE *fmt, ... ) {
     return(emptystring);
   }
 }
-
-
 
 BOOL error(UBYTE *fmt, ... ) {
 

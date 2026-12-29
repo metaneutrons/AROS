@@ -1,7 +1,7 @@
 #ifndef IA_BOOTLOADER_H
 #define IA_BOOTLOADER_H
 /*
-    Copyright © 2018-2023, The AROS Development Team. All rights reserved.
+    Copyright © 2018-2026, The AROS Development Team. All rights reserved.
     $Id$
 */
 
@@ -66,6 +66,9 @@ extern LONG BIOSBootLoaderType;
 
 extern void BOOTLOADER_InitSupport(void);
 extern BOOL BOOTLOADER_PartFixUp(struct InstallStage_DATA *data, IPTR systype);
+#ifdef INSTALL_NATIVE_EFI
+extern BOOL BOOTLOADER_PrepareESP(struct InstallStage_DATA *data);
+#endif
 extern void BOOTLOADER_DoInstall(Class * CLASS, Object * self);
 extern void BOOTLOADER_AddCoreSkipPaths(struct List *SkipList);
 #if defined(INSTALL_BL_EFI)

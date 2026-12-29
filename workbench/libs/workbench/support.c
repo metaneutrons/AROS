@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Miscellanous support functions.
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <aros/atomic.h>
 #include <dos/dostags.h>
@@ -29,7 +30,7 @@ void __AddHiddenDevice(STRPTR name, struct WorkbenchBase *WorkbenchBase)
 
         if ((deviceName = AllocMem(sizeof(struct Node), MEMF_ANY | MEMF_CLEAR )))
         {
-            deviceName->ln_Name = name;
+            deviceName->ln_Name = AROS_CHAR_BUFFER(name);
             AddTail(&(WorkbenchBase->wb_HiddenDevices), deviceName);
 
             /* FIXME: Notify WB App. Not here though. (We might want to use this
@@ -115,7 +116,7 @@ STRPTR __StrDup(CONST_STRPTR str, struct WorkbenchBase *WorkbenchBase)
 
     if (str == NULL) return NULL;
     
-    len = strlen(str);
+    len = strlen(AROS_CSTR(str));
     dup = AllocVec(len + 1, MEMF_PUBLIC);
     if (dup != NULL) CopyMem(str, dup, len + 1);
     

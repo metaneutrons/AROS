@@ -21,6 +21,7 @@
 ***************************************************************************/
 
 #include <string.h>
+#include <aros/text.h>
 #include <stdio.h>
 
 #include <dos/dosextens.h>
@@ -97,7 +98,7 @@ BOOL Overwrite(STRPTR text, UWORD x, UWORD length, struct InstData *data)
 
   ENTER();
 
-  result = OverwriteA(text, x, length, strlen(text), data);
+  result = OverwriteA(text, x, length, strlen(AROS_CSTR(text)), data);
 
   RETURN(result);
   return result;
@@ -208,7 +209,7 @@ VOID InsertFileName(UWORD namestart, struct InstData *data)
 
   snprintf(tmpname, sizeof(tmpname), "%s%s", ead1->ed_Name, ead1->ed_Type == 2 ? "/" : " ");
 
-  Overwrite(tmpname, namestart, data->BufferPos-namestart, data);
+  Overwrite(AROS_STRPTR_BUFFER(tmpname), namestart, data->BufferPos-namestart, data);
 
   LEAVE();
 }
@@ -262,7 +263,7 @@ BOOL FileNameComplete(Object *obj, BOOL backwards, struct InstData *data)
         char tmpBuffer[256];
         UWORD cut;
 
-        pos = VolumeStart(data->Contents, data->BufferPos);
+        pos = VolumeStart(AROS_STRPTR_BUFFER(data->Contents), data->BufferPos);
         if((cut = data->BufferPos-pos) != 0)
         {
           dl = LockDosList(LDF_READ|LDF_DEVICES|LDF_VOLUMES|LDF_ASSIGNS);
@@ -270,7 +271,7 @@ BOOL FileNameComplete(Object *obj, BOOL backwards, struct InstData *data)
           {
             #ifdef __AROS__
               #ifdef AROS_ABI_V1
-              strlcpy(tmpBuffer, AROS_BSTR_ADDR(dl->dol_Name), AROS_BSTR_strlen(dl->dol_Name));
+              strlcpy(tmpBuffer, AROS_CSTR(AROS_BSTR_ADDR(dl->dol_Name)), AROS_BSTR_strlen(dl->dol_Name));
               #else
               strlcpy(tmpBuffer, dl->dol_Ext.dol_AROS.dol_DevName, sizeof tmpBuffer);
               #endif
@@ -284,14 +285,14 @@ BOOL FileNameComplete(Object *obj, BOOL backwards, struct InstData *data)
 
             if(Strnicmp(tmpBuffer, data->Contents+pos, cut) == 0)
             {
-              volumeName = tmpBuffer;
+              volumeName = AROS_STRPTR_BUFFER(tmpBuffer);
               break;
             }
           }
 
           if(volumeName != NULL)
           {
-            if(OverwriteA(volumeName, pos, cut, strlen(volumeName)+1, data))
+            if(OverwriteA(volumeName, pos, cut, strlen(AROS_CSTR(volumeName))+1, data))
               data->Contents[data->BufferPos-1] = ':';
             edited = TRUE;
           }

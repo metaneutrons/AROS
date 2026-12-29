@@ -6,6 +6,10 @@
 #define DEBUG 0
 
 #include <proto/exec.h>
+#include <aros/text.h>
+
+static UBYTE textBevelImage[] = "bevel.image";
+
 #include <proto/intuition.h>
 #include <proto/utility.h>
 #include <proto/graphics.h>
@@ -233,7 +237,7 @@ IPTR CheckBox__GM_RENDER(Class *cl, Object *o, struct gpRender *msg)
     {
         if (!data->cd_BevelImage)
         {
-            data->cd_BevelImage = NewObject(NULL, "bevel.image",
+            data->cd_BevelImage = NewObject(NULL, textBevelImage,
                 BEVEL_Style, BVS_BUTTON,
                 TAG_END);
         }

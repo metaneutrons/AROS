@@ -70,7 +70,7 @@ static void pg_ConvertSource(struct driverInfo *di, UBYTE *pdata, LONG width)
     struct PrinterExtendedData *ped = &pd->pd_SegmentData->ps_PED;
     LONG x;
 
-    if (di->di_ColorSize < sizeof(union colorEntry)) {
+    if (di->di_ColorSize < (int)(sizeof(union colorEntry))) {
         D(bug("\tdi->di_ColorSize<sizeof(union colorEntry)\n"));
         return;
     }
@@ -424,7 +424,7 @@ LONG  Printer_Gfx_DumpRPort(struct IODRPReq *io, struct TagItem *tags)
         default:
             return PDERR_NOTGRAPHICS;
         }
-    } else if (io->io_Modes != INVALID_ID) {
+    } else if (io->io_Modes != (unsigned long)INVALID_ID) {
         struct DisplayInfo dpyinfo;
 
         if (GetDisplayInfoData(NULL, (APTR)&dpyinfo, sizeof(dpyinfo), DTAG_DISP, io->io_Modes)) {
@@ -530,7 +530,7 @@ LONG  Printer_Gfx_DumpRPort(struct IODRPReq *io, struct TagItem *tags)
         return PDERR_BADDIMENSION;
     }
 
-    if (di.di_ColorSize < sizeof(union colorEntry) && !di.di_ConvertSource
+    if (di.di_ColorSize < (int)(sizeof(union colorEntry)) && !di.di_ConvertSource
         && !di.di_ColorCorrection) {
         D(bug("\tPRTA_ColorSize of %d is illegal without PRTA_ConvertSource and PRTA_ColorCorrection!\n", di.di_ColorSize));
         return PDERR_BADDIMENSION;
@@ -590,13 +590,13 @@ LONG  Printer_Gfx_DumpRPort(struct IODRPReq *io, struct TagItem *tags)
     }
 
     /* Autoshrink to maximum page size */
-    if (prnW > (ped->ped_MaxXDots - (prnMarginLeft + prnMarginRight ))) {
+    if ((unsigned int)prnW > (ped->ped_MaxXDots - (prnMarginLeft + prnMarginRight ))) {
         LONG delta = prnW - (ped->ped_MaxXDots - (prnMarginLeft + prnMarginRight ));
         prnH = prnH - delta * prnH / prnW;
         prnW = prnW - delta;
     }
 
-    if (prnH > (ped->ped_MaxYDots - (prnMarginTop + prnMarginBottom ))) {
+    if ((unsigned int)prnH > (ped->ped_MaxYDots - (prnMarginTop + prnMarginBottom ))) {
         LONG delta = prnH - (ped->ped_MaxYDots - (prnMarginTop + prnMarginBottom ));
         prnW = prnW - delta * prnW / prnH;
         prnH = prnH - delta;
@@ -838,7 +838,7 @@ LONG  Printer_Gfx_DumpRPort(struct IODRPReq *io, struct TagItem *tags)
                                            &rp, 0, row, prnW, 1,
                                            di.di_ColorSize == 3 ?
                                              RECTFMT_BGR24 :
-                                             RECTFMT_BGR032) != prnW) {
+                                             RECTFMT_BGR032) != (unsigned int)prnW) {
                                 D(bug("\tCan't read row %d of the scaled bitmap\n", row));
                                 err = PDERR_NOTGRAPHICS;
                                 break;

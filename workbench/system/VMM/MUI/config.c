@@ -321,7 +321,7 @@ set (CM_MemTracking, MUIA_Selected, CurrentConfig.MemTracking);
 if (AT_LEAST_3_1)
   set (CM_FastROM, MUIA_Selected, CurrentConfig.FastROM);
 #endif
-for (i = 0; i < CurrentConfig.NumTaskEntries; i++)
+for (i = 0; (unsigned int)(i) < CurrentConfig.NumTaskEntries; i++)
   {
   if (AT_LEAST_3_3)
     {

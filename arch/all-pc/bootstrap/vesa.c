@@ -80,7 +80,7 @@ short getModeInfo(long mode)
     short retval;
     long i;
     char *ptr = (char *)&modeinfo;
-    for (i = 0; i < sizeof(modeinfo); i++)
+    for (i = 0; (unsigned int)(i) < sizeof(modeinfo); i++)
         *ptr++ = 0;
     asm volatile("call go16 \n\t.code16 \n\t"
                 "movw $0x4f01, %%ax\n\t"

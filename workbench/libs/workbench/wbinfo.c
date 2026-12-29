@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Open the file information window for a specified file.
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/ports.h>
 #include <utility/tagitem.h>
 #include <dos/dos.h>
@@ -61,7 +62,7 @@
     D(bug("WBInfo('%s', 0x%08lX)\n", name, lock));
     return OpenWorkbenchObject
     (
-        name[0] ? "WANDERER:Tools/Info" : "WANDERER:Tools/DiskInfo",
+        AROS_STRPTR_BUFFER(name[0] ? "WANDERER:Tools/Info" : "WANDERER:Tools/DiskInfo"),
         WBOPENA_ArgLock, (IPTR) lock,
         WBOPENA_ArgName, (IPTR) name,
         TAG_DONE

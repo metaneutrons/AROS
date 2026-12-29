@@ -111,10 +111,10 @@ OOP_Object *METHOD(ATIOnBM, Root, New)
         bm->usecount = 0;
         bm->addresses = AllocVecPooled(sd->memPool, height * sizeof(void*));
 
-        if (bm->framebuffer != -1)
+        if (bm->framebuffer != (unsigned long)(-1))
         {
         	int __tmp;
-        	for (__tmp=0; __tmp < height; __tmp++)
+                for (__tmp=0; (unsigned long)(__tmp) < height; __tmp++)
         		bm->addresses[__tmp] = (void*)(bm->framebuffer + sd->Card.FrameBuffer + __tmp*bm->pitch);
 
             switch(depth)
@@ -144,7 +144,7 @@ OOP_Object *METHOD(ATIOnBM, Root, New)
 
         if (cl == sd->OnBMClass)
         {
-            if (fb && bm->framebuffer != -1)
+            if (fb && bm->framebuffer != (unsigned long)(-1))
             {
                 bm->state = (struct CardState *)AllocPooled(sd->memPool,
                             sizeof(struct CardState));
@@ -172,7 +172,7 @@ OOP_Object *METHOD(ATIOnBM, Root, New)
                     return o;
                 }
             }
-            else if (bm->framebuffer != -1)
+            else if (bm->framebuffer != (unsigned long)(-1))
             {
                 HIDDT_ModeID modeid;
                 OOP_Object *sync;
@@ -229,14 +229,14 @@ OOP_Object *METHOD(ATIOnBM, Root, New)
         }
         else
         {
-            if (bm->framebuffer == -1)
+            if (bm->framebuffer == (unsigned long)(-1))
             {
             	int __tmp;
                 bm->framebuffer = (IPTR)AllocMem(bm->pitch * bm->height,
                             MEMF_PUBLIC | MEMF_CLEAR);
                 bm->fbgfx = FALSE;
 
-                for (__tmp=0; __tmp < height; __tmp++)
+                for (__tmp=0; (unsigned long)(__tmp) < height; __tmp++)
                 	bm->addresses[__tmp] = (void*)(bm->framebuffer + __tmp*bm->pitch);
             }
             else
@@ -798,7 +798,7 @@ VOID METHOD(ATIOnBM, Hidd_BitMap, DrawPixel)
         }
     }
 
-    if (vHidd_GC_DrawMode_Copy == mode && GC_COLMASK(gc) == ~0)
+    if (vHidd_GC_DrawMode_Copy == mode && GC_COLMASK(gc) == (unsigned int)(~0))
 	{
 		val = src;
 	}
@@ -852,7 +852,7 @@ static void _drawpixel(atiBitMap *bm, OOP_Object *gc, HIDDT_Pixel src,
     HIDDT_Pixel val, dest = 0;
     HIDDT_Pixel writeMask;
 
-    if (vHidd_GC_DrawMode_Copy == mode && GC_COLMASK(gc) == ~0) {
+    if (vHidd_GC_DrawMode_Copy == mode && GC_COLMASK(gc) == (unsigned int)(~0)) {
         val = src;
     } else {
         switch (bpp) {
@@ -1138,7 +1138,7 @@ void METHOD(ATIOnBM, Hidd_BitMap, BlitColorExpansion)
         {
         	int i;
 
-        	for (i=0; i < bw >> 5; i++)
+                for (i=0; (unsigned int)(i) < bw >> 5; i++)
         	{
                 RADEONWaitForFifo(sd, 1);
                 OUTREG(RADEON_HOST_DATA0, ptr[i]);

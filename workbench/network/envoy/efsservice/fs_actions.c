@@ -10,6 +10,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <exec/memory.h>
@@ -56,9 +57,9 @@ static ULONG LockKey(BPTR lock, CONST_STRPTR name)
 {
     char path[512];
 
-    if (!NameFromLock(lock, path, sizeof(path)))
+    if (!NameFromLock(lock, AROS_STRPTR_BUFFER(path), sizeof(path)))
         path[0] = '\0';
-    return PathKey(path, name);
+    return PathKey(AROS_CONST_STRPTR(path), name);
 }
 #include <proto/accounts.h>
 
@@ -149,7 +150,7 @@ static BOOL ResolveName(struct Ctx *ctx, ULONG handle, ULONG off, BPTR *dir, STR
     struct FSServer *srv = ctx->srv;
     char *colon;
 
-    if (!EfsGetBSTR(ctx->req, ctx->reqlen, off, srv->Name, sizeof(srv->Name)))
+    if (!EfsGetBSTR(ctx->req, ctx->reqlen, off, AROS_STRPTR_BUFFER(srv->Name), sizeof(srv->Name)))
     {
         Fail(ctx, 0, ERROR_INVALID_COMPONENT_NAME);
         return FALSE;
@@ -157,7 +158,7 @@ static BOOL ResolveName(struct Ctx *ctx, ULONG handle, ULONG off, BPTR *dir, STR
     if ((colon = strrchr(srv->Name, ':')))
     {
         *dir = ctx->m->Export->RootLock;
-        EfsPutCStr((UBYTE *)rel, relsize, colon + 1);
+        EfsPutCStr((UBYTE *)rel, relsize, AROS_CONST_STRPTR(colon + 1));
         return TRUE;
     }
     if (!(*dir = DirOf(ctx, handle, NULL)))
@@ -165,7 +166,7 @@ static BOOL ResolveName(struct Ctx *ctx, ULONG handle, ULONG off, BPTR *dir, STR
         Fail(ctx, 0, ERROR_INVALID_LOCK);
         return FALSE;
     }
-    EfsPutCStr((UBYTE *)rel, relsize, srv->Name);
+    EfsPutCStr((UBYTE *)rel, relsize, AROS_CONST_STRPTR(srv->Name));
     return TRUE;
 }
 
@@ -174,25 +175,25 @@ static void VolPath(struct Ctx *ctx, BPTR lock, STRPTR dst, ULONG size)
 {
     struct FSServer *srv = ctx->srv;
     struct Export *e = ctx->m->Export;
-    CONST_STRPTR rest = "";
+    CONST_STRPTR rest = AROS_CONST_STRPTR("");
     ULONG rootlen = strlen(e->RootPath);
 
-    if (!IsRoot(ctx, lock) && NameFromLock(lock, srv->Path, sizeof(srv->Path)))
+    if (!IsRoot(ctx, lock) && NameFromLock(lock, AROS_STRPTR_BUFFER(srv->Path), sizeof(srv->Path)))
     {
         if (!Strnicmp(srv->Path, e->RootPath, rootlen))
         {
-            rest = srv->Path + rootlen;
+            rest = AROS_CONST_STRPTR(srv->Path + rootlen);
             if (*rest == '/')
                 rest++;
         }
         else
             rest = FilePart(srv->Path);
     }
-    EfsPutCStr((UBYTE *)dst, size, e->VolName);
-    if (strlen(dst) + 1 + strlen(rest) < size)
+    EfsPutCStr((UBYTE *)dst, size, AROS_CONST_STRPTR(e->VolName));
+    if (strlen(AROS_CSTR(dst)) + 1 + strlen(AROS_CSTR(rest)) < size)
     {
-        strcat(dst, ":");
-        strcat(dst, rest);
+        strcat(AROS_CHAR_BUFFER(dst), ":");
+        strcat(AROS_CHAR_BUFFER(dst), AROS_CSTR(rest));
     }
 }
 
@@ -222,7 +223,7 @@ static void AnswerLock(struct Ctx *ctx, BPTR lock, BOOL readonly, BOOL setarg3)
     l->Lock = lock;
     l->ReadOnly = readonly;
     AddTail((struct List *)&ctx->m->Locks, (struct Node *)l);
-    VolPath(ctx, lock, srv->Path2, sizeof(srv->Path2));
+    VolPath(ctx, lock, AROS_STRPTR_BUFFER(srv->Path2), sizeof(srv->Path2));
     n = strlen(srv->Path2) + 1;
     if (EFS_HDR + n > ctx->resplen)
         n = ctx->resplen - EFS_HDR;
@@ -311,7 +312,7 @@ static int WBRule(struct Ctx *ctx, BPTR dir, CONST_STRPTR rel)
 {
     struct FSServer *srv = ctx->srv;
 
-    if (strchr(rel, '/') || !IsRoot(ctx, dir))
+    if (strchr(AROS_CSTR(rel), '/') || !IsRoot(ctx, dir))
         return WB_NONE;
     if ((ctx->cflags & MNTF_PROTDISKINFO) && !Stricmp(rel, "Disk.info"))
         return WB_DISKINFO;
@@ -334,8 +335,8 @@ static void NewObjectAttrs(struct Ctx *ctx, BPTR dir, CONST_STRPTR rel)
 static void Changed(struct Ctx *ctx, BPTR dir, CONST_STRPTR rel)
 {
     struct FSServer *srv = ctx->srv;
-    FullPath(ctx, dir, rel, srv->Path, sizeof(srv->Path));
-    ServerNotifyChanged(srv, ctx->m, srv->Path);
+    FullPath(ctx, dir, rel, AROS_STRPTR_BUFFER(srv->Path), sizeof(srv->Path));
+    ServerNotifyChanged(srv, ctx->m, AROS_CONST_STRPTR(srv->Path));
 }
 
 /* ---- scans (§2.6) ---------------------------------------------------------- */
@@ -540,9 +541,9 @@ static void ActLocate(struct Ctx *ctx)
     char rel[256];
     int wb;
 
-    if (!ResolveName(ctx, ARG(1), ARG(2), &dir, rel, sizeof(rel)))
+    if (!ResolveName(ctx, ARG(1), ARG(2), &dir, AROS_STRPTR_BUFFER(rel), sizeof(rel)))
         return;
-    wb = WBRule(ctx, dir, rel);
+    wb = WBRule(ctx, dir, AROS_CONST_STRPTR(rel));
     if (wb == WB_BACKDROP)
     {
         Fail(ctx, 0, ERROR_OBJECT_NOT_FOUND);
@@ -592,9 +593,9 @@ static void ActCreateDir(struct Ctx *ctx)
         Fail(ctx, 0, ERROR_WRITE_PROTECTED);
         return;
     }
-    if (!ResolveName(ctx, ARG(1), ARG(2), &dir, rel, sizeof(rel)))
+    if (!ResolveName(ctx, ARG(1), ARG(2), &dir, AROS_STRPTR_BUFFER(rel), sizeof(rel)))
         return;
-    if (WBRule(ctx, dir, rel) != WB_NONE || !(RightsOnLock(ctx, dir) & RIGHT_W))
+    if (WBRule(ctx, dir, AROS_CONST_STRPTR(rel)) != WB_NONE || !(RightsOnLock(ctx, dir) & RIGHT_W))
     {
         Fail(ctx, 0, ERROR_WRITE_PROTECTED);
         return;
@@ -612,8 +613,8 @@ static void ActCreateDir(struct Ctx *ctx)
         Fail(ctx, 0, IoErr());
         return;
     }
-    NewObjectAttrs(ctx, dir, rel);
-    Changed(ctx, dir, rel);
+    NewObjectAttrs(ctx, dir, AROS_CONST_STRPTR(rel));
+    Changed(ctx, dir, AROS_CONST_STRPTR(rel));
     AnswerLock(ctx, lock, FALSE, TRUE);
 }
 
@@ -738,14 +739,14 @@ static void ActDelete(struct Ctx *ctx)
         Fail(ctx, 0, ERROR_WRITE_PROTECTED);
         return;
     }
-    if (!ResolveName(ctx, ARG(1), ARG(2), &dir, rel, sizeof(rel)))
+    if (!ResolveName(ctx, ARG(1), ARG(2), &dir, AROS_STRPTR_BUFFER(rel), sizeof(rel)))
         return;
-    if (WBRule(ctx, dir, rel) != WB_NONE)
+    if (WBRule(ctx, dir, AROS_CONST_STRPTR(rel)) != WB_NONE)
     {
         Fail(ctx, 0, ERROR_WRITE_PROTECTED);
         return;
     }
-    if (!(RightsOnName(ctx, dir, rel, NULL) & RIGHT_D))
+    if (!(RightsOnName(ctx, dir, AROS_CONST_STRPTR(rel), NULL) & RIGHT_D))
     {
         Fail(ctx, 0, ERROR_DELETE_PROTECTED);
         return;
@@ -755,7 +756,7 @@ static void ActDelete(struct Ctx *ctx)
     CurrentDir(old);
     SetRes(ctx, ok ? -1 : 0, ok ? 0 : IoErr());
     if (ok)
-        Changed(ctx, dir, rel);
+        Changed(ctx, dir, AROS_CONST_STRPTR(rel));
 }
 
 static void ActRename(struct Ctx *ctx)
@@ -770,28 +771,28 @@ static void ActRename(struct Ctx *ctx)
         Fail(ctx, 0, ERROR_WRITE_PROTECTED);
         return;
     }
-    if (!ResolveName(ctx, ARG(1), ARG(2), &dir1, rel1, sizeof(rel1)) ||
-        !ResolveName(ctx, ARG(3), ARG(4), &dir2, rel2, sizeof(rel2)))
+    if (!ResolveName(ctx, ARG(1), ARG(2), &dir1, AROS_STRPTR_BUFFER(rel1), sizeof(rel1)) ||
+        !ResolveName(ctx, ARG(3), ARG(4), &dir2, AROS_STRPTR_BUFFER(rel2), sizeof(rel2)))
         return;
     if (SameLock(dir1, dir2) == LOCK_DIFFERENT)
     {
         Fail(ctx, 0, ERROR_RENAME_ACROSS_DEVICES);
         return;
     }
-    if (WBRule(ctx, dir1, rel1) != WB_NONE || WBRule(ctx, dir2, rel2) != WB_NONE ||
-        !(RightsOnName(ctx, dir1, rel1, NULL) & RIGHT_W) || !(RightsOnLock(ctx, dir2) & RIGHT_W))
+    if (WBRule(ctx, dir1, AROS_CONST_STRPTR(rel1)) != WB_NONE || WBRule(ctx, dir2, AROS_CONST_STRPTR(rel2)) != WB_NONE ||
+        !(RightsOnName(ctx, dir1, AROS_CONST_STRPTR(rel1), NULL) & RIGHT_W) || !(RightsOnLock(ctx, dir2) & RIGHT_W))
     {
         Fail(ctx, 0, ERROR_WRITE_PROTECTED);
         return;
     }
-    FullPath(ctx, dir1, rel1, srv->Path, sizeof(srv->Path));
-    FullPath(ctx, dir2, rel2, srv->Path2, sizeof(srv->Path2));
+    FullPath(ctx, dir1, AROS_CONST_STRPTR(rel1), AROS_STRPTR_BUFFER(srv->Path), sizeof(srv->Path));
+    FullPath(ctx, dir2, AROS_CONST_STRPTR(rel2), AROS_STRPTR_BUFFER(srv->Path2), sizeof(srv->Path2));
     ok = Rename(srv->Path, srv->Path2);
     SetRes(ctx, ok ? -1 : 0, ok ? 0 : IoErr());
     if (ok)
     {
-        ServerNotifyChanged(srv, ctx->m, srv->Path);
-        ServerNotifyChanged(srv, ctx->m, srv->Path2);
+        ServerNotifyChanged(srv, ctx->m, AROS_CONST_STRPTR(srv->Path));
+        ServerNotifyChanged(srv, ctx->m, AROS_CONST_STRPTR(srv->Path2));
     }
 }
 
@@ -809,22 +810,22 @@ static void ActSetAttr(struct Ctx *ctx)
         Fail(ctx, 0, ERROR_WRITE_PROTECTED);
         return;
     }
-    if (!ResolveName(ctx, ARG(2), ARG(3), &dir, rel, sizeof(rel)))
+    if (!ResolveName(ctx, ARG(2), ARG(3), &dir, AROS_STRPTR_BUFFER(rel), sizeof(rel)))
         return;
-    if (WBRule(ctx, dir, rel) != WB_NONE)
+    if (WBRule(ctx, dir, AROS_CONST_STRPTR(rel)) != WB_NONE)
     {
         Fail(ctx, 0, ERROR_WRITE_PROTECTED);
         return;
     }
     if (ctx->act == ACTION_SET_PROTECT || ctx->act == ACTION_SET_OWNER)
     {
-        if (!MayChangeAttrs(ctx, dir, rel))
+        if (!MayChangeAttrs(ctx, dir, AROS_CONST_STRPTR(rel)))
         {
             Fail(ctx, 0, ERROR_WRITE_PROTECTED);
             return;
         }
     }
-    else if (!(RightsOnName(ctx, dir, rel, NULL) & RIGHT_W))
+    else if (!(RightsOnName(ctx, dir, AROS_CONST_STRPTR(rel), NULL) & RIGHT_W))
     {
         Fail(ctx, 0, ERROR_WRITE_PROTECTED);
         return;
@@ -841,7 +842,7 @@ static void ActSetAttr(struct Ctx *ctx)
         break;
     }
     case ACTION_SET_COMMENT:
-        EfsGetBSTR(ctx->req, ctx->reqlen, ARG(4), comment, sizeof(comment));
+        EfsGetBSTR(ctx->req, ctx->reqlen, ARG(4), AROS_STRPTR_BUFFER(comment), sizeof(comment));
         ok = SetComment(rel, comment);
         break;
     case ACTION_SET_DATE:
@@ -862,7 +863,7 @@ static void ActSetAttr(struct Ctx *ctx)
     CurrentDir(old);
     SetRes(ctx, ok ? -1 : 0, ok ? 0 : IoErr());
     if (ok)
-        Changed(ctx, dir, rel);
+        Changed(ctx, dir, AROS_CONST_STRPTR(rel));
 }
 
 static void ActMakeLink(struct Ctx *ctx)
@@ -882,7 +883,7 @@ static void ActMakeLink(struct Ctx *ctx)
         Fail(ctx, 0, ERROR_WRITE_PROTECTED);
         return;
     }
-    if (!ResolveName(ctx, ARG(1), ARG(2), &dir, rel, sizeof(rel)))
+    if (!ResolveName(ctx, ARG(1), ARG(2), &dir, AROS_STRPTR_BUFFER(rel), sizeof(rel)))
         return;
     if (!(target = DirOf(ctx, ARG(3), NULL)))
     {
@@ -945,14 +946,14 @@ static void ActExamine(struct Ctx *ctx, BOOL fromfh)
     if (fromfh)
     {
         char path[512];
-        fib->fib_DiskKey = PathKey(NameFromFH(f->FH, path, sizeof(path)) ? path : "", NULL);
+        fib->fib_DiskKey = PathKey(AROS_CONST_STRPTR(NameFromFH(f->FH, AROS_STRPTR_BUFFER(path), sizeof(path)) ? path : ""), NULL);
     }
     else
         fib->fib_DiskKey = LockKey(lock, NULL);
     if (!fromfh && IsRoot(ctx, lock))
     {
         fib->fib_DirEntryType = fib->fib_EntryType = ST_ROOT;
-        EfsPutCStr((UBYTE *)fib->fib_FileName, sizeof(fib->fib_FileName), ctx->m->Export->VolName);
+        EfsPutCStr((UBYTE *)fib->fib_FileName, sizeof(fib->fib_FileName), AROS_CONST_STRPTR(ctx->m->Export->VolName));
     }
     else if (ctx->m->Flags & MNTF_FULLSEC)
         fib->fib_Protection = AuthRewriteProtection(srv, ctx->m, fib);
@@ -1025,16 +1026,16 @@ static void AnswerFile(struct Ctx *ctx, BPTR fh, BPTR dir, CONST_STRPTR rel, BOO
     f->FH = fh;
     f->ReadOnly = readonly;
     f->NoRead = noread;
-    FullPath(ctx, dir, rel, f->Name, sizeof(f->Name));
+    FullPath(ctx, dir, rel, AROS_STRPTR_BUFFER(f->Name), sizeof(f->Name));
     AddTail((struct List *)&ctx->m->Files, (struct Node *)f);
     old = CurrentDir(dir);
     if ((lock = Lock(rel, SHARED_LOCK)))
     {
-        VolPath(ctx, lock, srv->Path2, sizeof(srv->Path2));
+        VolPath(ctx, lock, AROS_STRPTR_BUFFER(srv->Path2), sizeof(srv->Path2));
         UnLock(lock);
     }
     else
-        VolPath(ctx, dir, srv->Path2, sizeof(srv->Path2));
+        VolPath(ctx, dir, AROS_STRPTR_BUFFER(srv->Path2), sizeof(srv->Path2));
     CurrentDir(old);
     n = strlen(srv->Path2) + 1;
     if (EFS_HDR + n > ctx->resplen)
@@ -1054,12 +1055,12 @@ static void ActOpen(struct Ctx *ctx)
     BOOL exists, readonly = FALSE, noread = FALSE;
     int wb;
 
-    if (!ResolveName(ctx, ARG(2), ARG(3), &dir, rel, sizeof(rel)))
+    if (!ResolveName(ctx, ARG(2), ARG(3), &dir, AROS_STRPTR_BUFFER(rel), sizeof(rel)))
         return;
-    rights = RightsOnName(ctx, dir, rel, &exists);
+    rights = RightsOnName(ctx, dir, AROS_CONST_STRPTR(rel), &exists);
     if (act == ACTION_FINDUPDATE)
         act = exists ? ACTION_FINDINPUT : ACTION_FINDOUTPUT;
-    wb = WBRule(ctx, dir, rel);
+    wb = WBRule(ctx, dir, AROS_CONST_STRPTR(rel));
     if (act == ACTION_FINDOUTPUT)
     {
         if ((ctx->m->Flags & MNTF_READONLY) || wb != WB_NONE)
@@ -1082,7 +1083,7 @@ static void ActOpen(struct Ctx *ctx)
         if (fh)
         {
             Close(fh);
-            NewObjectAttrs(ctx, dir, rel);
+            NewObjectAttrs(ctx, dir, AROS_CONST_STRPTR(rel));
             fh = Open(rel, MODE_OLDFILE);           /* re-opened shared, as the original does */
         }
         CurrentDir(old);
@@ -1091,8 +1092,8 @@ static void ActOpen(struct Ctx *ctx)
             Fail(ctx, 0, IoErr());
             return;
         }
-        Changed(ctx, dir, rel);
-        AnswerFile(ctx, fh, dir, rel, FALSE, FALSE);
+        Changed(ctx, dir, AROS_CONST_STRPTR(rel));
+        AnswerFile(ctx, fh, dir, AROS_CONST_STRPTR(rel), FALSE, FALSE);
         return;
     }
     /* FINDINPUT */
@@ -1115,7 +1116,7 @@ static void ActOpen(struct Ctx *ctx)
         Fail(ctx, 0, IoErr());
         return;
     }
-    AnswerFile(ctx, fh, dir, rel, readonly, noread);
+    AnswerFile(ctx, fh, dir, AROS_CONST_STRPTR(rel), readonly, noread);
 }
 
 static void ActFHFromLock(struct Ctx *ctx)
@@ -1136,7 +1137,7 @@ static void ActFHFromLock(struct Ctx *ctx)
         Fail(ctx, 0, ERROR_READ_PROTECTED);
         return;
     }
-    VolPath(ctx, l->Lock, srv->Path2, sizeof(srv->Path2));
+    VolPath(ctx, l->Lock, AROS_STRPTR_BUFFER(srv->Path2), sizeof(srv->Path2));
     if (!(fh = OpenFromLock(l->Lock)))
     {
         Fail(ctx, 0, IoErr());
@@ -1156,7 +1157,7 @@ static void ActFHFromLock(struct Ctx *ctx)
         f->Handle = ServerNewHandle(srv);
         f->FH = fh;
         f->ReadOnly = !(rights & RIGHT_W) || (ctx->m->Flags & MNTF_READONLY);
-        NameFromFH(fh, f->Name, sizeof(f->Name));
+        NameFromFH(fh, AROS_STRPTR_BUFFER(f->Name), sizeof(f->Name));
         AddTail((struct List *)&ctx->m->Files, (struct Node *)f);
         n = strlen(srv->Path2) + 1;
         if (EFS_HDR + n > ctx->resplen)
@@ -1185,7 +1186,7 @@ static void ActEnd(struct Ctx *ctx)
     FileRecFree(srv, f);
     SetRes(ctx, -1, 0);
     if (dirty)
-        ServerNotifyChanged(srv, ctx->m, name);
+        ServerNotifyChanged(srv, ctx->m, AROS_CONST_STRPTR(name));
 }
 
 static void ActReadWrite(struct Ctx *ctx, BOOL write)
@@ -1346,19 +1347,19 @@ static void ActAddNotify(struct Ctx *ctx)
         Fail(ctx, 0, ERROR_NO_DISK);
         return;
     }
-    if (!EfsGetCStr(ctx->req, ctx->reqlen, ARG(2), name, sizeof(name)) || !(n = AllocVec(sizeof(struct NotifyRec), MEMF_CLEAR | MEMF_PUBLIC)))
+    if (!EfsGetCStr(ctx->req, ctx->reqlen, ARG(2), AROS_STRPTR_BUFFER(name), sizeof(name)) || !(n = AllocVec(sizeof(struct NotifyRec), MEMF_CLEAR | MEMF_PUBLIC)))
     {
         Fail(ctx, 0, ERROR_NO_FREE_STORE);
         return;
     }
-    rest = (colon = strrchr(name, ':')) ? colon + 1 : name;
+    rest = AROS_CONST_STRPTR((colon = strrchr(name, ':')) ? colon + 1 : name);
     strcpy(n->Name, ctx->m->Export->RootPath);
     if (rest[0])
-        AddPart(n->Name, rest, sizeof(n->Name));
+        AddPart(AROS_STRPTR_BUFFER(n->Name), rest, sizeof(n->Name));
     n->Handle = ServerNewHandle(srv);
     n->ClientKey = ARG(1);
     n->Mount = ctx->m;
-    n->NR.nr_Name = n->Name;
+    n->NR.nr_Name = AROS_STRPTR_BUFFER(n->Name);
     n->NR.nr_Flags = NRF_SEND_MESSAGE | (ARG(4) & NRF_NOTIFY_INITIAL);
     n->NR.nr_stuff.nr_Msg.nr_Port = srv->NotifyPort;
     n->NR.nr_UserData = (IPTR)n;
@@ -1405,12 +1406,12 @@ static void ActAccounts(struct Ctx *ctx)
     {
     case EFS_ACT_USERNAME_TO_UID:
     case EFS_ACT_GROUPNAME_TO_GID:
-        EfsGetCStr(ctx->req, ctx->reqlen, ARG(1), name, sizeof(name));
+        EfsGetCStr(ctx->req, ctx->reqlen, ARG(1), AROS_STRPTR_BUFFER(name), sizeof(name));
         if (ctx->act == EFS_ACT_USERNAME_TO_UID)
         {
             struct UserInfo *ui = AllocUserInfo();
             if (!ui) { Fail(ctx, 0, ERROR_NO_FREE_STORE); return; }
-            err = NameToUser(name, ui);
+            err = NameToUser(AROS_STRPTR_BUFFER(name), ui);
             SetRes(ctx, err ? 0 : ui->ui_UserID, err);
             FreeUserInfo(ui);
         }
@@ -1418,7 +1419,7 @@ static void ActAccounts(struct Ctx *ctx)
         {
             struct GroupInfo *gi = AllocGroupInfo();
             if (!gi) { Fail(ctx, 0, ERROR_NO_FREE_STORE); return; }
-            err = NameToGroup(name, gi);
+            err = NameToGroup(AROS_STRPTR_BUFFER(name), gi);
             SetRes(ctx, err ? 0 : gi->gi_GroupID, err);
             FreeGroupInfo(gi);
         }
@@ -1465,11 +1466,11 @@ static void ActChangeLogin(struct Ctx *ctx)
     BOOL authenticated, credfail;
     CONST_STRPTR match;
 
-    EfsGetCStr(ctx->req, ctx->reqlen, ARG(1), user, sizeof(user));
-    EfsGetCStr(ctx->req, ctx->reqlen, ARG(2), password, sizeof(password));
+    EfsGetCStr(ctx->req, ctx->reqlen, ARG(1), AROS_STRPTR_BUFFER(user), sizeof(user));
+    EfsGetCStr(ctx->req, ctx->reqlen, ARG(2), AROS_STRPTR_BUFFER(password), sizeof(password));
     e = ctx->m->Export;
-    match = (e->Name[0] && e->Name[0] != ':' && !(e->Flags & EXPF_REMOVABLE)) ? e->Name : e->Path;
-    if (AuthSelectExport(srv, match, user, password, &ui, &authenticated, &credfail) != e)
+    match = AROS_CONST_STRPTR((e->Name[0] && e->Name[0] != ':' && !(e->Flags & EXPF_REMOVABLE)) ? e->Name : e->Path);
+    if (AuthSelectExport(srv, match, AROS_CONST_STRPTR(user), AROS_CONST_STRPTR(password), &ui, &authenticated, &credfail) != e)
     {
         Fail(ctx, 0, ERROR_OBJECT_NOT_FOUND);
         return;
@@ -1478,7 +1479,7 @@ static void ActChangeLogin(struct Ctx *ctx)
     ctx->m->Uid = ui.ui_UserID;
     ctx->m->Gid = ui.ui_PrimaryGroupID;
     ctx->m->AccFlags = ui.ui_Flags;
-    EfsPutCStr((UBYTE *)ctx->m->User, sizeof(ctx->m->User), user);
+    EfsPutCStr((UBYTE *)ctx->m->User, sizeof(ctx->m->User), AROS_CONST_STRPTR(user));
     SetRes(ctx, -1, 0);
 }
 
