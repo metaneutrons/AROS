@@ -59,7 +59,7 @@ sana2perror(const char *banner, struct IOSana2Req *ios2)
       errstr = sana2io_errlist[err];
   }
 
-  if (werr == 0 || werr >= sana2wire_nerr) {
+  if (werr == 0 || werr >= (ULONG)sana2wire_nerr) {
     if (banner != NULL)
       fprintf(stderr, "%s: %s\n", banner, errstr);
     else
