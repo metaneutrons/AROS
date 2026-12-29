@@ -88,7 +88,7 @@ struct pci_driver {
     struct device_driver driver;
 };
 
-#define PCI_ANY_ID                  (~0)
+#define PCI_ANY_ID                  (~0U)
 #define PCI_DEVICE(vend, dev)       .vendor = (vend), .device = (dev), .subvendor = PCI_ANY_ID, .subdevice = PCI_ANY_ID
 #define PCI_VDEVICE(vend, dev)      .vendor = PCI_VENDOR_ID_##vend, .device = (dev), .subvendor = PCI_ANY_ID, .subdevice = PCI_ANY_ID, 0, 0
 #define PCI_DEVICE_CLASS(c, m)      .class = (c), .class_mask = (m), .vendor = PCI_ANY_ID, .device = PCI_ANY_ID, .subvendor = PCI_ANY_ID, .subdevice = PCI_ANY_ID
