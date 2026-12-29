@@ -1,8 +1,9 @@
 /*
-Copyright  2002-2009, The AROS Development Team. All rights reserved.
+Copyright  2002-2026, The AROS Development Team. All rights reserved.
 */
 
 #define DEBUG 0
+#include <aros/text.h>
 #include <aros/debug.h>
 
 #define DEBUG_ILC_EVENTS
@@ -83,7 +84,8 @@ static int IconDrawerList__ParseContents(struct IClass *CLASS, Object *obj)
 
     D(bug("[IconDrawerList]: %s()\n", __PRETTY_FUNCTION__));
 
-    if (!data->drawer) return 1;
+    if (!data->drawer || strlen(data->drawer) >= sizeof(namebuffer))
+        return 1;
 
     lock = Lock(data->drawer, SHARED_LOCK);
 
@@ -99,12 +101,12 @@ static int IconDrawerList__ParseContents(struct IClass *CLASS, Object *obj)
 
                 while(ExNext(lock, fib))
                 {
-                    int len = strlen(fib->fib_FileName);
+                    size_t len = strlen(AROS_CSTR(fib->fib_FileName));
                     struct IconEntry *this_Icon;
                     BOOL isonlyicon = FALSE;
 
                     memset(namebuffer, 0, 512);
-                    strcpy(filename, fib->fib_FileName);
+                    memcpy(filename, fib->fib_FileName, len + 1);
 
                     D(bug("[IconDrawerList] %s: '%s', len = %d\n", __PRETTY_FUNCTION__, filename, len));
 
@@ -121,7 +123,8 @@ static int IconDrawerList__ParseContents(struct IClass *CLASS, Object *obj)
 
                             strcpy(namebuffer, data->drawer);
                             memset((filename + len - 5), 0, 1); //Remove the .info section
-                            AddPart(namebuffer, filename, sizeof(namebuffer));
+                            if (!AddPart(AROS_STRPTR_BUFFER(namebuffer), filename, sizeof(namebuffer)))
+                                continue;
                             D(bug("[IconDrawerList] %s: Checking for .info files real file '%s'\n", __PRETTY_FUNCTION__, namebuffer));
 
                             if ((tmplock = Lock(namebuffer, SHARED_LOCK)))
@@ -141,7 +144,8 @@ static int IconDrawerList__ParseContents(struct IClass *CLASS, Object *obj)
 
                     D(bug("[IconDrawerList] %s: Registering file '%s'\n", __PRETTY_FUNCTION__, filename));
                     strcpy(namebuffer, data->drawer);
-                    AddPart(namebuffer, filename, sizeof(namebuffer));
+                    if (!AddPart(AROS_STRPTR_BUFFER(namebuffer), filename, sizeof(namebuffer)))
+                        continue;
 
                     this_Icon = NULL;
 
@@ -234,7 +238,7 @@ IPTR IconDrawerList__OM_NEW(struct IClass *CLASS, Object *obj, struct opSet *mes
         switch (tag->ti_Tag)
         {
         case    MUIA_IconDrawerList_Drawer:
-                    data->drawer = StrDup((char *)tag->ti_Data);
+                    data->drawer = AROS_CHAR_BUFFER(StrDup((CONST_STRPTR)tag->ti_Data));
                     break;
         }
     }
@@ -285,7 +289,7 @@ IPTR IconDrawerList__OM_SET(struct IClass *CLASS, Object *obj, struct opSet *mes
                     if (data->drawer)
                         FreeVec(data->drawer);
 
-                    data->drawer = StrDup((char*)tag->ti_Data);
+                    data->drawer = AROS_CHAR_BUFFER(StrDup((CONST_STRPTR)tag->ti_Data));
                     DoMethod(obj, MUIM_IconList_Update);
             DoMethod(obj, MUIM_IconList_Sort);
 

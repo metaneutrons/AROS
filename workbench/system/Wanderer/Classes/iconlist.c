@@ -1,8 +1,11 @@
 /*
-    Copyright (C) 2001-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 2001-2026, The AROS Development Team. All rights reserved.
 */
 
 #define DEBUG 0
+#include <aros/text.h>
+#include <stdint.h>
+#include <stddef.h>
 #include <aros/debug.h>
 
 //#define DEBUG_ILC_FUNCS
@@ -80,7 +83,7 @@ static struct TagItem          __iconList_DrawIconStateTags[] = {
     { ICONDRAWA_Frameless, TRUE         },
     { ICONDRAWA_Borderless, TRUE        },
     { ICONDRAWA_EraseBackground, FALSE  },
-    { TAG_DONE,                         }
+    { TAG_DONE, 0 }
 };
 
 #if 0
@@ -91,9 +94,7 @@ static struct TagItem                __iconList_BackBuffLayerTags[] =
 };
 #endif
 
-#ifndef NO_ICON_POSITION
-#define NO_ICON_POSITION                        (0x8000000) /* belongs to workbench/workbench.h */
-#endif
+#define ICON_POSITION_UNSET ((LONG)NO_ICON_POSITION)
 
 #define UPDATE_HEADERENTRY                      1
 #define UPDATE_SINGLEENTRY                      2
@@ -320,6 +321,57 @@ static struct IconEntry *Node_LastVisible(struct List *icon_list)
 }
 ///
 
+/* TextLength takes a signed WORD byte count. */
+static ULONG label_limit(IPTR count)
+{
+    if (count < ILC_ICONLABEL_SHORTEST)
+        return ILC_ICONLABEL_MAXLINELEN_DEFAULT;
+    return count > INT16_MAX ? INT16_MAX : count;
+}
+
+static LONG clamp_view(LONG position, ULONG extent, LONG visible)
+{
+    if (position <= 0 || visible < 0 || (ULONG)visible >= extent)
+        return 0;
+    ULONG limit = extent - (ULONG)visible;
+    return (ULONG)position > limit ? (LONG)limit : position;
+}
+
+static struct IconEntry *selection_entry(struct Node *node)
+{
+    return (struct IconEntry *)((UBYTE *)node - offsetof(struct IconEntry, ie_SelectionNode));
+}
+
+static char *drop_path(const char *base, const char *part)
+{
+    size_t n = strlen(base);
+    size_t extra = part ? strlen(part) : 0;
+    if (n > INT32_MAX - 2 || extra > INT32_MAX - 2 - n)
+        return NULL;
+    LONG capacity = n + extra + 2;
+    char *result = AllocVec(capacity, MEMF_ANY);
+    if (!result)
+        return NULL;
+    memcpy(result, base, n + 1);
+    if (part && !AddPart(AROS_STRPTR_BUFFER(result), part, capacity))
+    {
+        FreeVec(result);
+        return NULL;
+    }
+    return result;
+}
+
+static char *entry_string(APTR pool, CONST_STRPTR value)
+{
+    size_t n = strlen(AROS_CSTR(value));
+    if (n >= UINT32_MAX)
+        return NULL;
+    char *s = AllocPooled(pool, n + 1);
+    if (s)
+        memcpy(s, value, n + 1);
+    return s;
+}
+
 const UBYTE MSG_MEM_G[] = "GB";
 const UBYTE MSG_MEM_M[] = "MB";
 const UBYTE MSG_MEM_K[] = "KB";
@@ -385,7 +437,8 @@ static void FmtSizeToString(UBYTE *buf, ULONG num)
         buf++;
     }
 
-    sprintf(buf, " %s", ch);
+    *buf++ = ' ';
+    memcpy(buf, ch, strlen(AROS_CSTR(ch)) + 1);
 }
 ///
 
@@ -596,7 +649,7 @@ static void IconList_GetIconLabelRectangle(Object *obj, struct IconList_DATA *da
 
             if( (data->icld_SortFlags & MUIV_IconList_Sort_BySize) && !(data->icld_SortFlags & MUIV_IconList_Sort_ByDate) )
             {
-                entry->ie_TxtBuf_SIZEWidth = TextLength(data->icld_BufferRastPort, entry->ie_TxtBuf_SIZE, strlen(entry->ie_TxtBuf_SIZE));
+                entry->ie_TxtBuf_SIZEWidth = TextLength(data->icld_BufferRastPort, entry->ie_TxtBuf_SIZE, strlen(AROS_CSTR(entry->ie_TxtBuf_SIZE)));
                 textwidth = entry->ie_TxtBuf_SIZEWidth;
             }
             else
@@ -605,12 +658,12 @@ static void IconList_GetIconLabelRectangle(Object *obj, struct IconList_DATA *da
                 {
                     if( entry->ie_Flags & ICONENTRY_FLAG_TODAY )
                     {
-                        entry->ie_TxtBuf_TIMEWidth = TextLength(data->icld_BufferRastPort, entry->ie_TxtBuf_TIME, strlen(entry->ie_TxtBuf_TIME));
+                        entry->ie_TxtBuf_TIMEWidth = TextLength(data->icld_BufferRastPort, entry->ie_TxtBuf_TIME, strlen(AROS_CSTR(entry->ie_TxtBuf_TIME)));
                         textwidth = entry->ie_TxtBuf_TIMEWidth;
                     }
                     else
                     {
-                        entry->ie_TxtBuf_DATEWidth = TextLength(data->icld_BufferRastPort, entry->ie_TxtBuf_DATE, strlen(entry->ie_TxtBuf_DATE));
+                        entry->ie_TxtBuf_DATEWidth = TextLength(data->icld_BufferRastPort, entry->ie_TxtBuf_DATE, strlen(AROS_CSTR(entry->ie_TxtBuf_DATE)));
                         textwidth = entry->ie_TxtBuf_DATEWidth;
                     }
                 }
@@ -619,12 +672,12 @@ static void IconList_GetIconLabelRectangle(Object *obj, struct IconList_DATA *da
             if (textwidth > 0)
             {
                 rect->MaxY = rect->MaxY + data->icld_IconInfoFont->tf_YSize + outline_offset;
-                if ((textwidth + outline_offset + ((data->icld__Option_LabelTextHorizontalPadding + data->icld__Option_LabelTextBorderWidth) * 2)) > ((rect->MaxX - rect->MinX) + 1))
+                if (((int64_t)textwidth + outline_offset + ((data->icld__Option_LabelTextHorizontalPadding + data->icld__Option_LabelTextBorderWidth) * 2)) > ((rect->MaxX - rect->MinX) + 1))
                     rect->MaxX = (textwidth + outline_offset + ((data->icld__Option_LabelTextVerticalPadding + data->icld__Option_LabelTextBorderWidth) * 2)) - 1;
             }
         }
     }
-    if (((rect->MaxY - rect->MinY) + 1) > data->icld_LabelLargestHeight) data->icld_LabelLargestHeight = ((rect->MaxY - rect->MinY) + 1);
+    if (((int64_t)(rect->MaxY - rect->MinY) + 1) > data->icld_LabelLargestHeight) data->icld_LabelLargestHeight = ((rect->MaxY - rect->MinY) + 1);
 }
 ///
 
@@ -877,7 +930,9 @@ static void RenderEntryField(Object *obj, struct IconList_DATA *data,
         struct IconEntry *entry, struct Rectangle *rect, LONG index, BOOL firstvis,
         BOOL lastvis, struct RastPort * rp)
 {
-    STRPTR text = NULL, renderflag = "<UHOH>";
+    CONST_STRPTR text = NULL;
+    static const UBYTE renderflag[] = "<UHOH>";
+    char stamp[2 * LEN_DATSTRING + 2];
     struct TextExtent te;
     ULONG fit;
     BOOL renderSelected = ((entry->ie_Flags & (ICONENTRY_FLAG_SELECTED | ICONENTRY_FLAG_LASSO)) != 0);
@@ -907,7 +962,7 @@ static void RenderEntryField(Object *obj, struct IconList_DATA *data,
             break;
 
         case INDEX_NAME:
-            text = entry->ie_IconListEntry.label;
+            text = AROS_CONST_STRPTR(entry->ie_IconListEntry.label);
             break;
 
         case INDEX_SIZE:
@@ -915,10 +970,9 @@ static void RenderEntryField(Object *obj, struct IconList_DATA *data,
             break;
 
         case INDEX_LASTACCESS:
-            text = AllocVec(strlen(entry->ie_TxtBuf_DATE) + strlen(entry->ie_TxtBuf_TIME) + 5, MEMF_CLEAR);
-            if (text)
-                sprintf(text, "%s %s", entry->ie_TxtBuf_DATE,
-                    entry->ie_TxtBuf_TIME);
+            snprintf(stamp, sizeof(stamp), "%s %s",
+                AROS_CSTR(entry->ie_TxtBuf_DATE), AROS_CSTR(entry->ie_TxtBuf_TIME));
+            text = AROS_CONST_STRPTR(stamp);
             break;
 
         case INDEX_COMMENT:
@@ -978,7 +1032,7 @@ static void RenderEntryField(Object *obj, struct IconList_DATA *data,
     }
     else
     {
-        fit = TextFit(rp, text, strlen(text), &te, NULL, 1,
+        fit = TextFit(rp, text, strlen(AROS_CSTR(text)), &te, NULL, 1,
                        rect->MaxX - rect->MinX + 1,
                        rect->MaxY - rect->MinY + 1);
 
@@ -1009,8 +1063,6 @@ static void RenderEntryField(Object *obj, struct IconList_DATA *data,
         }
         Text(rp, text, fit);
     }
-    if ((index == INDEX_LASTACCESS) && text)
-        FreeVec(text);
 
 }
 
@@ -1200,166 +1252,80 @@ IPTR IconList__MUIM_IconList_DrawEntry(struct IClass *CLASS, Object *obj, struct
 }
 ///
 
-///IconList__LabelFunc_SplitLabel()
+/* Leave room for the last fragment and prefer a nearby separator. */
+static size_t label_part(const char *text, size_t remaining, size_t fit)
+{
+    const size_t shortest = ILC_ICONLABEL_SHORTEST;
+    if (fit >= remaining)
+        return remaining;
+    if (!fit)
+        return 1;
+    if (remaining - fit < shortest && remaining >= 2 * shortest)
+        fit = remaining - shortest;
+    for (size_t i = fit; i > shortest; --i)
+        if (text[i] == ' ' || text[i] == '.' || text[i] == '-')
+            return i;
+    return fit;
+}
+
 static void IconList__LabelFunc_SplitLabel(Object *obj, struct IconList_DATA *data, struct IconEntry *entry)
 {
-    ULONG       labelSplit_MaxLabelLineLength = data->icld__Option_LabelTextMaxLen;
-    ULONG       labelSplit_LabelLength = strlen(entry->ie_IconListEntry.label);
-    ULONG       txwidth;
-//    ULONG       labelSplit_FontY = data->icld_IconLabelFont->tf_YSize;
-    int         labelSplit_CharsDone,   labelSplit_CharsSplit;
-    ULONG       labelSplit_CurSplitWidth;
-
-    if ((data->icld__Option_TrimVolumeNames) &&
-         ((entry->ie_IconListEntry.type == ST_ROOT) && (entry->ie_IconListEntry.label[labelSplit_LabelLength - 1] == ':')))
-        labelSplit_LabelLength--;
-
-    if (labelSplit_MaxLabelLineLength >= labelSplit_LabelLength)
-    {
-#if defined(DEBUG_ILC_ICONRENDERING)
-        D(bug("[IconList]: %s: Label'%s' doesnt need split (onyl %d chars)\n", __func__, entry->ie_IconListEntry.label, labelSplit_LabelLength));
-#endif
+    const char *label = entry->ie_IconListEntry.label;
+    size_t length = strlen(label);
+    ULONG line = data->icld__Option_LabelTextMaxLen;
+    if (length && data->icld__Option_TrimVolumeNames &&
+        entry->ie_IconListEntry.type == ST_ROOT && label[length - 1] == ':')
+        --length;
+    if (!line || line > INT16_MAX || length <= line || length > UINT32_MAX / 2)
         return;
-    }
 
     SetFont(data->icld_BufferRastPort, data->icld_IconLabelFont);
-    txwidth = TextLength(data->icld_BufferRastPort, entry->ie_IconListEntry.label, labelSplit_MaxLabelLineLength);
-#if defined(DEBUG_ILC_ICONRENDERING)
-    D(bug("[IconList]: %s: txwidth = %d\n", __func__, txwidth));
-#endif
-    entry->ie_TxtBuf_DisplayedLabel = AllocVecPooled(data->icld_Pool, 256);
-    if (entry->ie_TxtBuf_DisplayedLabel != NULL)
-        memset(entry->ie_TxtBuf_DisplayedLabel, 0, 256);
-    entry->ie_SplitParts = 0;
+    WORD width = TextLength(data->icld_BufferRastPort, label, line);
+    if (width <= 0)
+        return;
 
-    labelSplit_CharsDone = 0;
-    labelSplit_CharsSplit = 0;
-    labelSplit_CurSplitWidth = 0;
-
-    while (labelSplit_CharsDone < labelSplit_LabelLength)
+    /* Every part consumes at least one source byte and one terminator. */
+    UBYTE *parts = AllocVecPooled(data->icld_Pool, length * 2);
+    if (!parts)
+        return;
+    size_t used = 0, pos = 0;
+    ULONG count = 0, widest = 0;
+    while (pos < length)
     {
-        ULONG   labelSplit_CurSplitLength = labelSplit_LabelLength - labelSplit_CharsDone;
-        IPTR    labelSplit_SplitStart = (IPTR)(entry->ie_IconListEntry.label + labelSplit_CharsDone);
-        int     tmp_checkoffs = 0;
-        IPTR    labelSplit_RemainingCharsAfterSplit = 0;
-        IPTR    labelSplit_CurSplitDest;
-
-        while (*(char *)(labelSplit_SplitStart) == ' ')
+        if (label[pos] == ' ')
         {
-            //Skip preceding spaces..
-            labelSplit_SplitStart = labelSplit_SplitStart + 1;
-            labelSplit_CurSplitLength = labelSplit_CurSplitLength - 1;
-            labelSplit_CharsDone = labelSplit_CharsDone + 1;
+            ++pos;
+            continue;
         }
-
-        while(TextLength(data->icld_BufferRastPort, (char *)labelSplit_SplitStart, labelSplit_CurSplitLength) < txwidth) labelSplit_CurSplitLength++;
-        while(TextLength(data->icld_BufferRastPort, (char *)labelSplit_SplitStart, labelSplit_CurSplitLength) > txwidth) labelSplit_CurSplitLength--;
-#if defined(DEBUG_ILC_ICONRENDERING)
-        D(bug("[IconList]: %s: labelSplit_CurSplitLength = %d\n", __func__, labelSplit_CurSplitLength));
-#endif
-
-#if defined(DEBUG_ILC_ICONRENDERING)
-        D(bug("[IconList]: %s: Attempting to find neat split ", __func__));
-#endif
-        while(tmp_checkoffs < (labelSplit_CurSplitLength - ILC_ICONLABEL_SHORTEST))
+        size_t remaining = length - pos;
+        size_t fit = 0;
+        while (fit < remaining && fit < INT16_MAX)
         {
-#if defined(DEBUG_ILC_ICONRENDERING)
-            D(bug("%d", tmp_checkoffs));
-#endif
-            labelSplit_RemainingCharsAfterSplit = labelSplit_LabelLength - (labelSplit_CharsDone + labelSplit_CurSplitLength);
-
-            if ((labelSplit_CurSplitLength - tmp_checkoffs) > ILC_ICONLABEL_SHORTEST)
-            {
-#if defined(DEBUG_ILC_ICONRENDERING)
-                D(bug("<"));
-#endif
-                if ((*(char *)(labelSplit_SplitStart + labelSplit_CurSplitLength - tmp_checkoffs) == ' ') ||
-                    (*(char *)(labelSplit_SplitStart + labelSplit_CurSplitLength - tmp_checkoffs) == '.') ||
-                    (*(char *)(labelSplit_SplitStart + labelSplit_CurSplitLength - tmp_checkoffs) == '-'))
-                {
-#if defined(DEBUG_ILC_ICONRENDERING)
-                    D(bug("!"));
-#endif
-                    labelSplit_CurSplitLength = labelSplit_CurSplitLength - tmp_checkoffs;
-                    labelSplit_RemainingCharsAfterSplit = labelSplit_RemainingCharsAfterSplit - tmp_checkoffs;
-                    tmp_checkoffs = 0;
-                    break;
-                }
-            }
-
-            if ((labelSplit_RemainingCharsAfterSplit - tmp_checkoffs) < 0)
-            {
-#if defined(DEBUG_ILC_ICONRENDERING)
-                D(bug("="));
-#endif
-                labelSplit_CurSplitLength = labelSplit_CurSplitLength + tmp_checkoffs;
-                labelSplit_RemainingCharsAfterSplit = labelSplit_RemainingCharsAfterSplit + tmp_checkoffs;
-                tmp_checkoffs = 0;
+            WORD measured = TextLength(data->icld_BufferRastPort, label + pos, fit + 1);
+            if (measured < 0 || measured > width)
                 break;
-            }
-
-            if ((labelSplit_RemainingCharsAfterSplit - tmp_checkoffs) >= ILC_ICONLABEL_SHORTEST)
-            {
-#if defined(DEBUG_ILC_ICONRENDERING)
-                D(bug(">"));
-#endif
-                if ((*(char *)(labelSplit_SplitStart + labelSplit_CurSplitLength + tmp_checkoffs) == ' ') ||
-                    (*(char *)(labelSplit_SplitStart + labelSplit_CurSplitLength + tmp_checkoffs) == '.') ||
-                    (*(char *)(labelSplit_SplitStart + labelSplit_CurSplitLength + tmp_checkoffs) == '-'))
-                {
-#if defined(DEBUG_ILC_ICONRENDERING)
-                    D(bug("!"));
-#endif
-                    labelSplit_CurSplitLength = labelSplit_CurSplitLength + tmp_checkoffs;
-                    labelSplit_RemainingCharsAfterSplit = labelSplit_RemainingCharsAfterSplit + tmp_checkoffs;
-                    tmp_checkoffs = 0;
-                    break;
-                }
-            }
-
-            tmp_checkoffs = tmp_checkoffs + 1;
+            ++fit;
+            if (measured == width)
+                break;
         }
-#if defined(DEBUG_ILC_ICONRENDERING)
-        D(bug("\n"));
-#endif
-        if (tmp_checkoffs != 0)
-        {
-#if defined(DEBUG_ILC_ICONRENDERING)
-            D(bug("[IconList]: %s: Couldnt find neat split : Still %d chars\n", __func__, labelSplit_RemainingCharsAfterSplit));
-#endif
-            if (labelSplit_RemainingCharsAfterSplit <= ILC_ICONLABEL_SHORTEST)
-            {
-                labelSplit_CurSplitLength = labelSplit_CurSplitLength + (labelSplit_RemainingCharsAfterSplit - ILC_ICONLABEL_SHORTEST);
-            }
-        }
-        if ((labelSplit_CharsDone + labelSplit_CurSplitLength) > labelSplit_LabelLength) labelSplit_CurSplitLength = labelSplit_LabelLength - labelSplit_CharsDone;
-
-        if (entry->ie_TxtBuf_DisplayedLabel != NULL)
-        {
-            labelSplit_CurSplitDest = (IPTR)(entry->ie_TxtBuf_DisplayedLabel
-                + labelSplit_CharsSplit + entry->ie_SplitParts);
-
-            strncpy((char *)labelSplit_CurSplitDest,
-                (char *)labelSplit_SplitStart, labelSplit_CurSplitLength);
-
-            labelSplit_CurSplitWidth = TextLength(data->icld_BufferRastPort,
-                (char *)labelSplit_CurSplitDest, labelSplit_CurSplitLength);
-        }
-
-        entry->ie_SplitParts = entry->ie_SplitParts + 1;
-
-        labelSplit_CharsDone = labelSplit_CharsDone + labelSplit_CurSplitLength;
-        labelSplit_CharsSplit = labelSplit_CharsSplit + labelSplit_CurSplitLength;
-
-        if (labelSplit_CurSplitWidth > entry->ie_TxtBuf_DisplayedLabelWidth) entry->ie_TxtBuf_DisplayedLabelWidth = labelSplit_CurSplitWidth;
+        size_t n = label_part(label + pos, remaining, fit);
+        memcpy(parts + used, label + pos, n);
+        parts[used + n] = 0;
+        WORD measured = TextLength(data->icld_BufferRastPort, label + pos, n);
+        if (measured > 0 && (ULONG)measured > widest)
+            widest = measured;
+        used += n + 1;
+        pos += n;
+        ++count;
     }
-    if ((entry->ie_SplitParts <= 1) && entry->ie_TxtBuf_DisplayedLabel)
+    if (count < 2)
     {
-        FreeVecPooled(data->icld_Pool, entry->ie_TxtBuf_DisplayedLabel);
-        entry->ie_TxtBuf_DisplayedLabel = NULL;
-        entry->ie_SplitParts = 0;
+        FreeVecPooled(data->icld_Pool, parts);
+        return;
     }
-//  if ((labelSplit_FontY * entry->ie_SplitParts) > data->icld_LabelLargestHeight) data->icld_LabelLargestHeight = (labelSplit_FontY * entry->ie_SplitParts);
+    entry->ie_TxtBuf_DisplayedLabel = parts;
+    entry->ie_TxtBuf_DisplayedLabelWidth = widest;
+    entry->ie_SplitParts = count;
 }
 ///
 
@@ -1386,14 +1352,14 @@ static IPTR IconList__LabelFunc_CreateLabel(Object *obj, struct IconList_DATA *d
 
     if (entry->ie_TxtBuf_DisplayedLabel == NULL)
     {
-        ULONG ie_LabelLength = strlen(entry->ie_IconListEntry.label);
+        size_t ie_LabelLength = strlen(entry->ie_IconListEntry.label);
         entry->ie_SplitParts = 1;
 
 #if defined(DEBUG_ILC_ICONRENDERING)
         D(bug("[IconList]: %s: Building unsplit label (len = %d) ..\n", __func__, ie_LabelLength));
 #endif
 
-        if ((data->icld__Option_TrimVolumeNames) &&
+        if (ie_LabelLength && (data->icld__Option_TrimVolumeNames) &&
              ((entry->ie_IconListEntry.type == ST_ROOT) && (entry->ie_IconListEntry.label[ie_LabelLength - 1] == ':')))
             ie_LabelLength--;
 
@@ -1404,8 +1370,8 @@ static IPTR IconList__LabelFunc_CreateLabel(Object *obj, struct IconList_DATA *d
                 return (IPTR)NULL;
             }
             memset(entry->ie_TxtBuf_DisplayedLabel, 0, data->icld__Option_LabelTextMaxLen + 1);
-            strncpy(entry->ie_TxtBuf_DisplayedLabel, entry->ie_IconListEntry.label, data->icld__Option_LabelTextMaxLen - 3);
-            strcat(entry->ie_TxtBuf_DisplayedLabel , " ..");
+            memcpy(entry->ie_TxtBuf_DisplayedLabel, entry->ie_IconListEntry.label, data->icld__Option_LabelTextMaxLen - 3);
+            memcpy(entry->ie_TxtBuf_DisplayedLabel + data->icld__Option_LabelTextMaxLen - 3, " ..", 4);
         }
         else
         {
@@ -1414,9 +1380,9 @@ static IPTR IconList__LabelFunc_CreateLabel(Object *obj, struct IconList_DATA *d
                 return (IPTR)NULL;
             }
             memset(entry->ie_TxtBuf_DisplayedLabel, 0, ie_LabelLength + 1);
-            strncpy(entry->ie_TxtBuf_DisplayedLabel, entry->ie_IconListEntry.label, ie_LabelLength );
+            memcpy(entry->ie_TxtBuf_DisplayedLabel, entry->ie_IconListEntry.label, ie_LabelLength );
         }
-        entry->ie_TxtBuf_DisplayedLabelWidth = TextLength(data->icld_BufferRastPort, entry->ie_TxtBuf_DisplayedLabel, strlen(entry->ie_TxtBuf_DisplayedLabel));
+        entry->ie_TxtBuf_DisplayedLabelWidth = TextLength(data->icld_BufferRastPort, entry->ie_TxtBuf_DisplayedLabel, strlen(AROS_CSTR(entry->ie_TxtBuf_DisplayedLabel)));
 //    if ((data->icld_IconLabelFont->tf_YSize) > data->icld_LabelLargestHeight) data->icld_LabelLargestHeight = data->icld_IconLabelFont->tf_YSize;
     }
 
@@ -1428,7 +1394,7 @@ static IPTR IconList__LabelFunc_CreateLabel(Object *obj, struct IconList_DATA *d
 
 ///IconList__HookFunc_UpdateLabelsFunc()
 AROS_UFH3(
-    void, IconList__HookFunc_UpdateLabelsFunc,
+    IPTR, IconList__HookFunc_UpdateLabelsFunc,
     AROS_UFHA(struct Hook *,    hook,   A0),
     AROS_UFHA(APTR *,           obj,    A2),
     AROS_UFHA(APTR,             param,  A1)
@@ -1459,6 +1425,7 @@ AROS_UFH3(
     data->icld__Option_LastLabelTextMaxLen = data->icld__Option_LabelTextMaxLen;
     data->icld__Option_LastLabelTextMultiLine = data->icld__Option_LabelTextMultiLine;
 
+    return 0;
     AROS_USERFUNC_EXIT
 }
 ///
@@ -1654,7 +1621,7 @@ IPTR IconList__MUIM_IconList_DrawEntryLabel(struct IClass *CLASS, Object *obj, s
         else
             curlabel_TotalLines = 1;
 
-        curlabel_StrPtr = message->entry->ie_TxtBuf_DisplayedLabel;
+        curlabel_StrPtr = AROS_CHAR_BUFFER(message->entry->ie_TxtBuf_DisplayedLabel);
 
         ty = labelY - 1;
 
@@ -1669,13 +1636,13 @@ IPTR IconList__MUIM_IconList_DrawEntryLabel(struct IClass *CLASS, Object *obj, s
             if ((curlabel_CurrentLine >= (curlabel_TotalLines -1)) && (curlabel_TotalLines < message->entry->ie_SplitParts))
             {
                 char *tmpLine = curlabel_StrPtr;
-                ULONG tmpLen = strlen(tmpLine);
+                size_t tmpLen = strlen(tmpLine);
+                size_t prefix = tmpLen > 3 ? tmpLen - 3 : 0;
 
-                if ((curlabel_StrPtr = AllocVecPooled(data->icld_Pool, tmpLen + 1)) != NULL)
+                if ((curlabel_StrPtr = AllocVecPooled(data->icld_Pool, prefix + 4)) != NULL)
                 {
-                    memset(curlabel_StrPtr, 0, tmpLen + 1);
-                    strncpy(curlabel_StrPtr, tmpLine, tmpLen - 3);
-                    strcat(curlabel_StrPtr , " ..");
+                    memcpy(curlabel_StrPtr, tmpLine, prefix);
+                    memcpy(curlabel_StrPtr + prefix, " ..", 4);
                 }
                 else
                     return FALSE;
@@ -1763,10 +1730,10 @@ IPTR IconList__MUIM_IconList_DrawEntryLabel(struct IClass *CLASS, Object *obj, s
 
             if (buf)
             {
-                ULONG ie_LabelLength = strlen(buf);
+                ULONG ie_LabelLength = strlen(AROS_CSTR(buf));
                 tx = labelX;
 
-                if (txwidth < txtarea_width)
+                if ((int64_t)txwidth < txtarea_width)
                     tx += ((txtarea_width - txwidth)/2);
 
                 ty = labelY + ((data->icld__Option_LabelTextVerticalPadding + data->icld_IconLabelFont->tf_YSize ) * curlabel_TotalLines) + data->icld_IconInfoFont->tf_YSize;
@@ -1907,12 +1874,12 @@ IPTR IconList__MUIM_IconList_RethinkDimensions(struct IClass *CLASS, Object *obj
     }
 
     /* update our view when max x/y have changed */
-    if (maxx + 1 != data->icld_AreaWidth)
+    if ((int64_t)maxx + 1 != data->icld_AreaWidth)
     {
         data->icld_AreaWidth = maxx + 1;
         SET(obj, MUIA_IconList_Width, data->icld_AreaWidth);
     }
-    if (maxy + 1 != data->icld_AreaHeight)
+    if ((int64_t)maxy + 1 != data->icld_AreaHeight)
     {
         data->icld_AreaHeight = maxy + 1;
         SET(obj, MUIA_IconList_Height, data->icld_AreaHeight);
@@ -1938,8 +1905,8 @@ static VOID IconList_Layout_FullAutoLayout(struct IClass *CLASS, Object *obj)
     LONG                        cur_y = top;
     LONG                        gridx = 0;
     LONG                        gridy = 0;
-    LONG                        maxw = 0; /* Widest & talest entry in a column or row */
-    LONG                        maxh = 0;
+    ULONG                        maxw = 0; /* Widest & talest entry in a column or row */
+    ULONG                        maxh = 0;
 
     BOOL                        calcnextpos;
     struct Rectangle            iconrect;
@@ -2025,7 +1992,7 @@ static VOID IconList_Layout_FullAutoLayout(struct IClass *CLASS, Object *obj)
                 {
                     cur_y += gridy;
 
-                    if ((cur_y >= data->icld_ViewHeight) ||
+                    if (((int64_t)cur_y >= data->icld_ViewHeight) ||
                         ((data->icld__Option_IconListMode == ICON_LISTMODE_ROUGH) && ((cur_y + entry->ie_AreaHeight - data->icld__Option_IconBorderOverlap) >= data->icld_ViewHeight)) ||
                         ((data->icld__Option_IconListMode == ICON_LISTMODE_GRID) && ((cur_y + data->icld_IconAreaLargestHeight - data->icld__Option_IconBorderOverlap) >= data->icld_ViewHeight)))
                     {
@@ -2040,7 +2007,7 @@ static VOID IconList_Layout_FullAutoLayout(struct IClass *CLASS, Object *obj)
                 {
                     cur_x += gridx;
 
-                    if ((cur_x >= data->icld_ViewWidth) ||
+                    if (((int64_t)cur_x >= data->icld_ViewWidth) ||
                         ((data->icld__Option_IconListMode == ICON_LISTMODE_ROUGH) && ((cur_x + entry->ie_AreaWidth - data->icld__Option_IconBorderOverlap) >= data->icld_ViewWidth)) ||
                         ((data->icld__Option_IconListMode == ICON_LISTMODE_GRID) && ((cur_x + data->icld_IconAreaLargestWidth - data->icld__Option_IconBorderOverlap) >= data->icld_ViewWidth)))
                     {
@@ -2068,7 +2035,7 @@ static VOID IconList_Layout_PartialAutoLayout(struct IClass *CLASS, Object *obj)
     entry = (struct IconEntry *)GetHead(&data->icld_IconList);
     while (entry != NULL)
     {
-        if ((entry->ie_ProvidedIconX != NO_ICON_POSITION) && (entry->ie_ProvidedIconY != NO_ICON_POSITION)
+        if ((entry->ie_ProvidedIconX != ICON_POSITION_UNSET) && (entry->ie_ProvidedIconY != ICON_POSITION_UNSET)
                 && (entry->ie_Flags & ICONENTRY_FLAG_VISIBLE))
         {
             struct Rectangle iconrect = {
@@ -2097,7 +2064,7 @@ static VOID IconList_Layout_PartialAutoLayout(struct IClass *CLASS, Object *obj)
     {
         if ((entry->ie_DiskObj != NULL) && (entry->ie_Flags & ICONENTRY_FLAG_VISIBLE))
         {
-            if ((entry->ie_ProvidedIconX != NO_ICON_POSITION) && (entry->ie_ProvidedIconY != NO_ICON_POSITION))
+            if ((entry->ie_ProvidedIconX != ICON_POSITION_UNSET) && (entry->ie_ProvidedIconY != ICON_POSITION_UNSET))
             {
                 entry->ie_IconX = entry->ie_ProvidedIconX;
                 entry->ie_IconY = entry->ie_ProvidedIconY;
@@ -2144,8 +2111,8 @@ static VOID IconList_Layout_PartialAutoLayout(struct IClass *CLASS, Object *obj)
                         /* Advance to next position */
                         if (!first) cur_y += stepy;
 
-                        if ((cur_y >= data->icld_ViewHeight) ||
-                                ((cur_y + gridy - data->icld__Option_IconBorderOverlap) >= data->icld_ViewHeight))
+                        if (((int64_t)cur_y >= data->icld_ViewHeight) ||
+                                (((int64_t)cur_y + gridy - data->icld__Option_IconBorderOverlap) >= data->icld_ViewHeight))
                         {
                             /* Wrap "around" if the icon would be below bottom border */
                             cur_x += gridx;
@@ -2157,8 +2124,8 @@ static VOID IconList_Layout_PartialAutoLayout(struct IClass *CLASS, Object *obj)
                         /* Advance to next position */
                         if (!first) cur_x += stepx;
 
-                        if ((cur_x >= data->icld_ViewWidth) ||
-                            ((cur_x + gridx - data->icld__Option_IconBorderOverlap) >= data->icld_ViewWidth))
+                        if (((int64_t)cur_x >= data->icld_ViewWidth) ||
+                            (((int64_t)cur_x + gridx - data->icld__Option_IconBorderOverlap) >= data->icld_ViewWidth))
                         {
                             /* Wrap "around" if the icon would be right of right border */
                             cur_x =  left;
@@ -2305,36 +2272,36 @@ IPTR IconList__OM_NEW(struct IClass *CLASS, Object *obj, struct opSet *message)
                 case INDEX_TYPE:
                     data->icld_LVMAttribs->lmva_ColumnHAlign[i] = COLUMN_ALIGN_RIGHT;
                     data->icld_LVMAttribs->lmva_ColumnFlags[i] |= (LVMCF_COLCLICKABLE|LVMCF_COLSORTABLE);
-                    data->icld_LVMAttribs->lmva_ColumnTitle[i] = "Type";
+                    data->icld_LVMAttribs->lmva_ColumnTitle[i] = AROS_CONST_STRPTR("Type");
                     data->icld_LVMAttribs->lmva_ColumnWidth[i] = ICONENTRY_SIZE + 2;
                     break;
 
                 case INDEX_NAME:
                     data->icld_LVMAttribs->lmva_ColumnFlags[i] |= (LVMCF_COLCLICKABLE|LVMCF_COLSORTABLE);
-                    data->icld_LVMAttribs->lmva_ColumnTitle[i] = "Name";
+                    data->icld_LVMAttribs->lmva_ColumnTitle[i] = AROS_CONST_STRPTR("Name");
                     break;
 
                 case INDEX_SIZE:
                     data->icld_LVMAttribs->lmva_ColumnHAlign[i] = COLUMN_ALIGN_RIGHT;
                     data->icld_LVMAttribs->lmva_ColumnFlags[i] |= LVMCF_COLSORTABLE;
-                    data->icld_LVMAttribs->lmva_ColumnTitle[i] = "Size";
+                    data->icld_LVMAttribs->lmva_ColumnTitle[i] = AROS_CONST_STRPTR("Size");
                     break;
 
                 case INDEX_LASTACCESS:
                     data->icld_LVMAttribs->lmva_ColumnFlags[i] |= LVMCF_COLSORTABLE;
-                    data->icld_LVMAttribs->lmva_ColumnTitle[i] = "Last Accessed";
+                    data->icld_LVMAttribs->lmva_ColumnTitle[i] = AROS_CONST_STRPTR("Last Accessed");
                     break;
 
                 case INDEX_COMMENT:
-                    data->icld_LVMAttribs->lmva_ColumnTitle[i] = "Comment";
+                    data->icld_LVMAttribs->lmva_ColumnTitle[i] = AROS_CONST_STRPTR("Comment");
                     break;
 
                 case INDEX_PROTECTION:
-                    data->icld_LVMAttribs->lmva_ColumnTitle[i] = "Protection";
+                    data->icld_LVMAttribs->lmva_ColumnTitle[i] = AROS_CONST_STRPTR("Protection");
                     break;
 
                 default:
-                    data->icld_LVMAttribs->lmva_ColumnTitle[i] = "<Unknown>";
+                    data->icld_LVMAttribs->lmva_ColumnTitle[i] = AROS_CONST_STRPTR("<Unknown>");
                     break;
             }
         }
@@ -2358,11 +2325,8 @@ IPTR IconList__OM_NEW(struct IClass *CLASS, Object *obj, struct opSet *message)
 
     data->icld__Option_IconListMode   = (UBYTE)GetTagData(MUIA_IconList_IconListMode, 0, message->ops_AttrList);
     data->icld__Option_LabelTextMode   = (UBYTE)GetTagData(MUIA_IconList_LabelText_Mode, 0, message->ops_AttrList);
-    data->icld__Option_LabelTextMaxLen = (ULONG)GetTagData(MUIA_IconList_LabelText_MaxLineLen, ILC_ICONLABEL_MAXLINELEN_DEFAULT, message->ops_AttrList);
+    data->icld__Option_LabelTextMaxLen = label_limit(GetTagData(MUIA_IconList_LabelText_MaxLineLen, ILC_ICONLABEL_MAXLINELEN_DEFAULT, message->ops_AttrList));
     data->icld__Option_DragImageTransparent = (BOOL)GetTagData(MUIA_IconList_DragImageTransparent, FALSE, message->ops_AttrList);
-
-    if ( data->icld__Option_LabelTextMaxLen < ILC_ICONLABEL_SHORTEST )
-        data->icld__Option_LabelTextMaxLen = ILC_ICONLABEL_MAXLINELEN_DEFAULT;
 
     data->icld__Option_LastLabelTextMaxLen = data->icld__Option_LabelTextMaxLen;
 
@@ -2378,7 +2342,7 @@ IPTR IconList__OM_NEW(struct IClass *CLASS, Object *obj, struct opSet *message)
     data->icld_SortFlags    = MUIV_IconList_Sort_ByName;
     data->icld_DisplayFlags = ICONLIST_DISP_SHOWINFO;
 
-    __iconlist_UpdateLabels_hook.h_Entry = (HOOKFUNC)IconList__HookFunc_UpdateLabelsFunc;
+    __iconlist_UpdateLabels_hook.h_Entry = IconList__HookFunc_UpdateLabelsFunc;
 
     DoMethod
       (
@@ -2455,7 +2419,7 @@ IPTR IconList__OM_SET(struct IClass *CLASS, Object *obj, struct opSet *message)
 #if defined(DEBUG_ILC_ATTRIBS)
                 D(bug("[IconList] %s: MUIA_Virtgroup_Left %ld\n", __func__, tag->ti_Data));
 #endif
-                if (data->icld_ViewX != tag->ti_Data)
+                if (data->icld_ViewX != (SIPTR)tag->ti_Data)
                     data->icld_ViewX = tag->ti_Data;
                 break;
 
@@ -2463,7 +2427,7 @@ IPTR IconList__OM_SET(struct IClass *CLASS, Object *obj, struct opSet *message)
 #if defined(DEBUG_ILC_ATTRIBS)
                 D(bug("[IconList] %s: MUIA_Virtgroup_Top %ld\n", __func__, tag->ti_Data));
 #endif
-                if (data->icld_ViewY != tag->ti_Data)
+                if (data->icld_ViewY != (SIPTR)tag->ti_Data)
                     data->icld_ViewY = tag->ti_Data;
                 break;
 
@@ -2630,14 +2594,7 @@ IPTR IconList__OM_SET(struct IClass *CLASS, Object *obj, struct opSet *message)
 #if defined(DEBUG_ILC_ATTRIBS)
                 D(bug("[IconList] %s: MUIA_IconList_LabelText_MaxLineLen %d\n", __func__, tag->ti_Data));
 #endif
-                if (tag->ti_Data >= ILC_ICONLABEL_SHORTEST)
-                {
-                    data->icld__Option_LabelTextMaxLen = (ULONG)tag->ti_Data;
-                }
-                else
-                {
-                    data->icld__Option_LabelTextMaxLen = ILC_ICONLABEL_MAXLINELEN_DEFAULT;
-                }
+                data->icld__Option_LabelTextMaxLen = label_limit(tag->ti_Data);
                 break;
 
             case MUIA_IconList_LabelText_MultiLine:
@@ -3028,15 +2985,8 @@ D(bug("[IconList]: %s()\n", __func__));
         newleft = data->icld_ViewX;
         newtop = data->icld_ViewY;
 
-        if (newleft + _mwidth(obj) > data->icld_AreaWidth)
-            newleft = data->icld_AreaWidth - _mwidth(obj);
-        if (newleft < 0)
-            newleft = 0;
-
-        if (newtop + _mheight(obj) > data->icld_AreaHeight)
-            newtop = data->icld_AreaHeight - _mheight(obj);
-        if (newtop < 0)
-            newtop = 0;
+        newleft = clamp_view(newleft, data->icld_AreaWidth, _mwidth(obj));
+            newtop = clamp_view(newtop, data->icld_AreaHeight, _mheight(obj));
 
         if ((newleft != data->icld_ViewX) || (newtop != data->icld_ViewY))
         {
@@ -3328,7 +3278,7 @@ static void RenderListViewModeHeaderField(Object *obj, struct IconList_DATA *dat
 {
     IPTR                penFill, penText, penDark, penBright;
     struct Rectangle        rendRect;
-    STRPTR                text;
+    CONST_STRPTR text;
     struct TextExtent        te;
     ULONG                fit;
 
@@ -3411,7 +3361,7 @@ D(bug("[IconList]: %s(obj @ 0x%p)\n", __func__, obj));
         if (text && text[0])
         {
 
-            fit = TextFit(data->icld_BufferRastPort, text, strlen(text), &te, NULL, 1,
+            fit = TextFit(data->icld_BufferRastPort, text, strlen(AROS_CSTR(text)), &te, NULL, 1,
                            rendRect.MaxX - rendRect.MinX + 1,
                            rendRect.MaxY - rendRect.MinY + 1);
 
@@ -3534,7 +3484,7 @@ IPTR IconList__MUIM_Draw(struct IClass *CLASS, Object *obj, struct MUIP_Draw *me
     // If window size changes, only update needed areas
     if (data->update_oldwidth == 0) data->update_oldwidth = data->icld_ViewWidth;
     if (data->update_oldheight == 0) data->update_oldheight = data->icld_ViewHeight;
-    if ((data->update_oldwidth != data->icld_ViewWidth) || (data->update_oldheight != data->icld_ViewHeight))
+    if (((int64_t)data->update_oldwidth != data->icld_ViewWidth) || ((int64_t)data->update_oldheight != data->icld_ViewHeight))
     {
         if (data->icld_UpdateMode != UPDATE_SCROLL)
         {
@@ -3582,7 +3532,7 @@ IPTR IconList__MUIM_Draw(struct IClass *CLASS, Object *obj, struct MUIP_Draw *me
                 if (index == lastvis)
                     field_rect.MaxX += HEADERLINE_SPACING_RIGHT;
 
-                if ((IPTR)data->update_entry != index)
+                if ((SIPTR)data->update_entry != index)
                 {
                     field_rect.MinX += data->icld_LVMAttribs->lmva_ColumnWidth[index];
                     if (index == firstvis)
@@ -3594,7 +3544,7 @@ IPTR IconList__MUIM_Draw(struct IClass *CLASS, Object *obj, struct MUIP_Draw *me
 
             clip = MUI_AddClipping(muiRenderInfo(obj), _mleft(obj), _mtop(obj), _mright(obj) - _mleft(obj) + 1, data->icld_LVMAttribs->lmva_HeaderHeight);
 
-            if (data->icld_LVMAttribs->lmva_LastSelectedColumn == (IPTR)data->update_entry)
+            if (data->icld_LVMAttribs->lmva_LastSelectedColumn == (SIPTR)data->update_entry)
                 RenderListViewModeHeaderField(obj, data, &field_rect, (IPTR)data->update_entry, TRUE);
             else
                 RenderListViewModeHeaderField(obj, data, &field_rect, (IPTR)data->update_entry, FALSE);
@@ -4175,8 +4125,8 @@ IPTR IconList__MUIM_Draw(struct IClass *CLASS, Object *obj, struct MUIP_Draw *me
             {
                 if ((entry->ie_Flags & ICONENTRY_FLAG_VISIBLE) &&
                     (entry->ie_DiskObj) &&
-                    (entry->ie_IconX != NO_ICON_POSITION) &&
-                    (entry->ie_IconY != NO_ICON_POSITION))
+                    (entry->ie_IconX != ICON_POSITION_UNSET) &&
+                    (entry->ie_IconY != ICON_POSITION_UNSET))
                 {
                     struct Rectangle iconrect;
                     IconList_GetIconAreaRectangle(obj, data, entry, &iconrect);
@@ -4472,7 +4422,7 @@ IPTR IconList__MUIM_IconList_CreateEntry(struct IClass *CLASS, Object *obj, stru
     memset(entry->ie_TxtBuf_PROT, 0, 8);
 
     /*alloc filename*/
-    if ((entry->ie_IconNode.ln_Name = AllocPooled(data->icld_Pool, strlen(message->filename) + 1)) == NULL)
+    if (!(entry->ie_IconNode.ln_Name = entry_string(data->icld_Pool, message->filename)))
     {
         D(bug("[IconList] %s: Failed to Allocate Entry filename string Storage!\n", __func__));
         DoMethod(obj, MUIM_IconList_DestroyEntry, entry);
@@ -4480,7 +4430,7 @@ IPTR IconList__MUIM_IconList_CreateEntry(struct IClass *CLASS, Object *obj, stru
     }
 
     /*alloc entry label*/
-    if ((entry->ie_IconListEntry.label = AllocPooled(data->icld_Pool, strlen(message->label) + 1)) == NULL)
+    if (!(entry->ie_IconListEntry.label = entry_string(data->icld_Pool, message->label)))
     {
         D(bug("[IconList] %s: Failed to Allocate Entry label string Storage!\n", __func__));
         DoMethod(obj, MUIM_IconList_DestroyEntry, entry);
@@ -4496,7 +4446,7 @@ IPTR IconList__MUIM_IconList_CreateEntry(struct IClass *CLASS, Object *obj, stru
 
             if (entry->ie_FileInfoBlock->fib_DirEntryType > 0)
             {
-                strcpy(entry->ie_TxtBuf_SIZE, "Drawer");
+                memcpy(entry->ie_TxtBuf_SIZE, "Drawer", sizeof("Drawer"));
             }
             else
             {
@@ -4548,8 +4498,6 @@ IPTR IconList__MUIM_IconList_CreateEntry(struct IClass *CLASS, Object *obj, stru
         D(bug("[IconList] %s: Entry Type = %x\n", __func__, entry->ie_IconListEntry.type));
     }
 
-    strcpy(entry->ie_IconNode.ln_Name, message->filename);
-    strcpy(entry->ie_IconListEntry.label, message->label);
 
     entry->ie_IconListEntry.udata = message->udata;
 
@@ -4620,31 +4568,33 @@ IPTR IconList__MUIM_IconList_UpdateEntry(struct IClass *CLASS, Object *obj, stru
     }
 
     /* Update filename */
-    if (strcmp(message->entry->ie_IconNode.ln_Name, message->filename) != 0)
+    if (strcmp(message->entry->ie_IconNode.ln_Name, AROS_CSTR(message->filename)) != 0)
     {
         message->entry->ie_Flags |= ICONENTRY_FLAG_NEEDSUPDATE;
-        FreePooled(data->icld_Pool, message->entry->ie_IconNode.ln_Name, strlen(message->entry->ie_IconNode.ln_Name) + 1);
-        if ((message->entry->ie_IconNode.ln_Name = AllocPooled(data->icld_Pool, strlen(message->filename) + 1)) == NULL)
+        char *copy = entry_string(data->icld_Pool, message->filename);
+        if (!copy)
         {
             D(bug("[IconList] %s: Failed to Allocate Entry filename string Storage!\n", __func__));
             DoMethod(obj, MUIM_IconList_DestroyEntry, message->entry);
             return (IPTR)NULL;
         }
-        strcpy(message->entry->ie_IconNode.ln_Name, message->filename);
+        FreePooled(data->icld_Pool, message->entry->ie_IconNode.ln_Name, strlen(message->entry->ie_IconNode.ln_Name) + 1);
+        message->entry->ie_IconNode.ln_Name = copy;
     }
 
     /* Update entry label */
-    if (strcmp(message->entry->ie_IconListEntry.label, message->label) != 0)
+    if (strcmp(message->entry->ie_IconListEntry.label, AROS_CSTR(message->label)) != 0)
     {
         message->entry->ie_Flags |= ICONENTRY_FLAG_NEEDSUPDATE;
-        FreePooled(data->icld_Pool, message->entry->ie_IconListEntry.label, strlen(message->entry->ie_IconListEntry.label) + 1);
-        if ((message->entry->ie_IconListEntry.label = AllocPooled(data->icld_Pool, strlen(message->label) + 1)) == NULL)
+        char *copy = entry_string(data->icld_Pool, message->label);
+        if (!copy)
         {
             D(bug("[IconList] %s: Failed to Allocate Entry label string Storage!\n", __func__));
             DoMethod(obj, MUIM_IconList_DestroyEntry, message->entry);
             return (IPTR)NULL;
         }
-        strcpy(message->entry->ie_IconListEntry.label, message->label);
+        FreePooled(data->icld_Pool, message->entry->ie_IconListEntry.label, strlen(message->entry->ie_IconListEntry.label) + 1);
+        message->entry->ie_IconListEntry.label = copy;
         if (IconList__LabelFunc_CreateLabel(obj, data, message->entry) == (IPTR)NULL)
         {
             D(bug("[IconList] %s: Failed to create label\n", __func__));
@@ -4717,7 +4667,7 @@ IPTR IconList__MUIM_IconList_UpdateEntry(struct IClass *CLASS, Object *obj, stru
     }
 
     /* Override type if specified */
-    if ((message->type != 0) && (message->entry->ie_IconListEntry.type != message->type))
+    if ((message->type != 0) && (message->entry->ie_IconListEntry.type != (LONG)message->type))
     {
         message->entry->ie_Flags |= ICONENTRY_FLAG_NEEDSUPDATE;
         message->entry->ie_IconListEntry.type = message->type;
@@ -4750,7 +4700,7 @@ static void DoWheelMove(struct IClass *CLASS, Object *obj, LONG wheelx, LONG whe
         #  vertical wheel is used and one of the ALT keys is down.      */
 
     if ((wheely && !wheelx) &&
-       ((data->icld_AreaHeight <= _mheight(obj)) || (qual & (IEQUALIFIER_LALT | IEQUALIFIER_RALT)))) {
+       ((data->icld_AreaHeight <= (int64_t)_mheight(obj)) || (qual & (IEQUALIFIER_LALT | IEQUALIFIER_RALT)))) {
         wheelx = wheely; wheely = 0;
     }
 
@@ -4767,15 +4717,8 @@ static void DoWheelMove(struct IClass *CLASS, Object *obj, LONG wheelx, LONG whe
         newtop += wheely * 30;
     }
 
-    if (newleft + _mwidth(obj) > data->icld_AreaWidth)
-        newleft = data->icld_AreaWidth - _mwidth(obj);
-    if (newleft < 0)
-        newleft = 0;
-
-    if (newtop + _mheight(obj) > data->icld_AreaHeight)
-        newtop = data->icld_AreaHeight - _mheight(obj);
-    if (newtop < 0)
-        newtop = 0;
+    newleft = clamp_view(newleft, data->icld_AreaWidth, _mwidth(obj));
+        newtop = clamp_view(newtop, data->icld_AreaHeight, _mheight(obj));
 
     if (data->icld_LassoActive == TRUE) {
         /* update Lasso coordinates */
@@ -5037,7 +4980,7 @@ IPTR IconList__MUIM_HandleEvent(struct IClass *CLASS, Object *obj, struct MUIP_H
                     }
 
                     /* Remove the lasso if neccessary */
-                    if (!rawkey_handled)
+                    if (!rawkey_handled) {
                         if (!(((message->imsg->Code & ~ IECODE_UP_PREFIX) == RAWKEY_LSHIFT) ||
                             ((message->imsg->Qualifier & IEQUALIFIER_LSHIFT) && 
                                 (isMovementKeyEvent(message->imsg->Code))))) {
@@ -5058,6 +5001,7 @@ IPTR IconList__MUIM_HandleEvent(struct IClass *CLASS, Object *obj, struct MUIP_H
                                 SET(obj, MUIA_IconList_SelectionChanged, TRUE);
                             }
                         }
+                    }
 
                     if (rawkey_handled)
                     {
@@ -5074,8 +5018,8 @@ IPTR IconList__MUIM_HandleEvent(struct IClass *CLASS, Object *obj, struct MUIP_H
                     {
                         LONG new_ViewY = data->icld_ViewY;
                         struct IconEntry *start_entry = NULL, *active_entry = NULL, *entry_next = NULL;
-                        IPTR              start_X = 0, start_Y = 0, active_X = 0, active_Y = 0, next_X = 0, next_Y = 0;
-                        IPTR              x_diff = 0;
+                        int64_t              start_X = 0, start_Y = 0, active_X = 0, active_Y = 0, next_X = 0, next_Y = 0;
+                        int64_t              x_diff = 0;
 
 #if defined(DEBUG_ILC_KEYEVENTS)
                         D(bug("[IconList] %s: Processing key up event\n", __func__));
@@ -5180,8 +5124,7 @@ IPTR IconList__MUIM_HandleEvent(struct IClass *CLASS, Object *obj, struct MUIP_H
                                 if (data->icld_AreaHeight > data->icld_ViewHeight)
                                 {
                                     new_ViewY += data->icld_ViewHeight;
-                                    if (new_ViewY > (data->icld_AreaHeight - data->icld_ViewHeight))
-                                        new_ViewY = data->icld_AreaHeight - data->icld_ViewHeight;
+                                    new_ViewY = clamp_view(new_ViewY, data->icld_AreaHeight, data->icld_ViewHeight);
                                 }
 
                                 if (new_ViewY != data->icld_ViewY)
@@ -6362,11 +6305,8 @@ IPTR IconList__MUIM_HandleEvent(struct IClass *CLASS, Object *obj, struct MUIP_H
                             if (my >= _mheight(obj)) newtop += (my - _mheight(obj));
                                else if (my < 0) newtop += my;
 
-                            if (newleft + _mwidth(obj) > data->icld_AreaWidth) newleft = data->icld_AreaWidth - _mwidth(obj);
-                            if (newleft < 0) newleft = 0;
-
-                            if (newtop + _mheight(obj) > data->icld_AreaHeight) newtop = data->icld_AreaHeight - _mheight(obj);
-                            if (newtop < 0) newtop = 0;
+                            newleft = clamp_view(newleft, data->icld_AreaWidth, _mwidth(obj));
+                            newtop = clamp_view(newtop, data->icld_AreaHeight, _mheight(obj));
 
                             if ((newleft != data->icld_ViewX) || (newtop != data->icld_ViewY))
                             {
@@ -6397,11 +6337,8 @@ IPTR IconList__MUIM_HandleEvent(struct IClass *CLASS, Object *obj, struct MUIP_H
                     newleft = data->click_x - mx;
                     newtop = data->click_y - my;
 
-                    if (newleft + _mwidth(obj) > data->icld_AreaWidth) newleft = data->icld_AreaWidth - _mwidth(obj);
-                    if (newleft < 0) newleft = 0;
-
-                    if (newtop + _mheight(obj) > data->icld_AreaHeight) newtop = data->icld_AreaHeight - _mheight(obj);
-                    if (newtop < 0) newtop = 0;
+                    newleft = clamp_view(newleft, data->icld_AreaWidth, _mwidth(obj));
+                    newtop = clamp_view(newtop, data->icld_AreaHeight, _mheight(obj));
 
                     if ((newleft != data->icld_ViewX) || (newtop != data->icld_ViewY))
                     {
@@ -6461,7 +6398,7 @@ IPTR IconList__MUIM_IconList_NextIcon(struct IClass *CLASS, Object *obj, struct 
             node = (struct IconEntry *)GetHead(&data->icld_SelectionList);
             if (node != NULL)
             {
-                node = (struct IconEntry *)((IPTR)node - ((IPTR)&node->ie_SelectionNode - (IPTR)node));
+                node = selection_entry((struct Node *)node);
             }
         }
         else if (message->nextflag == MUIV_IconList_NextIcon_Visible)
@@ -6478,12 +6415,12 @@ IPTR IconList__MUIM_IconList_NextIcon(struct IClass *CLASS, Object *obj, struct 
     }
     else if ((IPTR)ent != (IPTR)MUIV_IconList_NextIcon_End)
     {
-        node = (struct IconEntry *)((IPTR)ent - ((IPTR)&node->ie_IconListEntry - (IPTR)node));
+        node = (struct IconEntry *)((UBYTE *)ent - offsetof(struct IconEntry, ie_IconListEntry));
         if (message->nextflag == MUIV_IconList_NextIcon_Selected)
         {
             node_successor = (IPTR)GetSucc(&node->ie_SelectionNode);
             if (node_successor != (IPTR)NULL)
-                node = (struct IconEntry *)((IPTR)node_successor - ((IPTR)&node->ie_SelectionNode - (IPTR)node));
+                node = selection_entry((struct Node *)node_successor);
             else
             {
                 D(bug("[IconList] %s: GetSucc() == NULL\n", __func__));
@@ -6545,7 +6482,7 @@ static void DrawIconOnDragImage(struct RastPort *rp, struct DiskObject *icon, LO
         { ICONCTRLA_GetARGBImageData2, (IPTR)&image2    },
         { ICONCTRLA_GetHeight, (IPTR)&height            },
         { ICONCTRLA_GetWidth, (IPTR)&width              },
-        { TAG_DONE,                                     }
+        { TAG_DONE, 0 }
     };
 
 
@@ -6606,7 +6543,7 @@ IPTR IconList__MUIM_CreateDragImage(struct IClass *CLASS, Object *obj, struct MU
 
         ForeachNode(&data->icld_SelectionList, node)
         {
-            entry = (struct IconEntry *)((IPTR)node - ((IPTR)&entry->ie_SelectionNode - (IPTR)entry));
+            entry = selection_entry(node);
             if ((entry->ie_Flags & ICONENTRY_FLAG_VISIBLE) && (entry->ie_Flags & ICONENTRY_FLAG_SELECTED))
             {
                 if ((data->icld_DisplayFlags & ICONLIST_DISP_MODELIST) != ICONLIST_DISP_MODELIST)
@@ -6616,14 +6553,14 @@ IPTR IconList__MUIM_CreateDragImage(struct IClass *CLASS, Object *obj, struct MU
 
                     if (data->icld__Option_IconListMode == ICON_LISTMODE_ROUGH)
                     {
-                        if ((entry->ie_IconX + entry->ie_AreaWidth) > img->width)   img->width = entry->ie_IconX + entry->ie_AreaWidth;
-                        if ((entry->ie_IconY + entry->ie_AreaHeight) > img->height) img->height = entry->ie_IconY + entry->ie_AreaHeight;
+                        if (((int64_t)entry->ie_IconX + entry->ie_AreaWidth) > img->width)   img->width = entry->ie_IconX + entry->ie_AreaWidth;
+                        if (((int64_t)entry->ie_IconY + entry->ie_AreaHeight) > img->height) img->height = entry->ie_IconY + entry->ie_AreaHeight;
                     }
 
                     if (data->icld__Option_IconListMode == ICON_LISTMODE_GRID)
                     {
-                        if ((entry->ie_IconX + data->icld_IconAreaLargestWidth) > img->width)   img->width = entry->ie_IconX + data->icld_IconAreaLargestWidth;
-                        if ((entry->ie_IconY + data->icld_IconAreaLargestHeight) > img->height) img->height = entry->ie_IconY + data->icld_IconAreaLargestHeight;
+                        if (((int64_t)entry->ie_IconX + data->icld_IconAreaLargestWidth) > img->width)   img->width = entry->ie_IconX + data->icld_IconAreaLargestWidth;
+                        if (((int64_t)entry->ie_IconY + data->icld_IconAreaLargestHeight) > img->height) img->height = entry->ie_IconY + data->icld_IconAreaLargestHeight;
                     }
                 }
                 else
@@ -6690,7 +6627,7 @@ IPTR IconList__MUIM_CreateDragImage(struct IClass *CLASS, Object *obj, struct MU
 #if defined(CREATE_FULL_DRAGIMAGE)
             ForeachNode(&data->icld_SelectionList, node)
             {
-                entry = (struct IconEntry *)((IPTR)node - ((IPTR)&entry->ie_SelectionNode - (IPTR)entry));
+                entry = selection_entry(node);
                 if ((entry->ie_Flags & ICONENTRY_FLAG_VISIBLE) && (entry->ie_Flags & ICONENTRY_FLAG_SELECTED))
                 {
                     if ((data->icld_DisplayFlags & ICONLIST_DISP_MODELIST) == ICONLIST_DISP_MODELIST)
@@ -6814,6 +6751,20 @@ IPTR IconList__MUIM_DragQuery(struct IClass *CLASS, Object *obj, struct MUIP_Dra
 }
 ///
 
+static void free_drop_event(struct IconList_Drop_Event *event)
+{
+    if (!event)
+        return;
+    struct IconList_Drop_SourceEntry *source;
+    while ((source = (struct IconList_Drop_SourceEntry *)RemTail(&event->drop_SourceList)))
+    {
+        FreeVec(source->dropse_Node.ln_Name);
+        FreeMem(source, sizeof(*source));
+    }
+    FreeVec(event->drop_TargetPath);
+    FreeMem(event, sizeof(*event));
+}
+
 ///MUIM_DragDrop()
 /**************************************************************************
 MUIM_DragDrop
@@ -6828,21 +6779,9 @@ IPTR IconList__MUIM_DragDrop(struct IClass *CLASS, Object *obj, struct MUIP_Drag
 
     struct IconList_Entry *entry    = (APTR)(IPTR)MUIV_IconList_NextIcon_Start;
 
-    if (data->icld_DragDropEvent)
-    {
-        struct IconList_Drop_SourceEntry *clean_node;
-#if defined(DEBUG_ILC_ICONDRAGDROP)
-        D(bug("[IconList] %s: Cleaning existing IconList_Drop_Event @ %p\n", __func__, data->icld_DragDropEvent));
-#endif
-        while ((clean_node = (struct IconList_Drop_SourceEntry *)RemTail(&data->icld_DragDropEvent->drop_SourceList)) != NULL)
-        {
-            FreeVec(clean_node->dropse_Node.ln_Name);
-            FreeMem(clean_node, sizeof(struct IconList_Drop_SourceEntry));
-        }
-        FreeVec(data->icld_DragDropEvent->drop_TargetPath);
-        FreeMem(data->icld_DragDropEvent, sizeof(struct IconList_Drop_Event));
-        data->icld_DragDropEvent = NULL;
-    }
+    struct IconList_Drop_Event *dragDropEvent = NULL;
+    free_drop_event(data->icld_DragDropEvent);
+    data->icld_DragDropEvent = NULL;
 
     /* SANITY CHECK: Get first selected entry from SOURCE iconlist */
     DoMethod(message->obj, MUIM_IconList_NextIcon, MUIV_IconList_NextIcon_Selected, (IPTR)&entry);
@@ -6857,7 +6796,6 @@ IPTR IconList__MUIM_DragDrop(struct IClass *CLASS, Object *obj, struct MUIP_Drag
         struct IconEntry                *node = NULL;
         struct IconEntry                *drop_target_node = NULL;
         STRPTR                          directory_path = NULL;
-        struct IconList_Drop_Event      *dragDropEvent = NULL;
 
         GET(obj, MUIA_IconDrawerList_Drawer, &directory_path);
 
@@ -6896,7 +6834,7 @@ IPTR IconList__MUIM_DragDrop(struct IClass *CLASS, Object *obj, struct MUIP_Drag
             {
                 if (node->ie_Flags & ICONENTRY_FLAG_VISIBLE)
                 {
-                    ULONG rowTop = _mtop(obj) + (rowCount * data->icld_LVMAttribs->lmva_RowHeight);
+                    int64_t rowTop = (int64_t) _mtop(obj) + (rowCount * data->icld_LVMAttribs->lmva_RowHeight);
                     rowTop += data->icld_LVMAttribs->lmva_HeaderHeight;
 
                     if (((message->x > _mleft(obj)) && (message->x < _mright(obj)))
@@ -6959,27 +6897,23 @@ IPTR IconList__MUIM_DragDrop(struct IClass *CLASS, Object *obj, struct MUIP_Drag
             {
                 if (directory_path)
                 {
-                    int fulllen = strlen(directory_path) + strlen(drop_target_node->ie_IconListEntry.label) + 2;
-
-                    if ((dragDropEvent->drop_TargetPath = AllocVec(fulllen, MEMF_CLEAR)) == NULL)
-                    {
-                        bug("[IconList] %s: Failed to allocate IconList_Drop_Event->drop_TargetPath Storage!\n", __func__);
+                    dragDropEvent->drop_TargetPath = AROS_STRPTR_BUFFER(
+                        drop_path(AROS_CSTR(directory_path), drop_target_node->ie_IconListEntry.label));
+                    if (!dragDropEvent->drop_TargetPath)
                         goto dragdropdone;
-                    }
-                    strcpy(dragDropEvent->drop_TargetPath, directory_path);
-                    AddPart(dragDropEvent->drop_TargetPath, drop_target_node->ie_IconListEntry.label, fulllen);
                 }
                 else
                     goto dragdropdone;
             }
             else
             {
-                if ((dragDropEvent->drop_TargetPath = AllocVec(strlen(drop_target_node->ie_IconListEntry.label) + 1, MEMF_CLEAR)) == NULL)
+                dragDropEvent->drop_TargetPath = AROS_STRPTR_BUFFER(
+                    drop_path(drop_target_node->ie_IconListEntry.label, NULL));
+                if (!dragDropEvent->drop_TargetPath)
                 {
                     bug("[IconList] %s: Failed to allocate IconList_Drop_Event->drop_TargetPath Storage!\n", __func__);
                     goto dragdropdone;
                 }
-                strcpy(dragDropEvent->drop_TargetPath, drop_target_node->ie_IconListEntry.label);
             }
 
 #if defined(DEBUG_ILC_ICONDRAGDROP)
@@ -7001,11 +6935,8 @@ IPTR IconList__MUIM_DragDrop(struct IClass *CLASS, Object *obj, struct MUIP_Drag
                 D(bug("[IconList] %s: drop entry: Icons dropped in window '%s'\n", __func__, directory_path));
 #endif
                 /* copy path */
-                if ((dragDropEvent->drop_TargetPath = AllocVec(strlen(directory_path) + 1, MEMF_CLEAR)) != NULL)
-                {
-                    strcpy(dragDropEvent->drop_TargetPath, directory_path);
-                }
-                else
+                dragDropEvent->drop_TargetPath = AROS_STRPTR_BUFFER(drop_path(AROS_CSTR(directory_path), NULL));
+                if (!dragDropEvent->drop_TargetPath)
                 {
 #if defined(DEBUG_ILC_ICONDRAGDROP)
                     D(bug("[IconList] %s: Failed to allocate IconList_Drop_Event->drop_TargetPath Storage!\n", __func__));
@@ -7067,10 +6998,11 @@ IPTR IconList__MUIM_DragDrop(struct IClass *CLASS, Object *obj, struct MUIP_Drag
                 {
                     struct IconList_Drop_SourceEntry *sourceEntry = NULL;
                     sourceEntry = AllocMem(sizeof(struct IconList_Drop_SourceEntry), MEMF_CLEAR);
+                    if (!sourceEntry)
+                        goto dragdropdone;
                     if ((entry->type != ST_ROOT) && (entry->type != ST_SOFTLINK))
                     {
-                        int fulllen = 0;
-                        char *path = NULL;
+                        const char *path = NULL;
 
                         GET(message->obj, MUIA_IconDrawerList_Drawer, &path);
                         /* Properly expand the location in case it uses devices rather than volumes */
@@ -7081,20 +7013,14 @@ IPTR IconList__MUIM_DragDrop(struct IClass *CLASS, Object *obj, struct MUIP_Drag
                             {
                                 if (NameFromLock(tmp_dirlock, tmp_dirbuff, 256))
                                 {
-                                    path = tmp_dirbuff;
+                                    path = AROS_CSTR(tmp_dirbuff);
                                 }
                                 UnLock(tmp_dirlock);
                             }
 
-                            if (strcasecmp(dragDropEvent->drop_TargetPath, path) != 0)
+                            if (strcasecmp(AROS_CSTR(dragDropEvent->drop_TargetPath), path) != 0)
                             {
-                                fulllen = strlen(path) + strlen(entry->ile_IconEntry->ie_IconNode.ln_Name) + 2;
-                                sourceEntry->dropse_Node.ln_Name = AllocVec(fulllen, MEMF_CLEAR);
-                                if (sourceEntry->dropse_Node.ln_Name != NULL)
-                                {
-                                    strcpy(sourceEntry->dropse_Node.ln_Name, path);
-                                    AddPart(sourceEntry->dropse_Node.ln_Name, entry->label, fulllen);
-                                }
+                                sourceEntry->dropse_Node.ln_Name = drop_path(path, entry->label);
 #if defined(DEBUG_ILC_ICONDRAGDROP)
                                 D(bug("[IconList] %s: Source Entry (Full Path) = '%s'\n", __func__, sourceEntry->dropse_Node.ln_Name));
 #endif
@@ -7103,15 +7029,13 @@ IPTR IconList__MUIM_DragDrop(struct IClass *CLASS, Object *obj, struct MUIP_Drag
                     }
                     else
                     {
-                        sourceEntry->dropse_Node.ln_Name = AllocVec(strlen(entry->label) + 1, MEMF_CLEAR);
-                        if (sourceEntry->dropse_Node.ln_Name != NULL)
-                            strcpy(sourceEntry->dropse_Node.ln_Name, entry->label);
+                        sourceEntry->dropse_Node.ln_Name = drop_path(entry->label, NULL);
 #if defined(DEBUG_ILC_ICONDRAGDROP)
                         D(bug("[IconList] %s: Source Entry = '%s'\n", __func__, sourceEntry->dropse_Node.ln_Name));
 #endif
                     }
                     
-                    if ((sourceEntry->dropse_Node.ln_Name != NULL) && (strcasecmp(dragDropEvent->drop_TargetPath, sourceEntry->dropse_Node.ln_Name) != 0))
+                    if ((sourceEntry->dropse_Node.ln_Name != NULL) && (strcasecmp(AROS_CSTR(dragDropEvent->drop_TargetPath), sourceEntry->dropse_Node.ln_Name) != 0))
                     {
                         copycount += 1;
                         AddTail(&dragDropEvent->drop_SourceList, &sourceEntry->dropse_Node);
@@ -7134,12 +7058,8 @@ IPTR IconList__MUIM_DragDrop(struct IClass *CLASS, Object *obj, struct MUIP_Drag
                 D(bug("[IconList] %s: Causing DROP notification..\n", __func__));
 #endif
                 SET(obj, MUIA_IconList_IconsDropped, (IPTR)dragDropEvent);
+                dragDropEvent = NULL;
                 DoMethod(obj, MUIM_IconList_CoordsSort);
-            }
-            else
-            {
-                FreeVec(dragDropEvent->drop_TargetPath);
-                FreeMem(dragDropEvent, sizeof(struct IconList_Drop_Event));
             }
         }
     }
@@ -7152,6 +7072,7 @@ IPTR IconList__MUIM_DragDrop(struct IClass *CLASS, Object *obj, struct MUIP_Drag
     }
     
 dragdropdone:
+    free_drop_event(dragDropEvent);
     return DoSuperMethodA(CLASS, obj, (Msg)message);
 }
 ///
@@ -7175,7 +7096,7 @@ IPTR IconList__MUIM_IconList_UnselectAll(struct IClass *CLASS, Object *obj, Msg 
 
     ForeachNodeSafe(&data->icld_SelectionList, node, next_node)
     {
-        struct IconEntry    *entry = (struct IconEntry *)((IPTR)node - ((IPTR)&entry->ie_SelectionNode - (IPTR)entry));
+        struct IconEntry    *entry = selection_entry(node);
         BOOL                update_entry = FALSE;
 
         if (entry->ie_Flags & ICONENTRY_FLAG_VISIBLE)
@@ -7428,7 +7349,7 @@ IPTR IconList__MUIM_IconList_Sort(struct IClass *CLASS, Object *obj, struct MUIP
             if(entry->ie_IconHeight > data->icld_IconLargestHeight) data->icld_IconLargestHeight = entry->ie_IconHeight;
             if((entry->ie_AreaHeight - entry->ie_IconHeight) > data->icld_LabelLargestHeight) data->icld_LabelLargestHeight = entry->ie_AreaHeight - entry->ie_IconHeight;
 
-            if (((data->icld_SortFlags & MUIV_IconList_Sort_AutoSort) == 0) && (entry->ie_ProvidedIconX == NO_ICON_POSITION))
+            if (((data->icld_SortFlags & MUIV_IconList_Sort_AutoSort) == 0) && (entry->ie_ProvidedIconX == ICON_POSITION_UNSET))
                 AddTail((struct List*)&list_VisibleIcons, (struct Node *)&entry->ie_IconNode);
             else
                 AddHead((struct List*)&list_VisibleIcons, (struct Node *)&entry->ie_IconNode);
@@ -7503,7 +7424,7 @@ IPTR IconList__MUIM_IconList_Sort(struct IClass *CLASS, Object *obj, struct MUIP
             
                     if ((data->icld_SortFlags & MUIV_IconList_Sort_AutoSort) == 0)
                     {
-                        if ((entry->ie_ProvidedIconX != NO_ICON_POSITION) &&  (entry->ie_ProvidedIconY != NO_ICON_POSITION))
+                        if ((entry->ie_ProvidedIconX != ICON_POSITION_UNSET) &&  (entry->ie_ProvidedIconY != ICON_POSITION_UNSET))
                         {
                             i = 1;
                         }
@@ -7654,12 +7575,12 @@ D(bug("[IconList]: %s()\n", __func__));
         viewmoved = TRUE;
         if (message->entry->ie_IconX < data->icld_ViewX)
             data->icld_ViewX = message->entry->ie_IconX;
-        else if (message->entry->ie_IconX > (data->icld_ViewX + data->icld_AreaWidth))
+        else if (message->entry->ie_IconX > ((int64_t)data->icld_ViewX + data->icld_AreaWidth))
             data->icld_ViewX = (message->entry->ie_IconX + message->entry->ie_AreaWidth) - data->icld_AreaWidth;
 
         if (message->entry->ie_IconY < data->icld_ViewY)
-            data->icld_ViewY = message->entry->ie_IconX;
-        else if (message->entry->ie_IconY > (data->icld_ViewY + data->icld_AreaHeight))
+            data->icld_ViewY = message->entry->ie_IconY;
+        else if (message->entry->ie_IconY > ((int64_t)data->icld_ViewY + data->icld_AreaHeight))
             data->icld_ViewY = (message->entry->ie_IconY + message->entry->ie_AreaHeight) - data->icld_AreaHeight;
     }
 
