@@ -73,7 +73,7 @@ gm200_pmu_nofw(struct nvkm_pmu *pmu, int ver, const struct nvkm_pmu_fwif *fwif)
 
 static const struct nvkm_pmu_fwif
 gm200_pmu_fwif[] = {
-	{ -1, gm200_pmu_nofw, &gm200_pmu },
+	{ -1, gm200_pmu_nofw, &gm200_pmu, .acr = NULL },
 	{}
 };
 

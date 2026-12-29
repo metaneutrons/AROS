@@ -227,7 +227,7 @@ static int si_ih_wait_for_idle(struct amdgpu_ip_block *ip_block)
 	unsigned i;
 	struct amdgpu_device *adev = ip_block->adev;
 
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		if (si_ih_is_idle(ip_block))
 			return 0;
 		udelay(1);

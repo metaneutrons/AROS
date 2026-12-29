@@ -276,7 +276,7 @@ gk104_grctx_init_icmd_0[] = {
 
 const struct gf100_gr_pack
 gk104_grctx_pack_icmd[] = {
-	{ gk104_grctx_init_icmd_0 },
+	{ gk104_grctx_init_icmd_0, .type = 0 },
 	{}
 };
 
@@ -701,17 +701,17 @@ gk104_grctx_init_be_0[] = {
 
 const struct gf100_gr_pack
 gk104_grctx_pack_hub[] = {
-	{ gf100_grctx_init_main_0 },
-	{ gk104_grctx_init_fe_0 },
-	{ gf100_grctx_init_pri_0 },
-	{ gk104_grctx_init_memfmt_0 },
-	{ gk104_grctx_init_ds_0 },
-	{ gk104_grctx_init_cwd_0 },
-	{ gk104_grctx_init_pd_0 },
-	{ gk104_grctx_init_sked_0 },
-	{ gf100_grctx_init_rstr2d_0 },
-	{ gk104_grctx_init_scc_0 },
-	{ gk104_grctx_init_be_0 },
+	{ gf100_grctx_init_main_0, .type = 0 },
+	{ gk104_grctx_init_fe_0, .type = 0 },
+	{ gf100_grctx_init_pri_0, .type = 0 },
+	{ gk104_grctx_init_memfmt_0, .type = 0 },
+	{ gk104_grctx_init_ds_0, .type = 0 },
+	{ gk104_grctx_init_cwd_0, .type = 0 },
+	{ gk104_grctx_init_pd_0, .type = 0 },
+	{ gk104_grctx_init_sked_0, .type = 0 },
+	{ gf100_grctx_init_rstr2d_0, .type = 0 },
+	{ gk104_grctx_init_scc_0, .type = 0 },
+	{ gk104_grctx_init_be_0, .type = 0 },
 	{}
 };
 
@@ -741,19 +741,19 @@ gk104_grctx_init_gpm_0[] = {
 
 static const struct gf100_gr_pack
 gk104_grctx_pack_gpc_0[] = {
-	{ gf100_grctx_init_gpc_unk_0 },
-	{ gf119_grctx_init_prop_0 },
-	{ gf119_grctx_init_gpc_unk_1 },
-	{ gk104_grctx_init_setup_0 },
-	{ gf100_grctx_init_zcull_0 },
+	{ gf100_grctx_init_gpc_unk_0, .type = 0 },
+	{ gf119_grctx_init_prop_0, .type = 0 },
+	{ gf119_grctx_init_gpc_unk_1, .type = 0 },
+	{ gk104_grctx_init_setup_0, .type = 0 },
+	{ gf100_grctx_init_zcull_0, .type = 0 },
 	{}
 };
 
 static const struct gf100_gr_pack
 gk104_grctx_pack_gpc_1[] = {
-	{ gf119_grctx_init_crstr_0 },
-	{ gk104_grctx_init_gpm_0 },
-	{ gf100_grctx_init_gcc_0 },
+	{ gf119_grctx_init_crstr_0, .type = 0 },
+	{ gk104_grctx_init_gpm_0, .type = 0 },
+	{ gf100_grctx_init_gcc_0, .type = 0 },
 	{}
 };
 
@@ -811,11 +811,11 @@ gk104_grctx_init_sm_0[] = {
 
 const struct gf100_gr_pack
 gk104_grctx_pack_tpc[] = {
-	{ gf117_grctx_init_pe_0 },
-	{ gk104_grctx_init_tex_0 },
-	{ gk104_grctx_init_mpc_0 },
-	{ gk104_grctx_init_l1c_0 },
-	{ gk104_grctx_init_sm_0 },
+	{ gf117_grctx_init_pe_0, .type = 0 },
+	{ gk104_grctx_init_tex_0, .type = 0 },
+	{ gk104_grctx_init_mpc_0, .type = 0 },
+	{ gk104_grctx_init_l1c_0, .type = 0 },
+	{ gk104_grctx_init_sm_0, .type = 0 },
 	{}
 };
 
@@ -835,9 +835,9 @@ gk104_grctx_init_cbm_0[] = {
 
 const struct gf100_gr_pack
 gk104_grctx_pack_ppc[] = {
-	{ gk104_grctx_init_pes_0 },
-	{ gk104_grctx_init_cbm_0 },
-	{ gf117_grctx_init_wwdx_0 },
+	{ gk104_grctx_init_pes_0, .type = 0 },
+	{ gk104_grctx_init_cbm_0, .type = 0 },
+	{ gf117_grctx_init_wwdx_0, .type = 0 },
 	{}
 };
 

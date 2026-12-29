@@ -37,7 +37,7 @@ nvkm_falcon_v1_load_imem(struct nvkm_falcon *falcon, void *data, u32 start,
 
 	reg = start | BIT(24) | (secure ? BIT(28) : 0);
 	nvkm_falcon_wr32(falcon, 0x180 + (port * 16), reg);
-	for (i = 0; i < size / 4; i++) {
+	for (i = 0; (unsigned)i < size / 4; i++) {
 		/* write new tag every 256B */
 		if ((i & 0x3f) == 0)
 			nvkm_falcon_wr32(falcon, 0x188 + (port * 16), tag++);
@@ -74,7 +74,7 @@ nvkm_falcon_v1_load_dmem(struct nvkm_falcon *falcon, void *data, u32 start,
 	size -= rem;
 
 	nvkm_falcon_wr32(falcon, 0x1c0 + (port * 8), start | (0x1 << 24));
-	for (i = 0; i < size / 4; i++)
+	for (i = 0; (unsigned)i < size / 4; i++)
 		nvkm_falcon_wr32(falcon, 0x1c4 + (port * 8), ((u32 *)data)[i]);
 
 	/*

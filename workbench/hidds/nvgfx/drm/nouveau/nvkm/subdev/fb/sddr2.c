@@ -46,7 +46,7 @@ ramddr2_cl[] = {
 	{ 2, 2 }, { 3, 3 }, { 4, 4 }, { 5, 5 }, { 6, 6 },
 	/* The following are available in some, but not all DDR2 docs */
 	{ 7, 7 },
-	{ -1 }
+	{ -1, .enc = 0 }
 };
 
 static const struct ramxlat
@@ -54,7 +54,7 @@ ramddr2_wr[] = {
 	{ 2, 1 }, { 3, 2 }, { 4, 3 }, { 5, 4 }, { 6, 5 },
 	/* The following are available in some, but not all DDR2 docs */
 	{ 7, 6 },
-	{ -1 }
+	{ -1, .enc = 0 }
 };
 
 int

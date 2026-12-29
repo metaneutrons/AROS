@@ -176,7 +176,7 @@ r570_gr_get_ctxbufs_info(struct r535_gr *gr)
 	if (WARN_ON(IS_ERR(info)))
 		return PTR_ERR(info);
 
-	for (int i = 0; i < ARRAY_SIZE(info->engineContextBuffersInfo[0].engine); i++)
+	for (size_t i = 0; i < ARRAY_SIZE(info->engineContextBuffersInfo[0].engine); i++)
 		r535_gr_get_ctxbuf_info(gr, i, &info->engineContextBuffersInfo[0].engine[i]);
 
 	nvkm_gsp_rm_ctrl_done(&gsp->internal.device.subdevice, info);

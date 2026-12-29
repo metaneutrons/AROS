@@ -941,7 +941,7 @@ static void dcn10_resource_destruct(struct dcn10_resource_pool *pool)
 		}
 	}
 
-	for (i = 0; i < pool->base.res_cap->num_ddc; i++) {
+	for (i = 0; i < (unsigned int)(pool->base.res_cap->num_ddc); i++) {
 		if (pool->base.engines[i] != NULL)
 			dce110_engine_destroy(&pool->base.engines[i]);
 		kfree(pool->base.hw_i2cs[i]);
@@ -1144,7 +1144,7 @@ static enum dc_status dcn10_validate_plane(const struct dc_plane_state *plane_st
 {
 	if (plane_state->format >= SURFACE_PIXEL_FORMAT_VIDEO_BEGIN
 			&& caps->max_video_width != 0
-			&& plane_state->src_rect.width > caps->max_video_width)
+			&& (unsigned int)(plane_state->src_rect.width) > caps->max_video_width)
 		return DC_FAIL_SURFACE_VALIDATE;
 
 	return DC_OK;
@@ -1233,7 +1233,7 @@ struct stream_encoder *dcn10_find_first_free_match_stream_enc_for_link(
 	int j = -1;
 	struct dc_link *link = stream->link;
 
-	for (i = 0; i < pool->stream_enc_count; i++) {
+	for (i = 0; (unsigned int)i < pool->stream_enc_count; i++) {
 		if (!res_ctx->is_stream_enc_acquired[i] &&
 				pool->stream_enc[i]) {
 			/* Store first available for MST second display
@@ -1301,7 +1301,7 @@ static bool verify_clock_values(struct dm_pp_clock_levels_with_voltage *clks)
 	if (clks->num_levels == 0)
 		return false;
 
-	for (i = 0; i < clks->num_levels; i++)
+	for (i = 0; (unsigned int)i < clks->num_levels; i++)
 		/* Ensure that the result is sane */
 		if (clks->data[i].clocks_in_khz == 0)
 			return false;
@@ -1434,7 +1434,7 @@ static bool dcn10_resource_construct(
 				/* todo: not reuse phy_pll registers */
 				&clk_src_regs[0], true);
 
-	for (i = 0; i < pool->base.clk_src_count; i++) {
+	for (i = 0; (unsigned int)i < pool->base.clk_src_count; i++) {
 		if (pool->base.clock_sources[i] == NULL) {
 			dm_error("DC: failed to create clock sources!\n");
 			BREAK_TO_DEBUGGER();
@@ -1557,7 +1557,7 @@ static bool dcn10_resource_construct(
 	/* index to valid pipe resource  */
 	j = 0;
 	/* mem input -> ipp -> dpp -> opp -> TG */
-	for (i = 0; i < pool->base.pipe_count; i++) {
+	for (i = 0; (unsigned int)i < pool->base.pipe_count; i++) {
 		/* if pipe is disabled, skip instance of HW pipe,
 		 * i.e, skip ASIC register instance
 		 */
@@ -1657,7 +1657,7 @@ static bool dcn10_resource_construct(
 	dcn10_hw_sequencer_construct(dc);
 	dc->caps.max_planes =  pool->base.pipe_count;
 
-	for (i = 0; i < dc->caps.max_planes; ++i)
+	for (i = 0; (unsigned int)i < dc->caps.max_planes; ++i)
 		dc->caps.planes[i] = plane_cap;
 
 	dc->cap_funcs = cap_funcs;

@@ -201,7 +201,7 @@ static void cik_sdma_ring_insert_nop(struct amdgpu_ring *ring, uint32_t count)
 	struct amdgpu_sdma_instance *sdma = amdgpu_sdma_get_instance_from_ring(ring);
 	int i;
 
-	for (i = 0; i < count; i++)
+	for (i = 0; (unsigned int)i < count; i++)
 		if (sdma && sdma->burst_nop && (i == 0))
 			amdgpu_ring_write(ring, ring->funcs->nop |
 					  SDMA_NOP_COUNT(count - 1));
@@ -548,7 +548,7 @@ static int cik_sdma_load_microcode(struct amdgpu_device *adev)
 		fw_data = (const __le32 *)
 			(adev->sdma.instance[i].fw->data + le32_to_cpu(hdr->header.ucode_array_offset_bytes));
 		WREG32(mmSDMA0_UCODE_ADDR + sdma_offsets[i], 0);
-		for (j = 0; j < fw_size; j++)
+		for (j = 0; (unsigned int)j < fw_size; j++)
 			WREG32(mmSDMA0_UCODE_DATA + sdma_offsets[i], le32_to_cpup(fw_data++));
 		WREG32(mmSDMA0_UCODE_ADDR + sdma_offsets[i], adev->sdma.instance[i].fw_version);
 	}
@@ -625,14 +625,14 @@ static int cik_sdma_ring_test_ring(struct amdgpu_ring *ring)
 	amdgpu_ring_write(ring, 0xDEADBEEF);
 	amdgpu_ring_commit(ring);
 
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		tmp = le32_to_cpu(adev->wb.wb[index]);
 		if (tmp == 0xDEADBEEF)
 			break;
 		udelay(1);
 	}
 
-	if (i >= adev->usec_timeout)
+	if (i >= (unsigned int)adev->usec_timeout)
 		r = -ETIMEDOUT;
 
 error_free_wb:
@@ -802,7 +802,7 @@ static void cik_sdma_ring_pad_ib(struct amdgpu_ring *ring, struct amdgpu_ib *ib)
 	int i;
 
 	pad_count = (-ib->length_dw) & 7;
-	for (i = 0; i < pad_count; i++)
+	for (i = 0; (unsigned int)i < pad_count; i++)
 		if (sdma && sdma->burst_nop && (i == 0))
 			ib->ptr[ib->length_dw++] =
 					SDMA_PACKET(SDMA_OPCODE_NOP, 0, 0) |
@@ -1036,7 +1036,7 @@ static int cik_sdma_wait_for_idle(struct amdgpu_ip_block *ip_block)
 	unsigned i;
 	struct amdgpu_device *adev = ip_block->adev;
 
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		if (cik_sdma_is_idle(ip_block))
 			return 0;
 		udelay(1);
@@ -1350,7 +1350,7 @@ static void cik_sdma_set_vm_pte_funcs(struct amdgpu_device *adev)
 	unsigned i;
 
 	adev->vm_manager.vm_pte_funcs = &cik_sdma_vm_pte_funcs;
-	for (i = 0; i < adev->sdma.num_instances; i++) {
+	for (i = 0; i < (unsigned int)(adev->sdma.num_instances); i++) {
 		adev->vm_manager.vm_pte_scheds[i] =
 			&adev->sdma.instance[i].ring.sched;
 	}

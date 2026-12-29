@@ -129,7 +129,7 @@ flcn_acr_desc_dump(struct nvkm_subdev *subdev, struct flcn_acr_desc *hdr)
 	nvkm_debug(subdev, "\tnoRegions    : %d\n",
 		   hdr->regions.no_regions);
 
-	for (i = 0; i < ARRAY_SIZE(hdr->regions.region_props); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(hdr->regions.region_props); i++) {
 		nvkm_debug(subdev, "\tregion[%d]    :\n", i);
 		nvkm_debug(subdev, "\t  startAddr  : 0x%x\n",
 			   hdr->regions.region_props[i].start_addr);
@@ -148,7 +148,7 @@ flcn_acr_desc_dump(struct nvkm_subdev *subdev, struct flcn_acr_desc *hdr)
 	nvkm_debug(subdev, "\tucodeBlobSize: %d\n",
 		   hdr->ucode_blob_size);
 	nvkm_debug(subdev, "\tucodeBlobBase: 0x%llx\n",
-		   hdr->ucode_blob_base);
+		   (unsigned long long)hdr->ucode_blob_base);
 	nvkm_debug(subdev, "\tvprEnabled   : %d\n",
 		   hdr->vpr_desc.vpr_enabled);
 	nvkm_debug(subdev, "\tvprStart     : 0x%x\n",
@@ -172,7 +172,7 @@ flcn_acr_desc_v1_dump(struct nvkm_subdev *subdev, struct flcn_acr_desc_v1 *hdr)
 	nvkm_debug(subdev, "\tnoRegions           : %d\n",
 		   hdr->regions.no_regions);
 
-	for (i = 0; i < ARRAY_SIZE(hdr->regions.region_props); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(hdr->regions.region_props); i++) {
 		nvkm_debug(subdev, "\tregion[%d]           :\n", i);
 		nvkm_debug(subdev, "\t  startAddr         : 0x%x\n",
 			   hdr->regions.region_props[i].start_addr);
@@ -193,7 +193,7 @@ flcn_acr_desc_v1_dump(struct nvkm_subdev *subdev, struct flcn_acr_desc_v1 *hdr)
 	nvkm_debug(subdev, "\tucodeBlobSize       : %d\n",
 		   hdr->ucode_blob_size);
 	nvkm_debug(subdev, "\tucodeBlobBase       : 0x%llx\n",
-		   hdr->ucode_blob_base);
+		   (unsigned long long)hdr->ucode_blob_base);
 	nvkm_debug(subdev, "\tvprEnabled          : %d\n",
 		   hdr->vpr_desc.vpr_enabled);
 	nvkm_debug(subdev, "\tvprStart            : 0x%x\n",

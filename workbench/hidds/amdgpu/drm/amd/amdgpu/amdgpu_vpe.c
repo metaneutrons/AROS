@@ -486,7 +486,7 @@ static void vpe_ring_insert_nop(struct amdgpu_ring *ring, uint32_t count)
 {
 	int i;
 
-	for (i = 0; i < count; i++)
+	for (i = 0; (unsigned int)i < count; i++)
 		if (i == 0)
 			amdgpu_ring_write(ring, ring->funcs->nop |
 				VPE_CMD_NOP_HEADER_COUNT(count - 1));
@@ -762,7 +762,7 @@ static void vpe_ring_set_wptr(struct amdgpu_ring *ring)
 	} else {
 		int i;
 
-		for (i = 0; i < vpe->num_instances; i++) {
+		for (i = 0; (unsigned int)i < vpe->num_instances; i++) {
 			dev_dbg(adev->dev, "Not using doorbell, \
 				regVPEC_QUEUE0_RB_WPTR == 0x%08x, \
 				regVPEC_QUEUE0_RB_WPTR_HI == 0x%08x\n",
@@ -805,7 +805,7 @@ static int vpe_ring_test_ring(struct amdgpu_ring *ring)
 	amdgpu_ring_write(ring, test_pattern);
 	amdgpu_ring_commit(ring);
 
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		if (le32_to_cpu(adev->wb.wb[index]) == test_pattern)
 			goto out;
 		udelay(1);

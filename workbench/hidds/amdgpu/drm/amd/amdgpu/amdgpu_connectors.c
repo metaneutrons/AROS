@@ -843,7 +843,7 @@ static enum drm_mode_status amdgpu_connector_vga_mode_valid(struct drm_connector
 
 	/* XXX check mode bandwidth */
 
-	if ((mode->clock / 10) > adev->clock.max_pixel_clock)
+	if (((unsigned int)(mode->clock / 10)) > adev->clock.max_pixel_clock)
 		return MODE_CLOCK_HIGH;
 
 	return MODE_OK;
@@ -1260,7 +1260,7 @@ static enum drm_mode_status amdgpu_connector_dvi_mode_valid(struct drm_connector
 	}
 
 	/* check against the max pixel clock */
-	if ((mode->clock / 10) > adev->clock.max_pixel_clock)
+	if (((unsigned int)(mode->clock / 10)) > adev->clock.max_pixel_clock)
 		return MODE_CLOCK_HIGH;
 
 	return MODE_OK;

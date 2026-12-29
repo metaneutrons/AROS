@@ -70,7 +70,7 @@ nvfw_hs_load_header(struct nvkm_subdev *subdev, const void *data)
 	nvkm_debug(subdev, "\tdataDmaBase      : 0x%x\n", hdr->data_dma_base);
 	nvkm_debug(subdev, "\tdataSize         : 0x%x\n", hdr->data_size);
 	nvkm_debug(subdev, "\tnumApps          : 0x%x\n", hdr->num_apps);
-	for (i = 0; i < hdr->num_apps; i++) {
+	for (i = 0; (unsigned)i < hdr->num_apps; i++) {
 		nvkm_debug(subdev,
 			   "\tApp[%d]           : offset 0x%x size 0x%x\n", i,
 			   hdr->apps[(i * 2) + 0], hdr->apps[(i * 2) + 1]);
@@ -91,7 +91,7 @@ nvfw_hs_load_header_v2(struct nvkm_subdev *subdev, const void *data)
 	nvkm_debug(subdev, "\tosDataOffset     : 0x%x\n", hdr->os_data_offset);
 	nvkm_debug(subdev, "\tosDataSize       : 0x%x\n", hdr->os_data_size);
 	nvkm_debug(subdev, "\tnumApps          : 0x%x\n", hdr->num_apps);
-	for (i = 0; i < hdr->num_apps; i++) {
+	for (i = 0; (unsigned)i < hdr->num_apps; i++) {
 		nvkm_debug(subdev,
 			   "\tApp[%d]           : offset 0x%x size 0x%x\n", i,
 			   hdr->app[i].offset, hdr->app[i].size);

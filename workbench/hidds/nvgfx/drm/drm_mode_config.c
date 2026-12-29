@@ -111,7 +111,7 @@ int drm_mode_getresources(struct drm_device *dev, void *data,
 	count = 0;
 	fb_id = u64_to_user_ptr(card_res->fb_id_ptr);
 	list_for_each_entry(fb, &file_priv->fbs, filp_head) {
-		if (count < card_res->count_fbs &&
+		if ((unsigned int)count < card_res->count_fbs &&
 		    put_user(fb->base.id, fb_id + count)) {
 			mutex_unlock(&file_priv->fbs_lock);
 			return -EFAULT;
@@ -130,7 +130,7 @@ int drm_mode_getresources(struct drm_device *dev, void *data,
 	crtc_id = u64_to_user_ptr(card_res->crtc_id_ptr);
 	drm_for_each_crtc(crtc, dev) {
 		if (drm_lease_held(file_priv, crtc->base.id)) {
-			if (count < card_res->count_crtcs &&
+			if ((unsigned int)count < card_res->count_crtcs &&
 			    put_user(crtc->base.id, crtc_id + count))
 				return -EFAULT;
 			count++;
@@ -141,7 +141,7 @@ int drm_mode_getresources(struct drm_device *dev, void *data,
 	count = 0;
 	encoder_id = u64_to_user_ptr(card_res->encoder_id_ptr);
 	drm_for_each_encoder(encoder, dev) {
-		if (count < card_res->count_encoders &&
+		if ((unsigned int)count < card_res->count_encoders &&
 		    put_user(encoder->base.id, encoder_id + count))
 			return -EFAULT;
 		count++;
@@ -167,7 +167,7 @@ int drm_mode_getresources(struct drm_device *dev, void *data,
 			continue;
 
 		if (drm_lease_held(file_priv, connector->base.id)) {
-			if (count < card_res->count_connectors &&
+			if ((unsigned int)count < card_res->count_connectors &&
 			    put_user(connector->base.id, connector_id + count)) {
 				drm_connector_list_iter_end(&conn_iter);
 				return -EFAULT;
@@ -715,7 +715,7 @@ void drm_mode_config_validate(struct drm_device *dev)
 			num_primary++;
 	}
 
-	WARN(num_primary != dev->mode_config.num_crtc,
+	WARN(num_primary != (unsigned int)(dev->mode_config.num_crtc),
 	     "Must have as many primary planes as there are CRTCs, but have %u primary planes and %u CRTCs",
 	     num_primary, dev->mode_config.num_crtc);
 }

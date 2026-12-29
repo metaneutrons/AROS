@@ -76,7 +76,7 @@ static void map_hw_resources(struct dml2_context *dml2,
 			/*dGPU default as 50Mhz*/
 			in_out_display_cfg->hw.DLGRefClkFreqMHz = 50;
 		}
-		for (j = 0; j < mode_support_info->DPPPerSurface[i]; j++) {
+		for (j = 0; (unsigned int)j < mode_support_info->DPPPerSurface[i]; j++) {
 			if (i >= __DML2_WRAPPER_MAX_STREAMS_PLANES__) {
 				dml_print("DML::%s: Index out of bounds: i=%d, __DML2_WRAPPER_MAX_STREAMS_PLANES__=%d\n",
 					  __func__, i, __DML2_WRAPPER_MAX_STREAMS_PLANES__);
@@ -121,7 +121,7 @@ static bool optimize_configuration(struct dml2_context *dml2, struct dml2_wrappe
 	bool optimization_done = false;
 
 	for (i = 0; i < (int) p->cur_display_config->num_timings; i++) {
-		if (p->cur_display_config->plane.BlendingAndTiming[i] > largest_blend_and_timing)
+		if (p->cur_display_config->plane.BlendingAndTiming[i] > (unsigned int)largest_blend_and_timing)
 			largest_blend_and_timing = p->cur_display_config->plane.BlendingAndTiming[i];
 	}
 
@@ -188,12 +188,12 @@ static int calculate_lowest_supported_state_for_temp_read(struct dml2_context *d
 
 	map_dc_state_into_dml_display_cfg(dml2, display_state, &s->cur_display_config);
 
-	for (i = 0; i < dml2->v20.dml_core_ctx.states.num_states; i++) {
+	for (i = 0; (unsigned int)i < dml2->v20.dml_core_ctx.states.num_states; i++) {
 		s->uclk_change_latencies[i] = dml2->v20.dml_core_ctx.states.state_array[i].dram_clock_change_latency_us;
 	}
 
 	for (i = 0; i < 4; i++) {
-		for (j = 0; j < dml2->v20.dml_core_ctx.states.num_states; j++) {
+		for (j = 0; (unsigned int)j < dml2->v20.dml_core_ctx.states.num_states; j++) {
 			dml2->v20.dml_core_ctx.states.state_array[j].dram_clock_change_latency_us = s_global->dummy_pstate_table[i].dummy_pstate_latency_us;
 		}
 
@@ -218,7 +218,7 @@ static int calculate_lowest_supported_state_for_temp_read(struct dml2_context *d
 		}
 	}
 
-	for (i = 0; i < dml2->v20.dml_core_ctx.states.num_states; i++) {
+	for (i = 0; (unsigned int)i < dml2->v20.dml_core_ctx.states.num_states; i++) {
 		dml2->v20.dml_core_ctx.states.state_array[i].dram_clock_change_latency_us = s->uclk_change_latencies[i];
 	}
 
@@ -227,7 +227,7 @@ static int calculate_lowest_supported_state_for_temp_read(struct dml2_context *d
 
 static void copy_dummy_pstate_table(struct dummy_pstate_entry *dest, struct dummy_pstate_entry *src, unsigned int num_entries)
 {
-	for (int i = 0; i < num_entries; i++) {
+	for (int i = 0; (unsigned int)i < num_entries; i++) {
 		dest[i] = src[i];
 	}
 }
@@ -238,7 +238,7 @@ static bool are_timings_requiring_odm_doing_blending(const struct dml_display_cf
 	unsigned int planes_per_timing[__DML_NUM_PLANES__] = {0};
 	int i;
 
-	for (i = 0; i < display_cfg->num_surfaces; i++)
+	for (i = 0; (unsigned int)i < display_cfg->num_surfaces; i++)
 		planes_per_timing[display_cfg->plane.BlendingAndTiming[i]]++;
 
 	for (i = 0; i < __DML_NUM_PLANES__; i++) {
@@ -278,7 +278,7 @@ static bool dml_mode_support_wrapper(struct dml2_context *dml2,
 	memset(&s->dml_to_dc_pipe_mapping, 0, sizeof(struct dml2_dml_to_dc_pipe_mapping));
 	memset(&s->optimize_configuration_params, 0, sizeof(struct dml2_wrapper_optimize_configuration_params));
 
-	for (i = 0; i < dml2->config.dcn_pipe_count; i++) {
+	for (i = 0; i < (unsigned int)(dml2->config.dcn_pipe_count); i++) {
 		/* Calling resource_build_scaling_params will populate the pipe params
 		 * with the necessary information needed for correct DML calculations
 		 * This is also done in DML1 driver code path and hence display_state
@@ -380,7 +380,7 @@ static bool call_dml_mode_support_and_programming(struct dc_state *context, enum
 	 */
 	if (!context->streams[0]->sink->link->dc->caps.is_apu) {
 		if (min_state_for_g6_temp_read >= 0)
-			min_state = min_state_for_g6_temp_read > s->mode_support_params.out_lowest_state_idx ? min_state_for_g6_temp_read : s->mode_support_params.out_lowest_state_idx;
+			min_state = (unsigned int)min_state_for_g6_temp_read > s->mode_support_params.out_lowest_state_idx ? min_state_for_g6_temp_read : s->mode_support_params.out_lowest_state_idx;
 		else
 			min_state = s->mode_support_params.out_lowest_state_idx;
 	}
@@ -496,7 +496,7 @@ static bool dml2_validate_and_build_resource(const struct dc *in_dc, struct dc_s
 		cstate_enter_plus_exit_z8_ns = context->bw_ctx.bw.dcn.watermarks.a.cstate_pstate.cstate_enter_plus_exit_z8_ns;
 
 		if (context->bw_ctx.dml.vba.StutterPeriod < in_dc->debug.minimum_z8_residency_time &&
-				cstate_enter_plus_exit_z8_ns < in_dc->debug.minimum_z8_residency_time * 1000)
+				cstate_enter_plus_exit_z8_ns < (unsigned int)(in_dc->debug.minimum_z8_residency_time * 1000))
 			cstate_enter_plus_exit_z8_ns = in_dc->debug.minimum_z8_residency_time * 1000;
 
 		context->bw_ctx.bw.dcn.watermarks.a.cstate_pstate.cstate_enter_plus_exit_z8_ns = cstate_enter_plus_exit_z8_ns;

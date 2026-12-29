@@ -442,7 +442,7 @@ nvkm_chan_new_(const struct nvkm_chan_func *func, struct nvkm_runl *runl, int ru
 		if (!func->userd->bar) {
 			if (ouserd + chan->func->userd->size >=
 				nvkm_memory_size(userd)) {
-				RUNL_DEBUG(runl, "ouserd %llx", ouserd);
+				RUNL_DEBUG(runl, "ouserd %llx", (unsigned long long)ouserd);
 				return -EINVAL;
 			}
 

@@ -422,7 +422,7 @@ static void jpeg_v1_0_decode_ring_nop(struct amdgpu_ring *ring, uint32_t count)
 
 	WARN_ON(ring->wptr % 2 || count % 2);
 
-	for (i = 0; i < count / 2; i++) {
+	for (i = 0; (unsigned int)i < count / 2; i++) {
 		amdgpu_ring_write(ring, PACKETJ(0, 0, 0, PACKETJ_TYPE6));
 		amdgpu_ring_write(ring, 0);
 	}
@@ -612,7 +612,7 @@ static void jpeg_v1_0_ring_begin_use(struct amdgpu_ring *ring)
 	if (amdgpu_fence_wait_empty(&adev->vcn.inst->ring_dec))
 		DRM_ERROR("JPEG dec: vcn dec ring may not be empty\n");
 
-	for (cnt = 0; cnt < adev->vcn.inst[0].num_enc_rings; cnt++) {
+	for (cnt = 0; (unsigned int)cnt < adev->vcn.inst[0].num_enc_rings; cnt++) {
 		if (amdgpu_fence_wait_empty(&adev->vcn.inst->ring_enc[cnt]))
 			DRM_ERROR("JPEG dec: vcn enc ring[%d] may not be empty\n", cnt);
 	}

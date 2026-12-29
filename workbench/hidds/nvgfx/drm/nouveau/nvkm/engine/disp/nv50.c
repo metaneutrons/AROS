@@ -485,7 +485,7 @@ nv50_disp_chan_mthd(struct nvkm_disp_chan *chan, int debug)
 	const struct nvkm_disp_mthd_list *list;
 	int i, j;
 
-	if (debug > subdev->debug)
+	if ((unsigned int)debug > subdev->debug)
 		return;
 	if (!mthd)
 		return;
@@ -731,25 +731,25 @@ nv50_disp_ovly_mthd_base = {
 	.mthd = 0x0000,
 	.addr = 0x000000,
 	.data = {
-		{ 0x0080, 0x000000 },
-		{ 0x0084, 0x0009a0 },
-		{ 0x0088, 0x0009c0 },
-		{ 0x008c, 0x0009c8 },
-		{ 0x0090, 0x6109b4 },
-		{ 0x0094, 0x610970 },
-		{ 0x00a0, 0x610998 },
-		{ 0x00a4, 0x610964 },
-		{ 0x00c0, 0x610958 },
-		{ 0x00e0, 0x6109a8 },
-		{ 0x00e4, 0x6109d0 },
-		{ 0x00e8, 0x6109d8 },
-		{ 0x0100, 0x61094c },
-		{ 0x0104, 0x610984 },
-		{ 0x0108, 0x61098c },
-		{ 0x0800, 0x6109f8 },
-		{ 0x0808, 0x610a08 },
-		{ 0x080c, 0x610a10 },
-		{ 0x0810, 0x610a00 },
+		{ 0x0080, 0x000000, .name = NULL },
+		{ 0x0084, 0x0009a0, .name = NULL },
+		{ 0x0088, 0x0009c0, .name = NULL },
+		{ 0x008c, 0x0009c8, .name = NULL },
+		{ 0x0090, 0x6109b4, .name = NULL },
+		{ 0x0094, 0x610970, .name = NULL },
+		{ 0x00a0, 0x610998, .name = NULL },
+		{ 0x00a4, 0x610964, .name = NULL },
+		{ 0x00c0, 0x610958, .name = NULL },
+		{ 0x00e0, 0x6109a8, .name = NULL },
+		{ 0x00e4, 0x6109d0, .name = NULL },
+		{ 0x00e8, 0x6109d8, .name = NULL },
+		{ 0x0100, 0x61094c, .name = NULL },
+		{ 0x0104, 0x610984, .name = NULL },
+		{ 0x0108, 0x61098c, .name = NULL },
+		{ 0x0800, 0x6109f8, .name = NULL },
+		{ 0x0808, 0x610a08, .name = NULL },
+		{ 0x080c, 0x610a10, .name = NULL },
+		{ 0x0810, 0x610a00, .name = NULL },
 		{}
 	}
 };
@@ -778,22 +778,22 @@ nv50_disp_base_mthd_base = {
 	.mthd = 0x0000,
 	.addr = 0x000000,
 	.data = {
-		{ 0x0080, 0x000000 },
-		{ 0x0084, 0x0008c4 },
-		{ 0x0088, 0x0008d0 },
-		{ 0x008c, 0x0008dc },
-		{ 0x0090, 0x0008e4 },
-		{ 0x0094, 0x610884 },
-		{ 0x00a0, 0x6108a0 },
-		{ 0x00a4, 0x610878 },
-		{ 0x00c0, 0x61086c },
-		{ 0x00e0, 0x610858 },
-		{ 0x00e4, 0x610860 },
-		{ 0x00e8, 0x6108ac },
-		{ 0x00ec, 0x6108b4 },
-		{ 0x0100, 0x610894 },
-		{ 0x0110, 0x6108bc },
-		{ 0x0114, 0x61088c },
+		{ 0x0080, 0x000000, .name = NULL },
+		{ 0x0084, 0x0008c4, .name = NULL },
+		{ 0x0088, 0x0008d0, .name = NULL },
+		{ 0x008c, 0x0008dc, .name = NULL },
+		{ 0x0090, 0x0008e4, .name = NULL },
+		{ 0x0094, 0x610884, .name = NULL },
+		{ 0x00a0, 0x6108a0, .name = NULL },
+		{ 0x00a4, 0x610878, .name = NULL },
+		{ 0x00c0, 0x61086c, .name = NULL },
+		{ 0x00e0, 0x610858, .name = NULL },
+		{ 0x00e4, 0x610860, .name = NULL },
+		{ 0x00e8, 0x6108ac, .name = NULL },
+		{ 0x00ec, 0x6108b4, .name = NULL },
+		{ 0x0100, 0x610894, .name = NULL },
+		{ 0x0110, 0x6108bc, .name = NULL },
+		{ 0x0114, 0x61088c, .name = NULL },
 		{}
 	}
 };
@@ -803,11 +803,11 @@ nv50_disp_base_mthd_image = {
 	.mthd = 0x0400,
 	.addr = 0x000000,
 	.data = {
-		{ 0x0800, 0x6108f0 },
-		{ 0x0804, 0x6108fc },
-		{ 0x0808, 0x61090c },
-		{ 0x080c, 0x610914 },
-		{ 0x0810, 0x610904 },
+		{ 0x0800, 0x6108f0, .name = NULL },
+		{ 0x0804, 0x6108fc, .name = NULL },
+		{ 0x0808, 0x61090c, .name = NULL },
+		{ 0x080c, 0x610914, .name = NULL },
+		{ 0x0810, 0x610904, .name = NULL },
 		{}
 	}
 };
@@ -837,10 +837,10 @@ nv50_disp_core_mthd_base = {
 	.mthd = 0x0000,
 	.addr = 0x000000,
 	.data = {
-		{ 0x0080, 0x000000 },
-		{ 0x0084, 0x610bb8 },
-		{ 0x0088, 0x610b9c },
-		{ 0x008c, 0x000000 },
+		{ 0x0080, 0x000000, .name = NULL },
+		{ 0x0084, 0x610bb8, .name = NULL },
+		{ 0x0088, 0x610b9c, .name = NULL },
+		{ 0x008c, 0x000000, .name = NULL },
 		{}
 	}
 };
@@ -850,9 +850,9 @@ nv50_disp_core_mthd_dac = {
 	.mthd = 0x0080,
 	.addr = 0x000008,
 	.data = {
-		{ 0x0400, 0x610b58 },
-		{ 0x0404, 0x610bdc },
-		{ 0x0420, 0x610828 },
+		{ 0x0400, 0x610b58, .name = NULL },
+		{ 0x0404, 0x610bdc, .name = NULL },
+		{ 0x0420, 0x610828, .name = NULL },
 		{}
 	}
 };
@@ -862,7 +862,7 @@ nv50_disp_core_mthd_sor = {
 	.mthd = 0x0040,
 	.addr = 0x000008,
 	.data = {
-		{ 0x0600, 0x610b70 },
+		{ 0x0600, 0x610b70, .name = NULL },
 		{}
 	}
 };
@@ -872,7 +872,7 @@ nv50_disp_core_mthd_pior = {
 	.mthd = 0x0040,
 	.addr = 0x000008,
 	.data = {
-		{ 0x0700, 0x610b80 },
+		{ 0x0700, 0x610b80, .name = NULL },
 		{}
 	}
 };
@@ -882,44 +882,44 @@ nv50_disp_core_mthd_head = {
 	.mthd = 0x0400,
 	.addr = 0x000540,
 	.data = {
-		{ 0x0800, 0x610ad8 },
-		{ 0x0804, 0x610ad0 },
-		{ 0x0808, 0x610a48 },
-		{ 0x080c, 0x610a78 },
-		{ 0x0810, 0x610ac0 },
-		{ 0x0814, 0x610af8 },
-		{ 0x0818, 0x610b00 },
-		{ 0x081c, 0x610ae8 },
-		{ 0x0820, 0x610af0 },
-		{ 0x0824, 0x610b08 },
-		{ 0x0828, 0x610b10 },
-		{ 0x082c, 0x610a68 },
-		{ 0x0830, 0x610a60 },
-		{ 0x0834, 0x000000 },
-		{ 0x0838, 0x610a40 },
-		{ 0x0840, 0x610a24 },
-		{ 0x0844, 0x610a2c },
-		{ 0x0848, 0x610aa8 },
-		{ 0x084c, 0x610ab0 },
-		{ 0x0860, 0x610a84 },
-		{ 0x0864, 0x610a90 },
-		{ 0x0868, 0x610b18 },
-		{ 0x086c, 0x610b20 },
-		{ 0x0870, 0x610ac8 },
-		{ 0x0874, 0x610a38 },
-		{ 0x0880, 0x610a58 },
-		{ 0x0884, 0x610a9c },
-		{ 0x08a0, 0x610a70 },
-		{ 0x08a4, 0x610a50 },
-		{ 0x08a8, 0x610ae0 },
-		{ 0x08c0, 0x610b28 },
-		{ 0x08c4, 0x610b30 },
-		{ 0x08c8, 0x610b40 },
-		{ 0x08d4, 0x610b38 },
-		{ 0x08d8, 0x610b48 },
-		{ 0x08dc, 0x610b50 },
-		{ 0x0900, 0x610a18 },
-		{ 0x0904, 0x610ab8 },
+		{ 0x0800, 0x610ad8, .name = NULL },
+		{ 0x0804, 0x610ad0, .name = NULL },
+		{ 0x0808, 0x610a48, .name = NULL },
+		{ 0x080c, 0x610a78, .name = NULL },
+		{ 0x0810, 0x610ac0, .name = NULL },
+		{ 0x0814, 0x610af8, .name = NULL },
+		{ 0x0818, 0x610b00, .name = NULL },
+		{ 0x081c, 0x610ae8, .name = NULL },
+		{ 0x0820, 0x610af0, .name = NULL },
+		{ 0x0824, 0x610b08, .name = NULL },
+		{ 0x0828, 0x610b10, .name = NULL },
+		{ 0x082c, 0x610a68, .name = NULL },
+		{ 0x0830, 0x610a60, .name = NULL },
+		{ 0x0834, 0x000000, .name = NULL },
+		{ 0x0838, 0x610a40, .name = NULL },
+		{ 0x0840, 0x610a24, .name = NULL },
+		{ 0x0844, 0x610a2c, .name = NULL },
+		{ 0x0848, 0x610aa8, .name = NULL },
+		{ 0x084c, 0x610ab0, .name = NULL },
+		{ 0x0860, 0x610a84, .name = NULL },
+		{ 0x0864, 0x610a90, .name = NULL },
+		{ 0x0868, 0x610b18, .name = NULL },
+		{ 0x086c, 0x610b20, .name = NULL },
+		{ 0x0870, 0x610ac8, .name = NULL },
+		{ 0x0874, 0x610a38, .name = NULL },
+		{ 0x0880, 0x610a58, .name = NULL },
+		{ 0x0884, 0x610a9c, .name = NULL },
+		{ 0x08a0, 0x610a70, .name = NULL },
+		{ 0x08a4, 0x610a50, .name = NULL },
+		{ 0x08a8, 0x610ae0, .name = NULL },
+		{ 0x08c0, 0x610b28, .name = NULL },
+		{ 0x08c4, 0x610b30, .name = NULL },
+		{ 0x08c8, 0x610b40, .name = NULL },
+		{ 0x08d4, 0x610b38, .name = NULL },
+		{ 0x08d8, 0x610b48, .name = NULL },
+		{ 0x08dc, 0x610b50, .name = NULL },
+		{ 0x0900, 0x610a18, .name = NULL },
+		{ 0x0904, 0x610ab8, .name = NULL },
 		{}
 	}
 };
@@ -1417,19 +1417,19 @@ nv50_disp_super(struct work_struct *work)
 
 const struct nvkm_enum
 nv50_disp_intr_error_type[] = {
-	{ 0, "NONE" },
-	{ 1, "PUSHBUFFER_ERR" },
-	{ 2, "TRAP" },
-	{ 3, "RESERVED_METHOD" },
-	{ 4, "INVALID_ARG" },
-	{ 5, "INVALID_STATE" },
-	{ 7, "UNRESOLVABLE_HANDLE" },
+	{ 0, "NONE", .data = NULL },
+	{ 1, "PUSHBUFFER_ERR", .data = NULL },
+	{ 2, "TRAP", .data = NULL },
+	{ 3, "RESERVED_METHOD", .data = NULL },
+	{ 4, "INVALID_ARG", .data = NULL },
+	{ 5, "INVALID_STATE", .data = NULL },
+	{ 7, "UNRESOLVABLE_HANDLE", .data = NULL },
 	{}
 };
 
 static const struct nvkm_enum
 nv50_disp_intr_error_code[] = {
-	{ 0x00, "" },
+	{ 0x00, "", .data = NULL },
 	{}
 };
 
@@ -1453,7 +1453,7 @@ nv50_disp_intr_error(struct nvkm_disp *disp, int chid)
 		   type, et ? et->name : "", code, ec ? ec->name : "",
 		   chid, mthd, data);
 
-	if (chid < ARRAY_SIZE(disp->chan)) {
+	if ((size_t)chid < ARRAY_SIZE(disp->chan)) {
 		switch (mthd) {
 		case 0x0080:
 			nv50_disp_chan_mthd(disp->chan[chid], NV_DBG_ERROR);
@@ -1776,13 +1776,13 @@ nv50_disp = {
 	.dac = { .cnt = nv50_dac_cnt, .new = nv50_dac_new },
 	.sor = { .cnt = nv50_sor_cnt, .new = nv50_sor_new },
 	.pior = { .cnt = nv50_pior_cnt, .new = nv50_pior_new },
-	.root = { 0, 0, NV50_DISP },
+	.root = { 0, 0, NV50_DISP, .func = NULL },
 	.user = {
-		{{0,0,NV50_DISP_CURSOR             }, nvkm_disp_chan_new, &nv50_disp_curs },
-		{{0,0,NV50_DISP_OVERLAY            }, nvkm_disp_chan_new, &nv50_disp_oimm },
-		{{0,0,NV50_DISP_BASE_CHANNEL_DMA   }, nvkm_disp_chan_new, &nv50_disp_base },
-		{{0,0,NV50_DISP_CORE_CHANNEL_DMA   }, nvkm_disp_core_new, &nv50_disp_core },
-		{{0,0,NV50_DISP_OVERLAY_CHANNEL_DMA}, nvkm_disp_chan_new, &nv50_disp_ovly },
+		{{0,0,NV50_DISP_CURSOR, .func = NULL }, nvkm_disp_chan_new, &nv50_disp_curs },
+		{{0,0,NV50_DISP_OVERLAY, .func = NULL }, nvkm_disp_chan_new, &nv50_disp_oimm },
+		{{0,0,NV50_DISP_BASE_CHANNEL_DMA, .func = NULL }, nvkm_disp_chan_new, &nv50_disp_base },
+		{{0,0,NV50_DISP_CORE_CHANNEL_DMA, .func = NULL }, nvkm_disp_core_new, &nv50_disp_core },
+		{{0,0,NV50_DISP_OVERLAY_CHANNEL_DMA, .func = NULL }, nvkm_disp_chan_new, &nv50_disp_ovly },
 		{}
 	}
 };

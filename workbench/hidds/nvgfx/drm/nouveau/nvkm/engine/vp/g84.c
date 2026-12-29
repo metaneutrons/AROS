@@ -30,7 +30,7 @@ g84_vp = {
 	.fifo_val = 0x111,
 	.unkd28 = 0x9c544,
 	.sclass = {
-		{ -1, -1, NV74_VP2 },
+		{ -1, -1, NV74_VP2, .func = NULL },
 		{}
 	}
 };

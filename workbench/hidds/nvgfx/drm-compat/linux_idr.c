@@ -817,7 +817,7 @@ again:
 		return (-ENOMEM);
 
 	if ((ret = ida_get_new_above(ida, start, &id)) == 0) {
-		if (id > max) {
+		if ((unsigned int)id > max) {
 			ida_remove(ida, id);
 			ret = -ENOSPC;
 		} else {

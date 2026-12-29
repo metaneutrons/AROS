@@ -410,6 +410,7 @@ void amdgpu_atombios_dp_set_link_config(struct drm_connector *connector,
 {
 	struct amdgpu_connector *amdgpu_connector = to_amdgpu_connector(connector);
 	struct amdgpu_connector_atom_dig *dig_connector;
+	unsigned int dp_lanes, dp_rate;
 	int ret;
 
 	if (!amdgpu_connector->con_priv)
@@ -420,11 +421,14 @@ void amdgpu_atombios_dp_set_link_config(struct drm_connector *connector,
 	    (dig_connector->dp_sink_type == CONNECTOR_OBJECT_ID_eDP)) {
 		ret = amdgpu_atombios_dp_get_dp_link_config(connector, dig_connector->dpcd,
 							    mode->clock,
-							    &dig_connector->dp_lane_count,
-							    &dig_connector->dp_clock);
+							    &dp_lanes,
+									&dp_rate);
 		if (ret) {
 			dig_connector->dp_clock = 0;
 			dig_connector->dp_lane_count = 0;
+		} else {
+			dig_connector->dp_clock = dp_rate;
+			dig_connector->dp_lane_count = dp_lanes;
 		}
 	}
 }

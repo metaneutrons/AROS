@@ -40,7 +40,7 @@ corec37d_wndw_owner(struct nv50_core *core)
 	if ((ret = PUSH_WAIT(push, windows * 2)))
 		return ret;
 
-	for (i = 0; i < windows; i++) {
+	for (i = 0; (unsigned)i < windows; i++) {
 		PUSH_MTHD(push, NVC37D, WINDOW_SET_CONTROL(i),
 			  NVDEF(NVC37D, WINDOW_SET_CONTROL, OWNER, HEAD(i >> 1)));
 	}
@@ -142,7 +142,7 @@ corec37d_init(struct nv50_core *core)
 
 	PUSH_MTHD(push, NVC37D, SET_CONTEXT_DMA_NOTIFIER, core->chan.sync.handle);
 
-	for (i = 0; i < windows; i++) {
+	for (i = 0; (unsigned)i < windows; i++) {
 		PUSH_MTHD(push, NVC37D, WINDOW_SET_WINDOW_FORMAT_USAGE_BOUNDS(i),
 			  NVDEF(NVC37D, WINDOW_SET_WINDOW_FORMAT_USAGE_BOUNDS, RGB_PACKED1BPP, TRUE) |
 			  NVDEF(NVC37D, WINDOW_SET_WINDOW_FORMAT_USAGE_BOUNDS, RGB_PACKED2BPP, TRUE) |

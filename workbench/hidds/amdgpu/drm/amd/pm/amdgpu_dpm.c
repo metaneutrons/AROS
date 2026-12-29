@@ -82,7 +82,7 @@ int amdgpu_dpm_set_powergating_by_smu(struct amdgpu_device *adev,
 
 	mutex_lock(&adev->pm.mutex);
 
-	if (atomic_read(&adev->pm.pwr_state[block_type]) == pwr_state &&
+	if ((unsigned int)(atomic_read(&adev->pm.pwr_state[block_type])) == pwr_state &&
 			(!is_vcn || adev->vcn.num_vcn_inst == 1)) {
 		dev_dbg(adev->dev, "IP block%d already in the target %s state!",
 				block_type, gate ? "gate" : "ungate");
@@ -524,12 +524,18 @@ int amdgpu_dpm_read_sensor(struct amdgpu_device *adev, enum amd_pp_sensors senso
 		return -EINVAL;
 
 	if (pp_funcs && pp_funcs->read_sensor) {
+		int sensor_size;
+
+		_Static_assert(sizeof(sensor_size) == sizeof(*size), "sensor size ABI");
+
+		memcpy(&sensor_size, size, sizeof(sensor_size));
 		mutex_lock(&adev->pm.mutex);
 		ret = pp_funcs->read_sensor(adev->powerplay.pp_handle,
 					    sensor,
 					    data,
-					    size);
+					    &sensor_size);
 		mutex_unlock(&adev->pm.mutex);
+		memcpy(size, &sensor_size, sizeof(sensor_size));
 	}
 
 	return ret;

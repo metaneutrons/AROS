@@ -1555,7 +1555,7 @@ nouveau_aros_getenv(const char *name)
 {
 	char buf[256];
 
-	if (GetVar((STRPTR)name, buf, sizeof(buf), GVF_GLOBAL_ONLY) <= 0) {
+	if (GetVar((CONST_STRPTR)name, (STRPTR)buf, sizeof(buf), GVF_GLOBAL_ONLY) <= 0) {
 		/*
 		 * The driver starts with the display monitors, before the
 		 * startup sequence has created ENV: and copied ENVARC: into

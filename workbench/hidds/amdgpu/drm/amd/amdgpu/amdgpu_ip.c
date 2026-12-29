@@ -88,7 +88,7 @@ void amdgpu_ip_map_init(struct amdgpu_device *adev)
 	};
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(ip_map); ++i)
+	for (i = 0; (size_t)i < ARRAY_SIZE(ip_map); ++i)
 		amdgpu_populate_ip_map(adev, ip_map[i][0], ip_map[i][1]);
 
 	adev->ip_map.logical_to_dev_inst = amdgpu_logical_to_dev_inst;

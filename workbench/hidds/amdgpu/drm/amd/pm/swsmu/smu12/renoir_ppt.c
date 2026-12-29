@@ -586,7 +586,7 @@ static int renoir_print_clk_levels(struct smu_context *smu,
 	case SMU_FCLK:
 	case SMU_VCLK:
 	case SMU_DCLK:
-		for (i = 0; i < count; i++) {
+		for (i = 0; (unsigned int)i < count; i++) {
 			idx = (clk_type == SMU_FCLK || clk_type == SMU_MCLK) ? (count - i - 1) : i;
 			ret = renoir_get_dpm_clk_limited(smu, clk_type, idx, &value);
 			if (ret)
@@ -697,7 +697,7 @@ static int renoir_force_dpm_limit_value(struct smu_context *smu, bool highest)
 		SMU_SOCCLK,
 	};
 
-	for (i = 0; i < ARRAY_SIZE(clks); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(clks); i++) {
 		clk_type = clks[i];
 		ret = renoir_get_dpm_ultimate_freq(smu, clk_type, &min_freq, &max_freq);
 		if (ret)
@@ -727,7 +727,7 @@ static int renoir_unforce_dpm_levels(struct smu_context *smu) {
 		{SMU_SOCCLK, SMU_FEATURE_DPM_SOCCLK_BIT},
 	};
 
-	for (i = 0; i < ARRAY_SIZE(clk_feature_map); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(clk_feature_map); i++) {
 		if (!smu_cmn_feature_is_enabled(smu, clk_feature_map[i].feature))
 		    continue;
 
@@ -1070,7 +1070,7 @@ static int renoir_set_watermarks_table(
 			return -EINVAL;
 
 		/* save into smu->smu_table.tables[SMU_TABLE_WATERMARKS]->cpu_addr*/
-		for (i = 0; i < clock_ranges->num_reader_wm_sets; i++) {
+		for (i = 0; (unsigned int)i < clock_ranges->num_reader_wm_sets; i++) {
 			table->WatermarkRow[WM_DCFCLK][i].MinClock =
 				clock_ranges->reader_wm_sets[i].min_drain_clk_mhz;
 			table->WatermarkRow[WM_DCFCLK][i].MaxClock =
@@ -1086,7 +1086,7 @@ static int renoir_set_watermarks_table(
 				clock_ranges->reader_wm_sets[i].wm_type;
 		}
 
-		for (i = 0; i < clock_ranges->num_writer_wm_sets; i++) {
+		for (i = 0; (unsigned int)i < clock_ranges->num_writer_wm_sets; i++) {
 			table->WatermarkRow[WM_SOCCLK][i].MinClock =
 				clock_ranges->writer_wm_sets[i].min_fill_clk_mhz;
 			table->WatermarkRow[WM_SOCCLK][i].MaxClock =

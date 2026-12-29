@@ -496,12 +496,12 @@ dce110_translate_regamma_to_hw_format(const struct dc_transfer_func *output_tf,
 	}
 
 	for (k = 0; k < 16; k++) {
-		if (seg_distr[k] != -1)
+		if (seg_distr[k] != ~0U)
 			hw_points += (1 << seg_distr[k]);
 	}
 
 	j = 0;
-	for (k = 0; k < (region_end - region_start); k++) {
+	for (k = 0; k < ((unsigned int)(region_end - region_start)); k++) {
 		increment = NUMBER_SW_SEGMENTS / (1 << seg_distr[k]);
 		start_index = (region_start + k + MAX_LOW_POINT) *
 				NUMBER_SW_SEGMENTS;
@@ -565,7 +565,7 @@ dce110_translate_regamma_to_hw_format(const struct dc_transfer_func *output_tf,
 
 	k = 0;
 	for (i = 1; i < 16; i++) {
-		if (seg_distr[k] != -1) {
+		if (seg_distr[k] != ~0U) {
 			regamma_params->arr_curve_points[k].segments_num = seg_distr[k];
 			regamma_params->arr_curve_points[i].offset =
 					regamma_params->arr_curve_points[k].offset + (1 << seg_distr[k]);
@@ -573,7 +573,7 @@ dce110_translate_regamma_to_hw_format(const struct dc_transfer_func *output_tf,
 		k++;
 	}
 
-	if (seg_distr[k] != -1)
+	if (seg_distr[k] != ~0U)
 		regamma_params->arr_curve_points[k].segments_num = seg_distr[k];
 
 	rgb = rgb_resulted;
@@ -1756,7 +1756,7 @@ static void power_down_controllers(struct dc *dc)
 {
 	int i;
 
-	for (i = 0; i < dc->res_pool->timing_generator_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->timing_generator_count; i++) {
 		dc->res_pool->timing_generators[i]->funcs->disable_crtc(
 				dc->res_pool->timing_generators[i]);
 	}
@@ -1770,7 +1770,7 @@ static void power_down_clock_sources(struct dc *dc)
 		dc->res_pool->dp_clock_source) == false)
 		dm_error("Failed to power down pll! (dp clk src)\n");
 
-	for (i = 0; i < dc->res_pool->clk_src_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->clk_src_count; i++) {
 		if (dc->res_pool->clock_sources[i]->funcs->cs_power_down(
 				dc->res_pool->clock_sources[i]) == false)
 			dm_error("Failed to power down pll! (clk src index=%d)\n", i);
@@ -1799,13 +1799,13 @@ static void disable_vga_and_power_gate_all_controllers(
 	if (dc->caps.ips_support)
 		return;
 
-	for (i = 0; i < dc->res_pool->timing_generator_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->timing_generator_count; i++) {
 		tg = dc->res_pool->timing_generators[i];
 
 		if (tg->funcs->disable_vga)
 			tg->funcs->disable_vga(tg);
 	}
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		/* Enable CLOCK gating for each pipe BEFORE controller
 		 * powergating. */
 		enable_display_pipe_clock_gating(ctx,
@@ -1873,13 +1873,13 @@ static void clean_up_dsc_blocks(struct dc *dc)
 		dsc->funcs->dsc_read_state(dsc, &s);
 		if (s.dsc_fw_en) {
 			/* disable DSC in OPTC */
-			if (i < dc->res_pool->timing_generator_count) {
+			if ((unsigned int)i < dc->res_pool->timing_generator_count) {
 				tg = dc->res_pool->timing_generators[i];
 				if (tg->funcs->set_dsc_config)
 					tg->funcs->set_dsc_config(tg, OPTC_DSC_DISABLED, 0, 0);
 			}
 			/* disable DSC in stream encoder */
-			if (i < dc->res_pool->stream_enc_count) {
+			if ((unsigned int)i < dc->res_pool->stream_enc_count) {
 				se = dc->res_pool->stream_enc[i];
 				if (se->funcs->dp_set_dsc_config)
 					se->funcs->dp_set_dsc_config(se, OPTC_DSC_DISABLED, 0, 0);
@@ -2187,7 +2187,7 @@ static void set_static_screen_control(struct pipe_ctx **pipe_ctx,
 			triggers |= 0x84;
 	}
 
-	for (i = 0; i < num_pipes; i++)
+	for (i = 0; i < (unsigned int)num_pipes; i++)
 		pipe_ctx[i]->stream_res.tg->funcs->
 			set_static_screen_control(pipe_ctx[i]->stream_res.tg,
 					triggers, params->num_frames);
@@ -2475,7 +2475,7 @@ enum dc_status dce110_apply_ctx_to_hw(
 	dcb->funcs->set_scratch_critical_state(dcb, true);
 
 	/* below is for real asic only */
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe_ctx_old =
 					&dc->current_state->res_ctx.pipe_ctx[i];
 		struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[i];
@@ -2504,7 +2504,7 @@ enum dc_status dce110_apply_ctx_to_hw(
 		dc->hwseq->funcs.setup_hpo_hw_control(dc->hwseq, is_hpo_acquired);
 	}
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe_ctx_old =
 					&dc->current_state->res_ctx.pipe_ctx[i];
 		struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[i];
@@ -2817,7 +2817,7 @@ static void dce110_init_hw(struct dc *dc)
 	uint32_t user_level = MAX_BACKLIGHT_LEVEL;
 
 	bp = dc->ctx->dc_bios;
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		xfm = dc->res_pool->transforms[i];
 		xfm->funcs->transform_reset(xfm);
 
@@ -2845,7 +2845,7 @@ static void dce110_init_hw(struct dc *dc)
 		link->link_enc->funcs->hw_init(link->link_enc);
 	}
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct timing_generator *tg = dc->res_pool->timing_generators[i];
 
 		tg->funcs->disable_vga(tg);
@@ -2856,7 +2856,7 @@ static void dce110_init_hw(struct dc *dc)
 		hwss_wait_for_blank_complete(tg);
 	}
 
-	for (i = 0; i < dc->res_pool->audio_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->audio_count; i++) {
 		struct audio *audio = dc->res_pool->audios[i];
 		audio->funcs->hw_init(audio);
 	}
@@ -3037,7 +3037,7 @@ static void dce110_apply_ctx_for_surface(
 	if (dc->fbc_compressor)
 		dc->fbc_compressor->funcs->disable_fbc(dc->fbc_compressor);
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[i];
 
 		if (pipe_ctx->stream != stream)

@@ -529,7 +529,7 @@ static void read_current_link_settings_on_detect(struct dc_link *link)
 	union max_down_spread max_down_spread = {0};
 
 	// Read DPCD 00101h to find out the number of lanes currently set
-	for (i = 0; i < read_dpcd_retry_cnt; i++) {
+	for (i = 0; (unsigned int)i < read_dpcd_retry_cnt; i++) {
 		status = core_link_read_dpcd(link,
 					     DP_LANE_COUNT_SET,
 					     &lane_count_set.raw,
@@ -665,7 +665,7 @@ static bool wait_for_entering_dp_alt_mode(struct dc_link *link)
 
 	enter_timestamp = dm_get_timestamp(link->ctx);
 
-	for (tries_taken = 0; tries_taken < tries_allowed; tries_taken++) {
+	for (tries_taken = 0; (unsigned int)tries_taken < tries_allowed; tries_taken++) {
 		udelay(sleep_time_in_microseconds);
 		/* ask the link if alt mode is enabled, if so return ok */
 		if (link->link_enc->funcs->is_in_alt_mode(link->link_enc)) {
@@ -1461,13 +1461,13 @@ void link_remove_remote_sink(struct dc_link *link, struct dc_sink *sink)
 		return;
 	}
 
-	for (i = 0; i < link->sink_count; i++) {
+	for (i = 0; (unsigned int)i < link->sink_count; i++) {
 		if (link->remote_sinks[i] == sink) {
 			dc_sink_release(sink);
 			link->remote_sinks[i] = NULL;
 
 			/* shrink array to remove empty place */
-			while (i < link->sink_count - 1) {
+			while ((unsigned int)i < link->sink_count - 1) {
 				link->remote_sinks[i] = link->remote_sinks[i+1];
 				i++;
 			}

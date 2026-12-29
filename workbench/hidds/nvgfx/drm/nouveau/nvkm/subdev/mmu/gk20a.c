@@ -27,9 +27,9 @@
 static const struct nvkm_mmu_func
 gk20a_mmu = {
 	.dma_bits = 40,
-	.mmu = {{ -1, -1, NVIF_CLASS_MMU_GF100}},
-	.mem = {{ -1, -1, NVIF_CLASS_MEM_GF100}, .umap = gf100_mem_map },
-	.vmm = {{ -1, -1, NVIF_CLASS_VMM_GF100}, gk20a_vmm_new },
+	.mmu = {{ -1, -1, NVIF_CLASS_MMU_GF100, .func = NULL }},
+	.mem = {{ -1, -1, NVIF_CLASS_MEM_GF100, .func = NULL }, .umap = gf100_mem_map },
+	.vmm = {{ -1, -1, NVIF_CLASS_VMM_GF100, .func = NULL }, gk20a_vmm_new, .global = 0 },
 	.kind = gf100_mmu_kind,
 	.kind_sys = true,
 };

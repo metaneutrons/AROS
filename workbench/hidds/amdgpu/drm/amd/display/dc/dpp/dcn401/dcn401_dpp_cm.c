@@ -173,7 +173,7 @@ static void dpp401_program_cursor_csc(
 	/* If adjustments not provided use hardcoded table for color space conversion */
 	if (tbl_entry == NULL) {
 
-		for (i = 0; i < arr_size; i++)
+		for (i = 0; i < (unsigned int)arr_size; i++)
 			if (dpp_input_csc_matrix[i].color_space == color_space) {
 				regval = dpp_input_csc_matrix[i].regval;
 				break;

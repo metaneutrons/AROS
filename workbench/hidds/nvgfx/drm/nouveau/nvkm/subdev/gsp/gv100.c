@@ -47,7 +47,7 @@ gv100_gsp_nofw(struct nvkm_gsp *gsp, int ver, const struct nvkm_gsp_fwif *fwif)
 
 static struct nvkm_gsp_fwif
 gv100_gsps[] = {
-	{ -1, gv100_gsp_nofw, &gv100_gsp },
+	{ -1, gv100_gsp_nofw, &gv100_gsp, .rm = 0 },
 	{}
 };
 

@@ -362,7 +362,7 @@ static int cik_ih_wait_for_idle(struct amdgpu_ip_block *ip_block)
 	u32 tmp;
 	struct amdgpu_device *adev = ip_block->adev;
 
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		/* read MC_STATUS */
 		tmp = RREG32(mmSRBM_STATUS) & SRBM_STATUS__IH_BUSY_MASK;
 		if (!tmp)

@@ -442,7 +442,7 @@ dma_fence_test_signaled_any(struct dma_fence **fences, uint32_t count,
 {
 	int i;
 
-	for (i = 0; i < count; ++i) {
+	for (i = 0; (unsigned int)i < count; ++i) {
 		struct dma_fence *fence = fences[i];
 		if (test_bit(DMA_FENCE_FLAG_SIGNALED_BIT, &fence->flags)) {
 			if (idx)
@@ -465,7 +465,7 @@ dma_fence_wait_any_timeout(struct dma_fence **fences, uint32_t count,
 	int i;
 
 	if (timeout == 0) {
-		for (i = 0; i < count; i++) {
+		for (i = 0; (unsigned int)i < count; i++) {
 			if (dma_fence_is_signaled(fences[i])) {
 				if (idx)
 					*idx = i;
@@ -476,7 +476,7 @@ dma_fence_wait_any_timeout(struct dma_fence **fences, uint32_t count,
 	}
 
 	cb = kcalloc(count, sizeof(*cb), GFP_KERNEL);
-	for (i = 0; i < count; i++) {
+	for (i = 0; (unsigned int)i < count; i++) {
 		struct dma_fence *fence = fences[i];
 		cb[i].task = current;
 		if (dma_fence_add_callback(fence, &cb[i].base,

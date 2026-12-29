@@ -315,7 +315,7 @@ void drm_dsc_set_rc_buf_thresh(struct drm_dsc_config *vdsc_cfg)
 	BUILD_BUG_ON(ARRAY_SIZE(drm_dsc_rc_buf_thresh) !=
 		     ARRAY_SIZE(vdsc_cfg->rc_buf_thresh));
 
-	for (i = 0; i < ARRAY_SIZE(drm_dsc_rc_buf_thresh); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(drm_dsc_rc_buf_thresh); i++)
 		vdsc_cfg->rc_buf_thresh[i] = drm_dsc_rc_buf_thresh[i] >> 6;
 
 	/*

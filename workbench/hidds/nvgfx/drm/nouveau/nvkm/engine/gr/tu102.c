@@ -124,10 +124,10 @@ tu102_gr = {
 	.grctx = &tu102_grctx,
 	.zbc = &gp102_gr_zbc,
 	.sclass = {
-		{ -1, -1, FERMI_TWOD_A },
-		{ -1, -1, KEPLER_INLINE_TO_MEMORY_B },
-		{ -1, -1, TURING_A, &gf100_fermi },
-		{ -1, -1, TURING_COMPUTE_A },
+		{ -1, -1, FERMI_TWOD_A, .func = NULL },
+		{ -1, -1, KEPLER_INLINE_TO_MEMORY_B, .func = NULL },
+		{ -1, -1, TURING_A, &gf100_fermi, .ctor = NULL },
+		{ -1, -1, TURING_COMPUTE_A, .func = NULL },
 		{}
 	}
 };
@@ -211,7 +211,7 @@ tu102_gr_av_to_init_veid(struct nvkm_blob *blob, struct gf100_gr_pack **ppack)
 static const struct gf100_gr_fwif
 tu102_gr_fwif[] = {
 	{  0, gm200_gr_load, &tu102_gr, &gp108_gr_fecs_acr, &gp108_gr_gpccs_acr },
-	{ -1, gm200_gr_nofw },
+	{ -1, gm200_gr_nofw, .func = NULL },
 	{}
 };
 

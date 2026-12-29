@@ -523,7 +523,7 @@ int amdgpu_umc_lookup_bad_pages_in_a_row(struct amdgpu_device *adev,
 	if (ret)
 		goto out;
 
-	for (i = 0; i < adev->umc.retire_unit; i++) {
+	for (i = 0; (unsigned int)i < adev->umc.retire_unit; i++) {
 		if (i >= len)
 			goto out;
 

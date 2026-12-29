@@ -79,7 +79,7 @@ void amdgpu_dpm_get_display_cfg(struct amdgpu_device *adev)
 					cfg->vrefresh = vrefresh;
 			}
 
-			if (amdgpu_crtc->crtc_id < cfg->crtc_index) {
+			if ((unsigned int)amdgpu_crtc->crtc_id < cfg->crtc_index) {
 				/* Find first active CRTC and its line time. */
 				cfg->crtc_index = amdgpu_crtc->crtc_id;
 				cfg->line_time_in_us = amdgpu_crtc->line_time;

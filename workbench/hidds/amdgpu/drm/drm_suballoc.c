@@ -65,7 +65,9 @@ void drm_suballoc_manager_init(struct drm_suballoc_manager *sa_manager,
 {
 	unsigned int i;
 
-	BUILD_BUG_ON(!is_power_of_2(DRM_SUBALLOC_MAX_QUEUES));
+	_Static_assert(DRM_SUBALLOC_MAX_QUEUES > 0 &&
+		       !(DRM_SUBALLOC_MAX_QUEUES & (DRM_SUBALLOC_MAX_QUEUES - 1)),
+		       "Suballocation queue count must be a power of two");
 
 	if (!align)
 		align = 1;
@@ -365,7 +367,7 @@ drm_suballoc_new(struct drm_suballoc_manager *sa_manager, size_t size,
 			t = dma_fence_wait_any_timeout(fences, count, intr,
 						       MAX_SCHEDULE_TIMEOUT,
 						       NULL);
-			for (i = 0; i < count; ++i)
+			for (i = 0; (unsigned int)i < count; ++i)
 				dma_fence_put(fences[i]);
 
 			r = (t > 0) ? 0 : t;

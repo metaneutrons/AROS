@@ -271,7 +271,7 @@ gf119_grctx_init_icmd_0[] = {
 
 const struct gf100_gr_pack
 gf119_grctx_pack_icmd[] = {
-	{ gf119_grctx_init_icmd_0 },
+	{ gf119_grctx_init_icmd_0, .type = 0 },
 	{}
 };
 
@@ -369,15 +369,15 @@ gf119_grctx_init_be_0[] = {
 
 static const struct gf100_gr_pack
 gf119_grctx_pack_hub[] = {
-	{ gf100_grctx_init_main_0 },
-	{ gf119_grctx_init_fe_0 },
-	{ gf100_grctx_init_pri_0 },
-	{ gf100_grctx_init_memfmt_0 },
-	{ gf119_grctx_init_ds_0 },
-	{ gf119_grctx_init_pd_0 },
-	{ gf100_grctx_init_rstr2d_0 },
-	{ gf100_grctx_init_scc_0 },
-	{ gf119_grctx_init_be_0 },
+	{ gf100_grctx_init_main_0, .type = 0 },
+	{ gf119_grctx_init_fe_0, .type = 0 },
+	{ gf100_grctx_init_pri_0, .type = 0 },
+	{ gf100_grctx_init_memfmt_0, .type = 0 },
+	{ gf119_grctx_init_ds_0, .type = 0 },
+	{ gf119_grctx_init_pd_0, .type = 0 },
+	{ gf100_grctx_init_rstr2d_0, .type = 0 },
+	{ gf100_grctx_init_scc_0, .type = 0 },
+	{ gf119_grctx_init_be_0, .type = 0 },
 	{}
 };
 
@@ -432,11 +432,11 @@ gf119_grctx_init_crstr_0[] = {
 
 static const struct gf100_gr_pack
 gf119_grctx_pack_gpc_0[] = {
-	{ gf100_grctx_init_gpc_unk_0 },
-	{ gf119_grctx_init_prop_0 },
-	{ gf119_grctx_init_gpc_unk_1 },
-	{ gf119_grctx_init_setup_0 },
-	{ gf100_grctx_init_zcull_0 },
+	{ gf100_grctx_init_gpc_unk_0, .type = 0 },
+	{ gf119_grctx_init_prop_0, .type = 0 },
+	{ gf119_grctx_init_gpc_unk_1, .type = 0 },
+	{ gf119_grctx_init_setup_0, .type = 0 },
+	{ gf100_grctx_init_zcull_0, .type = 0 },
 	{}
 };
 
@@ -481,13 +481,13 @@ gf119_grctx_init_sm_0[] = {
 
 static const struct gf100_gr_pack
 gf119_grctx_pack_tpc[] = {
-	{ gf108_grctx_init_pe_0 },
-	{ gf119_grctx_init_tex_0 },
-	{ gf108_grctx_init_wwdx_0 },
-	{ gf119_grctx_init_mpc_0 },
-	{ gf104_grctx_init_l1c_0 },
-	{ gf108_grctx_init_tpccs_0 },
-	{ gf119_grctx_init_sm_0 },
+	{ gf108_grctx_init_pe_0, .type = 0 },
+	{ gf119_grctx_init_tex_0, .type = 0 },
+	{ gf108_grctx_init_wwdx_0, .type = 0 },
+	{ gf119_grctx_init_mpc_0, .type = 0 },
+	{ gf104_grctx_init_l1c_0, .type = 0 },
+	{ gf108_grctx_init_tpccs_0, .type = 0 },
+	{ gf119_grctx_init_sm_0, .type = 0 },
 	{}
 };
 

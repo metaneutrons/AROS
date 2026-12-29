@@ -194,7 +194,7 @@ static ktime_t amdgpu_ctx_entity_time(struct amdgpu_ctx *ctx,
 	uint32_t i;
 
 	spin_lock(&ctx->ring_lock);
-	for (i = 0; i < amdgpu_sched_jobs; i++) {
+	for (i = 0; i < (unsigned int)amdgpu_sched_jobs; i++) {
 		res = ktime_add(res, amdgpu_ctx_fence_time(centity->fences[i]));
 	}
 	spin_unlock(&ctx->ring_lock);
@@ -417,7 +417,8 @@ static void amdgpu_ctx_fini(struct kref *ref)
 	struct amdgpu_ctx *ctx = container_of(ref, struct amdgpu_ctx, refcount);
 	struct amdgpu_ctx_mgr *mgr = ctx->mgr;
 	struct amdgpu_device *adev = mgr->adev;
-	unsigned i, j, idx;
+	unsigned i, j;
+	int idx;
 
 	if (!adev)
 		return;
@@ -607,7 +608,7 @@ static int amdgpu_ctx_query2(struct amdgpu_device *adev,
 	out->state.flags = 0x0;
 	out->state.hangs = 0x0;
 
-	if (ctx->reset_counter != atomic_read(&adev->gpu_reset_counter))
+	if (ctx->reset_counter != (unsigned int)(atomic_read(&adev->gpu_reset_counter)))
 		out->state.flags |= AMDGPU_CTX_QUERY2_FLAGS_RESET;
 
 	if (ctx->generation != amdgpu_vm_generation(adev, &fpriv->vm))
@@ -629,12 +630,12 @@ static int amdgpu_ctx_query2(struct amdgpu_device *adev,
 		ce_count = atomic_read(&con->ras_ce_count);
 		ue_count = atomic_read(&con->ras_ue_count);
 
-		if (ce_count != ctx->ras_counter_ce) {
+		if ((unsigned long)ce_count != ctx->ras_counter_ce) {
 			ctx->ras_counter_ce = ce_count;
 			out->state.flags |= AMDGPU_CTX_QUERY2_FLAGS_RAS_CE;
 		}
 
-		if (ue_count != ctx->ras_counter_ue) {
+		if ((unsigned long)ue_count != ctx->ras_counter_ue) {
 			ctx->ras_counter_ue = ue_count;
 			out->state.flags |= AMDGPU_CTX_QUERY2_FLAGS_RAS_UE;
 		}
@@ -910,7 +911,8 @@ long amdgpu_ctx_mgr_entity_flush(struct amdgpu_ctx_mgr *mgr, long timeout)
 {
 	struct amdgpu_ctx *ctx;
 	struct idr *idp;
-	uint32_t id, i, j;
+	int id;
+	uint32_t i, j;
 
 	idp = &mgr->ctx_handles;
 
@@ -936,7 +938,8 @@ static void amdgpu_ctx_mgr_entity_fini(struct amdgpu_ctx_mgr *mgr)
 {
 	struct amdgpu_ctx *ctx;
 	struct idr *idp;
-	uint32_t id, i, j;
+	int id;
+	uint32_t i, j;
 
 	idp = &mgr->ctx_handles;
 
@@ -973,7 +976,7 @@ void amdgpu_ctx_mgr_usage(struct amdgpu_ctx_mgr *mgr,
 {
 	struct amdgpu_ctx *ctx;
 	unsigned int hw_ip, i;
-	uint32_t id;
+	int id;
 
 	/*
 	 * This is a little bit racy because it can be that a ctx or a fence are

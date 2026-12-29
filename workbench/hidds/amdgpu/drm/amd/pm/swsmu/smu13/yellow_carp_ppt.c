@@ -511,7 +511,7 @@ static int yellow_carp_set_watermarks_table(struct smu_context *smu,
 			clock_ranges->num_writer_wm_sets > NUM_WM_RANGES)
 			return -EINVAL;
 
-		for (i = 0; i < clock_ranges->num_reader_wm_sets; i++) {
+		for (i = 0; (unsigned int)i < clock_ranges->num_reader_wm_sets; i++) {
 			table->WatermarkRow[WM_DCFCLK][i].MinClock =
 				clock_ranges->reader_wm_sets[i].min_drain_clk_mhz;
 			table->WatermarkRow[WM_DCFCLK][i].MaxClock =
@@ -525,7 +525,7 @@ static int yellow_carp_set_watermarks_table(struct smu_context *smu,
 				clock_ranges->reader_wm_sets[i].wm_inst;
 		}
 
-		for (i = 0; i < clock_ranges->num_writer_wm_sets; i++) {
+		for (i = 0; (unsigned int)i < clock_ranges->num_writer_wm_sets; i++) {
 			table->WatermarkRow[WM_SOCCLK][i].MinClock =
 				clock_ranges->writer_wm_sets[i].min_fill_clk_mhz;
 			table->WatermarkRow[WM_SOCCLK][i].MaxClock =
@@ -1074,7 +1074,7 @@ static int yellow_carp_print_clk_levels(struct smu_context *smu,
 		if (ret)
 			goto print_clk_out;
 
-		for (i = 0; i < count; i++) {
+		for (i = 0; (unsigned int)i < count; i++) {
 			idx = (clk_type == SMU_FCLK || clk_type == SMU_MCLK) ? (count - i - 1) : i;
 			ret = yellow_carp_get_dpm_freq_by_index(smu, clk_type, idx, &value);
 			if (ret)

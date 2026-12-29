@@ -250,7 +250,7 @@ int amdgpu_sdma_init_microcode(struct amdgpu_device *adev,
 		switch (version_major) {
 		case 1:
 			for (i = 0; i < adev->sdma.num_instances; i++) {
-				if (!duplicate && (instance != i))
+				if (!duplicate && (instance != (unsigned int)i))
 					continue;
 				else {
 					/* Use a single copy per SDMA firmware type. PSP uses the same instance for all
@@ -501,7 +501,7 @@ void amdgpu_sdma_sysfs_reset_mask_fini(struct amdgpu_device *adev)
 struct amdgpu_ring *amdgpu_sdma_get_shared_ring(struct amdgpu_device *adev, struct amdgpu_ring *ring)
 {
 	if (adev->sdma.has_page_queue &&
-	    (ring->me < adev->sdma.num_instances) &&
+	    (ring->me < (unsigned int)(adev->sdma.num_instances)) &&
 	    (ring == &adev->sdma.instance[ring->me].ring))
 		return &adev->sdma.instance[ring->me].page;
 	else

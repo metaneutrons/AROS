@@ -846,7 +846,7 @@ bool hubbub401_get_dcc_compression_cap(struct hubbub *hubbub,
 
 	/* Conservatively disable DCC for cases where ODM4:1 may be required. */
 	if (max_dcc_plane_width != 0 &&
-			(input->surface_size.width > max_dcc_plane_width || input->plane1_size.width > max_dcc_plane_width))
+			((unsigned int)(input->surface_size.width) > max_dcc_plane_width || (unsigned int)(input->plane1_size.width) > max_dcc_plane_width))
 		return false;
 
 	switch (input->format) {

@@ -145,7 +145,7 @@ enum dc_edid_status dm_helpers_parse_edid_caps(
 		return result;
 
 	edid_caps->audio_mode_count = min(sad_count, DC_MAX_AUDIO_DESC_COUNT);
-	for (i = 0; i < edid_caps->audio_mode_count; ++i) {
+	for (i = 0; (unsigned int)i < edid_caps->audio_mode_count; ++i) {
 		struct cea_sad *sad = &sads[i];
 
 		edid_caps->audio_modes[i].format_code = sad->format;
@@ -946,7 +946,7 @@ dm_helpers_probe_acpi_edid(void *data, u8 *buf, unsigned int block, size_t len)
 		drm_dbg(connector->dev, "Failed to get EDID from ACPI: %d\n", r);
 		return r;
 	}
-	if (len > r || start > r || start + len > r) {
+	if (len > (size_t)r || start > r || start + len > (size_t)r) {
 		r = -EINVAL;
 		goto cleanup;
 	}

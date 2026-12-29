@@ -120,8 +120,8 @@ gk110_fifo = {
 	.runq = &gk104_runq,
 	.engn = &gk104_engn,
 	.engn_ce = &gk104_engn_ce,
-	.cgrp = {{ 0, 0, KEPLER_CHANNEL_GROUP_A  }, &gk110_cgrp },
-	.chan = {{ 0, 0, KEPLER_CHANNEL_GPFIFO_B }, &gk110_chan },
+	.cgrp = {{ 0, 0, KEPLER_CHANNEL_GROUP_A, .func = NULL }, &gk110_cgrp, .force = 0 },
+	.chan = {{ 0, 0, KEPLER_CHANNEL_GPFIFO_B, .func = NULL }, &gk110_chan },
 };
 
 int

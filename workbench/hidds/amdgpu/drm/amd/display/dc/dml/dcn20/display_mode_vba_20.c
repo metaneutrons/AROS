@@ -3435,7 +3435,7 @@ void dml20_ModeSupportAndSystemConfigurationFull(struct display_mode_lib *mode_l
 		}
 	}
 	mode_lib->vba.UrgentLatency = mode_lib->vba.UrgentLatencyPixelDataOnly;
-	for (i = 0; i <= mode_lib->vba.soc.num_states; i++) {
+	for (i = 0; (unsigned int)i <= mode_lib->vba.soc.num_states; i++) {
 		locals->FabricAndDRAMBandwidthPerState[i] = dml_min(
 				mode_lib->vba.DRAMSpeedPerState[i] * mode_lib->vba.NumberOfChannels
 						* mode_lib->vba.DRAMChannelWidth,
@@ -3517,7 +3517,7 @@ void dml20_ModeSupportAndSystemConfigurationFull(struct display_mode_lib *mode_l
 	}
 	/*Re-ordering Buffer Support Check*/
 
-	for (i = 0; i <= mode_lib->vba.soc.num_states; i++) {
+	for (i = 0; (unsigned int)i <= mode_lib->vba.soc.num_states; i++) {
 		locals->UrgentRoundTripAndOutOfOrderLatencyPerState[i] =
 				(mode_lib->vba.RoundTripPingLatencyCycles + 32.0) / mode_lib->vba.DCFCLKPerState[i]
 				+ locals->UrgentOutOfOrderReturnPerChannel * mode_lib->vba.NumberOfChannels / locals->ReturnBWPerState[i][0];
@@ -3868,7 +3868,7 @@ void dml20_ModeSupportAndSystemConfigurationFull(struct display_mode_lib *mode_l
 				mode_lib->vba.MaximumSwathWidthInDETBuffer,
 				mode_lib->vba.MaximumSwathWidthInLineBuffer);
 	}
-	for (i = 0; i <= mode_lib->vba.soc.num_states; i++) {
+	for (i = 0; (unsigned int)i <= mode_lib->vba.soc.num_states; i++) {
 		for (j = 0; j < 2; j++) {
 			mode_lib->vba.MaxDispclkRoundedDownToDFSGranularity = RoundToDFSGranularityDown(
 				mode_lib->vba.MaxDispclk[i],
@@ -3883,14 +3883,14 @@ void dml20_ModeSupportAndSystemConfigurationFull(struct display_mode_lib *mode_l
 						mode_lib->vba.PixelClock[k] * (1.0 + mode_lib->vba.DISPCLKDPPCLKDSCCLKDownSpreading / 100.0)
 								* (1.0 + mode_lib->vba.DISPCLKRampingMargin / 100.0);
 				if (mode_lib->vba.PlaneRequiredDISPCLKWithoutODMCombine >= mode_lib->vba.MaxDispclk[i]
-						&& i == mode_lib->vba.soc.num_states)
+						&& (unsigned int)i == mode_lib->vba.soc.num_states)
 					mode_lib->vba.PlaneRequiredDISPCLKWithoutODMCombine = mode_lib->vba.PixelClock[k]
 							* (1 + mode_lib->vba.DISPCLKDPPCLKDSCCLKDownSpreading / 100.0);
 
 				mode_lib->vba.PlaneRequiredDISPCLKWithODMCombine = mode_lib->vba.PixelClock[k] / 2
 					* (1 + mode_lib->vba.DISPCLKDPPCLKDSCCLKDownSpreading / 100.0) * (1 + mode_lib->vba.DISPCLKRampingMargin / 100.0);
 				if (mode_lib->vba.PlaneRequiredDISPCLKWithODMCombine >= mode_lib->vba.MaxDispclk[i]
-						&& i == mode_lib->vba.soc.num_states)
+						&& (unsigned int)i == mode_lib->vba.soc.num_states)
 					mode_lib->vba.PlaneRequiredDISPCLKWithODMCombine = mode_lib->vba.PixelClock[k] / 2
 							* (1 + mode_lib->vba.DISPCLKDPPCLKDSCCLKDownSpreading / 100.0);
 
@@ -3964,7 +3964,7 @@ void dml20_ModeSupportAndSystemConfigurationFull(struct display_mode_lib *mode_l
 						locals->RequiredDPPCLK[i][j][k] = locals->MinDPPCLKUsingSingleDPP[k]
 										* (1.0 + mode_lib->vba.DISPCLKDPPCLKDSCCLKDownSpreading / 100.0) / 2.0;
 					}
-					if (i != mode_lib->vba.soc.num_states) {
+					if ((unsigned int)i != mode_lib->vba.soc.num_states) {
 						mode_lib->vba.PlaneRequiredDISPCLK =
 								mode_lib->vba.PixelClock[k]
 										* (1.0 + mode_lib->vba.DISPCLKDPPCLKDSCCLKDownSpreading / 100.0)
@@ -3996,7 +3996,7 @@ void dml20_ModeSupportAndSystemConfigurationFull(struct display_mode_lib *mode_l
 	}
 	/*Viewport Size Check*/
 
-	for (i = 0; i <= mode_lib->vba.soc.num_states; i++) {
+	for (i = 0; (unsigned int)i <= mode_lib->vba.soc.num_states; i++) {
 		locals->ViewportSizeSupport[i][0] = true;
 		for (k = 0; k <= mode_lib->vba.NumberOfActivePlanes - 1; k++) {
 			if (locals->ODMCombineEnablePerState[i][k] == dm_odm_combine_mode_2to1) {
@@ -4013,7 +4013,7 @@ void dml20_ModeSupportAndSystemConfigurationFull(struct display_mode_lib *mode_l
 	}
 	/*Total Available Pipes Support Check*/
 
-	for (i = 0; i <= mode_lib->vba.soc.num_states; i++) {
+	for (i = 0; (unsigned int)i <= mode_lib->vba.soc.num_states; i++) {
 		for (j = 0; j < 2; j++) {
 			if (locals->TotalNumberOfActiveDPP[i][j] <= mode_lib->vba.MaxNumDPP)
 				locals->TotalAvailablePipesSupport[i][j] = true;
@@ -4045,7 +4045,7 @@ void dml20_ModeSupportAndSystemConfigurationFull(struct display_mode_lib *mode_l
 			mode_lib->vba.NonsupportedDSCInputBPC = true;
 		}
 	}
-	for (i = 0; i <= mode_lib->vba.soc.num_states; i++) {
+	for (i = 0; (unsigned int)i <= mode_lib->vba.soc.num_states; i++) {
 		for (k = 0; k <= mode_lib->vba.NumberOfActivePlanes - 1; k++) {
 			locals->RequiresDSC[i][k] = 0;
 			locals->RequiresFEC[i][k] = 0;
@@ -4163,7 +4163,7 @@ void dml20_ModeSupportAndSystemConfigurationFull(struct display_mode_lib *mode_l
 			}
 		}
 	}
-	for (i = 0; i <= mode_lib->vba.soc.num_states; i++) {
+	for (i = 0; (unsigned int)i <= mode_lib->vba.soc.num_states; i++) {
 		locals->DIOSupport[i] = true;
 		for (k = 0; k <= mode_lib->vba.NumberOfActivePlanes - 1; k++) {
 			if (!mode_lib->vba.skip_dio_check[k]
@@ -4175,7 +4175,7 @@ void dml20_ModeSupportAndSystemConfigurationFull(struct display_mode_lib *mode_l
 			}
 		}
 	}
-	for (i = 0; i <= mode_lib->vba.soc.num_states; i++) {
+	for (i = 0; (unsigned int)i <= mode_lib->vba.soc.num_states; i++) {
 		for (k = 0; k <= mode_lib->vba.NumberOfActivePlanes - 1; k++) {
 			locals->DSCCLKRequiredMoreThanSupported[i] = false;
 			if (mode_lib->vba.BlendingAndTiming[k] == k) {
@@ -4207,7 +4207,7 @@ void dml20_ModeSupportAndSystemConfigurationFull(struct display_mode_lib *mode_l
 			}
 		}
 	}
-	for (i = 0; i <= mode_lib->vba.soc.num_states; i++) {
+	for (i = 0; (unsigned int)i <= mode_lib->vba.soc.num_states; i++) {
 		locals->NotEnoughDSCUnits[i] = false;
 		mode_lib->vba.TotalDSCUnitsRequired = 0.0;
 		for (k = 0; k <= mode_lib->vba.NumberOfActivePlanes - 1; k++) {
@@ -4227,7 +4227,7 @@ void dml20_ModeSupportAndSystemConfigurationFull(struct display_mode_lib *mode_l
 	}
 	/*DSC Delay per state*/
 
-	for (i = 0; i <= mode_lib->vba.soc.num_states; i++) {
+	for (i = 0; (unsigned int)i <= mode_lib->vba.soc.num_states; i++) {
 		for (k = 0; k <= mode_lib->vba.NumberOfActivePlanes - 1; k++) {
 			if (mode_lib->vba.BlendingAndTiming[k] != k) {
 				mode_lib->vba.slices = 0;
@@ -4294,7 +4294,7 @@ void dml20_ModeSupportAndSystemConfigurationFull(struct display_mode_lib *mode_l
 	}
 
 	//Prefetch Check
-	for (i = 0; i <= mode_lib->vba.soc.num_states; i++) {
+	for (i = 0; (unsigned int)i <= mode_lib->vba.soc.num_states; i++) {
 		for (j = 0; j < 2; j++) {
 			for (k = 0; k <= mode_lib->vba.NumberOfActivePlanes - 1; k++) {
 				if (locals->ODMCombineEnablePerState[i][k] == dm_odm_combine_mode_2to1)
@@ -4381,7 +4381,7 @@ void dml20_ModeSupportAndSystemConfigurationFull(struct display_mode_lib *mode_l
 		}
 	}
 
-	for (i = 0; i <= locals->soc.num_states; i++) {
+	for (i = 0; (unsigned int)i <= locals->soc.num_states; i++) {
 		for (j = 0; j < 2; j++) {
 			locals->UrgentLatencySupport[i][j] = true;
 			for (k = 0; k < locals->NumberOfActivePlanes; k++) {
@@ -4393,7 +4393,7 @@ void dml20_ModeSupportAndSystemConfigurationFull(struct display_mode_lib *mode_l
 
 
 	/*Prefetch Check*/
-	for (i = 0; i <= locals->soc.num_states; i++) {
+	for (i = 0; (unsigned int)i <= locals->soc.num_states; i++) {
 		for (j = 0; j < 2; j++) {
 			locals->TotalNumberOfDCCActiveDPP[i][j] = 0;
 			for (k = 0; k < locals->NumberOfActivePlanes; k++) {
@@ -4407,7 +4407,7 @@ void dml20_ModeSupportAndSystemConfigurationFull(struct display_mode_lib *mode_l
 
 	CalculateMinAndMaxPrefetchMode(locals->AllowDRAMSelfRefreshOrDRAMClockChangeInVblank, &locals->MinPrefetchMode, &locals->MaxPrefetchMode);
 
-	for (i = 0; i <= locals->soc.num_states; i++) {
+	for (i = 0; (unsigned int)i <= locals->soc.num_states; i++) {
 		for (j = 0; j < 2; j++) {
 			for (k = 0; k < locals->NumberOfActivePlanes; k++) {
 				locals->NoOfDPPThisState[k] = locals->NoOfDPP[i][j][k];
@@ -4927,7 +4927,7 @@ void dml20_ModeSupportAndSystemConfigurationFull(struct display_mode_lib *mode_l
 	mode_lib->vba.MaxTotalVActiveRDBandwidth = 0;
 	for (k = 0; k < mode_lib->vba.NumberOfActivePlanes; k++)
 		mode_lib->vba.MaxTotalVActiveRDBandwidth = mode_lib->vba.MaxTotalVActiveRDBandwidth + mode_lib->vba.ReadBandwidth[k];
-	for (i = 0; i <= mode_lib->vba.soc.num_states; i++) {
+	for (i = 0; (unsigned int)i <= mode_lib->vba.soc.num_states; i++) {
 		mode_lib->vba.MaxTotalVerticalActiveAvailableBandwidth[i][0] = dml_min(mode_lib->vba.ReturnBusWidth *
 				mode_lib->vba.DCFCLKPerState[i], mode_lib->vba.FabricAndDRAMBandwidthPerState[i] * 1000) *
 				mode_lib->vba.MaxAveragePercentOfIdealDRAMBWDisplayCanUseInNormalSystemOperation / 100;
@@ -4939,7 +4939,7 @@ void dml20_ModeSupportAndSystemConfigurationFull(struct display_mode_lib *mode_l
 
 	/*PTE Buffer Size Check*/
 
-	for (i = 0; i <= mode_lib->vba.soc.num_states; i++) {
+	for (i = 0; (unsigned int)i <= mode_lib->vba.soc.num_states; i++) {
 		for (j = 0; j < 2; j++) {
 			locals->PTEBufferSizeNotExceeded[i][j] = true;
 			for (k = 0; k <= mode_lib->vba.NumberOfActivePlanes - 1; k++) {
@@ -5073,7 +5073,7 @@ void dml20_ModeSupportAndSystemConfigurationFull(struct display_mode_lib *mode_l
 	{
 		unsigned int MaximumMPCCombine = 0;
 		mode_lib->vba.VoltageLevel = mode_lib->vba.soc.num_states + 1;
-		for (i = mode_lib->vba.VoltageOverrideLevel; i <= mode_lib->vba.soc.num_states; i++) {
+		for (i = mode_lib->vba.VoltageOverrideLevel; (unsigned int)i <= mode_lib->vba.soc.num_states; i++) {
 			if (locals->ModeSupport[i][0] == true || locals->ModeSupport[i][1] == true) {
 				mode_lib->vba.VoltageLevel = i;
 				if (locals->ModeSupport[i][1] == true && (locals->ModeSupport[i][0] == false

@@ -1656,7 +1656,7 @@ static int __drm_edid_block_count(const struct drm_edid *drm_edid)
 	num_blocks = edid_block_count(drm_edid->edid);
 
 	/* HF-EEODB override */
-	if (drm_edid->size >= edid_size_by_blocks(2)) {
+	if (drm_edid->size >= (size_t)(edid_size_by_blocks(2))) {
 		int eeodb;
 
 		/*
@@ -1784,7 +1784,7 @@ int drm_edid_header_is_valid(const void *_edid)
 	const struct edid *edid = _edid;
 	int i, score = 0;
 
-	for (i = 0; i < sizeof(edid_header); i++) {
+	for (i = 0; (size_t)i < sizeof(edid_header); i++) {
 		if (edid->header[i] == edid_header[i])
 			score++;
 	}
@@ -2070,7 +2070,7 @@ bool drm_edid_valid(const struct drm_edid *drm_edid)
 	if (!drm_edid)
 		return false;
 
-	if (edid_size_by_blocks(__drm_edid_block_count(drm_edid)) != drm_edid->size)
+	if ((size_t)(edid_size_by_blocks(__drm_edid_block_count(drm_edid))) != drm_edid->size)
 		return false;
 
 	for (i = 0; i < drm_edid_block_count(drm_edid); i++) {
@@ -2485,7 +2485,7 @@ const struct edid *drm_edid_raw(const struct drm_edid *drm_edid)
 	 * Do not return pointers where relying on EDID extension count would
 	 * lead to buffer overflow.
 	 */
-	if (WARN_ON(edid_size(drm_edid->edid) > drm_edid->size))
+	if (WARN_ON((size_t)(edid_size(drm_edid->edid)) > drm_edid->size))
 		return NULL;
 
 	return drm_edid->edid;
@@ -2953,7 +2953,7 @@ static u32 edid_get_quirks(const struct drm_edid *drm_edid)
 	const struct edid_quirk *quirk;
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(edid_quirk_list); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(edid_quirk_list); i++) {
 		quirk = &edid_quirk_list[i];
 		if (drm_edid_match(drm_edid, &quirk->ident))
 			return quirk->quirks;
@@ -3048,7 +3048,7 @@ struct drm_display_mode *drm_mode_find_dmt(struct drm_device *dev,
 {
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(drm_dmt_modes); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(drm_dmt_modes); i++) {
 		const struct drm_display_mode *ptr = &drm_dmt_modes[i];
 
 		if (hsize != ptr->hdisplay)
@@ -3473,7 +3473,7 @@ drm_mode_do_interlace_quirk(struct drm_display_mode *mode,
 	if (!(pt->misc & DRM_EDID_PT_INTERLACED))
 		return;
 
-	for (i = 0; i < ARRAY_SIZE(cea_interlaced); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(cea_interlaced); i++) {
 		if ((mode->hdisplay == cea_interlaced[i].w) &&
 		    (mode->vdisplay == cea_interlaced[i].h / 2)) {
 			mode->vdisplay *= 2;
@@ -3666,7 +3666,7 @@ static bool mode_in_range(const struct drm_display_mode *mode,
 
 	max_clock = range_pixel_clock(edid, t);
 	if (max_clock)
-		if (mode->clock > max_clock)
+		if ((unsigned int)mode->clock > max_clock)
 			return false;
 
 	/* 1.4 max horizontal check */
@@ -3706,7 +3706,7 @@ static int drm_dmt_modes_for_range(struct drm_connector *connector,
 	struct drm_display_mode *newmode;
 	struct drm_device *dev = connector->dev;
 
-	for (i = 0; i < ARRAY_SIZE(drm_dmt_modes); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(drm_dmt_modes); i++) {
 		if (mode_in_range(drm_dmt_modes + i, drm_edid, timing) &&
 		    valid_inferred_mode(connector, drm_dmt_modes + i)) {
 			newmode = drm_mode_duplicate(dev, &drm_dmt_modes[i]);
@@ -3741,7 +3741,7 @@ static int drm_gtf_modes_for_range(struct drm_connector *connector,
 	struct drm_display_mode *newmode;
 	struct drm_device *dev = connector->dev;
 
-	for (i = 0; i < ARRAY_SIZE(extra_modes); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(extra_modes); i++) {
 		const struct minimode *m = &extra_modes[i];
 
 		newmode = drm_gtf_mode(dev, m->w, m->h, m->r, 0, 0);
@@ -3770,7 +3770,7 @@ static int drm_gtf2_modes_for_range(struct drm_connector *connector,
 	struct drm_display_mode *newmode;
 	struct drm_device *dev = connector->dev;
 
-	for (i = 0; i < ARRAY_SIZE(extra_modes); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(extra_modes); i++) {
 		const struct minimode *m = &extra_modes[i];
 
 		newmode = drm_gtf2_mode(dev, drm_edid, m->w, m->h, m->r);
@@ -3800,7 +3800,7 @@ static int drm_cvt_modes_for_range(struct drm_connector *connector,
 	struct drm_device *dev = connector->dev;
 	bool rb = drm_monitor_supports_rb(drm_edid);
 
-	for (i = 0; i < ARRAY_SIZE(extra_modes); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(extra_modes); i++) {
 		const struct minimode *m = &extra_modes[i];
 
 		newmode = drm_cvt_mode(dev, m->w, m->h, m->r, rb, 0, 0);
@@ -3887,7 +3887,7 @@ drm_est3_modes(struct drm_connector *connector, const struct detailed_timing *ti
 	for (i = 0; i < 6; i++) {
 		for (j = 7; j >= 0; j--) {
 			m = (i * 8) + (7 - j);
-			if (m >= ARRAY_SIZE(est3_modes))
+			if ((size_t)m >= ARRAY_SIZE(est3_modes))
 				break;
 			if (est[i] & (1 << j)) {
 				mode = drm_mode_find_dmt(connector->dev,
@@ -4536,7 +4536,7 @@ static int add_alternate_cea_modes(struct drm_connector *connector,
 		if (clock1 == clock2)
 			continue;
 
-		if (mode->clock != clock1 && mode->clock != clock2)
+		if ((unsigned int)mode->clock != clock1 && (unsigned int)mode->clock != clock2)
 			continue;
 
 		newmode = drm_mode_duplicate(dev, cea_mode);
@@ -4550,7 +4550,7 @@ static int add_alternate_cea_modes(struct drm_connector *connector,
 		 * The current mode could be either variant. Make
 		 * sure to pick the "other" clock for the new mode.
 		 */
-		if (mode->clock != clock1)
+		if ((unsigned int)mode->clock != clock1)
 			newmode->clock = clock1;
 		else
 			newmode->clock = clock2;
@@ -4715,7 +4715,7 @@ static int add_hdmi_mandatory_stereo_modes(struct drm_connector *connector)
 	INIT_LIST_HEAD(&stereo_modes);
 
 	list_for_each_entry(mode, &connector->probed_modes, head) {
-		for (i = 0; i < ARRAY_SIZE(stereo_mandatory_modes); i++) {
+		for (i = 0; (size_t)i < ARRAY_SIZE(stereo_mandatory_modes); i++) {
 			const struct stereo_mandatory_mode *mandatory;
 			struct drm_display_mode *new_mode;
 
@@ -5046,8 +5046,8 @@ __cea_db_iter_current_block(const struct cea_db_iter *iter)
 
 	db = (const struct cea_db *)&iter->collection[iter->index];
 
-	if (iter->index + sizeof(*db) <= iter->end &&
-	    iter->index + sizeof(*db) + cea_db_payload_len(db) <= iter->end)
+	if (iter->index + sizeof(*db) <= (size_t)iter->end &&
+	    iter->index + sizeof(*db) + cea_db_payload_len(db) <= (size_t)iter->end)
 		return db;
 
 	return NULL;
@@ -5513,7 +5513,7 @@ match_identity(const struct detailed_timing *timing, void *data)
 	unsigned int i;
 	const char *name = closure->ident->name;
 	unsigned int name_len = strlen(name);
-	const char *desc = timing->data.other_data.data.str.str;
+	const u8 *desc = timing->data.other_data.data.str.str;
 	unsigned int desc_len = ARRAY_SIZE(timing->data.other_data.data.str.str);
 
 	if (name_len > desc_len ||
@@ -5521,7 +5521,7 @@ match_identity(const struct detailed_timing *timing, void *data)
 	      is_display_descriptor(timing, EDID_DETAIL_MONITOR_STRING)))
 		return;
 
-	if (strncmp(name, desc, name_len))
+	if (memcmp(name, desc, name_len))
 		return;
 
 	for (i = name_len; i < desc_len; i++) {
@@ -5569,7 +5569,7 @@ EXPORT_SYMBOL(drm_edid_match);
 static void
 monitor_name(const struct detailed_timing *timing, void *data)
 {
-	const char **res = data;
+	const u8 **res = data;
 
 	if (!is_display_descriptor(timing, EDID_DETAIL_MONITOR_NAME))
 		return;
@@ -5579,7 +5579,7 @@ monitor_name(const struct detailed_timing *timing, void *data)
 
 static int get_monitor_name(const struct drm_edid *drm_edid, char name[13])
 {
-	const char *edid_name = NULL;
+	const u8 *edid_name = NULL;
 	int mnl;
 
 	if (!drm_edid || !name)
@@ -5675,6 +5675,7 @@ static void drm_edid_to_eld(struct drm_connector *connector,
 	const struct cea_db *db;
 	struct cea_db_iter iter;
 	uint8_t *eld = connector->eld;
+	char edid_name[13];
 	int total_sad_count = 0;
 	int mnl;
 
@@ -5683,7 +5684,8 @@ static void drm_edid_to_eld(struct drm_connector *connector,
 
 	mutex_lock(&connector->eld_mutex);
 
-	mnl = get_monitor_name(drm_edid, &eld[DRM_ELD_MONITOR_NAME_STRING]);
+	mnl = get_monitor_name(drm_edid, edid_name);
+	memcpy(&eld[DRM_ELD_MONITOR_NAME_STRING], edid_name, mnl);
 	drm_dbg_kms(connector->dev, "[CONNECTOR:%d:%s] ELD monitor %s\n",
 		    connector->base.id, connector->name,
 		    &eld[DRM_ELD_MONITOR_NAME_STRING]);
@@ -7047,7 +7049,7 @@ ssize_t drm_edid_connector_property_show(struct drm_connector *connector,
 	if (!edid)
 		goto unlock;
 
-	if (off >= size)
+	if ((size_t)off >= size)
 		goto unlock;
 
 	if (off + count > size)

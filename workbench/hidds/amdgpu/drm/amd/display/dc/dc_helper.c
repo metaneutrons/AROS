@@ -448,7 +448,7 @@ void generic_reg_wait(const struct dc_context *ctx,
 	 */
 	ASSERT(delay_between_poll_us * time_out_num_tries <= 3000000);
 
-	for (i = 0; i <= time_out_num_tries; i++) {
+	for (i = 0; (unsigned int)i <= time_out_num_tries; i++) {
 		if (i) {
 			if (delay_between_poll_us >= 1000)
 				msleep(delay_between_poll_us/1000);

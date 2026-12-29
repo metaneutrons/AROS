@@ -144,7 +144,7 @@ static int vega10_ih_toggle_interrupts(struct amdgpu_device *adev, bool enable)
 	int i;
 	int r;
 
-	for (i = 0; i < ARRAY_SIZE(ih); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(ih); i++) {
 		if (ih[i]->ring_size) {
 			r = vega10_ih_toggle_ring_interrupts(adev, ih[i], enable);
 			if (r)
@@ -281,7 +281,7 @@ static int vega10_ih_irq_init(struct amdgpu_device *adev)
 		WREG32_SOC15(OSSSYS, 0, mmIH_CHICKEN, ih_chicken);
 	}
 
-	for (i = 0; i < ARRAY_SIZE(ih); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(ih); i++) {
 		if (ih[i]->ring_size) {
 			ret = vega10_ih_enable_ring(adev, ih[i]);
 			if (ret)

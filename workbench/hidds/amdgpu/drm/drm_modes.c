@@ -1786,7 +1786,7 @@ const char *drm_get_mode_status_name(enum drm_mode_status status)
 {
 	int index = status + 3;
 
-	if (WARN_ON(index < 0 || index >= ARRAY_SIZE(drm_mode_status_names)))
+	if (WARN_ON(index < 0 || (size_t)index >= ARRAY_SIZE(drm_mode_status_names)))
 		return "";
 
 	return drm_mode_status_names[index];
@@ -2316,7 +2316,7 @@ static int drm_mode_parse_cmdline_named_mode(const char *name,
 		int ret;
 
 		ret = str_has_prefix(name, mode->name);
-		if (ret != name_end)
+		if ((unsigned int)ret != name_end)
 			continue;
 
 		strscpy(cmdline_mode->name, mode->name, sizeof(cmdline_mode->name));

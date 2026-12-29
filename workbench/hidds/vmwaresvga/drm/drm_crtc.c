@@ -89,7 +89,7 @@ struct drm_crtc *drm_crtc_from_index(struct drm_device *dev, int idx)
 	struct drm_crtc *crtc;
 
 	drm_for_each_crtc(crtc, dev)
-		if (idx == crtc->index)
+		if ((unsigned int)idx == crtc->index)
 			return crtc;
 
 	return NULL;
@@ -733,7 +733,7 @@ int drm_mode_setcrtc(struct drm_device *dev, void *data,
 	if (crtc_req->mode_valid) {
 		/* If we have a mode we need a framebuffer. */
 		/* If we pass -1, set the mode with the currently bound fb */
-		if (crtc_req->fb_id == -1) {
+		if (crtc_req->fb_id == ~0U) {
 			struct drm_framebuffer *old_fb;
 
 			if (plane->state)
@@ -821,7 +821,7 @@ int drm_mode_setcrtc(struct drm_device *dev, void *data,
 		u32 out_id;
 
 		/* Avoid unbounded kernel memory allocation */
-		if (crtc_req->count_connectors > config->num_connector) {
+		if (crtc_req->count_connectors > (unsigned int)config->num_connector) {
 			ret = -EINVAL;
 			goto out;
 		}
@@ -834,7 +834,7 @@ int drm_mode_setcrtc(struct drm_device *dev, void *data,
 			goto out;
 		}
 
-		for (i = 0; i < crtc_req->count_connectors; i++) {
+		for (i = 0; (unsigned int)i < crtc_req->count_connectors; i++) {
 			connector_set[i] = NULL;
 			set_connectors_ptr = (uint32_t __user *)(unsigned long)crtc_req->set_connectors_ptr;
 			if (get_user(out_id, &set_connectors_ptr[i])) {

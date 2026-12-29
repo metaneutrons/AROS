@@ -269,7 +269,7 @@ gf110_grctx_init_icmd_0[] = {
 
 static const struct gf100_gr_pack
 gf110_grctx_pack_icmd[] = {
-	{ gf110_grctx_init_icmd_0 },
+	{ gf110_grctx_init_icmd_0, .type = 0 },
 	{}
 };
 
@@ -315,11 +315,11 @@ gf110_grctx_init_setup_0[] = {
 
 static const struct gf100_gr_pack
 gf110_grctx_pack_gpc_0[] = {
-	{ gf100_grctx_init_gpc_unk_0 },
-	{ gf100_grctx_init_prop_0 },
-	{ gf100_grctx_init_gpc_unk_1 },
-	{ gf110_grctx_init_setup_0 },
-	{ gf100_grctx_init_zcull_0 },
+	{ gf100_grctx_init_gpc_unk_0, .type = 0 },
+	{ gf100_grctx_init_prop_0, .type = 0 },
+	{ gf100_grctx_init_gpc_unk_1, .type = 0 },
+	{ gf110_grctx_init_setup_0, .type = 0 },
+	{ gf100_grctx_init_zcull_0, .type = 0 },
 	{}
 };
 

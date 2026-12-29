@@ -190,7 +190,7 @@ unsigned long _find_next_and_bit(const unsigned long *addr1, const unsigned long
 #define find_next_and_bit(a1, a2, size, off) _find_next_and_bit(a1, a2, size, off)
 
 #define for_each_set_bit(bit, addr, size) \
-    for ((bit) = find_first_bit((addr), (size)); (bit) < (size); (bit) = find_next_bit((addr), (size), (bit) + 1))
+    for ((bit) = find_first_bit((addr), (size)); (unsigned long)(bit) < (unsigned long)(size); (bit) = find_next_bit((addr), (size), (bit) + 1))
 #define for_each_set_bit_from(bit, addr, size) \
     for ((bit) = find_next_bit((addr), (size), (bit)); (bit) < (size); (bit) = find_next_bit((addr), (size), (bit) + 1))
 #define for_each_clear_bit(bit, addr, size) \

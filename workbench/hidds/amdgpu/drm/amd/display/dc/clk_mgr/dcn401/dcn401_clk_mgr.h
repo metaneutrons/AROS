@@ -54,13 +54,13 @@ union dcn401_clk_mgr_block_sequence_params {
 	struct {
 		/* inputs */
 		struct dc_state *context;
-		int *ref_dppclk_khz;
+		uint32_t *ref_dppclk_khz;
 		bool safe_to_lower;
 	} update_dppclk_dto_params;
 	struct {
 		/* inputs */
 		struct dc_state *context;
-		int *ref_dtbclk_khz;
+		uint32_t *ref_dtbclk_khz;
 	} update_dtbclk_dto_params;
 	struct {
 		/* inputs */

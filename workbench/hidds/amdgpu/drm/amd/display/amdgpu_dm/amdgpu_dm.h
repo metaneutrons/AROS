@@ -971,7 +971,7 @@ struct dm_crtc_state {
 	struct mod_freesync_config freesync_config;
 	struct dc_info_packet vrr_infopacket;
 
-	int abm_level;
+	unsigned int abm_level;
 
 	/**
 	 * @regamma_tf:

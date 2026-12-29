@@ -54,7 +54,7 @@ gv100_grctx_init_sw_veid_bundle_init_0[] = {
 
 static const struct gf100_gr_pack
 gv100_grctx_pack_sw_veid_bundle_init[] = {
-	{ gv100_grctx_init_sw_veid_bundle_init_0 },
+	{ gv100_grctx_init_sw_veid_bundle_init_0, .type = 0 },
 	{}
 };
 
@@ -122,7 +122,7 @@ gv100_grctx_generate_rop_mapping(struct gf100_gr *gr)
 	/* Pack tile map into register format. */
 	nvkm_wr32(device, 0x418bb8, (gr->tpc_total << 8) |
 				     gr->screen_tile_row_offset);
-	for (i = 0; i < mapregs; i++) {
+	for (i = 0; (unsigned)i < mapregs; i++) {
 		for (data = 0, j = 0; j < 6; j++)
 			data |= (gr->tile[i * 6 + j] & 0x1f) << (j * 5);
 		nvkm_wr32(device, 0x418b08 + (i * 4), data);

@@ -448,7 +448,7 @@ void drm_file_free(struct drm_file *file)
 int drm_event_reserve_init_locked(struct drm_device *dev, struct drm_file *file_priv,
     struct drm_pending_event *p, struct drm_event *e)
 {
-    if (file_priv->event_space < e->length)
+    if ((unsigned int)file_priv->event_space < e->length)
         return -ENOMEM;
     file_priv->event_space -= e->length;
     p->event = e;

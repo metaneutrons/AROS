@@ -232,32 +232,32 @@ OOP_Object *METHOD(I2CDev, Root, New)
             /* The device sits on the bus its driver operates */
             HIDD_AddRelation(o, vHidd_Relation_Parent, driver, NULL);
 
-            if (dev->AcknTimeout == -1)
+            if (dev->AcknTimeout == ~0U)
             {
                 OOP_GetAttr(driver, aHidd_I2C_AcknTimeout, &val);
                 dev->AcknTimeout = val;
             }
-            if (dev->BitTimeout == -1)
+            if (dev->BitTimeout == ~0U)
             {
                 OOP_GetAttr(driver, aHidd_I2C_BitTimeout, &val);
                 dev->BitTimeout = val;
             }
-            if (dev->ByteTimeout == -1)
+            if (dev->ByteTimeout == ~0U)
             {
                 OOP_GetAttr(driver, aHidd_I2C_ByteTimeout, &val);
                 dev->ByteTimeout = val;
             }
-            if (dev->HoldTime == -1)
+            if (dev->HoldTime == ~0U)
             {
                 OOP_GetAttr(driver, aHidd_I2C_HoldTime, &val);
                 dev->HoldTime = val;
             }
-            if (dev->RiseFallTime == -1)
+            if (dev->RiseFallTime == ~0U)
             {
                 OOP_GetAttr(driver, aHidd_I2C_RiseFallTime, &val);
                 dev->RiseFallTime = val;
             }
-            if (dev->StartTimeout == -1)
+            if (dev->StartTimeout == ~0U)
             {
                 OOP_GetAttr(driver, aHidd_I2C_StartTimeout, &val);
                 dev->StartTimeout = val;

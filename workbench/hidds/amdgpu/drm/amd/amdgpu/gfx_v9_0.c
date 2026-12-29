@@ -509,7 +509,7 @@ enum ta_ras_gfx_subblock {
 };
 
 struct ras_gfx_subblock {
-	unsigned char *name;
+	const char *name;
 	int ta_subblock;
 	int hw_supported_error_type;
 	int sw_supported_error_type;
@@ -1057,12 +1057,12 @@ static void gfx_v9_0_kiq_reset_hw_queue(struct amdgpu_ring *kiq_ring, uint32_t q
 		WREG32_SOC15(GC, 0, mmCP_HQD_DEQUEUE_REQUEST, 0x2);
 		WREG32_SOC15(GC, 0, mmSPI_COMPUTE_QUEUE_RESET, 0x1);
 		/* wait till dequeue take effects */
-		for (i = 0; i < adev->usec_timeout; i++) {
+		for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 			if (!(RREG32_SOC15(GC, 0, mmCP_HQD_ACTIVE) & 1))
 				break;
 			udelay(1);
 		}
-		if (i >= adev->usec_timeout)
+		if (i >= (unsigned int)adev->usec_timeout)
 			dev_err(adev->dev, "fail to wait on hqd deactive\n");
 	} else {
 		dev_err(adev->dev, "reset queue_type(%d) not supported\n", queue_type);
@@ -1209,14 +1209,14 @@ static int gfx_v9_0_ring_test_ring(struct amdgpu_ring *ring)
 	amdgpu_ring_write(ring, 0xDEADBEEF);
 	amdgpu_ring_commit(ring);
 
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		tmp = RREG32(scratch);
 		if (tmp == 0xDEADBEEF)
 			break;
 		udelay(1);
 	}
 
-	if (i >= adev->usec_timeout)
+	if (i >= (unsigned int)adev->usec_timeout)
 		r = -ETIMEDOUT;
 	return r;
 }
@@ -2328,7 +2328,7 @@ static int gfx_v9_0_sw_init(struct amdgpu_ip_block *ip_block)
 	}
 
 	/* set up the gfx ring */
-	for (i = 0; i < adev->gfx.num_gfx_rings; i++) {
+	for (i = 0; (unsigned int)i < adev->gfx.num_gfx_rings; i++) {
 		ring = &adev->gfx.gfx_ring[i];
 		ring->ring_obj = NULL;
 		if (!i)
@@ -2386,9 +2386,9 @@ static int gfx_v9_0_sw_init(struct amdgpu_ip_block *ip_block)
 
 	/* set up the compute queues - allocate horizontally across pipes */
 	ring_id = 0;
-	for (i = 0; i < adev->gfx.mec.num_mec; ++i) {
-		for (j = 0; j < adev->gfx.mec.num_queue_per_pipe; j++) {
-			for (k = 0; k < adev->gfx.mec.num_pipe_per_mec; k++) {
+	for (i = 0; (unsigned int)i < adev->gfx.mec.num_mec; ++i) {
+		for (j = 0; (unsigned int)j < adev->gfx.mec.num_queue_per_pipe; j++) {
+			for (k = 0; (unsigned int)k < adev->gfx.mec.num_pipe_per_mec; k++) {
 				if (!amdgpu_gfx_is_mec_queue_enabled(adev, 0, i,
 								     k, j))
 					continue;
@@ -2459,9 +2459,9 @@ static int gfx_v9_0_sw_fini(struct amdgpu_ip_block *ip_block)
 		amdgpu_ring_mux_fini(&adev->gfx.muxer);
 	}
 
-	for (i = 0; i < adev->gfx.num_gfx_rings; i++)
+	for (i = 0; (unsigned int)i < adev->gfx.num_gfx_rings; i++)
 		amdgpu_ring_fini(&adev->gfx.gfx_ring[i]);
-	for (i = 0; i < adev->gfx.num_compute_rings; i++)
+	for (i = 0; (unsigned int)i < adev->gfx.num_compute_rings; i++)
 		amdgpu_ring_fini(&adev->gfx.compute_ring[i]);
 
 	amdgpu_gfx_mqd_sw_fini(adev, 0);
@@ -2543,8 +2543,8 @@ static void gfx_v9_0_setup_rb(struct amdgpu_device *adev)
 					adev->gfx.config.max_sh_per_se;
 
 	mutex_lock(&adev->grbm_idx_mutex);
-	for (i = 0; i < adev->gfx.config.max_shader_engines; i++) {
-		for (j = 0; j < adev->gfx.config.max_sh_per_se; j++) {
+	for (i = 0; (unsigned int)i < adev->gfx.config.max_shader_engines; i++) {
+		for (j = 0; (unsigned int)j < adev->gfx.config.max_sh_per_se; j++) {
 			amdgpu_gfx_select_se_sh(adev, i, j, 0xffffffff, 0);
 			data = gfx_v9_0_get_rb_active_bitmap(adev);
 			active_rbs |= data << ((i * adev->gfx.config.max_sh_per_se + j) *
@@ -2567,7 +2567,7 @@ static void gfx_v9_0_debug_trap_config_init(struct amdgpu_device *adev,
 	int i;
 
 	/* Calculate trap config vmid mask */
-	for (i = first_vmid; i < last_vmid; i++)
+	for (i = first_vmid; (unsigned int)i < last_vmid; i++)
 		trap_config_vmid_mask |= (1 << i);
 
 	data = REG_SET_FIELD(0, SPI_GDBG_TRAP_CONFIG,
@@ -2677,7 +2677,7 @@ static void gfx_v9_0_constants_init(struct amdgpu_device *adev)
 	/* XXX SH_MEM regs */
 	/* where to put LDS, scratch, GPUVM in FSA64 space */
 	mutex_lock(&adev->srbm_mutex);
-	for (i = 0; i < adev->vm_manager.id_mgr[AMDGPU_GFXHUB(0)].num_ids; i++) {
+	for (i = 0; (unsigned int)i < adev->vm_manager.id_mgr[AMDGPU_GFXHUB(0)].num_ids; i++) {
 		soc15_grbm_select(adev, 0, 0, 0, i, 0);
 		/* CP and shaders */
 		if (i == 0) {
@@ -2718,12 +2718,12 @@ static void gfx_v9_0_wait_for_rlc_serdes(struct amdgpu_device *adev)
 	for (i = 0; i < adev->gfx.config.max_shader_engines; i++) {
 		for (j = 0; j < adev->gfx.config.max_sh_per_se; j++) {
 			amdgpu_gfx_select_se_sh(adev, i, j, 0xffffffff, 0);
-			for (k = 0; k < adev->usec_timeout; k++) {
+			for (k = 0; k < (unsigned int)adev->usec_timeout; k++) {
 				if (RREG32_SOC15(GC, 0, mmRLC_SERDES_CU_MASTER_BUSY) == 0)
 					break;
 				udelay(1);
 			}
-			if (k == adev->usec_timeout) {
+			if (k == (unsigned int)adev->usec_timeout) {
 				amdgpu_gfx_select_se_sh(adev, 0xffffffff,
 						      0xffffffff, 0xffffffff, 0);
 				mutex_unlock(&adev->grbm_idx_mutex);
@@ -2740,7 +2740,7 @@ static void gfx_v9_0_wait_for_rlc_serdes(struct amdgpu_device *adev)
 		RLC_SERDES_NONCU_MASTER_BUSY__GC_MASTER_BUSY_MASK |
 		RLC_SERDES_NONCU_MASTER_BUSY__TC0_MASTER_BUSY_MASK |
 		RLC_SERDES_NONCU_MASTER_BUSY__TC1_MASTER_BUSY_MASK;
-	for (k = 0; k < adev->usec_timeout; k++) {
+	for (k = 0; k < (unsigned int)adev->usec_timeout; k++) {
 		if ((RREG32_SOC15(GC, 0, mmRLC_SERDES_NONCU_MASTER_BUSY) & mask) == 0)
 			break;
 		udelay(1);
@@ -2777,10 +2777,10 @@ static void gfx_v9_0_init_csb(struct amdgpu_device *adev)
 			adev->gfx.rlc.clear_state_size);
 }
 
-static void gfx_v9_1_parse_ind_reg_list(int *register_list_format,
+static void gfx_v9_1_parse_ind_reg_list(const u32 *register_list_format,
 				int indirect_offset,
 				int list_size,
-				int *unique_indirect_regs,
+				u32 *unique_indirect_regs,
 				int unique_indirect_reg_count,
 				int *indirect_start_offsets,
 				int *indirect_start_offsets_count,
@@ -2793,7 +2793,7 @@ static void gfx_v9_1_parse_ind_reg_list(int *register_list_format,
 		indirect_start_offsets[*indirect_start_offsets_count] = indirect_offset;
 		*indirect_start_offsets_count = *indirect_start_offsets_count + 1;
 
-		while (register_list_format[indirect_offset] != 0xFFFFFFFF) {
+		while ((unsigned int)(register_list_format[indirect_offset]) != 0xFFFFFFFF) {
 			indirect_offset += 2;
 
 			/* look for the matching indice */
@@ -2816,7 +2816,7 @@ static void gfx_v9_1_parse_ind_reg_list(int *register_list_format,
 
 static int gfx_v9_1_init_rlc_save_restore_list(struct amdgpu_device *adev)
 {
-	int unique_indirect_regs[] = {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0};
+	u32 unique_indirect_regs[] = {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0};
 	int unique_indirect_reg_count = 0;
 
 	int indirect_start_offsets[] = {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0};
@@ -2851,7 +2851,7 @@ static int gfx_v9_1_init_rlc_save_restore_list(struct amdgpu_device *adev)
 	/* write register_restore table to offset 0x0 using RLC_SRM_ARAM_ADDR/DATA */
 	WREG32(SOC15_REG_OFFSET(GC, 0, mmRLC_SRM_ARAM_ADDR),
 		RLC_SAVE_RESTORE_ADDR_STARTING_OFFSET);
-	for (i = 0; i < adev->gfx.rlc.reg_list_size_bytes >> 2; i++)
+	for (i = 0; (unsigned int)i < adev->gfx.rlc.reg_list_size_bytes >> 2; i++)
 		WREG32(SOC15_REG_OFFSET(GC, 0, mmRLC_SRM_ARAM_DATA),
 			adev->gfx.rlc.register_restore[i]);
 
@@ -2860,12 +2860,12 @@ static int gfx_v9_1_init_rlc_save_restore_list(struct amdgpu_device *adev)
 		adev->gfx.rlc.reg_list_format_start);
 
 	/* direct register portion */
-	for (i = 0; i < adev->gfx.rlc.reg_list_format_direct_reg_list_length; i++)
+	for (i = 0; (unsigned int)i < adev->gfx.rlc.reg_list_format_direct_reg_list_length; i++)
 		WREG32(SOC15_REG_OFFSET(GC, 0, mmRLC_GPM_SCRATCH_DATA),
 			register_list_format[i]);
 
 	/* indirect register portion */
-	while (i < (adev->gfx.rlc.reg_list_format_size_bytes >> 2)) {
+	while ((unsigned int)i < (adev->gfx.rlc.reg_list_format_size_bytes >> 2)) {
 		if (register_list_format[i] == 0xFFFFFFFF) {
 			WREG32_SOC15(GC, 0, mmRLC_GPM_SCRATCH_DATA, register_list_format[i++]);
 			continue;
@@ -2875,7 +2875,7 @@ static int gfx_v9_1_init_rlc_save_restore_list(struct amdgpu_device *adev)
 		WREG32_SOC15(GC, 0, mmRLC_GPM_SCRATCH_DATA, register_list_format[i++]);
 
 		for (j = 0; j < unique_indirect_reg_count; j++) {
-			if (register_list_format[i] == unique_indirect_regs[j]) {
+			if (register_list_format[i] == (unsigned int)(unique_indirect_regs[j])) {
 				WREG32_SOC15(GC, 0, mmRLC_GPM_SCRATCH_DATA, j);
 				break;
 			}
@@ -2896,12 +2896,12 @@ static int gfx_v9_1_init_rlc_save_restore_list(struct amdgpu_device *adev)
 	/* write the starting offsets to RLC scratch ram */
 	WREG32(SOC15_REG_OFFSET(GC, 0, mmRLC_GPM_SCRATCH_ADDR),
 		adev->gfx.rlc.starting_offsets_start);
-	for (i = 0; i < ARRAY_SIZE(indirect_start_offsets); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(indirect_start_offsets); i++)
 		WREG32(SOC15_REG_OFFSET(GC, 0, mmRLC_GPM_SCRATCH_DATA),
 		       indirect_start_offsets[i]);
 
 	/* load unique indirect regs*/
-	for (i = 0; i < ARRAY_SIZE(unique_indirect_regs); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(unique_indirect_regs); i++) {
 		if (unique_indirect_regs[i] != 0) {
 			WREG32(SOC15_REG_OFFSET(GC, 0, mmRLC_SRM_INDEX_CNTL_ADDR_0)
 			       + GFX_RLC_SRM_INDEX_CNTL_ADDR_OFFSETS[i],
@@ -3357,7 +3357,7 @@ static int gfx_v9_0_cp_gfx_start(struct amdgpu_device *adev)
 					       ext->reg_count));
 				amdgpu_ring_write(ring,
 				       ext->reg_index - PACKET3_SET_CONTEXT_REG_START);
-				for (i = 0; i < ext->reg_count; i++)
+				for (i = 0; (unsigned int)i < ext->reg_count; i++)
 					amdgpu_ring_write(ring, ext->extent[i]);
 			}
 		}
@@ -3925,7 +3925,7 @@ static int gfx_v9_0_kcq_resume(struct amdgpu_device *adev)
 
 	gfx_v9_0_cp_compute_enable(adev, true);
 
-	for (i = 0; i < adev->gfx.num_compute_rings; i++) {
+	for (i = 0; (unsigned int)i < adev->gfx.num_compute_rings; i++) {
 		r = gfx_v9_0_kcq_init_queue(&adev->gfx.compute_ring[i], false);
 		if (r)
 			return r;
@@ -3980,7 +3980,7 @@ static int gfx_v9_0_cp_resume(struct amdgpu_device *adev)
 			return r;
 	}
 
-	for (i = 0; i < adev->gfx.num_compute_rings; i++) {
+	for (i = 0; (unsigned int)i < adev->gfx.num_compute_rings; i++) {
 		ring = &adev->gfx.compute_ring[i];
 		amdgpu_ring_test_helper(ring);
 	}
@@ -4048,7 +4048,7 @@ static int gfx_v9_0_hw_init(struct amdgpu_ip_block *ip_block)
 static void gfx_v9_0_deactivate_kcq_hqd(struct amdgpu_device *adev)
 {
 	amdgpu_gfx_rlc_enter_safe_mode(adev, 0);
-	for (int i = 0; i < adev->gfx.num_compute_rings; i++) {
+	for (int i = 0; (unsigned int)i < adev->gfx.num_compute_rings; i++) {
 		u32 tmp;
 		struct amdgpu_ring *ring = &adev->gfx.compute_ring[i];
 
@@ -4162,7 +4162,7 @@ static int gfx_v9_0_wait_for_idle(struct amdgpu_ip_block *ip_block)
 	unsigned i;
 	struct amdgpu_device *adev = ip_block->adev;
 
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		if (gfx_v9_0_is_idle(ip_block))
 			return 0;
 		udelay(1);
@@ -4714,10 +4714,10 @@ static int gfx_v9_0_do_edc_gpr_workarounds(struct amdgpu_device *adev)
 	}
 
 	/* load the compute shaders */
-	for (i = 0; i < vgpr_init_shader_size/sizeof(u32); i++)
+	for (i = 0; (size_t)i < vgpr_init_shader_size/sizeof(u32); i++)
 		ib.ptr[i + (vgpr_offset / 4)] = vgpr_init_shader_ptr[i];
 
-	for (i = 0; i < ARRAY_SIZE(sgpr_init_compute_shader); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(sgpr_init_compute_shader); i++)
 		ib.ptr[i + (sgpr_offset / 4)] = sgpr_init_compute_shader[i];
 
 	/* init the ib length to 0 */
@@ -4941,7 +4941,7 @@ static void gfx_v9_0_set_safe_mode(struct amdgpu_device *adev, int xcc_id)
 	WREG32_SOC15(GC, 0, mmRLC_SAFE_MODE, data);
 
 	/* wait for RLC_SAFE_MODE */
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		if (!REG_GET_FIELD(RREG32_SOC15(GC, 0, mmRLC_SAFE_MODE), RLC_SAFE_MODE, CMD))
 			break;
 		udelay(1);
@@ -6074,8 +6074,8 @@ static int gfx_v9_0_set_priv_reg_fault_state(struct amdgpu_device *adev,
 		WREG32_FIELD15(GC, 0, CP_INT_CNTL_RING0,
 			       PRIV_REG_INT_ENABLE,
 			       state == AMDGPU_IRQ_STATE_ENABLE ? 1 : 0);
-		for (i = 0; i < adev->gfx.mec.num_mec; i++) {
-			for (j = 0; j < adev->gfx.mec.num_pipe_per_mec; j++) {
+		for (i = 0; (unsigned int)i < adev->gfx.mec.num_mec; i++) {
+			for (j = 0; (unsigned int)j < adev->gfx.mec.num_pipe_per_mec; j++) {
 				/* MECs start at 1 */
 				cp_int_cntl_reg = gfx_v9_0_get_cpc_int_cntl(adev, i + 1, j);
 
@@ -6110,8 +6110,8 @@ static int gfx_v9_0_set_bad_op_fault_state(struct amdgpu_device *adev,
 		WREG32_FIELD15(GC, 0, CP_INT_CNTL_RING0,
 			       OPCODE_ERROR_INT_ENABLE,
 			       state == AMDGPU_IRQ_STATE_ENABLE ? 1 : 0);
-		for (i = 0; i < adev->gfx.mec.num_mec; i++) {
-			for (j = 0; j < adev->gfx.mec.num_pipe_per_mec; j++) {
+		for (i = 0; (unsigned int)i < adev->gfx.mec.num_mec; i++) {
+			for (j = 0; (unsigned int)j < adev->gfx.mec.num_pipe_per_mec; j++) {
 				/* MECs start at 1 */
 				cp_int_cntl_reg = gfx_v9_0_get_cpc_int_cntl(adev, i + 1, j);
 
@@ -6256,7 +6256,7 @@ static int gfx_v9_0_eop_irq(struct amdgpu_device *adev,
 		break;
 	case 1:
 	case 2:
-		for (i = 0; i < adev->gfx.num_compute_rings; i++) {
+		for (i = 0; (unsigned int)i < adev->gfx.num_compute_rings; i++) {
 			ring = &adev->gfx.compute_ring[i];
 			/* Per-queue interrupt is supported for MEC starting from VI.
 			  * The interrupt can only be enabled/disabled per pipe instead of per queue.
@@ -6286,7 +6286,7 @@ static void gfx_v9_0_fault(struct amdgpu_device *adev,
 		break;
 	case 1:
 	case 2:
-		for (i = 0; i < adev->gfx.num_compute_rings; i++) {
+		for (i = 0; (unsigned int)i < adev->gfx.num_compute_rings; i++) {
 			ring = &adev->gfx.compute_ring[i];
 			if (ring->me == me_id && ring->pipe == pipe_id &&
 			    ring->queue == queue_id)
@@ -7030,9 +7030,9 @@ static void gfx_v9_0_reset_ras_error_count(struct amdgpu_device *adev)
 
 	/* read back registers to clear the counters */
 	mutex_lock(&adev->grbm_idx_mutex);
-	for (i = 0; i < ARRAY_SIZE(gfx_v9_0_edc_counter_regs); i++) {
-		for (j = 0; j < gfx_v9_0_edc_counter_regs[i].se_num; j++) {
-			for (k = 0; k < gfx_v9_0_edc_counter_regs[i].instance; k++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(gfx_v9_0_edc_counter_regs); i++) {
+		for (j = 0; (unsigned int)j < gfx_v9_0_edc_counter_regs[i].se_num; j++) {
+			for (k = 0; (unsigned int)k < gfx_v9_0_edc_counter_regs[i].instance; k++) {
 				amdgpu_gfx_select_se_sh(adev, j, 0x0, k, 0);
 				RREG32(SOC15_REG_ENTRY_OFFSET(gfx_v9_0_edc_counter_regs[i]));
 			}
@@ -7050,22 +7050,22 @@ static void gfx_v9_0_reset_ras_error_count(struct amdgpu_device *adev)
 	WREG32_SOC15(GC, 0, mmATC_L2_CACHE_4K_EDC_INDEX, 255);
 	WREG32_SOC15(GC, 0, mmATC_L2_CACHE_4K_EDC_CNT, 0);
 
-	for (i = 0; i < ARRAY_SIZE(vml2_mems); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(vml2_mems); i++) {
 		WREG32_SOC15(GC, 0, mmVM_L2_MEM_ECC_INDEX, i);
 		RREG32_SOC15(GC, 0, mmVM_L2_MEM_ECC_CNT);
 	}
 
-	for (i = 0; i < ARRAY_SIZE(vml2_walker_mems); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(vml2_walker_mems); i++) {
 		WREG32_SOC15(GC, 0, mmVM_L2_WALKER_MEM_ECC_INDEX, i);
 		RREG32_SOC15(GC, 0, mmVM_L2_WALKER_MEM_ECC_CNT);
 	}
 
-	for (i = 0; i < ARRAY_SIZE(atc_l2_cache_2m_mems); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(atc_l2_cache_2m_mems); i++) {
 		WREG32_SOC15(GC, 0, mmATC_L2_CACHE_2M_EDC_INDEX, i);
 		RREG32_SOC15(GC, 0, mmATC_L2_CACHE_2M_EDC_CNT);
 	}
 
-	for (i = 0; i < ARRAY_SIZE(atc_l2_cache_4k_mems); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(atc_l2_cache_4k_mems); i++) {
 		WREG32_SOC15(GC, 0, mmATC_L2_CACHE_4K_EDC_INDEX, i);
 		RREG32_SOC15(GC, 0, mmATC_L2_CACHE_4K_EDC_CNT);
 	}
@@ -7187,8 +7187,8 @@ static void gfx_v9_0_emit_wave_limit(struct amdgpu_ring *ring, bool enable)
 	 *
 	 * amdgpu controls only 1st ME(0-3 CS pipes).
 	 */
-	for (i = 0; i < adev->gfx.mec.num_pipe_per_mec; i++) {
-		if (i != ring->pipe)
+	for (i = 0; (unsigned int)i < adev->gfx.mec.num_pipe_per_mec; i++) {
+		if ((unsigned int)i != ring->pipe)
 			gfx_v9_0_emit_wave_limit_cs(ring, i, enable);
 
 	}
@@ -7630,7 +7630,7 @@ static void gfx_v9_0_set_ring_funcs(struct amdgpu_device *adev)
 
 	adev->gfx.kiq[0].ring.funcs = &gfx_v9_0_ring_funcs_kiq;
 
-	for (i = 0; i < adev->gfx.num_gfx_rings; i++)
+	for (i = 0; (unsigned int)i < adev->gfx.num_gfx_rings; i++)
 		adev->gfx.gfx_ring[i].funcs = &gfx_v9_0_ring_funcs_gfx;
 
 	if (adev->gfx.mcbp && adev->gfx.num_gfx_rings) {
@@ -7638,7 +7638,7 @@ static void gfx_v9_0_set_ring_funcs(struct amdgpu_device *adev)
 			adev->gfx.sw_gfx_ring[i].funcs = &gfx_v9_0_sw_ring_funcs_gfx;
 	}
 
-	for (i = 0; i < adev->gfx.num_compute_rings; i++)
+	for (i = 0; (unsigned int)i < adev->gfx.num_compute_rings; i++)
 		adev->gfx.compute_ring[i].funcs = &gfx_v9_0_ring_funcs_compute;
 }
 
@@ -7812,8 +7812,8 @@ static int gfx_v9_0_get_cu_info(struct amdgpu_device *adev,
 				    adev->gfx.config.max_sh_per_se);
 
 	mutex_lock(&adev->grbm_idx_mutex);
-	for (i = 0; i < adev->gfx.config.max_shader_engines; i++) {
-		for (j = 0; j < adev->gfx.config.max_sh_per_se; j++) {
+	for (i = 0; (unsigned int)i < adev->gfx.config.max_shader_engines; i++) {
+		for (j = 0; (unsigned int)j < adev->gfx.config.max_sh_per_se; j++) {
 			mask = 1;
 			ao_bitmap = 0;
 			counter = 0;
@@ -7836,9 +7836,9 @@ static int gfx_v9_0_get_cu_info(struct amdgpu_device *adev,
 			 */
 			cu_info->bitmap[0][i % 4][j + i / 4] = bitmap;
 
-			for (k = 0; k < adev->gfx.config.max_cu_per_sh; k ++) {
+			for (k = 0; (unsigned int)k < adev->gfx.config.max_cu_per_sh; k ++) {
 				if (bitmap & mask) {
-					if (counter < adev->gfx.config.max_cu_per_sh)
+					if ((unsigned int)counter < adev->gfx.config.max_cu_per_sh)
 						ao_bitmap |= mask;
 					counter ++;
 				}

@@ -85,7 +85,7 @@ void dcn20_log_color_state(struct dc *dc,
 		 "C21        C22        C23        C24        "
 		 "C31        C32        C33        C34        \n");
 
-	for (i = 0; i < pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < pool->pipe_count; i++) {
 		struct dpp *dpp = pool->dpps[i];
 		struct dcn_dpp_state s = {0};
 
@@ -165,7 +165,7 @@ void dcn20_log_color_state(struct dc *dc,
 	DTN_INFO("MPCC:  OPP  DPP  MPCCBOT  MODE  ALPHA_MODE  PREMULT  OVERLAP_ONLY  IDLE"
 		 "  OGAM mode\n");
 
-	for (i = 0; i < pool->mpcc_count; i++) {
+	for (i = 0; (unsigned int)i < pool->mpcc_count; i++) {
 		struct mpcc_state s = {0};
 
 		pool->mpc->funcs->read_mpcc_state(pool->mpc, i, &s);
@@ -426,7 +426,7 @@ void dcn20_init_blank(
 	/* get the OPTC source */
 	tg->funcs->get_optc_source(tg, &num_opps, &opp_id_src0, &opp_id_src1);
 
-	if (opp_id_src0 >= dc->res_pool->res_cap->num_opp) {
+	if (opp_id_src0 >= (unsigned int)dc->res_pool->res_cap->num_opp) {
 		ASSERT(false);
 		return;
 	}
@@ -439,7 +439,7 @@ void dcn20_init_blank(
 	if (num_opps == 2) {
 		otg_active_width = otg_active_width / 2;
 
-		if (opp_id_src1 >= dc->res_pool->res_cap->num_opp) {
+		if (opp_id_src1 >= (unsigned int)dc->res_pool->res_cap->num_opp) {
 			ASSERT(false);
 			return;
 		}
@@ -1422,7 +1422,7 @@ void dcn20_pipe_control_lock(
 		temp_pipe = pipe;
 		while (temp_pipe) {
 			if (temp_pipe->plane_state && temp_pipe->plane_state->flip_immediate) {
-				for (i = 0; i < TIMEOUT_FOR_FLIP_PENDING_US / polling_interval_us; ++i) {
+				for (i = 0; (unsigned int)i < TIMEOUT_FOR_FLIP_PENDING_US / polling_interval_us; ++i) {
 					if (!temp_pipe->plane_res.hubp->funcs->hubp_is_flip_pending(temp_pipe->plane_res.hubp))
 						break;
 					udelay(polling_interval_us);
@@ -1881,19 +1881,19 @@ static int dcn20_calculate_vready_offset_for_group(struct pipe_ctx *pipe)
 
 	/* Always use the largest vready_offset of all connected pipes */
 	for (other_pipe = pipe->bottom_pipe; other_pipe != NULL; other_pipe = other_pipe->bottom_pipe) {
-		if (other_pipe->pipe_dlg_param.vready_offset > vready_offset)
+		if (other_pipe->pipe_dlg_param.vready_offset > (unsigned int)vready_offset)
 			vready_offset = other_pipe->pipe_dlg_param.vready_offset;
 	}
 	for (other_pipe = pipe->top_pipe; other_pipe != NULL; other_pipe = other_pipe->top_pipe) {
-		if (other_pipe->pipe_dlg_param.vready_offset > vready_offset)
+		if (other_pipe->pipe_dlg_param.vready_offset > (unsigned int)vready_offset)
 			vready_offset = other_pipe->pipe_dlg_param.vready_offset;
 	}
 	for (other_pipe = pipe->next_odm_pipe; other_pipe != NULL; other_pipe = other_pipe->next_odm_pipe) {
-		if (other_pipe->pipe_dlg_param.vready_offset > vready_offset)
+		if (other_pipe->pipe_dlg_param.vready_offset > (unsigned int)vready_offset)
 			vready_offset = other_pipe->pipe_dlg_param.vready_offset;
 	}
 	for (other_pipe = pipe->prev_odm_pipe; other_pipe != NULL; other_pipe = other_pipe->prev_odm_pipe) {
-		if (other_pipe->pipe_dlg_param.vready_offset > vready_offset)
+		if (other_pipe->pipe_dlg_param.vready_offset > (unsigned int)vready_offset)
 			vready_offset = other_pipe->pipe_dlg_param.vready_offset;
 	}
 
@@ -2057,7 +2057,7 @@ void dcn20_program_front_end_for_ctx(
 		resource_log_pipe_topology_update(dc, context);
 
 	if (dc->hwss.program_triplebuffer != NULL && dc->debug.enable_tri_buf) {
-		for (i = 0; i < dc->res_pool->pipe_count; i++) {
+		for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 			pipe = &context->res_ctx.pipe_ctx[i];
 
 			if (pipe->plane_state) {
@@ -2069,7 +2069,7 @@ void dcn20_program_front_end_for_ctx(
 		}
 	}
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		if (dc->current_state->res_ctx.pipe_ctx[i].plane_state)
 			prev_hubp_count++;
 		if (context->res_ctx.pipe_ctx[i].plane_state)
@@ -2084,14 +2084,14 @@ void dcn20_program_front_end_for_ctx(
 	}
 
 	/* Set pipe update flags and lock pipes */
-	for (i = 0; i < dc->res_pool->pipe_count; i++)
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++)
 		dcn20_detect_pipe_changes(dc->current_state, context, &dc->current_state->res_ctx.pipe_ctx[i],
 			&context->res_ctx.pipe_ctx[i]);
 
 	/* When disabling phantom pipes, turn on phantom OTG first (so we can get double
 	 * buffer updates properly)
 	 */
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct dc_stream_state *stream = dc->current_state->res_ctx.pipe_ctx[i].stream;
 
 		pipe = &dc->current_state->res_ctx.pipe_ctx[i];
@@ -2109,7 +2109,7 @@ void dcn20_program_front_end_for_ctx(
 		}
 	}
 	/* OTG blank before disabling all front ends */
-	for (i = 0; i < dc->res_pool->pipe_count; i++)
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++)
 		if (context->res_ctx.pipe_ctx[i].update_flags.bits.disable
 			&& !context->res_ctx.pipe_ctx[i].top_pipe
 			&& !context->res_ctx.pipe_ctx[i].prev_odm_pipe
@@ -2117,7 +2117,7 @@ void dcn20_program_front_end_for_ctx(
 			hws->funcs.blank_pixel_data(dc, &context->res_ctx.pipe_ctx[i], true);
 
 	/* Disconnect mpcc */
-	for (i = 0; i < dc->res_pool->pipe_count; i++)
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++)
 		if (context->res_ctx.pipe_ctx[i].update_flags.bits.disable
 			|| context->res_ctx.pipe_ctx[i].update_flags.bits.opp_changed) {
 			struct hubbub *hubbub = dc->res_pool->hubbub;
@@ -2145,7 +2145,7 @@ void dcn20_program_front_end_for_ctx(
 		}
 
 	/* update ODM for blanked OTG master pipes */
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		pipe = &context->res_ctx.pipe_ctx[i];
 		if (resource_is_pipe_type(pipe, OTG_MASTER) &&
 			!resource_is_pipe_type(pipe, DPP_PIPE) &&
@@ -2158,7 +2158,7 @@ void dcn20_program_front_end_for_ctx(
 	 * Program all updated pipes, order matters for mpcc setup. Start with
 	 * top pipe and program all pipes that follow in order
 	 */
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		pipe = &context->res_ctx.pipe_ctx[i];
 
 		if (pipe->plane_state && !pipe->top_pipe) {
@@ -2251,13 +2251,13 @@ void dcn20_post_unlock_program_front_end(
 	struct dce_hwseq *hwseq = dc->hwseq;
 	int i;
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++)
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++)
 		if (resource_is_pipe_type(&dc->current_state->res_ctx.pipe_ctx[i], OPP_HEAD) &&
 			!resource_is_pipe_type(&context->res_ctx.pipe_ctx[i], OPP_HEAD))
 			dcn20_post_unlock_reset_opp(dc,
 				&dc->current_state->res_ctx.pipe_ctx[i]);
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++)
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++)
 		if (context->res_ctx.pipe_ctx[i].update_flags.bits.disable)
 			dc->hwss.disable_plane(dc, dc->current_state, &dc->current_state->res_ctx.pipe_ctx[i]);
 
@@ -2267,7 +2267,7 @@ void dcn20_post_unlock_program_front_end(
 	 * will cause HW to perform an "immediate enable" (as opposed to "vsync enable") which
 	 * is unsupported on DCN.
 	 */
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe = &context->res_ctx.pipe_ctx[i];
 		// Don't check flip pending on phantom pipes
 		if (pipe->plane_state && !pipe->top_pipe && pipe->update_flags.bits.enable &&
@@ -2275,13 +2275,13 @@ void dcn20_post_unlock_program_front_end(
 			struct hubp *hubp = pipe->plane_res.hubp;
 			int j = 0;
 
-			for (j = 0; j < timeout_us / polling_interval_us
+			for (j = 0; (unsigned int)j < timeout_us / polling_interval_us
 				&& hubp->funcs->hubp_is_flip_pending(hubp); j++)
 				udelay(polling_interval_us);
 		}
 	}
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe = &context->res_ctx.pipe_ctx[i];
 		struct pipe_ctx *old_pipe = &dc->current_state->res_ctx.pipe_ctx[i];
 
@@ -2296,7 +2296,7 @@ void dcn20_post_unlock_program_front_end(
 			struct timing_generator *tg = pipe->stream_res.tg;
 
 			if (tg->funcs->get_optc_double_buffer_pending) {
-				for (j = 0; j < timeout_us / polling_interval_us
+				for (j = 0; (unsigned int)j < timeout_us / polling_interval_us
 					&& tg->funcs->get_optc_double_buffer_pending(tg); j++)
 					udelay(polling_interval_us);
 			}
@@ -2307,7 +2307,7 @@ void dcn20_post_unlock_program_front_end(
 		dc->res_pool->hubbub->funcs->force_pstate_change_control(
 			dc->res_pool->hubbub, false, false);
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe = &context->res_ctx.pipe_ctx[i];
 
 		if (pipe->plane_state && !pipe->top_pipe) {
@@ -2415,7 +2415,7 @@ void dcn20_prepare_bandwidth(
 			dc->optimized_required |= (compbuf_size_kb != dc->current_state->bw_ctx.dml.ip.min_comp_buffer_size_kbytes);
 		} else {
 			compbuf_size_kb = context->bw_ctx.bw.dcn.compbuf_size_kb;
-			dc->optimized_required |= (compbuf_size_kb != dc->current_state->bw_ctx.bw.dcn.compbuf_size_kb);
+			dc->optimized_required |= (compbuf_size_kb != (unsigned int)(dc->current_state->bw_ctx.bw.dcn.compbuf_size_kb));
 		}
 
 		hubbub->funcs->program_compbuf_size(hubbub, compbuf_size_kb, false);
@@ -2429,7 +2429,7 @@ void dcn20_optimize_bandwidth(
 	struct hubbub *hubbub = dc->res_pool->hubbub;
 	int i;
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe = &context->res_ctx.pipe_ctx[i];
 
 		// At optimize don't need  to restore the original watermark value
@@ -2446,8 +2446,8 @@ void dcn20_optimize_bandwidth(
 					true);
 
 	if (dc->clk_mgr->dc_mode_softmax_enabled)
-		if (dc->clk_mgr->clks.dramclk_khz > dc->clk_mgr->bw_params->dc_mode_softmax_memclk * 1000 &&
-				context->bw_ctx.bw.dcn.clk.dramclk_khz <= dc->clk_mgr->bw_params->dc_mode_softmax_memclk * 1000)
+		if ((unsigned int)(dc->clk_mgr->clks.dramclk_khz) > dc->clk_mgr->bw_params->dc_mode_softmax_memclk * 1000 &&
+				(unsigned int)(context->bw_ctx.bw.dcn.clk.dramclk_khz) <= dc->clk_mgr->bw_params->dc_mode_softmax_memclk * 1000)
 			dc->clk_mgr->funcs->set_max_memclk(dc->clk_mgr, dc->clk_mgr->bw_params->dc_mode_softmax_memclk);
 
 	/* increase compbuf size */
@@ -2469,7 +2469,7 @@ void dcn20_optimize_bandwidth(
 			true);
 	if (context->bw_ctx.bw.dcn.clk.zstate_support == DCN_ZSTATE_SUPPORT_ALLOW &&
 		!dc->debug.disable_extblankadj) {
-		for (i = 0; i < dc->res_pool->pipe_count; ++i) {
+		for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; ++i) {
 			struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[i];
 
 			if (pipe_ctx->stream && pipe_ctx->plane_res.hubp->funcs->program_extended_blank
@@ -2496,7 +2496,7 @@ bool dcn20_update_bandwidth(
 	dc->hwss.prepare_bandwidth(dc, context);
 
 	/* update hubp configs for all pipes */
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[i];
 
 		if (pipe_ctx->plane_state == NULL)
@@ -3160,21 +3160,21 @@ void dcn20_fpga_init_hw(struct dc *dc)
 
 
 	/* Blank pixel data with OPP DPG */
-	for (i = 0; i < dc->res_pool->timing_generator_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->timing_generator_count; i++) {
 		struct timing_generator *tg = dc->res_pool->timing_generators[i];
 
 		if (tg->funcs->is_tg_enabled(tg))
 			dcn20_init_blank(dc, tg);
 	}
 
-	for (i = 0; i < res_pool->timing_generator_count; i++) {
+	for (i = 0; (unsigned int)i < res_pool->timing_generator_count; i++) {
 		struct timing_generator *tg = dc->res_pool->timing_generators[i];
 
 		if (tg->funcs->is_tg_enabled(tg))
 			tg->funcs->lock(tg);
 	}
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct dpp *dpp = res_pool->dpps[i];
 
 		dpp->funcs->dpp_reset(dpp);
@@ -3184,14 +3184,14 @@ void dcn20_fpga_init_hw(struct dc *dc)
 	res_pool->mpc->funcs->mpc_init(res_pool->mpc);
 
 	/* initialize OPP mpc_tree parameter */
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		res_pool->opps[i]->mpc_tree_params.opp_id = res_pool->opps[i]->inst;
 		res_pool->opps[i]->mpc_tree_params.opp_list = NULL;
 		for (j = 0; j < MAX_PIPES; j++)
 			res_pool->opps[i]->mpcc_disconnect_pending[j] = false;
 	}
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct timing_generator *tg = dc->res_pool->timing_generators[i];
 		struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[i];
 		struct hubp *hubp = dc->res_pool->hubps[i];
@@ -3222,14 +3222,14 @@ void dcn20_fpga_init_hw(struct dc *dc)
 	for (i = 0; i < res_pool->res_cap->num_dwb; i++)
 		res_pool->dwbc[i]->mcif = res_pool->mcif_wb[i];
 
-	for (i = 0; i < dc->res_pool->timing_generator_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->timing_generator_count; i++) {
 		struct timing_generator *tg = dc->res_pool->timing_generators[i];
 
 		if (tg->funcs->is_tg_enabled(tg))
 			tg->funcs->unlock(tg);
 	}
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[i];
 
 		dc->hwss.disable_plane(dc, context, pipe_ctx);
@@ -3238,7 +3238,7 @@ void dcn20_fpga_init_hw(struct dc *dc)
 		pipe_ctx->plane_res.hubp = NULL;
 	}
 
-	for (i = 0; i < dc->res_pool->timing_generator_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->timing_generator_count; i++) {
 		struct timing_generator *tg = dc->res_pool->timing_generators[i];
 
 		tg->funcs->tg_init(tg);

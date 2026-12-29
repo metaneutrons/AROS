@@ -53,7 +53,7 @@ gp10b_pmu_acr_bootstrap_multiple_falcons(struct nvkm_falcon *falcon, u32 mask)
 				    gp10b_pmu_acr_bootstrap_multiple_falcons_cb,
 				    &pmu->subdev, msecs_to_jiffies(1000));
 	if (ret >= 0) {
-		if (ret != cmd.falcon_mask)
+		if ((unsigned int)ret != cmd.falcon_mask)
 			ret = -EIO;
 		else
 			ret = 0;
@@ -84,7 +84,7 @@ MODULE_FIRMWARE("nvidia/gp10b/pmu/sig.bin");
 static const struct nvkm_pmu_fwif
 gp10b_pmu_fwif[] = {
 	{  0, gm20b_pmu_load, &gm20b_pmu, &gp10b_pmu_acr },
-	{ -1, gm200_pmu_nofw, &gm20b_pmu },
+	{ -1, gm200_pmu_nofw, &gm20b_pmu, .acr = NULL },
 	{}
 };
 

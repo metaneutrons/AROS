@@ -217,7 +217,7 @@ static bool update_cfg_data(
 
 	cfg->load_sram_fw = false;
 
-	for (i = 0; i < link_settings->lane_count; i++)
+	for (i = 0; (unsigned int)i < link_settings->lane_count; i++)
 		cfg->lane_en[i] = true;
 
 	switch (link_settings->link_rate) {

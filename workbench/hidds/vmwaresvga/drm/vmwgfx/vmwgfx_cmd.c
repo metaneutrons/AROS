@@ -370,7 +370,7 @@ void *vmw_cmd_ctx_reserve(struct vmw_private *dev_priv, uint32_t bytes,
 	if (dev_priv->cman)
 		ret = vmw_cmdbuf_reserve(dev_priv->cman, bytes,
 					 ctx_id, false, NULL);
-	else if (ctx_id == SVGA3D_INVALID_ID)
+	else if ((unsigned int)ctx_id == SVGA3D_INVALID_ID)
 		ret = vmw_local_fifo_reserve(dev_priv, bytes);
 	else {
 		WARN(1, "Command buffer has not been allocated.\n");

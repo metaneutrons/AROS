@@ -315,7 +315,7 @@ static int drm_crtc_legacy_gamma_set(struct drm_crtc *crtc,
 
 	/* Prepare GAMMA_LUT with the legacy values. */
 	blob_data = blob->data;
-	for (i = 0; i < size; i++) {
+	for (i = 0; (unsigned int)i < size; i++) {
 		blob_data[i].red = red[i];
 		blob_data[i].green = green[i];
 		blob_data[i].blue = blue[i];

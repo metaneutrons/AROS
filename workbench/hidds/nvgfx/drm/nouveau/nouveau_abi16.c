@@ -344,7 +344,7 @@ nouveau_abi16_ioctl_getparam(ABI16_IOCTL_ARGS)
 	}
 #endif
 	default:
-		NV_PRINTK(dbg, cli, "unknown parameter %lld\n", getparam->param);
+		NV_PRINTK(dbg, cli, "unknown parameter %lld\n", (long long)getparam->param);
 		return -EINVAL;
 	}
 
@@ -380,7 +380,7 @@ nouveau_abi16_ioctl_channel_alloc(ABI16_IOCTL_ARGS)
 
 	/* hack to allow channel engine type specification on kepler */
 	if (device->info.family >= NV_DEVICE_INFO_V0_KEPLER) {
-		if (init->fb_ctxdma_handle == ~0) {
+		if (init->fb_ctxdma_handle == ~0U) {
 			switch (init->tt_ctxdma_handle) {
 			case NOUVEAU_FIFO_ENGINE_GR:
 				engine = NV_DEVICE_HOST_RUNLIST_ENGINES_GR;
@@ -417,7 +417,7 @@ nouveau_abi16_ioctl_channel_alloc(ABI16_IOCTL_ARGS)
 	else
 		runm = nvif_fifo_runlist_ce(device);
 
-	if (!runm || init->fb_ctxdma_handle == ~0 || init->tt_ctxdma_handle == ~0)
+	if (!runm || init->fb_ctxdma_handle == ~0U || init->tt_ctxdma_handle == ~0U)
 		return nouveau_abi16_put(abi16, -EINVAL);
 
 	/* allocate "abi16 channel" data and make up a handle for it */
@@ -561,7 +561,7 @@ nouveau_abi16_ioctl_grobj_alloc(ABI16_IOCTL_ARGS)
 	if (unlikely(!abi16))
 		return -ENOMEM;
 
-	if (init->handle == ~0)
+	if (init->handle == ~0U)
 		return nouveau_abi16_put(abi16, -EINVAL);
 
 	chan = nouveau_abi16_chan(abi16, init->channel);
