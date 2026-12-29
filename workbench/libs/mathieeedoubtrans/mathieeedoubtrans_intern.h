@@ -84,35 +84,16 @@ static inline QUAD dp_ceil(QUAD a)
     return dp_bits(IEEEDPCeil(dp_value(a)));
 }
 
-static inline QUAD dp_sin(QUAD a)
-{
-    return dp_bits(IEEEDPSin(dp_value(a)));
-}
-
-static inline QUAD dp_cos(QUAD a)
-{
-    return dp_bits(IEEEDPCos(dp_value(a)));
-}
-
-static inline QUAD dp_asin(QUAD a)
-{
-    return dp_bits(IEEEDPAsin(dp_value(a)));
-}
-
-static inline QUAD dp_sqrt(QUAD a)
-{
-    return dp_bits(IEEEDPSqrt(dp_value(a)));
-}
-
-static inline QUAD dp_exp(QUAD a)
-{
-    return dp_bits(IEEEDPExp(dp_value(a)));
-}
-
-static inline QUAD dp_log(QUAD a)
-{
-    return dp_bits(IEEEDPLog(dp_value(a)));
-}
+/* These call this library's own vectors. The proto macros name
+   MathIeeeDoubTransBase, which only exists as the base argument of the
+   calling library function: the library defines no global base. Expand
+   them at the call site so they use that argument. */
+#define dp_sin(a)  dp_bits(IEEEDPSin(dp_value(a)))
+#define dp_cos(a)  dp_bits(IEEEDPCos(dp_value(a)))
+#define dp_asin(a) dp_bits(IEEEDPAsin(dp_value(a)))
+#define dp_sqrt(a) dp_bits(IEEEDPSqrt(dp_value(a)))
+#define dp_exp(a)  dp_bits(IEEEDPExp(dp_value(a)))
+#define dp_log(a)  dp_bits(IEEEDPLog(dp_value(a)))
 
 static inline QUAD dp_flt(LONG a)
 {
