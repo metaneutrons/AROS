@@ -58,8 +58,6 @@ struct lconv
 /* Affects date/time formatting (strftime(), wcsftime()) */
 #define LC_TIME		    5
 
-typedef struct __locale *locale_t;
-
 __BEGIN_DECLS
 
 char *setlocale(int category, const char *locale);
