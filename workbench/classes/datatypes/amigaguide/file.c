@@ -32,7 +32,7 @@ struct AmigaGuideFile *AllocAGFile(Class *cl, Object *obj)
       agf->agf_Width    = 80;
       agf->agf_Height   = 40;
       /* default word delimiters for this guide */
-      agf->agf_WordDelim = "\t *-,<>()[]{};.\"";
+      agf->agf_WordDelim = AROS_CONST_STRPTR("\t *-,<>()[]{};.\"");
 
       AddTail(&data->ag_Files, &agf->agf_Node);
    }
@@ -123,8 +123,8 @@ ParseNodeLine(Class *cl, Object *obj, struct AmigaGuideFile *agf,
 
    if((agn = AllocAGVec(cl, obj, size)) != NULL)
    {
-      agn->agn_Node.ln_Name = (STRPTR) (agn + 1);
-      strcpy(agn->agn_Node.ln_Name, name);
+      agn->agn_Node.ln_Name = (char *) (agn + 1);
+      strcpy(agn->agn_Node.ln_Name, AROS_CSTR(name));
 
       /* CHECK: possible Flush(fh) ? */
 #ifdef __AROS__
@@ -152,6 +152,7 @@ BOOL ParseMacroLine(Class *cl, Object *obj,
    STRPTR ptr  = args;
    STRPTR name = ptr;
    ULONG namelen;
+   static UBYTE nomacro[] = "";
    STRPTR macro;
 
    while(*ptr != '\0' && *ptr != ' ' && *ptr != '\t' && *ptr != '\n')
@@ -183,7 +184,7 @@ BOOL ParseMacroLine(Class *cl, Object *obj,
 #ifndef __AROS__ /* debug output requires sysbase */
 	 DB(("Macro string wrong: \"%s\"!\n",macro));
 #endif
-	 macro = "";
+	 macro = nomacro;
 	 ptr   = macro;
       }
    }

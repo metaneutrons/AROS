@@ -124,7 +124,7 @@ void draw_button(Class *cl, Object *obj, struct GadgetInfo *ginfo,
    ULONG status;
    ULONG chrs;
 
-   chrs = TextFit(rp,button->nb_Text,strlen(button->nb_Text),&textext,NULL,1,data->nd_Width-4,ginfo->gi_DrInfo->dri_Font->tf_YSize+1);
+   chrs = TextFit(rp,button->nb_Text,strlen(AROS_CSTR(button->nb_Text)),&textext,NULL,1,data->nd_Width-4,ginfo->gi_DrInfo->dri_Font->tf_YSize+1);
    txtoffset = (data->nd_Width - textext.te_Width) / 2;
 
    if(button->nb_Flags & NBF_DISABLED)
@@ -190,7 +190,10 @@ IPTR om_new(Class *cl, Object *obj, struct opSet *msg)
    if((data->nd_Buttons    = (struct NavigatorButton *)
        GetTagData(NA_Buttons,0,CAST_SET(msg)->ops_AttrList)) != NULL)
    {
-      if((CAST_GAD(obj)->GadgetRender = NewObject(NULL,"frameiclass",
+      /* NewObject() takes a non-const class ID */
+      UBYTE frameiclassname[] = "frameiclass";
+
+      if((CAST_GAD(obj)->GadgetRender = NewObject(NULL,frameiclassname,
 						IA_FrameType,FRAME_BUTTON,
 						TAG_DONE)) != NULL)
       {
@@ -320,7 +323,7 @@ IPTR gm_layout(Class *cl, Object *obj, struct gpLayout *msg)
 
       while(buttons->nb_Text != NULL)
       {
-	 width = TextLength(&trp,buttons->nb_Text,strlen(buttons->nb_Text));
+	 width = TextLength(&trp,buttons->nb_Text,strlen(AROS_CSTR(buttons->nb_Text)));
 	 if(width > max)
 	    max = width;
 	 buttons++;
@@ -375,7 +378,7 @@ ULONG nvm_changestatus(Class *cl,Object *obj,struct npChangeStatus *msg)
    struct NavigatorButton *button;
    ULONG idx = 0;
    LONG rv = 0;
-   LONG i;
+   ULONG i;
 
    for(i = 0; i < msg->np_NumCommands ; i++)
    {
