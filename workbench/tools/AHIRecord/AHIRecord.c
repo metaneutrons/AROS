@@ -219,19 +219,19 @@ static UBYTE labelSelectFiletype[] = "Select filetype";
 static UBYTE labelAndAudiomode[] = "and audiomode";
 
 struct IntuiText WinTexts[] = {
-    1, 3, JAM1,  96, 105, NULL, labelLevelMeter, &WinTexts[1], //  0
-    1, 3, JAM1, 320, 110, NULL, labelStatus,     NULL,          //  1
+    { 1, 3, JAM1,  96, 105, NULL, labelLevelMeter, &WinTexts[1] }, //  0
+    { 1, 3, JAM1, 320, 110, NULL, labelStatus,     NULL },          //  1
 
-    0, 0,    0,   0,  0, NULL, labelSelectTypeMode, NULL,   //  2
-    0, 0,    0,   0,  0, NULL, labelOrPrepareFile,    NULL,   //  3
-    0, 0,    0,   0,  0, NULL, labelSelectSource,      NULL,   //  4
-    0, 0,    0,   0,  0, NULL, labelAndSetLevels,     NULL,   //  5
-    0, 0,    0,   0,  0, NULL, labelSelectModeOr,     NULL,   //  6
-    0, 0,    0,   0,  0, NULL, labelPrepareFile,       NULL,   //  7
-    0, 0,    0,   0,  0, NULL, labelSelectFiletype,    NULL,   //  8
-    0, 0,    0,   0,  0, NULL, labelAndAudiomode,      NULL,   //  9
+    { 0, 0,    0,   0,  0, NULL, labelSelectTypeMode, NULL },   //  2
+    { 0, 0,    0,   0,  0, NULL, labelOrPrepareFile,    NULL },   //  3
+    { 0, 0,    0,   0,  0, NULL, labelSelectSource,      NULL },   //  4
+    { 0, 0,    0,   0,  0, NULL, labelAndSetLevels,     NULL },   //  5
+    { 0, 0,    0,   0,  0, NULL, labelSelectModeOr,     NULL },   //  6
+    { 0, 0,    0,   0,  0, NULL, labelPrepareFile,       NULL },   //  7
+    { 0, 0,    0,   0,  0, NULL, labelSelectFiletype,    NULL },   //  8
+    { 0, 0,    0,   0,  0, NULL, labelAndAudiomode,      NULL },   //  9
 
-    0, 0,    0,   0,  0, NULL, textLine144, NULL, //  10
+    { 0, 0,    0,   0,  0, NULL, textLine144, NULL }, //  10
 };
 
 #define NUMGADGETS 10
@@ -343,16 +343,16 @@ UWORD WinGadgetTypes[] = {
 };
 
 struct NewGadget WinNewGadgets[] = {
-    14,  20, 115,  46, AROS_CONST_STRPTR((char *)"Input"),          NULL, InputList,          4, NULL, (APTR) &WinGadgetTags[Tag_InputList_ShowSelected],
-    138,  20, 115,  46, AROS_CONST_STRPTR((char *)"Monitor"),        NULL, MonitorList,        4, NULL, (APTR) &WinGadgetTags[Tag_MonitorList_ShowSelected],
-    14,  71, 115,  12, AROS_CONST_STRPTR((char *)"Input Gain"),     NULL, InputGain,          8, NULL, (APTR) &WinGadgetTags[Tag_InputGain_Immediate],
-    138,  71, 115,  12, AROS_CONST_STRPTR((char *)"Monitor Volume"), NULL, MonitorVolume,      8, NULL, (APTR) &WinGadgetTags[Tag_MonitorVolume_Immediate],
-    267,  22, WDH,  14, AROS_CONST_STRPTR((char *)"_Audio Mode"),    NULL, ModeButton,        16, NULL,  ButtonGadgetTags,
-    267,   5, WDH,  14, NULL,                    NULL, FileFormat,         1, NULL, (APTR) &WinGadgetTags[Tag_FileFormat_Labels],
-    267,  39, WDH,  14, AROS_CONST_STRPTR((char *)"_Prepare file"),  NULL, PrepareFileButton, 16, NULL,  ButtonGadgetTags,
-    267,  56, WDH,  14, AROS_CONST_STRPTR((char *)"_Rec/Pause"),     NULL, RecordButton,      16, NULL,  ButtonGadgetTags,
-    267,  73, WDH,  14, AROS_CONST_STRPTR((char *)"_Stop/Cancel"),   NULL, StopButton,        16, NULL,  ButtonGadgetTags,
-    267,  90, WDH,  14, AROS_CONST_STRPTR((char *)"_Close AHI"),     NULL, CloseButton,       16, NULL,  ButtonGadgetTags,
+    { 14,  20, 115,  46, AROS_CONST_STRPTR((char *)"Input"),          NULL, InputList,          4, NULL, (APTR) &WinGadgetTags[Tag_InputList_ShowSelected] },
+    { 138,  20, 115,  46, AROS_CONST_STRPTR((char *)"Monitor"),        NULL, MonitorList,        4, NULL, (APTR) &WinGadgetTags[Tag_MonitorList_ShowSelected] },
+    { 14,  71, 115,  12, AROS_CONST_STRPTR((char *)"Input Gain"),     NULL, InputGain,          8, NULL, (APTR) &WinGadgetTags[Tag_InputGain_Immediate] },
+    { 138,  71, 115,  12, AROS_CONST_STRPTR((char *)"Monitor Volume"), NULL, MonitorVolume,      8, NULL, (APTR) &WinGadgetTags[Tag_MonitorVolume_Immediate] },
+    { 267,  22, WDH,  14, AROS_CONST_STRPTR((char *)"_Audio Mode"),    NULL, ModeButton,        16, NULL,  ButtonGadgetTags },
+    { 267,   5, WDH,  14, NULL,                    NULL, FileFormat,         1, NULL, (APTR) &WinGadgetTags[Tag_FileFormat_Labels] },
+    { 267,  39, WDH,  14, AROS_CONST_STRPTR((char *)"_Prepare file"),  NULL, PrepareFileButton, 16, NULL,  ButtonGadgetTags },
+    { 267,  56, WDH,  14, AROS_CONST_STRPTR((char *)"_Rec/Pause"),     NULL, RecordButton,      16, NULL,  ButtonGadgetTags },
+    { 267,  73, WDH,  14, AROS_CONST_STRPTR((char *)"_Stop/Cancel"),   NULL, StopButton,        16, NULL,  ButtonGadgetTags },
+    { 267,  90, WDH,  14, AROS_CONST_STRPTR((char *)"_Close AHI"),     NULL, CloseButton,       16, NULL,  ButtonGadgetTags },
 };
 
 ULONG scalex, scaley;
@@ -410,8 +410,8 @@ int OpenWindowWin(void)
     static ULONG bpp;
 #ifndef __amigaos4__
     struct	TagItem	BitmapTags[] = {
-        LBMI_BYTESPERPIX,	(IPTR) &bpp,
-        TAG_DONE
+        { LBMI_BYTESPERPIX, (IPTR) &bpp },
+        { TAG_DONE, 0 }
     };
 #endif
 
@@ -688,7 +688,7 @@ struct aiffheader {
     2,
     0,
     16,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
 
     0x414E4E4F, // ANNO
     40,
@@ -821,10 +821,10 @@ ULONG  samplesize = 0;
 int done = 0;
 
 struct TagItem filtertags[] = {
-    AHIDB_Record, TRUE,
-    AHIDB_Realtime, TRUE,
-    AHIDB_Stereo, TRUE,
-    TAG_DONE
+    { AHIDB_Record, TRUE },
+    { AHIDB_Realtime, TRUE },
+    { AHIDB_Stereo, TRUE },
+    { TAG_DONE, 0 }
 };
 
 struct RData {
@@ -919,7 +919,7 @@ ULONG RecordFuncS(register struct Hook *hook
 }
 
 struct Hook recordhook = {
-    0, 0,
+    { 0, 0 },
     NULL,
     NULL,
     &RecordData,
@@ -1200,7 +1200,8 @@ void PrepareFile(void)
         CreateFile(CmdDefaultName);
         if(FileOpen) {
             if(CmdCreateIcons) {
-                if(diskobj = GetDiskObject("ENVARC:sys/def_sound")) {
+                diskobj = GetDiskObject("ENVARC:sys/def_sound");
+                if (diskobj != NULL) {
                     PutDiskObject(CmdDefaultName, diskobj);
                     FreeDiskObject(diskobj);
                 }
@@ -1235,7 +1236,8 @@ void PrepareFile(void)
             CreateFile(fullname);
             if(FileOpen) {
                 if(CmdCreateIcons) {
-                    if(diskobj = GetDiskObject("ENVARC:sys/def_sound")) {
+                    diskobj = GetDiskObject("ENVARC:sys/def_sound");
+                    if (diskobj != NULL) {
                         PutDiskObject(fullname, diskobj);
                         FreeDiskObject(diskobj);
                     }
@@ -1424,13 +1426,14 @@ void AllocAHI(void)
     }
 
     // Allocate the hardware
-    if(actrl = AHI_AllocAudio(
+    actrl = AHI_AllocAudio(
                    AHIA_AudioID, audioid,
                    AHIA_MixFreq, recfreq,
                    AHIA_Channels, 1,
                    AHIA_Sounds, 1,
                    AHIA_RecordFunc, (IPTR)&recordhook,
-                   TAG_DONE)) {
+                   TAG_DONE);
+    if (actrl != NULL) {
         // From ahi.doc:
         // Always set ID to AHI_INVALID_ID and use
         // audioctrl if you have allocated a valid AHIAudioCtrl structure.
@@ -1620,7 +1623,8 @@ int main(int argc, char **argv)
     UBYTE **aaargv = (UBYTE **)argv;
 #endif
 
-    if(ttypes = ArgArrayInit((LONG)argc, aaargv)) {
+    ttypes = ArgArrayInit((LONG)argc, aaargv);
+    if (ttypes != NULL) {
 #if !defined(__AROS__)
         CONST_STRPTR *astt = (CONST_STRPTR *)ttypes;
 #else
@@ -1653,7 +1657,8 @@ int main(int argc, char **argv)
 #endif
         CmdCompLevel = atol(AROS_CSTR(str));
 
-        if(str = ArgString(astt, textName, NULL)) {
+        str = ArgString(astt, textName, NULL);
+        if (str != NULL) {
             strncpy(CmdDefaultNameStr, AROS_CSTR(str), 1024);
             CmdDefaultName = CmdDefaultNameStr;
         } else CmdDefaultName = NULL;
@@ -1709,7 +1714,8 @@ int main(int argc, char **argv)
     GadToolsBase = OpenLibrary("gadtools.library", 0);
     IGadTools = (struct GadToolsIFace *)GetInterface(GadToolsBase, "main", 1, NULL);
 #else
-    if(GfxBase = (struct GfxBase *)OpenLibrary("graphics.library", 39L))
+    GfxBase = (struct GfxBase *)OpenLibrary("graphics.library", 39L);
+    if (GfxBase != NULL)
 #endif
     {
 #ifndef __amigaos4__
@@ -1717,21 +1723,23 @@ int main(int argc, char **argv)
 #endif
 
 #if !defined(__AROS__)
-        if(AsyncIOBase = (struct AsyncIOBase *)OpenLibrary("asyncio.library", ASYNCIOVERSION)) {
+        AsyncIOBase = (struct AsyncIOBase *)OpenLibrary("asyncio.library", ASYNCIOVERSION);
 #else
-        if(AsyncIOBase = OpenLibrary("asyncio.library", ASYNCIOVERSION)) {
+        AsyncIOBase = OpenLibrary("asyncio.library", ASYNCIOVERSION);
 #endif
+        if (AsyncIOBase != NULL) {
 #ifdef __amigaos4__
             IAsyncIO = (struct AsyncIOIFace *)GetInterface((struct Library *)AsyncIOBase, "main", 1, NULL);
 #endif
             if(openAHI()) {
                 if(OpenWindowWin() == 0) {
-                    if(filereq = AllocAslRequestTags(ASL_FileRequest,
+                    filereq = AllocAslRequestTags(ASL_FileRequest,
                                                      ASLFR_Window, (IPTR)Win,
                                                      ASLFR_SleepWindow, TRUE,
                                                      ASLFR_DoSaveMode, TRUE,
                                                      ASLFR_RejectIcons, TRUE,
-                                                     TAG_DONE)) {
+                                                     TAG_DONE);
+                    if (filereq != NULL) {
 
                         NewList(&InList);
                         NewList(&OutList);
@@ -1744,13 +1752,14 @@ int main(int argc, char **argv)
                             audioid = CmdDefaultMode;
                             recfreq = CmdDefaultFreq;
 
-                            if(actrl = AHI_AllocAudio(
+                            actrl = AHI_AllocAudio(
                                            AHIA_AudioID, audioid,
                                            AHIA_MixFreq, recfreq,
                                            AHIA_Channels, 1,
                                            AHIA_Sounds, 1,
                                            AHIA_RecordFunc, (IPTR)&recordhook,
-                                           TAG_DONE)) {
+                                           TAG_DONE);
+                            if (actrl != NULL) {
 
                                 AHI_GetAudioAttrs(AHI_INVALID_ID, actrl, AHIDB_MaxRecordSamples, (IPTR)&MaxRecSmp, TAG_DONE);
                                 LevelDivide = 2;
@@ -1830,6 +1839,7 @@ int main(int argc, char **argv)
 #endif
     }
 #endif
+    return 0;
 }
 
 void IncreaseGain(void)
@@ -1928,13 +1938,14 @@ void updatetopgadgets(void)
 
     // Create input and output lists
     // Free old lists first
-    while(node = (struct StringNode *) RemHead(&InList)) FreeVec(node);
-    while(node = (struct StringNode *) RemHead(&OutList)) FreeVec(node);
+    while ((node = (struct StringNode *) RemHead(&InList)) != NULL) FreeVec(node);
+    while ((node = (struct StringNode *) RemHead(&OutList)) != NULL) FreeVec(node);
 
     if(actrl) {
         // Add new nodes
         for(i = 0; i < inputs; i++) {
-            if(node = AllocVec(sizeof(struct StringNode), MEMF_CLEAR)) {
+            node = AllocVec(sizeof(struct StringNode), MEMF_CLEAR);
+            if (node != NULL) {
                 AHI_GetAudioAttrs(AHI_INVALID_ID, actrl,
                                   AHIDB_BufferLen, STRINGNODE_LENGTH,
                                   AHIDB_InputArg, i,
@@ -1946,7 +1957,8 @@ void updatetopgadgets(void)
             }
         }
         for(i = 0; i < outputs; i++) {
-            if(node = AllocVec(sizeof(struct StringNode), MEMF_CLEAR)) {
+            node = AllocVec(sizeof(struct StringNode), MEMF_CLEAR);
+            if (node != NULL) {
                 AHI_GetAudioAttrs(AHI_INVALID_ID, actrl,
                                   AHIDB_BufferLen, STRINGNODE_LENGTH,
                                   AHIDB_OutputArg, i,
@@ -2203,9 +2215,12 @@ BOOL StartSampling()
         RecordData.buffer1 = NULL;
         RecordData.buffer2 = NULL;
         RecordData.bufferS = NULL;
-        if(RecordData.buffer1 = AllocVec(buffersize + LevelFrames * 4, MEMF_PUBLIC | MEMF_CLEAR)) {
-            if(RecordData.buffer2 = AllocVec(buffersize + LevelFrames * 4, MEMF_PUBLIC | MEMF_CLEAR)) {
-                if(RecordData.bufferS = AllocVec(buffersize + LevelFrames * 4, MEMF_PUBLIC | MEMF_CLEAR)) {
+        RecordData.buffer1 = AllocVec(buffersize + LevelFrames * 4, MEMF_PUBLIC | MEMF_CLEAR);
+        if (RecordData.buffer1 != NULL) {
+            RecordData.buffer2 = AllocVec(buffersize + LevelFrames * 4, MEMF_PUBLIC | MEMF_CLEAR);
+            if (RecordData.buffer2 != NULL) {
+                RecordData.bufferS = AllocVec(buffersize + LevelFrames * 4, MEMF_PUBLIC | MEMF_CLEAR);
+                if (RecordData.bufferS != NULL) {
                     RecordData.dstptr = RecordData.buffer1;
                     EnoughBufferMem = TRUE;
                 }
@@ -2332,9 +2347,11 @@ void SetVolume(ULONG value)
 
 BOOL openAHI(void)
 {
-    struct TagItem EmptyTagList[] = {TAG_DONE};
-    if(AHImp = CreateMsgPort()) {
-        if(AHIio = (struct AHIRequest *)CreateIORequest(AHImp, sizeof(struct AHIRequest))) {
+    struct TagItem EmptyTagList[] = {{ TAG_DONE, 0 }};
+    AHImp = CreateMsgPort();
+    if (AHImp != NULL) {
+        AHIio = (struct AHIRequest *)CreateIORequest(AHImp, sizeof(struct AHIRequest));
+        if (AHIio != NULL) {
             AHIio->ahir_Version = 4;
             if((AHIDevice = OpenDevice(AHINAME, AHI_NO_UNIT, (struct IORequest *)AHIio, 0)) == 0) {
                 AHIBase = (struct Library *)AHIio->ahir_Std.io_Device;
@@ -2999,7 +3016,6 @@ void SaveSlave(void)
 
 #ifdef USE_FLAC
     FLAC__StreamEncoder *FlacEncoder = NULL;
-    FLAC__StreamEncoderInitStatus Status;
 #endif
 
 #ifdef DEBUG
