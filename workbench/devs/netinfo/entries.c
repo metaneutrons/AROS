@@ -70,7 +70,8 @@ struct NetInfoMap *InitNetInfoMap(struct NetInfoDevice *nid, struct MsgPort * mp
 #if defined(DEBUG)
     assert(mapno < 2);
 #endif
-    if (nim = initMapFuncs[mapno](nid)) {
+    nim = initMapFuncs[mapno](nid);
+    if (nim != NULL) {
         nim->nim_Port = mp;
         nim->nim_Commands = map_cmds;
 
@@ -113,7 +114,7 @@ void GetByNameCmd(struct NetInfoDevice *nid, struct NetInfoReq *req, struct NetI
     e = InternalSetEnts(nid, nim);
     D(bug("[NetInfo] %s: Ents @ 0x%p\n", __func__, e));
 
-    while (e = GetNextEnt(e)) {
+    while ((e = GetNextEnt(e)) != NULL) {
         if (strcmp(AROS_CSTR(e->e_name), AROS_CSTR(name)) == 0) {
             if (Method(copy_out, nim)(req, e)) {
                 req->io_Error = 0;
@@ -143,7 +144,7 @@ void GetByIDCmd(struct NetInfoDevice *nid, struct NetInfoReq *req, struct NetInf
     e = InternalSetEnts(nid, nim);
     D(bug("[NetInfo] %s: Ents @ 0x%p\n", __func__, e));
 
-    while (e = GetNextEnt(e)) {
+    while ((e = GetNextEnt(e)) != NULL) {
         D(bug("[NetInfo] %s: ent id %ld\n", __func__, e->e_id));
         if (e->e_id == id) {
             if (Method(copy_out, nim)(req, e)) {
@@ -209,13 +210,14 @@ void WriteCmd(struct NetInfoDevice *nid, struct NetInfoReq *req, struct NetInfoM
 
     D(bug("[NetInfo] %s()\n", __func__));
 
-    if (new_e = Method(copy_in, nim)(nid, req)) {
+    new_e = Method(copy_in, nim)(nid, req);
+    if (new_e != NULL) {
         /* Exclusive lock for writing */
         DbMapLock(nim);
 
         e = InternalSetEnts(nid, nim);
 
-        while (e = GetNextEnt(e)) {
+        while ((e = GetNextEnt(e)) != NULL) {
             if (strcmp(AROS_CSTR(e->e_name), AROS_CSTR(name)) == 0) {
                 /* A match was found - add new */
                 Insert(nim->nim_Ent, (struct Node *)new_e, (struct Node *)e);
@@ -226,8 +228,8 @@ void WriteCmd(struct NetInfoDevice *nid, struct NetInfoReq *req, struct NetInfoM
                 /* Update pointers */
                 ObtainSemaphore(nim->nim_PointerLock);
                 {
-                    struct NetInfoPointer *nip;
-                    if (nip = FindPointer(nim->nim_Pointer, e)) {
+                    struct NetInfoPointer *nip = FindPointer(nim->nim_Pointer, e);
+                    if (nip != NULL) {
                         nip->nip_Ent = (void *)new_e;
                     }
                 }
@@ -281,13 +283,13 @@ void RemoveCmd(struct NetInfoDevice *nid, struct NetInfoReq *req, struct NetInfo
 
     DbMapLock(nim);
     e = InternalSetEnts(nid, nim);
-    while (e = GetNextEnt(e)) {
+    while ((e = GetNextEnt(e)) != NULL) {
         if (strcmp(AROS_CSTR(e->e_name), AROS_CSTR(name)) == 0) {
             /* sequential readers positioned on it go on from its predecessor */
             ObtainSemaphore(nim->nim_PointerLock);
             {
-                struct NetInfoPointer *nip;
-                if (nip = FindPointer(nim->nim_Pointer, e)) {
+                struct NetInfoPointer *nip = FindPointer(nim->nim_Pointer, e);
+                if (nip != NULL) {
                     nip->nip_Ent = (void *)e->e_node.ln_Pred;
                 }
             }
@@ -330,14 +332,13 @@ void UpdateCmd(struct NetInfoDevice *nid, struct NetInfoReq *req, struct NetInfo
         strncpy(AROS_CHAR_BUFFER(oldname), AROS_CSTR(nim->nim_Filename), sizeof(oldname)-1);
         strncat(AROS_CHAR_BUFFER(oldname), ".old", sizeof(oldname)-1);
 
-        if (newfile = Open(newname, MODE_NEWFILE)) {
-            struct Node *entry, *next;
+        newfile = Open(newname, MODE_NEWFILE);
+        if (newfile != BNULL) {
+            struct Node *entry;
 
             retval = 0;
 
-            for (entry = nim->nim_Ent->lh_Head;
-                    next = entry->ln_Succ;
-                    entry = next) {
+            ForeachNode(nim->nim_Ent, entry) {
                 retval = Method(print_out, nim)(nid, newfile, (struct Ent *)entry);
                 if (retval)
                     break;
@@ -384,13 +385,11 @@ void MembersCmd(struct NetInfoDevice *nid, struct NetInfoReq *req, struct NetInf
  */
 static struct NetInfoPointer *FindPointer(struct List *list, struct Ent *to)
 {
-    struct NetInfoPointer *entry, *next;
+    struct NetInfoPointer *entry;
 
     D(bug("[NetInfo] %s()\n", __func__));
 
-    for (entry = (struct NetInfoPointer *)list->lh_Head;
-            next = (struct NetInfoPointer *)entry->nip_Node->ln_Succ;
-            entry = next)
+    ForeachNode(list, entry)
         if (entry->nip_Ent == to) {
             return entry;
         }
@@ -448,11 +447,9 @@ struct Ent *InternalSetEnts(struct NetInfoDevice *nid, struct NetInfoMap *nim)
         /* Invalidate pointers to old database */
         ObtainSemaphore(nim->nim_PointerLock);
         {
-            struct NetInfoPointer *nip, *next;
+            struct NetInfoPointer *nip;
 
-            for (nip = (struct NetInfoPointer *)nim->nim_Pointer->lh_Head;
-                    next = (struct NetInfoPointer *)nip->nip_Node->ln_Succ;
-                    nip = next) {
+            ForeachNode(nim->nim_Pointer, nip) {
                 nip->nip_Ent = NULL;
             }
         }
@@ -460,7 +457,7 @@ struct Ent *InternalSetEnts(struct NetInfoDevice *nid, struct NetInfoMap *nim)
 
         line[MAXLINELENGTH] = '\0';
 
-        while (p = FGets(fh, line, MAXLINELENGTH)) {
+        while ((p = FGets(fh, line, MAXLINELENGTH)) != NULL) {
             while (*p && *p != '\n')
                 p++;
             if (!*p) {
@@ -473,7 +470,8 @@ struct Ent *InternalSetEnts(struct NetInfoDevice *nid, struct NetInfoMap *nim)
                 was_too_long = 0;
                 continue;
             }
-            if (ent = Method(parse_ent, nim)(nid, line))
+            ent = Method(parse_ent, nim)(nid, line);
+            if (ent != NULL)
                 AddTail(nim->nim_Ent, (struct Node *)ent);
         }
         nim->nim_Flags |= NIMF_PARSED;
