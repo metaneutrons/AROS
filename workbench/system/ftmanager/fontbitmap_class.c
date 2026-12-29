@@ -1,4 +1,5 @@
 #include <aros/debug.h>
+#include <aros/text.h>
 #include <libraries/mui.h>
 #include <graphics/gfx.h>
 #include <diskfont/diskfonttag.h>
@@ -45,7 +46,7 @@ IPTR fbNew(Class *cl, Object *o, struct opSet *msg)
     struct BitMap bitmap;
     struct BitMap *gray_bitmap = NULL;
     int width, height;
-    int length = strlen(string);
+    int length = strlen(AROS_CSTR(string));
     int x, y, k;
     int xmin, xmax, ymin, ymax;
     int space_width, size, gray;

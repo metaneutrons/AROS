@@ -1,4 +1,5 @@
 #include <aros/debug.h>
+#include <aros/text.h>
 #include <proto/alib.h>
 #include <exec/types.h>
 #include <exec/lists.h>
@@ -36,17 +37,18 @@ struct ScanDirTaskInfo
 };
 
 
-AROS_UFH3(APTR, flConstructFunc,
+AROS_UFH3(IPTR, flConstructFunc,
                 AROS_UFHA(struct Hook *, hook, A0),
         AROS_UFHA(APTR, pool, A2),
-        AROS_UFHA(struct MUIS_FontList_Entry *, entry, A1))
+        AROS_UFHA(APTR, msg, A1))
 {
     AROS_USERFUNC_INIT
 
+    struct MUIS_FontList_Entry *entry = msg;
     struct MUIS_FontList_Entry *new_entry;
-    size_t len1 = strlen(entry->FileName) + 1;
-    size_t len2 = strlen(entry->FamilyName) + 1;
-    size_t len3 = strlen(entry->StyleName) + 1;
+    size_t len1 = strlen(AROS_CSTR(entry->FileName)) + 1;
+    size_t len2 = strlen(AROS_CSTR(entry->FamilyName)) + 1;
+    size_t len3 = strlen(AROS_CSTR(entry->StyleName)) + 1;
 
     new_entry = AllocPooled(pool, sizeof(*entry) + len1 + len2 + len3);
     if (new_entry)
@@ -62,39 +64,45 @@ AROS_UFH3(APTR, flConstructFunc,
         memcpy(p, entry->StyleName, len3);
     }
 
-    return new_entry;
+    return (IPTR)new_entry;
 
     AROS_USERFUNC_EXIT
 }
 
 
-struct Hook flConstructHook = {{NULL, NULL}, UFHN(flConstructFunc) };
+struct Hook flConstructHook = {{NULL, NULL}, UFHN(flConstructFunc), NULL, NULL };
 
-AROS_UFH3(void, flDestructFunc,
+AROS_UFH3(IPTR, flDestructFunc,
                 AROS_UFHA(struct Hook *, hook, A0),
         AROS_UFHA(APTR, pool, A2),
-        AROS_UFHA(struct MUIS_FontList_Entry *, entry, A1))
+        AROS_UFHA(APTR, msg, A1))
 {
     AROS_USERFUNC_INIT
 
-    size_t len1 = strlen(entry->FileName) + 1;
-    size_t len2 = strlen(entry->FamilyName) + 1;
-    size_t len3 = strlen(entry->StyleName) + 1;
+    struct MUIS_FontList_Entry *entry = msg;
+    size_t len1 = strlen(AROS_CSTR(entry->FileName)) + 1;
+    size_t len2 = strlen(AROS_CSTR(entry->FamilyName)) + 1;
+    size_t len3 = strlen(AROS_CSTR(entry->StyleName)) + 1;
 
     FreePooled(pool, entry, sizeof(*entry) + len1 + len2 + len3);
 
+    return 0;
+
     AROS_USERFUNC_EXIT
 }
 
 
-struct Hook flDestructHook = {{NULL, NULL}, UFHN(flDestructFunc) };
+struct Hook flDestructHook = {{NULL, NULL}, UFHN(flDestructFunc), NULL, NULL };
 
-AROS_UFH3(ULONG, flDisplayFunc,
+AROS_UFH3(IPTR, flDisplayFunc,
                 AROS_UFHA(struct Hook *, hook, A0),
-        AROS_UFHA(STRPTR *, array, A2),
-        AROS_UFHA(struct MUIS_FontList_Entry *, entry, A1))
+        AROS_UFHA(APTR, obj, A2),
+        AROS_UFHA(APTR, msg, A1))
 {
     AROS_USERFUNC_INIT
+
+    STRPTR *array = obj;
+    struct MUIS_FontList_Entry *entry = msg;
 
     array[0] = entry->FamilyName;
     array[1] = entry->StyleName;
@@ -104,24 +112,26 @@ AROS_UFH3(ULONG, flDisplayFunc,
 }
 
 
-struct Hook flDisplayHook = {{NULL, NULL}, UFHN(flDisplayFunc) };
+struct Hook flDisplayHook = {{NULL, NULL}, UFHN(flDisplayFunc), NULL, NULL };
 
-AROS_UFH3(LONG, flCompareFunc,
+AROS_UFH3(IPTR, flCompareFunc,
         AROS_UFHA(struct Hook *, hook, A0),
-        AROS_UFHA(struct MUIS_FontList_Entry *, entry2, A2),
-        AROS_UFHA(struct MUIS_FontList_Entry *, entry1, A1))
+        AROS_UFHA(APTR, obj, A2),
+        AROS_UFHA(APTR, msg, A1))
 {
     AROS_USERFUNC_INIT
 
-    LONG ret = strcmp(entry1->FamilyName, entry2->FamilyName);
+    struct MUIS_FontList_Entry *entry2 = obj;
+    struct MUIS_FontList_Entry *entry1 = msg;
+    LONG ret = strcmp(AROS_CSTR(entry1->FamilyName), AROS_CSTR(entry2->FamilyName));
     if (ret == 0)
-        ret = strcmp(entry1->StyleName, entry2->StyleName);
-    return ret;
+        ret = strcmp(AROS_CSTR(entry1->StyleName), AROS_CSTR(entry2->StyleName));
+    return (IPTR)ret;
 
     AROS_USERFUNC_EXIT
 }
 
-struct Hook flCompareHook = {{NULL, NULL}, UFHN(flCompareFunc) };
+struct Hook flCompareHook = {{NULL, NULL}, UFHN(flCompareFunc), NULL, NULL };
 
 struct MUI_CustomClass *FontListClass = NULL;
 
@@ -263,7 +273,7 @@ void ScanDirTask(void)
                         FT_Error error;
 
                         DEBUG_ADDDIR(bug("flScanDirTask: ead 0x%x name %x <%s>\n", ead, ead->ed_Name, ead->ed_Name));
-                        error = FT_New_Face(ftlibrary, ead->ed_Name, 0, &face);
+                        error = FT_New_Face(ftlibrary, AROS_CSTR(ead->ed_Name), 0, &face);
                         DEBUG_ADDDIR(bug("flScanDirTask: error %d\n", error));
                         if (error == 0)
                         {
@@ -272,8 +282,8 @@ void ScanDirTask(void)
 
                             DEBUG_ADDDIR(bug("flScanDirTask: family 0x <%s> style 0x%x <%s>\n", face->family_name, face->family_name, face->style_name, face->style_name));
 
-                            strncpy(info->NameBuf, info->DirName, sizeof(info->NameBuf) - 1);
-                            AddPart(info->NameBuf, ead->ed_Name, sizeof(info->NameBuf));
+                            strncpy(info->NameBuf, AROS_CSTR(info->DirName), sizeof(info->NameBuf) - 1);
+                            AddPart(AROS_STRPTR_BUFFER(info->NameBuf), ead->ed_Name, sizeof(info->NameBuf));
 
                             len1 = strlen(info->NameBuf) + 1;
                             len2 = strlen(face->family_name) + 1;
@@ -282,7 +292,7 @@ void ScanDirTask(void)
                             entry = AllocVec(sizeof(*entry) + len1 + len2 + len3, MEMF_PUBLIC);
                             if (entry)
                             {
-                                char *p = (char *)(entry + 1);
+                                STRPTR p = (STRPTR)(entry + 1);
                                 entry->FileName = p;
                                 memcpy(p, info->NameBuf, len1);
                                 p += len1;
@@ -329,7 +339,7 @@ ULONG flAddDir(Class *cl, Object *o, struct MUIP_FontList_AddDir *msg)
 {
     FontListData *dat = INST_DATA(cl, o);
     struct ScanDirTaskInfo *info;
-    int dirname_len = strlen(msg->DirName) + 1;
+    int dirname_len = strlen(AROS_CSTR(msg->DirName)) + 1;
 
     info = AllocVec(sizeof(*info) + dirname_len, MEMF_CLEAR | MEMF_PUBLIC);
     if (info)

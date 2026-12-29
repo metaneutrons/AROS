@@ -16,6 +16,7 @@
 #include <proto/codesets.h>
 #include <proto/freetype2.h>
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include "fontbitmap_class.h"
 #include "fontinfo_class.h"
@@ -24,7 +25,7 @@
 #include "globals.h"
 #include "locale.h"
 
-#define VERSION "$VER: FTManager 1.7 (26.12.2025) (C) 2011-2026 The AROS Development Team"
+#define VERSION "$VER: FTManager 1.8 (19.12.2026) (C) 2011-2026 The AROS Development Team"
 
 /***********************************************************************/
 /*                      Global variables                               */
@@ -119,7 +120,7 @@ BOOL IsDefaultCodePage(void)
     return TRUE;
 }
 
-static BOOL LoadCodePage(int entryindex, char *codepg)
+static BOOL LoadCodePage(int entryindex, CONST_STRPTR codepg)
 {
     struct codeset *cs = NULL;
 
@@ -164,6 +165,7 @@ static int ftmanager_gui(void)
     int ret = RETURN_FAIL;
     Object *win, *src, *dest, *fontlist, *fontlv, *codepagecycle, *quit;
     int countfrom, countto;
+    UBYTE default_entry[] = "----";
 
     if (!Init(TRUE))
         return RETURN_FAIL;
@@ -181,12 +183,12 @@ static int ftmanager_gui(void)
         Cleanup();
         return RETURN_FAIL;
     }
-    codesetentries[0] = "----";
+    codesetentries[0] = default_entry;
     countfrom = 0;
     countto = 1;
     while (codesetsupported[countfrom])
     {
-        if (strncmp(codesetsupported[countfrom], "UTF", 3))
+        if (strncmp(AROS_CSTR(codesetsupported[countfrom]), "UTF", 3))
         {
             codesetentries[countto] = codesetsupported[countfrom];
             countto++;

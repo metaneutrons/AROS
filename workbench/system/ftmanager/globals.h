@@ -62,7 +62,7 @@ static inline ULONG PreferredMetricSource(FT_Face face, TT_OS2 *os2)
     return METRIC_GLOBALBBOX;
 }
 
-#define UFHN(func)	((IPTR (*)())&func)
+#define UFHN(func)	((IPTR (*)(struct Hook *, APTR, APTR))&func)
 
 #ifndef __AROS__
 
