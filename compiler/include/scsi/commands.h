@@ -1,3 +1,5 @@
+#ifndef AROS_SCSI_COMMANDS_H
+#define AROS_SCSI_COMMANDS_H
 /* scsi/commands.h
 
 	Operation codes for SCSI-2 commands
@@ -22,12 +24,26 @@
 #define SCSI_MODE_SELECT_10			0x55
 #define SCSI_MODE_SENSE_6			0x1a
 #define SCSI_MODE_SENSE_10			0x5a
-#define SCSI_READ_BUFFER			0x3c
+
+#define CMD_SCSI_READ_BUFFER 0x3c
+#ifdef __AROS_ALIAS_SCSI_READ_BUFFER
+# undef SCSI_READ_BUFFER
+#else
+# define __AROS_ALIAS_SCSI_READ_BUFFER
+# define SCSI_READ_BUFFER CMD_SCSI_READ_BUFFER
+#endif
 #define SCSI_RECEIVE_DIAGNOSTIC_RESULTS		0x1c
 #define SCSI_REQUEST_SENSE			0x03
 #define SCSI_SEND_DIAGNOSTIC			0x1d
 #define SCSI_TEST_UNIT_READY			0x00
-#define SCSI_WRITE_BUFFER			0x3b
+
+#define CMD_SCSI_WRITE_BUFFER 0x3b
+#ifdef __AROS_ALIAS_SCSI_WRITE_BUFFER
+# undef SCSI_WRITE_BUFFER
+#else
+# define __AROS_ALIAS_SCSI_WRITE_BUFFER
+# define SCSI_WRITE_BUFFER CMD_SCSI_WRITE_BUFFER
+#endif
 
 
 /* Direct Access devices */
@@ -430,3 +446,5 @@
 #define SCSI_COM_TEST_UNIT_READY		0x00
 #define SCSI_COM_WRITE_BUFFER			0x3b
 
+
+#endif

@@ -2,7 +2,7 @@
 #define EXEC_TYPES_H
 
 /*
-    Copyright � 1995-2025, The AROS Development Team. All rights reserved.
+    Copyright � 1995-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     Desc: Data typing - must be included before any other file.
@@ -232,7 +232,14 @@
 #endif
 
 #ifndef NO_AMIGA_LINKAGE_TYPES
-#define GLOBAL                                  extern
+
+#define AROS_GLOBAL extern
+#ifdef __AROS_ALIAS_GLOBAL
+# undef GLOBAL
+#else
+# define __AROS_ALIAS_GLOBAL
+# define GLOBAL AROS_GLOBAL
+#endif
 #define IMPORT                                  extern
 #define STATIC                                  static
 #endif
