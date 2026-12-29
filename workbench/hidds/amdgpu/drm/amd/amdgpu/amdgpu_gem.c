@@ -25,6 +25,7 @@
  *          Alex Deucher
  *          Jerome Glisse
  */
+#include <inttypes.h>
 #include <linux/ktime.h>
 #include <linux/module.h>
 #include <linux/overflow.h>
@@ -289,7 +290,7 @@ static int amdgpu_gem_object_open(struct drm_gem_object *obj,
 
 			dev_warn(adev->dev, "validate_and_fence failed: %d\n", r);
 			if (ti) {
-				dev_warn(adev->dev, "pid %d\n", ti->task.pid);
+				dev_warn(adev->dev, "pid %ld\n", ti->task.pid);
 				amdgpu_vm_put_task_info(ti);
 			}
 		}
@@ -457,7 +458,7 @@ retry:
 			initial_domain |= AMDGPU_GEM_DOMAIN_GTT;
 			goto retry;
 		}
-		DRM_DEBUG("Failed to allocate GEM object (%llu, %d, %llu, %d)\n",
+		DRM_DEBUG("Failed to allocate GEM object (%" PRIu64 ", %d, %" PRIu64 ", %d)\n",
 				size, initial_domain, args->in.alignment, r);
 	}
 
@@ -824,7 +825,7 @@ int amdgpu_gem_va_ioctl(struct drm_device *dev, void *data,
 	/* Validate virtual address range against reserved regions. */
 	if (args->va_address < AMDGPU_VA_RESERVED_BOTTOM) {
 		dev_dbg(dev->dev,
-			"va_address 0x%llx is in reserved area 0x%llx\n",
+			"va_address 0x%" PRIx64 " is in reserved area 0x%llx\n",
 			args->va_address, AMDGPU_VA_RESERVED_BOTTOM);
 		return -EINVAL;
 	}
@@ -832,7 +833,7 @@ int amdgpu_gem_va_ioctl(struct drm_device *dev, void *data,
 	if (args->va_address >= AMDGPU_GMC_HOLE_START &&
 	    args->va_address < AMDGPU_GMC_HOLE_END) {
 		dev_dbg(dev->dev,
-			"va_address 0x%llx is in VA hole 0x%llx-0x%llx\n",
+			"va_address 0x%" PRIx64 " is in VA hole 0x%llx-0x%llx\n",
 			args->va_address, AMDGPU_GMC_HOLE_START,
 			AMDGPU_GMC_HOLE_END);
 		return -EINVAL;
@@ -844,7 +845,7 @@ int amdgpu_gem_va_ioctl(struct drm_device *dev, void *data,
 	vm_size -= AMDGPU_VA_RESERVED_TOP;
 	if (args->va_address + args->map_size > vm_size) {
 		dev_dbg(dev->dev,
-			"va_address 0x%llx is in top reserved area 0x%llx\n",
+			"va_address 0x%" PRIx64 " is in top reserved area 0x%" PRIx64 "\n",
 			args->va_address + args->map_size, vm_size);
 		return -EINVAL;
 	}

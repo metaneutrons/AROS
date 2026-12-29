@@ -21,6 +21,7 @@
  *
  */
 
+#include <inttypes.h>
 #include <linux/sort.h>
 #include "amdgpu.h"
 #include "umc_v6_7.h"
@@ -576,7 +577,7 @@ int amdgpu_umc_pa2mca(struct amdgpu_device *adev,
 	addr_in.addr_type = TA_RAS_PA_TO_MCA;
 	ret = psp_ras_query_address(&adev->psp, &addr_in, &addr_out);
 	if (ret) {
-		dev_warn(adev->dev, "Failed to query RAS MCA address for 0x%llx",
+		dev_warn(adev->dev, "Failed to query RAS MCA address for 0x%" PRIx64,
 			pa);
 
 		return ret;

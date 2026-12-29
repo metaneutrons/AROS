@@ -29,6 +29,7 @@
  *      Dave Airlie <airlied@linux.ie>
  *      Jesse Barnes <jesse.barnes@intel.com>
  */
+#include <inttypes.h>
 #include <linux/ctype.h>
 #include <linux/list.h>
 #include <linux/slab.h>
@@ -790,7 +791,7 @@ int drm_mode_setcrtc(struct drm_device *dev, void *data,
 		 */
 		if (!plane->format_default) {
 			if (!drm_plane_has_format(plane, fb->format->format, fb->modifier)) {
-				drm_dbg_kms(dev, "Invalid pixel format %p4cc, modifier 0x%llx\n",
+				drm_dbg_kms(dev, "Invalid pixel format %p4cc, modifier 0x%" PRIx64 "\n",
 					    &fb->format->format, fb->modifier);
 				ret = -EINVAL;
 				goto out;

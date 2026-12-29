@@ -28,6 +28,7 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
+#include <inttypes.h>
 #include <linux/bitfield.h>
 #include <linux/byteorder/generic.h>
 #include <linux/cec.h>
@@ -4294,14 +4295,14 @@ cea_mode_alternate_timings(u8 vic, struct drm_display_mode *mode)
 	 * get the other variants by simply increasing the
 	 * vertical front porch length.
 	 */
-	BUILD_BUG_ON(cea_mode_for_vic(8)->vtotal != 262 ||
-		     cea_mode_for_vic(9)->vtotal != 262 ||
-		     cea_mode_for_vic(12)->vtotal != 262 ||
-		     cea_mode_for_vic(13)->vtotal != 262 ||
-		     cea_mode_for_vic(23)->vtotal != 312 ||
-		     cea_mode_for_vic(24)->vtotal != 312 ||
-		     cea_mode_for_vic(27)->vtotal != 312 ||
-		     cea_mode_for_vic(28)->vtotal != 312);
+	BUILD_BUG_ON(edid_cea_modes_1[8 - 1].vtotal != 262 ||
+		     edid_cea_modes_1[9 - 1].vtotal != 262 ||
+		     edid_cea_modes_1[12 - 1].vtotal != 262 ||
+		     edid_cea_modes_1[13 - 1].vtotal != 262 ||
+		     edid_cea_modes_1[23 - 1].vtotal != 312 ||
+		     edid_cea_modes_1[24 - 1].vtotal != 312 ||
+		     edid_cea_modes_1[27 - 1].vtotal != 312 ||
+		     edid_cea_modes_1[28 - 1].vtotal != 312);
 
 	if (((vic == 8 || vic == 9 ||
 	      vic == 12 || vic == 13) && mode->vtotal < 263) ||
@@ -6993,7 +6994,7 @@ static int _drm_edid_connector_property_update(struct drm_connector *connector,
 
 		if (old_edid && !drm_edid_eq(drm_edid, old_edid, old_edid_size)) {
 			connector->epoch_counter++;
-			drm_dbg_kms(dev, "[CONNECTOR:%d:%s] EDID changed, epoch counter %llu\n",
+			drm_dbg_kms(dev, "[CONNECTOR:%d:%s] EDID changed, epoch counter %" PRIu64 "\n",
 				    connector->base.id, connector->name,
 				    connector->epoch_counter);
 		}

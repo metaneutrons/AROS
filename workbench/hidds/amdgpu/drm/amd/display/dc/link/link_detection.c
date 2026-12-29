@@ -30,6 +30,7 @@
  * directly from connected receivers.
  */
 
+#include <inttypes.h>
 #include "link_dpms.h"
 #include "link_detection.h"
 #include "link_hwss.h"
@@ -674,7 +675,7 @@ static bool wait_for_entering_dp_alt_mode(struct dc_link *link)
 				dm_get_elapse_time_in_ns(link->ctx,
 							 finish_timestamp,
 							 enter_timestamp);
-			DC_LOG_WARNING("Alt mode entered finished after %llu ms\n",
+			DC_LOG_WARNING("Alt mode entered finished after %" PRIu64 " ms\n",
 				       div_u64(time_taken_in_ns, 1000000));
 			return true;
 		}
@@ -682,7 +683,7 @@ static bool wait_for_entering_dp_alt_mode(struct dc_link *link)
 	finish_timestamp = dm_get_timestamp(link->ctx);
 	time_taken_in_ns = dm_get_elapse_time_in_ns(link->ctx, finish_timestamp,
 						    enter_timestamp);
-	DC_LOG_WARNING("Alt mode has timed out after %llu ms\n",
+	DC_LOG_WARNING("Alt mode has timed out after %" PRIu64 " ms\n",
 			div_u64(time_taken_in_ns, 1000000));
 	return false;
 }

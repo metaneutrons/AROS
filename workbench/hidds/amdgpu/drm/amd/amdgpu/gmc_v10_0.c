@@ -20,6 +20,7 @@
  * OTHER DEALINGS IN THE SOFTWARE.
  *
  */
+#include <inttypes.h>
 #include <linux/firmware.h>
 #include <linux/pci.h>
 
@@ -168,7 +169,7 @@ static int gmc_v10_0_process_interrupt(struct amdgpu_device *adev,
 		amdgpu_vm_put_task_info(task_info);
 	}
 
-	dev_err(adev->dev, "  in page starting at address 0x%016llx from client 0x%x (%s)\n",
+	dev_err(adev->dev, "  in page starting at address 0x%016" PRIx64 " from client 0x%x (%s)\n",
 			addr, entry->client_id,
 			soc15_ih_clientid_name[entry->client_id]);
 

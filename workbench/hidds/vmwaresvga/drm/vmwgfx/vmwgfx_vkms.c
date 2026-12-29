@@ -26,6 +26,7 @@
  *
  **************************************************************************/
 
+#include <inttypes.h>
 #include "vmwgfx_vkms.h"
 
 #include "vmwgfx_bo.h"
@@ -170,7 +171,7 @@ vmw_vkms_vblank_simulate(struct hrtimer *timer)
 	ret_overrun = hrtimer_forward_now(&du->vkms.timer,
 					  du->vkms.period_ns);
 	if (ret_overrun != 1)
-		drm_dbg_driver(crtc->dev, "vblank timer missed %lld frames.\n",
+		drm_dbg_driver(crtc->dev, "vblank timer missed %" PRIu64 " frames.\n",
 			       ret_overrun - 1);
 
 	locked = vmw_vkms_vblank_trylock(crtc);
@@ -189,7 +190,7 @@ vmw_vkms_vblank_simulate(struct hrtimer *timer)
 			du->vkms.frame_start = frame;
 		else
 			drm_dbg_driver(crtc->dev,
-				       "crc worker falling behind, frame_start: %llu, frame_end: %llu\n",
+				       "crc worker falling behind, frame_start: %" PRIu64 ", frame_end: %" PRIu64 "\n",
 				       du->vkms.frame_start, frame);
 		du->vkms.frame_end = frame;
 		du->vkms.crc_pending = true;
@@ -562,7 +563,7 @@ vmw_vkms_modeset_lock(struct drm_crtc *crtc)
 	} while (1);
 
 	if (total_delay >= MAX_NSECS_DELAY) {
-		drm_warn(crtc->dev, "VKMS lock expired! total_delay = %lld, ret = %d, cur = %d\n",
+		drm_warn(crtc->dev, "VKMS lock expired! total_delay = %" PRIu64 ", ret = %d, cur = %d\n",
 			 total_delay, ret, atomic_read(&du->vkms.atomic_lock));
 	}
 }

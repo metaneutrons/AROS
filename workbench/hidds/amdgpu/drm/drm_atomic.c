@@ -26,6 +26,7 @@
  * Daniel Vetter <daniel.vetter@ffwll.ch>
  */
 
+#include <inttypes.h>
 #include <linux/export.h>
 #include <linux/sync_file.h>
 
@@ -633,7 +634,7 @@ static int drm_atomic_plane_check(const struct drm_plane_state *old_plane_state,
 	/* Check whether this plane supports the fb pixel format. */
 	if (!drm_plane_has_format(plane, fb->format->format, fb->modifier)) {
 		drm_dbg_atomic(plane->dev,
-			       "[PLANE:%d:%s] invalid pixel format %p4cc, modifier 0x%llx\n",
+			       "[PLANE:%d:%s] invalid pixel format %p4cc, modifier 0x%" PRIx64 "\n",
 			       plane->base.id, plane->name,
 			       &fb->format->format, fb->modifier);
 		return -EINVAL;

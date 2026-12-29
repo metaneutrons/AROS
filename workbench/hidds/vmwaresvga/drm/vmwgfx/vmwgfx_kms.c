@@ -6,6 +6,7 @@
  *
  **************************************************************************/
 
+#include <inttypes.h>
 #include "vmwgfx_kms.h"
 
 #include "vmwgfx_bo.h"
@@ -524,7 +525,7 @@ static int vmw_kms_new_framebuffer_surface(struct vmw_private *dev_priv,
 				      mode_cmd->pixel_format,
 				      mode_cmd->modifier[0])) {
 		drm_dbg(&dev_priv->drm,
-			"unsupported pixel format %p4cc / modifier 0x%llx\n",
+			"unsupported pixel format %p4cc / modifier 0x%" PRIx64 "\n",
 			&mode_cmd->pixel_format, mode_cmd->modifier[0]);
 		return -EINVAL;
 	}
@@ -624,7 +625,7 @@ static int vmw_kms_new_framebuffer_bo(struct vmw_private *dev_priv,
 				      mode_cmd->pixel_format,
 				      mode_cmd->modifier[0])) {
 		drm_dbg(&dev_priv->drm,
-			"unsupported pixel format %p4cc / modifier 0x%llx\n",
+			"unsupported pixel format %p4cc / modifier 0x%" PRIx64 "\n",
 			&mode_cmd->pixel_format, mode_cmd->modifier[0]);
 		return -EINVAL;
 	}

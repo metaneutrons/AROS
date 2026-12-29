@@ -3,6 +3,7 @@
  * Copyright © 2021 Intel Corporation
  */
 
+#include <inttypes.h>
 #include <kunit/test-bug.h>
 
 #include <linux/export.h>
@@ -28,7 +29,7 @@ void drm_buddy_block_print(struct gpu_buddy *mm,
 	u64 start = gpu_buddy_block_offset(block);
 	u64 size = gpu_buddy_block_size(mm, block);
 
-	drm_printf(p, "%#018llx-%#018llx: %llu\n", start, start + size, size);
+	drm_printf(p, "%#018" PRIx64 "-%#018" PRIx64 ": %" PRIu64 "\n", start, start + size, size);
 }
 EXPORT_SYMBOL(drm_buddy_block_print);
 
@@ -42,7 +43,7 @@ void drm_buddy_print(struct gpu_buddy *mm, struct drm_printer *p)
 {
 	int order;
 
-	drm_printf(p, "chunk_size: %lluKiB, total: %lluMiB, free: %lluMiB, clear_free: %lluMiB\n",
+	drm_printf(p, "chunk_size: %" PRIu64 "KiB, total: %" PRIu64 "MiB, free: %" PRIu64 "MiB, clear_free: %" PRIu64 "MiB\n",
 		   mm->chunk_size >> 10, mm->size >> 20, mm->avail >> 20, mm->clear_avail >> 20);
 
 	for (order = mm->max_order; order >= 0; order--) {
@@ -64,11 +65,11 @@ void drm_buddy_print(struct gpu_buddy *mm, struct drm_printer *p)
 
 		free = count * (mm->chunk_size << order);
 		if (free < SZ_1M)
-			drm_printf(p, "free: %8llu KiB", free >> 10);
+			drm_printf(p, "free: %8" PRIu64 " KiB", free >> 10);
 		else
-			drm_printf(p, "free: %8llu MiB", free >> 20);
+			drm_printf(p, "free: %8" PRIu64 " MiB", free >> 20);
 
-		drm_printf(p, ", blocks: %llu\n", count);
+		drm_printf(p, ", blocks: %" PRIu64 "\n", count);
 	}
 }
 EXPORT_SYMBOL(drm_buddy_print);
