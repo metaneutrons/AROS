@@ -40,11 +40,9 @@ ADD2LIBS("SYS:Classes/datatypes/picture.datatype", 0, struct Library *, PictureB
 
 static LONG HEIC_Decode (Class *cl, Object *o, BPTR file, struct BitMapHeader *bmh)
 {
-    LONG status, error = (0);
-    UBYTE *buffer = NULL, *output;
+    LONG error = (0);
+    UBYTE *buffer = NULL;
     QUAD size;
-    LONG width, height;
-    LONG level = 0;
     enum heif_filetype_result heifres;
 
     D(bug("[heic.datatype] %s()\n", __func__));
@@ -395,7 +393,6 @@ IPTR HEIF__OM_NEW(struct IClass *cl, Object *o, struct opSet *msg)
 IPTR HEIF__DTM_WRITE(Class *cl, Object *o, struct dtWrite *dtw)
 {
     IPTR retval = FALSE;
-    LONG error;
 
     D(bug("[heic.datatype] %s()\n", __func__));
 
