@@ -220,10 +220,10 @@ static struct pcred *crfind(pid_t pid)
 /*  FUNCTION
         Returns the real user ID of the calling process.
 
-/*  RESULT
+    RESULT
         The real user ID of the calling process.
 
-/*  SEE ALSO
+    SEE ALSO
         geteuid(), getgid(), setuid(), setreuid()
 
 ******************************************************************************/
@@ -252,10 +252,10 @@ static struct pcred *crfind(pid_t pid)
 /*  FUNCTION
         Returns the effective user ID of the calling process.
 
-/*  RESULT
+    RESULT
         The effective user ID of the calling process.
 
-/*  SEE ALSO
+    SEE ALSO
         getuid(), getegid(), setuid(), setreuid()
 
 ******************************************************************************/
@@ -284,10 +284,10 @@ static struct pcred *crfind(pid_t pid)
 /*  FUNCTION
         Returns the real group ID of the calling process.
 
-/*  RESULT
+    RESULT
         The real group ID of the calling process.
 
-/*  SEE ALSO
+    SEE ALSO
         getegid(), getuid(), setgid(), setregid()
 
 ******************************************************************************/
@@ -316,10 +316,10 @@ static struct pcred *crfind(pid_t pid)
 /*  FUNCTION
         Returns the effective group ID of the calling process.
 
-/*  RESULT
+    RESULT
         The effective group ID of the calling process.
 
-/*  SEE ALSO
+    SEE ALSO
         getgid(), geteuid(), setgid(), setregid()
 
 ******************************************************************************/
@@ -422,25 +422,25 @@ static struct pcred *crfind(pid_t pid)
         Sets the real and effective user IDs of the calling process.
         Passing NOID for either ID preserves its current value.
 
-/*  INPUTS
+    INPUTS
         ruid - The requested real user ID, or NOID to retain it.
         euid - The requested effective user ID, or NOID to retain it.
 
-/*  RESULT
+    RESULT
         Returns 0 on success or -1 when the request is rejected.
         A rejected built-in privilege check reports EPERM.
 
-/*  NOTES
+    NOTES
         The built-in implementation checks whether a real-ID change
         requires super-user privileges; it does not perform the
         corresponding effective-ID privilege check. When
         security.library is active, authorization is delegated
         to the security provider.
 
-/*  SEE ALSO
+    SEE ALSO
         setuid(), getuid(), geteuid()
 
-/*  HISTORY
+    HISTORY
         The setreuid() function appeared in 4.2BSD.
 
 ******************************************************************************/
@@ -512,22 +512,22 @@ static struct pcred *crfind(pid_t pid)
 /*  FUNCTION
         Sets the user ID of the calling process to uid.
 
-/*  INPUTS
+    INPUTS
         uid - The requested user ID.
 
-/*  RESULT
+    RESULT
         Returns 0 on success or -1 when the request is rejected.
 
-/*  NOTES
+    NOTES
         With the built-in credential implementation, this call sets
         both the real and effective IDs through setreuid(uid, uid).
         When security.library is active, the security provider
         determines the update semantics.
 
-/*  SEE ALSO
+    SEE ALSO
         setreuid(), getuid(), geteuid()
 
-/*  HISTORY
+    HISTORY
         The setuid() function appeared in Version 6 AT&T UNIX.
 
 ******************************************************************************/
@@ -559,25 +559,25 @@ static struct pcred *crfind(pid_t pid)
         Sets the real and effective group IDs of the calling process.
         Passing NOID for either ID preserves its current value.
 
-/*  INPUTS
+    INPUTS
         rgid - The requested real group ID, or NOID to retain it.
         egid - The requested effective group ID, or NOID to retain it.
 
-/*  RESULT
+    RESULT
         Returns 0 on success or -1 when the request is rejected.
         A rejected built-in privilege check reports EPERM.
 
-/*  NOTES
+    NOTES
         The built-in implementation permits unprivileged changes
         between the current real and effective group IDs.
         Other changes require super-user privileges. When
         security.library is active, authorization is delegated
         to the security provider.
 
-/*  SEE ALSO
+    SEE ALSO
         setgid(), getgid(), getegid()
 
-/*  HISTORY
+    HISTORY
         The setregid() function appeared in 4.2BSD.
 
 ******************************************************************************/
@@ -638,22 +638,22 @@ static struct pcred *crfind(pid_t pid)
 /*  FUNCTION
         Sets the group ID of the calling process to gid.
 
-/*  INPUTS
+    INPUTS
         gid - The requested group ID.
 
-/*  RESULT
+    RESULT
         Returns 0 on success or -1 when the request is rejected.
 
-/*  NOTES
+    NOTES
         With the built-in credential implementation, this call sets
         both the real and effective IDs through setregid(gid, gid).
         When security.library is active, the security provider
         determines the update semantics.
 
-/*  SEE ALSO
+    SEE ALSO
         setregid(), getgid(), getegid()
 
-/*  HISTORY
+    HISTORY
         The setgid() function appeared in Version 6 AT&T UNIX.
 
 ******************************************************************************/
@@ -719,7 +719,7 @@ static struct pcred *crfind(pid_t pid)
 
     D(bug("[UserGroup] %s()\n", __func__));
 
-    if (error = suser(pc->pc_ucred /*, &p->p_acflag */)) {
+    if ((error = suser(pc->pc_ucred /*, &p->p_acflag */))) {
 
     } else if (ngrp > NGROUPS) {
         error = EINVAL;
