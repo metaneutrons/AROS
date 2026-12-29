@@ -137,7 +137,7 @@ LONG launcher()
     BYTE child_signal;
     struct PosixCIntBase *PosixCBase = NULL;
     jmp_buf exec_exitjmp; /* jmp_buf for when calling __exec_do */
-    int exec_error; /* errno for when calling __exec_do */
+    int exec_error = 0; /* errno for when calling __exec_do */
     LONG ret = 0;
 
     /* Allocate signal for parent->child communication */
