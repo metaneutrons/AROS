@@ -31,6 +31,7 @@
 #include <stdio.h>
 #include "endian.h"
 #include "support.h"
+#include "audio/bases.h"
 
 #define NO_ERROR 0
 #define ZERO MKBADDR(NULL)
@@ -153,14 +154,14 @@ static LONG VORBIS_read(VORBIS_STREAM *stream, APTR buffer, ULONG offset, ULONG 
 			bytes_to_read -= bytes_read;
 		}
 	}
-	return (LONG)dst - (LONG)buffer;
+	return dst - (char *)buffer;
 }
 
 static size_t ogg_read (APTR buffer, size_t size, size_t nitems, APTR handle) {
 	VORBIS_STREAM *stream = handle;
-	size_t items_read;
+	LONG items_read;
 	items_read = FRead(stream->file, buffer, size, nitems);
-	return items_read == -1 ? 0 : items_read;
+	return items_read < 0 ? 0 : (size_t)items_read;
 }
 
 static int ogg_seek (APTR handle, ogg_int64_t offset, int mode) {

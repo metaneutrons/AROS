@@ -35,7 +35,7 @@
 STRPTR CombinePaths(CONST_STRPTR p1, CONST_STRPTR p2) {
 	STRPTR path;
 	int size;
-	size = strlen(p1) + strlen(p2) + 8;
+	size = strlen((const char *)p1) + strlen((const char *)p2) + 8;
 	path = AllocVec(size, MEMF_ANY);
 	if (path) {
 		Strlcpy(path, p1, size);

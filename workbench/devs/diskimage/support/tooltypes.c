@@ -33,14 +33,14 @@ BOOL TTBoolean (struct DiskObject *icon, CONST_STRPTR name) {
 	CONST_STRPTR string;
 	if (!icon) return FALSE;
 	string = FindToolType(icon->do_ToolTypes, (STRPTR)name);
-	return string && Stricmp(string, "no") && Stricmp(string, "false") && Stricmp(string, "off");
+	return string && Stricmp(string, (CONST_STRPTR)"no") && Stricmp(string, (CONST_STRPTR)"false") && Stricmp(string, (CONST_STRPTR)"off");
 }
 
 LONG TTInteger (struct DiskObject *icon, CONST_STRPTR name, LONG def_value) {
 	CONST_STRPTR string;
 	if (!icon) return def_value;
 	string = FindToolType(icon->do_ToolTypes, (STRPTR)name);
-	return string ? atol(string) : def_value;
+	return string ? atol((const char *)string) : def_value;
 }
 
 STRPTR TTString (struct DiskObject *icon, CONST_STRPTR name, STRPTR def_value) {

@@ -161,11 +161,10 @@ void CUE_Exit (struct DiskImagePlugin *Self) {
 BOOL CUE_CheckImage (struct DiskImagePlugin *Self, BPTR file, CONST_STRPTR name, QUAD file_size,
 	const UBYTE *test, LONG testsize)
 {
-	int len;
-	len = strlen(name)-4;
-	if (len > 0) {
-		name += len;
-		return !Stricmp(name, ".cue") && IsText(test, testsize);
+	size_t len = strlen((const char *)name);
+	if (len > 4) {
+		name += len - 4;
+		return !Stricmp(name, (CONST_STRPTR)".cue") && IsText(test, testsize);
 	}
 	return FALSE;
 }
@@ -220,8 +219,8 @@ APTR CUE_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file,
 		error = cue_parse_args(line_buffer, argv, &argc);
 		if (error != NO_ERROR) break;
 		if (argc > 0) {
-			if (!strcmp(argv[0], "REM"));
-			else if (!strcmp(argv[0], "FILE")) {
+			if (!strcmp((const char *)argv[0], "REM"));
+			else if (!strcmp((const char *)argv[0], "FILE")) {
 				prev_track = NULL;
 				if (argc < 3) {
 					error = ERROR_REQUIRED_ARG_MISSING;
@@ -240,8 +239,8 @@ APTR CUE_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file,
 					error = ERROR_NO_FREE_STORE;
 					break;
 				}
-				if (!strcmp(argv[2], "BINARY") || !strcmp(argv[2], "MOTOROLA")) {
-					cue_file->type = !strcmp(argv[2], "BINARY") ? FILE_BINARY : FILE_MOTOROLA;
+				if (!strcmp((const char *)argv[2], "BINARY") || !strcmp((const char *)argv[2], "MOTOROLA")) {
+					cue_file->type = !strcmp((const char *)argv[2], "BINARY") ? FILE_BINARY : FILE_MOTOROLA;
 					cue_file->f.bin.file = Open(argv[1], MODE_OLDFILE);
 					if (!cue_file->f.bin.file) {
 						error = IoErr();
@@ -275,7 +274,7 @@ APTR CUE_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file,
 						cue_file->type = FILE_VORBIS;
 						cue_file->f.aud.stream = (AUDIO_STREAM *)VORBIS_open(argv[1]);
 #endif
-					} else if (strcmp(argv[2], "MP3") && WAVE_header(header)) {
+					} else if (strcmp((const char *)argv[2], "MP3") && WAVE_header(header)) {
 						cue_file->type = FILE_WAVE;
 						cue_file->f.aud.stream = (AUDIO_STREAM *)WAVE_open(argv[1]);
 #ifdef USE_WAVPACK
@@ -283,7 +282,7 @@ APTR CUE_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file,
 						cue_file->type = FILE_WAVPACK;
 						cue_file->f.aud.stream = (AUDIO_STREAM *)WAVPACK_open(argv[1], FALSE);
 #endif
-					} else if (!strcmp(argv[2], "MP3")) {
+					} else if (!strcmp((const char *)argv[2], "MP3")) {
 						cue_file->type = FILE_MP3;
 #ifndef USE_MPG123
 						image->uses_mp3 = TRUE;
@@ -313,7 +312,7 @@ APTR CUE_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file,
 						break;
 					}
 				}
-			} else if (!strcmp(argv[0], "TRACK")) {
+			} else if (!strcmp((const char *)argv[0], "TRACK")) {
 				if (!cue_file) {
 					error = ERROR_REQUIRED_ARG_MISSING;
 					break;
@@ -351,19 +350,19 @@ APTR CUE_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file,
 				if (!image->last_track || track_num > image->last_track) {
 					image->last_track = track_num;
 				}
-				if (!strcmp(argv[2], "MODE1/2048")) {
+				if (!strcmp((const char *)argv[2], "MODE1/2048")) {
 					track->audio = FALSE;
 					track->sector_size = 2048;
 					track->sync_size = 0;
-				} else if (!strcmp(argv[2], "MODE1/2352")) {
+				} else if (!strcmp((const char *)argv[2], "MODE1/2352")) {
 					track->audio = FALSE;
 					track->sector_size = 2352;
 					track->sync_size = 16;
-				} else if (!strcmp(argv[2], "MODE2/2352")) {
+				} else if (!strcmp((const char *)argv[2], "MODE2/2352")) {
 					track->audio = FALSE;
 					track->sector_size = 2352;
 					track->sync_size = 24;
-				} else if (!strcmp(argv[2], "AUDIO")) {
+				} else if (!strcmp((const char *)argv[2], "AUDIO")) {
 					track->audio = TRUE;
 					track->sector_size = 2352;
 					track->sync_size = 0;
@@ -374,7 +373,7 @@ APTR CUE_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file,
 				track->index0 = -1;
 				track->index1 = -1;
 				track->index2 = -1;
-			} else if (!strcmp(argv[0], "INDEX")) {
+			} else if (!strcmp((const char *)argv[0], "INDEX")) {
 				if (!track) {
 					error = ERROR_REQUIRED_ARG_MISSING;
 					break;
@@ -511,7 +510,7 @@ LONG cue_parse_args (STRPTR cmd, STRPTR *argv, int *argc_ptr) {
 			case UNQUOTED_ARG:
 				if (c == 0 || isspace(c)) {
 					*cmd = 0;
-					if (argc == 1 && !strcmp(argv[0], "REM"))
+					if (argc == 1 && !strcmp((const char *)argv[0], "REM"))
 						state = COMMENT;
 					else
 						state = NO_ARG;
@@ -548,7 +547,7 @@ LONG cue_parse_args (STRPTR cmd, STRPTR *argv, int *argc_ptr) {
 }
 
 LONG cue_parse_index (CONST_STRPTR index_str, ULONG *index) {
-	if (strlen(index_str) == 8 &&
+	if (strlen((const char *)index_str) == 8 &&
 		isdigit(index_str[0]) && isdigit(index_str[1]) && index_str[2] == ':' &&
 		isdigit(index_str[3]) && isdigit(index_str[4]) && index_str[5] == ':' &&
 		isdigit(index_str[6]) && isdigit(index_str[7]))
@@ -687,6 +686,11 @@ LONG CUE_Geometry (struct DiskImagePlugin *Self, APTR image_ptr, struct DriveGeo
 	return IOERR_SUCCESS;
 }
 
+static BOOL read_complete(LONG actual, ULONG requested)
+{
+	return actual >= 0 && (ULONG)actual == requested;
+}
+
 LONG CUE_Read (struct DiskImagePlugin *Self, APTR image_ptr, struct IOStdReq *io) {
 	struct CUEImage *image = image_ptr;
 	struct CUETrack *track = image->tracks;
@@ -740,7 +744,7 @@ LONG CUE_Read (struct DiskImagePlugin *Self, APTR image_ptr, struct IOStdReq *io
 				}
 				if (track->sector_size == 2048) {
 					read_size = to_read << 11;
-					if (Read(file, buffer, read_size) != read_size) {
+					if (!read_complete(Read(file, buffer, read_size), read_size)) {
 						return IPlugin_DOS2IOErr(IoErr());
 					}
 					buffer += read_size;
@@ -751,7 +755,7 @@ LONG CUE_Read (struct DiskImagePlugin *Self, APTR image_ptr, struct IOStdReq *io
 						return ERROR_NO_FREE_STORE;
 					}
 					while (to_read--) {
-						if (Read(file, image->out_buf, read_size) != read_size) {
+						if (!read_complete(Read(file, image->out_buf, read_size), read_size)) {
 							return IPlugin_DOS2IOErr(IoErr());
 						}
 						CopyMem(image->out_buf + track->sync_size, buffer, 2048);
@@ -764,7 +768,7 @@ LONG CUE_Read (struct DiskImagePlugin *Self, APTR image_ptr, struct IOStdReq *io
 			default:
 				if (track->sector_size == 2048) {
 					read_size = to_read << 11;
-					if (AUDIO_read(cue_file->f.aud.stream, buffer, read_pos, read_size) != read_size) {
+					if (!read_complete(AUDIO_read(cue_file->f.aud.stream, buffer, read_pos, read_size), read_size)) {
 						return IPlugin_DOS2IOErr(IoErr());
 					}
 					buffer += read_size;
@@ -775,7 +779,7 @@ LONG CUE_Read (struct DiskImagePlugin *Self, APTR image_ptr, struct IOStdReq *io
 						return ERROR_NO_FREE_STORE;
 					}
 					while (to_read--) {
-						if (AUDIO_read(cue_file->f.aud.stream, image->out_buf, read_pos, read_size) != read_size) {
+						if (!read_complete(AUDIO_read(cue_file->f.aud.stream, image->out_buf, read_pos, read_size), read_size)) {
 							return IPlugin_DOS2IOErr(IoErr());
 						}
 						CopyMem(image->out_buf + track->sync_size, buffer, 2048);
@@ -844,7 +848,7 @@ LONG CUE_ReadCDDA (struct DiskImagePlugin *Self, APTR image_ptr, APTR buffer_ptr
 			case FILE_MOTOROLA:
 				file = cue_file->f.bin.file;
 				if (!ChangeFilePosition(file, read_pos, OFFSET_BEGINNING) ||
-					Read(file, buffer, read_size) != read_size)
+					!read_complete(Read(file, buffer, read_size), read_size))
 				{
 					return bytes_read;
 				}
@@ -856,7 +860,7 @@ LONG CUE_ReadCDDA (struct DiskImagePlugin *Self, APTR image_ptr, APTR buffer_ptr
 				break;
 
 			default:
-				if (AUDIO_read(cue_file->f.aud.stream, buffer, read_pos, read_size) != read_size) {
+				if (!read_complete(AUDIO_read(cue_file->f.aud.stream, buffer, read_pos, read_size), read_size)) {
 					return bytes_read;
 				}
 				buffer += read_size;

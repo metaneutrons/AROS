@@ -47,7 +47,7 @@ typedef struct _FLAC_STREAM {
 	LONG channels;
 	LONG bits_per_sample;
 	WORD *pcm[2];
-	LONG pcm_size;
+	ULONG pcm_size;
 	LONG first_sample_in_pcm;
 	LONG samples_in_pcm;
 	LONG sample_offset;

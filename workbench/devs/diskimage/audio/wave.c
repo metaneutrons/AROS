@@ -31,6 +31,7 @@
 #include <string.h>
 #include "endian.h"
 #include "support.h"
+#include "audio/bases.h"
 
 #define NO_ERROR 0
 #define ZERO MKBADDR(NULL)
@@ -120,7 +121,7 @@ WAVE_STREAM *WAVE_open(CONST_STRPTR filename) {
 					SetIoErr(ERROR_OBJECT_WRONG_TYPE);
 					goto error;
 				}
-				if (FRead(file, &fmt, 1, chunk.size) != chunk.size) {
+				if (FRead(file, &fmt, 1, chunk.size) != (LONG)chunk.size) {
 					goto error;
 				}
 				if (rle16(&fmt.format) != WAVE_FORMAT_PCM ||

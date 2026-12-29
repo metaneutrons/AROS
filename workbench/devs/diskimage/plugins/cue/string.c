@@ -42,10 +42,10 @@ char *strdup(const char *s1) {
 }
 
 int strcasecmp(const char *s1, const char *s2) {
-	return Stricmp(s1, s2);
+	return Stricmp((CONST_STRPTR)s1, (CONST_STRPTR)s2);
 }
 
 int strncasecmp(const char *s1, const char *s2, size_t n) {
-	return Strnicmp(s1, s2, n);
+	return Strnicmp((CONST_STRPTR)s1, (CONST_STRPTR)s2, n);
 }
 

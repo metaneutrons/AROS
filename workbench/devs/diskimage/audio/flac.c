@@ -31,6 +31,7 @@
 #include <string.h>
 #include "endian.h"
 #include "support.h"
+#include "audio/bases.h"
 
 #define NO_ERROR 0
 #define ZERO MKBADDR(NULL)
@@ -171,7 +172,7 @@ static LONG FLAC_read(FLAC_STREAM *stream, APTR buffer, ULONG offset, ULONG leng
 		stream->sample_offset = -1;
 		stream->eof = FALSE;
 		if (!FLAC__stream_decoder_seek_absolute(stream->decoder, sample_offset)) {
-			return (int32)dst - (int32)buffer;
+			return (UBYTE *)dst - (UBYTE *)buffer;
 		}
 		stream->sample_offset = sample_offset;
 	}
@@ -208,7 +209,7 @@ static LONG FLAC_read(FLAC_STREAM *stream, APTR buffer, ULONG offset, ULONG leng
 			break;
 		}
 	}
-	return (LONG)dst - (LONG)buffer;
+	return (UBYTE *)dst - (UBYTE *)buffer;
 }
 
 static FLAC__StreamDecoderReadStatus FLAC_read_callback(const FLAC__StreamDecoder *decoder,
@@ -217,10 +218,11 @@ static FLAC__StreamDecoderReadStatus FLAC_read_callback(const FLAC__StreamDecode
 	FLAC_STREAM *stream = client_data;
 	BPTR file = stream->file;
 	if (*bytes > 0) {
-		*bytes = FRead(file, buffer, 1, *bytes);
-		if (*bytes == -1)
+		LONG count = FRead(file, buffer, 1, *bytes);
+		if (count < 0)
 			return FLAC__STREAM_DECODER_READ_STATUS_ABORT;
-		else if (*bytes == 0)
+		*bytes = (size_t)count;
+		if (*bytes == 0)
 			return FLAC__STREAM_DECODER_READ_STATUS_END_OF_STREAM;
 		else
 			return FLAC__STREAM_DECODER_READ_STATUS_CONTINUE;

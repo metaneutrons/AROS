@@ -32,6 +32,7 @@
 #include <stdio.h>
 #include "endian.h"
 #include "support.h"
+#include "audio/bases.h"
 
 #define NO_ERROR 0
 #define ZERO MKBADDR(NULL)
@@ -110,7 +111,7 @@ static void MP3_close(MP3_STREAM *stream) {
 static LONG MP3_read(MP3_STREAM *stream, APTR buffer, ULONG offset, ULONG length) {
 	LONG sample_offset = offset >> 2;
 	LONG samples_to_read = length >> 2;
-	LONG bytes_read;
+	size_t bytes_read;
 	LONG samples_read;
 	WORD *dst = buffer;
 	int res;
@@ -126,8 +127,8 @@ static LONG MP3_read(MP3_STREAM *stream, APTR buffer, ULONG offset, ULONG length
 		if (curr_sample_offset < 0) {
 			return 0;
 		} else if (curr_sample_offset < sample_offset) {
-			LONG seek_len, do_len;
-			seek_len = (sample_offset - curr_sample_offset) << 2;
+			size_t seek_len, do_len;
+			seek_len = (size_t)(sample_offset - curr_sample_offset) << 2;
 			do_len = length;
 			while (seek_len > 0) {
 				if (seek_len < length) do_len = seek_len;

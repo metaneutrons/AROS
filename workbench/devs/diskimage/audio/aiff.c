@@ -31,6 +31,7 @@
 #include <string.h>
 #include "endian.h"
 #include "support.h"
+#include "audio/bases.h"
 
 #define NO_ERROR 0
 #define ZERO MKBADDR(NULL)
@@ -86,7 +87,8 @@ static inline LONG extended2long (UWORD *ext) {
 	ULONG man;
 	WORD exp;
 	LONG sign;
-	exp = rbe16(ext++);
+	exp = rbe16(ext);
+	ext++;
 	man = rbe32(ext);
 	if (exp & 0x8000)
 		sign = -1;
@@ -168,7 +170,7 @@ AIFF_STREAM *AIFF_open(CONST_STRPTR filename) {
 					SetIoErr(ERROR_OBJECT_WRONG_TYPE);
 					goto error;
 				}
-				if (FRead(file, &comm, 1, chunk.size) != chunk.size) {
+				if (FRead(file, &comm, 1, chunk.size) != (LONG)chunk.size) {
 					goto error;
 				}
 				if (rbe16(&comm.channels) != 2 ||

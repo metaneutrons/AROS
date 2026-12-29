@@ -145,10 +145,10 @@ APTR WavPack_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file, CONS
 	}
 	line = strtok_r(cuesheet_start, "\n", &last_line);
 	while (line) {
-		error = cue_parse_args(line, argv, &argc);
+		error = cue_parse_args((STRPTR)line, argv, &argc);
 		if (error != NO_ERROR) break;
 		if (argc > 0) {
-			if (!strcmp(argv[0], "TRACK")) {
+			if (!strcmp((const char *)argv[0], "TRACK")) {
 				if (argc < 3) {
 					error = ERROR_REQUIRED_ARG_MISSING;
 					break;
@@ -182,19 +182,19 @@ APTR WavPack_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file, CONS
 				if (!image->last_track || track_num > image->last_track) {
 					image->last_track = track_num;
 				}
-				if (!strcmp(argv[2], "MODE1/2048")) {
+				if (!strcmp((const char *)argv[2], "MODE1/2048")) {
 					track->audio = FALSE;
 					track->sector_size = 2048;
 					track->sync_size = 0;
-				} else if (!strcmp(argv[2], "MODE1/2352")) {
+				} else if (!strcmp((const char *)argv[2], "MODE1/2352")) {
 					track->audio = FALSE;
 					track->sector_size = 2352;
 					track->sync_size = 16;
-				} else if (!strcmp(argv[2], "MODE2/2352")) {
+				} else if (!strcmp((const char *)argv[2], "MODE2/2352")) {
 					track->audio = FALSE;
 					track->sector_size = 2352;
 					track->sync_size = 24;
-				} else if (!strcmp(argv[2], "AUDIO")) {
+				} else if (!strcmp((const char *)argv[2], "AUDIO")) {
 					track->audio = TRUE;
 					track->sector_size = 2352;
 					track->sync_size = 16;
@@ -205,7 +205,7 @@ APTR WavPack_OpenImage (struct DiskImagePlugin *Self, APTR unit, BPTR file, CONS
 				track->index0 = -1;
 				track->index1 = -1;
 				track->index2 = -1;
-			} else if (!strcmp(argv[0], "INDEX")) {
+			} else if (!strcmp((const char *)argv[0], "INDEX")) {
 				if (!track) {
 					error = ERROR_REQUIRED_ARG_MISSING;
 					break;

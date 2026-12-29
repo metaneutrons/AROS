@@ -37,7 +37,7 @@ BOOL OpenDiskImageDevice (ULONG unit_num) {
 	DiskImagePort = CreateMsgPort();
 	DiskImageIO = CreateIORequest(DiskImagePort, sizeof(struct IOExtTD));
 	if (DiskImageIO) {
-		if (OpenDevice("diskimage.device", unit_num, DiskImageIO, 0) == IOERR_SUCCESS) {
+		if (OpenDevice((CONST_STRPTR)"diskimage.device", unit_num, DiskImageIO, 0) == IOERR_SUCCESS) {
 			DiskImageBase = (struct Library *)DiskImageIO->io_Device;
 			return TRUE;
 		}

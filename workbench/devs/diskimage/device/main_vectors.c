@@ -449,7 +449,7 @@ LONG UnitControlA (REG(d0, ULONG unit_num), REG(a0, struct TagItem *tags),
 
 static const struct TagItem unmount_tags[] = {
 	{ DITAG_Filename,	(IPTR)NULL },
-	{ TAG_END }
+	{ TAG_END, 0 }
 };
 
 #ifdef __AROS__
