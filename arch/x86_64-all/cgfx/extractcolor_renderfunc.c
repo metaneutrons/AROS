@@ -36,7 +36,7 @@ ULONG extcol_render(struct extcol_render_data *ecrd, LONG x_src, LONG y_src,
     while (pixels_left_to_process)
     {
         LONG srcx, srcy, dstx, dsty;
-        LONG x, y;
+        LONG y;
 
         current_x = next_x;
         current_y = next_y;
