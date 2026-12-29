@@ -2310,7 +2310,7 @@ static void amdgpu_init_debug_options(struct amdgpu_device *adev)
 
 static unsigned long amdgpu_fix_asic_type(struct pci_dev *pdev, unsigned long flags)
 {
-	int i;
+	size_t i;
 
 	for (i = 0; i < ARRAY_SIZE(asic_type_quirks); i++) {
 		if (pdev->device == asic_type_quirks[i].device &&
@@ -2340,7 +2340,7 @@ static int amdgpu_pci_probe(struct pci_dev *pdev,
 	}
 
 	/* skip devices which are owned by radeon */
-	for (i = 0; i < ARRAY_SIZE(amdgpu_unsupported_pciidlist); i++) {
+	for (i = 0; (unsigned long)i < ARRAY_SIZE(amdgpu_unsupported_pciidlist); i++) {
 		if (amdgpu_unsupported_pciidlist[i] == pdev->device)
 			return -ENODEV;
 	}

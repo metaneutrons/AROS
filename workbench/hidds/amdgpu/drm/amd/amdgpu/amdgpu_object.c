@@ -988,7 +988,7 @@ int amdgpu_bo_pin(struct amdgpu_bo *bo, u32 domain)
 	if (!(bo->flags & AMDGPU_GEM_CREATE_NO_CPU_ACCESS))
 		bo->flags |= AMDGPU_GEM_CREATE_CPU_ACCESS_REQUIRED;
 	amdgpu_bo_placement_from_domain(bo, domain);
-	for (i = 0; i < bo->placement.num_placement; i++) {
+	for (i = 0; (unsigned int)i < bo->placement.num_placement; i++) {
 		if (bo->flags & AMDGPU_GEM_CREATE_VRAM_CONTIGUOUS &&
 		    bo->placements[i].mem_type == TTM_PL_VRAM)
 			bo->placements[i].flags |= TTM_PL_FLAG_CONTIGUOUS;

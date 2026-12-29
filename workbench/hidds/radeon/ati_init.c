@@ -3,6 +3,7 @@
 */
 
 #include <aros/symbolsets.h>
+#include <aros/text.h>
 
 #include <exec/execbase.h>
 #include <exec/types.h>
@@ -116,7 +117,7 @@ AROS_UFH3(void, Enumerator,
 
             /* Claim the card before touching it. The amdgpu driver matches the
                same hardware, so without this both could drive one card. */
-            if (HIDD_PCIDevice_Obtain(pciDevice, "radeon.hidd") != NULL)
+            if (HIDD_PCIDevice_Obtain(pciDevice, AROS_CONST_STRPTR("radeon.hidd")) != NULL)
             {
                 D(bug("[ATI] Enumerator: display controller already owned\n"));
                 break;

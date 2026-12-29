@@ -684,7 +684,8 @@ int amdgpu_vram_mgr_alloc_sgt(struct amdgpu_device *adev,
 	struct amdgpu_res_cursor cursor;
 	struct scatterlist *sg;
 	int num_entries = 0;
-	int i, r;
+	unsigned int i;
+	int r;
 
 	*sgt = kmalloc(sizeof(**sgt), GFP_KERNEL);
 	if (!*sgt)
@@ -762,7 +763,7 @@ void amdgpu_vram_mgr_free_sgt(struct device *dev,
 			      struct sg_table *sgt)
 {
 	struct scatterlist *sg;
-	int i;
+	unsigned int i;
 
 	for_each_sgtable_sg(sgt, sg, i)
 		dma_unmap_resource(dev, sg->dma_address,

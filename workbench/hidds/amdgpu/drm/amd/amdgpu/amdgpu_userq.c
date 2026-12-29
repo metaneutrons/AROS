@@ -996,7 +996,7 @@ void amdgpu_userq_mgr_fini(struct amdgpu_userq_mgr *userq_mgr)
 	struct amdgpu_device *adev = userq_mgr->adev;
 	struct amdgpu_usermode_queue *queue;
 	struct amdgpu_userq_mgr *uqm, *tmp;
-	uint32_t queue_id;
+	int queue_id;
 
 	cancel_delayed_work_sync(&userq_mgr->resume_work);
 

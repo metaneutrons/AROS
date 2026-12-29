@@ -330,7 +330,7 @@ static struct dc_link *get_link_by_phy_id(struct dc *p_dc, uint32_t phy_id)
 
 	// Get Transition Bitmask from dc_link structure associated with PHY
 	for (uint8_t link_id = 0; link_id < MAX_LINKS; link_id++) {
-		if (phy_id == p_dc->links[link_id]->link_enc->transmitter) {
+		if (phy_id == (unsigned int)(p_dc->links[link_id]->link_enc->transmitter)) {
 			link = p_dc->links[link_id];
 			break;
 		}
