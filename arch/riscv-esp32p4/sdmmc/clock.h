@@ -3,6 +3,7 @@
 #define ESP32P4_SDMMC_CLOCK_H
 #include "host.h"
 BOOL p4host_reset(struct P4SDMMCHost *host);
+BOOL p4host_abort_data(struct P4SDMMCHost *host, unsigned slot);
 BOOL p4host_set_clock(struct P4SDMMCHost *host, unsigned slot,
                        ULONG requested, BOOL low_power, ULONG *actual);
 #endif

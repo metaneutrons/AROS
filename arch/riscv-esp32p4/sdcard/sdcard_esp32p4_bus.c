@@ -512,6 +512,7 @@ static BOOL p4sd_recover_multiblock(struct sdcard_Bus *bus)
         {TAG_DONE,               0}
     };
     ULONG command = priv->open_multiblock;
+    ULONG tries = 0;
     BOOL stopped;
 
     /* A starvation/CRC failure can leave IDMAC/FIFO state and the DesignWare
@@ -523,14 +524,23 @@ static BOOL p4sd_recover_multiblock(struct sdcard_Bus *bus)
 
     /* SendCmd(CMD12) uses the controller STOP/ABORT encoding and confirms
        TRAN through CMD13 before it reports success. */
-    stopped = FNAME_P4SDBUS(SendCmd)(stop_tags, bus) != (ULONG)-1 &&
-              FNAME_P4SDBUS(WaitCmd)(SDHCI_PS_CMD_INHIBIT |
-                                      SDHCI_PS_DATA_INHIBIT,
-                                      P4SD_CMD_TIMEOUT_US, bus) != (ULONG)-1;
-    /* A stop that ends a write also reports the write's errors. The transfer
-       is closed then, if the card was found in TRAN. */
-    if (!stopped && priv->host_ready && !priv->open_multiblock)
-        stopped = TRUE;
+    do
+    {
+        /* A card that is still answering the CMD18 or CMD25 misses the first
+           stop. It goes on with the transfer and takes the next one. */
+        if (tries)
+            priv->host_ready = TRUE;
+        stopped = FNAME_P4SDBUS(SendCmd)(stop_tags, bus) != (ULONG)-1 &&
+                  FNAME_P4SDBUS(WaitCmd)(SDHCI_PS_CMD_INHIBIT |
+                                          SDHCI_PS_DATA_INHIBIT,
+                                          P4SD_CMD_TIMEOUT_US, bus) != (ULONG)-1;
+        /* A failed stop, or one that reports the errors of a write, still
+           closes the transfer if the card was found in TRAN. */
+        if (!stopped && priv->host_ready && !priv->open_multiblock)
+            stopped = TRUE;
+    } while (!stopped && ++tries < P4SD_STOP_TRIES &&
+             !priv->host->dma_faulted &&
+             priv->host_generation == priv->host->generation);
 
     if (stopped && p4sd_reset_dma(bus) && p4sd_reset_fifo(bus))
     {
@@ -730,9 +740,10 @@ static ULONG p4sd_shared_command(struct sdcard_Bus *bus, ULONG index,
         }
         else if (index == MMC_CMD_STOP_TRANSMISSION)
         {
-            /* The write has failed, but a card back in TRAN stays usable. It
-             * may have been there already, when it had refused the CMD25. */
-            if (ends_write && p4sd_card_settled(bus))
+            /* The transfer has failed, but a card back in TRAN stays usable.
+             * It may have been there already, when it had refused the CMD25 or
+             * never got the CMD18, and does not answer the CMD12 then. */
+            if (p4sd_card_settled(bus))
                 priv->open_multiblock = 0;
             else
                 priv->host_ready = FALSE;

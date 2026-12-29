@@ -115,6 +115,25 @@ static BOOL clock_update(struct P4SDMMCHost *host, unsigned slot)
     return TRUE;
 }
 
+/* Give up a data transfer the card has not finished. Until its state
+ * machine is reset the controller waits for FIFO space or data with the
+ * card clock held, and no command can leave, not even the stop. The reset
+ * keeps the registers, but the card clocks have to be loaded again. */
+BOOL p4host_abort_data(struct P4SDMMCHost *host, unsigned slot)
+{
+    if (!clock_owned(host) || slot > 1)
+        return FALSE;
+    clock_write(P4_SDMMC_BASE + P4SD_CTRL,
+                 clock_read(P4_SDMMC_BASE + P4SD_CTRL) |
+                 P4SD_CTRL_CONTROLLER_RESET);
+    if (!clock_wait_clear(host, P4SD_CTRL, P4SD_CTRL_CONTROLLER_RESET))
+        return FALSE;
+    clock_write(P4_SDMMC_BASE + P4SD_CMD, P4SD_CMD_UPDATE_CLK |
+                 P4SD_CMD_USE_HOLD | P4SD_CMD_START |
+                 ((ULONG)slot << P4SD_CMD_SLOT_S));
+    return clock_wait_clear(host, P4SD_CMD, P4SD_CMD_START);
+}
+
 /* A failed transition cannot leave a peer believing its clock is valid.
  * Request both output clocks disabled; a stuck CMD can prevent latching
  * that request. Generation invalidation forces clients to refuse new IO.
