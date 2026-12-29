@@ -2,6 +2,7 @@
     Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
 #include <aros/debug.h>
 
 #include <clib/alib_protos.h>
@@ -542,8 +543,8 @@ BOOPSI_DISPATCHER_END
  */
 const struct __MUIBuiltinClass _MUI_Listview_desc =
 {
-    MUIC_Listview,
-    MUIC_Group,
+    AROS_CONST_STRPTR(MUIC_Listview),
+    AROS_CONST_STRPTR(MUIC_Group),
     sizeof(struct MUI_ListviewData),
     (void *) Listview_Dispatcher
 };

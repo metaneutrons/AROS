@@ -2,6 +2,7 @@
     Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 
 */
+#include <aros/text.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -30,6 +31,7 @@
 #include <proto/muiscreen.h>
 
 #define PUBSCREEN_FILE "env:Zune/PublicScreens.iff"
+static UBYTE pubScreenPath[] = PUBSCREEN_FILE;
 
 #define DFSN(x)
 #define DPSD(x)
@@ -504,7 +506,7 @@ struct spec_cfg
 {
     ULONG muiv;
     ULONG cfgid;
-    CONST_STRPTR defspec;
+    const char *defspec;
 };
 
 const static struct spec_cfg DefImspecValues[] =
@@ -579,7 +581,7 @@ struct theme_imspec
     CONST_STRPTR sysspec;       /* ... and the specification using it */
 };
 
-#define SYSIMSPEC(n)            #n ".image", "3:" #n ".image"
+#define SYSIMSPEC(n)            AROS_CONST_STRPTR(#n ".image"), AROS_CONST_STRPTR("3:" #n ".image")
 
 const static struct theme_imspec ThemeImspecValues[NUM_THEME_IMSPECS] =
 {
@@ -632,7 +634,7 @@ static CONST_STRPTR default_imspec(struct MUI_ConfigdataData *data,
     for (i = 0; DefImspecValues[i].defspec; i++)
     {
         if (DefImspecValues[i].cfgid == cfgid)
-            return DefImspecValues[i].defspec;
+            return AROS_CONST_STRPTR(DefImspecValues[i].defspec);
     }
 
     return NULL;
@@ -766,7 +768,7 @@ const static struct def_ulval DefULValues[] = {
 struct def_strval
 {
     ULONG id;
-    CONST_STRPTR val;
+    const char *val;
 };
 
 /* NULL values not allowed */
@@ -1145,7 +1147,7 @@ IPTR Configdata__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
 
         DoMethod(data->app, MUIM_Application_AddInputHandler, (IPTR)&data->fsNotifyIHN);
 
-        data->fsNotifyRequest.nr_Name                 = PUBSCREEN_FILE;
+        data->fsNotifyRequest.nr_Name                 = pubScreenPath;
         data->fsNotifyRequest.nr_Flags                = NRF_SEND_MESSAGE;
         data->fsNotifyRequest.nr_stuff.nr_Msg.nr_Port = data->fsNotifyPort;
         if (StartNotify(&data->fsNotifyRequest)) {
@@ -1494,14 +1496,14 @@ IPTR Configdata__MUIM_GetString(struct IClass *cl, Object *obj,
         for (i = 0; DefStrValues[i].id; i++)
         {
             if (DefStrValues[i].id == msg->id)
-                return (IPTR) DefStrValues[i].val;
+                return (IPTR) AROS_CONST_STRPTR(DefStrValues[i].val);
         }
         if ((s = default_imspec(INST_DATA(cl, obj), msg->id)) != NULL)
             return (IPTR) s;
         for (i = 0; DefFramespecValues[i].defspec; i++)
         {
             if (DefFramespecValues[i].cfgid == msg->id)
-                return (IPTR) DefFramespecValues[i].defspec;
+                return (IPTR) AROS_CONST_STRPTR(DefFramespecValues[i].defspec);
         }
         return (IPTR) 0;
     }
@@ -1536,7 +1538,7 @@ IPTR Configdata__MUIM_SetImspec(struct IClass *cl, Object *obj,
     {
         CONST_STRPTR def = default_imspec(INST_DATA(cl, obj), msg->id);
 
-        if (def && !strcmp(def, msg->imspec))
+        if (def && !strcmp(AROS_CSTR(def), AROS_CSTR(msg->imspec)))
         {
             DoMethod(obj, MUIM_Dataspace_Remove, msg->id);
             return 0;
@@ -1546,7 +1548,7 @@ IPTR Configdata__MUIM_SetImspec(struct IClass *cl, Object *obj,
     for (i = 0; DefStrValues[i].id; i++)
     {
         if (DefStrValues[i].id == msg->id)
-            if (!strcmp(DefStrValues[i].val, msg->imspec))
+            if (!strcmp(DefStrValues[i].val, AROS_CSTR(msg->imspec)))
             {
                 DoMethod(obj, MUIM_Dataspace_Remove, msg->id);
                 return 0;
@@ -1554,7 +1556,7 @@ IPTR Configdata__MUIM_SetImspec(struct IClass *cl, Object *obj,
     }
 
     DoMethod(obj, MUIM_Dataspace_Add, (IPTR) msg->imspec,
-        strlen(msg->imspec) + 1, msg->id);
+        strlen(AROS_CSTR(msg->imspec)) + 1, msg->id);
     return 0;
 }
 
@@ -1580,7 +1582,7 @@ IPTR Configdata__MUIM_SetFramespec(struct IClass *cl, Object *obj,
     for (i = 0; DefFramespecValues[i].defspec; i++)
     {
         if (DefFramespecValues[i].cfgid == msg->id)
-            if (!strcmp(DefFramespecValues[i].defspec, msg->framespec))
+            if (!strcmp(DefFramespecValues[i].defspec, AROS_CSTR(msg->framespec)))
             {
 /*                D(bug("Configdata_SetFramespec(%p): " */
 /*                    "set to def, id %08lx, val %s\n", */
@@ -1591,7 +1593,7 @@ IPTR Configdata__MUIM_SetFramespec(struct IClass *cl, Object *obj,
     }
 
     DoMethod(obj, MUIM_Dataspace_Add, (IPTR) msg->framespec,
-        strlen(msg->framespec) + 1, msg->id);
+        strlen(AROS_CSTR(msg->framespec)) + 1, msg->id);
     return 0;
 }
 
@@ -1613,7 +1615,7 @@ IPTR Configdata__MUIM_SetPenspec(struct IClass *cl, Object *obj,
     for (i = 0; DefStrValues[i].id; i++)
     {
         if (DefStrValues[i].id == msg->id)
-            if (!strcmp(DefStrValues[i].val, msg->penspec))
+            if (!strcmp(DefStrValues[i].val, AROS_CSTR(msg->penspec)))
             {
                 DoMethod(obj, MUIM_Dataspace_Remove, msg->id);
                 return 0;
@@ -1621,7 +1623,7 @@ IPTR Configdata__MUIM_SetPenspec(struct IClass *cl, Object *obj,
     }
 
     DoMethod(obj, MUIM_Dataspace_Add, (IPTR) msg->penspec,
-        strlen(msg->penspec) + 1, msg->id);
+        strlen(AROS_CSTR(msg->penspec)) + 1, msg->id);
     return 0;
 }
 
@@ -1644,7 +1646,7 @@ IPTR Configdata__MUIM_SetFont(struct IClass *cl, Object *obj,
     }
 
     DoMethod(obj, MUIM_Dataspace_Add, (IPTR) msg->font,
-        strlen(msg->font) + 1, msg->id);
+        strlen(AROS_CSTR(msg->font)) + 1, msg->id);
     return 0;
 }
 
@@ -1664,7 +1666,7 @@ IPTR Configdata__MUIM_SetString(struct IClass *cl, Object *obj,
     for (i = 0; DefStrValues[i].id; i++)
     {
         if (DefStrValues[i].id == msg->id)
-            if (!strcmp(DefStrValues[i].val, msg->string))
+            if (!strcmp(DefStrValues[i].val, AROS_CSTR(msg->string)))
             {
                 DoMethod(obj, MUIM_Dataspace_Remove, msg->id);
                 Configdata_SynchronizeString(obj, msg->id);
@@ -1673,7 +1675,7 @@ IPTR Configdata__MUIM_SetString(struct IClass *cl, Object *obj,
     }
 
     DoMethod(obj, MUIM_Dataspace_Add, (IPTR) msg->string,
-        strlen(msg->string) + 1, msg->id);
+        strlen(AROS_CSTR(msg->string)) + 1, msg->id);
     Configdata_SynchronizeString(obj, msg->id);
 
     return 0;
@@ -1784,10 +1786,10 @@ IPTR Configdata__MUIM_Save(struct IClass *cl, Object *obj,
         if (!(iff->iff_Stream = (IPTR) Open(msg->filename, MODE_NEWFILE)))
         {
             /* Try to Create the directory where the file is located */
-            char *path = StrDup(msg->filename);
+            char *path = AROS_CHAR_BUFFER(StrDup(msg->filename));
             if (path)
             {
-                char *path_end = PathPart(path);
+                char *path_end = AROS_CHAR_BUFFER(PathPart(path));
                 if (path_end != path)
                 {
                     BPTR lock;
@@ -1910,7 +1912,7 @@ static IPTR Configdata_GetPubScrnDesc(struct IClass *cl, Object *obj,
         struct Node *psNode;
         ObtainSemaphoreShared(&data->psLock);
         ForeachNode(&data->pubscreens, psNode) {
-            if (!strcmp(((struct MUI_PubScreenDesc *)(psNode->ln_Name))->Name, msg->name)) {
+            if (!strcmp(((struct MUI_PubScreenDesc *)(psNode->ln_Name))->Name, AROS_CSTR(msg->name))) {
                 desc = (struct MUI_PubScreenDesc *)psNode->ln_Name;
                 break;
             }
@@ -2010,8 +2012,8 @@ BOOPSI_DISPATCHER_END
  */
 const struct __MUIBuiltinClass _MUI_Configdata_desc =
 {
-    MUIC_Configdata,            /* Class name */
-    MUIC_Dataspace,             /* super class name */
+    AROS_CONST_STRPTR(MUIC_Configdata),            /* Class name */
+    AROS_CONST_STRPTR(MUIC_Dataspace),             /* super class name */
     sizeof(struct MUI_ConfigdataData),  /* size of class own datas */
     (void *) Configdata_Dispatcher       /* class dispatcher */
 };

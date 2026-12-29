@@ -2,6 +2,7 @@
     Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -624,8 +625,8 @@ BOOPSI_DISPATCHER_END
  */
 const struct __MUIBuiltinClass _MUI_Dataspace_desc =
 {
-    MUIC_Dataspace,             /* Class name */
-    MUIC_Semaphore,             /* super class name */
+    AROS_CONST_STRPTR(MUIC_Dataspace),             /* Class name */
+    AROS_CONST_STRPTR(MUIC_Semaphore),             /* super class name */
     sizeof(struct MUI_DataspaceData),   /* size of class own datas */
     (void *) Dataspace_Dispatcher        /* class dispatcher */
 };

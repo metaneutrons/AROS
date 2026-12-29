@@ -5,6 +5,7 @@
 
 */
 
+#include <aros/text.h>
 #include <string.h>
 
 #include <exec/types.h>
@@ -577,8 +578,8 @@ BOOPSI_DISPATCHER_END
 
 const struct __MUIBuiltinClass _MUI_Rectangle_desc =
 {
-    MUIC_Rectangle,
-    MUIC_Area,
+    AROS_CONST_STRPTR(MUIC_Rectangle),
+    AROS_CONST_STRPTR(MUIC_Area),
     sizeof(struct Rectangle_DATA),
     (void *) Rectangle_Dispatcher
 };

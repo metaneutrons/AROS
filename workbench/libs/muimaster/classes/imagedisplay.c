@@ -4,6 +4,7 @@
 
 #define MUIMASTER_YES_INLINE_STDARG
 
+#include <aros/text.h>
 #include <stdio.h>
 
 #include <intuition/imageclass.h>
@@ -195,7 +196,7 @@ IPTR Imagedisplay__OM_NEW(struct IClass *cl, Object *obj,
         switch (tag->ti_Tag)
         {
         case MUIA_Imagedisplay_Spec:
-            data->spec = zune_image_spec_duplicate(tag->ti_Data);
+            data->spec = AROS_CHAR_BUFFER(zune_image_spec_duplicate(tag->ti_Data));
             break;
 
         case MUIA_Imagedisplay_UseDefSize:
@@ -222,7 +223,7 @@ IPTR Imagedisplay__OM_NEW(struct IClass *cl, Object *obj,
 
     if (!data->spec)
     {
-        data->spec = StrDup("0:128");
+        data->spec = AROS_CHAR_BUFFER(StrDup(AROS_CONST_STRPTR("0:128")));
     }
 
     if (!data->spec)
@@ -244,7 +245,7 @@ IPTR Imagedisplay__OM_DISPOSE(struct IClass *cl, Object *obj, Msg msg)
 {
     struct Imagedisplay_DATA *data = INST_DATA(cl, obj);
 
-    zune_image_spec_free(data->spec);
+    zune_image_spec_free(AROS_CONST_STRPTR(data->spec));
     DoSuperMethodA(cl, obj, (Msg) msg);
     return 0;
 }
@@ -267,8 +268,8 @@ IPTR Imagedisplay__OM_SET(struct IClass *cl, Object *obj,
         {
         case MUIA_Imagedisplay_Spec:
             if (data->spec)
-                zune_image_spec_free(data->spec);
-            data->spec = zune_image_spec_duplicate(tag->ti_Data);
+                zune_image_spec_free(AROS_CONST_STRPTR(data->spec));
+            data->spec = AROS_CHAR_BUFFER(zune_image_spec_duplicate(tag->ti_Data));
 
             if (_flags(obj) & MADF_CANDRAW)
                 zune_imspec_hide(data->img);
@@ -570,8 +571,8 @@ BOOPSI_DISPATCHER_END
 
 const struct __MUIBuiltinClass _MUI_Imagedisplay_desc =
 {
-    MUIC_Imagedisplay,
-    MUIC_Area,
+    AROS_CONST_STRPTR(MUIC_Imagedisplay),
+    AROS_CONST_STRPTR(MUIC_Area),
     sizeof(struct Imagedisplay_DATA),
     (void *) Imagedisplay_Dispatcher
 };

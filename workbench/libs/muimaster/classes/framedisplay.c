@@ -1,9 +1,10 @@
 /*
-    Copyright  2002-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
 #define MUIMASTER_YES_INLINE_STDARG
 
+#include <aros/text.h>
 #include <stdio.h>
 
 #include <clib/alib_protos.h>
@@ -316,7 +317,7 @@ BOOPSI_DISPATCHER(IPTR, Framedisplay_Dispatcher, cl, obj, msg)
 BOOPSI_DISPATCHER_END
 
 const struct __MUIBuiltinClass _MUI_Framedisplay_desc = {
-    MUIC_Framedisplay, MUIC_Area, sizeof(struct Framedisplay_DATA),
+    AROS_CONST_STRPTR(MUIC_Framedisplay), AROS_CONST_STRPTR(MUIC_Area), sizeof(struct Framedisplay_DATA),
     (void *)Framedisplay_Dispatcher
 };
 #endif /* ZUNE_BUILTIN_FRAMEDISPLAY */

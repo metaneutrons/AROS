@@ -5,6 +5,7 @@
 
 */
 
+#include <aros/text.h>
 #include "frame.h"
 #include <devices/rawkeycodes.h>
 #include <exec/types.h>
@@ -1483,7 +1484,7 @@ static IPTR Area__OM_SET(struct IClass *cl, Object *obj, struct opSet *msg)
             data->mad_Flags |= MADF_OWNBG;
 
             if (old_backgroundspec &&
-                    (strcmp(data->mad_BackgroundSpec, old_backgroundspec) == 0)) {
+                    (strcmp(AROS_CSTR(data->mad_BackgroundSpec), AROS_CSTR(old_backgroundspec)) == 0)) {
                 /* New background does not differ from old one */
                 zune_image_spec_free(old_backgroundspec);
                 tag->ti_Tag = TAG_IGNORE;
@@ -2182,7 +2183,7 @@ static void Area_Draw_handle_frame(Object *obj, struct MUI_AreaData *data,
 
     maxtxtwidth = _width(obj) - zframe->ileft - zframe->iright - 2 * 5 - addtw;
 
-    nchars = TextFit(_rp(obj), data->mad_FrameTitle, strlen(data->mad_FrameTitle),
+    nchars = TextFit(_rp(obj), data->mad_FrameTitle, strlen(AROS_CSTR(data->mad_FrameTitle)),
                      &te, NULL, 1, maxtxtwidth, _font(obj)->tf_YSize);
 
     tw = te.te_Width + addtw;
@@ -4357,7 +4358,7 @@ BOOPSI_DISPATCHER_END
 /*
  * Class descriptor.
  */
-const struct __MUIBuiltinClass _MUI_Area_desc = {MUIC_Area, MUIC_Notify,
+const struct __MUIBuiltinClass _MUI_Area_desc = {AROS_CONST_STRPTR(MUIC_Area), AROS_CONST_STRPTR(MUIC_Notify),
           sizeof(struct MUI_AreaData),
           (void *)Area_Dispatcher
 };

@@ -2,6 +2,7 @@
     Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
 #include <inttypes.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1595,8 +1596,8 @@ BOOPSI_DISPATCHER_END
  */
 const struct __MUIBuiltinClass _MUI_Notify_desc =
 {
-    MUIC_Notify,                /* Class name */
-    ROOTCLASS,                  /* super class name */
+    AROS_CONST_STRPTR(MUIC_Notify),                /* Class name */
+    AROS_CONST_STRPTR(ROOTCLASS),                  /* super class name */
     sizeof(struct MUI_NotifyData),      /* size of class's own data */
     (void *) Notify_Dispatcher   /* class dispatcher */
 };

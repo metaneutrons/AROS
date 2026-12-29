@@ -2,6 +2,7 @@
     Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
 #include <graphics/gfx.h>
 #include <graphics/view.h>
 #include <clib/alib_protos.h>
@@ -596,8 +597,8 @@ BOOPSI_DISPATCHER_END
  */
 const struct __MUIBuiltinClass _MUI_Bodychunk_desc =
 {
-    MUIC_Bodychunk,
-    MUIC_Bitmap,
+    AROS_CONST_STRPTR(MUIC_Bodychunk),
+    AROS_CONST_STRPTR(MUIC_Bitmap),
     sizeof(struct MUI_BodychunkData),
     (void *) Bodychunk_Dispatcher
 };

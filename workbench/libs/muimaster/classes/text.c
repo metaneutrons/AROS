@@ -1,10 +1,11 @@
 /*
-    Copyright  2002-2026, The AROS Development Team.
+    Copyright (C) 2002-2026, The AROS Development Team.
     Copyright  1999, David Le Corfec.
     All rights reserved.
 
 */
 
+#include <aros/text.h>
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -372,7 +373,7 @@ static CONST_STRPTR text_unit(CONST_STRPTR s, BOOL *visible)
     case 'A':
         if (s[2] == '[')
         {
-            CONST_STRPTR t = strchr(s + 3, ']');
+            CONST_STRPTR t = AROS_CONST_STRPTR(strchr(AROS_CSTR(s + 3), ']'));
             if (t)
                 return t + 1;
         }
@@ -380,7 +381,7 @@ static CONST_STRPTR text_unit(CONST_STRPTR s, BOOL *visible)
     case 'P':
         if (s[2] == '[')
         {
-            CONST_STRPTR t = strchr(s + 3, ']');
+            CONST_STRPTR t = AROS_CONST_STRPTR(strchr(AROS_CSTR(s + 3), ']'));
             if (t)
             {
                 *visible = FALSE;
@@ -708,9 +709,9 @@ IPTR Text__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     }
 
     if (!data->preparse)
-        data->preparse = StrDup("");
+        data->preparse = StrDup(AROS_CONST_STRPTR(""));
     if (!data->contents)
-        data->contents = StrDup("");
+        data->contents = StrDup(AROS_CONST_STRPTR(""));
 
     if (!data->contents || !data->preparse)
     {
@@ -761,8 +762,8 @@ IPTR Text__OM_SET(struct IClass *cl, Object *obj, struct opSet *msg)
         case MUIA_Text_Contents:
             {
                 char *new_contents =
-                    StrDup(((char *)tag->ti_Data) ? (char *)tag->
-                    ti_Data : "");
+                    AROS_CHAR_BUFFER(StrDup(AROS_CONST_STRPTR(((char *)tag->ti_Data) ? (char *)tag->
+                    ti_Data : "")));
                 if (new_contents)
                 {
                     if (data->ztext)
@@ -772,7 +773,7 @@ IPTR Text__OM_SET(struct IClass *cl, Object *obj, struct opSet *msg)
                     }
                     drop_elided(data);
                     FreeVec(data->contents);
-                    data->contents = new_contents;
+                    data->contents = AROS_STRPTR_BUFFER(new_contents);
                     if (_flags(obj) & MADF_SETUP)
                         setup_text(data, obj);
                     MUI_Redraw(obj, MADF_DRAWOBJECT); /* should be optimized */
@@ -783,8 +784,8 @@ IPTR Text__OM_SET(struct IClass *cl, Object *obj, struct opSet *msg)
         case MUIA_Text_PreParse:
             {
                 char *new_preparse =
-                    StrDup(((char *)tag->ti_Data) ? (char *)tag->
-                    ti_Data : "");
+                    AROS_CHAR_BUFFER(StrDup(AROS_CONST_STRPTR(((char *)tag->ti_Data) ? (char *)tag->
+                    ti_Data : "")));
                 if (new_preparse)
                 {
                     if (data->ztext)
@@ -794,7 +795,7 @@ IPTR Text__OM_SET(struct IClass *cl, Object *obj, struct opSet *msg)
                     }
                     drop_elided(data);
                     FreeVec((APTR) data->preparse);
-                    data->preparse = new_preparse;
+                    data->preparse = AROS_CONST_STRPTR(new_preparse);
                     if (_flags(obj) & MADF_SETUP)
                         setup_text(data, obj);
                     MUI_Redraw(obj, MADF_DRAWOBJECT); /* should be optimized */
@@ -1201,8 +1202,8 @@ BOOPSI_DISPATCHER_END
 */
 const struct __MUIBuiltinClass _MUI_Text_desc =
 {
-    MUIC_Text,
-    MUIC_Area,
+    AROS_CONST_STRPTR(MUIC_Text),
+    AROS_CONST_STRPTR(MUIC_Area),
     sizeof(struct MUI_TextData),
     (void *) Text_Dispatcher
 };

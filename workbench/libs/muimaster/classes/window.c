@@ -4,6 +4,10 @@
     All rights reserved.
 
 */
+#include <aros/text.h>
+static unsigned char buttonClassName[] = "buttongclass";
+static unsigned char propClassName[] = "propgclass";
+static unsigned char systemImageClassName[] = "sysiclass";
 #include <exec/types.h>
 #include <exec/memory.h>
 #include <aros/atomic.h>
@@ -36,6 +40,7 @@
 #include "classes/window.h"
 #include "classes/area.h"
 #include "imspec.h"
+#include "penspec.h"
 #include "datatypescache.h"
 #include "prefs.h"
 #include "dragndrop.h"
@@ -1254,7 +1259,7 @@ static ULONG DoHalfshadowGun(ULONG a, ULONG b)
  */
 static Object *CreateSysimage(struct DrawInfo *dri, ULONG which)
 {
-    return NewObject(NULL, "sysiclass",
+    return NewObject(NULL, systemImageClassName,
         SYSIA_DrawInfo, (IPTR) dri, SYSIA_Which, which, TAG_DONE);
 }
 
@@ -1393,11 +1398,11 @@ static void InitRenderInfoPens(struct MUI_RenderInfo *mri, struct MUI_WindowData
     else {
         if (!data->hshinespec) {
             data->hshinespec = AllocMem(sizeof(struct MUI_PenSpec), MEMF_ANY);
-            snprintf(data->hshinespec->buf, sizeof(data->hshinespec->buf), "%lc%08x,%08x,%08x",
-                (int)PST_RGB,
-                (unsigned int)DoHalfshineGun(rgbtable[0], rgbtable[3]),
-                (unsigned int)DoHalfshineGun(rgbtable[1], rgbtable[4]),
-                (unsigned int)DoHalfshineGun(rgbtable[2], rgbtable[5]));
+            zune_pen_intern_to_spec(&(struct MUI_PenSpec_intern){
+                .p_type = PST_RGB, .p_rgb = { DoHalfshineGun(rgbtable[0], rgbtable[3]),
+                             DoHalfshineGun(rgbtable[1], rgbtable[4]),
+                             DoHalfshineGun(rgbtable[2], rgbtable[5]) }
+            }, data->hshinespec);
         }
         mri->mri_PensStorage[MPEN_HALFSHINE] = MUI_ObtainPen(mri, data->hshinespec, 0);
     }
@@ -1406,11 +1411,11 @@ static void InitRenderInfoPens(struct MUI_RenderInfo *mri, struct MUI_WindowData
     else {
         if (!data->hshadowpec) {
             data->hshadowpec = AllocMem(sizeof(struct MUI_PenSpec), MEMF_ANY);
-            snprintf(data->hshadowpec->buf, sizeof(data->hshadowpec->buf), "%lc%08x,%08x,%08x",
-                (int)PST_RGB,
-                (unsigned int)DoHalfshadowGun(rgbtable[6], rgbtable[3]),
-                (unsigned int)DoHalfshadowGun(rgbtable[7], rgbtable[4]),
-                (unsigned int)DoHalfshadowGun(rgbtable[8], rgbtable[5]));
+            zune_pen_intern_to_spec(&(struct MUI_PenSpec_intern){
+                .p_type = PST_RGB, .p_rgb = { DoHalfshadowGun(rgbtable[6], rgbtable[3]),
+                             DoHalfshadowGun(rgbtable[7], rgbtable[4]),
+                             DoHalfshadowGun(rgbtable[8], rgbtable[5]) }
+            }, data->hshadowpec);
         }
         mri->mri_PensStorage[MPEN_HALFSHADOW] = MUI_ObtainPen(mri, data->hshadowpec, 0);
     }
@@ -1580,7 +1585,7 @@ static BOOL SetupRenderInfo(Object *obj, struct MUI_WindowData *data,
         mri->mri_BorderTop =
             scr->WBorTop + scr->Font->ta_YSize + 1;
         temp_obj =
-            NewObject(NULL, "sysiclass", SYSIA_DrawInfo,
+            NewObject(NULL, systemImageClassName, SYSIA_DrawInfo,
             (IPTR) mri->mri_DrawInfo, SYSIA_Which, SIZEIMAGE, TAG_DONE);
         if (temp_obj)
         {
@@ -2387,7 +2392,7 @@ static void CreateWindowScrollbars(Object *obj,
 
         id = DoMethod(obj, MUIM_Window_AllocGadgetID);
         firstgad = prevgad = data->wd_VertProp = NewObject
-            (NULL, "propgclass",
+            (NULL, propClassName,
             GA_RelRight, 1 - (IM(mri->mri_UpImage)->Width - voffset),
             GA_Top, mri->mri_BorderTop + 2,
             GA_Width, IM(mri->mri_UpImage)->Width - voffset * 2,
@@ -2406,7 +2411,7 @@ static void CreateWindowScrollbars(Object *obj,
 
         id = DoMethod(obj, MUIM_Window_AllocGadgetID);
         prevgad = data->wd_UpButton = NewObject
-            (NULL, "buttongclass",
+            (NULL, buttonClassName,
             GA_Image, (IPTR) mri->mri_UpImage,
             GA_RelRight, 1 - IM(mri->mri_UpImage)->Width,
             GA_RelBottom, 1 - IM(mri->mri_UpImage)->Height
@@ -2418,7 +2423,7 @@ static void CreateWindowScrollbars(Object *obj,
 
         id = DoMethod(obj, MUIM_Window_AllocGadgetID);
         prevgad = data->wd_DownButton = NewObject
-            (NULL, "buttongclass",
+            (NULL, buttonClassName,
             GA_Image, (IPTR) mri->mri_DownImage,
             GA_RelRight, 1 - IM(mri->mri_DownImage)->Width,
             GA_RelBottom, 1 - IM(mri->mri_DownImage)->Height
@@ -2437,7 +2442,7 @@ static void CreateWindowScrollbars(Object *obj,
 
         id = DoMethod(obj, MUIM_Window_AllocGadgetID);
         prevgad = data->wd_HorizProp = NewObject
-            (NULL, "propgclass",
+            (NULL, propClassName,
             GA_RelBottom, 1 - (IM(mri->mri_LeftImage)->Height - hoffset),
             GA_Left, mri->mri_BorderLeft,
             GA_Height, IM(mri->mri_LeftImage)->Height
@@ -2462,7 +2467,7 @@ static void CreateWindowScrollbars(Object *obj,
 
         id = DoMethod(obj, MUIM_Window_AllocGadgetID);
         prevgad = data->wd_LeftButton = NewObject
-            (NULL, "buttongclass",
+            (NULL, buttonClassName,
             GA_Image, (IPTR) mri->mri_LeftImage,
             GA_RelRight, 1 - IM(mri->mri_LeftImage)->Width
             - IM(mri->mri_RightImage)->Width
@@ -2474,7 +2479,7 @@ static void CreateWindowScrollbars(Object *obj,
 
         id = DoMethod(obj, MUIM_Window_AllocGadgetID);
         prevgad = data->wd_RightButton = NewObject
-            (NULL, "buttongclass",
+            (NULL, buttonClassName,
             GA_Image, (IPTR) mri->mri_RightImage,
             GA_RelRight, 1 - IM(mri->mri_RightImage)->Width
             - IM(mri->mri_SizeImage)->Width,
@@ -6466,8 +6471,8 @@ BOOPSI_DISPATCHER_END
  */
 const struct __MUIBuiltinClass _MUI_Window_desc =
 {
-    MUIC_Window,
-    MUIC_Notify,
+    AROS_CONST_STRPTR(MUIC_Window),
+    AROS_CONST_STRPTR(MUIC_Notify),
     sizeof(struct MUI_WindowData),
     (void *) Window_Dispatcher
 };

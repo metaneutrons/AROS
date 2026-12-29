@@ -2,6 +2,7 @@
     Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
 #include <graphics/gfx.h>
 #include <graphics/view.h>
 #include <clib/alib_protos.h>
@@ -713,7 +714,7 @@ static BOOL MakePopupWin(Object *obj, struct MUI_CycleData *data)
     {
         ZText *text;
 
-        text = zune_text_new("\33c", data->entries[i++], ZTEXT_ARG_NONE, 0);
+        text = zune_text_new(AROS_CONST_STRPTR("\33c"), AROS_CONST_STRPTR(data->entries[i++]), ZTEXT_ARG_NONE, 0);
         if (!text)
             break;
 
@@ -1155,8 +1156,8 @@ BOOPSI_DISPATCHER_END
 */
 const struct __MUIBuiltinClass _MUI_Cycle_desc =
 {
-    MUIC_Cycle,
-    MUIC_Group,
+    AROS_CONST_STRPTR(MUIC_Cycle),
+    AROS_CONST_STRPTR(MUIC_Group),
     sizeof(struct MUI_CycleData),
     (void *) Cycle_Dispatcher
 };
