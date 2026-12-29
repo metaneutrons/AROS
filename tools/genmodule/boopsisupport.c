@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2017, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Support function for generating code for BOOPSI classes. Part of genmodule.
 */
@@ -184,12 +184,12 @@ void writeclassinit(struct config *cfg, FILE *out, struct classinfo *cl)
     );
     if (cl->superclass != NULL)
         fprintf(out,
-                "    cl = MakeClass(%s, %s, NULL, %s_DATA_SIZE, 0);\n",
+                "    cl = MakeClass((ClassID)(%s), (ClassID)(%s), NULL, %s_DATA_SIZE, 0);\n",
                 cl->classid, cl->superclass, cl->basename
         );
     else if (cl->superclass_field != NULL)
         fprintf(out,
-                "    cl = MakeClass(%s, NULL, LIBBASE->%s, %s_DATA_SIZE, 0);\n",
+                "    cl = MakeClass((ClassID)(%s), NULL, LIBBASE->%s, %s_DATA_SIZE, 0);\n",
                 cl->classid, cl->superclass_field, cl->basename
         );
     else

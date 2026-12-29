@@ -5,11 +5,22 @@
 */
 #include "genmodule.h"
 
+static void writeclassptr(FILE *out, const char *name, const struct classinfo *cl)
+{
+    int stored = cl->classptr_field != NULL;
+
+    fputs("#define ", out);
+    fputs(name, out);
+    fputs("_CLASSPTR_FIELD(lh) (", out);
+    fputs(stored ? "((LIBBASETYPEPTR)lh)->" : "FindClass((ClassID)(", out);
+    fputs(stored ? cl->classptr_field : cl->classid, out);
+    fputs(stored ? ")\n" : ")))\n", out);
+}
+
 void writeinclibdefs(struct config *cfg)
 {
     FILE *out;
     char *path;
-    char *line;
     struct stringlist *linelistit;
     char *_libbasetype = (cfg->libbasetype==NULL) ? "struct Library" : cfg->libbasetype;
     char residentflags[256];
@@ -145,56 +156,19 @@ void writeinclibdefs(struct config *cfg)
         );
     for (classlistit = cfg->classlist; classlistit != NULL; classlistit = classlistit->next)
     {
-        int storeptr;
+        int storeptr = classlistit->classptr_field != NULL;
 
-        if (classlistit->classptr_field != NULL)
-        {
-            /* Class pointer fields are duplicated from NUL-terminated config strings. */
-            size_t size = strlen(classlistit->classptr_field) /* Flawfinder: ignore */
-                        + sizeof("((LIBBASETYPEPTR)lh)->");
-
-            storeptr = 1;
-            line = malloc(size);
-            if (line == NULL)
-            {
-                fprintf(stderr, "Out of memory\n");
-                exit(20);
-            }
-            snprintf(line, size, "((LIBBASETYPEPTR)lh)->%s", classlistit->classptr_field);
-        }
-        else if ((classlistit->classid != NULL) && !(classlistit->options & COPTION_PRIVATE))
-        {
-            /* Class IDs are duplicated from NUL-terminated config strings. */
-            size_t size = strlen(classlistit->classid) + sizeof("FindClass()"); /* Flawfinder: ignore */
-
-            storeptr = 0;
-            line = malloc(size);
-            if (line == NULL)
-            {
-                fprintf(stderr, "Out of memory\n");
-                exit(20);
-            }
-            snprintf(line, size, "FindClass(%s)", classlistit->classid);
-        }
-        else
-            /* Don't write anything */
+        if (!storeptr && (classlistit->classid == NULL || (classlistit->options & COPTION_PRIVATE)))
             continue;
 
         fprintf(out,
                 "#define %s_STORE_CLASSPTR %d\n",
                 classlistit->basename, storeptr
         );
-
-        /* When class is the main class also define GM_CLASSPTR_FIELD for legacy */
+        /* Keep the legacy name for the main class. */
         if (strcmp(classlistit->basename, cfg->basename) == 0)
-            fprintf(out, "#define GM_CLASSPTR_FIELD(lh) (%s)\n", line);
-
-        fprintf(out,
-                "#define %s_CLASSPTR_FIELD(lh) (%s)\n",
-                classlistit->basename, line
-        );
-
-        free(line);
+            writeclassptr(out, "GM", classlistit);
+        writeclassptr(out, classlistit->basename, classlistit);
     }
 
     if (cfg->options & OPTION_DUPBASE)
