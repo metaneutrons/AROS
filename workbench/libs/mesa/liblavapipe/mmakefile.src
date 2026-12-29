@@ -14,17 +14,6 @@ include $(SRCDIR)/config/aros.cfg
 CUR_MESADIR := src/gallium/frontends/lavapipe
 include $(SRCDIR)/$(CURDIR)/../mesa.cfg
 
-ifeq ($(OPT_LLVM),)
-ifneq ($(TARGET_LLVM_VER),)
-OPT_LLVM := $(TARGET_LLVM_VER)
-else
-OPT_LLVM := 11.0.0
-endif
-endif
-LLVM_VERSION_MAJOR := $(word 1,$(subst ., ,$(OPT_LLVM)))
-LLVM_VERSION_MINOR := $(word 2,$(subst ., ,$(OPT_LLVM)))
-LLVM_VERSION_HEX := 0x$(shell printf "%02x%02x" $(LLVM_VERSION_MAJOR) $(LLVM_VERSION_MINOR))
-
 LVP_GENDIR := $(top_builddir)/$(CUR_MESADIR)
 VK_RT_GENDIR := $(top_builddir)/src/vulkan/runtime
 VK_UTIL_GENDIR := $(top_builddir)/src/vulkan/util
@@ -118,16 +107,15 @@ USER_INCLUDES += \
     -I $(LVP_GENDIR) \
     -I $(VK_RT_GENDIR) \
     -I $(VK_UTIL_GENDIR) \
-    -I $(WSI_GENDIR) \
-    -I $(AROS_INCLUDES)
+    -I $(WSI_GENDIR)
+
+include $(SRCDIR)/workbench/libs/mesa/llvm.cfg
 
 # xmlconfig without expat (WITH_XMLCONFIG=0 reads the generated
 # driconf_static.h) and without regex, as the amdgpu hidd builds it.
 USER_CPPFLAGS += \
     -DNO_AMIGA_LINKAGE_TYPES \
-    -DGALLIUM_LLVMPIPE -DDRAW_LLVM_AVAILABLE=1 -DLLVM_AVAILABLE \
-    -DHAVE_LLVM=$(LLVM_VERSION_HEX) \
-    -DMESA_LLVM_VERSION_STRING=\"$(OPT_LLVM)\" \
+    -DGALLIUM_LLVMPIPE -DDRAW_LLVM_AVAILABLE=1 \
     -DPACKAGE_VERSION=\"$(MESAGLVERSION)\" \
     -DWITH_XMLCONFIG=0 -DNO_REGEX \
     -DLVP_NO_RAY_TRACING \
