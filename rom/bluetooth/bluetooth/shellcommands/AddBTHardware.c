@@ -2,6 +2,7 @@
 ** AddBTHardware (ported from the Poseidon shell commands by Chris Hodges)
 */
 
+#include <aros/text.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -24,7 +25,7 @@
 
 static const char *template = "DEVICE,UNIT/N,QUIET/S,REMOVE/S,ALL/S";
 const char *version = "$VER: AddBTHardware 1.0 (18.08.2026) (ported from the Poseidon shell commands by Chris Hodges)";
-static IPTR ArgsArray[ARGS_SIZEOF];
+static SIPTR ArgsArray[ARGS_SIZEOF];
 static struct RDArgs *ArgsHook = NULL;
 
 //extern struct DOSBase *DOSBase;
@@ -90,11 +91,11 @@ int main(int argc, char *argv[])
                                 BHA_DeviceName, &cmpdevname,
                                 BHA_DeviceUnit, &cmpunit,
                                 TAG_END);
-                    if(ArgsArray[ARGS_ALL] || ((!stricmp(FilePart(cmpdevname), FilePart(devname))) && (cmpunit == unit)))
+                    if(ArgsArray[ARGS_ALL] || ((!stricmp(AROS_CSTR(FilePart(cmpdevname)), AROS_CSTR(FilePart(devname)))) && (cmpunit == unit)))
                     {
                         if(!ArgsArray[ARGS_QUIET])
                         {
-                            Printf("Removing hardware %s, unit %ld...\n", cmpdevname, cmpunit);
+                            Printf(AROS_CONST_STRPTR("Removing hardware %s, unit %ld...\n"), cmpdevname, cmpunit);
                         }
                         btUnlockBase();
                         btRemHardware(bth);
@@ -110,7 +111,7 @@ int main(int argc, char *argv[])
             {
                 if(!ArgsArray[ARGS_QUIET])
                 {
-                    Printf("Adding hardware %s, unit %ld...", devname, unit);
+                    Printf(AROS_CONST_STRPTR("Adding hardware %s, unit %ld..."), devname, unit);
                 }
                 if((bth = btAddHardware(devname, unit)))
                 {

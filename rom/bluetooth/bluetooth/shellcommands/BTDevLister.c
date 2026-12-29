@@ -4,6 +4,7 @@
 */
 
 #include <aros/isoascii.h>
+#include <aros/text.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -22,8 +23,8 @@
 #define ARGS_SIZEOF    5
 
 static const char *template = "HARDWARE/S,DEVICES/S,CLASSES/S,SERVICES/S,ALL/S";
-const char *version = "$VER: BTDevLister 1.0 (18.08.2026) " ISOASCII_COPYRIGHT " The AROS Development Team";
-static IPTR ArgsArray[ARGS_SIZEOF];
+const char *version = "$VER: BTDevLister 1.1 (19.12.2026) " ISOASCII_COPYRIGHT " The AROS Development Team";
+static SIPTR ArgsArray[ARGS_SIZEOF];
 static struct RDArgs *ArgsHook = NULL;
 
 struct Library *BluetoothBase = NULL;
@@ -82,23 +83,23 @@ static void ListServices(struct Node *bd)
         {
             btGetAttrs(BGA_BTCLASS, bcls, BCA_ClassName, &binding, TAG_END);
         }
-        Printf("    Service %s (0x%04lx %s)", name ? name : (STRPTR) "<unnamed>", uuid16,
-               btNumToStr(BNTS_UUID16, uuid16, "unknown"));
+        Printf(AROS_CONST_STRPTR("    Service %s (0x%04lx %s)"), name ? name : (STRPTR) "<unnamed>", uuid16,
+               btNumToStr(BNTS_UUID16, uuid16, ((UBYTE[]){"unknown"})));
         switch(proto)
         {
             case BSVP_L2CAP:
-                Printf(", L2CAP PSM 0x%04lx", psm);
+                Printf(AROS_CONST_STRPTR(", L2CAP PSM 0x%04lx"), psm);
                 break;
             case BSVP_RFCOMM:
-                Printf(", RFCOMM channel %ld", chan);
+                Printf(AROS_CONST_STRPTR(", RFCOMM channel %ld"), chan);
                 break;
             case BSVP_ATT:
-                Printf(", GATT handles 0x%04lx-0x%04lx", starth, endh);
+                Printf(AROS_CONST_STRPTR(", GATT handles 0x%04lx-0x%04lx"), starth, endh);
                 break;
         }
         if(binding)
         {
-            Printf(", bound to %s", binding);
+            Printf(AROS_CONST_STRPTR(", bound to %s"), binding);
         }
         PutStr("\n");
         bep = eplist->lh_Head;
@@ -111,25 +112,25 @@ static void ListServices(struct Node *bd)
                        BEA_RFCOMMChannel, &epchan, BEA_Handle, &handle, BEA_UUID16, &epuuid,
                        BEA_Properties, &props, BEA_MaxPktSize, &mtu, BEA_Name, &epname,
                        TAG_END);
-            Printf("      Endpoint [%s%s] %s", canread ? (STRPTR) "R" : (STRPTR) "-", canwrite ? (STRPTR) "W" : (STRPTR) "-",
+            Printf(AROS_CONST_STRPTR("      Endpoint [%s%s] %s"), canread ? (STRPTR) "R" : (STRPTR) "-", canwrite ? (STRPTR) "W" : (STRPTR) "-",
                    epname ? epname : (STRPTR) "");
             switch(type)
             {
                 case BEPT_L2CAP:
-                    Printf("L2CAP PSM 0x%04lx", eppsm);
+                    Printf(AROS_CONST_STRPTR("L2CAP PSM 0x%04lx"), eppsm);
                     break;
                 case BEPT_L2CAP_FIXED:
-                    Printf("L2CAP CID 0x%04lx", cid);
+                    Printf(AROS_CONST_STRPTR("L2CAP CID 0x%04lx"), cid);
                     break;
                 case BEPT_RFCOMM:
-                    Printf("RFCOMM channel %ld", epchan);
+                    Printf(AROS_CONST_STRPTR("RFCOMM channel %ld"), epchan);
                     break;
                 case BEPT_GATT_CHAR:
-                    Printf("GATT char 0x%04lx (%s) handle 0x%04lx props 0x%02lx", epuuid,
-                           btNumToStr(BNTS_UUID16, epuuid, "?"), handle, props);
+                    Printf(AROS_CONST_STRPTR("GATT char 0x%04lx (%s) handle 0x%04lx props 0x%02lx"), epuuid,
+                           btNumToStr(BNTS_UUID16, epuuid, ((UBYTE[]){"?"})), handle, props);
                     break;
             }
-            Printf(", MTU %ld\n", mtu);
+            Printf(AROS_CONST_STRPTR(", MTU %ld\n"), mtu);
             bep = bep->ln_Succ;
         }
         bsv = bsv->ln_Succ;
@@ -183,30 +184,30 @@ static void ListDevices(struct Node *bth, BOOL services)
         {
             btGetAttrs(BGA_BTCLASS, bcls, BCA_ClassName, &binding, TAG_END);
         }
-        Printf("  %s [%s%s] %s%s%s", addr, addrtype ? (STRPTR) "random" : (STRPTR) "public",
+        Printf(AROS_CONST_STRPTR("  %s [%s%s] %s%s%s"), addr, addrtype ? (STRPTR) "random" : (STRPTR) "public",
                isle && isclassic ? (STRPTR) ", dual" : (isle ? (STRPTR) ", LE" : (STRPTR) ", BR/EDR"),
                name ? name : (STRPTR) "<unnamed>",
-               (origname && name && strcmp(origname, name)) ? (STRPTR) " (" : (STRPTR) "",
-               (origname && name && strcmp(origname, name)) ? origname : (STRPTR) "");
-        if(origname && name && strcmp(origname, name))
+               (origname && name && strcmp(AROS_CSTR(origname), AROS_CSTR(name))) ? (STRPTR) " (" : (STRPTR) "",
+               (origname && name && strcmp(AROS_CSTR(origname), AROS_CSTR(name))) ? origname : (STRPTR) "");
+        if(origname && name && strcmp(AROS_CSTR(origname), AROS_CSTR(name)))
         {
             PutStr(")");
         }
         PutStr("\n");
         if(cod)
         {
-            Printf("    Class of device 0x%06lx (%s", cod, btNumToStr(BNTS_MAJORCLASS, (cod >> 8) & 0x1f, "?"));
-            Printf(", %s)\n", btNumToStr(BNTS_MINORCLASS, ((cod >> 8) & 0x1f) << 8 | ((cod >> 2) & 0x3f), "?"));
+            Printf(AROS_CONST_STRPTR("    Class of device 0x%06lx (%s"), cod, btNumToStr(BNTS_MAJORCLASS, (cod >> 8) & 0x1f, ((UBYTE[]){"?"})));
+            Printf(AROS_CONST_STRPTR(", %s)\n"), btNumToStr(BNTS_MINORCLASS, ((cod >> 8) & 0x1f) << 8 | ((cod >> 2) & 0x3f), ((UBYTE[]){"?"})));
         }
         if(appearance)
         {
-            Printf("    Appearance 0x%04lx (%s)\n", appearance, btNumToStr(BNTS_APPEARANCE, appearance, "?"));
+            Printf(AROS_CONST_STRPTR("    Appearance 0x%04lx (%s)\n"), appearance, btNumToStr(BNTS_APPEARANCE, appearance, ((UBYTE[]){"?"})));
         }
         if(rssi != 127)
         {
-            Printf("    RSSI %ld dBm\n", rssi);
+            Printf(AROS_CONST_STRPTR("    RSSI %ld dBm\n"), rssi);
         }
-        Printf("    %s%s%s%s%s%ld service(s)%s%s\n",
+        Printf(AROS_CONST_STRPTR("    %s%s%s%s%s%ld service(s)%s%s\n"),
                isdisc ? (STRPTR) "discovered, " : (STRPTR) "",
                isreg ? (STRPTR) "registered, " : (STRPTR) "",
                isbonded ? (STRPTR) "bonded, " : (STRPTR) "",
@@ -274,17 +275,17 @@ int main(int argc, char *argv[])
                        BHA_Discoverable, &discoverable,
                        BHA_Connectable, &connectable,
                        TAG_END);
-            Printf("Hardware %s/%ld: %s (%s)\n", devname, unit, prodname, manufacturer);
-            Printf("  Address %s, name '%s', %s\n", addr, localname ? localname : (STRPTR) "",
-                   btNumToStr(BNTS_HWSTATE, state, "?"));
-            Printf("  HCI %s, LMP %s, %s (0x%04lx), %s%s%s\n",
-                   btNumToStr(BNTS_LMPVERSION, hciver, "?"),
-                   btNumToStr(BNTS_LMPVERSION, lmpver, "?"),
+            Printf(AROS_CONST_STRPTR("Hardware %s/%ld: %s (%s)\n"), devname, unit, prodname, manufacturer);
+            Printf(AROS_CONST_STRPTR("  Address %s, name '%s', %s\n"), addr, localname ? localname : (STRPTR) "",
+                   btNumToStr(BNTS_HWSTATE, state, ((UBYTE[]){"?"})));
+            Printf(AROS_CONST_STRPTR("  HCI %s, LMP %s, %s (0x%04lx), %s%s%s\n"),
+                   btNumToStr(BNTS_LMPVERSION, hciver, ((UBYTE[]){"?"})),
+                   btNumToStr(BNTS_LMPVERSION, lmpver, ((UBYTE[]){"?"})),
                    mnfname, mnfid,
                    isclassic ? (STRPTR) "BR/EDR" : (STRPTR) "",
                    (isclassic && isle) ? (STRPTR) " + " : (STRPTR) "",
                    isle ? (STRPTR) "LE" : (STRPTR) "");
-            Printf("  %ld device(s)%s%s%s\n", numdev,
+            Printf(AROS_CONST_STRPTR("  %ld device(s)%s%s%s\n"), numdev,
                    discovering ? (STRPTR) ", discovering" : (STRPTR) "",
                    discoverable ? (STRPTR) ", discoverable" : (STRPTR) "",
                    connectable ? (STRPTR) ", connectable" : (STRPTR) "");
@@ -312,7 +313,7 @@ int main(int argc, char *argv[])
                        BCA_FullPath, &fullpath,
                        BCA_UseCount, &usecnt,
                        TAG_END);
-            Printf("Class %s (%s), %ld binding(s)\n", clsname, fullpath, usecnt);
+            Printf(AROS_CONST_STRPTR("Class %s (%s), %ld binding(s)\n"), clsname, fullpath, usecnt);
             bc = bc->ln_Succ;
         }
     }
