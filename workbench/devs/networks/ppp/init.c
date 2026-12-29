@@ -2,6 +2,8 @@
  * $Id$
  */
 
+#include <aros/text.h>
+static unsigned char pppControlName[] = "ppp-control";
 #include <clib/alib_protos.h>
 #include <exec/io.h>
 #include <exec/ports.h>
@@ -85,7 +87,8 @@ VOID PPP_Process(VOID){
 		LIBBASE->sd_Unit->unit_MsgPort.mp_SigTask = (struct Task *)proc;
 		LIBBASE->sd_Unit->unit_MsgPort.mp_Flags = PA_SIGNAL;
 
-		if( !( CtrlPort = CreatePort("ppp-control",0) ) ) break;
+		if (!(CtrlPort = CreatePort(pppControlName, 0)))
+            break;
 		if( !(InfoMsg = AllocMem(sizeof(struct PPPcontrolMsg),MEMF_PUBLIC | MEMF_CLEAR))) break;
 
 		if( ! (timer=OpenTimer())) break;
@@ -179,9 +182,9 @@ VOID PPP_Process(VOID){
 						break;
 
 						case PPP_CTRL_OPEN_SERIAL:
-							strlcpy( LIBBASE->DeviceName , CtrlMsg->DeviceName , PPP_MAXARGLEN );
-							strlcpy( LIBBASE->username , CtrlMsg->username , PPP_MAXARGLEN );
-							strlcpy( LIBBASE->password , CtrlMsg->password , PPP_MAXARGLEN );
+							strlcpy( AROS_CHAR_BUFFER(LIBBASE->DeviceName) , AROS_CSTR(CtrlMsg->DeviceName) , PPP_MAXARGLEN );
+							strlcpy( AROS_CHAR_BUFFER(LIBBASE->username) , AROS_CSTR(CtrlMsg->username) , PPP_MAXARGLEN );
+							strlcpy( AROS_CHAR_BUFFER(LIBBASE->password) , AROS_CSTR(CtrlMsg->password) , PPP_MAXARGLEN );
 							LIBBASE->SerUnitNum = CtrlMsg->UnitNum;								
 							if( LIBBASE->ser ) CloseSerial( LIBBASE->ser );
 							if( LIBBASE->ser = OpenSerial( LIBBASE->DeviceName , LIBBASE->SerUnitNum ) ){
@@ -202,7 +205,7 @@ VOID PPP_Process(VOID){
 						case PPP_CTRL_INFO_REQUEST:
 							bug("PPP:  INFO requester received\n");
 							if( strlen( (APTR)CtrlMsg->Arg ) < PPP_MAXARGLEN ){
-								strcpy( GUIPortName , (APTR)CtrlMsg->Arg );
+								strlcpy(AROS_CHAR_BUFFER(GUIPortName), (APTR)CtrlMsg->Arg, sizeof(GUIPortName));
 								bug("PPP:portname is %s\n",GUIPortName);
 							}
 						break;

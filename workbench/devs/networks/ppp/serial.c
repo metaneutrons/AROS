@@ -2,6 +2,7 @@
 * $Id$
 */
 
+#include <aros/text.h>
 #include <exec/types.h>
 #include <exec/resident.h>
 #include <exec/io.h>
@@ -109,7 +110,7 @@ struct EasyTimer* OpenTimer(){
 
 
 VOID DoStr(struct EasySerial *s,const STRPTR str){
-	DoBYTES(s,str,strlen((char*) str));
+	DoBYTES(s,AROS_BYTE_BUFFER(str),strlen(AROS_CSTR(str)));
 }
 
 void DoBYTES(struct EasySerial *s, BYTE *p,ULONG len){
@@ -153,7 +154,7 @@ struct EasySerial *OpenSerial(BYTE *name,ULONG unit){
 		
 
 		D(bug("OpenDevice: \"%s\" unit %d\n",name,unit));
-		if(  OpenDevice( name , unit , (struct IORequest *)s->SerTx,0)){
+		if(  OpenDevice( AROS_STRPTR_BUFFER(name) , unit , (struct IORequest *)s->SerTx,0)){
 			DeleteIORequest(s->SerTx);
 			s->SerTx = NULL;
 			break;
