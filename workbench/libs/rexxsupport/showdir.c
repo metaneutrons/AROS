@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2006, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Rexx stub for AllocMem system function
 */
@@ -65,7 +65,7 @@ LONG rxsupp_showdir(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE 
     UBYTE type = 0; /* 0 == all, 1 == file, 2 == dir */
     char delim = 0;
     BPTR lock;
-    UBYTE *string;
+    char *string;
     ULONG ssize;
     struct ExAllData *buffer, *exalldata;
     struct ExAllControl *exallctrl;
@@ -111,7 +111,7 @@ LONG rxsupp_showdir(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE 
     lock = Lock(RXARG(msg,1), ACCESS_READ);
     if (lock == BNULL)
     {
-        *argstring = CreateArgstring("", 0);
+        *argstring = CreateArgstring(AROS_CONST_STRPTR(""), 0);
         return RC_OK;
     }
     else
@@ -126,7 +126,7 @@ LONG rxsupp_showdir(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE 
         if (fib->fib_DirEntryType<0)
         {
             FreeDosObject(DOS_FIB, fib);
-            *argstring = CreateArgstring("", 0);
+            *argstring = CreateArgstring(AROS_CONST_STRPTR(""), 0);
             return RC_OK;
         }
         FreeDosObject(DOS_FIB, fib);
@@ -149,10 +149,10 @@ LONG rxsupp_showdir(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE 
                     (type == 1 && exalldata->ed_Type < 0) ||
                     (type == 2 && exalldata->ed_Type >= 0))
                 {
-                    ULONG newlen = strlen(string) + strlen(exalldata->ed_Name) + 2, len = strlen(string);
+                    ULONG newlen = strlen(string) + strlen(AROS_CSTR(exalldata->ed_Name)) + 2, len = strlen(string);
                     if (newlen > ssize)
                     {
-                        UBYTE *oldstring = string;
+                        char *oldstring = string;
                         ULONG oldsize = ssize;
                         ssize = ((newlen/1024)+1)*1024;
                         string = AllocMem(ssize, MEMF_ANY);
@@ -164,14 +164,14 @@ LONG rxsupp_showdir(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE 
                         string[len] = delim;
                         string[len+1] = 0;
                     }
-                    strcat(string, exalldata->ed_Name);
+                    strcat(string, AROS_CSTR(exalldata->ed_Name));
                 }
                 exalldata = exalldata->ed_Next;
             }
         }
     } while(!done);
     
-    *argstring = CreateArgstring(string, strlen(string));
+    *argstring = CreateArgstring(AROS_CONST_STRPTR(string), strlen(string));
     FreeMem(buffer, 1024);
     FreeMem(string, ssize);
     FreeDosObject(DOS_EXALLCONTROL, exallctrl);

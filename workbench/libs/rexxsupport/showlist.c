@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2007, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Rexx stub for AllocMem system function
 */
@@ -76,7 +76,8 @@ LONG rxsupp_showlist(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE
     char delim = 0;
     struct List *execl = NULL;
     ULONG dosflags = 0L;
-    UBYTE *string, *name = NULL;
+    char *string;
+    const char *name = NULL;
     ULONG ssize;
 
 #if defined(__AROSPLATFORM_SMP__)
@@ -158,7 +159,7 @@ LONG rxsupp_showlist(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE
     if (argc < 2 || RXARG(msg, 2) == NULL)
         name = NULL;
     else
-        name = RXARG(msg, 2);
+        name = AROS_CSTR(RXARG(msg, 2));
     
     if (argc < 3 || RXARG(msg, 3) ==  NULL || LengthArgstring(RXARG(msg, 3)) == 0)
         delim = ' ';
@@ -190,7 +191,7 @@ LONG rxsupp_showlist(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE
                 if (totlen > ssize)
                 {
                     ULONG oldsize = ssize;
-                    UBYTE *oldstring = string;
+                    char *oldstring = string;
                     
                     ssize = ((totlen/1024)+1)*1024;
                     string = AllocMem(ssize, MEMF_ANY);
@@ -216,18 +217,18 @@ LONG rxsupp_showlist(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE
         else
         {
             struct DosList *dosl = LockDosList(dosflags);
-            UBYTE *name;
             ULONG slen, totlen;
             
             while ((dosl = NextDosEntry(dosl, dosflags)) != NULL)
             {
-                name = (STRPTR)AROS_BSTR_ADDR(dosl->dol_Name);
+                const char *dosname = AROS_CSTR((STRPTR)AROS_BSTR_ADDR(dosl->dol_Name));
+
                 slen = strlen(string);
-                totlen = slen + strlen(name) + 2;
+                totlen = slen + strlen(dosname) + 2;
                 if (totlen > ssize)
                 {
                     ULONG oldsize = ssize;
-                    UBYTE *oldstring = string;
+                    char *oldstring = string;
                     
                     ssize = ((totlen/1024)+1)*1024;
                     string = AllocMem(ssize, MEMF_ANY);
@@ -239,11 +240,11 @@ LONG rxsupp_showlist(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE
                     string[slen] = delim;
                     string[slen+1] = 0;
                 }
-                strncat(string, name, *(UBYTE *)dosl->dol_Name);
+                strncat(string, dosname, *(UBYTE *)dosl->dol_Name);
             }
             UnLockDosList(dosflags);
         }
-        *argstring = CreateArgstring(string, strlen(string));
+        *argstring = CreateArgstring(AROS_CONST_STRPTR(string), strlen(string));
         FreeMem(string, ssize);
     }
     else /* name != NULL */
@@ -282,14 +283,14 @@ LONG rxsupp_showlist(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE
             struct DosList *dosl = LockDosList(dosflags);
             
             while(!found && (dosl = NextDosEntry(dosl, dosflags))!=NULL)
-                found = strncmp(name, (STRPTR)BADDR(dosl->dol_Name)+1, *(UBYTE *)dosl->dol_Name)==0;
+                found = strncmp(name, AROS_CSTR((STRPTR)BADDR(dosl->dol_Name)+1), *(UBYTE *)dosl->dol_Name)==0;
 
             UnLockDosList(dosflags);
         }
         if (found)
-            *argstring = CreateArgstring("1",1);
+            *argstring = CreateArgstring(AROS_CONST_STRPTR("1"),1);
         else
-            *argstring = CreateArgstring("0",1);
+            *argstring = CreateArgstring(AROS_CONST_STRPTR("0"),1);
     }
     
     return RC_OK;

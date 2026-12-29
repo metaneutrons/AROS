@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2002, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Rexx function to create a MsgPort
 */
@@ -58,7 +58,7 @@ LONG rxsupp_openport(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE
 {
     struct PortNode *node;
     struct PortNodeData *data;
-    UBYTE *name;
+    char *name;
 
     data = (struct PortNodeData *)FindName(&RSBI(RexxSupportBase)->openports, ARG1(msg));
     if (data == NULL)
@@ -67,7 +67,7 @@ LONG rxsupp_openport(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE
         struct RexxMsg *msg2 = NULL, *msg3;
         if (FindPort(ARG1(msg)) != NULL)
         {
-            *argstring = CreateArgstring("0", 1);
+            *argstring = CreateArgstring(AROS_CONST_STRPTR("0"), 1);
             return RC_OK;
         }
         rexxport = FindPort("REXX");
@@ -81,7 +81,7 @@ LONG rxsupp_openport(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE
         {
             node = (struct PortNode *)AllocMem(sizeof(struct PortNode), MEMF_PUBLIC);
             name = AllocMem(LengthArgstring(ARG1(msg))+1, MEMF_PUBLIC);
-            strcpy(name, ARG1(msg));
+            strcpy(name, AROS_CSTR(ARG1(msg)));
             node->rsrc.rr_Node.ln_Name = name;
             node->rsrc.rr_Base = RexxSupportBase;
             node->rsrc.rr_Func = -36;
@@ -124,18 +124,18 @@ LONG rxsupp_openport(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE
             DeleteRexxMsg(msg2);
             DeleteMsgPort(replyport);
          
-            *argstring = CreateArgstring("1", 1);
+            *argstring = CreateArgstring(AROS_CONST_STRPTR("1"), 1);
             return RC_OK;
         }
         else
         {
-            *argstring = CreateArgstring("0", 1);
+            *argstring = CreateArgstring(AROS_CONST_STRPTR("0"), 1);
             return RC_OK;
         }
     }
     else
     {
-        *argstring = CreateArgstring("0", 1);
+        *argstring = CreateArgstring(AROS_CONST_STRPTR("0"), 1);
         return RC_OK;
     }
 }

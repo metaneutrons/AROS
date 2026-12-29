@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2006, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Rexx stub for Delay system function
 */
@@ -49,7 +49,7 @@
 LONG rxsupp_delay(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE **argstring)
 {
     int pos, len;
-    char *arg = ARG1(msg);
+    const char *arg = AROS_CSTR(ARG1(msg));
     
     len = strlen(arg);
     if (len == 0)
@@ -69,6 +69,6 @@ LONG rxsupp_delay(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE **
     
     Delay(atoi(arg));
     
-    *argstring = CreateArgstring("0", 1);
+    *argstring = CreateArgstring(AROS_CONST_STRPTR("0"), 1);
     return RC_OK;
 }

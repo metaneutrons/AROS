@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2006, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Delete a file
 */
@@ -49,7 +49,7 @@ LONG rxsupp_delete(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE *
     BOOL ok;
 
     ok = DeleteFile(ARG1(msg));
-    *argstring = CreateArgstring(ok ? "1" : "0", 1);
+    *argstring = CreateArgstring(AROS_CONST_STRPTR(ok ? "1" : "0"), 1);
 
     return RC_OK;
 }

@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2002, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Rexx function to wait for a packet on a port
 */
@@ -54,7 +54,7 @@ LONG rxsupp_waitpkt(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE 
     if (data != NULL)
     {
         WaitPort(data->port);
-        *argstring = CreateArgstring("1", 1);
+        *argstring = CreateArgstring(AROS_CONST_STRPTR("1"), 1);
         return RC_OK;
     }
     else

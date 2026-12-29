@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2006, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Return the type of a RexxMsg
 */
@@ -74,7 +74,7 @@ LONG rxsupp_typepkt(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE 
             break;
         }
         
-        *argstring = CreateArgstring(&c, 1);
+        *argstring = CreateArgstring(AROS_CONST_STRPTR(&c), 1);
     }
     
     return RC_OK;

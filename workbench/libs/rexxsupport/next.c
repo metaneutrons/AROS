@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2006, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Get the pointer value a pointer is pointing to, often used to get
           the next element of a list
@@ -55,7 +55,7 @@ LONG rxsupp_next(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE **a
 
     if ((msg->rm_Action & RXARGMASK) > 1)
     {
-        offset = strtol(ARG2(msg), &end, 10);
+        offset = strtol(AROS_CSTR(ARG2(msg)), &end, 10);
         while (isspace(*end)) end++;
         if (*end != 0)
         {
