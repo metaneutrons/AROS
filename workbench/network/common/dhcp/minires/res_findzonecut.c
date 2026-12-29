@@ -67,7 +67,7 @@ typedef ISC_LIST(rr_ns) rrset_ns;
 static int	satisfy(res_state,
 			const char *, rrset_ns *, struct in_addr *, int);
 static int	add_addrs(res_state, rr_ns *, struct in_addr *, int);
-static ns_rcode	get_soa(res_state, const char *, ns_class,
+static isc_result_t get_soa(res_state, const char *, ns_class,
 			char *, size_t, char *, size_t,
 			rrset_ns *);
 static isc_result_t get_ns(res_state, const char *, ns_class, rrset_ns *);
@@ -159,10 +159,11 @@ res_findzonecut(res_state statp, const char *dname, ns_class class, int opts,
 	ISC_LIST_INIT(nsrrs);
 
 	DPRINTF (("look for a predefined zone statement"));
-	rcode = find_cached_zone (dname, class, zname, zsize,
-				  addrs, naddrs, &n, zcookie);
-	if (rcode == ISC_R_SUCCESS)
+	if (find_cached_zone(dname, class, zname, zsize,
+			     addrs, naddrs, &n, zcookie) == ns_r_noerror) {
+		rcode = ISC_R_SUCCESS;
 		goto done;
+	}
 
 	DPRINTF(("get the soa, and see if it has enough glue"));
 	if ((rcode = get_soa(statp, dname, class, zname, zsize,
@@ -240,7 +241,7 @@ add_addrs(res_state statp, rr_ns *nsrr, struct in_addr *addrs, int naddrs) {
 	return (n);
 }
 
-static ns_rcode
+static isc_result_t
 get_soa(res_state statp, const char *dname, ns_class class,
 	char *zname, size_t zsize, char *mname, size_t msize,
 	rrset_ns *nsrrsp)
@@ -250,17 +251,16 @@ get_soa(res_state statp, const char *dname, ns_class class,
 	int n, i, ancount, nscount;
 	ns_sect sect;
 	ns_msg msg;
-	u_int rcode;
-	isc_result_t status;
+	isc_result_t rcode;
 
 	/*
 	 * Find closest enclosing SOA, even if it's for the root zone.
 	 */
 
 	/* First canonicalize dname (exactly one unescaped trailing "."). */
-	status = ns_makecanon(dname, tname, sizeof tname);
-	if (status != ISC_R_SUCCESS)
-		return status;
+	rcode = ns_makecanon(dname, tname, sizeof tname);
+	if (rcode != ISC_R_SUCCESS)
+		return rcode;
 	dname = tname;
 
 	/* Now grovel the subdomains, hunting for an SOA answer or auth. */
@@ -295,7 +295,7 @@ get_soa(res_state statp, const char *dname, ns_class class,
 			const u_char *rdata;
 			ns_rr rr;
 
-			rcode = ns_parserr(&msg, sect, i, &rr) < 0;
+			rcode = ns_parserr(&msg, sect, i, &rr);
 			if (rcode != ISC_R_SUCCESS) {
 				DPRINTF(("get_soa: ns_parserr(%s, %d) failed",
 					 p_section(sect, ns_o_query), i));
@@ -587,9 +587,10 @@ do_query(res_state statp, const char *dname, ns_class class, ns_type qtype,
 		DPRINTF(("do_query: res_nsend returned 0"));
 		return ISC_R_NOTFOUND;
 	}
-	if (ns_initparse((u_char *)resp, n, msg) < 0) {
+	status = ns_initparse((u_char *)resp, n, msg);
+	if (status != ISC_R_SUCCESS) {
 		DPRINTF(("do_query: ns_initparse failed"));
-		return ISC_R_NOSPACE;
+		return status;
 	}
 	n = 0;
 	for (i = 0; i < ns_msg_count(*msg, ns_s_an); i++) {
