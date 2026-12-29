@@ -251,7 +251,7 @@ tcp_sack_addblk(struct sackblk *nb, int *n, const struct sackblk *b)
 {
     int j;
 
-    if(*n >= MAX_SACK_BLKS)
+    if(*n >= AROSTCP_MAX_SACK_BLKS)
         return;
     for(j = 0; j < *n; j++)
         if(nb[j].start == b->start)
@@ -268,12 +268,12 @@ tcp_sack_addblk(struct sackblk *nb, int *n, const struct sackblk *b)
  * the other runs. tcp_output() sends as many as fit, the first ones. All
  * are above rcv_nxt: a block below the ACK would read as a D-SACK (RFC
  * 2883), a segment received twice. It walks the queue at most once per
- * block (MAX_SACK_BLKS) and once more, however long the queue is.
+ * block (AROSTCP_MAX_SACK_BLKS) and once more, however long the queue is.
  */
 static void
 tcp_sack_rcvblocks(struct tcpcb *tp, int have, tcp_seq s)
 {
-    struct sackblk nb[MAX_SACK_BLKS] = { { 0, 0 } }, b;
+    struct sackblk nb[AROSTCP_MAX_SACK_BLKS] = { { 0, 0 } }, b;
     struct mbuf *q;
     int n = 0, i;
 
@@ -288,7 +288,7 @@ tcp_sack_rcvblocks(struct tcpcb *tp, int have, tcp_seq s)
             tcp_sack_addblk(nb, &n, &b);
     }
     /* the other runs, one walk of the queue, until nb is full */
-    for(q = tp->t_segq; q && n < MAX_SACK_BLKS; ) {
+    for(q = tp->t_segq; q && n < AROSTCP_MAX_SACK_BLKS; ) {
         const tcp_ahdr_t *th = (const tcp_ahdr_t *)q->m_pkthdr.header;
 
         b.start = th->th_seq;
@@ -2737,8 +2737,8 @@ struct tcpopt *to;
                 continue;
             to->to_flag |= TOF_SACK;
             to->to_nsacks = (optlen - TCPOLEN_SACKHDR) / TCPOLEN_SACK;
-            if(to->to_nsacks > MAX_SACK_BLKS)
-                to->to_nsacks = MAX_SACK_BLKS;
+            if(to->to_nsacks > AROSTCP_MAX_SACK_BLKS)
+                to->to_nsacks = AROSTCP_MAX_SACK_BLKS;
             {
                 u_char *sackp = cp + TCPOLEN_SACKHDR;
                 int i;

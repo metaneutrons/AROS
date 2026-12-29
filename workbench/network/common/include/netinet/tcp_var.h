@@ -44,7 +44,7 @@
  * Maximum number of SACK blocks we track per connection (RFC 2018).
  * FreeBSD uses 6; we use 4 to keep the structure compact.
  */
-#define MAX_SACK_BLKS	4
+#define AROSTCP_MAX_SACK_BLKS	4
 
 /*
  * The sender's SACK scoreboard (RFC 6675): the ranges the peer has SACKed
@@ -184,7 +184,7 @@ struct tcpcb {
 	u_short	t_flagsext;		/* extended flags (TF_NEWRENO etc.) */
 	u_short	t_num_sack_blks;	/* number of valid SACK blocks */
 	struct sackblk t_sack_blks[TCP_SACK_BOARD]; /* the SACK scoreboard */
-	struct sackblk t_dsack_blks[MAX_SACK_BLKS]; /* SACK blocks to send */
+	struct sackblk t_dsack_blks[AROSTCP_MAX_SACK_BLKS]; /* SACK blocks to send */
 	u_short	t_num_dsack_blks;	/* number of SACK blocks to send */
 	tcp_seq	snd_fack;		/* forward ACK - highest SACKed seq */
 	u_long	snd_awnd;		/* adjusted cwnd during SACK recovery */
@@ -370,7 +370,7 @@ struct tcpopt {
 	tcp_cc	to_cc;		/* holds CC or CCnew */
 	tcp_cc	to_ccecho;
 	int		to_nsacks;		/* number of SACK blocks */
-	struct sackblk	to_sacks[MAX_SACK_BLKS]; /* parsed SACK blocks */
+	struct sackblk	to_sacks[AROSTCP_MAX_SACK_BLKS]; /* parsed SACK blocks */
 };
 
 /*
