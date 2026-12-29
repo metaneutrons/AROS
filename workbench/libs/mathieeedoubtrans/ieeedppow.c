@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2003, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include "mathieeedoubtrans_intern.h"
@@ -11,8 +11,8 @@
         AROS_LHDOUBLE2(double, IEEEDPPow,
 
 /*  SYNOPSIS */
-        AROS_LHA2(double, x, D2, D3),
-        AROS_LHA2(double, y, D0, D1),
+        AROS_LHA2(double, input_x, D2, D3),
+        AROS_LHA2(double, input_y, D0, D1),
 
 /*  LOCATION */
         struct MathIeeeDoubTransBase *, MathIeeeDoubTransBase, 15, MathIeeeDoubTrans)
@@ -37,6 +37,8 @@
 *****************************************************************************/
 {
     AROS_LIBFUNC_INIT
+    QUAD y = dp_bits(input_y);
+    QUAD x = dp_bits(input_x);
     
     /*
         a ^ b  = e^(b * ln a)
@@ -45,16 +47,16 @@
     QUAD Res, tmp;
     
     /* y^x is illegal if y<0 and x is not an integer-value */
-    if (is_lessSC(y, 0x0, 0x0) && is_neq(x, IEEEDPCeil(x)))
+    if (is_lessSC(y, 0x0, 0x0) && is_neq(x, dp_ceil(x)))
     {
         Set_Value64C(Res, 0x0, 0x0);
-        return Res;
+        return dp_value(Res);
     }
     
     if (is_eqC(y, 0x0, 0x0))
     {
         Set_Value64C(Res, 0x3ff00000, 0x0);
-        return Res;
+        return dp_value(Res);
     }
     Set_Value64(tmp, y);
     AND64QC
@@ -64,9 +66,9 @@
         (IEEEDPMantisse_Mask_Lo + IEEEDPExponent_Mask_Lo)
     );
     
-    Res = IEEEDPLog(tmp);
-    Res = IEEEDPMul(Res, x);
-    Res = IEEEDPExp(Res);
+    Res = dp_log(tmp);
+    Res = dp_mul(Res, x);
+    Res = dp_exp(Res);
     
     /*
         if y < 0 and x was and even integer, the result is positive, otherwise
@@ -85,7 +87,7 @@
     {
         SetSR(Zero_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
         Set_Value64C(Res, 0x0, 0x0);
-        return Res;
+        return dp_value(Res);
     }
     
     SetSR(0, Zero_Bit | Negative_Bit | Overflow_Bit);
@@ -109,7 +111,7 @@
         SetSR(Overflow_Bit, Zero_Bit | Overflow_Bit);
     }
     
-    return Res;
+    return dp_value(Res);
 
     AROS_LIBFUNC_EXIT
 }

@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2001, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -16,6 +16,10 @@ LONG intern_IEEEDPisodd(QUAD fnum)
 {
   LONG Exponent = ((Get_High32of64(fnum) & IEEEDPExponent_Mask_Hi) >> 20) - 0x3ff;
   QUAD Mask;
+  /* Above 2^53 all representable integers are even. Below 1 the
+     integer part is zero. Neither case has a units bit to shift to. */
+  if (Exponent < 0 || Exponent > 52)
+    return FALSE;
   Set_Value64C(Mask, 0x00100000, 0x0 );
   SHRU64(Mask, Mask, Exponent); /* Mask = Mask >> Exponent*/
 

@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2008, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include "mathieeedoubtrans_intern.h"
@@ -11,7 +11,7 @@
         AROS_LHDOUBLE1(double, IEEEDPTan,
 
 /*  SYNOPSIS */
-        AROS_LHA2(double, y, D0, D1),
+        AROS_LHA2(double, input_y, D0, D1),
 
 /*  LOCATION */
         struct MathIeeeDoubTransBase *, MathIeeeDoubTransBase, 8, MathIeeeDoubTrans)
@@ -32,18 +32,21 @@
 *****************************************************************************/
 {
     AROS_LIBFUNC_INIT
-    QUAD sn, cs, Res;
+    QUAD y = dp_bits(input_y);
+    QUAD sn, cs;
     
-    cs = IEEEDPCos(y);
-    sn = IEEEDPSin(y);
+    cs = dp_cos(y);
+    sn = dp_sin(y);
     if (is_eqC(cs, 0, 0))
     {
+        QUAD Res;
+
         Set_Value64C(Res, IEEEDPPInfty_Hi, IEEEDPPInfty_Lo);
-        return Res;
+        return dp_value(Res);
     }
     else
     {
-        return IEEEDPDiv(sn, cs);
+        return dp_value(dp_div(sn, cs));
     }
 
     AROS_LIBFUNC_EXIT

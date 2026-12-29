@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2003, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include "mathieeedoubtrans_intern.h"
@@ -11,7 +11,7 @@
         AROS_LHDOUBLE1(double, IEEEDPSinh,
 
 /*  SYNOPSIS */
-        AROS_LHA2(double, y, D0, D1),
+        AROS_LHA2(double, input_y, D0, D1),
 
 /*  LOCATION */
         struct MathIeeeDoubTransBase *, MathIeeeDoubTransBase, 10, MathIeeeDoubTrans)
@@ -39,6 +39,7 @@
 *****************************************************************************/
 {
     AROS_LIBFUNC_INIT
+    QUAD y = dp_bits(input_y);
     
     QUAD Res;
     QUAD y2;
@@ -55,11 +56,11 @@
     if ( is_eqC(y, IEEEDPPInfty_Hi, IEEEDPPInfty_Lo))
     {
         SetSR(Overflow_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
-        return y;
+        return dp_value(y);
     }
     
     /* sinh(-x) = -sinh(x) */
-    Res = IEEEDPExp(y2);
+    Res = dp_exp(y2);
     
     if ( is_eqC(Res, IEEEDPPInfty_Hi, IEEEDPPInfty_Lo ))
     {
@@ -68,17 +69,17 @@
         {
             OR64QC(Res, IEEEDPSign_Mask_Hi, IEEEDPSign_Mask_Lo );
         }
-        return Res;
+        return dp_value(Res);
     }
     
     if ( is_lessC(y2, 0x40320000, 0x0) )
     {
         QUAD One, ResTmp;
         Set_Value64C(One, one_Hi, one_Lo);
-        ResTmp = IEEEDPDiv(One, Res);
+        ResTmp = dp_div(One, Res);
         OR64QC(ResTmp, IEEEDPSign_Mask_Hi, IEEEDPSign_Mask_Lo);
         
-        Res = IEEEDPAdd(Res, ResTmp);
+        Res = dp_add(Res, ResTmp);
     }
     /* Res = Res / 2 */
     ADD64QC(Res, 0xFFF00000, 0x0);
@@ -88,7 +89,7 @@
     {
         SetSR(Zero_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
         AND64QC(y, IEEEDPSign_Mask_Hi, IEEEDPSign_Mask_Lo);
-        return y;
+        return dp_value(y);
     }
     
     if ( is_lessSC(y, 0x0, 0x0))
@@ -96,10 +97,10 @@
         SetSR(Negative_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
         OR64QC(Res, IEEEDPSign_Mask_Hi, IEEEDPSign_Mask_Lo );
         
-        return Res;
+        return dp_value(Res);
     }
     
-    return Res;
+    return dp_value(Res);
 
     AROS_LIBFUNC_EXIT
 }

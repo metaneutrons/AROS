@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2003, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 /*
  * ====================================================
@@ -21,7 +21,7 @@
         AROS_LHDOUBLE1(double, IEEEDPAsin,
 
 /*  SYNOPSIS */
-        AROS_LHA2(double, x, D0, D1),
+        AROS_LHA2(double, input_x, D0, D1),
 
 /*  LOCATION */
         struct MathIeeeDoubTransBase *, MathIeeeDoubTransBase, 19, MathIeeeDoubTrans)
@@ -46,23 +46,9 @@
 *****************************************************************************/
 {
     AROS_LIBFUNC_INIT
+    QUAD x = dp_bits(input_x);
 
-    QUAD t,w,p,q,c,r,s;
     int hx,ix;
-    
-    /*
-        if this is a 32bit -compiler we need to define some variables, otherwise
-        these are available as 64bit constants
-    */
-#   if defined AROS_64BIT_TYPE || defined __GNUC__
-#   else
-#       undef two_64
-#       undef pio2_lo_64
-#       undef one_64
-        const QUAD two_64     = two,
-                   pio2_lo_64 = pio2_lo,
-                   one_64     = oneC;
-#   endif
     
     hx = Get_High32of64(x);
     ix = hx & 0x7fffffff;
@@ -82,7 +68,7 @@
                     QUAD pio2_hi_64 = pio2_hi;
 #               endif
                 
-                return pio2_hi_64;
+                return dp_value(pio2_hi_64);
             }
             else
             {
@@ -92,7 +78,7 @@
                     QUAD neg_pio2_hi_64 = neg_pio2_hi;
 #               endif
                 
-                return neg_pio2_hi_64;
+                return dp_value(neg_pio2_hi_64);
             }
         }
         else  /* asin(>1) = NAN  */
@@ -108,74 +94,23 @@
                 Set_Value64C(IEEEDPNAN_64, IEEEDPNAN_Hi, IEEEDPNAN_Lo);
 #           endif
             
-            return IEEEDPNAN_64;         /* acos(>1)= NAN */
+            return dp_value(IEEEDPNAN_64);         /* acos(>1)= NAN */
         } /* else */
     } /* if */
     
     {
-        /*
-            if this is a 32bit -compiler we need to define some variables,
-            otherwise these are available as 64bit constants
-        */
-        
-#       if defined AROS_64BIT_TYPE || defined __GNUC__
-#       else
-#           undef pS0_64
-#           undef pS1_64
-#           undef pS2_64
-#           undef pS3_64
-#           undef pS4_64
-#           undef pS5_64
-#           undef qS1_64
-#           undef qS2_64
-#           undef qS3_64
-#           undef qS4_64
-        
-#           undef pio2_hi_64
-        
-            /* Ok, let's define some constants */
-            const QUAD pS0_64 = pS0,
-                       pS1_64 = pS1,
-                       pS2_64 = pS2,
-                       pS3_64 = pS3,
-                       pS4_64 = pS4,
-                       pS5_64 = pS5;
-            const QUAD qS1_64 = qS1,
-                       qS2_64 = qS2,
-                       qS3_64 = qS3,
-                       qS4_64 = qS4;
-            const QUAD pio2_hi_64 = pio2_hi;
-#       endif
-        
         if(ix < 0x3fe00000)
         {         /* |x| < 0.5 */
-            if(ix <= 0x3e400000) return x;/* if|x|<2**-27 -> asin(x)=x */
+            QUAD t, w;
+
+            if(ix <= 0x3e400000) /*  if|x|<2**-27 -> asin(x)=x  */
+                return dp_value(x);
             
-            Set_Value64(t, IEEEDPMul(x, x));
-            Set_Value64
-            (
-                p,
-                IEEEDPMul(t, IEEEDPAdd(pS0_64,
-                IEEEDPMul(t, IEEEDPAdd(pS1_64,
-                IEEEDPMul(t, IEEEDPAdd(pS2_64,
-                IEEEDPMul(t, IEEEDPAdd(pS3_64,
-                IEEEDPMul(t, IEEEDPAdd(pS4_64,
-                IEEEDPMul(t, pS5_64)))))))))))
-            );
+            Set_Value64(t, dp_mul(x, x));
+            Set_Value64(w, dp_asin_ratio(t));
+            Set_Value64(t, dp_add(x, dp_mul(x, w)));
             
-            Set_Value64
-            (
-                q,
-                IEEEDPAdd(one_64,
-                IEEEDPMul(t, IEEEDPAdd(qS1_64,
-                IEEEDPMul(t, IEEEDPAdd(qS2_64,
-                IEEEDPMul(t, IEEEDPAdd(qS3_64,
-                IEEEDPMul(t, qS4_64))))))))
-            );
-            Set_Value64(w, IEEEDPDiv(p, q));
-            Set_Value64(t, IEEEDPAdd(x, IEEEDPMul(x, w)));
-            
-            return t;
+            return dp_value(t);
         } /* if */
         {
             /*
@@ -198,51 +133,32 @@
                            pio4_hi_64 = pio4_hi;
 #           endif
             /* 1 > |x| >= 0.5 */
+            QUAD s, t, w;
             AND64QC
             (
                 x,
                 (IEEEDPMantisse_Mask_Hi | IEEEDPExponent_Mask_Hi),
                 (IEEEDPMantisse_Mask_Lo | IEEEDPExponent_Mask_Lo)
             );
-            Set_Value64(w, IEEEDPSub(one_64, x));
-            Set_Value64(t, IEEEDPMul(w, onehalf_64));
-            Set_Value64
-            (
-                p,
-                IEEEDPMul(t, IEEEDPAdd(pS0_64,
-                IEEEDPMul(t, IEEEDPAdd(pS1_64,
-                IEEEDPMul(t, IEEEDPAdd(pS2_64,
-                IEEEDPMul(t, IEEEDPAdd(pS3_64,
-                IEEEDPMul(t, IEEEDPAdd(pS4_64,
-                IEEEDPMul(t, pS5_64)))))))))))
-            );
-            
-            Set_Value64
-            (
-                q,
-                IEEEDPAdd(one_64,
-                IEEEDPMul(t, IEEEDPAdd(qS1_64,
-                IEEEDPMul(t, IEEEDPAdd(qS2_64,
-                IEEEDPMul(t, IEEEDPAdd(qS3_64,
-                IEEEDPMul(t, qS4_64))))))))
-            );
-            Set_Value64(s, IEEEDPSqrt(t));
+            Set_Value64(w, dp_sub(one_64, x));
+            Set_Value64(t, dp_mul(w, onehalf_64));
+            Set_Value64(s, dp_sqrt(t));
             
             if(ix >= 0x3fef3333) /* if |x| > 0.975 */
             {
-                Set_Value64(w, IEEEDPDiv(p,q));
+                Set_Value64(w, dp_asin_ratio(t));
                 Set_Value64
                 (
                     t,
-                    IEEEDPSub
+                    dp_sub
                     (
-                        pio2_hi_64, IEEEDPSub
+                        pio2_hi_64, dp_sub
                         (
-                            IEEEDPMul
+                            dp_mul
                             (
-                                two_64, IEEEDPAdd
+                                two_64, dp_add
                                 (
-                                    s, IEEEDPMul(s,w)
+                                    s, dp_mul(s,w)
                                 )
                             ),
                             pio2_lo_64
@@ -252,33 +168,35 @@
             }
             else
             {
+                QUAD c, r, p, q;
+
                 Set_Value64(w,s);
                 AND64QC(w,0xffffffff,0x0);
                 Set_Value64
                 (
-                    c, IEEEDPDiv(IEEEDPSub(t, IEEEDPMul(w, w)), IEEEDPAdd(s,w))
+                    c, dp_div(dp_sub(t, dp_mul(w, w)), dp_add(s,w))
                 );
-                Set_Value64(r, IEEEDPDiv(p,q));
+                Set_Value64(r, dp_asin_ratio(t));
                 Set_Value64
                 (
                     p,
-                    IEEEDPSub
+                    dp_sub
                     (
-                        IEEEDPMul(IEEEDPMul(two_64, s), r),
-                        IEEEDPSub(pio2_lo_64, IEEEDPMul(two_64, c))
+                        dp_mul(dp_mul(two_64, s), r),
+                        dp_sub(pio2_lo_64, dp_mul(two_64, c))
                     )
                 );
-                Set_Value64(q, IEEEDPSub(pio4_hi_64,IEEEDPMul(two_64,w)));
-                Set_Value64(t, IEEEDPSub(pio4_hi_64,IEEEDPSub(p,q)));
+                Set_Value64(q, dp_sub(pio4_hi_64,dp_mul(two_64,w)));
+                Set_Value64(t, dp_sub(pio4_hi_64,dp_sub(p,q)));
             } /* else */
             if (hx > 0)
             {
-                return t;
+                return dp_value(t);
             }
             else
             {
                 OR64QC(t, IEEEDPSign_Mask_Hi, IEEEDPSign_Mask_Lo);
-                return t;
+                return dp_value(t);
             } /* else */
         }
     }

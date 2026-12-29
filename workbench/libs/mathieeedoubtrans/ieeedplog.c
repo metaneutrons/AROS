@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2008, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include "mathieeedoubtrans_intern.h"
@@ -11,7 +11,7 @@
         AROS_LHDOUBLE1(double, IEEEDPLog,
 
 /*  SYNOPSIS */
-        AROS_LHA2(double, y, D0, D1),
+        AROS_LHA2(double, input_y, D0, D1),
 
 /*  LOCATION */
         struct MathIeeeDoubTransBase *, MathIeeeDoubTransBase, 14, MathIeeeDoubTrans)
@@ -64,6 +64,7 @@
 *****************************************************************************/
 {
     AROS_LIBFUNC_INIT
+    QUAD y = dp_bits(input_y);
 
     QUAD Res, tmp, Exponent64, ld_M;
     LONG Exponent;
@@ -72,7 +73,7 @@
     {
         SetSR(Overflow_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
         Set_Value64C(Res, IEEEDPNAN_Hi, IEEEDPNAN_Lo);
-        return Res;
+        return dp_value(Res);
     }
     
     if ( is_eqC(y, 0x0, 0x0) )
@@ -83,7 +84,7 @@
             (IEEEDPSign_Mask_Hi + IEEEDPExponent_Mask_Hi),
             (IEEEDPSign_Mask_Lo + IEEEDPExponent_Mask_Lo)
         );
-        return Res;
+        return dp_value(Res);
     }
     /* check for argument == 0 or argument == +infinity */
     if
@@ -92,12 +93,12 @@
         || is_eqC(y, IEEEDPExponent_Mask_Hi, IEEEDPExponent_Mask_Lo)
     )
     {
-        return y;
+        return dp_value(y);
     }
     
     /* convert the Exponent of the argument (y) to the ieeedp-format */
     Exponent = ((Get_High32of64(y) & IEEEDPExponent_Mask_Hi) >> 20) - 0x3fe;
-    Exponent64 = IEEEDPFlt(Exponent);
+    Exponent64 = dp_flt(Exponent);
     
     Set_Value64(tmp, y);
     AND64QC(tmp, IEEEDPMantisse_Mask_Hi, IEEEDPMantisse_Mask_Lo);
@@ -113,7 +114,7 @@
                         ld e
     */
     Set_Value64C(tmp, 0x3fe62e42, 0xfefa39ef ); /* ln 2*/
-    return IEEEDPMul( IEEEDPAdd(ld_M, Exponent64), tmp);
+    return dp_value(dp_mul( dp_add(ld_M, Exponent64), tmp));
 
     AROS_LIBFUNC_EXIT
 }

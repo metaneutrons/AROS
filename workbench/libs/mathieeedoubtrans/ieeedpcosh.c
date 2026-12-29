@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2003, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include "mathieeedoubtrans_intern.h"
@@ -11,7 +11,7 @@
         AROS_LHDOUBLE1(double, IEEEDPCosh,
 
 /*  SYNOPSIS */
-        AROS_LHA2(double, y, D0, D1),
+        AROS_LHA2(double, input_y, D0, D1),
 
 /*  LOCATION */
         struct MathIeeeDoubTransBase *, MathIeeeDoubTransBase, 11, MathIeeeDoubTrans)
@@ -39,6 +39,7 @@
 *****************************************************************************/
 {
     AROS_LIBFUNC_INIT
+    QUAD y = dp_bits(input_y);
     
     QUAD Res;
     /* cosh(-x) = cosh(x) */
@@ -53,15 +54,15 @@
     if ( is_eqC(y, IEEEDPPInfty_Hi, IEEEDPPInfty_Lo))
     {
         SetSR(Overflow_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
-        return y;
+        return dp_value(y);
     }
     
-    Res = IEEEDPExp(y);
+    Res = dp_exp(y);
     
     if ( is_eqC(Res, IEEEDPPInfty_Hi, IEEEDPPInfty_Lo))
     {
         SetSR(Overflow_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
-        return  Res;
+        return dp_value(Res);
     }
     
     /* does adding of 1/(e^x) still change the result? */
@@ -70,7 +71,7 @@
         QUAD One;
         Set_Value64C(One, 0x3ff00000, 0x0);
         
-        Res = IEEEDPAdd(Res, IEEEDPDiv(One, Res));
+        Res = dp_add(Res, dp_div(One, Res));
     }
     /* Res = Res / 2 */
     ADD64QC(Res, 0xFFF00000, 0x0);
@@ -83,9 +84,9 @@
     {
         SetSR(Zero_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
         Set_Value64C(Res, 0x0, 0x0);
-        return Res;
+        return dp_value(Res);
     }
-    return Res;
+    return dp_value(Res);
 
     AROS_LIBFUNC_EXIT
 }

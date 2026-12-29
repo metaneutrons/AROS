@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2003, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include "mathieeedoubtrans_intern.h"
@@ -11,7 +11,7 @@
         AROS_LHDOUBLE1(double, IEEEDPTanh,
 
 /*  SYNOPSIS */
-        AROS_LHA2(double, y, D0, D1),
+        AROS_LHA2(double, input_y, D0, D1),
 
 /*  LOCATION */
         struct MathIeeeDoubTransBase *, MathIeeeDoubTransBase, 12, MathIeeeDoubTrans)
@@ -41,6 +41,7 @@
 *****************************************************************************/
 {
     AROS_LIBFUNC_INIT
+    QUAD y = dp_bits(input_y);
     
     QUAD Res;
     QUAD y2;
@@ -68,21 +69,21 @@
         {
             Set_Value64C(Res, 0x3fefffff, 0xffffffff);
         }
-        return Res;
+        return dp_value(Res);
     }
     /* tanh(-x) = -tanh(x) */
     {
         QUAD One, tmp1, tmp2;
         Set_Value64C(One, 0x3ff00000, 0x0);
         
-        Res = IEEEDPExp(y2);
-        tmp1 = IEEEDPDiv(One, Res);
+        Res = dp_exp(y2);
+        tmp1 = dp_div(One, Res);
         Set_Value64(tmp2, tmp1);
         OR64QC(tmp2, IEEEDPSign_Mask_Hi, IEEEDPSign_Mask_Lo);
-        Res = IEEEDPDiv
+        Res = dp_div
         (
-            IEEEDPAdd(Res, tmp2),
-            IEEEDPAdd(Res, tmp1)
+            dp_add(Res, tmp2),
+            dp_add(Res, tmp1)
         );
     }
     /* Result is zero */
@@ -100,7 +101,7 @@
         {
             SetSR(Zero_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
         }
-        return Res;
+        return dp_value(Res);
     }
     
     /* Argument is negative -> result is negative */
@@ -108,10 +109,10 @@
     {
         SetSR(Negative_Bit, Zero_Bit | Negative_Bit | Overflow_Bit);
         OR64QC(Res, IEEEDPSign_Mask_Hi, IEEEDPSign_Mask_Lo);
-        return Res;
+        return dp_value(Res);
     }
     
-    return Res;
+    return dp_value(Res);
     
     AROS_LIBFUNC_EXIT
 }
