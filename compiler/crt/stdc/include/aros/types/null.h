@@ -2,7 +2,7 @@
 #define _AROS_TYPES_NULL_H
 
 /*
-    Copyright © 2010-2012, The AROS Development Team. All rights reserved.
+    Copyright (C) 2010-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     NULL
