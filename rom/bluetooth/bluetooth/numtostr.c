@@ -13,6 +13,18 @@
 
 #include <bluetooth/hci.h>
 
+struct BtWStringMap
+{
+    WORD   bsm_ID;
+    char  *bsm_String;
+};
+
+struct BtUWStringMap
+{
+    UWORD  bsm_ID;
+    char  *bsm_String;
+};
+
 static const struct BtWStringMap btioerrstr[] = {
     { BTIOERR_BTOFFLINE,     "hardware offline" },
     { BTIOERR_HOSTERROR,     "host error" },
@@ -811,24 +823,24 @@ AROS_LH3(STRPTR, btNumToStr,
     switch(type) {
     case BNTS_IOERR:
         if(!idx) {
-            return("no error");
+            return (STRPTR)"no error";
         }
         wsm = btioerrstr;
         break;
     case BNTS_HCISTATUS:
         if(!idx) {
-            return("success");
+            return (STRPTR)"success";
         }
         wsm = bthcistatusstr;
         break;
     case BNTS_MANUFACTURER:
         if(idx == 0xffff) {
-            return("internal use / test");
+            return (STRPTR)"internal use / test";
         }
         uwsm = btcompanyids;
         while(uwsm->bsm_String) {
             if(uwsm->bsm_ID == idx) {
-                return(uwsm->bsm_String);
+                return (STRPTR)uwsm->bsm_String;
             }
             uwsm++;
         }
@@ -861,7 +873,7 @@ AROS_LH3(STRPTR, btNumToStr,
     if(wsm) {
         while(wsm->bsm_String) {
             if(wsm->bsm_ID == idx) {
-                return(wsm->bsm_String);
+                return (STRPTR)wsm->bsm_String;
             }
             wsm++;
         }
@@ -869,7 +881,7 @@ AROS_LH3(STRPTR, btNumToStr,
     if(uwsm) {
         while(uwsm->bsm_String) {
             if(uwsm->bsm_ID == idx) {
-                return(uwsm->bsm_String);
+                return (STRPTR)uwsm->bsm_String;
             }
             uwsm++;
         }

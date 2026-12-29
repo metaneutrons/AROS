@@ -1,6 +1,13 @@
 
 #include "numtostr.h"
 
+struct HidUsagePageMap
+{
+    UWORD                 hupm_ID;
+    char                 *hupm_String;
+    const struct HidUsageIDMap *hupm_UsageIDMap;
+};
+
 /* /// "Generic Desktop Controls" */
 const struct HidUsageIDMap hidusage01[] =
 {
@@ -2014,7 +2021,7 @@ STRPTR bNumToStr(struct BTHidBinding *nhb, UWORD type, ULONG id, STRPTR defstr)
             {
                 if(hupm->hupm_ID == id)
                 {
-                    return(hupm->hupm_String);
+                    return (STRPTR)hupm->hupm_String;
                 }
                 hupm++;
             }
@@ -2041,7 +2048,7 @@ STRPTR bNumToStr(struct BTHidBinding *nhb, UWORD type, ULONG id, STRPTR defstr)
                 {
                     if(hum->hum_ID == id)
                     {
-                        return(hum->hum_String);
+                        return (STRPTR)hum->hum_String;
                     }
                     hum++;
                 }
@@ -2056,7 +2063,7 @@ STRPTR bNumToStr(struct BTHidBinding *nhb, UWORD type, ULONG id, STRPTR defstr)
             {
                 if(hum->hum_ID == id)
                 {
-                    return(hum->hum_String);
+                    return (STRPTR)hum->hum_String;
                 }
                 hum++;
             }
@@ -2070,7 +2077,7 @@ STRPTR bNumToStr(struct BTHidBinding *nhb, UWORD type, ULONG id, STRPTR defstr)
             {
                 if(hum->hum_ID == id)
                 {
-                    return(hum->hum_String);
+                    return (STRPTR)hum->hum_String;
                 }
                 hum++;
             }
