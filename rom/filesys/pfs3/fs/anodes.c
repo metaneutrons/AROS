@@ -365,7 +365,8 @@ void SaveAnode (struct canode *anode, ULONG anodenr, globaldata *g)
  */
 ULONG AllocAnode (ULONG connect, globaldata *g)
 {
-	WORD i, j, k;
+	ULONG i;
+	WORD j, k;
 	struct canodeblock *ablock;
 	struct anode *anodes;
 	BOOL found = 0;
@@ -716,13 +717,14 @@ static struct cindexblock *NewIndexBlock (UWORD seqnr, globaldata *g)
 	{
 		superblnr = seqnr/andata.indexperblock;
 		superoffset = seqnr%andata.indexperblock;
-		if (!(superblok = GetSuperBlock (superblnr, g)))
+		if (!(superblok = GetSuperBlock (superblnr, g))) {
 			if (!(superblok = NewSuperBlock (superblnr, g))) {
 				DBERR(ErrorTrace(1, "NewIndexBlock", "ERR: Super not found. %lu %lu %lu %lu\n", seqnr, andata.indexperblock, superblnr, superoffset));
 				return NULL;
 			} else {
 				DBERR(ErrorTrace(1, "NewIndexBlock", "OK. %lu %lu %lu %lu\n", seqnr, andata.indexperblock, superblnr, superoffset));		
 			}
+		}
 
 		LOCK(superblok);
 	}
@@ -1000,7 +1002,7 @@ static void MakeAnodeBitmap (BOOL formatting, globaldata *g)
 	andata.anblkbitmapsize = (size + 3) & ~3;
 	andata.anblkbitmap = AllocMemP (andata.anblkbitmapsize, g);
 
-	for (i = 0; i < andata.anblkbitmapsize/4; i++)
+	for (ULONG i = 0; i < andata.anblkbitmapsize/4; i++)
 		andata.anblkbitmap[i] = 0xffffffff;         /* all available */
 
 	return;
@@ -1014,7 +1016,7 @@ static void MakeAnodeBitmap (BOOL formatting, globaldata *g)
 static void ReallocAnodeBitmap (ULONG newseqnr, globaldata *g)
 {
 	ULONG *newbitmap, newsize;
-	int t;
+	ULONG t;
 
 	if (newseqnr > andata.maxanseqnr)
 	{

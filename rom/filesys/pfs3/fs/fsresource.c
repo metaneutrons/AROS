@@ -27,10 +27,10 @@ void AddToFSResource(ULONG dostype, BPTR seglist, struct ExecBase *SysBase)
 {
   struct FileSysResource *FileSysResBase;
 
-	FileSysResBase = (struct FileSysResource *)OpenResource(FSRNAME);
+	FileSysResBase = (struct FileSysResource *)OpenResource((CONST_STRPTR)FSRNAME);
 	if (!FileSysResBase) {
 		FileSysResBase = AllocMem(sizeof(struct FileSysResource), MEMF_CLEAR | MEMF_PUBLIC);
-		FileSysResBase->fsr_Creator = (UBYTE*)shortname;
+		FileSysResBase->fsr_Creator = (char *)shortname;
 		NewList(&FileSysResBase->fsr_FileSysEntries);
 		FileSysResBase->fsr_Node.ln_Type = NT_RESOURCE;
 		FileSysResBase->fsr_Node.ln_Name = FSRNAME;
@@ -56,7 +56,7 @@ void AddToFSResource(ULONG dostype, BPTR seglist, struct ExecBase *SysBase)
 
 		if (!nfse && (fse = AllocMem(sizeof(struct FileSysEntry), MEMF_PUBLIC | MEMF_CLEAR)))
 		{
-			fse->fse_Node.ln_Name = (UBYTE*)shortname;
+			fse->fse_Node.ln_Name = (char *)shortname;
 			fse->fse_DosType = dostype;
 			fse->fse_Version = ((LONG)VERNUM) << 16 | REVNUM;
 			fse->fse_PatchFlags = 0x180; // SegList and GlobalVec

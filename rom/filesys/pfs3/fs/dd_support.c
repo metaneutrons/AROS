@@ -42,12 +42,15 @@ void HandleSleepMsg (globaldata *g);
  * macros
  */
 
-#define SkipColon(filename,pathname)                                \
-do {                                                                   \
-	if ((filename = strchr ((pathname), ':')))                       \
-		filename++;                                                 \
-	else                                                            \
-		filename=(pathname);                                        \
+#define SkipColon(filename,pathname)              \
+do {                                              \
+    (filename) = (pathname);                      \
+    while (*(filename) && *(filename) != ':')     \
+        ++(filename);                             \
+    if (*(filename))                              \
+        ++(filename);                             \
+    else                                          \
+        (filename) = (pathname);                  \
 } while (0)
 
 #define LocateFile(parentfi,filename,objectfi,error)                \
@@ -148,7 +151,7 @@ static BOOL RenameDisk (UBYTE *newname, SIPTR *error, globaldata *g)  //%4.5
 
 	ENTER("RenameDisk");
 
-	if (!volume || strlen(newname) >= DNSIZE)
+	if (!volume || strlen((const char *)newname) >= DNSIZE)
 	{
 		*error = ERROR_INVALID_COMPONENT_NAME;
 		return DOSFALSE;
@@ -167,7 +170,7 @@ static BOOL RenameDisk (UBYTE *newname, SIPTR *error, globaldata *g)  //%4.5
 	}
 	CopyMem(volume->rootblk, newroot, BLOCKSIZE);
 	memset(newroot->diskname, 0, sizeof(newroot->diskname));
-	newroot->diskname[0] = strlen(newname);
+	newroot->diskname[0] = strlen((const char *)newname);
 	CopyMem(newname, newroot->diskname + 1, newroot->diskname[0]);
 
 	/* Keep the old identity available while device-error handling asks for it. */
@@ -293,7 +296,7 @@ void PFSUpdateNotify (ULONG dirnode, DSTR filename, ULONG anodenr, globaldata *g
 			if (no->unparsed)
 			{
 				/* check if we can continue parsing */
-				temp = strchr(no->unparsed, '/');
+				temp = (UBYTE *)strchr((const char *)no->unparsed, '/');
 				if (temp)
 					*temp = 0;
 		

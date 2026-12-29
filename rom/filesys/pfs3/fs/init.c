@@ -366,8 +366,8 @@ static void InstallDiskChangeHandler(struct globaldata *g)
 {
   struct IOExtTD *request;
   struct Interrupt *di;
-  UBYTE *intname;
-  static const UBYTE *const intext = "_interrupt";
+  char *intname;
+  static const char *const intext = "_interrupt";
 
 	intname = AllocMemR (g->mountname[0]+strlen(intext)+1, MEMF_PUBLIC, g);
 	CopyMem(g->mountname+1,intname,g->mountname[0]);
@@ -378,7 +378,7 @@ static void InstallDiskChangeHandler(struct globaldata *g)
 	di->is_Node.ln_Type = NT_INTERRUPT;
 	di->is_Node.ln_Name = intname;
 	di->is_Data = (APTR)g;
-	di->is_Code = (VOID_FUNC)DiskChangeHandler;
+	di->is_Code = (void (*)(void))DiskChangeHandler;
 
 	g->diskchangesigbit = AllocSignal(-1);
 	g->diskchangesignal = 1 << g->diskchangesigbit;
@@ -448,7 +448,7 @@ static void InstallResetHandler(struct globaldata *g)
 			ioreq = CreateIORequest(&mp, sizeof(*ioreq));
 			if (ioreq)
 			{
-				if (OpenDevice("keyboard.device", 0, (APTR) ioreq, 0) == 0)
+				if (OpenDevice((CONST_STRPTR)"keyboard.device", 0, (APTR) ioreq, 0) == 0)
 				{
 					ioreq->io_Command = KBD_ADDRESETHANDLER;
 					ioreq->io_Data    = ri;
@@ -561,8 +561,8 @@ static BOOL OpenDiskDevice(struct FileSysStartupMsg *startup, struct MsgPort **p
 		if(*request)
 		{
 			BCPLtoCString(name, (UBYTE *)BADDR(startup->fssm_Device));
-			*trackdisk = (strcmp(name, "trackdisk.device") == 0) || (strcmp(name, "diskspare.device") == 0);
-			*scsidevice = strcmp(name, "scsi.device") == 0;
+			*trackdisk = (strcmp((const char *)name, "trackdisk.device") == 0) || (strcmp((const char *)name, "diskspare.device") == 0);
+			*scsidevice = strcmp((const char *)name, "scsi.device") == 0;
 			if(OpenDevice(name, startup->fssm_Unit, (struct IORequest *)*request, startup->fssm_Flags) == 0)
 				return TRUE;
 			DeleteIORequest(*request);
@@ -584,12 +584,12 @@ static BOOL init_device_unit_sema(struct FileSysStartupMsg *startup, globaldata 
 	if (sema)
 	{
 		strcpy(sema->name, "PFS_");
-		BCPLtoCString(&sema->name[4], (UBYTE *)BADDR(startup->fssm_Device));
+		BCPLtoCString((STRPTR)&sema->name[4], (UBYTE *)BADDR(startup->fssm_Device));
 		strcat(sema->name, "/");
 		stcu_d(&sema->name[strlen(sema->name)], startup->fssm_Unit);
 
 		Forbid();
-		g->device_unit_lock_sema = FindSemaphore(sema->name);
+		g->device_unit_lock_sema = FindSemaphore((CONST_STRPTR)sema->name);
 		if (g->device_unit_lock_sema)
 		{
 			FreeVec(sema);
@@ -642,7 +642,7 @@ static BOOL OpenTimerDevice(struct MsgPort **port, struct timerequest **request,
 			CreateIORequest(*port, sizeof(struct timerequest));
 		if(*request)
 		{
-			if(!OpenDevice(TIMERNAME, unit, (struct IORequest *)*request, 0))
+			if(!OpenDevice((CONST_STRPTR)TIMERNAME, unit, (struct IORequest *)*request, 0))
 				return(TRUE);
 		}
 	}

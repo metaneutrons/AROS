@@ -281,7 +281,7 @@ void NewVolume (BOOL FORCE, globaldata *g)
 	newstate = GetCurrentRoot (&rootblock, g);
 
 	/* undo error enforced softprotect */
-	if ((g->softprotect == 1) && g->protectkey == ~0)
+	if ((g->softprotect == 1) && g->protectkey == ~0U)
 		g->softprotect = g->protectkey = 0;
 
 	/* Committing a removed dirty volume asks for it back. The root read
@@ -797,7 +797,7 @@ static VOID CreateInputEvent(BOOL inserted, globaldata *g)
 #endif
 		if (io)
 		{
-			if (!OpenDevice("input.device",0,(struct IORequest *)io,0))
+			if (!OpenDevice((CONST_STRPTR)"input.device",0,(struct IORequest *)io,0))
 			{
 			  struct InputEvent ie;
 
@@ -946,12 +946,12 @@ LONG ErrorMsg(CONST_STRPTR msg, APTR arg, globaldata *g)
 	char charbuffer[256], *b;
 
 	b = stpcpy(charbuffer, "Device ");
-	strncpy(b, &g->mountname[1], g->mountname[0]);
+	memcpy(b, &g->mountname[1], g->mountname[0]);
 	b += g->mountname[0];
 	b = stpcpy(b, ":\n");
-	b = stpcpy(b, msg);
+	b = stpcpy(b, (const char *)msg);
 
-	rv = (g->ErrorMsg)(charbuffer,arg,1,g);
+	rv = (g->ErrorMsg)((CONST_STRPTR)charbuffer,arg,1,g);
 	if (!g->softprotect) {
 		g->softprotect = 1;
 		g->protectkey = ~0;
@@ -969,7 +969,7 @@ LONG ErrorMsg(CONST_STRPTR msg, APTR arg, globaldata *g)
 */
 static const CONST_STRPTR gadgets[] =
 {
-	"OK", "RETRY|CANCEL"
+	(CONST_STRPTR)"OK", (CONST_STRPTR)"RETRY|CANCEL"
 };
 
 LONG _NormalErrorMsg(CONST_STRPTR melding, APTR arg, ULONG notargets, globaldata *g)
@@ -986,7 +986,7 @@ LONG _NormalErrorMsg(CONST_STRPTR melding, APTR arg, ULONG notargets, globaldata
 
 	req.es_StructSize   = sizeof(req);
 	req.es_Flags        = 0;
-	req.es_Title        = "PFS-III Error Requester";
+	req.es_Title        = (CONST_STRPTR)"PFS-III Error Requester";
 	req.es_TextFormat   = (STRPTR)melding;
 	req.es_GadgetFormat = (STRPTR)gadgets[notargets-1];
 	return EasyRequestArgs(NULL, &req, NULL, arg);
@@ -1214,7 +1214,7 @@ gotgeom:
 	if (g->scsidevice) {
 		struct Library *d;
 		Forbid();
-		d = (struct Library*)FindName(&SysBase->DeviceList, "scsi.device");
+		d = (struct Library*)FindName(&SysBase->DeviceList, (CONST_STRPTR)"scsi.device");
 		if (d && d->lib_Version >= 36 && d->lib_Version < 50) {
 			/* A600/A1200/A4000 ROM scsi.device ATA spec max transfer bug workaround */
 			g->maxtransfermax = LIMIT_MAXTRANSFER;

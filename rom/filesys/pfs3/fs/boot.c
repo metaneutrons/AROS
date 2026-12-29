@@ -239,9 +239,9 @@ void __saveds EntryPoint (struct ExecBase *SysBase)
 	g->g_SysBase = SysBase;
 
 	/* open libs */
-	IntuitionBase = (APTR)OpenLibrary ("intuition.library", MIN_LIB_VERSION);
-	DOSBase = (struct DosLibrary *)OpenLibrary ("dos.library", MIN_LIB_VERSION);
-	UtilityBase = OpenLibrary ("utility.library",0L);
+	IntuitionBase = (APTR)OpenLibrary ((CONST_STRPTR)"intuition.library", MIN_LIB_VERSION);
+	DOSBase = (struct DosLibrary *)OpenLibrary ((CONST_STRPTR)"dos.library", MIN_LIB_VERSION);
+	UtilityBase = OpenLibrary ((CONST_STRPTR)"utility.library",0L);
 	msgport = &((struct Process *)FindTask (NULL))->pr_MsgPort;
 
 	if (!IntuitionBase ||
@@ -513,7 +513,7 @@ void ReturnPacket (struct DosPacket *packet, struct MsgPort *sender, globaldata 
 {
   struct MsgPort *rec = packet->dp_Port;
 
-	packet->dp_Link->mn_Node.ln_Name = (UBYTE*)packet;
+	packet->dp_Link->mn_Node.ln_Name = (char *)packet;
 	packet->dp_Link->mn_Node.ln_Succ = NULL;
 	packet->dp_Link->mn_Node.ln_Pred = NULL;
 	packet->dp_Port = sender;
