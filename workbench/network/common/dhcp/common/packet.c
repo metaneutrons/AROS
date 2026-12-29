@@ -41,10 +41,7 @@
 
 /* Compute the easy part of the checksum on a range of bytes. */
 
-u_int32_t checksum (buf, nbytes, sum)
-	unsigned char *buf;
-	unsigned nbytes;
-	u_int32_t sum;
+u_int32_t checksum (unsigned char *buf, unsigned nbytes, u_int32_t sum)
 {
 	unsigned i;
 
@@ -80,8 +77,7 @@ u_int32_t checksum (buf, nbytes, sum)
 
 /* Finish computing the checksum, and then put it into network byte order. */
 
-u_int32_t wrapsum (sum)
-	u_int32_t sum;
+u_int32_t wrapsum (u_int32_t sum)
 {
 #ifdef DEBUG_CHECKSUM
 	log_debug ("wrapsum (%x)", sum);
