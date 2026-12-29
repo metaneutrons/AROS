@@ -1,5 +1,5 @@
 /*
-    Copyright © 2015-2016, The AROS Development	Team. All rights reserved.
+    Copyright © 2015-2026, The AROS Development	Team. All rights reserved.
     $Id$
 */
 
@@ -156,7 +156,9 @@ void ReadENVPrefs(Object *o, struct Animation_Data *animd)
     {
         STRPTR    prefsline      = var,
                   nextprefsline;
+#if DEBUG
         ULONG     linecount      = 1UL;
+#endif
 
         /* Be sure that "var" contains at least one break-char */
         strcat( AROS_CHAR_BUFFER(var), "\n" );
@@ -237,7 +239,9 @@ void ReadENVPrefs(Object *o, struct Animation_Data *animd)
                 }
             }
             prefsline = ++nextprefsline;
+#if DEBUG
             linecount++;
+#endif
         }
         FreeVec( var );
     }
