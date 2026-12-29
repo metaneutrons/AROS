@@ -1,7 +1,7 @@
 /*
     Copyright 2026, The AROS Development Team. All rights reserved.
 
-    NVK's two OpenCL C kernels (src/nouveau/vulkan/cl/*.cl), as NIR
+    NVK's two OpenCL C kernels (the .cl files in src/nouveau/vulkan/cl), as NIR
     builder code. Upstream compiles them with mesa_clc into SPIR-V and
     vtn_bindgen2 writes this header for them; neither tool exists on the
     build host, so the kernels are written out by hand with the same

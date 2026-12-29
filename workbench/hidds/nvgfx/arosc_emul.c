@@ -14,8 +14,6 @@ struct hackFILE
 
 typedef struct hackFILE FILE;
 
-static int __putc(int c, void *fh);
-
 FILE *__stdio_getstderr(void)
 {
     static struct hackFILE tmp;
