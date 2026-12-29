@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2001, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Write a big endian string to a streamhook
 */
@@ -49,11 +49,11 @@
 
 ******************************************************************************/
 {
-    struct BEIOM_Write wr = {BEIO_WRITE,};
+    struct BEIOM_Write wr = { BEIO_WRITE, 0 };
     do
     {
       wr.Data = *data;
-        if (CallHookA (hook, stream, &wr) == EOF)
+        if (CallHookA (hook, stream, &wr) == (IPTR)EOF)
             return FALSE;
     } while (*data ++);
 

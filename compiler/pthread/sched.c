@@ -143,7 +143,7 @@
     D(bug("%s()\n", __FUNCTION__));
 
     if (!KernelBase)
-        KernelBase = OpenResource("kernel.resource");
+        KernelBase = OpenResource((CONST_STRPTR)"kernel.resource");
     if (KernelBase)
         KrnSchedule();
 #endif
@@ -176,7 +176,7 @@
 
 *****************************************************************************/
 {
-    APTR KernelBase = OpenResource("kernel.resource");
+    APTR KernelBase = OpenResource((CONST_STRPTR)"kernel.resource");
 
     if (!KernelBase)
         return -1;

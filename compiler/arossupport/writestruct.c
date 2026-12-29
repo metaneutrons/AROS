@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2018, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Write a big endian structure to a streamhook
 */
@@ -229,7 +229,7 @@ struct WriteLevel
 
             while (count --)
             {
-                if (CallHookA (hook, stream, &wr) == EOF)
+                if (CallHookA (hook, stream, &wr) == (IPTR)EOF)
                     goto error;
             }
 
@@ -249,7 +249,7 @@ struct WriteLevel
 
             while (count --)
             {
-                if (CallHookA (hook, stream, &wr) == EOF)
+                if (CallHookA (hook, stream, &wr) == (IPTR)EOF)
                     goto error;
             }
 
@@ -265,7 +265,7 @@ struct WriteLevel
 
             while (count --)
             {
-                if (CallHookA (hook, stream, &wr) == EOF)
+                if (CallHookA (hook, stream, &wr) == (IPTR)EOF)
                     goto error;
             }
 

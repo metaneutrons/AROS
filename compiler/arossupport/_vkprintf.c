@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2022-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 2022-2026, The AROS Development Team. All rights reserved.
 
     Desc: Formats a message and makes sure the user will see it.
 */
@@ -85,7 +85,7 @@ static inline int _vkprintf_strlen(const char *c)
 int _vkprintf (const char * format, va_list args)
 {
 #if defined(FULL_SPECIFIERS)
-        const unsigned char *const __arossupport_char_decimalpoint = ".";
+        const unsigned char *const __arossupport_char_decimalpoint = (const unsigned char *)".";
 #endif
 
 #include "fmtprintf.c"

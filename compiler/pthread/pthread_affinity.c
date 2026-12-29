@@ -25,7 +25,7 @@
  */
 int _pthread_cpuset_to_mask(size_t setsize, const cpu_set_t *set, APTR *maskptr)
 {
-    APTR KernelBase = OpenResource("kernel.resource");
+    APTR KernelBase = OpenResource((CONST_STRPTR)"kernel.resource");
     unsigned int i, count, found = 0;
 #if defined(__AROSEXEC_SMP__)
     APTR mask = NULL;
@@ -77,7 +77,7 @@ int _pthread_cpuset_to_mask(size_t setsize, const cpu_set_t *set, APTR *maskptr)
  */
 int _pthread_task_to_cpuset(struct Task *task, size_t setsize, cpu_set_t *set)
 {
-    APTR KernelBase = OpenResource("kernel.resource");
+    APTR KernelBase = OpenResource((CONST_STRPTR)"kernel.resource");
     unsigned int i, count = KernelBase ? KrnGetCPUCount() : 1;
 
     if (!set || setsize < CPU_ALLOC_SIZE(count))
@@ -88,7 +88,7 @@ int _pthread_task_to_cpuset(struct Task *task, size_t setsize, cpu_set_t *set)
 #if defined(__AROSEXEC_SMP__)
     if (KernelBase && task)
     {
-        struct Library *TaskResBase = OpenResource("task.resource");
+        struct Library *TaskResBase = OpenResource((CONST_STRPTR)"task.resource");
         APTR mask;
 
         if (TaskResBase && (mask = KrnAllocCPUMask()))
@@ -126,7 +126,7 @@ void _pthread_free_affinity(APTR mask)
 {
     if (mask)
     {
-        APTR KernelBase = OpenResource("kernel.resource");
+        APTR KernelBase = OpenResource((CONST_STRPTR)"kernel.resource");
 
         KrnFreeCPUMask(mask);
     }
