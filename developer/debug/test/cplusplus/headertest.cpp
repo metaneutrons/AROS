@@ -1047,7 +1047,7 @@
 #include <hidd/ahci.h>
 // #include <hidd/ata.h>
 #include <hidd/bus.h>
-#include <hidd/compositor.h>
+#include <interface/Hidd_Compositor.h>
 #include <hidd/config.h>
 #include <hidd/gallium.h>
 #include <hidd/gfx.h>
