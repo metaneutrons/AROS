@@ -40,7 +40,8 @@ int p4_hosted_config_encode(const struct p4_hosted_init *init,
         P4_HOSTED_INIT_HAS_TEST_RAW_TP |
         P4_HOSTED_INIT_HAS_RX_QUEUE_SIZE |
         P4_HOSTED_INIT_HAS_TX_QUEUE_SIZE |
-        P4_HOSTED_INIT_HAS_EXTENDED_CAPABILITIES);
+        P4_HOSTED_INIT_HAS_EXTENDED_CAPABILITIES |
+        P4_HOSTED_INIT_HAS_FIRMWARE_VERSION);
     struct p4_hosted_frame frame;
     size_t encoded_size;
     unsigned checksum_enabled;
