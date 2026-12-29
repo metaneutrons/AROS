@@ -3,6 +3,8 @@
 
 #define NVIF_VERSION_LATEST                               0x0000000000000000ULL
 
+/* These private request headers are embedded in typed messages. The
+ * enclosing message supplies the payload immediately after each header. */
 struct nvif_ioctl_v0 {
 	__u8  version;
 #define NVIF_IOCTL_V0_NOP                                                  0x00
@@ -28,23 +30,24 @@ struct nvif_ioctl_v0 {
 	__u8  route;
 	__u64 token;
 	__u64 object;
-	__u8  data[];		/* ioctl data (below) */
 };
 
 struct nvif_ioctl_nop_v0 {
 	__u64 version;
 };
 
+struct nvif_ioctl_sclass_oclass_v0 {
+        __s32 oclass;
+        __s16 minver;
+        __s16 maxver;
+};
+
 struct nvif_ioctl_sclass_v0 {
 	/* nvif_ioctl ... */
-	__u8  version;
+        /* Preserve the alignment of the former flexible class array. */
+        _Alignas(struct nvif_ioctl_sclass_oclass_v0) __u8 version;
 	__u8  count;
 	__u8  pad02[6];
-	struct nvif_ioctl_sclass_oclass_v0 {
-		__s32 oclass;
-		__s16 minver;
-		__s16 maxver;
-	} oclass[];
 };
 
 struct nvif_ioctl_new_v0 {
@@ -56,7 +59,6 @@ struct nvif_ioctl_new_v0 {
 	__u64 object;
 	__u32 handle;
 	__s32 oclass;
-	__u8  data[];		/* class data (class.h) */
 };
 
 struct nvif_ioctl_del {
@@ -126,7 +128,6 @@ struct nvif_ioctl_mthd_v0 {
 	__u8  version;
 	__u8  method;
 	__u8  pad02[6];
-	__u8  data[];		/* method data (class.h) */
 };
 
 #endif

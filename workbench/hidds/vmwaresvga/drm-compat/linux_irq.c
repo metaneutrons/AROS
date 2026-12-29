@@ -83,7 +83,7 @@ int request_threaded_irq(unsigned int irq, irq_handler_t handler, irq_handler_t 
     entry->is.is_Node.ln_Type = NT_INTERRUPT;
     entry->is.is_Node.ln_Pri = 10;
     entry->is.is_Node.ln_Name = (char *)(name ? name : "vmwgfx");
-    entry->is.is_Code = (VOID_FUNC)irq_dispatcher;
+    entry->is.is_Code = AROS_INT_SERVER(irq_dispatcher);
     entry->is.is_Data = entry;
 
     printk(KERN_NOTICE "[vmwgfx] request_irq: %s on IRQ %u\n", name, irq);

@@ -55,7 +55,7 @@ static int drm_driver_ioctl(int fd, unsigned long index, void *data, unsigned lo
     if (index == DRM_NOUVEAU_NVIF)
         return nouveau_abi16_ioctl(drm_files[fd], data, size);
 
-    if (index >= drv->num_ioctls)
+    if (drv->num_ioctls <= 0 || index >= (unsigned long)drv->num_ioctls)
         return -EINVAL;
     desc = &drv->ioctls[index];
     if (!desc->func)

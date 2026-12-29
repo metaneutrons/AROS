@@ -27,7 +27,9 @@
 #ifdef __MORPHOS__
 extern const struct EmulLibEntry cxIHandler_Gate;
 #else
-extern struct InputEvent *cxIHandler();
+extern AROS_UFP2(struct InputEvent *, cxIHandler,
+    AROS_UFPA(struct InputEvent *, events, A0),
+    AROS_UFPA(struct CommoditiesBase *, CxBase, A1));
 #endif
 
 
@@ -188,7 +190,10 @@ BOOL SetupIHandler(struct CommoditiesBase *CxBase)
     
     //  kprintf("CxBroker: Opened input.device.\n");
     
-    CxBase->cx_Interrupt.is_Code = (VOID (*)())AROS_ASMSYMNAME(cxIHandler);
+    {
+        struct InputEvent *(*entry)(struct InputEvent *, struct CommoditiesBase *) = AROS_ASMSYMNAME(cxIHandler);
+        CxBase->cx_Interrupt.is_Code = (void (*)(void))entry;
+    }
     CxBase->cx_Interrupt.is_Data = CxBase;
     CxBase->cx_Interrupt.is_Node.ln_Pri = 53;
     CxBase->cx_Interrupt.is_Node.ln_Name = CxBase->cx_Lib.lib_Node.ln_Name;

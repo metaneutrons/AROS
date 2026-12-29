@@ -79,7 +79,7 @@ dma_fence_array_enable_signaling(struct dma_fence *fence)
 	if (array == NULL)
 		return (false);
 
-	for (i = 0; i < array->num_fences; i++) {
+	for (i = 0; (unsigned)i < array->num_fences; i++) {
 		cb[i].array = array;
 		dma_fence_get(&array->base);
 		if (dma_fence_add_callback(array->fences[i], &cb[i].cb,
@@ -115,7 +115,7 @@ dma_fence_array_release(struct dma_fence *fence)
 	if (array == NULL)
 		return;
 
-	for (i = 0; i < array->num_fences; i++)
+	for (i = 0; (unsigned)i < array->num_fences; i++)
 		dma_fence_put(array->fences[i]);
 
 	kfree(array->fences);
@@ -163,7 +163,7 @@ dma_fence_array_set_deadline(struct dma_fence *fence, ktime_t deadline)
 	int i;
 
 	array = to_dma_fence_array(fence);
-	for (i = 0; i < array->num_fences; i++)
+	for (i = 0; (unsigned)i < array->num_fences; i++)
 		dma_fence_set_deadline(array->fences[i], deadline);
 }
 

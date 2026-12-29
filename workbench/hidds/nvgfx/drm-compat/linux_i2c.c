@@ -37,7 +37,7 @@ static int i2c_writeread(struct i2c_adapter *adap, struct i2c_msg *msgs)
 
     D(bug("i2c_transfer - WriteRead Call\n"));
 
-    OOP_Object *obj = OOP_NewObject(NULL, CLID_Hidd_I2CDevice, attrs);
+    OOP_Object *obj = OOP_NewObject(NULL, (CONST_STRPTR)CLID_Hidd_I2CDevice, attrs);
 
     msg.mID = OOP_GetMethodID((STRPTR)IID_Hidd_I2CDevice, moHidd_I2CDevice_WriteRead);
     msg.readBuffer = msgs[1].buf;
@@ -71,7 +71,7 @@ static int i2c_write(struct i2c_adapter *adap, struct i2c_msg *msgs)
 
     D(bug("i2c_transfer - Write Call\n"));
 
-    OOP_Object *obj = OOP_NewObject(NULL, CLID_Hidd_I2CDevice, attrs);
+    OOP_Object *obj = OOP_NewObject(NULL, (CONST_STRPTR)CLID_Hidd_I2CDevice, attrs);
 
     msg.mID = OOP_GetMethodID((STRPTR)IID_Hidd_I2CDevice, moHidd_I2CDevice_Write);
     msg.writeBuffer = msgs[0].buf;
@@ -234,7 +234,7 @@ int i2c_bit_add_bus(struct i2c_adapter *adap)
         { TAG_DONE, 0UL }
     };
 
-    adap->i2cdriver = (IPTR)OOP_NewObject(NULL, CLID_Hidd_I2C_NVGfx, i2c_attrs);
+    adap->i2cdriver = (IPTR)OOP_NewObject(NULL, (CONST_STRPTR)CLID_Hidd_I2C_NVGfx, i2c_attrs);
     if (adap->i2cdriver == (IPTR)0)
     {
         bug("Failed to create CLID_Hidd_I2C_NVGfx object\n");

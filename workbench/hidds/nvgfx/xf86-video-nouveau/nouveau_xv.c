@@ -2388,7 +2388,7 @@ NVXVComputeBicubicFilter(struct nouveau_bo *bo, unsigned offset, unsigned size)
 	int8_t *t = (int8_t *)(bo->map + offset);
 	int i;
 
-	for(i = 0; i < size; i++) {
+	for(i = 0; (unsigned)i < size; i++) {
 		float  x = (i + 0.5) / size;
 		float w0 = filter_func(x+1.0);
 		float w1 = filter_func(x);

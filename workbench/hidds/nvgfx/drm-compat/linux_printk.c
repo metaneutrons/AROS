@@ -393,27 +393,27 @@ static void nlog_append(const char *s, size_t n)
 static void nlog_rotate(const char *cur)
 {
     char prev[160];
-    BPTR lock = Lock(cur, SHARED_LOCK);
+    BPTR lock = Lock((CONST_STRPTR)cur, SHARED_LOCK);
 
     if (!lock)
         return;
     UnLock(lock);
     snprintf(prev, sizeof(prev), "%s.1", cur);
-    DeleteFile(prev);
-    if (!Rename(cur, prev))
+    DeleteFile((CONST_STRPTR)prev);
+    if (!Rename((CONST_STRPTR)cur, (CONST_STRPTR)prev))
     {
         /*
          * Some handlers refuse the rename (FAT reports "write protected"):
          * copy instead, or the last boot's log, the one that says why it
          * hung, is lost to the new one.
          */
-        BPTR in = Open(cur, MODE_OLDFILE), out;
+        BPTR in = Open((CONST_STRPTR)cur, MODE_OLDFILE), out;
         char *buf;
         LONG n;
 
         if (!in)
             return;
-        out = Open(prev, MODE_NEWFILE);
+        out = Open((CONST_STRPTR)prev, MODE_NEWFILE);
         buf = AllocMem(16384, MEMF_ANY);
         if (out && buf)
             while ((n = Read(in, buf, 16384)) > 0)
@@ -440,9 +440,9 @@ static void nlog_flusher(void)
         return;
     nlog.flusher = self;
 
-    if (GetVar("NOUVEAU_LOGFILE", name, sizeof(name), GVF_GLOBAL_ONLY) <= 0)
+    if (GetVar((CONST_STRPTR)"NOUVEAU_LOGFILE", (STRPTR)name, sizeof(name), GVF_GLOBAL_ONLY) <= 0)
         name[0] = '\0';
-    if (GetVar("NOUVEAU_SERIAL", var, sizeof(var), GVF_GLOBAL_ONLY) > 0 && var[0] == 'a')
+    if (GetVar((CONST_STRPTR)"NOUVEAU_SERIAL", (STRPTR)var, sizeof(var), GVF_GLOBAL_ONLY) > 0 && var[0] == 'a')
         nlog.serial_all = TRUE;
 
     if (!strcmp(name, "off"))
@@ -475,19 +475,19 @@ static void nlog_flusher(void)
         {
             strcpy(name, "SYS:nouveau.log");
             nlog_rotate(name);
-            fh = Open(name, MODE_NEWFILE);
+            fh = Open((CONST_STRPTR)name, MODE_NEWFILE);
             if (!fh)
             {
                 strcpy(name, "T:nouveau.log");
                 nlog_rotate(name);
-                fh = Open(name, MODE_NEWFILE);
+                fh = Open((CONST_STRPTR)name, MODE_NEWFILE);
             }
         }
         else
         {
             if (!created)
                 nlog_rotate(name);
-            fh = Open(name, created ? MODE_READWRITE : MODE_NEWFILE);
+            fh = Open((CONST_STRPTR)name, created ? MODE_READWRITE : MODE_NEWFILE);
         }
         if (!fh)
         {
@@ -504,7 +504,7 @@ static void nlog_flusher(void)
         {
             char full[160];
 
-            if (!NameFromFH(fh, full, sizeof(full)))
+            if (!NameFromFH(fh, (STRPTR)full, sizeof(full)))
                 strcpy(full, "?");
             bug("[nouveau] logging to %s (%s)\n", name, full);
             created = TRUE;

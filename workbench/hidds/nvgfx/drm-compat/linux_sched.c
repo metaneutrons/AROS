@@ -697,7 +697,7 @@ void nouveau_freezedump_start(void)
     if (nouveau_freezedump_secs <= 0)
         return;
     if (!TaskResBase)
-        TaskResBase = OpenResource("task.resource");
+        TaskResBase = OpenResource((CONST_STRPTR)"task.resource");
     if (!TaskResBase)
     {
         bug("[freeze] task.resource not available: dump disabled\n");

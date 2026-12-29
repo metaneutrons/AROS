@@ -26,7 +26,7 @@ static OOP_Object *pciOwnedDev      = NULL;
    reprogramming a card that is already being driven. */
 #define DRM_AROS_PCI_OWNER          "nvgfx.hidd"
 
-AROS_UFH3(void, Enumerator,
+AROS_UFH3(IPTR, Enumerator,
     AROS_UFHA(struct Hook *, hook, A0),
     AROS_UFHA(OOP_Object *, pciDevice, A2),
     AROS_UFHA(APTR, message, A1))
@@ -46,7 +46,7 @@ AROS_UFH3(void, Enumerator,
     if (*ppdev != NULL)
     {
         D(bug("Device already found\n"));
-        return;
+        return 0;
     }
 
     /* Check interrupt line. If it is not set, just skip the device */
@@ -54,7 +54,7 @@ AROS_UFH3(void, Enumerator,
     if ((INTLine == 0) || (INTLine >= 255))
     {
         bug("INT line is not set. Skipping device.\n");
-        return;
+        return 0;
     }
 
     /* Get the Device's ProductID */
@@ -85,15 +85,15 @@ AROS_UFH3(void, Enumerator,
 
     pdev = kzalloc(sizeof(struct pci_dev), GFP_KERNEL);
     if (!pdev)
-        return;
+        return 0;
 
     /* Claim the card before touching it - the attributes set below enable
        bus mastering, which must not happen on hardware another driver owns */
-    if (HIDD_PCIDevice_Obtain(pciDevice, DRM_AROS_PCI_OWNER) != NULL)
+    if (HIDD_PCIDevice_Obtain(pciDevice, (CONST_STRPTR)DRM_AROS_PCI_OWNER) != NULL)
     {
         D(bug("[" DRM_AROS_PCI_OWNER "] display controller already owned\n"));
         kfree(pdev);
-        return;
+        return 0;
     }
     pciOwnedDev = pciDevice;
 
@@ -133,7 +133,7 @@ AROS_UFH3(void, Enumerator,
 
     (*ppdev) = pdev;
 
-    return;
+    return 0;
 
     AROS_USERFUNC_EXIT
 }
@@ -146,8 +146,8 @@ static struct pci_dev *drm_aros_pci_find_card()
     {
         struct Hook FindHook =
         {
-            h_Entry:    (IPTR (*)())Enumerator,
-            h_Data:     &_return,
+            .h_Entry =    (IPTR (*)())Enumerator,
+            .h_Data =     &_return,
         };
 
         struct TagItem Requirements[] =
@@ -161,9 +161,9 @@ static struct pci_dev *drm_aros_pci_find_card()
     
         struct pHidd_PCI_EnumDevices enummsg =
         {
-            mID:        OOP_GetMethodID(IID_Hidd_PCI, moHidd_PCI_EnumDevices),
-            callback:   &FindHook,
-            requirements:   (struct TagItem*)&Requirements,
+            .mID =        OOP_GetMethodID((CONST_STRPTR)IID_Hidd_PCI, moHidd_PCI_EnumDevices),
+            .callback =   &FindHook,
+            .requirements =   (struct TagItem*)&Requirements,
         }, *msg = &enummsg;
         D(bug("Calling search Hook\n"));
         OOP_DoMethod(pciBus, (OOP_Msg)msg);
@@ -199,12 +199,12 @@ struct pci_dev *drm_aros_pci_find_supported_video_card()
 
 LONG drm_aros_pci_init()
 {
-    HiddPCIDeviceAttrBase = OOP_ObtainAttrBase(IID_Hidd_PCIDevice);
-    HiddPCIDriverAttrBase = OOP_ObtainAttrBase(IID_Hidd_PCIDriver);
+    HiddPCIDeviceAttrBase = OOP_ObtainAttrBase((CONST_STRPTR)IID_Hidd_PCIDevice);
+    HiddPCIDriverAttrBase = OOP_ObtainAttrBase((CONST_STRPTR)IID_Hidd_PCIDriver);
 
     if (!pciBus)
     {
-        pciBus = OOP_NewObject(NULL, CLID_Hidd_PCI, NULL);
+        pciBus = OOP_NewObject(NULL, (CONST_STRPTR)CLID_Hidd_PCI, NULL);
         if (!pciBus) return -1;
     }
     
@@ -231,12 +231,12 @@ VOID drm_aros_pci_shutdown()
     
     if (HiddPCIDeviceAttrBase != 0)
     {
-        OOP_ReleaseAttrBase(IID_Hidd_PCIDevice);
+        OOP_ReleaseAttrBase((CONST_STRPTR)IID_Hidd_PCIDevice);
         HiddPCIDeviceAttrBase = 0;
     }
     if (HiddPCIDriverAttrBase != 0)
     {
-        OOP_ReleaseAttrBase(IID_Hidd_PCIDriver);
+        OOP_ReleaseAttrBase((CONST_STRPTR)IID_Hidd_PCIDriver);
         HiddPCIDriverAttrBase = 0;
     }
 }
