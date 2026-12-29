@@ -1,0 +1,7 @@
+; Bluetooth through the ESP32-C6.  BTStackLoader restores the saved
+; controller and the paired devices; AddBTHardware adds the board's
+; controller on the first boot and finds it present afterwards.
+FailAt 21
+C:AddBTClasses QUIET
+C:BTStackLoader >NIL:
+C:AddBTHardware DEVS:Bluetooth/esphostedbthci.device QUIET
