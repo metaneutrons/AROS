@@ -44,8 +44,10 @@ extern omapi_array_t *trace_listeners;
 #endif
 static isc_result_t omapi_connection_connect_internal (omapi_object_t *);
 
+#if !defined(__AROS__)
 static isc_result_t ctring_from_attribute(omapi_object_t *obj, char *attr_name,
                                           char **cstr);
+#endif
 
 OMAPI_OBJECT_ALLOC (omapi_connection,
 		    omapi_connection_object_t, omapi_type_connection)
@@ -765,6 +767,7 @@ isc_result_t omapi_connection_reaper (omapi_object_t *h)
 	return ISC_R_SUCCESS;
 }
 
+#if !defined(__AROS__)
 static isc_result_t make_dst_key (dst_key_t **dst_key, omapi_object_t *a) {
 	omapi_value_t *key = 0;
 	char *name_str = 0;
@@ -804,6 +807,7 @@ static isc_result_t make_dst_key (dst_key_t **dst_key, omapi_object_t *a) {
 
 	return status;
 }
+#endif
 
 isc_result_t omapi_connection_sign_data (int mode,
 					 dst_key_t *key,
@@ -903,7 +907,9 @@ isc_result_t omapi_connection_set_value (omapi_object_t *h,
 					 omapi_typed_data_t *value)
 {
 	omapi_connection_object_t *c;
+#if !defined(__AROS__)
 	isc_result_t status;
+#endif
 
 	if (h -> type != omapi_type_connection)
 		return DHCP_R_INVALIDARG;
@@ -986,7 +992,9 @@ isc_result_t omapi_connection_get_value (omapi_object_t *h,
 	omapi_connection_object_t *c;
 	omapi_typed_data_t *td = (omapi_typed_data_t *)0;
 	isc_result_t status;
+#if !defined(__AROS__)
 	unsigned int sigsize;
+#endif
 
 	if (h -> type != omapi_type_connection)
 		return DHCP_R_INVALIDARG;
@@ -1112,6 +1120,7 @@ isc_result_t omapi_connection_stuff_values (omapi_object_t *c,
 	return ISC_R_SUCCESS;
 }
 
+#if !defined(__AROS__)
 /* @brief Fetches the value of an attribute in an object as an allocated
  * C string
  *
@@ -1158,3 +1167,4 @@ static isc_result_t ctring_from_attribute(omapi_object_t *obj, char *attr_name,
 
 	return (status);
 }
+#endif
