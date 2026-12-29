@@ -47,16 +47,10 @@ static Object *PCIDevWindow__OM_NEW(Class *cl, Object *self, struct opSet *msg)
         NULL
     };
 
-    IPTR name;
-    OOP_Object *display_obj =
-        (OOP_Object *)GetTagData(MUIA_PropertyWin_Object, 0, msg->ops_AttrList);
-
-//    OOP_GetAttr(display_obj, aHidd_Name, &name);
-
     self = (Object *) DoSuperNewTags
     (
         cl, self, NULL,
-        MUIA_Window_Title, (IPTR)name,
+        MUIA_Window_Title, PCIWindowTitle(msg->ops_AttrList, "PCI device"),
         MUIA_Window_ID, MAKE_ID('P', 'C', 'I', 'D'),
         WindowContents, (IPTR)(RegisterObject,
             MUIA_Register_Titles, (IPTR) pagetitles,
