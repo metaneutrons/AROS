@@ -158,7 +158,8 @@ AROS_LH1(struct group *, getgrnam,
     }
 
     ObtainSemaphore(&UserGroupBase->ni_lock);
-    if (nreq = ug_OpenUnit((struct Library *)UserGroupBase, NETINFO_GROUP_UNIT)) {
+    nreq = ug_OpenUnit((struct Library *)UserGroupBase, NETINFO_GROUP_UNIT);
+    if (nreq != NULL) {
         ((struct NetInfoGroup *)nreq->io_Data)->gr_name = (UBYTE *)name;
         nreq->io_Command = NI_GETBYNAME;
         D(bug("[UserGroup] %s: sending NI_GETBYNAME to netinfo.device/%d...\n", __func__, NETINFO_GROUP_UNIT));
@@ -193,7 +194,8 @@ AROS_LH1(struct group *, getgrgid,
     D(bug("[UserGroup] %s()\n", __func__));
 
     ObtainSemaphore(&UserGroupBase->ni_lock);
-    if (nreq = ug_OpenUnit((struct Library *)UserGroupBase, NETINFO_GROUP_UNIT)) {
+    nreq = ug_OpenUnit((struct Library *)UserGroupBase, NETINFO_GROUP_UNIT);
+    if (nreq != NULL) {
         ((struct NetInfoGroup *)nreq->io_Data)->gr_gid = gid;
         nreq->io_Command = NI_GETBYID;
         D(bug("[UserGroup] %s: sending NI_GETBYID to netinfo.device/%d...\n", __func__, NETINFO_GROUP_UNIT));
@@ -228,7 +230,8 @@ AROS_LH0(void, setgrent,
 
     ObtainSemaphore(&UserGroupBase->ni_lock);
 
-    if (nreq = ug_OpenUnit((struct Library *)UserGroupBase, NETINFO_GROUP_UNIT)) {
+    nreq = ug_OpenUnit((struct Library *)UserGroupBase, NETINFO_GROUP_UNIT);
+    if (nreq != NULL) {
         nreq->io_Command = CMD_RESET;
         D(bug("[UserGroup] %s: sending CMD_RESET to netinfo.device/%d...\n", __func__, NETINFO_GROUP_UNIT));
         ug_DoIO(nreq);
@@ -254,7 +257,8 @@ AROS_LH0(struct group *, getgrent,
     D(bug("[UserGroup] %s()\n", __func__));
 
     ObtainSemaphore(&UserGroupBase->ni_lock);
-    if (nreq = ug_OpenUnit((struct Library *)UserGroupBase, NETINFO_GROUP_UNIT)) {
+    nreq = ug_OpenUnit((struct Library *)UserGroupBase, NETINFO_GROUP_UNIT);
+    if (nreq != NULL) {
         /* do setgrent() if necessary */
         if (!UserGroupBase->setent_done) {
             nreq->io_Command = CMD_RESET;
