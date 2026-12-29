@@ -65,10 +65,16 @@ int lpe_fw_wait_ready(struct LPe32002Unit *unit)
         status = LPE_REG_READ32(unit->lpeu_bar0, SLI4_SLIPORT_STATUS);
 
         if (status & SLI4_STATUS_ERR) {
+#if DEBUG
             ULONG err1 = LPE_REG_READ32(unit->lpeu_bar0, SLI4_SLIPORT_ERROR1);
             ULONG err2 = LPE_REG_READ32(unit->lpeu_bar0, SLI4_SLIPORT_ERROR2);
             D(bug("[%s] %s: Firmware error! status=%08lx err1=%08lx err2=%08lx\n",
                 unit->lpeu_name, __func__, status, err1, err2));
+#else
+            /* The firmware error registers must still be read in order. */
+            (void)LPE_REG_READ32(unit->lpeu_bar0, SLI4_SLIPORT_ERROR1);
+            (void)LPE_REG_READ32(unit->lpeu_bar0, SLI4_SLIPORT_ERROR2);
+#endif
             return -1;
         }
 
