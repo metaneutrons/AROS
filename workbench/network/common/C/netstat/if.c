@@ -69,15 +69,12 @@
 #define	NO	0
 
 static void sidewaysintpr __P((u_int, u_long));
-static void catchalarm __P((int));
 
 /*
  * Print a description of the network interfaces.
  */
 void
-intpr(interval, ifnetaddr)
-	int interval;
-	u_long ifnetaddr;
+intpr(int interval, u_long ifnetaddr)
 {
 	struct ifnet ifnet;
 	union {
@@ -259,7 +256,6 @@ struct	iftot {
 	u_int	ift_ob;			/* output bytes */
 } iftot[MAXIF];
 
-u_char	signalled;			/* set if alarm goes off "early" */
 
 struct MsgPort *timerport;
 struct timerequest *timerio;
@@ -284,9 +280,7 @@ void CleanupExit(int rc)
  * First line printed at top of screen is always cumulative.
  */
 static void
-sidewaysintpr(interval, off)
-	unsigned interval;
-	u_long off;
+sidewaysintpr(unsigned interval, u_long off)
 {
 	struct ifnet ifnet;
 	u_long firstifnet;
@@ -466,15 +460,4 @@ loop:
 		goto banner;
 	goto loop;
 	/*NOTREACHED*/
-}
-
-/*
- * Called if an interval expires before sidewaysintpr has completed a loop.
- * Sets a flag to not wait for the alarm.
- */
-static void
-catchalarm(signo)
-	int signo;
-{
-	signalled = YES;
 }

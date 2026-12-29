@@ -306,9 +306,7 @@ kvm_t *kvmd;
 ******************************************************************************/
 
 int
-main(argc, argv)
-	int argc;
-	char *argv[];
+main(int argc, char *argv[])
 {
 	extern char *optarg;
 	extern int optind;
@@ -318,7 +316,6 @@ main(argc, argv)
 	int ch;
 	char *nlistf = NULL, *memf = NULL;
 	char buf[_POSIX2_LINE_MAX];
-	char buf2[_POSIX2_LINE_MAX];
 
 	if (cp = rindex(argv[0], '/'))
 		prog = cp + 1;
@@ -528,9 +525,7 @@ main(argc, argv)
  * is not in the namelist, ignore this one.
  */
 static void
-printproto(tp, name)
-	register struct protox *tp;
-	char *name;
+printproto(register struct protox *tp, char *name)
 {
 	void (*pr)(u_long, char *);
 	u_long off;
@@ -550,10 +545,7 @@ printproto(tp, name)
  * Read kernel memory, return 0 on success.
  */
 int
-kread(addr, buf, size)
-	u_long addr;
-	char *buf;
-	int size;
+kread(u_long addr, char *buf, int size)
 {
 
 	if (kvm_read(kvmd, addr, buf, size) != size) {
@@ -565,16 +557,14 @@ kread(addr, buf, size)
 
 /* Return the plural suffix for a count other than one. */
 char *
-plural(n)
-	int n;
+plural(int n)
 {
 	return (n != 1 ? "s" : "");
 }
 
 /* Return the "es" suffix for a count other than one. */
 char *
-plurales(n)
-	int n;
+plurales(int n)
 {
 	return (n != 1 ? "es" : "");
 }
@@ -583,8 +573,7 @@ plurales(n)
  * Find the protox for the given "well-known" name.
  */
 static struct protox *
-knownname(name)
-	char *name;
+knownname(char *name)
 {
 	struct protox **tpp, *tp;
 
@@ -599,8 +588,7 @@ knownname(name)
  * Find the protox corresponding to name.
  */
 static struct protox *
-name2protox(name)
-	char *name;
+name2protox(char *name)
 {
 	struct protox *tp;
 	char **alias;			/* alias from p->aliases */
