@@ -882,6 +882,8 @@ void __exit_fd(struct PosixCIntBase *PosixCBase)
     if (__fd_owner(PosixCBase) != PosixCBase)
         return;
 
+    PosixCBase->flags |= EXIT_FD;
+
     i = FD_SLOTS(PosixCBase);
     while (i)
     {
