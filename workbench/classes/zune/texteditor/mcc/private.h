@@ -27,6 +27,7 @@
 #include <libraries/iffparse.h>
 #include <proto/exec.h>
 #include <proto/intuition.h>
+#include <aros/text.h>
 
 #include <libraries/mui.h>
 #include "muiextra.h"

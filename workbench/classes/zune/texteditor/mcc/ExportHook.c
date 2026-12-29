@@ -38,11 +38,11 @@ struct Buffer
 };
 
 /// ExportHookFunc()
-HOOKPROTONO(ExportHookFunc, STRPTR, struct ExportMessage *emsg)
+HOOKPROTONO(ExportHookFunc, IPTR, struct ExportMessage *emsg)
 {
   struct Buffer *buf = emsg->UserData;
   struct InstData *data = emsg->data;
-  STRPTR result = NULL;
+  IPTR result = 0;
 
   ENTER();
 
@@ -157,11 +157,11 @@ HOOKPROTONO(ExportHookFunc, STRPTR, struct ExportMessage *emsg)
       if(emsg->Separator != LNSF_None)
       {
         if(hookType == MUIV_TextEditor_ExportHook_Plain)
-          snprintf(buf->pointer, buf->size-(buf->pointer-buf->buffer), "\033[s:%d]", emsg->Separator);
+          snprintf(AROS_CHAR_BUFFER(buf->pointer), buf->size-(buf->pointer-buf->buffer), "\033[s:%d]", emsg->Separator);
         else
-          strlcpy(buf->pointer, isFlagSet(emsg->Separator, LNSF_Thick) ? "<tsb>" : "<sb>", buf->size-(buf->pointer-buf->buffer));
+          strlcpy(AROS_CHAR_BUFFER(buf->pointer), isFlagSet(emsg->Separator, LNSF_Thick) ? "<tsb>" : "<sb>", buf->size-(buf->pointer-buf->buffer));
 
-        buf->pointer += strlen(buf->pointer);
+        buf->pointer += strlen(AROS_CSTR(buf->pointer));
       }
 
       // define some start values.
@@ -272,8 +272,8 @@ HOOKPROTONO(ExportHookFunc, STRPTR, struct ExportMessage *emsg)
               if(isColorChange == TRUE)
               {
                 D(DBF_EXPORT, "exporting color %ld of column %ld", style, pos+1);
-                snprintf(buf->pointer, buf->size-(buf->pointer-buf->buffer), "\033p[%d]", style);
-                buf->pointer += strlen(buf->pointer);
+                snprintf(AROS_CHAR_BUFFER(buf->pointer), buf->size-(buf->pointer-buf->buffer), "\033p[%d]", style);
+                buf->pointer += strlen(AROS_CSTR(buf->pointer));
               }
               else
               {
@@ -397,13 +397,13 @@ HOOKPROTONO(ExportHookFunc, STRPTR, struct ExportMessage *emsg)
     if(emsg->Last == TRUE)
     {
       // free the temporary struct after we processed the last line
-      result = buf->buffer;
+      result = (IPTR)buf->buffer;
       FreeVec(buf);
     }
     else
     {
       // return the temporary struct for the next call
-      result = (STRPTR)buf;
+      result = (IPTR)buf;
     }
   }
   else

@@ -47,7 +47,7 @@
 
 #include "Debug.h"
 
-HOOKPROTONH(ListDisplayFunc, void, char **array, struct te_key *entry)
+HOOKPROTONH(ListDisplayFunc, IPTR, const char **array, struct te_key *entry)
 {
   static char buffer[256];
   struct KeyAction ka;
@@ -70,21 +70,22 @@ HOOKPROTONH(ListDisplayFunc, void, char **array, struct te_key *entry)
     KeyToString(buffer, sizeof(buffer), &ka);
 
     *array++ = buffer;
-    *array++ = (STRPTR)"=";
-    *array = (STRPTR)FunctionName(entry->act);
+    *array++ = "=";
+    *array = FunctionName(entry->act);
   }
   else
   {
-    *array++ = (STRPTR)tr(MSG_LVLabel_Key);
-    *array++ = (STRPTR)"";
-    *array   = (STRPTR)tr(MSG_LVLabel_Action);
+    *array++ = tr(MSG_LVLabel_Key);
+    *array++ = "";
+    *array   = tr(MSG_LVLabel_Action);
   }
 
   LEAVE();
+  return 0;
 }
 MakeStaticHook(ListDisplayHook, ListDisplayFunc);
 
-HOOKPROTONH(ListConstructFunc, APTR, APTR pool, struct te_key *entry)
+HOOKPROTONH(ListConstructFunc, IPTR, APTR pool, struct te_key *entry)
 {
   struct te_key *newplace;
   ENTER();
@@ -96,27 +97,29 @@ HOOKPROTONH(ListConstructFunc, APTR, APTR pool, struct te_key *entry)
   }
 
   RETURN(newplace);
-  return(newplace);
+  return((IPTR)newplace);
 }
 MakeStaticHook(ListConstructHook, ListConstructFunc);
 
-HOOKPROTONH(ListDestructFunc, void, APTR pool, struct te_key *entry)
+HOOKPROTONH(ListDestructFunc, IPTR, APTR pool, struct te_key *entry)
 {
   ENTER();
   FreePooled(pool, entry, sizeof(struct te_key));
   LEAVE();
+  return 0;
 }
 MakeStaticHook(ListDestructHook, ListDestructFunc);
 
-HOOKPROTONH(Popstring_WindowCode, void, Object *pop, Object *win)
+HOOKPROTONH(Popstring_WindowCode, IPTR, Object *pop, Object *win)
 {
   ENTER();
   set(win, MUIA_Window_DefaultObject, pop);
   LEAVE();
+  return 0;
 }
 MakeStaticHook(Popstring_WindowHook, Popstring_WindowCode);
 
-HOOKPROTONH(Popstring_OpenCode, BOOL, Object *pop, Object *text)
+HOOKPROTONH(Popstring_OpenCode, IPTR, Object *pop, Object *text)
 {
   LONG active;
   ENTER();
@@ -129,7 +132,7 @@ HOOKPROTONH(Popstring_OpenCode, BOOL, Object *pop, Object *text)
 }
 MakeStaticHook(Popstring_OpenHook, Popstring_OpenCode);
 
-HOOKPROTONH(Popstring_CloseCode, void, Object *pop, Object *text)
+HOOKPROTONH(Popstring_CloseCode, IPTR, Object *pop, Object *text)
 {
   LONG active;
   ENTER();
@@ -138,10 +141,11 @@ HOOKPROTONH(Popstring_CloseCode, void, Object *pop, Object *text)
   set(text, MUIA_UserData, active);
 
   LEAVE();
+  return 0;
 }
 MakeStaticHook(Popstring_CloseHook, Popstring_CloseCode);
 
-HOOKPROTONHNO(SetDefaultKeysCode, void, APTR **array)
+HOOKPROTONHNO(SetDefaultKeysCode, IPTR, APTR **array)
 {
   Object *keylist = (Object *)*array;
   struct te_key *key = (struct te_key *)default_keybindings;
@@ -163,10 +167,11 @@ HOOKPROTONHNO(SetDefaultKeysCode, void, APTR **array)
   set(keylist, MUIA_List_Quiet, FALSE);
 
   LEAVE();
+  return 0;
 }
 MakeStaticHook(SetDefaultKeysHook, SetDefaultKeysCode);
 
-HOOKPROTONHNO(InsertCode, void, APTR **array)
+HOOKPROTONHNO(InsertCode, IPTR, APTR **array)
 {
   static const struct te_key constentry = {76, 0, 0};
   Object *keylist = (Object *)*array++;
@@ -185,10 +190,11 @@ HOOKPROTONHNO(InsertCode, void, APTR **array)
   set(keylist, MUIA_List_Active, entry);
 
   LEAVE();
+  return 0;
 }
 MakeStaticHook(InsertHook, InsertCode);
 
-HOOKPROTONHNO(SelectCode, void, APTR **array)
+HOOKPROTONHNO(SelectCode, IPTR, APTR **array)
 {
   struct InstData_MCP *data = (struct InstData_MCP *)*array++;
   Object *keylist = (Object *)*array++;
@@ -223,10 +229,11 @@ HOOKPROTONHNO(SelectCode, void, APTR **array)
   }
 
   LEAVE();
+  return 0;
 }
 MakeStaticHook(SelectHook, SelectCode);
 
-HOOKPROTONHNO(UpdateCode, void, APTR **array)
+HOOKPROTONHNO(UpdateCode, IPTR, APTR **array)
 {
   struct InstData_MCP *data = (struct InstData_MCP *)*array++;
   Object *keylist = (Object *)*array++;
@@ -274,6 +281,7 @@ HOOKPROTONHNO(UpdateCode, void, APTR **array)
   }
 
   LEAVE();
+  return 0;
 }
 MakeStaticHook(UpdateHook, UpdateCode);
 

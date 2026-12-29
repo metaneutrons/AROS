@@ -82,7 +82,7 @@ BOOL ImportText(struct InstData *data, const char *contents, struct Hook *import
             // if the line has nor predecessor it was obviously the first line
             // so we prepare a "fake" line_node to let the textEditor clear our
             // text
-            if(Init_LineNode(data, line, "\n") == TRUE)
+            if(Init_LineNode(data, line, AROS_CONST_STRPTR("\n")) == TRUE)
               AddLine(lines, line);
             else
               FreeVecPooled(data->mypool, line);

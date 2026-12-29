@@ -202,9 +202,9 @@ static BOOL ContainsText(const char *str, const char stopchar)
        TE.mcc object used
 
 *************************************************************************/
-HOOKPROTONHNO(PlainImportHookFunc, STRPTR, struct ImportMessage *msg)
+HOOKPROTONHNO(PlainImportHookFunc, IPTR, struct ImportMessage *msg)
 {
-  STRPTR result = NULL;
+  IPTR result = 0;
   const char *eol;
   const char *src = msg->Data;
   int tabs = 0;
@@ -453,7 +453,7 @@ HOOKPROTONHNO(PlainImportHookFunc, STRPTR, struct ImportMessage *msg)
         if(isFlagSet(state, COLOURED))
         {
           D(DBF_IMPORT, "removing color as termination");
-          newColor.column = strlen(line->Contents)+1;
+          newColor.column = strlen(AROS_CSTR(line->Contents))+1;
           newColor.color = 0;
           AddToGrow(&color_grow, &newColor);
         }
@@ -469,7 +469,7 @@ HOOKPROTONHNO(PlainImportHookFunc, STRPTR, struct ImportMessage *msg)
       // terminate the style array, but only if there are any styles at all
       if(style_grow.itemCount > 0)
       {
-        LONG lastColumn = strlen(line->Contents)+1;
+        LONG lastColumn = strlen(AROS_CSTR(line->Contents))+1;
 
         // ensure that we terminate the clip with plain style
         if(isFlagSet(state, BOLD))
@@ -511,7 +511,7 @@ HOOKPROTONHNO(PlainImportHookFunc, STRPTR, struct ImportMessage *msg)
     if(eol != NULL && eol[0] != '\0')
     {
       eol++;
-      result = (STRPTR)eol;
+      result = (IPTR)eol;
     }
   }
 
@@ -552,9 +552,9 @@ MakeHook(ImPlainHook, PlainImportHookFunc);
        TE.mcc object used
 
 *************************************************************************/
-static STRPTR MimeImport(struct ImportMessage *msg, LONG type)
+static IPTR MimeImport(struct ImportMessage *msg, LONG type)
 {
-  STRPTR result = NULL;
+  IPTR result = 0;
   const char *eol;
   const char *src = msg->Data;
   int tabs=0;
@@ -764,7 +764,7 @@ static STRPTR MimeImport(struct ImportMessage *msg, LONG type)
               /* Update all dest variables */
               dest_word_start = new_dest_start + (dest_word_start - dest_start);
               dest = new_dest_start + (dest - dest_start);
-              line->Contents = (char *)new_dest_start;
+              line->Contents = new_dest_start;
               dest_start = (unsigned char *)line->Contents;
 
               lastWasSeparator = FALSE;
@@ -975,7 +975,7 @@ static STRPTR MimeImport(struct ImportMessage *msg, LONG type)
     if(eol != NULL && eol[0] != '\0')
     {
       eol++;
-      result = (STRPTR)eol;
+      result = (IPTR)eol;
     }
   }
 
@@ -985,7 +985,7 @@ static STRPTR MimeImport(struct ImportMessage *msg, LONG type)
 
 ///
 /// EMailImportHookFunc()
-HOOKPROTONHNO(EMailImportHookFunc, STRPTR , struct ImportMessage *msg)
+HOOKPROTONHNO(EMailImportHookFunc, IPTR, struct ImportMessage *msg)
 {
   return MimeImport(msg, 0);
 }
@@ -993,7 +993,7 @@ MakeHook(ImEMailHook, EMailImportHookFunc);
 
 ///
 /// MIMEImportHookFunc()
-HOOKPROTONHNO(MIMEImportHookFunc, STRPTR, struct ImportMessage *msg)
+HOOKPROTONHNO(MIMEImportHookFunc, IPTR, struct ImportMessage *msg)
 {
   return MimeImport(msg, 1);
 }
@@ -1001,7 +1001,7 @@ MakeHook(ImMIMEHook, MIMEImportHookFunc);
 
 ///
 /// MIMEQuoteImportHookFunc()
-HOOKPROTONHNO(MIMEQuoteImportHookFunc, STRPTR, struct ImportMessage *msg)
+HOOKPROTONHNO(MIMEQuoteImportHookFunc, IPTR, struct ImportMessage *msg)
 {
   return MimeImport(msg, 2);
 }

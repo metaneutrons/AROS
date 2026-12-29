@@ -39,7 +39,7 @@ LONG FlowSpace(struct InstData *data, UWORD flow, STRPTR text)
 
   if(flow != MUIV_TextEditor_Flow_Left)
   {
-    flowspace  = (_mwidth(data->object)-TextLengthNew(&data->tmprp, text, LineCharsWidth(data, text)-1, data->TabSizePixels));
+    flowspace  = (_mwidth(data->object)-TextLengthNew(&data->tmprp, AROS_CSTR(text), LineCharsWidth(data, text)-1, data->TabSizePixels));
     flowspace -= (data->CursorWidth == 6) ? TextLength(&data->tmprp, " ", 1) : data->CursorWidth;
     if(flow == MUIV_TextEditor_Flow_Center)
     {
@@ -71,7 +71,7 @@ static LONG CursorOffset(struct InstData *data)
     if(offset < 1)
       offset = 1;
 
-    res = TextFitNew(&data->tmprp, text, lineCharsWidth, &tExtend, NULL, 1, offset, data->font->tf_YSize, data->TabSizePixels);
+    res = TextFitNew(&data->tmprp, AROS_CSTR(text), lineCharsWidth, &tExtend, NULL, 1, offset, data->font->tf_YSize, data->TabSizePixels);
 
     // in case of a hard-wrapped line we have to deal with
     // the possibility that the user tries to
@@ -98,12 +98,12 @@ static LONG GetPosInPixels(struct InstData *data, LONG bytes, LONG x)
 
   ENTER();
 
-  pos = TextLengthNew(&data->tmprp, &data->actualline->line.Contents[bytes], x, data->TabSizePixels);
+  pos = TextLengthNew(&data->tmprp, AROS_CSTR(&data->actualline->line.Contents[bytes]), x, data->TabSizePixels);
 
   if(data->actualline->line.Contents[data->CPos_X] == '\n')
     pos += TextLength(&data->tmprp, " ", 1)/2;
   else
-    pos += TextLengthNew(&data->tmprp, &data->actualline->line.Contents[data->CPos_X], 1, data->TabSizePixels)/2;
+    pos += TextLengthNew(&data->tmprp, AROS_CSTR(&data->actualline->line.Contents[data->CPos_X]), 1, data->TabSizePixels)/2;
 
   pos += FlowSpace(data, data->actualline->line.Flow, &data->actualline->line.Contents[bytes]);
 

@@ -317,7 +317,7 @@ BOOL PasteClip(struct InstData *data, LONG x, struct line_node *actline)
 
             SHOWSTRING(DBF_CLIPBOARD, contents);
 
-            if(ImportText(data, contents, &ImPlainHook, data->ImportWrap, &importedBlock) == TRUE)
+            if(ImportText(data, AROS_CSTR(contents), &ImPlainHook, data->ImportWrap, &importedBlock) == TRUE)
             {
               // append the imported lines
               MoveLines(&importedLines, &importedBlock);
@@ -344,7 +344,7 @@ BOOL PasteClip(struct InstData *data, LONG x, struct line_node *actline)
             {
               if((contents = AllocVecPooled(data->mypool, length+1)) != NULL)
               {
-                strcpy(contents, line->line.Contents);
+                strcpy(AROS_CHAR_BUFFER(contents), AROS_CSTR(line->line.Contents));
                 importedLine->line.Contents = contents;
                 importedLine->line.Length = length;
                 importedLine->line.allocatedContents = length+1;
@@ -499,9 +499,9 @@ BOOL MergeLines(struct InstData *data, struct line_node *line)
   if((newbuffer = AllocVecPooled(data->mypool, newbufferSize)) != NULL)
   {
     // substract one character, because we don't need the first line's trailing LF anymore
-    strlcpy(newbuffer, line->line.Contents, line->line.Length);
+    strlcpy(newbuffer, AROS_CSTR(line->line.Contents), line->line.Length);
     // append the second line, including its trailing LF
-    strlcat(newbuffer, next->line.Contents, newbufferSize);
+    strlcat(newbuffer, AROS_CSTR(next->line.Contents), newbufferSize);
 
     FreeVecPooled(data->mypool, line->line.Contents);
     FreeVecPooled(data->mypool, next->line.Contents);
@@ -678,7 +678,7 @@ BOOL MergeLines(struct InstData *data, struct line_node *line)
       line->line.Colors = (struct LineColor *)colorGrow.array;
     }
 
-    line->line.Contents = newbuffer;
+    line->line.Contents = AROS_STRPTR_BUFFER(newbuffer);
     line->line.Length = strlen(newbuffer);
     line->line.allocatedContents = newbufferSize;
 

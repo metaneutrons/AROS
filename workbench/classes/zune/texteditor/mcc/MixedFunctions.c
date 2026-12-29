@@ -106,7 +106,7 @@ BOOL Init_LineNode(struct InstData *data, struct line_node *line, CONST_STRPTR t
   ENTER();
 
   textlength = 0;
-  p = text;
+  p = AROS_CSTR(text);
   while(*p != '\n' && *p != '\0')
   {
     p++;
@@ -118,9 +118,9 @@ BOOL Init_LineNode(struct InstData *data, struct line_node *line, CONST_STRPTR t
   // and allocate yet another additional byte for the trailing NUL byte
   if((ctext = AllocVecPooled(data->mypool, textlength+1)) != NULL)
   {
-    strlcpy(ctext, text, textlength+1);
+    strlcpy(ctext, AROS_CSTR(text), textlength+1);
 
-    line->line.Contents = ctext;
+    line->line.Contents = AROS_STRPTR_BUFFER(ctext);
     line->line.Length = textlength;
     line->line.allocatedContents = textlength+1;
     if(data->rport != NULL)
@@ -157,9 +157,9 @@ BOOL ExpandLine(struct InstData *data, struct line_node *line, LONG length)
 
   if((newbuffer = AllocVecPooled(data->mypool, expandedSize)) != NULL)
   {
-    strlcpy(newbuffer, line->line.Contents, expandedSize);
+    strlcpy(newbuffer, AROS_CSTR(line->line.Contents), expandedSize);
     FreeVecPooled(data->mypool, line->line.Contents);
-    line->line.Contents = newbuffer;
+    line->line.Contents = AROS_STRPTR_BUFFER(newbuffer);
     line->line.allocatedContents = expandedSize;
     result = TRUE;
   }
@@ -177,16 +177,16 @@ BOOL CompressLine(struct InstData *data, struct line_node *line)
 
   ENTER();
 
-  compressedSize = strlen(line->line.Contents)+1;
+  compressedSize = strlen(AROS_CSTR(line->line.Contents))+1;
   if(compressedSize < line->line.allocatedContents)
   {
     char *newbuffer;
 
     if((newbuffer = AllocVecPooled(data->mypool, compressedSize)) != NULL)
     {
-      strlcpy(newbuffer, line->line.Contents, compressedSize);
+      strlcpy(newbuffer, AROS_CSTR(line->line.Contents), compressedSize);
       FreeVecPooled(data->mypool, line->line.Contents);
-      line->line.Contents = newbuffer;
+      line->line.Contents = AROS_STRPTR_BUFFER(newbuffer);
       line->line.Length = strlen(newbuffer);
       line->line.allocatedContents = compressedSize;
       result = TRUE;
@@ -233,7 +233,7 @@ LONG LineCharsWidth(struct InstData *data, CONST_STRPTR text)
 
   ENTER();
 
-  textlen = text != NULL ? strlen(text)-1 : 0; // the last char is always a "\n"
+  textlen = text != NULL ? strlen(AROS_CSTR(text))-1 : 0; // the last char is always a "\n"
 
   // check the innerwidth as well. But we also check if we need to
   // take care of any of the word wrapping techniques we provide
@@ -244,13 +244,13 @@ LONG LineCharsWidth(struct InstData *data, CONST_STRPTR text)
 
     // see how many chars of our text fit to the current innerwidth of the
     // texteditor
-    c = TextFitNew(&data->tmprp, text, textlen, &tExtend, NULL, 1, width, fontheight, data->TabSizePixels);
+    c = TextFitNew(&data->tmprp, AROS_CSTR(text), textlen, &tExtend, NULL, 1, width, fontheight, data->TabSizePixels);
     if(c >= textlen)
     {
       // if all text fits, then we have to do the calculations once more and
       // see if also the ending cursor might fit on the line
       width -= (data->CursorWidth == 6) ? TextLength(&data->tmprp, " ", 1) : data->CursorWidth;
-      c = TextFitNew(&data->tmprp, text, textlen, &tExtend, NULL, 1, width, fontheight, data->TabSizePixels);
+      c = TextFitNew(&data->tmprp, AROS_CSTR(text), textlen, &tExtend, NULL, 1, width, fontheight, data->TabSizePixels);
     }
 
     // if the user selected soft wrapping with a defined wrapborder
@@ -305,7 +305,7 @@ ULONG VisualHeight(struct InstData *data, struct line_node *line)
   else
   {
     ULONG c=0;
-    ULONG length = strlen(line->line.Contents);
+    ULONG length = strlen(AROS_CSTR(line->line.Contents));
 
     while(c < length)
     {
@@ -475,11 +475,11 @@ void SetCursor(struct InstData *data, LONG x, struct line_node *line, BOOL Set)
     else
       cursor_width = data->CursorWidth;
 
-    xplace  = _mleft(data->object) + TextLengthNew(&data->tmprp, &line->line.Contents[x-pos.x], pos.x+start, data->TabSizePixels);
+    xplace  = _mleft(data->object) + TextLengthNew(&data->tmprp, AROS_CSTR(&line->line.Contents[x-pos.x]), pos.x+start, data->TabSizePixels);
     flow = FlowSpace(data, line->line.Flow, &line->line.Contents[pos.bytes]);
     xplace += flow;
     yplace  = data->ypos + (data->fontheight * (line_nr + pos.lines - 1));
-    cursorxplace = xplace + TextLengthNew(&data->tmprp, &line->line.Contents[x+start], 0-start, data->TabSizePixels);
+    cursorxplace = xplace + TextLengthNew(&data->tmprp, AROS_CSTR(&line->line.Contents[x+start]), 0-start, data->TabSizePixels);
 
     //D(DBF_STARTUP, "xplace: %ld, yplace: %ld cplace: %ld, innerwidth: %ld width: %ld %ld", xplace, yplace, cursorxplace, _mwidth(data->object), _width(data->object), _mleft(data->object));
 
@@ -487,7 +487,7 @@ void SetCursor(struct InstData *data, LONG x, struct line_node *line, BOOL Set)
     {
       // clear area near the cursor first
       DoMethod(data->object, MUIM_DrawBackground, xplace, yplace,
-                                                  TextLengthNew(&data->tmprp, start == 0 ? (STRPTR)chars+1 : (STRPTR)chars, stop-start+1, data->TabSizePixels),
+                                                  TextLengthNew(&data->tmprp, start == 0 ? AROS_CSTR(chars+1) : AROS_CSTR(chars), stop-start+1, data->TabSizePixels),
                                                   data->fontheight,
                                                   cursorxplace - (isFlagSet(data->flags, FLG_InVGrp) ? _mleft(data->object) : 0),
                                                   (isFlagSet(data->flags, FLG_InVGrp) ? 0 : _mtop(data->object)) + data->fontheight*(data->visual_y+line_nr+pos.lines-2),
@@ -549,7 +549,7 @@ void SetCursor(struct InstData *data, LONG x, struct line_node *line, BOOL Set)
       {
         SetAPen(rp, ConvertPen(data, colors[1+c], line->line.Highlight));
         SetSoftStyle(rp, ConvertStyle(styles[1+c]), AskSoftStyle(rp));
-        TextNew(rp, (STRPTR)&chars[1+c], 1, data->TabSizePixels);
+        TextNew(rp, AROS_CSTR(&chars[1+c]), 1, data->TabSizePixels);
       }
       SetSoftStyle(rp, FS_NORMAL, AskSoftStyle(rp));
 
@@ -562,7 +562,7 @@ void SetCursor(struct InstData *data, LONG x, struct line_node *line, BOOL Set)
 
         LeftX = _mleft(data->object);
         LeftWidth = flow-3;
-        RightX = _mleft(data->object) + flow + TextLengthNew(&data->tmprp, &line->line.Contents[pos.bytes], pos.extra-pos.bytes-1, data->TabSizePixels) + 3;
+        RightX = _mleft(data->object) + flow + TextLengthNew(&data->tmprp, AROS_CSTR(&line->line.Contents[pos.bytes]), pos.extra-pos.bytes-1, data->TabSizePixels) + 3;
         RightWidth = _mleft(data->object)+_mwidth(data->object) - RightX;
         Y = yplace;
         Height = isFlagSet(line->line.Separator, LNSF_Thick) ? 2 : 1;
