@@ -2,7 +2,7 @@
 #define _STDC_ISO646_H_
 
 /*
-    Copyright © 1995-2001, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     Alternate spellings. This is designed to be used by people who use

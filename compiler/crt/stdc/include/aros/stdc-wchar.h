@@ -1,7 +1,7 @@
 #ifndef _STDC_WCHAR_H
 #define _STDC_WCHAR_H
 /*
-    Copyright © 2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 2025-2026, The AROS Development Team. All rights reserved.
     $Id$
 */
 

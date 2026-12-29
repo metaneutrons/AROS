@@ -1,7 +1,7 @@
 #ifndef _POSIXC_SYS_TIMEB_H_
 #define _POSIXC_SYS_TIMEB_H_
 /*
-    Copyright © 1995-2012, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     Desc: POSIX.1-2001 header file <sys/timeb.h>

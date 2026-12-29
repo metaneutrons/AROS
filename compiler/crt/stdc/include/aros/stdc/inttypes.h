@@ -2,7 +2,7 @@
 #define _STDC_INTTYPES_H_
 
 /*
-    Copyright © 1995-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     C99 header file inttypes.h with standard fixed sized integral types.
