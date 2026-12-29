@@ -4,4 +4,4 @@
     The decimal point of the number conversions and the formatted I/O.
 */
 
-const unsigned char *const __stdc_char_decimalpoint = ".";
+const unsigned char *const __stdc_char_decimalpoint = (const unsigned char *)".";

@@ -507,7 +507,9 @@
                             ex2 += ex1;
                         if (FMTPRINTF_TOLOWER(type) == FMTPRINTF_STR('g'))
                             ex2--;
-                        fparg.ldbl += .5 / powl(10, ex2 < MINFLOATSIZE ? ex2 : MINFLOATSIZE); /* Round up */
+                        if (ex2 > MINFLOATSIZE)
+                            ex2 = MINFLOATSIZE;
+                        fparg.ldbl += .5 / powl(10, ex2); /* Round up */
                         if (fparg.ldbl >= 10.0)         /* Adjusts log10(10.)=.999999999 too */
                         {
                             fparg.ldbl /= 10.0;
