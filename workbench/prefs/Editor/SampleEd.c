@@ -21,10 +21,10 @@ struct pens pen = {0,1,3,2,3,1,2,1,3,2,0,1};
 struct TagItem BoxTags[] = {		/* Draws a recessed box */
 	{GT_VisualInfo,0},
 	{GTBB_Recessed,TRUE},
-	{TAG_DONE}
+	{TAG_DONE, 0}
 };
 
-UBYTE *SampleText[] = {LINE1, LINE2, LINE3, LINE4, LINE5};
+UBYTE *SampleText[] = {(UBYTE *)LINE1, (UBYTE *)LINE2, (UBYTE *)LINE3, (UBYTE *)LINE4, (UBYTE *)LINE5};
 
 extern struct RastPort RPT;
 
@@ -111,7 +111,7 @@ void init_sample(struct Window *wnd, PREFS *p, WORD top)
 		WORD *offset = &p->pen.bg, *dst;
 
 		/* Get a copy of the correct pens for the screen */
-		for(dst=(UWORD *)&pen; (char *)dst < (char *)&pen+sizeof(pen); offset++)
+		for(dst=(WORD *)&pen; (char *)dst < (char *)&pen+sizeof(pen); offset++)
 			*dst++ = (*offset <= 0 ? -(*offset)-1 : di->dri_Pens[ *offset ]);
 /*			printf("pen %d = %d\n",dst-(WORD *)&pen, dst[-1]); */
 
@@ -120,13 +120,13 @@ void init_sample(struct Window *wnd, PREFS *p, WORD top)
 
 	if(first == NULL)
 	   if((new = new_project(NULL, &prefs))) {
-	   	new->name = "sorrow";
+		new->name = (UBYTE *)"sorrow";
 	   	new->labsize = 6;
 		   if((new = new_project(new,  &prefs))) {
-		   	new->name = "JEd.c";
+			new->name = (UBYTE *)"JEd.c";
 		   	new->labsize = 5;
 		   	if((new = new_project(new,  &prefs)))
-					new->name = "No title",
+					new->name = (UBYTE *)"No title",
 					new->labsize = 8;
 			}
 		}

@@ -58,7 +58,7 @@ WORD meas_table(UBYTE **strings)
 	register WORD  maxlen,len;
 
 	for(p=strings, maxlen=0; *p; p++)
-		if(maxlen < (len=TextLength(&RPT,*p,strlen(*p)))) maxlen = len;
+		if(maxlen < (len=TextLength(&RPT,*p,strlen((const char *)*p)))) maxlen = len;
 
 	return maxlen;
 }
@@ -66,7 +66,7 @@ WORD meas_table(UBYTE **strings)
 /*** Extract some information of a TextFont struct ***/
 void font_info(UBYTE *buf, struct TextFont *fnt)
 {
-	UBYTE *name = fnt->tf_Message.mn_Node.ln_Name;
+	const char *name = fnt->tf_Message.mn_Node.ln_Name;
 	UWORD size;
 
 	/* Fontname / Height */
@@ -94,9 +94,10 @@ struct TextFont *get_old_font( STRPTR fmt )
 	if(*p == '/')
 	{
 		struct TextAttr font;
-		CopyMem(fmt,FontName,p-fmt); strcpy(FontName+(p-fmt),".font");
+		CopyMem(fmt,FontName,p-fmt);
+		strcpy((char *)FontName+(p-fmt),".font");
 		font.ta_Name  = FontName;
-		font.ta_YSize = atoi(p+1);
+		font.ta_YSize = atoi((const char *)p+1);
 		font.ta_Style = FS_NORMAL;
 		font.ta_Flags = FPF_DISKFONT;
 		return (struct TextFont *)OpenDiskFont(&font);
@@ -142,7 +143,7 @@ void show_changes(PREFS *old, PREFS *new)
 {
 	extern struct Gadget *gads[];
 	extern struct Screen *Scr;
-	extern UBYTE StrInfo[60],Modif[];
+	extern UBYTE StrInfo[60];
 
 	/* Tabulation */
 	if(old->tabsize != new->tabsize)
@@ -184,12 +185,12 @@ void show_changes(PREFS *old, PREFS *new)
 		GT_SetGadgetAttrsA(gads[4],Wnd,NULL,ScrMdTags);
 	}
 	{
-		register int i, col;
+		size_t i;
+		int col;
 		for(i=0; i<CBS; i++)
 			GT_SetGadgetAttrs(gads[CGS+i], Wnd, NULL, GTCB_Checked, (&new->backdrop)[i], TAG_DONE);
 
-		for(col=i=0; i<sizeof(new->pen); i++)
-			if( (&new->pen.bg)[i] != (&old->pen.bg)[i] ) col |= Modif[i];
+		col = changed_pens(&old->pen, &new->pen);
 
 		if(old->scrfont != new->scrfont) col |= EDIT_GUI;
 		if(old->txtfont != new->txtfont) col |= EDIT_AREA;
@@ -313,7 +314,7 @@ void restore_config(PREFS *prefs)
 	else
 	{
 		/* We have edited a static file */
-		if( load_prefs(prefs, buffer) == RETURN_OK )
+		if( load_prefs(prefs, (STRPTR)buffer) == RETURN_OK )
 			SetWindowTitles(Wnd, Path, (STRPTR)-1);
 		else
 			set_default_prefs(prefs, prefs->parent);
