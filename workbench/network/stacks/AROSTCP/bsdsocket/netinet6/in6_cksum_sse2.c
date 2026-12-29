@@ -55,6 +55,7 @@
 #include <netinet/ip6.h>
 
 #include <emmintrin.h>   /* SSE2 intrinsics — requires -msse2 */
+#include <stddef.h>      /* offsetof */
 #include <stdint.h>
 #include <string.h>      /* memcpy */
 #include <sys/syslog.h>
@@ -181,12 +182,14 @@ cksum_pseudo6(const struct ip6_hdr *ip6, uint8_t nxt, uint32_t ulen)
     __m128i acc = zero;
 
     /* source address: 16 bytes at ip6 + 8 */
-    __m128i src = _mm_loadu_si128((const __m128i *)&ip6->ip6_src);
+    __m128i src = _mm_loadu_si128((const __m128i *)
+        ((const uint8_t *)ip6 + offsetof(struct ip6_hdr, ip6_src)));
     acc = _mm_add_epi32(acc, _mm_unpacklo_epi16(src, zero));
     acc = _mm_add_epi32(acc, _mm_unpackhi_epi16(src, zero));
 
     /* destination address: 16 bytes at ip6 + 24 */
-    __m128i dst = _mm_loadu_si128((const __m128i *)&ip6->ip6_dst);
+    __m128i dst = _mm_loadu_si128((const __m128i *)
+        ((const uint8_t *)ip6 + offsetof(struct ip6_hdr, ip6_dst)));
     acc = _mm_add_epi32(acc, _mm_unpacklo_epi16(dst, zero));
     acc = _mm_add_epi32(acc, _mm_unpackhi_epi16(dst, zero));
 
