@@ -21,6 +21,7 @@
 #include <conf.h>
 
 #include <aros/libcall.h>
+#include <aros/text.h>
 #include <aros/debug.h>
 #include <exec/types.h>
 #include <exec/nodes.h>
@@ -355,7 +356,7 @@ AROS_LH1(APTR, RegisterNetService,
         IPTR i;
         for(i = 0; i <= namelen; i++)
             dst[i] = name[i];
-        svc->ns_Node.ln_Name = dst;
+        svc->ns_Node.ln_Name = AROS_CHAR_BUFFER(dst);
     }
     svc->ns_Node.ln_Pri = (BYTE)ns_gettag(tags, NETSERVICE_Order, 0);
     svc->ns_Flags       = NSF_EXTERNAL;
@@ -391,7 +392,7 @@ AROS_LH1(void, UnregisterNetService,
 
     netservice_unregister(svc);
     FreeMem(svc, sizeof(struct NetService) +
-            (svc->ns_Node.ln_Name ? ns_strlen(svc->ns_Node.ln_Name) + 1 : 0));
+            (svc->ns_Node.ln_Name ? ns_strlen(AROS_CONST_STRPTR(svc->ns_Node.ln_Name)) + 1 : 0));
 
     AROS_LIBFUNC_EXIT
 }
@@ -417,7 +418,7 @@ AROS_LH1(LONG, QueryNetServices,
     for(node = NetServiceList.lh_Head; node->ln_Succ; node = node->ln_Succ) {
         struct NetService *svc = (struct NetService *)node;
         if(count == index) {
-            if(pName)  *pName  = svc->ns_Node.ln_Name;
+            if(pName)  *pName  = AROS_STRPTR_BUFFER(svc->ns_Node.ln_Name);
             if(pState) *pState = svc->ns_State;
             if(pOrder) *pOrder = svc->ns_Node.ln_Pri;
             if(pFlags) *pFlags = svc->ns_Flags;

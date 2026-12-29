@@ -22,6 +22,7 @@
 
 #include <conf.h>
 
+#include <aros/text.h>
 #include <proto/dos.h>
 
 #include <dos/dos.h>
@@ -90,7 +91,7 @@ static int inline setaddr(struct sockaddr_in *sa, char *addr, u_short af)
 {
     sa->sin_len = sizeof(struct sockaddr_in);
     sa->sin_family = af;
-    return __inet_aton(addr, &sa->sin_addr);
+    return __inet_aton(AROS_CONST_STRPTR(addr), &sa->sin_addr);
 }
 
 /*
@@ -104,7 +105,6 @@ inet6_aton(const char *src, struct in6_addr *dst)
     static const char xdigits_l[] = "0123456789abcdef",
                                     xdigits_u[] = "0123456789ABCDEF";
     u_char tmp[16], *tp, *endp, *colonp;
-    const char *xdigits, *curtok;
     int ch, saw_xdigit;
     u_int val;
 
@@ -114,10 +114,10 @@ inet6_aton(const char *src, struct in6_addr *dst)
     if(*src == ':')
         if(*++src != ':')
             return 0;
-    curtok = src;
     saw_xdigit = 0;
     val = 0;
     while((ch = *src++) != '\0') {
+        const char *xdigits;
         const char *pch;
         if((pch = strchr((xdigits = xdigits_l), ch)) == NULL)
             pch = strchr((xdigits = xdigits_u), ch);
@@ -130,7 +130,6 @@ inet6_aton(const char *src, struct in6_addr *dst)
             continue;
         }
         if(ch == ':') {
-            curtok = src;
             if(!saw_xdigit) {
                 if(colonp)
                     return 0;

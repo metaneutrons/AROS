@@ -94,6 +94,7 @@
 #include <sys/synch.h>
 
 #include <kern/amiga_includes.h>
+#include <aros/text.h>
 
 #include <dos/rdargs.h>
 
@@ -166,7 +167,7 @@ LONG mb_read_stats(struct CSource *args, UBYTE **errstrp, struct CSource *res)
         LONG remaining = res->CS_Length - (p - res->CS_Buffer);
         total += mbstat.m_mtypes[i];
         if(remaining > 0) {
-            int ret = snprintf(p, remaining, "%ld ", (long)mbstat.m_mtypes[i]);
+            int ret = snprintf(AROS_CHAR_BUFFER(p), remaining, "%ld ", (long)mbstat.m_mtypes[i]);
             if(ret > 0) {
                 if(ret >= remaining)
                     ret = remaining - 1;
@@ -177,7 +178,7 @@ LONG mb_read_stats(struct CSource *args, UBYTE **errstrp, struct CSource *res)
     {
         LONG remaining = res->CS_Length - (p - res->CS_Buffer);
         if(remaining > 0) {
-            int ret = snprintf(p, remaining, "%ld", (long)total);
+            int ret = snprintf(AROS_CHAR_BUFFER(p), remaining, "%ld", (long)total);
             if(ret > 0) {
                 if(ret >= remaining)
                     ret = remaining - 1;
@@ -351,8 +352,8 @@ mbinit(void)
         initialized = got_m && got_c;
 
         if(initialized &&
-           (mbufs < mbconf.initial_mbuf_chunks * mbconf.mbufchunk ||
-            cls < mbconf.clusterchunk))
+           ((u_long)mbufs < mbconf.initial_mbuf_chunks * mbconf.mbufchunk ||
+            (u_long)cls < mbconf.clusterchunk))
             __log(LOG_WARNING, "mbinit: low memory - started with %d mbufs,"
                   " %d clusters", mbufs, cls);
     }
@@ -700,8 +701,7 @@ m_reclaim()
  * for critical paths.
  */
 struct mbuf *
-m_get(canwait, type)
-int canwait, type;
+m_get(int canwait, int type)
 {
     register struct mbuf *m;
 #if defined(__AROS__)
@@ -717,8 +717,7 @@ int canwait, type;
 }
 
 struct mbuf *
-m_gethdr(canwait, type)
-int canwait, type;
+m_gethdr(int canwait, int type)
 {
     register struct mbuf *m;
 #if defined(__AROS__)
@@ -730,8 +729,7 @@ int canwait, type;
 }
 
 struct mbuf *
-m_getclr(canwait, type)
-int canwait, type;
+m_getclr(int canwait, int type)
 {
     register struct mbuf *m;
 #if defined(__AROS__)
@@ -746,8 +744,7 @@ int canwait, type;
 }
 
 struct mbuf *
-m_free(m)
-struct mbuf *m;
+m_free(struct mbuf *m)
 {
     register struct mbuf *n;
 #if defined(__AROS__)
@@ -759,8 +756,7 @@ struct mbuf *m;
 }
 
 void
-m_freem(m)
-register struct mbuf *m;
+m_freem(register struct mbuf *m)
 {
     register struct mbuf *n;
 #if defined(__AROS__)
@@ -788,9 +784,7 @@ register struct mbuf *m;
  * copy junk along.
  */
 struct mbuf *
-m_prepend(m, len, canwait)
-register struct mbuf *m;
-int len, canwait;
+m_prepend(register struct mbuf *m, int len, int canwait)
 {
     struct mbuf *mn;
 #if defined(__AROS__)
@@ -802,7 +796,7 @@ int len, canwait;
      * MHLEN; reject a larger or negative value rather than set m_len past the
      * mbuf's data area.
      */
-    if(len < 0 || len > MHLEN) {
+    if(len < 0 || (size_t)len > MHLEN) {
         __log(LOG_ERR, "m_prepend: invalid len %d", len);
         m_freem(m);
         return (NULL);
@@ -819,7 +813,7 @@ int len, canwait;
     }
     mn->m_next = m;
     m = mn;
-    if(len < MHLEN)
+    if((size_t)len < MHLEN)
         MH_ALIGN(m, len);
     m->m_len = len;
     return (m);
@@ -833,10 +827,7 @@ int len, canwait;
 int MCFail;
 
 struct mbuf *
-m_copym(m, off0, len, wait)
-register struct mbuf *m;
-int off0, wait;
-register int len;
+m_copym(register struct mbuf *m, int off0, register int len, int wait)
 {
     register struct mbuf *n, **np;
     register int off = off0;
@@ -927,11 +918,7 @@ nospace:
  * continuing for "len" bytes, into the indicated buffer.
  */
 void
-m_copydata(m, off, len, cp)
-register struct mbuf *m;
-register int off;
-register int len;
-caddr_t cp;
+m_copydata(register struct mbuf *m, register int off, register int len, caddr_t cp)
 {
     register unsigned count;
 #if defined(__AROS__)
@@ -981,12 +968,7 @@ caddr_t cp;
  * chain if necessary.
  */
 void
-m_copyback(m0, off, len, cp)
-struct	mbuf *m0;
-register int off;
-register int len;
-caddr_t cp;
-
+m_copyback(struct mbuf *m0, register int off, register int len, caddr_t cp)
 {
     register int mlen;
     register struct mbuf *m = m0, *n;
@@ -1001,7 +983,7 @@ caddr_t cp;
             n = m_getclr(M_DONTWAIT, m->m_type);
             if(n == 0)
                 goto out;
-            n->m_len = MIN(MLEN, len + off);
+            n->m_len = MIN(MLEN, (size_t)(len + off));
             m->m_next = n;
         }
         m = m->m_next;
@@ -1020,7 +1002,7 @@ caddr_t cp;
             n = m_get(M_DONTWAIT, m->m_type);
             if(n == 0)
                 break;
-            n->m_len = MIN(MLEN, len);
+            n->m_len = MIN(MLEN, (size_t)len);
             m->m_next = n;
         }
         m = m->m_next;
@@ -1036,8 +1018,7 @@ out:
  * Any m_pkthdr is not updated.
  */
 void
-m_cat(m, n)
-register struct mbuf *m, *n;
+m_cat(register struct mbuf *m, register struct mbuf *n)
 {
 #if defined(__AROS__)
     D(bug("[AROSTCP](uipc_mbuf.c) m_cat(0x%p, 0x%p)\n", m, n));
@@ -1154,9 +1135,7 @@ m_adj(struct mbuf *mp, int req_len)
 int MPFail;
 
 struct mbuf *
-m_pullup(n, len)
-register struct mbuf *n;
-int len;
+m_pullup(register struct mbuf *n, int len)
 {
     register struct mbuf *m;
     register int count;
@@ -1178,7 +1157,7 @@ int len;
         n = n->m_next;		/* pullup from */
         len -= m->m_len; 	/* pullup length */
     } else {
-        if(len > MHLEN)
+        if((size_t)len > MHLEN)
             goto bad;
         MGET(m, M_DONTWAIT, n->m_type);
         if(m == 0)

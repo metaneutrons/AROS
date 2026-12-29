@@ -21,6 +21,7 @@
  */
 
 #include <conf.h>
+#include <aros/text.h>
 #include <sys/param.h>
 #include <sys/systm.h>
 #include <sys/malloc.h>
@@ -76,8 +77,8 @@ rexx_init(void)
         (REXX_ERROR_NAME =
              bsd_malloc(sizeof(D_REXX_ERROR_NAME) + 3, M_CFGVAR, M_WAITOK)) &&
 #endif
-        (UtilityBase = (struct UtilityBase *)OpenLibrary("utility.library", 37)) &&
-        (RexxSysBase = (APTR)OpenLibrary("rexxsyslib.library", 0L))) {
+        (UtilityBase = (struct UtilityBase *)OpenLibrary(AROS_CONST_STRPTR("utility.library"), 37)) &&
+        (RexxSysBase = (APTR)OpenLibrary(AROS_CONST_STRPTR("rexxsyslib.library"), 0L))) {
         ARexxPort = CreateMsgPort();
         if(ARexxPort) {
 #ifdef DEBUG
@@ -91,11 +92,11 @@ rexx_init(void)
                 REXX_ERROR_NAME[sizeof(D_REXX_PORT_NAME)] = '0' + nthLibrary;
                 REXX_ERROR_NAME[sizeof(D_REXX_PORT_NAME) + 1] = '\0';
             }
-            strncat(REXX_ERROR_NAME, REXX_ERROR_POSTFIX, sizeof(D_REXX_ERROR_NAME) + 3 - strnlen(REXX_ERROR_NAME,
+            strncat(AROS_CHAR_BUFFER(REXX_ERROR_NAME), REXX_ERROR_POSTFIX, sizeof(D_REXX_ERROR_NAME) + 3 - strnlen(AROS_CSTR(REXX_ERROR_NAME),
                     sizeof(D_REXX_ERROR_NAME) + 3) - 1);
 #endif
 
-            ARexxPort->mp_Node.ln_Name = REXX_PORT_NAME;
+            ARexxPort->mp_Node.ln_Name = AROS_CHAR_BUFFER(REXX_PORT_NAME);
             return (ULONG)1 << ARexxPort->mp_SigBit;
         }
     }
@@ -190,12 +191,12 @@ BOOL rexx_poll(void)
 
         if(error = parseline(&csarg, &errstr, &result)) {
             SetRexxVar(rmsg, REXX_ERROR_NAME,
-                       errstr, (long)strnlen(errstr, REPLYBUFLEN));
+                       AROS_CHAR_BUFFER(errstr), (long)strnlen(AROS_CSTR(errstr), REPLYBUFLEN));
             rmsg->rm_Result1 = error;
         } else {
             if(rmsg->rm_Action & (1L << RXFB_RESULT)) {
                 rmsg->rm_Result2 = (IPTR)
-                                   CreateArgstring(result.CS_Buffer, (LONG)strnlen(result.CS_Buffer, result.CS_Length));
+                                   CreateArgstring(result.CS_Buffer, (LONG)strnlen(AROS_CSTR(result.CS_Buffer), result.CS_Length));
             }
         }
 

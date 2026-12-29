@@ -47,6 +47,7 @@
 
 #include <aros/libcall.h>
 #include <aros/atomic.h>
+#include <aros/text.h>
 #include <exec/lists.h>
 #include <exec/ports.h>
 #include <proto/exec.h>
@@ -78,14 +79,14 @@
 #include <kern/admin_ops.h>
 
 /* the slot through which the stubs find the module (net/netdemand.h) */
-struct netdemand admin_demand = { "admin" };
+struct netdemand admin_demand = { "admin", NULL, 0, 0 };
 NETDEMAND_SLOT(admin_demand);
 
 /*
  * THE PANEL'S VARIABLES (kern/admin_ops.h): read by NETTRACE and by the
  * configuration, set by the module while it opens and closes the panel.
  */
-struct gui_cnf gui_cnf = {NULL};
+struct gui_cnf gui_cnf = {NULL, NULL};
 LONG gui_show[6] = {TRUE, TRUE, TRUE, TRUE, TRUE, TRUE};
 ULONG gui_refresh = 1;
 
@@ -220,9 +221,9 @@ admin_panel_installed(void)
     int len;
 
     path[0] = '\0';
-    if(!AddPart(path, "LIBS:", sizeof(path)) || !AddPart(path, gui_cnf.PanelName, sizeof(path)))
+    if(!AddPart(path, AROS_CONST_STRPTR("LIBS:"), sizeof(path)) || !AddPart(path, gui_cnf.PanelName, sizeof(path)))
         return (FALSE);
-    len = strnlen(path, sizeof(path));
+    len = strnlen(AROS_CSTR(path), sizeof(path));
     if(len + sizeof(".MiamiPanel") > sizeof(path))
         return (FALSE);
     memcpy(path + len, ".MiamiPanel", sizeof(".MiamiPanel"));

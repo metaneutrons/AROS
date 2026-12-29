@@ -8,6 +8,7 @@
 
 #include <conf.h>
 
+#include <aros/text.h>
 #include <exec/types.h>
 #include <proto/exec.h>
 #include <aros/debug.h>
@@ -102,8 +103,8 @@ static void reg(struct NetService *s, CONST_STRPTR name, BYTE pri,
 void net_services_register(void)
 {
     D(bug("[AROSTCP](amiga_netsvc.c) net_services_register()\n"));
-    reg(&svc_resolver,   "resolver",   NSPRI_RESOLVER,   &resolver_ops);
-    reg(&svc_interfaces, "interfaces", NSPRI_INTERFACES, &interfaces_ops);
+    reg(&svc_resolver,   AROS_CONST_STRPTR("resolver"),   NSPRI_RESOLVER,   &resolver_ops);
+    reg(&svc_interfaces, AROS_CONST_STRPTR("interfaces"), NSPRI_INTERFACES, &interfaces_ops);
     /*
      * rc-daemon cycling: rc_stop/rc_start spawn async processes that walk the
      * NDB rc list under the NDB lock (so netdb_reload()'s locked NDB swap can't
@@ -112,7 +113,7 @@ void net_services_register(void)
      * been removed from rc_stop_process().  Daemons cycle asynchronously around
      * the reconfigure.
      */
-    reg(&svc_rc,         "rc",         NSPRI_RCDAEMONS,  &rc_ops);
+    reg(&svc_rc,         AROS_CONST_STRPTR("rc"),         NSPRI_RCDAEMONS,  &rc_ops);
 
     /* External service-daemon launcher (db/services).  Registers the
      * "servicemgr" netservice and launches the manifest daemons for boot. */

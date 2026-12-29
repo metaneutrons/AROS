@@ -376,7 +376,7 @@ static LONG recvit(struct SocketBase *p,
     len = auio.uio_resid;
     if(error = soreceive(so, &from, &auio,
                          (struct mbuf **)0, &control, (int *)&flags))
-        if(auio.uio_resid != len && (error == ERESTART || error == EINTR ||
+        if((ULONG)auio.uio_resid != len && (error == ERESTART || error == EINTR ||
                                      error == EWOULDBLOCK))
             error = 0;
 
@@ -390,7 +390,7 @@ static LONG recvit(struct SocketBase *p,
         if(len <= 0 || from == 0)
             len = 0;
         else {
-            if(len > from->m_len)
+            if(len > (ULONG)from->m_len)
                 len = from->m_len;
             aligned_bcopy(mtod(from, caddr_t), (caddr_t)mp->msg_name, (unsigned)len);
         }
