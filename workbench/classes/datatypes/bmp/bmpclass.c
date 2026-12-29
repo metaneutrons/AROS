@@ -223,16 +223,20 @@ static VOID WriteBMP_Colormap(BPTR filehandle, int numcolors,
 
 /**************************************************************************************************/
 
+static ULONG bmp_read_le32(const UBYTE *p)
+{
+    return (ULONG)p[0] | ((ULONG)p[1] << 8) | ((ULONG)p[2] << 16) | ((ULONG)p[3] << 24);
+}
+
 static BOOL LoadBMP(struct IClass *cl, Object *o)
 {
     BMPHandleType           *BMPhandle;
     UBYTE                   *filebuf;
     IPTR                    sourcetype;
-    ULONG                   bfSize, bfOffBits;
+    ULONG                   bfOffBits;
     ULONG                   biSize, biWidth, biHeight, biCompression;
-    ULONG                   biClrUsed, biClrImportant;
     UWORD                   biPlanes, biBitCount;
-    ULONG                   alignwidth, alignbytes, alignedbytes, pixelfmt;
+    ULONG                   alignwidth, alignbytes, pixelfmt;
     long                    x, y;
     int                     cont, byte;
     int                     numcolors;
@@ -296,9 +300,8 @@ static BOOL LoadBMP(struct IClass *cl, Object *o)
         return FALSE;
     }
     /* byte-wise access isn't elegant, but it is endianess-safe */
-    bfSize = (filebuf[5]<<24) | (filebuf[4]<<16) | (filebuf[3]<<8) | filebuf[2];
-    bfOffBits = (filebuf[13]<<24) | (filebuf[12]<<16) | (filebuf[11]<<8) | filebuf[10];
-    D(bug("[bmp.datatype] %s: bfSize %ld bfOffBits %ld\n", __func__, bfSize, bfOffBits));
+    bfOffBits = bmp_read_le32(filebuf + 10);
+    D(bug("[bmp.datatype] %s: bfSize %ld bfOffBits %ld\n", __func__, bmp_read_le32(filebuf + 2), bfOffBits));
 
 //TODO: the first ULONG should contain the DIB header size
 #if (1)
@@ -313,16 +316,15 @@ static BOOL LoadBMP(struct IClass *cl, Object *o)
     BMPhandle->filebufpos += 40;
 
     /* get image size attributes */
-    biSize = (filebuf[3]<<24) | (filebuf[2]<<16) | (filebuf[1]<<8) | filebuf[0];
-    biWidth = (filebuf[7]<<24) | (filebuf[6]<<16) | (filebuf[5]<<8) | filebuf[4];
-    biHeight = (filebuf[11]<<24) | (filebuf[10]<<16) | (filebuf[9]<<8) | filebuf[8];
+    biSize = bmp_read_le32(filebuf + 0);
+    biWidth = bmp_read_le32(filebuf + 4);
+    biHeight = bmp_read_le32(filebuf + 8);
     biPlanes = (filebuf[13]<<8) | filebuf[12];
     biBitCount = (filebuf[15]<<8) | filebuf[14];
-    biCompression = (filebuf[19]<<24) | (filebuf[18]<<16) | (filebuf[17]<<8) | filebuf[16];
-    biClrUsed = (filebuf[35]<<24) | (filebuf[34]<<16) | (filebuf[33]<<8) | filebuf[32];
-    biClrImportant = (filebuf[39]<<24) | (filebuf[38]<<16) | (filebuf[37]<<8) | filebuf[36];
+    biCompression = bmp_read_le32(filebuf + 16);
     D(bug("[bmp.datatype] %s: BMP-Screen %ld x %ld x %ld, %ld (%ld) colors, compression %ld, type %ld\n", __func__,
-          biWidth, biHeight, (long)biBitCount, biClrUsed, biClrImportant, biCompression, biSize));
+          biWidth, biHeight, (long)biBitCount, bmp_read_le32(filebuf + 32),
+          bmp_read_le32(filebuf + 36), biCompression, biSize));
     if (biSize != 40 || biPlanes != 1 || biCompression != 0)
     {
         D(bug("[bmp.datatype] %s: Image format not supported\n", __func__));
