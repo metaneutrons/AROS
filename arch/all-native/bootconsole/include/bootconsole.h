@@ -1,5 +1,6 @@
 struct multiboot;
 struct vbe_mode;
+struct TagItem;
 
 extern void	    *scr_FrameBuffer;	/* VRAM address, must be set    */
 extern unsigned int  scr_Width;		/* Display width in characters	*/
