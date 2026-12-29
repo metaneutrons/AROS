@@ -2,7 +2,7 @@
 #define HIDD_AHCI_H
 
 /*
-    Copyright © 2018, The AROS Development Team. All rights reserved.
+    Copyright © 2018-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     Desc: AHCI bus driver HIDD definitions
@@ -10,7 +10,7 @@
 */
 
 #define CLID_Hidd_AHCI          "hidd.ahci"
-#define IID_Hidd_AHCI           CLID_Hidd_AHCI
+#include <interface/Hidd_AHCI.h>
 
 #include <interface/Hidd_AHCIBus.h>
 #define CLID_Hidd_AHCIBus       IID_Hidd_AHCIBus
