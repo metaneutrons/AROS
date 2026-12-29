@@ -2,7 +2,7 @@
 #define COMMODITIES_PARSE_H
 
 /*
-    Copyright © 1995-2011, The AROS Development Team. All rights reserved.
+    Copyright © 1995-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     Desc:
@@ -13,7 +13,7 @@
 
 typedef struct paType
 {
-    STRPTR name;
+    const char *name;
     UWORD  value;
 } pix_S;
 
