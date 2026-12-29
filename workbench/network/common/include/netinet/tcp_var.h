@@ -120,6 +120,19 @@ struct cubic_state {
 };
 
 /*
+ * The TCP header of a segment in an mbuf. struct tcphdr is packed, so
+ * through a plain pointer to it the compiler must assume any address and,
+ * on machines that cannot read a word from an odd one (the 68000), fetches
+ * and stores every 16- and 32-bit field a byte at a time: some 120 cycles
+ * more for each th_seq or th_ack. The header of a segment is even-aligned
+ * - the network header in front of it starts at an even address of its
+ * mbuf and is a multiple of 4 bytes long, and what TCP builds starts at
+ * such a place - and this type says so. (struct tcpiphdr said the same
+ * for the code that was here before.) Needs <netinet/tcp.h> first.
+ */
+typedef struct tcphdr tcp_ahdr_t __attribute__((__aligned__(2)));
+
+/*
  * Tcp control block, one per tcp; fields:
  */
 struct tcpcb {
@@ -165,7 +178,7 @@ struct tcpcb {
 #define TF_TLP		0x0800		/* a loss probe is out, up to t_tlp_end */
 #define TF_UNDO		0x1000		/* the last recovery may prove needless (D-SACKs) */
 
-	struct	tcphdr *t_template;	/* skeletal TCP header for transmit */
+	tcp_ahdr_t *t_template;	/* skeletal TCP header for transmit */
 	struct	inpcb *t_inpcb;		/* back pointer to internet pcb */
 /*
  * The following fields are used as in the protocol specification.
@@ -560,19 +573,6 @@ struct	tcpstat {
 }
 
 #ifdef KERNEL
-/*
- * The TCP header of a segment in an mbuf. struct tcphdr is packed, so
- * through a plain pointer to it the compiler must assume any address and,
- * on machines that cannot read a word from an odd one (the 68000), fetches
- * and stores every 16- and 32-bit field a byte at a time: some 120 cycles
- * more for each th_seq or th_ack. The header of a segment is even-aligned
- * - the network header in front of it starts at an even address of its
- * mbuf and is a multiple of 4 bytes long, and what TCP builds starts at
- * such a place - and this type says so. (struct tcpiphdr said the same
- * for the code that was here before.) Needs <netinet/tcp.h> first.
- */
-typedef struct tcphdr tcp_ahdr_t __attribute__((__aligned__(2)));
-
 extern	struct inpcbhead tcb;		/* head of queue of active tcpcb's */
 extern	struct inpcbinfo tcbinfo;
 extern	struct tcpstat tcpstat;	/* tcp statistics */
@@ -662,7 +662,7 @@ void	 tcp_respond __P((struct tcpcb *, const struct inetfamily *,
 	    tcp_seq, tcp_seq, int));
 void	 tcp_setpersist __P((struct tcpcb *));
 void	 tcp_slowtimo __P((void));
-struct tcphdr *
+tcp_ahdr_t *
 	 tcp_template __P((struct tcpcb *));
 struct tcpcb *
 	 tcp_timers __P((struct tcpcb *, int));

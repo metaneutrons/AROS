@@ -82,8 +82,7 @@ extern struct mbuf *m_copypack();
  * Tcp output routine: figure out what should be sent and send it.
  */
 int
-tcp_output(tp)
-register struct tcpcb *tp;
+tcp_output(register struct tcpcb *tp)
 {
     register struct socket *so = tp->t_inpcb->inp_socket;
     register long len, win;
@@ -889,8 +888,7 @@ out:
 }
 
 void
-tcp_setpersist(tp)
-register struct tcpcb *tp;
+tcp_setpersist(register struct tcpcb *tp)
 {
     /* srtt + 2 * rttvar, in slow ticks: the persist timer runs on them */
     register int t = TCP_MS_TO_STICKS((tp->t_srtt >> TCP_RTT_SHIFT) +
