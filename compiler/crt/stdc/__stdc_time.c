@@ -22,16 +22,34 @@ static const char __time_monthdays_array[] =
 };
 
 /* Abbreviated English weekday and month names, used by asctime()/asctime_r().
-   These are intentionally not NUL-terminated; callers bound the read to 3. */
+   These are intentionally not NUL-terminated, and callers bound the read to 3.
+   Character lists rather than string literals state that explicitly, so no
+   compiler has to assume a dropped terminator is a mistake. */
 static const char __time_wday_name_array[7][3] =
 {
-    "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"
+    { 'S', 'u', 'n' },
+    { 'M', 'o', 'n' },
+    { 'T', 'u', 'e' },
+    { 'W', 'e', 'd' },
+    { 'T', 'h', 'u' },
+    { 'F', 'r', 'i' },
+    { 'S', 'a', 't' }
 };
 
 static const char __time_mon_name_array[12][3] =
 {
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    { 'J', 'a', 'n' },
+    { 'F', 'e', 'b' },
+    { 'M', 'a', 'r' },
+    { 'A', 'p', 'r' },
+    { 'M', 'a', 'y' },
+    { 'J', 'u', 'n' },
+    { 'J', 'u', 'l' },
+    { 'A', 'u', 'g' },
+    { 'S', 'e', 'p' },
+    { 'O', 'c', 't' },
+    { 'N', 'o', 'v' },
+    { 'D', 'e', 'c' }
 };
 
 static int __stdc_time_init(struct StdCBase *StdCBase)
