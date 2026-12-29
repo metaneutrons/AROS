@@ -64,7 +64,7 @@
         return DOSFALSE;
     }
 
-    if (lock == BNULL || dosrel_IsAbsolute(name) || strcmp(name, "*") == 0)
+    if (lock == BNULL || dosrel_IsAbsolute(name) || dosrel_IsConsole(name))
         return IsFileSystem(name);
 
     return DoPkt(dosrel_LockPort(lock), ACTION_IS_FILESYSTEM, 0, 0, 0, 0, 0) ? DOSTRUE : DOSFALSE;
