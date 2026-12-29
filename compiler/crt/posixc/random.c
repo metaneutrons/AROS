@@ -292,6 +292,7 @@ srandom(unsigned x)
 void
 srandomdev_r(struct __random_state *estate)
 {
+#if 0
 	int mib[2];
 	size_t expected, len;
 
@@ -301,7 +302,6 @@ srandomdev_r(struct __random_state *estate)
 		len = estate->rst_deg * sizeof(estate->rst_state[0]);
 	expected = len;
 
-#if 0
 	mib[0] = CTL_KERN;
 	mib[1] = KERN_ARND;
 	if (sysctl(mib, 2, estate->rst_state, &len, NULL, 0) == -1 ||
