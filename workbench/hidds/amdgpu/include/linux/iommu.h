@@ -20,7 +20,6 @@ struct iommu_group;
 #define IOMMU_READ              (1 << 0)
 #define IOMMU_WRITE             (1 << 1)
 #define IOMMU_CACHE             (1 << 2)
-#define IOMMU_DOMAIN_UNMANAGED  0
 static inline struct iommu_domain *iommu_domain_alloc(void *bus) { return NULL; }
 static inline struct iommu_domain *iommu_paging_domain_alloc(struct device *dev) { return ERR_PTR(-ENODEV); }
 static inline void iommu_domain_free(struct iommu_domain *d) { }
