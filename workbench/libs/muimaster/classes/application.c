@@ -5,6 +5,7 @@
 
 */
 
+#include <stdint.h>
 #include <aros/text.h>
 static unsigned char defaultDescription[] = "?";
 static unsigned char defaultVersion[] = "Unnamed 0.0";
@@ -2535,6 +2536,12 @@ static IPTR Application__MUIM_InputBuffered(struct IClass *cl, Object *obj,
     return TRUE;
 }
 
+/* CS_Length includes the newline, but not the final NUL. */
+static BOOL rexx_input_fits(size_t length)
+{
+    return length < INT32_MAX;
+}
+
 static BOOL application_rexx_template_fits(CONST_STRPTR template, ULONG capacity)
 {
     ULONG fields = 1;
@@ -2621,8 +2628,8 @@ static LONG application_rexx_info(struct MUI_ApplicationData *data,
                 if (node->psn_Screen == screen && node->psn_Node.ln_Name)
                 {
                     CONST_STRPTR name = (CONST_STRPTR)node->psn_Node.ln_Name;
-                    ULONG size = strlen(AROS_CSTR(name));
-                    if (size == ~0UL)
+                    size_t size = strlen(AROS_CSTR(name));
+                    if (size >= UINT32_MAX)
                         error = MUI_RXERR_OUTOFMEMORY;
                     else
                     {
@@ -2667,7 +2674,7 @@ static LONG application_rexx_help(struct MUI_ApplicationData *data,
     struct RDArgs *parsed = NULL;
     SIPTR params[1] = {0};
     STRPTR input = NULL;
-    ULONG length;
+    size_t length;
     BPTR output = BNULL;
     struct MUI_Command *cmd;
     LONG result = RC_ERROR;
@@ -2675,7 +2682,7 @@ static LONG application_rexx_help(struct MUI_ApplicationData *data,
     length = strlen(AROS_CSTR(tail));
     if (!length)
         return MUI_RXERR_BADSYNTAX;
-    if (length >= ~0UL - 1)
+    if (!rexx_input_fits(length))
         return MUI_RXERR_OUTOFMEMORY;
 
     input = AllocVec(length + 2, MEMF_ANY);
@@ -2715,7 +2722,7 @@ static LONG application_rexx_help(struct MUI_ApplicationData *data,
     {
         if (FPuts(output, cmd->mc_Name) != 0)
             goto done;
-        if (cmd->mc_Template == MC_TEMPLATE_ID)
+        if (AROS_CONST_STRPTR(cmd->mc_Template) == MC_TEMPLATE_ID)
         {
             if (FPuts(output, " [ReturnID]") != 0)
                 goto done;
@@ -3070,7 +3077,7 @@ static IPTR Application__MUIM_NewInput(struct IClass *cl, Object *obj,
                             LONG result = MUI_RXERR_BADDEFINITION;
                             matched = TRUE;
 
-                            if (cmd->mc_Template == MC_TEMPLATE_ID)
+                            if (AROS_CONST_STRPTR(cmd->mc_Template) == MC_TEMPLATE_ID)
                             {
                                 /* The parameter is a ReturnID, not an array size. */
                                 DoMethod(obj, MUIM_Application_ReturnID,
@@ -3086,7 +3093,7 @@ static IPTR Application__MUIM_NewInput(struct IClass *cl, Object *obj,
                             else if (cmd->mc_Hook && cmd->mc_Template &&
                                      cmd->mc_Parameters > 0 &&
                                      (ULONG)cmd->mc_Parameters <=
-                                     (~0UL / sizeof(IPTR)) &&
+                                     (UINT32_MAX / sizeof(SIPTR)) &&
                                      application_rexx_template_fits(AROS_CONST_STRPTR(cmd->mc_Template),
                                          (ULONG)cmd->mc_Parameters))
                             {
@@ -3095,14 +3102,14 @@ static IPTR Application__MUIM_NewInput(struct IClass *cl, Object *obj,
                                 struct RDArgs *rdargs = NULL;
                                 struct RDArgs *parsed = NULL;
                                 STRPTR tail = commandstr + commandlen;
-                                ULONG length;
+                                size_t length;
 
                                 while (*tail && isspace((unsigned char)*tail))
                                     tail++;
                                 length = strlen(AROS_CSTR(tail));
                                 args = AllocVec(cmd->mc_Parameters * sizeof(*args),
                                     MEMF_ANY | MEMF_CLEAR);
-                                if (length < ~0UL - 1)
+                                if (rexx_input_fits(length))
                                     arguments = AllocVec(length + 2, MEMF_ANY);
                                 rdargs = AllocDosObject(DOS_RDARGS, NULL);
 
@@ -3981,7 +3988,7 @@ static IPTR Application__MUIM_OpenConfigWindow(struct IClass *cl,
         {SYS_Input, 0},
         {SYS_Output, 0},
         {NP_StackSize, AROS_STACKSIZE},
-        {TAG_DONE}
+        {TAG_DONE, 0}
     };
     char cmd[255];
 

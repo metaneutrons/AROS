@@ -343,11 +343,9 @@ static void UpdatePanelStates(struct IClass *cl, Object *obj);
 static struct PanelNode *FindPanelNode(struct PanelGroup_DATA *data, Object *panel)
 {
     struct PanelNode *node;
-    int count = 0;
 
     ForeachNode(&data->panel_list, node)
     {
-        count++;
         if (node->panel == panel) {
             return node;
         }
@@ -554,7 +552,7 @@ IPTR PanelGroup__OM_SET(struct IClass *cl, Object *obj, struct opSet *msg)
             break;
 
         case MUIA_PanelGroup_DragReordering:
-            if (data->drag_reordering != tag->ti_Data) {
+            if (data->drag_reordering != (tag->ti_Data != 0)) {
                 data->drag_reordering = tag->ti_Data ? TRUE : FALSE;
                 D(bug("PanelGroup OM_SET: drag_reordering set to %d\n", data->drag_reordering));
 
@@ -718,8 +716,7 @@ IPTR PanelGroup__MUIM_PanelGroup_ScanPanels(struct IClass *cl, Object *obj, Msg 
 {
     struct PanelGroup_DATA *data = INST_DATA(cl, obj);
     Object *child;
-    struct MinList *children;
-    struct PanelNode *node, *next;
+    struct MinList *children = NULL;
     APTR cstate;
     int panel_count = 0;
 
@@ -733,7 +730,6 @@ IPTR PanelGroup__MUIM_PanelGroup_ScanPanels(struct IClass *cl, Object *obj, Msg 
     cstate = children->mlh_Head;
     while ((child = NextObject(&cstate))) {
         /* Check if this is a Panel object  */
-        BOOL is_panel = FALSE;
         if (Panelgroup__MUIM_Panelgroup_AcceptsPanel(child)) {
             panel_count++;
             /* Add new panel  */
@@ -1014,37 +1010,6 @@ IPTR PanelGroup__MUIM_PanelGroup_GetPanelState(struct IClass *cl,
 }
 
 /**************************************************************************
- Helper function to find panel index in group
-**************************************************************************/
-/*
- * Search current child list, increment index only for recognized
- * Panel/DragHandle; return index at pointer match or -1. Requires valid live
- * children; no allocation. This helper is defined but not called by the
- * local drop path.
- */
-static LONG FindPanelIndex(struct IClass *cl, Object *obj, Object *panel)
-{
-    struct MinList *children;
-    Object *child;
-    APTR cstate;
-    LONG index = 0;
-
-    get(obj, MUIA_Group_ChildList, &children);
-    if (!children)
-        return -1;
-
-    cstate = children->mlh_Head;
-    while ((child = NextObject(&cstate))) {
-        if (child == panel)
-            return index;
-        if (Panelgroup__MUIM_Panelgroup_AcceptsPanel(child)) {
-            index++;
-        }
-    }
-    return -1;
-}
-
-/**************************************************************************
  Helper function to calculate drop position from coordinates
 **************************************************************************/
 /*
@@ -1055,12 +1020,11 @@ static LONG FindPanelIndex(struct IClass *cl, Object *obj, Object *panel)
  */
 static UWORD CalculateDropPosition(struct IClass *cl, Object *obj, WORD x, WORD y)
 {
-    struct MinList *children;
+    struct MinList *children = NULL;
     Object *child;
     UWORD index = 0;
 
     // Convert screen coordinates to object-relative coordinates
-    WORD rel_x = x - _left(obj);
     WORD rel_y = y - _top(obj);
 
     get(obj, MUIA_Group_ChildList, &children);
@@ -1108,10 +1072,11 @@ IPTR PanelGroup__MUIM_DragQuery(struct IClass *cl, Object *obj, struct MUIP_Drag
     BOOL accepts_panel = Panelgroup__MUIM_Panelgroup_AcceptsPanel(msg->obj);
 
     if (msg->obj && accepts_panel) {
-        Object *parent, *panel;
+        Object *parent = NULL, *panel;
 
         panel = _parent(msg->obj);
-        get(panel, MUIA_Parent, &parent);
+        if (!panel || !get(panel, MUIA_Parent, &parent))
+            return MUIV_DragQuery_Refuse;
 
         if (parent == obj) {
             return MUIV_DragQuery_Accept;
@@ -1140,7 +1105,7 @@ IPTR PanelGroup__MUIM_DragReport(struct IClass *cl, Object *obj, struct MUIP_Dra
 
         /* Calculate drop mark Y position */
         if (data->show_drop_mark) {
-            struct MinList *children;
+            struct MinList *children = NULL;
             Object *child;
             UWORD panel_index = 0;
 
@@ -1175,7 +1140,7 @@ IPTR PanelGroup__MUIM_DragDrop(struct IClass *cl, Object *obj, struct MUIP_DragD
     struct PanelGroup_DATA *data = INST_DATA(cl, obj);
     LONG drop_pos;
     Object *panel;
-    struct MinList *children;
+    struct MinList *children = NULL;
 
     drop_pos = data->drop_position;
     panel = _parent(msg->obj);

@@ -1435,7 +1435,7 @@ static BOOL SetupRenderInfo(Object *obj, struct MUI_WindowData *data,
 {
     Object *temp_obj;
     IPTR val;
-    int i;
+    IPTR i;
 
     /* TODO: Move this whole screen locking/opening stuff into the
      * application class by creating methods for this purpose  */
@@ -1446,7 +1446,7 @@ static BOOL SetupRenderInfo(Object *obj, struct MUI_WindowData *data,
     {
         ULONG screenmodeid = muiGlobalInfo(obj)->mgi_Prefs->screenmodeid;
 
-        if (screenmodeid != ~0)
+        if (screenmodeid != (ULONG)-1)
         {
             if (!muiGlobalInfo(obj)->mgi_CustomScreen)
             {
@@ -1635,7 +1635,7 @@ static void CleanupRenderInfoPens(struct MUI_RenderInfo *mri, struct MUI_WindowD
 static void CleanupRenderInfo(Object *obj, struct MUI_WindowData *data,
     struct MUI_RenderInfo *mri)
 {
-    int i;
+    IPTR i;
 
     DisposeCustomFrames(mri);
 

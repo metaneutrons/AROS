@@ -156,7 +156,7 @@ static Class *ZUNE_FindBuiltinClass(ClassID classid, struct Library *MUIMasterBa
 static Class *ZUNE_MakeBuiltinClass(ClassID classid,
     struct Library *MUIMasterBase)
 {
-    int i;
+    size_t i;
     Class *cl = NULL;
     struct Library *mb = NULL;
 

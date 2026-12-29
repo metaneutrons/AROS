@@ -5,6 +5,7 @@
 
 */
 
+#include <stdint.h>
 #include <aros/text.h>
 #include "frame.h"
 #include <devices/rawkeycodes.h>
@@ -3696,9 +3697,9 @@ static IPTR Area__MUIM_DoDrag(struct IClass *cl, Object *obj,
 {
     LONG touchx = msg->touchx;
     LONG touchy = msg->touchy;
-    if (touchx == 0x80000000)
+    if (touchx == INT32_MIN)
         touchx = _window(obj)->MouseX - _left(obj);
-    if (touchy == 0x80000000)
+    if (touchy == INT32_MIN)
         touchy = _window(obj)->MouseY - _top(obj);
 
     DoMethod(_win(obj), MUIM_Window_DragObject, (IPTR)obj, touchx, touchy,
@@ -3921,7 +3922,6 @@ static void area_update_msizes(Object *obj, struct MUI_AreaData *data,
     /*        zframe->ileft, zframe->itop)); */
     /*      } */
 
-    struct dt_frame_image *fi = zframe->customframe;
 
     data->mad_addleft = data->mad_InnerLeft + zframe->ileft;
     data->mad_subwidth =
@@ -4027,16 +4027,12 @@ static IPTR Area__MUIM_FindAreaObject(struct IClass *cl, Object *obj,
 *       completed Setup and live preferences.
 *
 *   RESULT
-*       FALSE when characteristics is NULL or the object is not set up. The
-*       success path has no return statement and therefore no defined result.
+*       TRUE after writing the characteristics. FALSE if the output,
+*       setup or frame specification is missing.
 *
 *   NOTES
 *       The output describes the specification, not a measurement of rendered
 *       pixels. Keep output storage valid through the synchronous call.
-*
-*   BUGS
-*       Do not branch on a success return from this implementation. This
-*       documented source defect is not repaired by the AutoDoc change.
 *
 */
 static IPTR Area__MUIM_QueryFrameCharacteristics(
@@ -4054,10 +4050,13 @@ static IPTR Area__MUIM_QueryFrameCharacteristics(
         return FALSE;
 
     frame = get_intframe(obj, data, &tempframe);
+    if (!frame)
+        return FALSE;
 
     msg->characteristics->border_width = frame->border_width;
     msg->characteristics->border_radius = frame->border_radius;
     msg->characteristics->has_rounded_corners = frame->border_radius > 0;
+    return TRUE;
 }
 
 /****** Area.mui/MUIM_CreateFrameClippingRegion ************
