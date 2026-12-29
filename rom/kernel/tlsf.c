@@ -769,28 +769,36 @@ void * tlsf_malloc_aligned(struct MemHeaderExt *mhe, IPTR size, IPTR align, ULON
     {
         void *aligned_ptr = (void *)(((IPTR)ptr + align - 1) & ~(align - 1));
         bhdr_t *aligned_bhdr = MEM_TO_BHDR(aligned_ptr);
+        bhdr_t *next = GET_NEXT_BHDR(b, GET_SIZE(b));
         IPTR diff_begin = (IPTR)aligned_bhdr - (IPTR)b;
-        IPTR diff_end = (IPTR)GET_NEXT_BHDR(b, GET_SIZE(b)) - (IPTR)GET_NEXT_BHDR(aligned_bhdr, size);
+        IPTR diff_end = (IPTR)next - (IPTR)GET_NEXT_BHDR(aligned_bhdr, size);
 
-        SET_SIZE(aligned_bhdr, size);
+        /* tlsf_malloc() charged the whole block, the final size is charged below */
+        tlsf->free_size += GET_SIZE(b);
 
-        if (aligned_ptr != ptr)
+        if (diff_begin > 0)
         {
             D(nbug("[Kernel:TLSF] %s: aligned ptr: %p\n", __PRETTY_FUNCTION__, aligned_ptr));
             D(nbug("[Kernel:TLSF] %s: difference begin: %d\n", __PRETTY_FUNCTION__, diff_begin));
             D(nbug("[Kernel:TLSF] %s: difference end: %d\n", __PRETTY_FUNCTION__, diff_end));
 
-            if (diff_begin > 0)
+            aligned_bhdr->header.prev = b;
+            SET_SIZE_AND_FLAGS(aligned_bhdr, GET_SIZE(b) - diff_begin, PREV_BUSY | THIS_BUSY);
+            next->header.prev = aligned_bhdr;
+
+            SET_SIZE(b, diff_begin - ROUNDUP(sizeof(hdr_t)));
+
+            /*
+             A rest of just a header cannot hold the list links. It stays in use, as in
+             tlsf_allocabs(), and tlsf_freevec() merges it.
+             */
+            if (diff_begin >= ROUNDUP(sizeof(bhdr_t)))
             {
-                SET_SIZE(b, diff_begin - ROUNDUP(sizeof(hdr_t)));
-
-                tlsf->free_size += GET_SIZE(b);
-
-                aligned_bhdr->header.prev = b;
                 SET_FREE_PREV_BLOCK(aligned_bhdr);
                 SET_FREE_BLOCK(b);
 
                 b = MERGE_PREV(mhe, tlsf, b);
+                aligned_bhdr->header.prev = b;
 
                 D(nbug("[Kernel:TLSF] %s: block @%p, b->next %p\n", __PRETTY_FUNCTION__, b, GET_NEXT_BHDR(b, GET_SIZE(b))));
 
@@ -801,25 +809,25 @@ void * tlsf_malloc_aligned(struct MemHeaderExt *mhe, IPTR size, IPTR align, ULON
             ptr = &aligned_bhdr->mem[0];
         }
 
-        if (diff_end > 0)
+        /* Split at the end if the rest can hold a free block */
+        if (diff_end >= ROUNDUP(sizeof(bhdr_t)))
         {
-            bhdr_t *b1 = GET_NEXT_BHDR(aligned_bhdr, GET_SIZE(aligned_bhdr));
-            bhdr_t *next;
+            bhdr_t *b1 = GET_NEXT_BHDR(aligned_bhdr, size);
 
             b1->header.prev = aligned_bhdr;
+            SET_SIZE_AND_FLAGS(b1, diff_end - ROUNDUP(sizeof(hdr_t)), PREV_BUSY | THIS_FREE);
+            SET_SIZE(aligned_bhdr, size);
 
-            SET_SIZE(b1, diff_end - ROUNDUP(sizeof(hdr_t)));
-            SET_BUSY_PREV_BLOCK(b1);
-            SET_FREE_BLOCK(b1);
+            b1 = MERGE_NEXT(mhe, tlsf, b1);
 
             next = GET_NEXT_BHDR(b1, GET_SIZE(b1));
             next->header.prev = b1;
             SET_FREE_PREV_BLOCK(next);
 
-            b1 = MERGE_NEXT(mhe, tlsf, b1);
-
             INSERT_FREE_BLOCK(mhe, tlsf, b1);
         }
+
+        tlsf->free_size -= GET_SIZE(aligned_bhdr);
     }
 
     D({
@@ -870,7 +878,7 @@ void tlsf_freevec(struct MemHeaderExt * mhe, APTR ptr)
     /* adjust free size field on tlsf */
     tlsf->free_size += GET_SIZE(fb);
 
-    /* Take back a gap which tlsf_allocabs() left in front of this block */
+    /* Take back a gap which a split left in front of this block */
     if (unlikely(!GET_SIZE(fb->header.prev)))
     {
         fb = fb->header.prev;
