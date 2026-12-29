@@ -152,7 +152,6 @@ static BOOL performDataCopy(CONST_STRPTR sourcePath, CONST_STRPTR destPath, stru
     struct FileCopyData hookData;
 
     LONG bufferlen = COPYLEN;
-    LONG filelen = 0;
     BOOL quit = TRUE;
     BOOL stop = FALSE;
     BPTR in, out;
@@ -426,7 +425,6 @@ static BOOL copySingleFile(CONST_STRPTR sourcePath, CONST_STRPTR sourceInfoFileP
     BOOL doCopy = TRUE;
     BOOL stop = FALSE;
     struct FileInfoBlock *infoFib;
-    struct FileCopyData *askData;
     STRPTR targetInfoFilePath;
     CONST_STRPTR fileName = FilePart(sourcePath);
     STRPTR targetPath = CombinePath(fileName, targetDir);
@@ -687,7 +685,6 @@ BOOL CopyContent(CONST_STRPTR sourcePath, CONST_STRPTR targetDir, struct Hook *d
     BOOL isDir = FALSE;
     BOOL stop = FALSE;
     BOOL hasInfoFile = FALSE;
-    BOOL doFileExists;
     STRPTR sourceInfoFilePath;
     STRPTR localSourcePath = (STRPTR)sourcePath;
     struct FileInfoBlock *sourceFib;

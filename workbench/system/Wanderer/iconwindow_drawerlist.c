@@ -1,5 +1,5 @@
 /*
-  Copyright  2004-2011, The AROS Development Team. All rights reserved.
+  Copyright  2004-2026, The AROS Development Team. All rights reserved.
 */
 
 #define ZCC_QUIET
@@ -9,6 +9,7 @@
 #define TXTBUFF_LEN 1024
 
 #define DEBUG 0
+#include <aros/text.h>
 #include <aros/debug.h>
 
 #include <exec/types.h>
@@ -85,7 +86,7 @@ struct IconWindowDrawerList_DATA
 /*** Hook functions *********************************************************/
 ///IconWindowDrawerList__HookFunc_ProcessIconListPrefsFunc()
 AROS_UFH3(
-    void, IconWindowDrawerList__HookFunc_ProcessIconListPrefsFunc,
+    IPTR, IconWindowDrawerList__HookFunc_ProcessIconListPrefsFunc,
     AROS_UFHA(struct Hook *,    hook,   A0),
     AROS_UFHA(APTR *,           obj,    A2),
     AROS_UFHA(IPTR *,             param,  A1)
@@ -158,7 +159,7 @@ AROS_UFH3(
             /* Generic code */
             GET(self, (ULONG)CHANGED_ATTRIB, &attrib_Current);
 
-            if (((attrib_Prefs = DoMethod(prefs, MUIM_WandererPrefs_ViewSettings_GetAttribute, data->iwidld_ViewPrefs_ID, (ULONG)CHANGED_ATTRIB)) != -1) &&
+            if (((attrib_Prefs = DoMethod(prefs, MUIM_WandererPrefs_ViewSettings_GetAttribute, data->iwidld_ViewPrefs_ID, (ULONG)CHANGED_ATTRIB)) != (IPTR)-1) &&
                 (attrib_Current != attrib_Prefs))
             {
                 options_changed = TRUE;
@@ -192,6 +193,7 @@ AROS_UFH3(
             }
         }
     }
+    return 0;
     AROS_USERFUNC_EXIT
 }
 ///
@@ -219,7 +221,7 @@ Object *IconWindowDrawerList__OM_NEW(Class *CLASS, Object *self, struct opSet *m
         SETUP_INST_DATA;
         D(bug("[Wanderer:DrawerList] %s: SELF @ 0x%p\n", __PRETTY_FUNCTION__, self));
 
-        data->iwidld_ProcessIconListPrefs_hook.h_Entry = ( HOOKFUNC )IconWindowDrawerList__HookFunc_ProcessIconListPrefsFunc;
+        data->iwidld_ProcessIconListPrefs_hook.h_Entry = IconWindowDrawerList__HookFunc_ProcessIconListPrefsFunc;
 
         if (_newIconList__FSNotifyPort != 0)
         {
@@ -283,7 +285,7 @@ VOID UpdateFSNotification(STRPTR directory_path, struct IconWindowDrawerList_DAT
             data->iwidld_DrawerNotifyRequest.nr_UserData    = (IPTR)&data->iwidld_FSHandler;
             data->iwidld_LastRefresh                        = GetCurrentTimeInSeconds();
             data->iwidld_FSChanged                          = FALSE;
-            data->iwidld_FSHandler.fshn_Node.ln_Name        = data->iwidld_DrawerNotifyRequest.nr_Name;
+            data->iwidld_FSHandler.fshn_Node.ln_Name = AROS_CHAR_BUFFER(data->iwidld_DrawerNotifyRequest.nr_Name);
 
             if (StartNotify(&data->iwidld_DrawerNotifyRequest))
             {

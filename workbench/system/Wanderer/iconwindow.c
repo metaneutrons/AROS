@@ -1,5 +1,5 @@
 /*
-  Copyright (C) 2004-2020, The AROS Development Team. All rights reserved.
+  Copyright (C) 2004-2026, The AROS Development Team. All rights reserved.
 */
 
 #define DEBUG 0
@@ -12,6 +12,7 @@
 #define ICONWINDOW_NODETAILVIEWCLASS
 //#define ICONWINDOW_BUFFERLIST
 
+#include <aros/text.h>
 #include <exec/types.h>
 #include <libraries/mui.h>
 
@@ -84,10 +85,10 @@ STATIC VOID IconWindow_RestoreSettings(struct DiskObject * dskobj, Object * icon
 
     if (dskobj->do_ToolTypes)
     {
-        STRPTR hexFlags = FindToolType(dskobj->do_ToolTypes, TT_WNDRRSRT);
+        STRPTR hexFlags = FindToolType(dskobj->do_ToolTypes, (UBYTE[]){TT_WNDRRSRT});
         if (hexFlags != NULL)
         {
-            ULONG sortFlags = strtol(hexFlags, NULL, 16);
+            ULONG sortFlags = strtol(AROS_CSTR(hexFlags), NULL, 16);
             SET(iconwindowiconlist, MUIA_IconWindowIconList_RestoredSortFlags, (ULONG)sortFlags);
         }
     }
@@ -139,7 +140,7 @@ STATIC VOID IconWindow_RestoreSettings(struct DiskObject * dskobj, Object * icon
 STATIC VOID IconWindow_StoreSettings(Object * iconwindow)
 {
     Object              *iconList = (Object *) XGET(iconwindow, MUIA_IconWindow_IconList);
-    STRPTR              dir_name = (char *)XGET(iconwindow, MUIA_IconWindow_Location);
+    STRPTR              dir_name = (STRPTR)XGET(iconwindow, MUIA_IconWindow_Location);
     struct DiskObject   *drawericon = NULL;
     IPTR                geticon_error = 0;
     IPTR                display_bits = 0, sort_bits = 0;
@@ -228,7 +229,7 @@ STATIC VOID IconWindow_StoreSettings(Object * iconwindow)
 
             /* Add TT_WNDRRSRT value */
             GET(iconList, MUIA_IconList_SortFlags, &sort_bits);
-            __sprintf(buffer, TT_WNDRRSRT"=0x%lx", sort_bits);
+            __sprintf(buffer, AROS_CONST_STRPTR(TT_WNDRRSRT"=0x%lx"), sort_bits);
             newtooltypes[inew++] = StrDup(buffer);
 
             drawericon->do_ToolTypes = newtooltypes;
@@ -251,7 +252,7 @@ STATIC VOID IconWindow_StoreSettings(Object * iconwindow)
 
 ///IconWindow__HookFunc_PrefsUpdatedFunc()
 AROS_UFH3(
-    void, IconWindow__HookFunc_PrefsUpdatedFunc,
+    IPTR, IconWindow__HookFunc_PrefsUpdatedFunc,
     AROS_UFHA(struct Hook *,    hook,   A0),
     AROS_UFHA(APTR *,           obj,    A2),
     AROS_UFHA(APTR,             param,  A1)
@@ -279,13 +280,14 @@ AROS_UFH3(
         SET(self, MUIA_IconWindow_Changed, FALSE);
     }
 
+    return 0;
     AROS_USERFUNC_EXIT
 }
 ///
 
 ///IconWindow__HookFunc_ProcessBackgroundFunc()
 AROS_UFH3(
-    void, IconWindow__HookFunc_ProcessBackgroundFunc,
+    IPTR, IconWindow__HookFunc_ProcessBackgroundFunc,
     AROS_UFHA(struct Hook *,    hook,   A0),
     AROS_UFHA(APTR *,           obj,    A2),
     AROS_UFHA(APTR,             param,  A1)
@@ -318,13 +320,14 @@ AROS_UFH3(
         }
     }
 
+    return 0;
     AROS_USERFUNC_EXIT
 }
 ///
 
 ///IconWindow__HookFunc_WandererBackFillFunc()
 AROS_UFH3(
-    void, IconWindow__HookFunc_WandererBackFillFunc,
+    IPTR, IconWindow__HookFunc_WandererBackFillFunc,
     AROS_UFHA(struct Hook *,        hook,   A0),
     AROS_UFHA(struct RastPort *,    RP,    A2),
     AROS_UFHA(struct BackFillMsg *, BFM,  A1)
@@ -376,6 +379,7 @@ D(bug("[Wanderer:IconWindow]: %s()\n", __PRETTY_FUNCTION__));
 
     }
 
+    return 0;
     AROS_USERFUNC_EXIT
 }
 ///
@@ -451,7 +455,7 @@ D(bug("[Wanderer:IconWindow] %s: Screen @ 0x%p\n", __PRETTY_FUNCTION__, _newIcon
     {
 D(bug("[Wanderer:IconWindow] %s: Allocated WindowBackFillHook @ 0x%p\n", __PRETTY_FUNCTION__, _newIconWin__BackFillHook));
 
-        _newIconWin__BackFillHook->h_Entry = ( HOOKFUNC )IconWindow__HookFunc_WandererBackFillFunc;
+        _newIconWin__BackFillHook->h_Entry = IconWindow__HookFunc_WandererBackFillFunc;
 
         WindowBF_TAG = WA_BackFill;
     }
@@ -498,7 +502,7 @@ D(bug("[Wanderer:IconWindow] %s: Allocated WindowBackFillHook @ 0x%p\n", __PRETT
         _newIconWin__WindowWidth = 300;
         _newIconWin__WindowHeight = 300;
 
-        _newIconWin__Title = (STRPTR) GetTagData(MUIA_IconWindow_Location, (IPTR)NULL, message->ops_AttrList);
+        _newIconWin__Title = (char *) GetTagData(MUIA_IconWindow_Location, (IPTR)NULL, message->ops_AttrList);
         _newIconWin__TitleLen = strlen(_newIconWin__Title);
         isVolume = (_newIconWin__Title[_newIconWin__TitleLen - 1] == ':');
 
@@ -760,7 +764,7 @@ D(bug("]\n"));
 
         if (prefs)
         {
-            data->iwd_PrefsUpdated_hook.h_Entry = ( HOOKFUNC )IconWindow__HookFunc_PrefsUpdatedFunc;
+            data->iwd_PrefsUpdated_hook.h_Entry = IconWindow__HookFunc_PrefsUpdatedFunc;
 
             DoMethod
               (
@@ -777,7 +781,7 @@ D(bug("]\n"));
             SET(data->iwd_IconListObj, MUIA_Font, data->iwd_WindowFont);
         }
 
-        data->iwd_ProcessBackground_hook.h_Entry = ( HOOKFUNC )IconWindow__HookFunc_ProcessBackgroundFunc;
+        data->iwd_ProcessBackground_hook.h_Entry = IconWindow__HookFunc_ProcessBackgroundFunc;
 
         if ((data->iwd_BackFill_hook = _newIconWin__BackFillHook))
         {
@@ -976,7 +980,10 @@ IPTR IconWindow__OM_SET(Class *CLASS, Object *self, struct opSet *message)
 
             if (!(data->iwd_Flags & IWDFLAG_ISROOT))
             {
-                strcpy(data->iwd_DirectoryPath, (STRPTR)tag->ti_Data);
+                if (!tag->ti_Data || strlen((const char *)tag->ti_Data) >= sizeof(data->iwd_DirectoryPath))
+                    break;
+                memmove(data->iwd_DirectoryPath, (const char *)tag->ti_Data,
+                    strlen((const char *)tag->ti_Data) + 1);
                 SET(self, MUIA_Window_Title, (IPTR)data->iwd_DirectoryPath);
                 SET(data->iwd_IconListObj, MUIA_IconDrawerList_Drawer, (IPTR)data->iwd_DirectoryPath);
             }
@@ -1525,22 +1532,22 @@ IPTR IconWindow__MUIM_IconWindow_BackFill_ProcessBackground
       IPTR IconWindowPB_BGMode     = 0;
       IPTR IconWindowPB_BGTileMode = 0;
 
-      if ((IconWindowPB_Background = DoMethod(IconWindowPB_PrefsObj, MUIM_WandererPrefs_ViewSettings_GetAttribute, data->iwd_ViewSettings_Attrib, MUIA_Background)) != -1)
+      if ((IconWindowPB_Background = DoMethod(IconWindowPB_PrefsObj, MUIM_WandererPrefs_ViewSettings_GetAttribute, data->iwd_ViewSettings_Attrib, MUIA_Background)) != (IPTR)-1)
       {
         char *bgmode_string;
         BYTE this_mode;
   
         if ((IconWindowPB_BGMode = DoMethod(IconWindowPB_PrefsObj, MUIM_WandererPrefs_ViewSettings_GetAttribute,
-                        data->iwd_ViewSettings_Attrib, MUIA_IconWindowExt_ImageBackFill_BGRenderMode)) == -1)
+                        data->iwd_ViewSettings_Attrib, MUIA_IconWindowExt_ImageBackFill_BGRenderMode)) == (IPTR)-1)
           IconWindowPB_BGMode = IconWindowExt_ImageBackFill_RenderMode_Tiled;
 
         if ((IconWindowPB_BGTileMode = DoMethod(IconWindowPB_PrefsObj, MUIM_WandererPrefs_ViewSettings_GetAttribute,
-                                  data->iwd_ViewSettings_Attrib, MUIA_IconWindowExt_ImageBackFill_BGTileMode)) == -1)
+                                  data->iwd_ViewSettings_Attrib, MUIA_IconWindowExt_ImageBackFill_BGTileMode)) == (IPTR)-1)
           IconWindowPB_BGTileMode = IconWindowExt_ImageBackFill_TileMode_Float;
         
         SET(data->iwd_RootViewObj, MUIA_Background, IconWindowPB_Background);
 
-        bgmode_string =(STRPTR) IconWindowPB_Background;
+        bgmode_string =(char *) IconWindowPB_Background;
         this_mode = bgmode_string[0] - 48;
 
         D(bug("[Wanderer:IconWindow] %s: MUI BG Mode = %d\n", __PRETTY_FUNCTION__, this_mode));
