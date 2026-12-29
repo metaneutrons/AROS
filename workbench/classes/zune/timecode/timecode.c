@@ -218,7 +218,7 @@ static Object *Timecode_NewField(Object *owner, struct Timecode_DATA *data,
 }
 
 /* Construct a native text separator. The group owns it after attachment. */
-static BOOL Timecode_AddText(Object *owner, CONST_STRPTR text)
+static BOOL Timecode_AddText(Object *owner, const char *text)
 {
     Object *label = MUI_NewObject(MUIC_Text,
         MUIA_Text_Contents, (IPTR)text,
@@ -607,7 +607,7 @@ IPTR TimecodeField__MUIM_AskMinMax(Class *cl, Object *obj,
 static BOOL Timecode_IsSeparator(const struct IntuiMessage *msg, BOOL period)
 {
     struct InputEvent event = { 0 };
-    char code[4];
+    UBYTE code[4];
     LONG count;
 
     if (!msg->IAddress)
