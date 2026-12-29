@@ -16,6 +16,39 @@ else
 $(error Unsupported ESP32-P4 board '$(P4_BOARD)'; supported: jc1060p470c-v1, jc1060p470c-v2)
 endif
 
+# Panel selection is independent of board wiring (C6, SDIO, audio).
+# Keep existing fixed profiles reproducible. Auto targets GPIO0-reset boards.
+P4_PANEL ?= board
+ifeq ($(P4_PANEL),auto)
+P4_BOARD_CPPFLAGS += -DP4_JD9165_AUTO=1
+else ifneq ($(P4_PANEL),board)
+$(error P4_PANEL must be board or auto)
+endif
+P4_BOARD_PANEL_TABLE := jd9165_init
+# The board's wiring code in esp32p4board.resource (board/jc1060p470c.c).
+P4_BOARD_SETUP := jc1060p470c
+# The GT911 runs from its own ROM; nothing to install. The portable driver
+# (workbench/hidds/gt911) goes into the package and esp32p4board.resource
+# wires it up.
+P4_BOARD_TOUCH_MODULE := gt911
+
+# Where the system volume comes from: the self-contained recovery image in
+# flash, or the desktop image on the SD card (image/mmakefile.src).
+P4_SYSTEM_VOLUME ?= flash
+ifneq ($(words $(P4_SYSTEM_VOLUME)),1)
+$(error P4_SYSTEM_VOLUME must be exactly one of: flash, sd)
+endif
+ifeq ($(filter flash sd,$(P4_SYSTEM_VOLUME)),)
+$(error Unsupported P4_SYSTEM_VOLUME '$(P4_SYSTEM_VOLUME)'; supported: flash, sd)
+endif
+ifeq ($(P4_SYSTEM_VOLUME),sd)
+ifneq ($(P4_BOARD):$(P4_FLASH_LAYOUT),jc1060p470c-v2:ab)
+$(error P4_SYSTEM_VOLUME=sd requires P4_BOARD=jc1060p470c-v2 P4_FLASH_LAYOUT=ab)
+endif
+endif
+# The recovery volume, which flashdisk.device serves (board/flash_layout.h).
+P4_BOARD_FLASHDISK_SIZE_BYTES := 0x5c0000
+
 # Physical flash capacity, for esptool and the flash layout checks.
 P4_BOARD_FLASH_MIB ?= 16
 ifneq ($(words $(P4_BOARD_FLASH_MIB)),1)
@@ -52,7 +85,7 @@ endif
 # includes-copy. Their build trees must not acquire an ESP32-P4 identity.
 ifeq ($(AROS_TARGET_ARCH)-$(AROS_TARGET_CPU),esp32p4-riscv)
 ifneq ($(strip $(TOP)),)
-P4_BUILD_PROFILE_CHECK := $(shell $(PYTHON) "$(SRCDIR)/arch/riscv-esp32p4/tools/check-build-profile.py" "$(TOP)" "$(P4_BOARD)" "$(P4_FLASH_LAYOUT)" --flash-mib "$(P4_BOARD_FLASH_MIB)" 2>&1)
+P4_BUILD_PROFILE_CHECK := $(shell $(PYTHON) "$(SRCDIR)/arch/riscv-esp32p4/tools/check-build-profile.py" "$(TOP)" "$(P4_BOARD)" "$(P4_FLASH_LAYOUT)" --flash-mib "$(P4_BOARD_FLASH_MIB)" --panel "$(P4_PANEL)" 2>&1)
 ifneq ($(strip $(P4_BUILD_PROFILE_CHECK)),OK)
 $(error $(P4_BUILD_PROFILE_CHECK))
 endif

@@ -56,6 +56,14 @@ class BuildProfileTests(unittest.TestCase):
             self.assertEqual(self.invoke(build, "ab"), 0)
             self.assertNotEqual(self.invoke(build, "ab", "--flash-mib", "32"), 0)
 
+    def test_panel_selection_is_part_of_build_identity(self):
+        for first, second in [("auto", "board"), ("board", "auto")]:
+            with tempfile.TemporaryDirectory() as temporary:
+                build = Path(temporary)
+                self.assertEqual(self.invoke(build, "ab", "--panel", first), 0)
+                self.assertNotEqual(self.invoke(build, "ab", "--panel", second), 0)
+                self.assertNotEqual(self.invoke(build, "ab", "--panel", "wrong"), 0)
+
     def test_ab_flash_capacity_is_part_of_build_identity(self):
         for capacity in (8, 16, 32):
             with self.subTest(capacity=capacity), tempfile.TemporaryDirectory() as temporary:
