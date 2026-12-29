@@ -83,10 +83,10 @@ BOOL usb2otg_iso_init(struct USB2OTGUnit *unit)
     NEWLIST(&unit->hu_IsoDone);
     InitSemaphore(&unit->hu_IsoSem);
 
-    unit->hu_IsoBufRaw = AllocMem(USB2OTG_ISO_CHANS * USB2OTG_ISO_BUFSIZE + 63, MEMF_PUBLIC | MEMF_CLEAR);
+    unit->hu_IsoBufRaw = AllocMem(USB2OTG_ISO_CHANS * USB2OTG_ISO_BUFSIZE + usb2otg_platform.pl_DmaAlign - 1, MEMF_PUBLIC | MEMF_CLEAR);
     if (unit->hu_IsoBufRaw == NULL)
         return FALSE;
-    buf = (UBYTE *)(((IPTR)unit->hu_IsoBufRaw + 63) & ~(IPTR)63);
+    buf = usb2otg_dma_round(unit->hu_IsoBufRaw);
 
     for (i = 0; i < USB2OTG_ISO_CHANS; i++)
     {
@@ -216,7 +216,7 @@ static void iso_start(struct USB2OTGIso *is, ULONG split,
     wr32le(USB2OTG_CHANNEL_REG(chan, SPLITCTRL), split);
     wr32le(USB2OTG_CHANNEL_REG(chan, TRANSSIZE),
         USB2OTG_HOSTTSIZE_SIZE(size) | USB2OTG_HOSTTSIZE_PKTCNT(pktcnt) | USB2OTG_HOSTTSIZE_PID(pid));
-    wr32le(USB2OTG_CHANNEL_REG(chan, DMAADDR), 0xc0000000 | (ULONG)(IPTR)(is->is_Buf + dmaoff));
+    wr32le(USB2OTG_CHANNEL_REG(chan, DMAADDR), usb2otg_dma_addr(is->is_Buf + dmaoff));
 
     /* In DMA mode the halt reports every outcome */
     wr32le(USB2OTG_CHANNEL_REG(chan, INTRMASK), USB2OTG_INTRCHAN_HALT);
@@ -347,7 +347,7 @@ static BOOL iso_packet_done(struct USB2OTGUnit *unit, struct USB2OTGIso *is, BOO
                 got = req->iouh_Length - req->iouh_Actual;
             if (got > 0)
             {
-                CacheClearE(is->is_Buf, got, CACRF_InvalidateD);
+                usb2otg_dma_invalidate(is->is_Buf, got);
                 CopyMem(is->is_Buf, (UBYTE *)req->iouh_Data + req->iouh_Actual, got);
                 req->iouh_Actual += got;
             }

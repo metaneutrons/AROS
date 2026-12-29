@@ -91,10 +91,11 @@ const struct UsbHubDesc    OTGRootHubDesc = {
     0xFF                                                // x PortPwrCtrlMask (size is variable)
 };
 
+/* The second one is the machine's, usb2otg_platform.pl_HubName */
 static const CONST_STRPTR OTGRootHubStrings[] =
 {
     "The AROS Dev Team",
-    "BCM2708 OTG2USB Root Hub",
+    NULL,
     "Standard Config",
     "Hub interface"
 };

@@ -7,6 +7,12 @@ Assign T: RAM:T
 Assign ENV: RAM:Env
 Copy >NIL: ENVARC: ENV: ALL NOPRO NOREQ QUIET
 
+; USB keyboards, mice and disks.  In the background, as a device that is slow
+; to answer must not hold up the desktop
+If EXISTS S:USB-Startup
+    Run >NIL: QUIET Execute S:USB-Startup
+EndIf
+
 ; The network: AROSTCP brings up the interfaces in its db/interfaces and
 ; starts its services (DHCP, SSH) from db/services.d
 If EXISTS SYS:System/Network/AROSTCP/C/AROSTCP

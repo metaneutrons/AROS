@@ -41,11 +41,10 @@
 
 #include <proto/kernel.h>
 
-extern IPTR __arm_periiobase;
-#define ARM_PERIIOBASE __arm_periiobase
-#include <hardware/bcm2708.h>
+#include "usb2otg_platform.h"
+
+#define USB2OTG_BASE usb2otg_regbase
 #include <hardware/usb2otg.h>
-#include <hardware/videocore.h>
 
 /*
     Force the USB chipset to run in Host mode
@@ -54,8 +53,6 @@ extern IPTR __arm_periiobase;
 //#define OTG_FORCEHOSTMODE
 //#define OTG_FORCEDEVICEMODE
 
-#include <asm/cpu.h>
-
 /* Reply the iorequest with success */
 #define RC_OK	      0
 
@@ -63,9 +60,6 @@ extern IPTR __arm_periiobase;
 #define RC_DONTREPLY  -1
 
 #define MAX_ROOT_PORTS	 16
-
-#define VCMB_PROPCHAN   8
-#define VCPOWER_USBHCD  3
 
 static inline ULONG rd32le(IPTR iobase) {
     ULONG val;
@@ -116,7 +110,7 @@ static inline void wr8be(IPTR iobase, UBYTE value) {
 static inline BOOL usb2otg_wait_ahb_idle(int timeout, const char *where)
 {
     while (!(rd32le(USB2OTG_RESET) & USB2OTG_RESET_AHBIDLE) && --timeout > 0)
-        asm volatile("yield\n");
+        usb2otg_relax();
     if (timeout <= 0)
     {
         bug("[USB2OTG] AHB IDLE wait timed out (%s)\n", where);
@@ -125,18 +119,147 @@ static inline BOOL usb2otg_wait_ahb_idle(int timeout, const char *where)
     return TRUE;
 }
 
+/*
+ * Per-channel DMA bounce buffers for unaligned transfers. DWC2 DMA
+ * on BCM2835/2837 requires DWORD-aligned addresses. Sized to fit a
+ * typical AROS 16 KB SCSI WRITE cluster (8 chans x 16 KB = 128 KB).
+ */
+#define DMA_BOUNCE_SIZE (16 * 1024)
+
+/*
+ * Cache maintenance ahead of and after a DMA write to memory. It covers
+ * whole pl_DmaAlign units, which every buffer the core writes to owns:
+ * the arming code bounces the ones that do not.
+ */
+static inline void usb2otg_dma_invalidate(APTR buf, ULONG len)
+{
+    ULONG align = usb2otg_platform.pl_DmaAlign;
+
+    CacheClearE(buf, (len + align - 1) & ~(align - 1), CACRF_InvalidateD);
+}
+
+/* TRUE if addr or length does not end on the boundary DMA needs. */
+static inline BOOL usb2otg_dma_unaligned(IPTR value)
+{
+    return (value & (usb2otg_platform.pl_DmaAlign - 1)) != 0;
+}
+
+/* First DMA boundary at or after the address. */
+static inline UBYTE *usb2otg_dma_round(APTR buf)
+{
+    ULONG align = usb2otg_platform.pl_DmaAlign;
+
+    return (UBYTE *)(((IPTR)buf + align - 1) & ~((IPTR)align - 1));
+}
+
+/*
+ * How much of a transfer larger than DMA_BOUNCE_SIZE to arm at once. From
+ * an unaligned address it goes in pieces the bounce buffer holds. An IN
+ * that starts aligned but does not end so goes direct up to its last
+ * boundary; the rest, small enough to bounce, follows.
+ */
+static inline ULONG usb2otg_dma_clip(APTR buf, ULONG size, ULONG mps, BOOL in)
+{
+    ULONG unit = usb2otg_platform.pl_DmaAlign;
+
+    if (usb2otg_dma_unaligned((IPTR)buf))
+        return DMA_BOUNCE_SIZE;
+    if (!in || !usb2otg_dma_unaligned(size))
+        return size;
+    /* Bulk packet sizes are powers of two; nothing else is this large */
+    if (mps & (mps - 1))
+        return DMA_BOUNCE_SIZE;
+    if (mps > unit)
+        unit = mps;
+    return size & ~(unit - 1);
+}
+
+/* The address the core's bus master sees. */
+static inline ULONG usb2otg_dma_addr(APTR buf)
+{
+    return usb2otg_platform.pl_DmaBusBase | (ULONG)(IPTR)buf;
+}
+
+/* The device on the root port runs at full or low speed. */
+extern BOOL usb2otg_root_slow;
+
+/* Read the speed of the root port once a reset has enabled it. */
+void usb2otg_port_enabled(void);
+
+/*
+ * HFNUM[13:0] in microframes. The core counts those only while the root
+ * port runs at high speed, else it counts frames. Wraps every 2.048 s.
+ */
+static inline ULONG usb2otg_hfnum_uframe(ULONG hfnum)
+{
+    return (usb2otg_root_slow ? hfnum << 3 : hfnum) & 0x3fff;
+}
+
+static inline ULONG usb2otg_current_uframe(void)
+{
+    return usb2otg_hfnum_uframe(rd32le(USB2OTG_HOSTFRAMENO));
+}
+
+/* The same in frames, 11 bits of them. */
+static inline ULONG usb2otg_frame(void)
+{
+    return usb2otg_current_uframe() >> 3;
+}
+
 /* Spin-wait for a self-clearing RESET bit (CORESOFT/TXFIFOFLUSH/RXFIFOFLUSH). */
 static inline BOOL usb2otg_wait_reset_bit_clear(ULONG bit, int timeout,
     const char *what)
 {
     while ((rd32le(USB2OTG_RESET) & bit) && --timeout > 0)
-        asm volatile("yield\n");
+        usb2otg_relax();
     if (timeout <= 0)
     {
         bug("[USB2OTG] %s timed out\n", what);
         return FALSE;
     }
     return TRUE;
+}
+
+/* Reset the core and wait until it is through. */
+static inline BOOL usb2otg_core_soft_reset(const char *what)
+{
+    int timeout = 1000000;
+
+    wr32le(USB2OTG_RESET, USB2OTG_RESET_CORESOFT);
+    if (USB2OTG_VENDORID_RELEASE(rd32le(USB2OTG_VENDORID)) < 0x420a)
+        return usb2otg_wait_reset_bit_clear(USB2OTG_RESET_CORESOFT, timeout, what);
+
+    /* From 4.20a the core reports the end and the bit is ours to clear */
+    while (!(rd32le(USB2OTG_RESET) & USB2OTG_RESET_CORESOFTDONE) && --timeout > 0)
+        usb2otg_relax();
+    wr32le(USB2OTG_RESET, (rd32le(USB2OTG_RESET) & ~USB2OTG_RESET_CORESOFT) |
+                          USB2OTG_RESET_CORESOFTDONE);
+    if (timeout <= 0)
+    {
+        bug("[USB2OTG] %s timed out\n", what);
+        return FALSE;
+    }
+    return TRUE;
+}
+
+/*
+ * Divide the FIFO RAM. The BCM2835's 4080 words take RX 774, non-periodic
+ * TX 256 and periodic TX 512. A smaller RAM keeps two bulk packets and a
+ * full-speed iso packet for sending and receives into the rest.
+ */
+static inline void usb2otg_setup_fifos(void)
+{
+    ULONG depth = USB2OTG_HW3_FIFODEPTH(rd32le(USB2OTG_HARDWARE3));
+    ULONG rx = 774, nptx = 256, ptx = 512;
+
+    if (depth < rx + nptx + ptx)
+    {
+        ptx = 256;
+        rx = depth - nptx - ptx;
+    }
+    wr32le(USB2OTG_RCVSIZE, rx);
+    wr32le(USB2OTG_NONPERIFIFOSIZE, (nptx << 16) | rx);
+    wr32le(USB2OTG_PERIFIFOSIZE, (ptx << 16) | (rx + nptx));
 }
 
 /*
@@ -358,13 +481,6 @@ struct USB2OTGUnit
         UBYTE               hc_TraceAnom;     /* anomalous events logged for this submission */
     }                   hu_Channel[8];
 
-/*
- * Per-channel DMA bounce buffers for unaligned transfers. DWC2 DMA
- * on BCM2835/2837 requires DWORD-aligned addresses. Sized to fit a
- * typical AROS 16 KB SCSI WRITE cluster (8 chans x 16 KB = 128 KB).
- */
-#define DMA_BOUNCE_SIZE (16 * 1024)
-
 //    struct IOUsbHWReq * hu_InProgressXFer[8];
 //    ULONG               hu_InProgressXFerSize[8];
 
@@ -385,7 +501,7 @@ struct USB2OTGUnit
     struct MsgPort      hu_SofGatePort;         /* PA_SOFTINT */
     struct Interrupt    hu_SofGateInt;
     struct timerequest  hu_SofGateReq[2];
-    ULONG               hu_SofGateDue[2];       /* SYSTIMER_CLO at expiry */
+    ULONG               hu_SofGateDue[2];       /* usb2otg_plat_usec() at expiry */
     UBYTE               hu_SofGateBusy;         /* bit per request: sent, not replied */
     /* Wake lateness in frames: <1, <4, <16, more. */
     ULONG               hu_SofGateLate[4];
@@ -409,6 +525,8 @@ struct USB2OTGUnit
 
     BOOL                hu_UnitAllocated;       /* unit opened */
     BOOL                hu_HubPortChanged;      /* Root port state change */
+    BOOL                hu_PortConnected;       /* what the hub class was last told about the root port */
+    UBYTE               hu_PortReplugTicks;     /* ticks a replug went unreported */
     UBYTE               hu_PortRecoverState;    /* post-core-reset port bring-up SM (watchdog-driven) */
     UWORD               hu_PortRecoverTick;     /* ticks waited for reconnect in state 1 */
     BOOL                hu_PortForceConnChange; /* synthetic connect-change: recovery PRTRST W1Cs the HW bit */
@@ -894,7 +1012,7 @@ static inline APTR usb2otg_ctrl_backoff(struct USB2OTGUnit *unit,
  */
 static inline BOOL usb2otg_sof_gate_arm(struct USB2OTGUnit *unit, ULONG frames)
 {
-    ULONG due = rd32le(SYSTIMER_CLO) + frames * 1000;
+    ULONG due = usb2otg_plat_usec() + frames * 1000;
     struct timerequest *tr;
     int i;
 
@@ -940,7 +1058,7 @@ static inline void usb2otg_sof_gate_wake(struct USB2OTGUnit *unit)
     /* How late the reopen landed, in frames. */
     if (unit->hu_SofGateWakeFrame != 0xffff)
     {
-        ULONG now = (rd32le(USB2OTG_HOSTFRAMENO) & 0x3fff) >> 3;
+        ULONG now = usb2otg_frame();
         ULONG late = (now - unit->hu_SofGateWakeFrame) & 0x7ff;
 
         if (late > 0x400)
@@ -968,12 +1086,6 @@ static inline ULONG usb2otg_clamp_interval(ULONG interval)
     if (interval > 1024)
         interval = 1024;
     return interval;
-}
-
-static inline ULONG usb2otg_current_uframe(void)
-{
-    /* HFNUM[13:0] FRNUM: 14-bit microframe counter, wraps every 2.048 s. */
-    return rd32le(USB2OTG_HOSTFRAMENO) & 0x3fff;
 }
 
 /* Gate-direction index for a request: [0]=OUT, [1]=IN. */
@@ -1091,11 +1203,6 @@ static inline BOOL usb2otg_trace_bulk(int chan, struct IOUsbHWReq *req)
     (void)chan; (void)req;
     return FALSE;
 #endif
-}
-
-static inline ULONG usb2otg_frame(void)
-{
-    return (rd32le(USB2OTG_HOSTFRAMENO) & 0x3fff) >> 3;
 }
 
 /* INT, or split control: both run on the periodic-split pacing paths. */

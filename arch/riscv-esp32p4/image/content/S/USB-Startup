@@ -1,0 +1,7 @@
+; USB host on the high-speed OTG controller.  Console and JTAG are on another
+; one and stay.  PsdStackLoader applies what Trident saved, or hands the
+; devices to the classes if nothing was saved.
+FailAt 21
+C:AddUSBClasses QUIET
+C:AddUSBHardware DEVS:USBHardware/usb2otg.device QUIET
+C:PsdStackLoader >NIL:
