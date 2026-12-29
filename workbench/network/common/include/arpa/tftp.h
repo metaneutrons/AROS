@@ -46,7 +46,7 @@
 #define	WRQ	02			/* write request */
 #define	DATA	03			/* data packet */
 #define	ACK	04			/* acknowledgement */
-#define	ERROR	05			/* error code */
+#define	ERROR	5			/* error code */
 #define	OACK	06			/* option acknowledgement */
 
 struct tftphdr {
