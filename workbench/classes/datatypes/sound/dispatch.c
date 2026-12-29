@@ -3920,7 +3920,7 @@ void PlayerProcAHI( void )
                                 extern void HookEntry( void );
 #endif
                                 SoundHook->h_Entry = (HOOKFUNC) HookEntry;
-                                SoundHook->h_SubEntry = (HOOKFUNC) SoundFunc;
+                                SoundHook->h_SubEntry = SoundFunc;
 #else
                                 SoundHook->h_Entry = (HOOKFUNC) SoundFunc;
 #endif

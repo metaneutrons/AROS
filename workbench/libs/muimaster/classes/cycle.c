@@ -257,7 +257,7 @@ IPTR Cycle__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     data->imgobj = imgobj;
 
     data->pressedhook.h_Entry = HookEntry;
-    data->pressedhook.h_SubEntry = (HOOKFUNC) PressedHookFunc;
+    data->pressedhook.h_SubEntry = PressedHookFunc;
     data->pressedhook.h_Data = cl;
 
     data->entries = (const char **)default_entries;

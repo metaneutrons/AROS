@@ -1164,7 +1164,7 @@ IPTR Prop__MUIM_Show(struct IClass *cl, Object *obj, struct MUIP_Show *msg)
 
     ULONG rc = DoSuperMethodA(cl, obj, (Msg) msg);
 #ifdef __AROS__
-    data->dhook.h_Entry = (HOOKFUNC) CustomPropRenderFunc;
+    data->dhook.h_Entry = CustomPropRenderFunc;
 #endif
     if (!data->usewinborder)
     {
@@ -1230,7 +1230,7 @@ IPTR Prop__MUIM_Show(struct IClass *cl, Object *obj, struct MUIP_Show *msg)
                             if (node->mode == MODE_PROP)
                             {
                                 data->dhook.h_Entry =
-                                    (HOOKFUNC) CustomPropRenderFunc;
+                                    CustomPropRenderFunc;
                                 data->node = node;
                                 data->dhook.h_Data = data;
                                 data->obj = obj;

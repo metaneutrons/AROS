@@ -95,43 +95,43 @@ _Static_assert(RSS_DEFAULTTOOL_READ <= 0xff && RSS_TOOLWINDOW_READ <= 0xff, "ICO
 const struct Hook
 ProcessCheckFileTypeHook =
 {
-    { NULL, NULL}, (HOOKFUNC)AROS_ASMSYMNAME(ProcessCheckFileType), NULL, NULL
+    { NULL, NULL}, AROS_ASMSYMNAME(ProcessCheckFileType), NULL, NULL
 },
 ProcessOldDrawerDataHook =
 {
-    { NULL, NULL}, (HOOKFUNC)AROS_ASMSYMNAME(ProcessOldDrawerData), NULL, NULL
+    { NULL, NULL}, AROS_ASMSYMNAME(ProcessOldDrawerData), NULL, NULL
 },
 ProcessNewDrawerDataHook =
 {
-    { NULL, NULL}, (HOOKFUNC)AROS_ASMSYMNAME(ProcessNewDrawerData), NULL, NULL
+    { NULL, NULL}, AROS_ASMSYMNAME(ProcessNewDrawerData), NULL, NULL
 },
 ProcessGadgetRenderHook =
 {
-    { NULL, NULL}, (HOOKFUNC)AROS_ASMSYMNAME(ProcessGadgetRender), NULL, NULL
+    { NULL, NULL}, AROS_ASMSYMNAME(ProcessGadgetRender), NULL, NULL
 },
 ProcessSelectRenderHook =
 {
-    { NULL, NULL}, (HOOKFUNC)AROS_ASMSYMNAME(ProcessSelectRender), NULL, NULL
+    { NULL, NULL}, AROS_ASMSYMNAME(ProcessSelectRender), NULL, NULL
 },
 ProcessFlagPtrHook =
 {
-    { NULL, NULL}, (HOOKFUNC)AROS_ASMSYMNAME(ProcessFlagPtr), NULL, NULL
+    { NULL, NULL}, AROS_ASMSYMNAME(ProcessFlagPtr), NULL, NULL
 },
 ProcessDefaultToolHook =
 {
-    { NULL, NULL}, (HOOKFUNC)AROS_ASMSYMNAME(ProcessDefaultTool), NULL, ICONSTR(do_DefaultTool, RSS_DEFAULTTOOL_READ)
+    { NULL, NULL}, AROS_ASMSYMNAME(ProcessDefaultTool), NULL, ICONSTR(do_DefaultTool, RSS_DEFAULTTOOL_READ)
 },
 ProcessToolWindowHook =
 {
-    { NULL, NULL}, (HOOKFUNC)AROS_ASMSYMNAME(ProcessDefaultTool), NULL, ICONSTR(do_ToolWindow, RSS_TOOLWINDOW_READ)
+    { NULL, NULL}, AROS_ASMSYMNAME(ProcessDefaultTool), NULL, ICONSTR(do_ToolWindow, RSS_TOOLWINDOW_READ)
 },
 ProcessToolTypesHook =
 {
-    { NULL, NULL}, (HOOKFUNC)AROS_ASMSYMNAME(ProcessToolTypes), NULL, NULL
+    { NULL, NULL}, AROS_ASMSYMNAME(ProcessToolTypes), NULL, NULL
 },
 ProcessIcon35Hook =
 {
-    { NULL, NULL}, (HOOKFUNC)AROS_ASMSYMNAME(ProcessIcon35), NULL, NULL
+    { NULL, NULL}, AROS_ASMSYMNAME(ProcessIcon35), NULL, NULL
 };
 
 /****************************************************************************************/

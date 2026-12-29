@@ -381,7 +381,7 @@ AROS_UFH3(ULONG, error_hook_func,
     AROS_USERFUNC_EXIT
 }
 
-static struct Hook error_hook = { { NULL, NULL }, (HOOKFUNC)error_hook_func, NULL, NULL };
+static struct Hook error_hook = { { NULL, NULL }, error_hook_func, NULL, NULL };
 
 LONG arda_errno(void)
 {

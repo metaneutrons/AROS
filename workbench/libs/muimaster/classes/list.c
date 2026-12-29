@@ -2226,7 +2226,7 @@ IPTR List__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     data->entries_active = MUIV_List_Active_Off;
     data->intern_puddle_size = 2008;
     data->intern_thresh_size = 1024;
-    data->default_compare_hook.h_Entry = (HOOKFUNC) default_compare_func;
+    data->default_compare_hook.h_Entry = default_compare_func;
     data->default_compare_hook.h_SubEntry = 0;
     data->compare_hook = &(data->default_compare_hook);
     data->sort_column = -1;
@@ -2269,7 +2269,7 @@ IPTR List__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     muiAreaData(obj)->mad_ehn.ehn_Priority--;
 
     data->hook.h_Entry = HookEntry;
-    data->hook.h_SubEntry = (HOOKFUNC) List_Function;
+    data->hook.h_SubEntry = List_Function;
     data->hook.h_Data = data;
 
     area = (Object *)GetTagData(MUIA_List_ListArea, (IPTR) 0,

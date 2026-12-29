@@ -302,7 +302,7 @@ IPTR IControlEditor__OM_NEW
     InitImages();
 
     previewhook.h_Entry = HookEntry;
-    previewhook.h_SubEntry = (HOOKFUNC)PreviewFunc;
+    previewhook.h_SubEntry = PreviewFunc;
 
     /*
         WARNING: All Prefs structs must be initialized at this point!

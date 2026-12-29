@@ -89,7 +89,7 @@ AROS_UFH3(static LONG, DisplayFunc,
     AROS_USERFUNC_EXIT
 }
 
-static struct Hook displayhook = { { NULL, NULL }, (HOOKFUNC)DisplayFunc, NULL, NULL };
+static struct Hook displayhook = { { NULL, NULL }, DisplayFunc, NULL, NULL };
 
 /* Everybody in a group: through the primary group or listed */
 static void MemberText(struct GroupEntry *g, STRPTR buf, ULONG size)
@@ -147,7 +147,7 @@ AROS_UFH3(static LONG, GroupDisplayFunc,
     AROS_USERFUNC_EXIT
 }
 
-static struct Hook gdisplayhook = { { NULL, NULL }, (HOOKFUNC)GroupDisplayFunc, NULL, NULL };
+static struct Hook gdisplayhook = { { NULL, NULL }, GroupDisplayFunc, NULL, NULL };
 
 static void Message(CONST_STRPTR text)
 {

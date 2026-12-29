@@ -909,27 +909,27 @@ static void MakeGUI(void)
 
     Object *menu = MUI_MakeObject(MUIO_MenustripNM, &nm, 0);
 
-    display_hook.h_Entry = (HOOKFUNC)display_func;
-    construct_hook.h_Entry = (HOOKFUNC)construct_func;
-    destruct_hook.h_Entry = (HOOKFUNC)destruct_func;
+    display_hook.h_Entry = display_func;
+    construct_hook.h_Entry = construct_func;
+    destruct_hook.h_Entry = destruct_func;
     
-    close_hook.h_Entry = (HOOKFUNC)close_func;
-    front_hook.h_Entry = (HOOKFUNC)front_func;
-    back_hook.h_Entry = (HOOKFUNC)back_func;
-    origin_hook.h_Entry = (HOOKFUNC)origin_func;
-    activate_hook.h_Entry = (HOOKFUNC)activate_func;
-    zip_hook.h_Entry = (HOOKFUNC)zip_func;
-    hide_hook.h_Entry = (HOOKFUNC)hide_func;
-    show_hook.h_Entry = (HOOKFUNC)show_func;
+    close_hook.h_Entry = close_func;
+    front_hook.h_Entry = front_func;
+    back_hook.h_Entry = back_func;
+    origin_hook.h_Entry = origin_func;
+    activate_hook.h_Entry = activate_func;
+    zip_hook.h_Entry = zip_func;
+    hide_hook.h_Entry = hide_func;
+    show_hook.h_Entry = show_func;
 
-    update_hook.h_Entry = (HOOKFUNC)update_func;
-    rescue_hook.h_Entry = (HOOKFUNC)rescue_func;
-    showall_hook.h_Entry = (HOOKFUNC)showall_func;
-    rethink_hook.h_Entry = (HOOKFUNC)rethink_func;
-    about_hook.h_Entry = (HOOKFUNC)about_func;
+    update_hook.h_Entry = update_func;
+    rescue_hook.h_Entry = rescue_func;
+    showall_hook.h_Entry = showall_func;
+    rethink_hook.h_Entry = rethink_func;
+    about_hook.h_Entry = about_func;
 
-    openinfo_hook.h_Entry = (HOOKFUNC)openinfo_func;
-    updateinfo_hook.h_Entry = (HOOKFUNC)update_info_func;
+    openinfo_hook.h_Entry = openinfo_func;
+    updateinfo_hook.h_Entry = update_info_func;
     
     app = (Object *)ApplicationObject,
         MUIA_Application_Title, (IPTR)__(MSG_APP_NAME),

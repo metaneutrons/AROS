@@ -70,13 +70,13 @@ D(bug("[SiS900] PCI_Enumerator()\n"));
     OOP_GetAttr(pciDevice, aHidd_PCIDevice_ProductID, &DeviceID);
     OOP_GetAttr(pciDevice, aHidd_PCIDevice_RevisionID, &RevisionID);
 	
-    if ((DeviceID == 0x0900))
+    if (DeviceID == 0x0900)
     {
 		FoundCompatNIC = TRUE;
         CardName = "SiS 900 PCI Fast Ethernet";
 		CardChipName = "SiS900";
     }
-    else if ((DeviceID == 0x7016))
+    else if (DeviceID == 0x7016)
     {
 		FoundCompatNIC = TRUE;
         CardName = "SiS 7016 PCI Fast Ethernet";
@@ -140,7 +140,7 @@ D(bug("[SiS900] Init()\n"));
             D(bug("[SiS900] PCI Subsystem HIDD object @ %p\n", LIBBASE->sis900b_PCI));
 
             struct Hook FindHook = {
-                .h_Entry =    (IPTR (*)())PCI_Enumerator,
+                .h_Entry =    PCI_Enumerator,
                 .h_Data  =     LIBBASE,
             };
 

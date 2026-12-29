@@ -2,6 +2,7 @@
     Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <inttypes.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -565,7 +566,7 @@ static void check_notify(NNode nnode, Object *obj, struct TagItem *tag)
             D(bug("  Dest object: 0x%p\n", nnode->nn_DestObj));
             break;
         }
-        D(bug("  Attribute: 0x%08x   Value: %p\n", tag->ti_Tag,
+        D(bug("  Attribute: 0x%08x   Value: 0x%" PRIxPTR "\n", tag->ti_Tag,
                 tag->ti_Data));
 
 #endif

@@ -864,7 +864,7 @@ Object *KeyboardGroup__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
         }
         data->pseudo_r_ctrl = pseudo_r_ctrl;
 
-        data->change_qualifier_hook.h_Entry = (HOOKFUNC)change_qualifier_func;
+        data->change_qualifier_hook.h_Entry = change_qualifier_func;
         data->change_qualifier_hook.h_Data = data;
 
         // add notifications to the qualifier keys

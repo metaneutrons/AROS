@@ -323,7 +323,7 @@ void dt_do_frame_rects(struct RastPort *rp, struct dt_frame_image *fi,
 
     ffi.fi = fi;
 
-    ffi.Hook.h_Entry = (HOOKFUNC)WindowPatternBackFillFunc;
+    ffi.Hook.h_Entry = WindowPatternBackFillFunc;
 
     DoHookClipRects((struct Hook *)&ffi, rp, &rect);
 }
