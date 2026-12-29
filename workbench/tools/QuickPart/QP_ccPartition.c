@@ -87,7 +87,6 @@ static IPTR QPPartition__OM_NEW
     /* Tmp strings & values */
     IPTR                        Part_BGColor = (IPTR)NULL;
     struct PartitionHandle      *Part_PHandle = NULL;
-    const struct PartitionAttribute   *Part_PAttrlist = NULL; /* supported partition attributes */
     struct PartitionType        Part_Type;
     struct DriveGeometry *Disk_Geom = NULL;
     char *partLabel = "unknown";
@@ -130,8 +129,7 @@ static IPTR QPPartition__OM_NEW
         (Part_Parent == NULL) || (Disk_Geom == NULL))
         return (IPTR)NULL;
 
-    Part_PAttrlist = QueryPartitionAttrs(Part_PHandle);
-    D(bug("[QuickPart:Part.I] Partition Attributes @ %p\n", Part_PAttrlist));
+    D(bug("[QuickPart:Part.I] Partition Attributes @ %p\n", QueryPartitionAttrs(Part_PHandle)));
 
     struct TagItem ptAttrs[] = 
     {
