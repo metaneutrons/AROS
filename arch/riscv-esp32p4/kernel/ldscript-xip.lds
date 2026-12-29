@@ -91,6 +91,9 @@ SECTIONS
         *(.sramtext*)
         . = ALIGN(4);
         __sramtext_end = .;
+        /* Separate RX and RW pages for GNU ld. Pad inside this section so
+         * elf2image still writes one contiguous SRAM segment. */
+        . = ALIGN(CONSTANT(MAXPAGESIZE));
     }
 
     .data : {
