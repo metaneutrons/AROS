@@ -94,10 +94,7 @@ static struct FileLock  *PipedirLock  =  NULL;
 ** is modified as well.
 */
 
-void  SetPipeDate (pipe)
-
-PIPEDATA  *pipe;
-
+void  SetPipeDate (PIPEDATA *pipe)
 { (void) DateStamp (&pipe->accessdate);
 
 #if UPDATE_PIPEDATE
@@ -116,10 +113,7 @@ PIPEDATA  *pipe;
 ** parsed without reference to the lock.
 */
 
-void  PipeLock (pkt)
-
-struct DosPacket  *pkt;
-
+void  PipeLock (struct DosPacket *pkt)
 { char             *name, *tapname;
   ULONG            size;
   struct FileLock  *lock;
@@ -177,10 +171,7 @@ PLOCKEXIT:
 ** lock sent is valid.
 */
 
-void  PipeFHFromLock (pkt)
-
-struct DosPacket  *pkt;
-
+void  PipeFHFromLock (struct DosPacket *pkt)
 { struct FileLock  *lock;
   PIPEDATA         *pipe;
   PIPEKEY          *pipekey;
@@ -228,10 +219,7 @@ struct DosPacket  *pkt;
 ** returns an error.
 */
 
-void  PipeDupLock (pkt)
-
-struct DosPacket  *pkt;
-
+void  PipeDupLock (struct DosPacket *pkt)
 { struct FileLock  *lock;
   PIPEDATA         *pipe;
 
@@ -254,10 +242,7 @@ struct DosPacket  *pkt;
 ** increment the lock count if the lock is on an individual pipe.
 */
 
-void  PipeDupLockFH (pkt)
-
-struct DosPacket  *pkt;
-
+void  PipeDupLockFH (struct DosPacket *pkt)
 { PIPEKEY          *pipekey;
   PIPEDATA         *pipe;
 
@@ -282,10 +267,7 @@ struct DosPacket  *pkt;
 ** PipeUnLock() responds to UnLock requests.
 */
 
-void  PipeUnLock (pkt)
-
-struct DosPacket  *pkt;
-
+void  PipeUnLock (struct DosPacket *pkt)
 { struct FileLock  *lock;
   PIPEDATA         *pipe;
 
@@ -315,10 +297,7 @@ struct DosPacket  *pkt;
 ** PipeExNext()'s reference.
 */
 
-void  PipeExamine (pkt)
-
-struct DosPacket  *pkt;
-
+void  PipeExamine (struct DosPacket *pkt)
 { struct FileInfoBlock  *fib;
   struct FileLock       *lock;
   PIPEDATA              *pipe;
@@ -366,10 +345,7 @@ struct DosPacket  *pkt;
 ** next ExNext() call.
 */
 
-void  PipeExNext (pkt)
-
-struct DosPacket  *pkt;
-
+void  PipeExNext (struct DosPacket *pkt)
 { struct FileLock       *lock;
   struct FileInfoBlock  *fib;
   PIPEDATA              *listitem, *pipe;
@@ -418,10 +394,7 @@ EXNEXTREPLY:
 ** PipeExFH() responds to ExFH requests.
 */
 
-void  PipeExFH (pkt)
-
-struct DosPacket  *pkt;
-
+void  PipeExFH (struct DosPacket *pkt)
 { struct FileInfoBlock  *fib;
   PIPEKEY               *pipekey;
   PIPEDATA              *pipe;
@@ -453,10 +426,7 @@ EXFHREPLY:
 ** PipeParentDir() responds to ParentDir requests.
 */
 
-void  PipeParentDir (pkt)
-
-struct DosPacket  *pkt;
-
+void  PipeParentDir (struct DosPacket *pkt)
 { struct FileLock  *lock;
   void             InitPipedirLock();
 
@@ -485,10 +455,7 @@ struct DosPacket  *pkt;
 ** PipeParentFH() responds to ParentFH requests.
 */
 
-void  PipeParentFH (pkt)
-
-struct DosPacket  *pkt;
-
+void  PipeParentFH (struct DosPacket *pkt)
 { PIPEKEY         *pipekey;
   void             InitPipedirLock();
 
@@ -531,11 +498,7 @@ static void  InitPipedirLock ()
 ** PIPEDATA structure.  For the handler, the "fl_Key" field is NULL.
 */
 
-void  InitLock (lock, key)
-
-struct FileLock  *lock;
-SIPTR            key;
-
+void  InitLock (struct FileLock *lock, SIPTR key)
 { lock->fl_Link=   0;
   lock->fl_Key=    key;
   lock->fl_Access= SHARED_LOCK;              /* only mode allowed */
@@ -550,17 +513,14 @@ SIPTR            key;
 ** that handlers must store BSTR's in the FileInfoBlock.
 */
 
-static void  FillFIB (fib, DiskKey, FileName, Protection, Type, Size, NumBlocks, Datep)
-
-struct FileInfoBlock  *fib;
-SIPTR                 DiskKey;
-char                  *FileName;     /* null-terminated */
-LONG                  Protection;
-LONG                  Type;
-LONG                  Size;
-LONG                  NumBlocks;
-struct DateStamp      *Datep;
-
+static void  FillFIB (struct FileInfoBlock *fib,
+    SIPTR DiskKey,
+    char *FileName /* null-terminated */,
+    LONG Protection,
+    LONG Type,
+    LONG Size,
+    LONG NumBlocks,
+    struct DateStamp *Datep)
 { fib->fib_DiskKey=      DiskKey;
   fib->fib_DirEntryType= Type;
 

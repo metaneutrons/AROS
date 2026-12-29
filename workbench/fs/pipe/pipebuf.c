@@ -54,10 +54,7 @@
 ** area is the tail part of the structure.
 */
 
-PIPEBUF  *AllocPipebuf (len)
-
-ULONG  len;
-
+PIPEBUF  *AllocPipebuf (ULONG len)
 { PIPEBUF  *pb = NULL;
 
 
@@ -78,12 +75,7 @@ ULONG  len;
 ** "amt" bytes are moved.  The actual number moved is returned.
 */
 
-ULONG  MoveFromPipebuf (pb, dest, amt)
-
-PIPEBUF        *pb;
-register BYTE  *dest;
-ULONG          amt;
-
+ULONG  MoveFromPipebuf (PIPEBUF *pb, register BYTE *dest, ULONG amt)
 { register BYTE  *src;
   register LONG  ct;
   ULONG          amtleft;
@@ -128,12 +120,7 @@ ULONG          amt;
 ** "amt" bytes are moved.  The actual number moved is returned.
 */
 
-ULONG  MoveToPipebuf (pb, src, amt)
-
-PIPEBUF        *pb;
-register BYTE  *src;
-ULONG          amt;
-
+ULONG  MoveToPipebuf (PIPEBUF *pb, register BYTE *src, ULONG amt)
 { register BYTE  *dest;
   register LONG  ct;
   ULONG          amtleft;
