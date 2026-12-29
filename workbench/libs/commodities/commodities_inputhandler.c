@@ -464,7 +464,7 @@ static void DebugFunc(CxMsg *msg, CxObj *co, struct CommoditiesBase *CxBase)
         return;
     }
 
-    kprintf("dump IE: %08x\n"
+    kprintf("dump IE: %p\n"
             "\tClass %08x"
             "\tCode %08x"
             "\tQualifier %08x"
