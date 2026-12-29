@@ -53,7 +53,6 @@ LAVAPIPE_HIDD_FILES := \
             lavapipe_init \
             lavapipe_vulkanclass \
             lavapipe_sw \
-            lavapipe_llvm_rtti \
             $(SRCDIR)/workbench/libs/mesa/emul_arosc
 
 # lavapipe sits on llvmpipe, which needs the target-side LLVM libraries;
