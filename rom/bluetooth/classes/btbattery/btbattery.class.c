@@ -69,14 +69,15 @@ struct BTBatDev
  */
 
 /* /// "BTBat__Root__New()" */
-static OOP_Object *BTBat__Root__New(OOP_Class *cl, OOP_Object *o, struct pRoot_New *msg)
+static IPTR BTBat__Root__New(OOP_Class *cl, OOP_Object *o, OOP_Msg message)
 {
+    struct pRoot_New *msg = (struct pRoot_New *)message;
     struct BTBatBase *nh = (struct BTBatBase *) cl->UserData;
     struct BTBatBinding *bb = (struct BTBatBinding *) GetTagData(aHidd_DriverData, 0, msg->attrList);
 
     if(!bb)
     {
-        return(NULL);
+        return 0;
     }
     o = (OOP_Object *) OOP_DoSuperMethod(cl, o, (OOP_Msg) msg);
     if(o)
@@ -84,36 +85,37 @@ static OOP_Object *BTBat__Root__New(OOP_Class *cl, OOP_Object *o, struct pRoot_N
         struct BTBatDev *data = OOP_INST_DATA(cl, o);
         data->bd_Binding = bb;
     }
-    return(o);
+    return (IPTR)o;
 }
 /* \\\ */
 
 /* /// "BTBat__Root__Dispose()" */
-static VOID BTBat__Root__Dispose(OOP_Class *cl, OOP_Object *o, OOP_Msg msg)
+static IPTR BTBat__Root__Dispose(OOP_Class *cl, OOP_Object *o, OOP_Msg msg)
 {
-    OOP_DoSuperMethod(cl, o, msg);
+    return OOP_DoSuperMethod(cl, o, msg);
 }
 /* \\\ */
 
 /* /// "BTBat__Root__Get()" */
-static VOID BTBat__Root__Get(OOP_Class *cl, OOP_Object *o, struct pRoot_Get *msg)
+static IPTR BTBat__Root__Get(OOP_Class *cl, OOP_Object *o, OOP_Msg message)
 {
+    struct pRoot_Get *msg = (struct pRoot_Get *)message;
     struct BTBatBase *nh = (struct BTBatBase *) cl->UserData;
 
     if((msg->attrID - HiddTelemetryAB) == aoHidd_Telemetry_EntryCount)
     {
         *msg->storage = 1;
-        return;
+        return 0;
     }
-    OOP_DoSuperMethod(cl, o, &msg->mID);
+    return OOP_DoSuperMethod(cl, o, &msg->mID);
 }
 /* \\\ */
 
 /* /// "BTBat__Hidd_Telemetry__GetEntryAttribs()" */
 /* The one entry: the charge in percent. */
-static BOOL BTBat__Hidd_Telemetry__GetEntryAttribs(OOP_Class *cl, OOP_Object *o,
-                                                   struct pHidd_Telemetry_GetEntryAttribs *msg)
+static IPTR BTBat__Hidd_Telemetry__GetEntryAttribs(OOP_Class *cl, OOP_Object *o, OOP_Msg message)
 {
+    struct pHidd_Telemetry_GetEntryAttribs *msg = (struct pHidd_Telemetry_GetEntryAttribs *)message;
     struct BTBatBase *nh = (struct BTBatBase *) cl->UserData;
     struct BTBatDev *data = OOP_INST_DATA(cl, o);
     struct BTBatBinding *bb = data->bd_Binding;
@@ -210,14 +212,14 @@ static BOOL bTelInit(struct BTBatBase *nh)
             {
                 struct OOP_MethodDescr root_descr[] =
                 {
-                    { (OOP_MethodFunc) BTBat__Root__New,     moRoot_New     },
-                    { (OOP_MethodFunc) BTBat__Root__Dispose, moRoot_Dispose },
-                    { (OOP_MethodFunc) BTBat__Root__Get,     moRoot_Get     },
+                    { BTBat__Root__New,     moRoot_New     },
+                    { BTBat__Root__Dispose, moRoot_Dispose },
+                    { BTBat__Root__Get,     moRoot_Get     },
                     { NULL, 0 }
                 };
                 struct OOP_MethodDescr tel_descr[] =
                 {
-                    { (OOP_MethodFunc) BTBat__Hidd_Telemetry__GetEntryAttribs, moHidd_Telemetry_GetEntryAttribs },
+                    { BTBat__Hidd_Telemetry__GetEntryAttribs, moHidd_Telemetry_GetEntryAttribs },
                     { NULL, 0 }
                 };
                 struct OOP_InterfaceDescr ifdescr[] =

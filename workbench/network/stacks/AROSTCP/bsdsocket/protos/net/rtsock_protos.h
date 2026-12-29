@@ -28,6 +28,6 @@ void rt_newaddrmsg(int cmd,
 
 struct walkarg;
 int rt_walk(register struct radix_node * rn,
-            register int (* f)(),
+            int (*f)(struct radix_node *, struct walkarg *),
             struct walkarg * w);
 
