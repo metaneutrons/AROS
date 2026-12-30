@@ -5,6 +5,9 @@
     SYNOPSIS
         Blanker [CX_PRIORITY <n>] [SECONDS <n>] [STARS <n>]
 
+    LOCATION
+        SYS:Tools/Commodities
+
     FUNCTION
         Blanker displays moving stars in a borderless window after a period
         without keyboard or mouse input. Keyboard or mouse input dismisses
@@ -15,6 +18,8 @@
         CX_PRIORITY - Commodity priority (default 0).
         SECONDS     - Inactivity interval in seconds (default 30).
         STARS       - Number of stars (default 200). Use 0 through 1000.
+
+        Use a positive inactivity interval.
 
         The Shell also accepts PRI, SEC and ST as aliases. The full names
         can be used as Workbench icon tooltypes.

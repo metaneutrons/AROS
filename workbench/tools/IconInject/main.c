@@ -1,9 +1,12 @@
-/****** IconInject
+/****** InjectIcon
     NAME
-        IconInject -- Copy classic icon imagery to another icon.
+        InjectIcon -- Copy classic icon imagery to another icon.
 
     SYNOPSIS
-        IconInject SOURCE TARGET [IMAGE] [VERBOSE]
+        InjectIcon SOURCE TARGET [IMAGE] [VERBOSE]
+
+    LOCATION
+        SYS:Tools
 
     FUNCTION
         Read the source and target icons. With IMAGE specified, replace
@@ -36,7 +39,7 @@
 #include <stdio.h>
 #include <string.h>
 
-static const char version[] __attribute__((used)) = "\0$VER: IconInject 0.1 (06.03.09) \xA9 2009 The AROS Dev Team" ;
+static const char version[] __attribute__((used)) = "\0$VER: InjectIcon 0.1 (06.03.09) \xA9 2009 The AROS Dev Team" ;
 
 static
 const UBYTE iitemplate[] =

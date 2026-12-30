@@ -5,6 +5,9 @@
     SYNOPSIS
         Opaque [CX_PRIORITY <n>]
 
+    LOCATION
+        SYS:Tools/Commodities
+
     FUNCTION
         Opaque updates window position or size while dragging a window's
         drag or sizing gadget. Release the mouse button to finish the action.
@@ -12,7 +15,7 @@
         updates that preference when the IControl settings change.
 
         During resizing, Opaque may defer updates while an application has
-        an unprocessed size notification. This wait is bounded.
+        an unprocessed size notification. The wait is limited to 25 update cycles.
         Use Exchange to enable, disable or remove the commodity.
 
     INPUTS

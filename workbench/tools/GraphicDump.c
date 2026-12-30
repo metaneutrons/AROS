@@ -5,6 +5,9 @@
     TEMPLATE
         SIZE/K,TINY/S,SMALL/S,MEDIUM/S,LARGE/S,DELAY/N/K,UNIT/N/K,DOTS
 
+    LOCATION
+        SYS:Tools
+
     FUNCTION
         After a delay, GraphicDump prints the frontmost screen if it is
         public and can be locked. Fractional sizes preserve aspect ratio.
@@ -17,8 +20,11 @@
         DELAY - Delay in seconds before capturing the screen. Default: 10.
         UNIT - Intended printer selection. See BUGS. Default: 0.
         DOTS - Dimensions X:Y in printer dots. Initial values: 300:300.
-        Size switches override SIZE; DOTS overrides the switches.
-        The same option names are available as icon ToolTypes.
+        Size switches override SIZE. If several switches are specified,
+        the last in the order TINY, SMALL, MEDIUM, LARGE takes precedence.
+        DOTS overrides all size switches.
+        The same option names are available as icon tooltypes.
+        A screen that is not public is not printed.
 
     EXAMPLE
         GraphicDump LARGE DELAY 5

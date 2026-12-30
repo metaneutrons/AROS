@@ -30,8 +30,10 @@
 #define GICC(o)     (*(volatile uint32_t *)(gic_cpuif + (o)))
 
 #define GICD_ISENABLER  0x100
+#define GICD_ISPENDR    0x200
 #define GICD_IPRIORITYR 0x400
 #define GICD_ITARGETSR  0x800
+#define GICD_ICFGR      0xC00
 #define GICD_SGIR       0xF00
 
 /* INTIDs below this are private to a core (SGIs and PPIs) */
@@ -44,6 +46,15 @@
 
 static uintptr_t gic_dist;
 static uintptr_t gic_cpuif;
+
+/* Each core's CPU interface bit, as its banked ITARGETSR0 reads */
+static uint8_t gic_cpu_if[GIC400_MAXCPUS];
+
+/* A core that has not reported yet is assumed to be its logical number */
+static inline uint8_t gic_cpu_mask(int cpu)
+{
+    return gic_cpu_if[cpu] ? gic_cpu_if[cpu] : (1u << cpu);
+}
 
 void gic400_setbase(uintptr_t dist, uintptr_t cpuif)
 {
@@ -72,6 +83,12 @@ void gic400_init_core(void)
     GICC(GICC_CTLR) = 1;
 
 #if defined(__AROSEXEC_SMP__)
+    int cpu = GetCPUNumber();
+
+    /* Logical numbers follow the device tree, not the GIC */
+    if (cpu < GIC400_MAXCPUS)
+        gic_cpu_if[cpu] = *(volatile uint8_t *)(gic_dist + GICD_ITARGETSR);
+
     *((volatile uint8_t *)(gic_dist + GICD_IPRIORITYR + GIC400_IPI_SGI)) = 0xA0;
     GICD(GICD_ISENABLER) = 1u << GIC400_IPI_SGI;
 #endif
@@ -99,7 +116,7 @@ static uint8_t gic_irq_cpu[IRQ_COUNT];
 void gic400_irq_route(int irq)
 {
     if ((irq >= GIC400_FIRST_SPI) && (irq < IRQ_COUNT))
-        GICD_TARGET(irq) = 1u << gic_irq_cpu[irq];
+        GICD_TARGET(irq) = gic_cpu_mask(gic_irq_cpu[irq]);
 }
 
 /*
@@ -126,13 +143,13 @@ int gic400_irq_settarget(int irq, int cpu)
     if ((cpu < 0) || (cpu >= GIC400_MAXCPUS))
         return 0;
 
-    target = 1u << cpu;
+    target = gic_cpu_mask(cpu);
 
     GICD_TARGET(irq) = target;
     if (GICD_TARGET(irq) != target)
     {
         /* Not taken: leave it where it was */
-        GICD_TARGET(irq) = 1u << gic_irq_cpu[irq];
+        GICD_TARGET(irq) = gic_cpu_mask(gic_irq_cpu[irq]);
         return 0;
     }
 
@@ -165,9 +182,9 @@ int gic400_irq_gettarget(int irq)
  * takes the lock in read mode again, which a reader may do: a writer that
  * waits does not hold readers off.
  *
- * The core that finds the interrupt gone does nothing but end it. Nothing
- * is lost by that: every shared interrupt is level triggered here (see the
- * enable), so its line stays up and the core it was given to takes it.
+ * The core that finds the interrupt gone ends it. A level triggered line
+ * stays up, so the core it was given to takes it. An edge (an MSI) would
+ * be lost, so it is set pending again, for the new target.
  */
 void gic400_run_irq(struct KernelBase *KernelBase, int irq)
 {
@@ -177,6 +194,10 @@ void gic400_run_irq(struct KernelBase *KernelBase, int irq)
         (gic_irq_cpu[irq] == GetCPUNumber()))
     {
         krnRunIRQHandlers(KernelBase, irq);
+    }
+    else if (GICD(GICD_ICFGR + 4 * (irq / 16)) & (2u << ((irq % 16) * 2)))
+    {
+        GICD(GICD_ISPENDR + 4 * (irq / 32)) = 1u << (irq % 32);
     }
     KrnSpinUnLock(&KernelBase->kb_IntrSpinLock);
 #else
@@ -188,6 +209,7 @@ void gic400_send_ipi(uint32_t ipi, uint32_t ipi_data, uint32_t cpumask)
 {
 #if defined(__AROSEXEC_SMP__)
     int src = GetCPUNumber();
+    uint32_t targets = 0;
     int cpu;
 
     /* Disable() keeps a Signal from re-entering. */
@@ -200,13 +222,14 @@ void gic400_send_ipi(uint32_t ipi, uint32_t ipi_data, uint32_t cpumask)
 
         gic_ipi_slot[cpu][src].is_Data = ipi_data;
         __atomic_fetch_or(&gic_ipi_slot[cpu][src].is_Msg, ipi, __ATOMIC_RELEASE);
+        targets |= gic_cpu_mask(cpu);
     }
 
     /* Order the Normal-memory slots before the Device SGIR write */
     dsb();
 
     /* Bits 23:16 are the CPU target list */
-    GICD(GICD_SGIR) = ((cpumask & 0xff) << 16) | GIC400_IPI_SGI;
+    GICD(GICD_SGIR) = (targets << 16) | GIC400_IPI_SGI;
 
     Enable();
 #else
