@@ -104,8 +104,7 @@ LONG main() {
   struct {char *device;
           ULONG lock;
           ULONG *lines;
-          ULONG *readaheadsize;
-  } arglist={ 0 };
+          ULONG *readaheadsize;} arglist={NULL};
 
   globals = AllocMem(sizeof(struct SFSBase), MEMF_PUBLIC | MEMF_CLEAR);
   if(globals==NULL)
@@ -233,6 +232,8 @@ LONG main() {
   }
   return(returncode);
 }
+
+
 
 /*
             else if(SetSignal(0L,SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C) {
