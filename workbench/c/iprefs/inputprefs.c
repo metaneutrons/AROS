@@ -59,7 +59,7 @@ static void SetInputPrefs(struct FileInputPrefs *prefs)
     D(bug("[InputPrefs] Keymap name: %s\n", keymap));
 
     /* Without kms.library there is only the built-in keymap */
-    kmn = KMSBase ? OpenKeymap(keymap) : NULL;
+    kmn = KMSBase ? OpenKeymap(AROS_STRPTR_BUFFER(keymap)) : NULL;
     if (kmn)
         SetKeyMapDefault(&kmn->kn_KeyMap);
 
