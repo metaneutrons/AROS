@@ -5,6 +5,9 @@
     SYNOPSIS
         HDToolBox
 
+    LOCATION
+        SYS:Tools
+
     FUNCTION
         Select a device and partition table in the graphical interface.
         Inspect nested tables and select a partition to edit its attributes.
@@ -14,7 +17,9 @@
         Save Changes to Drive writes changed partition tables. When asked
         to save a table, choose Yes to write it, All to write it and skip
         subsequent prompts, or No to skip that table. No does not cancel
-        all remaining writes. A write failure is reported in the text area.
+        all remaining writes. Nested tables are saved before their parent
+        tables. A write failure is reported in the text area but does not
+        stop subsequent table writes.
 
     NOTES
         Back up important data before changing partition tables. Changing
