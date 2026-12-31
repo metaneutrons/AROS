@@ -40,7 +40,7 @@ static UBYTE textAdminspacecontainerAtLdOccupiesAlreadyUs[] = "AdminSpaceContain
 #define BLCKFACCURACY   (5)                          /* 2^5 = 32 */
 
 
-const char version[]={"\0$VER: SFSCheck 1.3 (" ADATE ")r\n"};
+const char version[]={"\0$VER: SFSCheck 1.4 (" ADATE ")r\n"};
 
 
 LONG read2(ULONG block);
@@ -131,13 +131,17 @@ LONG main() {
           if((dl=FindDosEntry(dl,arglist.device,LDF_DEVICES))!=0) {
             struct FileSysStartupMsg *fssm;
             LONG errorcode;
+            char lockname[258];               /* a device name has at most 255 characters */
+
+            /* Inhibit() needs the name with the colon that was removed above. */
+            snprintf(lockname, sizeof(lockname), "%s:", arglist.device);
 
             fssm=(struct FileSysStartupMsg *)BADDR(dl->dol_misc.dol_handler.dol_Startup);
             dosenvec=(struct DosEnvec *)BADDR(fssm->fssm_Environ);
 
             UnLockDosList(LDF_DEVICES|LDF_READ);
 
-            if(arglist.lock==0 || Inhibit(arglist.device, DOSTRUE)!=DOSFALSE) {
+            if(arglist.lock==0 || Inhibit(lockname, DOSTRUE)!=DOSFALSE) {
 
               if((initcachedio(AROS_BSTR_ADDR(fssm->fssm_Device), fssm->fssm_Unit, fssm->fssm_Flags, dosenvec))==0) {
 
@@ -206,7 +210,7 @@ LONG main() {
               }
 
               if(arglist.lock!=0) {
-                Inhibit(arglist.device, DOSFALSE);
+                Inhibit(lockname, DOSFALSE);
               }
             }
             else {

@@ -63,16 +63,37 @@ static inline void __fcb_unlock(fcb *f) { if (f) ReleaseSemaphore(&f->io_lock); 
    descriptor must be dup'd, inherited or closed meanwhile (a child started
    while a thread of the program reads a pipe inherits that pipe). The
    descriptors of one fcb belong to several programs, which run on
-   different CPUs: the count is changed atomically. Both return the new
-   count. */
+   different CPUs: the count is changed atomically. Where the CPU has no
+   lock-free atomic add (the 68000), the system has one CPU and Forbid()
+   is enough. Both return the new count. */
 static inline unsigned int __fcb_retain(fcb *f)
 {
+#if __GCC_ATOMIC_INT_LOCK_FREE == 2
     return __atomic_add_fetch(&f->opencount, 1, __ATOMIC_SEQ_CST);
+#else
+    unsigned int count;
+
+    Forbid();
+    count = ++f->opencount;
+    Permit();
+
+    return count;
+#endif
 }
 
 static inline unsigned int __fcb_release(fcb *f)
 {
+#if __GCC_ATOMIC_INT_LOCK_FREE == 2
     return __atomic_sub_fetch(&f->opencount, 1, __ATOMIC_SEQ_CST);
+#else
+    unsigned int count;
+
+    Forbid();
+    count = --f->opencount;
+    Permit();
+
+    return count;
+#endif
 }
 
 /* privflags */
@@ -114,6 +135,9 @@ void __setfdarray(APTR array, int slots);
 void __setfdarraybase(struct PosixCIntBase *PosixCBase2);
 fdesc *__getfdesc(register int fd);
 void __setfdesc(register int fd, fdesc *fdesc);
+fdesc *__take_fdesc(int fd);
+fcb *__getfcb(int fd);
+void __fcb_close(fcb *f);
 int __getfdslot(int wanted_fd);
 /* wanted_fd for __getfdslot()/__open(): the lowest free fd, picked and
    reserved under the table lock so two Tasks cannot get the same one */
