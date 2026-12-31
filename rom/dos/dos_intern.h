@@ -55,6 +55,7 @@ struct IntDosBase
     struct ErrorString          errors  __attribute__((aligned(4)));
     struct SignalSemaphore      segsem;
     struct List                 segdata;
+    struct MinList              running;        /* struct RunningCommand, protected by segsem */
     struct Library              *securityBase;  /* security.library, only when resident in ROM */
 #ifdef __arm__
     ULONG                       arm_Arch; /* ARM-specific info for ELF loader */
@@ -158,6 +159,29 @@ extern struct DosPacket *BCPL_WaitPkt(struct Process *me);
 #endif
 
 ULONG CallEntry(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process *me);
+
+/*
+ * A RunCommand() that has not returned yet. The command can give its own
+ * seglist to a new process (NP_Seglist with NP_Entry), as a program does that
+ * detaches itself. When that process ends first, RunCommand() unloads the
+ * seglist, because the command still runs code of it.
+ */
+struct RunningCommand
+{
+    struct MinNode  rc_Node;
+    struct Process *rc_Process;
+    struct MinList  rc_Held;    /* struct HeldSegList */
+};
+
+struct HeldSegList
+{
+    struct MinNode  hs_Node;
+    BPTR            hs_SegList;
+    BOOL            hs_Unload;  /* the process that owned it has ended */
+};
+
+BOOL internal_HoldSegList(BPTR seglist, struct DosLibrary *DOSBase);
+void internal_UnLoadProcessSeg(BPTR seglist, struct DosLibrary *DOSBase);
 
 struct MsgPort *RunHandler(struct DeviceNode *deviceNode, const char *path, struct DosLibrary *DOSBase);
 BOOL namefrom_internal(struct DosLibrary *DOSBase, BPTR lock, STRPTR buffer, LONG length);
