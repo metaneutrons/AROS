@@ -73,6 +73,12 @@ void internal_ChildFree(APTR tid, struct DosLibrary * DOSBase);
         passed to the process via input stream, and the stream needs
         to be a valid handle for this. This is original AmigaOS(tm) feature.
 
+        A command started with RunCommand() can give its own seglist to
+        the new process with NP_Seglist and NP_Entry. A seglist passed
+        with both tags is therefore not unloaded before the command that
+        called CreateNewProc() has returned, even if the new process ends
+        earlier.
+
     EXAMPLE
 
     BUGS
@@ -510,6 +516,8 @@ void internal_ChildFree(APTR tid, struct DosLibrary * DOSBase);
         process->pr_Flags |= PRF_FREESEGLIST;
     } else if (entry == NULL) {
         entry = AROS_SEG_DATA(segList);
+    } else if (process->pr_Flags & PRF_FREESEGLIST) {
+        ENOMEM_IF(!internal_HoldSegList(segList, DOSBase));
     }
 
     segArray = AllocVec(sizeof(BPTR) * (SEGARRAY_LENGTH+1), MEMF_ANY | MEMF_CLEAR);
@@ -977,7 +985,7 @@ skip_native_entry:
         BPTR *segarray = BADDR(me->pr_SegList);
 
         if (segarray && segarray[3])
-            UnLoadSeg(segarray[3]);
+            internal_UnLoadProcessSeg(segarray[3], DOSBase);
     }
 
     FreeVec(BADDR(me->pr_SegList));
