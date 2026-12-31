@@ -1,14 +1,10 @@
 /*
-    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2012, The AROS Development Team. All rights reserved.
 */
 
 /****************************************************************************************/
 
 #include <exec/memory.h>
-#include <aros/text.h>
-
-static UBYTE textSystemUtilitiesMoreCatalog[] = "System/Utilities/More.catalog";
-
 #include <dos/dos.h>
 #include <intuition/intuition.h>
 #include <intuition/imageclass.h>
@@ -140,13 +136,10 @@ static BPTR             fh;
 static UWORD            tabsize = DEFAULT_TABSIZE;
 
 static WORD             fontwidth, fontheight, borderleft, bordertop;
-static WORD             shinepen, bgpen, textpen;
+static WORD             shinepen, shadowpen, bgpen, textpen;
 static LONG             borderright, borderbottom, visiblex, visibley;
 static LONG             fontbaseline, textstartx, textstarty, textendx, textendy;
-static LONG             viewstartx, viewstarty;
-#ifndef USE_SIMPLEREFRESH
-static LONG textwidth, textheight;
-#endif
+static LONG             textwidth, textheight, viewstartx, viewstarty;
 static WORD             winwidth, winheight;
 
 static ULONG            winmask, msgmask;
@@ -156,7 +149,7 @@ static WORD             arrowticker;
 
 static BOOL             in_main_loop;
 
-static SIPTR             Args[NUM_ARGS];
+static IPTR             Args[NUM_ARGS];
 
 static BPTR             oldlock = (BPTR)-1;
 static BPTR             parentlock = (BPTR)-1;
@@ -186,9 +179,9 @@ VOID Cleanup(CONST_STRPTR msg)
     {
         if (IntuitionBase && !((struct Process *)FindTask(NULL))->pr_CLI)
         {
-            ShowMessage(AROS_CONST_STRPTR("More"), msg, MSG(MSG_OK));
+            ShowMessage("More", msg, MSG(MSG_OK));
         } else {
-            Printf(AROS_CONST_STRPTR("More: %s\n"), msg);
+            Printf("More: %s\n", msg);
         }
         rc = RETURN_WARN;
     } else {
@@ -252,12 +245,12 @@ VOID Cleanup(CONST_STRPTR msg)
 
 static void DosError(void)
 {
-    Fault(IoErr(), 0, AROS_STRPTR_BUFFER(s), 255);
+    Fault(IoErr(), 0, s, 255);
     if (in_main_loop)
     {
-        ShowMessage(AROS_CONST_STRPTR("More"), AROS_CONST_STRPTR(s), MSG(MSG_OK));
+        ShowMessage("More", s, MSG(MSG_OK));
     } else {
-        Cleanup(AROS_CONST_STRPTR(s));
+        Cleanup(s);
     }
 }
 
@@ -280,7 +273,7 @@ static void GetArguments(int argc, char **argv)
         if (startup->sm_NumArgs > 1)
         {
             parentlock = startup->sm_ArgList[1].wa_Lock;
-            filename   = AROS_CHAR_BUFFER(startup->sm_ArgList[1].wa_Name);
+            filename   = startup->sm_ArgList[1].wa_Name;
             if ((parentlock == BNULL) || (filename == NULL))
                 Cleanup(NULL);
 
@@ -288,10 +281,10 @@ static void GetArguments(int argc, char **argv)
         }
         
     }
-    if (!filename) filename = AROS_CHAR_BUFFER(GetFile(TRUE));
+    if (!filename) filename = GetFile(TRUE);
     if (!filename) Cleanup(NULL);
     
-    strncpy(AROS_CHAR_BUFFER(filenamebuffer), filename, 299);
+    strncpy(filenamebuffer, filename, 299);
     
 }
 
@@ -301,20 +294,20 @@ static void OpenLibs(void)
 {
     if (!(IntuitionBase = (struct IntuitionBase *)OpenLibrary("intuition.library", 39)))
     {
-        __sprintf(AROS_STRPTR_BUFFER(s), MSG(MSG_CANT_OPEN_LIB), "intuition.library", 39);
-        Cleanup(AROS_CONST_STRPTR(s));
+        __sprintf(s, MSG(MSG_CANT_OPEN_LIB), "intuition.library", 39);
+        Cleanup(s);
     }
 
     if (!(GfxBase = (struct GfxBase *)OpenLibrary("graphics.library", 39)))
     {
-        __sprintf(AROS_STRPTR_BUFFER(s), MSG(MSG_CANT_OPEN_LIB), "graphics.library", 39);
-        Cleanup(AROS_CONST_STRPTR(s));
+        __sprintf(s, MSG(MSG_CANT_OPEN_LIB), "graphics.library", 39);
+        Cleanup(s);
     }
 
     if (!(GadToolsBase = OpenLibrary("gadtools.library", 39)))
     {
-        __sprintf(AROS_STRPTR_BUFFER(s), MSG(MSG_CANT_OPEN_LIB), "gadtools.library", 39);
-        Cleanup(AROS_CONST_STRPTR(s));
+        __sprintf(s, MSG(MSG_CANT_OPEN_LIB), "gadtools.library", 39);
+        Cleanup(s);
     }
 }
 
@@ -382,7 +375,7 @@ static BOOL OpenFile(void)
         Close(fh); fh = 0;
         if (in_main_loop)
         {
-            ShowMessage(AROS_CONST_STRPTR("More"), MSG(MSG_NO_MEM), MSG(MSG_OK));
+            ShowMessage("More", MSG(MSG_NO_MEM), MSG(MSG_OK));
             return FALSE;
         }
         Cleanup(MSG(MSG_NO_MEM));
@@ -416,7 +409,7 @@ static BOOL OpenFile(void)
         FreeVec(new_filebuffer);
         if (in_main_loop)
         {
-            ShowMessage(AROS_CONST_STRPTR("More"), MSG(MSG_NO_MEM), MSG(MSG_OK));
+            ShowMessage("More", MSG(MSG_NO_MEM), MSG(MSG_OK));
             return FALSE;
         }
         Cleanup(MSG(MSG_NO_MEM));
@@ -475,6 +468,7 @@ static void GetVisual(void)
     }
     
     shinepen = dri->dri_Pens[SHINEPEN];
+    shadowpen = dri->dri_Pens[SHADOWPEN];
     textpen = dri->dri_Pens[TEXTPEN];
     bgpen = dri->dri_Pens[BACKGROUNDPEN];
 }
@@ -497,7 +491,7 @@ static void MakeGadgets(void)
 
     for(i = 0;i < NUM_IMAGES;i++)
     {
-        img[i] = NewObject(0, ((UBYTE[]){SYSICLASS}), SYSIA_DrawInfo , (IPTR) dri,
+        img[i] = NewObject(0, SYSICLASS, SYSIA_DrawInfo , (IPTR) dri,
                                          SYSIA_Which    , (IPTR) img2which[i],
                                          TAG_DONE);
 
@@ -513,7 +507,7 @@ static void MakeGadgets(void)
     h_offset = imageh[IMG_LEFTARROW] / 4;
 
     firstgadget =
-    gad[GAD_UPARROW] = NewObject(0, ((UBYTE[]){BUTTONGCLASS}), GA_Image      , (IPTR)img[IMG_UPARROW]                                                 ,
+    gad[GAD_UPARROW] = NewObject(0, BUTTONGCLASS, GA_Image      , (IPTR)img[IMG_UPARROW]                                                 ,
                                                   GA_RelRight   , -imagew[IMG_UPARROW] + 1                                              ,
                                                   GA_RelBottom  , -imageh[IMG_DOWNARROW] - imageh[IMG_UPARROW] - imageh[IMG_SIZE] + 1   ,
                                                   GA_ID         , GAD_UPARROW                                                           ,
@@ -522,7 +516,7 @@ static void MakeGadgets(void)
                                                   GA_RelVerify  , TRUE                                                                  ,
                                                   TAG_DONE);
 
-    gad[GAD_DOWNARROW] = NewObject(0, ((UBYTE[]){BUTTONGCLASS}), GA_Image            , (IPTR)img[IMG_DOWNARROW]                               ,
+    gad[GAD_DOWNARROW] = NewObject(0, BUTTONGCLASS, GA_Image            , (IPTR)img[IMG_DOWNARROW]                               ,
                                                     GA_RelRight         , -imagew[IMG_UPARROW] + 1                      ,
                                                     GA_RelBottom        , -imageh[IMG_UPARROW] - imageh[IMG_SIZE] + 1   ,
                                                     GA_ID               , GAD_DOWNARROW                                 ,
@@ -532,7 +526,7 @@ static void MakeGadgets(void)
                                                     GA_RelVerify        , TRUE                                          ,
                                                     TAG_DONE);
 
-    gad[GAD_VERTSCROLL] = NewObject(0, ((UBYTE[]){PROPGCLASS}), GA_Top               , btop + 1                                                                      ,
+    gad[GAD_VERTSCROLL] = NewObject(0, PROPGCLASS, GA_Top               , btop + 1                                                                      ,
                                                    GA_RelRight          , -imagew[IMG_DOWNARROW] + v_offset + 1                                         ,
                                                    GA_Width             , imagew[IMG_DOWNARROW] - v_offset * 2                                          ,
                                                    GA_RelHeight         , -imageh[IMG_DOWNARROW] - imageh[IMG_UPARROW] - imageh[IMG_SIZE] - btop -2     ,
@@ -548,7 +542,7 @@ static void MakeGadgets(void)
                                                    PGA_Freedom          , FREEVERT                                                                      ,
                                                    TAG_DONE);
 
-    gad[GAD_RIGHTARROW] = NewObject(0, ((UBYTE[]){BUTTONGCLASS}), GA_Image           , (IPTR)img[IMG_RIGHTARROW]                              ,
+    gad[GAD_RIGHTARROW] = NewObject(0, BUTTONGCLASS, GA_Image           , (IPTR)img[IMG_RIGHTARROW]                              ,
                                                      GA_RelRight        , -imagew[IMG_SIZE] - imagew[IMG_RIGHTARROW] + 1,
                                                      GA_RelBottom       , -imageh[IMG_RIGHTARROW] + 1                   ,
                                                      GA_ID              , GAD_RIGHTARROW                                ,
@@ -558,7 +552,7 @@ static void MakeGadgets(void)
                                                      GA_RelVerify       , TRUE                                          ,
                                                      TAG_DONE);
 
-    gad[GAD_LEFTARROW] = NewObject(0, ((UBYTE[]){BUTTONGCLASS}), GA_Image            , (IPTR)img[IMG_LEFTARROW]                                                       ,
+    gad[GAD_LEFTARROW] = NewObject(0, BUTTONGCLASS, GA_Image            , (IPTR)img[IMG_LEFTARROW]                                                       ,
                                                     GA_RelRight         , -imagew[IMG_SIZE] - imagew[IMG_RIGHTARROW] - imagew[IMG_LEFTARROW] + 1,
                                                     GA_RelBottom        , -imageh[IMG_RIGHTARROW] + 1                                           ,
                                                     GA_ID               , GAD_LEFTARROW                                                         ,
@@ -568,7 +562,7 @@ static void MakeGadgets(void)
                                                     GA_RelVerify        , TRUE                                                                  ,
                                                     TAG_DONE);
 
-    gad[GAD_HORIZSCROLL] = NewObject(0, ((UBYTE[]){PROPGCLASS}), GA_Left             , scr->WBorLeft,
+    gad[GAD_HORIZSCROLL] = NewObject(0, PROPGCLASS, GA_Left             , scr->WBorLeft,
                                                     GA_RelBottom        , -imageh[IMG_LEFTARROW] + h_offset + 1                                                  ,
                                                     GA_RelWidth         , -imagew[IMG_LEFTARROW] - imagew[IMG_RIGHTARROW] - imagew[IMG_SIZE] - scr->WBorRight - 2,
                                                     GA_Height           , imageh[IMG_LEFTARROW] - (h_offset * 2)                                                 ,
@@ -606,10 +600,8 @@ static void CalcVisible(void)
     textendx = textstartx + visiblex * fontwidth - 1;
     textendy = textstarty + visibley * fontheight - 1;
 
-#ifndef USE_SIMPLEREFRESH
     textwidth = textendx - textstartx + 1;
     textheight = textendy - textstarty + 1;
-#endif
 }
 
 /****************************************************************************************/
@@ -750,7 +742,7 @@ static void SetWinTitle(void)
     strcpy(s, filename);
     if ((lock = Lock(filename, SHARED_LOCK)))
     {
-        NameFromLock(lock, AROS_STRPTR_BUFFER(s), 255);
+        NameFromLock(lock, s, 255);
         UnLock(lock);
     }
     __sprintf(wintitle, MSG(MSG_WIN_TITLE), s, num_lines, filelen);
@@ -762,7 +754,7 @@ static void SetWinTitle(void)
 
 static void HandleFileChange(void)
 {
-    strncpy(AROS_CHAR_BUFFER(filenamebuffer), filename, 299);
+    strncpy(filenamebuffer, filename, 299);
     SetWinTitle();
     MySetAPen(rp, bgpen);
     RectFill(rp, textstartx, textstarty, textendx, textendy);
@@ -1306,8 +1298,8 @@ static BOOL HandleWin(void)
             if (appmsg->am_NumArgs >= 1)
             {
                 NameFromLock(appmsg->am_ArgList->wa_Lock, filenamebuffer, 299);
-                AddPart(filenamebuffer, AROS_STRPTR_BUFFER(appmsg->am_ArgList->wa_Name), 299);
-                filename = AROS_CHAR_BUFFER(filenamebuffer);
+                AddPart(filenamebuffer, appmsg->am_ArgList->wa_Name, 299);
+                filename = filenamebuffer;
                 D(bug("[More] appwindow received message: filename = %s\n", filename));
             }
         }
@@ -1423,35 +1415,35 @@ static BOOL HandleWin(void)
                 {
                     ScrollTo(GAD_VERTSCROLL, viewstarty + 1, TRUE);
                 }
-                else if (strchr(AROS_CSTR(MSG(MSG_SHORTCUT_TOP)), key))
+                else if (strchr(MSG(MSG_SHORTCUT_TOP), key))
                 {
                     ScrollTo(GAD_VERTSCROLL, 0, TRUE);
                 }
-                else if (strchr(AROS_CSTR(MSG(MSG_SHORTCUT_BOTTOM)), key))
+                else if (strchr(MSG(MSG_SHORTCUT_BOTTOM), key))
                 {
                     ScrollTo(GAD_VERTSCROLL, num_lines, TRUE);
                 }
-                else if (strchr(AROS_CSTR(MSG(MSG_SHORTCUT_JUMP)), key))
+                else if (strchr(MSG(MSG_SHORTCUT_JUMP), key))
                 {
                     Make_Goto_Requester();
                 }
-                else if (strchr(AROS_CSTR(MSG(MSG_SHORTCUT_FIND)), key))
+                else if (strchr(MSG(MSG_SHORTCUT_FIND), key))
                 {
                     Make_Find_Requester();
                 }
-                else if (strchr(AROS_CSTR(MSG(MSG_SHORTCUT_NEXT)), key))
+                else if (strchr(MSG(MSG_SHORTCUT_NEXT), key))
                 {
                     DoSearch(SEARCH_NEXT);
                 }
-                else if (strchr(AROS_CSTR(MSG(MSG_SHORTCUT_PREV)), key))
+                else if (strchr(MSG(MSG_SHORTCUT_PREV), key))
                 {
                     DoSearch(SEARCH_PREV);
                 }
-                else if (strchr(AROS_CSTR(MSG(MSG_SHORTCUT_EDITOR)), key))
+                else if (strchr(MSG(MSG_SHORTCUT_EDITOR), key))
                 {
                     if ( (GetVar("editor", editorvarbuffer, 299, GVF_GLOBAL_ONLY)) != -1L )
                     {
-                        __sprintf(AROS_STRPTR_BUFFER(s), AROS_CONST_STRPTR("Run QUIET \"%s\" \"%s\""), editorvarbuffer, filenamebuffer );
+                        __sprintf(s, "Run QUIET \"%s\" \"%s\"", editorvarbuffer, filenamebuffer );
                         if (SystemTags(s, TAG_END))
                             DisplayBeep(NULL);
                     }
@@ -1541,12 +1533,12 @@ static BOOL HandleWin(void)
                         switch((IPTR)GTMENUITEM_USERDATA(item))
                         {
                             case MSG_MEN_PROJECT_SAVEAS:
-                                fillename_dest = AROS_CHAR_BUFFER(GetFile(FALSE));
+                                fillename_dest = GetFile(FALSE);
                                 if (!fillename_dest)
                                     break;
 
                             case MSG_MEN_PROJECT_PRINT:
-                                __sprintf(AROS_STRPTR_BUFFER(s), AROS_CONST_STRPTR("Run >NIL: Type \"%s\" TO \"%s\""), filenamebuffer, fillename_dest ? fillename_dest : "PRT:");
+                                __sprintf(s, "Run >NIL: Type \"%s\" TO \"%s\"", filenamebuffer, fillename_dest ? fillename_dest : "PRT:");
                                 if (System(s, TAG_END))
                                     DisplayBeep(NULL);
                                 fillename_dest = NULL;
@@ -1561,7 +1553,7 @@ static BOOL HandleWin(void)
                                 break;
 
                             case MSG_MEN_PROJECT_OPEN:
-                                if ((filename = AROS_CHAR_BUFFER(GetFile(TRUE))))
+                                if ((filename = GetFile(TRUE)))
                                 {
                                     if (OpenFile())
                                     {
@@ -1657,7 +1649,7 @@ int main(int argc, char **argv)
     if (rc)
         return rc;
 
-    InitLocale(textSystemUtilitiesMoreCatalog, CATALOG_VERSION);
+    InitLocale("System/Utilities/More.catalog", CATALOG_VERSION);
     InitMenus();
     GetArguments(argc, argv);
     OpenLibs();
