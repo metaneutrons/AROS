@@ -219,8 +219,8 @@ g84_fifo = {
 	.runl = &nv50_runl,
 	.engn = &g84_engn,
 	.engn_sw = &nv50_engn_sw,
-	.cgrp = {{                          }, &nv04_cgrp },
-	.chan = {{ 0, 0, G82_CHANNEL_GPFIFO }, &g84_chan },
+	.cgrp = {{                          }, &nv04_cgrp, .force = 0 },
+	.chan = {{ 0, 0, G82_CHANNEL_GPFIFO, .func = NULL }, &g84_chan },
 };
 
 int

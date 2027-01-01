@@ -233,7 +233,7 @@ int amdgpu_mca_init(struct amdgpu_device *adev)
 
 	atomic_set(&mca->ue_update_flag, 0);
 
-	for (i = 0; i < ARRAY_SIZE(mca->mca_caches); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(mca->mca_caches); i++) {
 		mca_cache = &mca->mca_caches[i];
 		mutex_init(&mca_cache->lock);
 		amdgpu_mca_bank_set_init(&mca_cache->mca_set);
@@ -250,7 +250,7 @@ void amdgpu_mca_fini(struct amdgpu_device *adev)
 
 	atomic_set(&mca->ue_update_flag, 0);
 
-	for (i = 0; i < ARRAY_SIZE(mca->mca_caches); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(mca->mca_caches); i++) {
 		mca_cache = &mca->mca_caches[i];
 		amdgpu_mca_bank_set_release(&mca_cache->mca_set);
 		mutex_destroy(&mca_cache->lock);

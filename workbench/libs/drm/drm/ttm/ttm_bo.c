@@ -56,7 +56,7 @@ static void ttm_bo_mem_space_debug(struct ttm_buffer_object *bo,
 	struct ttm_resource_manager *man;
 	int i, mem_type;
 
-	for (i = 0; i < placement->num_placement; i++) {
+	for (i = 0; (unsigned int)i < placement->num_placement; i++) {
 		mem_type = placement->placement[i].mem_type;
 		drm_printf(&p, "  placement[%d]=0x%08X (%d)\n",
 			   i, placement->placement[i].flags, mem_type);
@@ -722,7 +722,7 @@ static int ttm_bo_alloc_resource(struct ttm_buffer_object *bo,
 	if (unlikely(ret))
 		return ret;
 
-	for (i = 0; i < placement->num_placement; ++i) {
+	for (i = 0; (unsigned int)i < placement->num_placement; ++i) {
 		const struct ttm_place *place = &placement->placement[i];
 		struct dmem_cgroup_pool_state *limit_pool = NULL;
 		struct ttm_resource_manager *man;

@@ -1603,7 +1603,7 @@ nouveau_uvmm_bind_job_init(struct nouveau_uvmm_bind_job **pjob,
 
 	INIT_LIST_HEAD(&job->ops);
 
-	for (i = 0; i < __args->op.count; i++) {
+	for (i = 0; (unsigned)i < __args->op.count; i++) {
 		ret = bind_job_op_from_uop(&op, &__args->op.s[i]);
 		if (ret)
 			goto err_free;

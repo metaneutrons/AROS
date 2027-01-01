@@ -165,7 +165,7 @@ nouveau_conn_atomic_set_property(struct drm_connector *connector,
 			return -EINVAL;
 		}
 
-		if (asyc->scaler.mode != val) {
+		if ((u64)(asyc->scaler.mode) != val) {
 			asyc->scaler.mode = val;
 			asyc->set.scaler = true;
 		}
@@ -201,13 +201,13 @@ nouveau_conn_atomic_set_property(struct drm_connector *connector,
 		}
 	} else
 	if (property == disp->vibrant_hue_property) {
-		if (asyc->procamp.vibrant_hue != val) {
+		if ((u64)(asyc->procamp.vibrant_hue) != val) {
 			asyc->procamp.vibrant_hue = val;
 			asyc->set.procamp = true;
 		}
 	} else
 	if (property == disp->color_vibrance_property) {
-		if (asyc->procamp.color_vibrance != val) {
+		if ((u64)(asyc->procamp.color_vibrance) != val) {
 			asyc->procamp.color_vibrance = val;
 			asyc->set.procamp = true;
 		}

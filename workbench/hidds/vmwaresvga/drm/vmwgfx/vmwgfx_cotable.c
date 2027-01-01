@@ -195,7 +195,7 @@ static int vmw_cotable_unscrub(struct vmw_resource *res)
 	if (!cmd)
 		return -ENOMEM;
 
-	WARN_ON(vcotbl->ctx->id == SVGA3D_INVALID_ID);
+	WARN_ON((unsigned int)vcotbl->ctx->id == SVGA3D_INVALID_ID);
 	WARN_ON(bo->resource->mem_type != VMW_PL_MOB);
 	cmd->header.id = SVGA_3D_CMD_DX_SET_COTABLE;
 	cmd->header.size = sizeof(cmd->body);

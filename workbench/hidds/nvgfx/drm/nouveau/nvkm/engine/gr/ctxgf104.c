@@ -65,13 +65,13 @@ gf104_grctx_init_sm_0[] = {
 
 static const struct gf100_gr_pack
 gf104_grctx_pack_tpc[] = {
-	{ gf100_grctx_init_pe_0 },
-	{ gf104_grctx_init_tex_0 },
-	{ gf100_grctx_init_wwdx_0 },
-	{ gf100_grctx_init_mpc_0 },
-	{ gf104_grctx_init_l1c_0 },
-	{ gf100_grctx_init_tpccs_0 },
-	{ gf104_grctx_init_sm_0 },
+	{ gf100_grctx_init_pe_0, .type = 0 },
+	{ gf104_grctx_init_tex_0, .type = 0 },
+	{ gf100_grctx_init_wwdx_0, .type = 0 },
+	{ gf100_grctx_init_mpc_0, .type = 0 },
+	{ gf104_grctx_init_l1c_0, .type = 0 },
+	{ gf100_grctx_init_tpccs_0, .type = 0 },
+	{ gf104_grctx_init_sm_0, .type = 0 },
 	{}
 };
 

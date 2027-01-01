@@ -317,7 +317,7 @@ int phm_get_svi2_vdd_voltage_table(struct pp_atomctrl_voltage_table *vol_table,
 
 	vol_table->count = lookup_table->count;
 
-	for (i = 0; i < vol_table->count; i++) {
+	for (i = 0; (unsigned int)i < vol_table->count; i++) {
 		vol_table->entries[i].value = lookup_table->entries[i].us_vdd;
 		vol_table->entries[i].smio_low = 0;
 	}
@@ -350,9 +350,9 @@ int phm_reset_single_dpm_table(void *table,
 
 	struct vi_dpm_table *dpm_table = (struct vi_dpm_table *)table;
 
-	dpm_table->count = count > max ? max : count;
+	dpm_table->count = count > (unsigned int)max ? max : count;
 
-	for (i = 0; i < dpm_table->count; i++)
+	for (i = 0; (unsigned int)i < dpm_table->count; i++)
 		dpm_table->dpm_level[i].enabled = false;
 
 	return 0;

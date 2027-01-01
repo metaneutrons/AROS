@@ -225,7 +225,7 @@ void dcn10_lock_all_pipes(struct dc *dc,
 	struct timing_generator *tg;
 	int i;
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		old_pipe_ctx = &dc->current_state->res_ctx.pipe_ctx[i];
 		pipe_ctx = &context->res_ctx.pipe_ctx[i];
 		tg = pipe_ctx->stream_res.tg;
@@ -299,7 +299,7 @@ static void dcn10_log_hubp_states(struct dc *dc, void *log_ctx)
 
 	DTN_INFO(
 		"HUBP:  format  addr_hi  width  height  rot  mir  sw_mode  dcc_en  blank_en  clock_en  ttu_dis  underflow   min_ttu_vblank       qos_low_wm      qos_high_wm\n");
-	for (i = 0; i < pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < pool->pipe_count; i++) {
 		struct hubp *hubp = pool->hubps[i];
 		struct dcn_hubp_state *s = &(TO_DCN10_HUBP(hubp)->state);
 
@@ -334,7 +334,7 @@ static void dcn10_log_hubp_states(struct dc *dc, void *log_ctx)
 		"adr_low", "REFCYC", "Bias", "Scale", "Mode",
 		"Format", "prefetch"};
 
-	for (i = 0; i < pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < pool->pipe_count; i++) {
 		struct dcn_hubp_state *s = &(TO_DCN10_HUBP(pool->hubps[i])->state);
 		struct dcn_fl_regs_st *fl_regs = &s->fl_regs;
 		struct _vcs_dpi_display_dlg_regs_st *dlg_regs = &s->dlg_attr;
@@ -371,7 +371,7 @@ static void dcn10_log_hubp_states(struct dc *dc, void *log_ctx)
 	DTN_INFO("HUBP:  drq_exp_m  prq_exp_m  mrq_exp_m  crq_exp_m  plane1_ba  L:chunk_s  min_chu_s  meta_ch_s"
 		"  min_m_c_s  dpte_gr_s  mpte_gr_s  swath_hei  pte_row_h  C:chunk_s  min_chu_s  meta_ch_s"
 		"  min_m_c_s  dpte_gr_s  mpte_gr_s  swath_hei  pte_row_h\n");
-	for (i = 0; i < pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < pool->pipe_count; i++) {
 		struct dcn_hubp_state *s = &(TO_DCN10_HUBP(pool->hubps[i])->state);
 		struct _vcs_dpi_display_rq_regs_st *rq_regs = &s->rq_regs;
 
@@ -397,7 +397,7 @@ static void dcn10_log_hubp_states(struct dc *dc, void *log_ctx)
 			"  rc_ld_c    cha_cur0   ofst_cur1  cha_cur1   vr_af_vc0  ddrq_limt  x_rt_dlay"
 			"  x_rp_dlay  x_rr_sfl  rc_td_grp\n");
 
-	for (i = 0; i < pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < pool->pipe_count; i++) {
 		struct dcn_hubp_state *s = &(TO_DCN10_HUBP(pool->hubps[i])->state);
 		struct _vcs_dpi_display_dlg_regs_st *dlg_regs = &s->dlg_attr;
 
@@ -429,7 +429,7 @@ static void dcn10_log_hubp_states(struct dc *dc, void *log_ctx)
 	DTN_INFO("HUBP:  qos_ll_wm  qos_lh_wm  mn_ttu_vb  qos_l_flp  rc_rd_p_l  rc_rd_l    rc_rd_p_c"
 			"  rc_rd_c    rc_rd_c0   rc_rd_pc0  rc_rd_c1   rc_rd_pc1  qos_lf_l   qos_rds_l"
 			"  qos_lf_c   qos_rds_c  qos_lf_c0  qos_rds_c0 qos_lf_c1  qos_rds_c1\n");
-	for (i = 0; i < pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < pool->pipe_count; i++) {
 		struct dcn_hubp_state *s = &(TO_DCN10_HUBP(pool->hubps[i])->state);
 		struct _vcs_dpi_display_ttu_regs_st *ttu_regs = &s->ttu_attr;
 
@@ -459,7 +459,7 @@ static void dcn10_log_color_state(struct dc *dc,
 		 "C11        C12        C13        C14        "
 		 "C21        C22        C23        C24        "
 		 "C31        C32        C33        C34        \n");
-	for (i = 0; i < pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < pool->pipe_count; i++) {
 		struct dpp *dpp = pool->dpps[i];
 		struct dcn_dpp_state s = {0};
 
@@ -535,7 +535,7 @@ static void dcn10_log_color_state(struct dc *dc,
 		 dc->caps.color.dpp.ocsc);
 
 	DTN_INFO("MPCC:  OPP  DPP  MPCCBOT  MODE  ALPHA_MODE  PREMULT  OVERLAP_ONLY  IDLE\n");
-	for (i = 0; i < pool->mpcc_count; i++) {
+	for (i = 0; (unsigned int)i < pool->mpcc_count; i++) {
 		struct mpcc_state s = {0};
 
 		pool->mpc->funcs->read_mpcc_state(pool->mpc, i, &s);
@@ -558,7 +558,7 @@ static void dcn10_log_color_state(struct dc *dc,
 		"OUT_OFFSET", "OUT_SCALE", "FL_DONE", "SOFT_UNDERFLOW", "HARD_UNDERFLOW",
 		"MEM_PWR_ST", "FORCE", "DIS", "MODE"};
 
-	for (i = 0; i < pool->mpcc_count; i++) {
+	for (i = 0; (unsigned int)i < pool->mpcc_count; i++) {
 		struct mpcc_state s = {0};
 
 		pool->mpc->funcs->read_mpcc_state(pool->mpc, i, &s);
@@ -593,7 +593,7 @@ static void dcn10_log_color_state(struct dc *dc,
 	DTN_INFO("\n");
 	DTN_INFO("===== MPC RMCM Shaper =====\n");
 	DTN_INFO("MPCC:  CNTL  LUT_MODE  MODE_CUR  WR_EN_MASK  WR_SEL  OFFSET  SCALE  START_B	START_SEG_B	END_B	END_BASE_B	MEM_PWR_ST	FORCE	DIS	MODE\n");
-	for (i = 0; i < pool->mpcc_count; i++) {
+	for (i = 0; (unsigned int)i < pool->mpcc_count; i++) {
 		struct mpcc_state s = {0};
 
 		pool->mpc->funcs->read_mpcc_state(pool->mpc, i, &s);
@@ -627,7 +627,7 @@ void dcn10_log_hw_state(struct dc *dc,
 
 	DTN_INFO("OTG:  v_bs  v_be  v_ss  v_se  vpol  vmax  vmin  vmax_sel  vmin_sel  h_bs  h_be  h_ss  h_se  hpol  htot  vtot  underflow blank_en\n");
 
-	for (i = 0; i < pool->timing_generator_count; i++) {
+	for (i = 0; (unsigned int)i < pool->timing_generator_count; i++) {
 		struct timing_generator *tg = pool->timing_generators[i];
 		struct dcn_otg_state s = {0};
 		/* Read shared OTG state registers for all DCNx */
@@ -698,7 +698,7 @@ void dcn10_log_hw_state(struct dc *dc,
 
 	DTN_INFO("S_ENC: DSC_MODE  SEC_GSP7_LINE_NUM"
 			"  VBID6_LINE_REFERENCE  VBID6_LINE_NUM  SEC_GSP7_ENABLE  SEC_STREAM_ENABLE\n");
-	for (i = 0; i < pool->stream_enc_count; i++) {
+	for (i = 0; (unsigned int)i < pool->stream_enc_count; i++) {
 		struct stream_encoder *enc = pool->stream_enc[i];
 		struct enc_state s = {0};
 
@@ -751,7 +751,7 @@ void dcn10_log_hw_state(struct dc *dc,
 	{
 		if (pool->hpo_dp_stream_enc_count > 0) {
 			DTN_INFO("DP HPO S_ENC:  Enabled  OTG   Format   Depth   Vid   SDP   Compressed  Link\n");
-			for (i = 0; i < pool->hpo_dp_stream_enc_count; i++) {
+			for (i = 0; (unsigned int)i < pool->hpo_dp_stream_enc_count; i++) {
 				struct hpo_dp_stream_encoder_state hpo_dp_se_state = {0};
 				struct hpo_dp_stream_encoder *hpo_dp_stream_enc = pool->hpo_dp_stream_enc[i];
 
@@ -782,7 +782,7 @@ void dcn10_log_hw_state(struct dc *dc,
 		if (pool->hpo_dp_link_enc_count) {
 			DTN_INFO("DP HPO L_ENC:  Enabled  Mode   Lanes   Stream  Slots   VC Rate X    VC Rate Y\n");
 
-			for (i = 0; i < pool->hpo_dp_link_enc_count; i++) {
+			for (i = 0; (unsigned int)i < pool->hpo_dp_link_enc_count; i++) {
 				struct hpo_dp_link_encoder *hpo_dp_link_enc = pool->hpo_dp_link_enc[i];
 				struct hpo_dp_link_enc_state hpo_dp_le_state = {0};
 
@@ -1062,7 +1062,7 @@ static void apply_DEGVIDCN10_253_wa(struct dc *dc)
 	if (!hws->wa.DEGVIDCN10_253)
 		return;
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		if (!dc->res_pool->hubps[i]->power_gated)
 			return;
 	}
@@ -1106,7 +1106,7 @@ void dcn10_bios_golden_init(struct dc *dc)
 	bp->funcs->enable_disp_power_gating(bp,
 			CONTROLLER_ID_D0, ASIC_PIPE_INIT);
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		/* initialize dcn per pipe */
 		bp->funcs->enable_disp_power_gating(bp,
 				CONTROLLER_ID_D0 + i, ASIC_PIPE_DISABLE);
@@ -1133,7 +1133,7 @@ static void false_optc_underflow_wa(
 
 	underflow = tg->funcs->is_optc_underflow_occurred(tg);
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *old_pipe_ctx = &dc->current_state->res_ctx.pipe_ctx[i];
 
 		if (old_pipe_ctx->stream != stream)
@@ -1156,19 +1156,19 @@ static int calculate_vready_offset_for_group(struct pipe_ctx *pipe)
 
 	/* Always use the largest vready_offset of all connected pipes */
 	for (other_pipe = pipe->bottom_pipe; other_pipe != NULL; other_pipe = other_pipe->bottom_pipe) {
-		if (other_pipe->pipe_dlg_param.vready_offset > vready_offset)
+		if (other_pipe->pipe_dlg_param.vready_offset > (unsigned int)vready_offset)
 			vready_offset = other_pipe->pipe_dlg_param.vready_offset;
 	}
 	for (other_pipe = pipe->top_pipe; other_pipe != NULL; other_pipe = other_pipe->top_pipe) {
-		if (other_pipe->pipe_dlg_param.vready_offset > vready_offset)
+		if (other_pipe->pipe_dlg_param.vready_offset > (unsigned int)vready_offset)
 			vready_offset = other_pipe->pipe_dlg_param.vready_offset;
 	}
 	for (other_pipe = pipe->next_odm_pipe; other_pipe != NULL; other_pipe = other_pipe->next_odm_pipe) {
-		if (other_pipe->pipe_dlg_param.vready_offset > vready_offset)
+		if (other_pipe->pipe_dlg_param.vready_offset > (unsigned int)vready_offset)
 			vready_offset = other_pipe->pipe_dlg_param.vready_offset;
 	}
 	for (other_pipe = pipe->prev_odm_pipe; other_pipe != NULL; other_pipe = other_pipe->prev_odm_pipe) {
-		if (other_pipe->pipe_dlg_param.vready_offset > vready_offset)
+		if (other_pipe->pipe_dlg_param.vready_offset > (unsigned int)vready_offset)
 			vready_offset = other_pipe->pipe_dlg_param.vready_offset;
 	}
 
@@ -1334,11 +1334,11 @@ static void dcn10_reset_back_end_for_pipe(
 			pipe_ctx->stream->link->phy_state.symclk_ref_cnts.otg = 0;
 	}
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++)
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++)
 		if (&dc->current_state->res_ctx.pipe_ctx[i] == pipe_ctx)
 			break;
 
-	if (i == dc->res_pool->pipe_count)
+	if ((unsigned int)i == dc->res_pool->pipe_count)
 		return;
 
 	pipe_ctx->stream = NULL;
@@ -1581,7 +1581,7 @@ void dcn10_init_pipes(struct dc *dc, struct dc_state *context)
 		}
 	}
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct timing_generator *tg = dc->res_pool->timing_generators[i];
 		struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[i];
 
@@ -1608,7 +1608,7 @@ void dcn10_init_pipes(struct dc *dc, struct dc_state *context)
 	}
 
 	/* Reset det size */
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[i];
 		struct hubp *hubp = dc->res_pool->hubps[i];
 
@@ -1636,7 +1636,7 @@ void dcn10_init_pipes(struct dc *dc, struct dc_state *context)
 				dc->res_pool->mpc, i);
 	}
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct timing_generator *tg = dc->res_pool->timing_generators[i];
 		struct hubp *hubp = dc->res_pool->hubps[i];
 		struct dpp *dpp = dc->res_pool->dpps[i];
@@ -1700,7 +1700,7 @@ void dcn10_init_pipes(struct dc *dc, struct dc_state *context)
 	}
 
 	/* Clean up MPC tree */
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		if (tg_enabled[i]) {
 			if (dc->res_pool->opps[i]->mpc_tree_params.opp_list) {
 				if (dc->res_pool->opps[i]->mpc_tree_params.opp_list->mpcc_bot) {
@@ -1725,7 +1725,7 @@ void dcn10_init_pipes(struct dc *dc, struct dc_state *context)
 		// not display pipes of the current chip.
 		// Some ASICs would be fused display pipes less than the default setting.
 		// In dcnxx_resource_construct function, driver would obatin real information.
-		for (i = 0; i < dc->res_pool->timing_generator_count; i++) {
+		for (i = 0; (unsigned int)i < dc->res_pool->timing_generator_count; i++) {
 			uint32_t optc_dsc_state = 0;
 			struct timing_generator *tg = dc->res_pool->timing_generators[i];
 
@@ -1854,7 +1854,7 @@ void dcn10_init_hw(struct dc *dc)
 
 	if (!is_optimized_init_done) {
 
-		for (i = 0; i < res_pool->audio_count; i++) {
+		for (i = 0; (unsigned int)i < res_pool->audio_count; i++) {
 			struct audio *audio = res_pool->audios[i];
 
 			audio->funcs->hw_init(audio);
@@ -2093,7 +2093,7 @@ static void log_tf(struct dc_context *ctx,
 	DC_LOG_ALL_GAMMA("Logging all tf points...");
 	DC_LOG_ALL_TF_CHANNELS("Logging all channels...");
 
-	for (i = 0; i < hw_points_num; i++) {
+	for (i = 0; (unsigned int)i < hw_points_num; i++) {
 		DC_LOG_GAMMA("R\t%d\t%llu", i, tf->tf_pts.red[i].value);
 		DC_LOG_ALL_TF_CHANNELS("G\t%d\t%llu", i, tf->tf_pts.green[i].value);
 		DC_LOG_ALL_TF_CHANNELS("B\t%d\t%llu", i, tf->tf_pts.blue[i].value);
@@ -2274,7 +2274,7 @@ static bool wait_for_reset_trigger_to_occur(
 	const uint32_t frames_to_wait_on_triggered_reset = 10;
 	int i;
 
-	for (i = 0; i < frames_to_wait_on_triggered_reset; i++) {
+	for (i = 0; (unsigned int)i < frames_to_wait_on_triggered_reset; i++) {
 
 		if (!tg->funcs->is_counter_moving(tg)) {
 			DC_ERROR("TG counter is not moving!\n");
@@ -2479,7 +2479,8 @@ void dcn10_enable_vblanks_synchronization(
 	struct dc_context *dc_ctx = dc->ctx;
 	struct output_pixel_processor *opp;
 	struct timing_generator *tg;
-	int i, width = 0, height = 0, master;
+	int i, master;
+	uint32_t width = 0, height = 0;
 
 	DC_LOGGER_INIT(dc_ctx->logger);
 
@@ -2546,6 +2547,7 @@ void dcn10_enable_timing_synchronization(
 	struct output_pixel_processor *opp;
 	struct timing_generator *tg;
 	int i, width = 0, height = 0;
+	uint32_t active_width, active_height;
 
 	DC_LOGGER_INIT(dc_ctx->logger);
 
@@ -2557,7 +2559,9 @@ void dcn10_enable_timing_synchronization(
 
 		opp = grouped_pipes[i]->stream_res.opp;
 		tg = grouped_pipes[i]->stream_res.tg;
-		tg->funcs->get_otg_active_size(tg, &width, &height);
+		tg->funcs->get_otg_active_size(tg, &active_width, &active_height);
+		width = (int)active_width;
+		height = (int)active_height;
 
 		if (!tg->funcs->is_tg_enabled(tg)) {
 			DC_SYNC_INFO("Skipping timing sync on disabled OTG\n");
@@ -2610,7 +2614,9 @@ void dcn10_enable_timing_synchronization(
 
 		opp = grouped_pipes[i]->stream_res.opp;
 		tg = grouped_pipes[i]->stream_res.tg;
-		tg->funcs->get_otg_active_size(tg, &width, &height);
+		tg->funcs->get_otg_active_size(tg, &active_width, &active_height);
+		width = (int)active_width;
+		height = (int)active_height;
 		if (opp->funcs->opp_program_dpg_dimensions)
 			opp->funcs->opp_program_dpg_dimensions(opp, width, height);
 	}
@@ -2653,7 +2659,7 @@ static void mmhub_read_vm_system_aperture_settings(struct dcn10_hubp *hubp1,
 	uint32_t logical_addr_high;
 
 	REG_GET(MC_VM_SYSTEM_APERTURE_DEFAULT_ADDR_MSB,
-			PHYSICAL_PAGE_NUMBER_MSB, &physical_page_number.high_part);
+			PHYSICAL_PAGE_NUMBER_MSB, &physical_page_number.u.high_part);
 	REG_GET(MC_VM_SYSTEM_APERTURE_DEFAULT_ADDR_LSB,
 			PHYSICAL_PAGE_NUMBER_LSB, &physical_page_number.low_part);
 
@@ -2682,22 +2688,22 @@ static void mmhub_read_vm_context0_settings(struct dcn10_hubp *hubp1,
 	REG_GET(DCHUBBUB_SDPIF_FB_OFFSET, SDPIF_FB_OFFSET, &fb_offset_value);
 
 	REG_GET(VM_CONTEXT0_PAGE_TABLE_BASE_ADDR_HI32,
-			PAGE_DIRECTORY_ENTRY_HI32, &vm0->pte_base.high_part);
+			PAGE_DIRECTORY_ENTRY_HI32, &vm0->pte_base.u.high_part);
 	REG_GET(VM_CONTEXT0_PAGE_TABLE_BASE_ADDR_LO32,
 			PAGE_DIRECTORY_ENTRY_LO32, &vm0->pte_base.low_part);
 
 	REG_GET(VM_CONTEXT0_PAGE_TABLE_START_ADDR_HI32,
-			LOGICAL_PAGE_NUMBER_HI4, &vm0->pte_start.high_part);
+			LOGICAL_PAGE_NUMBER_HI4, &vm0->pte_start.u.high_part);
 	REG_GET(VM_CONTEXT0_PAGE_TABLE_START_ADDR_LO32,
 			LOGICAL_PAGE_NUMBER_LO32, &vm0->pte_start.low_part);
 
 	REG_GET(VM_CONTEXT0_PAGE_TABLE_END_ADDR_HI32,
-			LOGICAL_PAGE_NUMBER_HI4, &vm0->pte_end.high_part);
+			LOGICAL_PAGE_NUMBER_HI4, &vm0->pte_end.u.high_part);
 	REG_GET(VM_CONTEXT0_PAGE_TABLE_END_ADDR_LO32,
 			LOGICAL_PAGE_NUMBER_LO32, &vm0->pte_end.low_part);
 
 	REG_GET(VM_L2_PROTECTION_FAULT_DEFAULT_ADDR_HI32,
-			PHYSICAL_PAGE_ADDR_HI4, &vm0->fault_default.high_part);
+			PHYSICAL_PAGE_ADDR_HI4, &vm0->fault_default.u.high_part);
 	REG_GET(VM_L2_PROTECTION_FAULT_DEFAULT_ADDR_LO32,
 			PHYSICAL_PAGE_ADDR_LO32, &vm0->fault_default.low_part);
 
@@ -3254,7 +3260,7 @@ void dcn10_wait_for_pending_cleared(struct dc *dc,
 		struct timing_generator *tg;
 		int i;
 
-		for (i = 0; i < dc->res_pool->pipe_count; i++) {
+		for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 			pipe_ctx = &context->res_ctx.pipe_ctx[i];
 			tg = pipe_ctx->stream_res.tg;
 
@@ -3285,7 +3291,7 @@ void dcn10_post_unlock_program_front_end(
 {
 	int i;
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[i];
 
 		if (!pipe_ctx->top_pipe &&
@@ -3298,11 +3304,11 @@ void dcn10_post_unlock_program_front_end(
 		}
 	}
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++)
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++)
 		if (context->res_ctx.pipe_ctx[i].update_flags.bits.disable)
 			dc->hwss.disable_plane(dc, dc->current_state, &dc->current_state->res_ctx.pipe_ctx[i]);
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++)
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++)
 		if (context->res_ctx.pipe_ctx[i].update_flags.bits.disable) {
 			dc->hwss.optimize_bandwidth(dc, context);
 			break;
@@ -3465,7 +3471,7 @@ void dcn10_set_static_screen_control(struct pipe_ctx **pipe_ctx,
 	if (params->triggers.force_trigger)
 		triggers |= 0x1;
 
-	for (i = 0; i < num_pipes; i++)
+	for (i = 0; i < (unsigned int)num_pipes; i++)
 		pipe_ctx[i]->stream_res.tg->funcs->
 			set_static_screen_control(pipe_ctx[i]->stream_res.tg,
 					triggers, params->num_frames);
@@ -3544,7 +3550,7 @@ static struct hubp *get_hubp_by_inst(struct resource_pool *res_pool, int mpcc_in
 {
 	int i;
 
-	for (i = 0; i < res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < res_pool->pipe_count; i++) {
 		if (res_pool->hubps[i]->inst == mpcc_inst)
 			return res_pool->hubps[i];
 	}
@@ -3817,7 +3823,7 @@ void dcn10_set_cursor_position(struct pipe_ctx *pipe_ctx)
 			pos_cpy_x_offset = (viewport_y > other_pipe_viewport_y) ?
 				other_pipe_viewport_y : viewport_y;
 			pos_cpy.x -= pos_cpy_x_offset;
-			if (pos_cpy.x > viewport_height) {
+			if (pos_cpy.x > (unsigned int)viewport_height) {
 				pos_cpy.x = pos_cpy.x - viewport_height;
 				pos_cpy.y = viewport_height - pos_cpy.x;
 			} else {
@@ -4103,7 +4109,7 @@ void dcn10_get_dcc_en_bits(struct dc *dc, int *dcc_en_bits)
 	struct resource_pool *pool = dc->res_pool;
 	int i;
 
-	for (i = 0; i < pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < pool->pipe_count; i++) {
 		struct hubp *hubp = pool->hubps[i];
 		struct dcn_hubp_state *s = &(TO_DCN10_HUBP(hubp)->state);
 

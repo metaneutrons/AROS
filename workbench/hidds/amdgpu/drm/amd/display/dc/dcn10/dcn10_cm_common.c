@@ -384,16 +384,16 @@ bool cm_helper_translate_curve_to_hw_format(struct dc_context *ctx,
 		seg_distr[i] = -1;
 
 	for (k = 0; k < MAX_REGIONS_NUMBER; k++) {
-		if (seg_distr[k] != -1)
+		if (seg_distr[k] != ~0U)
 			hw_points += (1 << seg_distr[k]);
 	}
 
 	j = 0;
-	for (k = 0; k < (region_end - region_start); k++) {
+	for (k = 0; k < ((unsigned int)(region_end - region_start)); k++) {
 		increment = NUMBER_SW_SEGMENTS / (1 << seg_distr[k]);
 		start_index = (region_start + k + MAX_LOW_POINT) *
 				NUMBER_SW_SEGMENTS;
-		for (i = start_index; i < start_index + NUMBER_SW_SEGMENTS;
+		for (i = start_index; (unsigned int)i < start_index + NUMBER_SW_SEGMENTS;
 				i += increment) {
 			if (j == hw_points - 1)
 				break;
@@ -473,7 +473,7 @@ bool cm_helper_translate_curve_to_hw_format(struct dc_context *ctx,
 
 	k = 0;
 	for (i = 1; i < MAX_REGIONS_NUMBER; i++) {
-		if (seg_distr[k] != -1) {
+		if (seg_distr[k] != ~0U) {
 			lut_params->arr_curve_points[k].segments_num =
 					seg_distr[k];
 			lut_params->arr_curve_points[i].offset =
@@ -482,7 +482,7 @@ bool cm_helper_translate_curve_to_hw_format(struct dc_context *ctx,
 		k++;
 	}
 
-	if (seg_distr[k] != -1)
+	if (seg_distr[k] != ~0U)
 		lut_params->arr_curve_points[k].segments_num = seg_distr[k];
 
 	rgb = rgb_resulted;
@@ -490,9 +490,9 @@ bool cm_helper_translate_curve_to_hw_format(struct dc_context *ctx,
 	rgb_minus_1 = rgb;
 
 	i = 1;
-	while (i != hw_points + 1) {
+	while ((unsigned int)i != hw_points + 1) {
 
-		if (i >= hw_points - 1) {
+		if ((unsigned int)i >= hw_points - 1) {
 			if (dc_fixpt_lt(rgb_plus_1->red, rgb->red))
 				rgb_plus_1->red = dc_fixpt_add(rgb->red, rgb_minus_1->delta_red);
 			if (dc_fixpt_lt(rgb_plus_1->green, rgb->green))
@@ -573,16 +573,16 @@ bool cm_helper_translate_curve_to_degamma_hw_format(
 		seg_distr[i] = 4;
 
 	for (k = 0; k < MAX_REGIONS_NUMBER; k++) {
-		if (seg_distr[k] != -1)
+		if (seg_distr[k] != ~0U)
 			hw_points += (1 << seg_distr[k]);
 	}
 
 	j = 0;
-	for (k = 0; k < (region_end - region_start); k++) {
+	for (k = 0; k < ((unsigned int)(region_end - region_start)); k++) {
 		increment = NUMBER_SW_SEGMENTS / (1 << seg_distr[k]);
 		start_index = (region_start + k + MAX_LOW_POINT) *
 				NUMBER_SW_SEGMENTS;
-		for (i = start_index; i < start_index + NUMBER_SW_SEGMENTS;
+		for (i = start_index; (unsigned int)i < start_index + NUMBER_SW_SEGMENTS;
 				i += increment) {
 			if (j == hw_points - 1)
 				break;
@@ -650,7 +650,7 @@ bool cm_helper_translate_curve_to_degamma_hw_format(
 
 	k = 0;
 	for (i = 1; i < MAX_REGIONS_NUMBER; i++) {
-		if (seg_distr[k] != -1) {
+		if (seg_distr[k] != ~0U) {
 			lut_params->arr_curve_points[k].segments_num =
 					seg_distr[k];
 			lut_params->arr_curve_points[i].offset =
@@ -659,14 +659,14 @@ bool cm_helper_translate_curve_to_degamma_hw_format(
 		k++;
 	}
 
-	if (seg_distr[k] != -1)
+	if (seg_distr[k] != ~0U)
 		lut_params->arr_curve_points[k].segments_num = seg_distr[k];
 
 	rgb = rgb_resulted;
 	rgb_plus_1 = rgb_resulted + 1;
 
 	i = 1;
-	while (i != hw_points + 1) {
+	while ((unsigned int)i != hw_points + 1) {
 		rgb->delta_red   = dc_fixpt_sub(rgb_plus_1->red,   rgb->red);
 		rgb->delta_green = dc_fixpt_sub(rgb_plus_1->green, rgb->green);
 		rgb->delta_blue  = dc_fixpt_sub(rgb_plus_1->blue,  rgb->blue);

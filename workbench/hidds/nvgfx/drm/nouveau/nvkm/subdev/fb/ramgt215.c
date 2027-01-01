@@ -470,7 +470,7 @@ gt215_ram_gpio(struct gt215_ramfuc *fuc, u8 tag, u32 val)
 	u32 reg, sh, gpio_val;
 	int ret;
 
-	if (nvkm_gpio_get(gpio, 0, tag, DCB_GPIO_UNUSED) != val) {
+	if ((unsigned int)(nvkm_gpio_get(gpio, 0, tag, DCB_GPIO_UNUSED)) != val) {
 		ret = nvkm_gpio_find(gpio, 0, tag, DCB_GPIO_UNUSED, &func);
 		if (ret)
 			return;
@@ -659,7 +659,7 @@ gt215_ram_calc(struct nvkm_ram *base, u32 freq)
 
 	/* Alter FBVDD/Q, apparently must be done with PLL disabled, thus
 	 * set it to bypass */
-	if (nvkm_gpio_get(gpio, 0, 0x18, DCB_GPIO_UNUSED) ==
+	if ((unsigned int)(nvkm_gpio_get(gpio, 0, 0x18, DCB_GPIO_UNUSED)) ==
 			next->bios.ramcfg_FBVDDQ) {
 		data = ram_rd32(fuc, 0x004000) & 0x9;
 

@@ -37,7 +37,7 @@ nvkm_instobj_load(struct nvkm_instobj *iobj)
 	int i;
 
 	if (!(map = nvkm_kmap(memory))) {
-		for (i = 0; i < size; i += 4)
+		for (i = 0; (u64)i < size; i += 4)
 			nvkm_wo32(memory, i, iobj->suspend[i / 4]);
 	} else {
 		memcpy_toio(map, iobj->suspend, size);
@@ -61,7 +61,7 @@ nvkm_instobj_save(struct nvkm_instobj *iobj)
 		return -ENOMEM;
 
 	if (!(map = nvkm_kmap(memory))) {
-		for (i = 0; i < size; i += 4)
+		for (i = 0; (u64)i < size; i += 4)
 			iobj->suspend[i / 4] = nvkm_ro32(memory, i);
 	} else {
 		memcpy_fromio(iobj->suspend, map, size);
@@ -123,7 +123,7 @@ nvkm_instobj_new(struct nvkm_instmem *imem, u32 size, u32 align, bool zero, bool
 	}
 
 	nvkm_trace(subdev, "new %08x %08x %d: %010llx %010llx\n", size, align,
-		   zero, nvkm_memory_addr(memory), nvkm_memory_size(memory));
+		   zero, (unsigned long long)nvkm_memory_addr(memory), (unsigned long long)nvkm_memory_size(memory));
 
 	if (!imem->func->zero && zero) {
 		void __iomem *map = nvkm_kmap(memory);

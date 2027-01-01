@@ -382,7 +382,7 @@ int gfx_v12_0_request_gfx_index_mutex(struct amdgpu_device *adev,
 {
 	u32 i, tmp, val;
 
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		/* Request with MeId=2, PipeId=0 */
 		tmp = REG_SET_FIELD(0, CP_GFX_INDEX_MUTEX, REQUEST, req);
 		tmp = REG_SET_FIELD(tmp, CP_GFX_INDEX_MUTEX, CLIENTID, 4);
@@ -403,7 +403,7 @@ int gfx_v12_0_request_gfx_index_mutex(struct amdgpu_device *adev,
 		udelay(1);
 	}
 
-	if (i >= adev->usec_timeout)
+	if (i >= (unsigned int)adev->usec_timeout)
 		return -EINVAL;
 
 	return 0;

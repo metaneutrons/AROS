@@ -1129,13 +1129,14 @@ void mpc3_set_gamut_remap(
 {
 	struct dcn30_mpc *mpc30 = TO_DCN30_MPC(mpc);
 	int i = 0;
-	int gamut_mode;
 
 	if (adjust->gamut_adjust_type != GRAPHICS_GAMUT_ADJUST_TYPE_SW)
 		program_gamut_remap(mpc30, mpcc_id, NULL, GAMUT_REMAP_BYPASS);
 	else {
 		struct fixed31_32 arr_matrix[12];
 		uint16_t arr_reg_val[12];
+		uint32_t current_gamut_mode;
+		int gamut_mode;
 
 		for (i = 0; i < 12; i++)
 			arr_matrix[i] = adjust->temperature_matrix[i];
@@ -1144,11 +1145,11 @@ void mpc3_set_gamut_remap(
 			arr_reg_val, arr_matrix, 12);
 
 		//current coefficient set in use
-		REG_GET(MPCC_GAMUT_REMAP_MODE[mpcc_id], MPCC_GAMUT_REMAP_MODE_CURRENT, &gamut_mode);
+		REG_GET(MPCC_GAMUT_REMAP_MODE[mpcc_id], MPCC_GAMUT_REMAP_MODE_CURRENT, &current_gamut_mode);
 
-		if (gamut_mode == 0)
+		if (current_gamut_mode == 0)
 			gamut_mode = 1; //use coefficient set A
-		else if (gamut_mode == 1)
+		else if (current_gamut_mode == 1)
 			gamut_mode = 2;
 		else
 			gamut_mode = 1;
@@ -1201,7 +1202,7 @@ void mpc3_get_gamut_remap(struct mpc *mpc,
 {
 	struct dcn30_mpc *mpc30 = TO_DCN30_MPC(mpc);
 	uint16_t arr_reg_val[12] = {0};
-	int select;
+	uint32_t select;
 
 	read_gamut_remap(mpc30, mpcc_id, arr_reg_val, &select);
 
@@ -1418,7 +1419,7 @@ uint32_t mpcc3_acquire_rmu(struct mpc *mpc, int mpcc_id, int rmu_idx)
 
 	//determine if this mpcc is already multiplexed to an RMU unit
 	rmu_status = mpc3_get_rmu_mux_status(mpc, rmu_idx);
-	if (rmu_status == mpcc_id)
+	if (rmu_status == (unsigned int)mpcc_id)
 		//return rmu_idx of pre_acquired rmu unit
 		return rmu_idx;
 
@@ -1440,7 +1441,7 @@ static int mpcc3_release_rmu(struct mpc *mpc, int mpcc_id)
 
 	for (rmu_idx = 0; rmu_idx < mpc30->num_rmu; rmu_idx++) {
 		rmu_status = mpc3_get_rmu_mux_status(mpc, rmu_idx);
-		if (rmu_status == mpcc_id) {
+		if (rmu_status == (unsigned int)mpcc_id) {
 			mpc3_set_rmu_mux(mpc, rmu_idx, 0xf);
 			released_rmu = rmu_idx;
 			break;
@@ -1489,7 +1490,7 @@ static void mpc3_read_mpcc_state(
 	/* Color blocks state */
 	REG_GET(MPC_RMU_CONTROL, MPC_RMU0_MUX_STATUS, &rmu_status);
 
-	if (rmu_status == mpcc_inst) {
+	if (rmu_status == (unsigned int)mpcc_inst) {
 		REG_GET(SHAPER_CONTROL[0],
 			MPC_RMU_SHAPER_LUT_MODE_CURRENT, &s->shaper_lut_mode);
 		REG_GET(RMU_3DLUT_MODE[0],

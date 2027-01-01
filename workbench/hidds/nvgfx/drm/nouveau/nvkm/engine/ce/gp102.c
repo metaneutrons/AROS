@@ -30,8 +30,8 @@ static const struct nvkm_engine_func
 gp102_ce = {
 	.intr = gp100_ce_intr,
 	.sclass = {
-		{ -1, -1, PASCAL_DMA_COPY_B },
-		{ -1, -1, PASCAL_DMA_COPY_A },
+		{ -1, -1, PASCAL_DMA_COPY_B, .func = NULL },
+		{ -1, -1, PASCAL_DMA_COPY_A, .func = NULL },
 		{}
 	}
 };

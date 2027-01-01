@@ -112,7 +112,7 @@ nvkm_ucgrp_new(struct nvkm_fifo *fifo, const struct nvkm_oclass *oclass, void *a
 	nvkm_object_ctor(&nvkm_ucgrp, oclass, &ucgrp->object);
 	*pobject = &ucgrp->object;
 
-	ret = nvkm_cgrp_new(runl, args->v0.name, vmm, true, &ucgrp->cgrp);
+	ret = nvkm_cgrp_new(runl, (const char *)args->v0.name, vmm, true, &ucgrp->cgrp);
 	if (ret)
 		goto done;
 

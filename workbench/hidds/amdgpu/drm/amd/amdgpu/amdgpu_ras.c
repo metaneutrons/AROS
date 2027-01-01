@@ -100,7 +100,7 @@ const char *get_ras_block_str(struct ras_common_if *ras_block)
 		return "NULL";
 
 	if (ras_block->block >= AMDGPU_RAS_BLOCK_COUNT ||
-	    ras_block->block >= ARRAY_SIZE(ras_block_string))
+	    (size_t)ras_block->block >= ARRAY_SIZE(ras_block_string))
 		return "OUT OF RANGE";
 
 	if (ras_block->block == AMDGPU_RAS_BLOCK__MCA)
@@ -110,7 +110,7 @@ const char *get_ras_block_str(struct ras_common_if *ras_block)
 }
 
 #define ras_block_str(_BLOCK_) \
-	(((_BLOCK_) < ARRAY_SIZE(ras_block_string)) ? ras_block_string[_BLOCK_] : "Out Of Range")
+	(((unsigned long)(_BLOCK_) < ARRAY_SIZE(ras_block_string)) ? ras_block_string[_BLOCK_] : "Out Of Range")
 
 #define ras_err_str(i) (ras_error_string[ffs(i)])
 
@@ -311,7 +311,7 @@ static int amdgpu_ras_find_block_id_by_name(const char *name, int *block_id)
 {
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(ras_block_string); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(ras_block_string); i++) {
 		*block_id = i;
 		if (strcmp(name, ras_block_string[i]) == 0)
 			return 0;
@@ -1881,7 +1881,7 @@ static ssize_t amdgpu_ras_sysfs_event_state_show(struct device *dev,
 		return -EINVAL;
 
 	size += sysfs_emit_at(buf, size, "current seqno: %llu\n", atomic64_read(&event_mgr->seqno));
-	for (i = 0; i < ARRAY_SIZE(dump_event); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(dump_event); i++) {
 		event_state = &event_mgr->event_state[dump_event[i].type];
 		size += sysfs_emit_at(buf, size, "%s: count:%llu, last_seqno:%llu\n",
 				      dump_event[i].name,
@@ -2932,7 +2932,7 @@ static int __amdgpu_ras_convert_rec_array_from_rom(struct amdgpu_device *adev,
 		goto out;
 	}
 
-	for (i = 0; i < adev->umc.retire_unit; i++)
+	for (i = 0; (unsigned int)i < adev->umc.retire_unit; i++)
 		bps[i].retired_page &= ~(UMC_NPS_MASK << UMC_NPS_SHIFT);
 
 	if (save_nps) {
@@ -2940,7 +2940,7 @@ static int __amdgpu_ras_convert_rec_array_from_rom(struct amdgpu_device *adev,
 			if (amdgpu_umc_pages_in_a_row(adev, err_data,
 					bps[0].retired_page << AMDGPU_GPU_PAGE_SHIFT))
 				return -EINVAL;
-			for (i = 0; i < adev->umc.retire_unit; i++) {
+			for (i = 0; (unsigned int)i < adev->umc.retire_unit; i++) {
 				err_data->err_addr[i].address = bps[0].address;
 				err_data->err_addr[i].mem_channel = bps[0].mem_channel;
 				err_data->err_addr[i].bank = bps[0].bank;
@@ -2988,7 +2988,7 @@ static int __amdgpu_ras_convert_rec_from_rom(struct amdgpu_device *adev,
 		if (amdgpu_umc_pages_in_a_row(adev, err_data,
 				bps->retired_page << AMDGPU_GPU_PAGE_SHIFT))
 			return -EINVAL;
-		for (i = 0; i < adev->umc.retire_unit; i++) {
+		for (i = 0; (unsigned int)i < adev->umc.retire_unit; i++) {
 			err_data->err_addr[i].address = bps->address;
 			err_data->err_addr[i].mem_channel = bps->mem_channel;
 			err_data->err_addr[i].bank = bps->bank;
@@ -3049,7 +3049,7 @@ int amdgpu_ras_add_bad_pages(struct amdgpu_device *adev,
 	if (from_rom) {
 		/* there is no pa recs in V3, so skip pa recs processing */
 		if (control->tbl_hdr.version < RAS_TABLE_VER_V3) {
-			for (i = 0; i < pages; i++) {
+			for (i = 0; i < (unsigned int)pages; i++) {
 				if (control->ras_num_recs - i >= adev->umc.retire_unit) {
 					if ((bps[i].address == bps[i + 1].address) &&
 						(bps[i].mem_channel == bps[i + 1].mem_channel)) {
@@ -3065,7 +3065,7 @@ int amdgpu_ras_add_bad_pages(struct amdgpu_device *adev,
 				}
 			}
 		}
-		for (; i < pages; i++) {
+		for (; i < (unsigned int)pages; i++) {
 			ret = __amdgpu_ras_convert_rec_from_rom(adev,
 				&bps[i], &err_data, nps);
 		}
@@ -3176,7 +3176,7 @@ static int amdgpu_ras_load_bad_pages(struct amdgpu_device *adev)
 			as pa recs, so add verion check to avoid it.
 			*/
 			if (control->tbl_hdr.version < RAS_TABLE_VER_V3) {
-				for (i = 0; i < control->ras_num_recs; i++) {
+				for (i = 0; (unsigned int)i < control->ras_num_recs; i++) {
 					if ((control->ras_num_recs - i) >= adev->umc.retire_unit) {
 						if ((bps[i].address == bps[i + 1].address) &&
 							(bps[i].mem_channel == bps[i + 1].mem_channel)) {
@@ -3455,7 +3455,7 @@ static int amdgpu_ras_poison_consumption_handler(struct amdgpu_device *adev,
 
 	kgd2kfd_set_sram_ecc_flag(adev->kfd.dev);
 
-	for (i = 0; i < msg_count; i++) {
+	for (i = 0; (unsigned int)i < msg_count; i++) {
 		ret = amdgpu_ras_get_poison_req(adev, &msg);
 		if (!ret)
 			continue;
@@ -3799,9 +3799,9 @@ static void amdgpu_ras_get_quirks(struct amdgpu_device *adev)
 	if (!ctx)
 		return;
 
-	if (strnstr(ctx->vbios_pn, "D16406",
+	if (strnstr((const char *)ctx->vbios_pn, "D16406",
 		    sizeof(ctx->vbios_pn)) ||
-		strnstr(ctx->vbios_pn, "D36002",
+		strnstr((const char *)ctx->vbios_pn, "D36002",
 			sizeof(ctx->vbios_pn)))
 		adev->ras_hw_enabled |= (1 << AMDGPU_RAS_BLOCK__GFX);
 }
@@ -3992,7 +3992,7 @@ static void ras_event_mgr_init(struct ras_event_manager *mgr)
 	memset(mgr, 0, sizeof(*mgr));
 	atomic64_set(&mgr->seqno, 0);
 
-	for (i = 0; i < ARRAY_SIZE(mgr->event_state); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(mgr->event_state); i++) {
 		event_state = &mgr->event_state[i];
 		event_state->last_seqno = RAS_EVENT_INVALID_ID;
 		atomic64_set(&event_state->count, 0);

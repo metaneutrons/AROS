@@ -335,7 +335,7 @@ gf100_runq_intr(struct nvkm_runq *runq, struct nvkm_runl *null)
 		chan = nvkm_chan_get_chid(&runq->fifo->engine, chid, &flags);
 		nvkm_error(subdev, "PBDMA%d: %08x [%s] ch %d [%010llx %s] "
 				   "subc %d mthd %04x data %08x\n",
-			   runq->id, show, msg, chid, chan ? chan->inst->addr : 0,
+			   runq->id, show, msg, chid, (unsigned long long)(chan ? chan->inst->addr : 0),
 			   chan ? chan->name : "unknown", subc, mthd, data);
 
 		/*TODO: use proper procedure for clearing each exception / debug output */
@@ -466,67 +466,67 @@ gf100_fifo_nonstall = {
 
 static const struct nvkm_enum
 gf100_fifo_mmu_fault_engine[] = {
-	{ 0x00, "PGRAPH", NULL, NVKM_ENGINE_GR },
-	{ 0x03, "PEEPHOLE", NULL, NVKM_ENGINE_IFB },
-	{ 0x04, "BAR1", NULL, NVKM_SUBDEV_BAR },
-	{ 0x05, "BAR3", NULL, NVKM_SUBDEV_INSTMEM },
-	{ 0x07, "PFIFO" },
-	{ 0x10, "PMSVLD", NULL, NVKM_ENGINE_MSVLD },
-	{ 0x11, "PMSPPP", NULL, NVKM_ENGINE_MSPPP },
-	{ 0x13, "PCOUNTER" },
-	{ 0x14, "PMSPDEC", NULL, NVKM_ENGINE_MSPDEC },
+	{ 0x00, "PGRAPH", NULL, NVKM_ENGINE_GR, .inst = 0 },
+	{ 0x03, "PEEPHOLE", NULL, NVKM_ENGINE_IFB, .inst = 0 },
+	{ 0x04, "BAR1", NULL, NVKM_SUBDEV_BAR, .inst = 0 },
+	{ 0x05, "BAR3", NULL, NVKM_SUBDEV_INSTMEM, .inst = 0 },
+	{ 0x07, "PFIFO", .data = NULL },
+	{ 0x10, "PMSVLD", NULL, NVKM_ENGINE_MSVLD, .inst = 0 },
+	{ 0x11, "PMSPPP", NULL, NVKM_ENGINE_MSPPP, .inst = 0 },
+	{ 0x13, "PCOUNTER", .data = NULL },
+	{ 0x14, "PMSPDEC", NULL, NVKM_ENGINE_MSPDEC, .inst = 0 },
 	{ 0x15, "PCE0", NULL, NVKM_ENGINE_CE, 0 },
 	{ 0x16, "PCE1", NULL, NVKM_ENGINE_CE, 1 },
-	{ 0x17, "PMU" },
+	{ 0x17, "PMU", .data = NULL },
 	{}
 };
 
 static const struct nvkm_enum
 gf100_fifo_mmu_fault_reason[] = {
-	{ 0x00, "PT_NOT_PRESENT" },
-	{ 0x01, "PT_TOO_SHORT" },
-	{ 0x02, "PAGE_NOT_PRESENT" },
-	{ 0x03, "VM_LIMIT_EXCEEDED" },
-	{ 0x04, "NO_CHANNEL" },
-	{ 0x05, "PAGE_SYSTEM_ONLY" },
-	{ 0x06, "PAGE_READ_ONLY" },
-	{ 0x0a, "COMPRESSED_SYSRAM" },
-	{ 0x0c, "INVALID_STORAGE_TYPE" },
+	{ 0x00, "PT_NOT_PRESENT", .data = NULL },
+	{ 0x01, "PT_TOO_SHORT", .data = NULL },
+	{ 0x02, "PAGE_NOT_PRESENT", .data = NULL },
+	{ 0x03, "VM_LIMIT_EXCEEDED", .data = NULL },
+	{ 0x04, "NO_CHANNEL", .data = NULL },
+	{ 0x05, "PAGE_SYSTEM_ONLY", .data = NULL },
+	{ 0x06, "PAGE_READ_ONLY", .data = NULL },
+	{ 0x0a, "COMPRESSED_SYSRAM", .data = NULL },
+	{ 0x0c, "INVALID_STORAGE_TYPE", .data = NULL },
 	{}
 };
 
 static const struct nvkm_enum
 gf100_fifo_mmu_fault_hubclient[] = {
-	{ 0x01, "PCOPY0" },
-	{ 0x02, "PCOPY1" },
-	{ 0x04, "DISPATCH" },
-	{ 0x05, "CTXCTL" },
-	{ 0x06, "PFIFO" },
-	{ 0x07, "BAR_READ" },
-	{ 0x08, "BAR_WRITE" },
-	{ 0x0b, "PVP" },
-	{ 0x0c, "PMSPPP" },
-	{ 0x0d, "PMSVLD" },
-	{ 0x11, "PCOUNTER" },
-	{ 0x12, "PMU" },
-	{ 0x14, "CCACHE" },
-	{ 0x15, "CCACHE_POST" },
+	{ 0x01, "PCOPY0", .data = NULL },
+	{ 0x02, "PCOPY1", .data = NULL },
+	{ 0x04, "DISPATCH", .data = NULL },
+	{ 0x05, "CTXCTL", .data = NULL },
+	{ 0x06, "PFIFO", .data = NULL },
+	{ 0x07, "BAR_READ", .data = NULL },
+	{ 0x08, "BAR_WRITE", .data = NULL },
+	{ 0x0b, "PVP", .data = NULL },
+	{ 0x0c, "PMSPPP", .data = NULL },
+	{ 0x0d, "PMSVLD", .data = NULL },
+	{ 0x11, "PCOUNTER", .data = NULL },
+	{ 0x12, "PMU", .data = NULL },
+	{ 0x14, "CCACHE", .data = NULL },
+	{ 0x15, "CCACHE_POST", .data = NULL },
 	{}
 };
 
 static const struct nvkm_enum
 gf100_fifo_mmu_fault_gpcclient[] = {
-	{ 0x01, "TEX" },
-	{ 0x0c, "ESETUP" },
-	{ 0x0e, "CTXCTL" },
-	{ 0x0f, "PROP" },
+	{ 0x01, "TEX", .data = NULL },
+	{ 0x0c, "ESETUP", .data = NULL },
+	{ 0x0e, "CTXCTL", .data = NULL },
+	{ 0x0f, "PROP", .data = NULL },
 	{}
 };
 
 const struct nvkm_enum
 gf100_fifo_mmu_fault_access[] = {
-	{ 0x00, "READ" },
-	{ 0x01, "WRITE" },
+	{ 0x00, "READ", .data = NULL },
+	{ 0x01, "WRITE", .data = NULL },
 	{}
 };
 
@@ -591,11 +591,11 @@ gf100_fifo_mmu_fault_recover(struct nvkm_fifo *fifo, struct nvkm_fault_data *inf
 	nvkm_error(subdev,
 		   "fault %02x [%s] at %016llx engine %02x [%s] client %02x "
 		   "[%s%s] reason %02x [%s] on channel %d [%010llx %s]\n",
-		   info->access, ea ? ea->name : "", info->addr,
+		   info->access, ea ? ea->name : "", (unsigned long long)info->addr,
 		   info->engine, ee ? ee->name : engine ? engine->subdev.name : "",
 		   info->client, ct, ec ? ec->name : "",
 		   info->reason, er ? er->name : "",
-		   chan ? chan->id : -1, info->inst, chan ? chan->name : "unknown");
+		   chan ? chan->id : -1, (unsigned long long)info->inst, chan ? chan->name : "unknown");
 
 	/* Handle host/engine faults. */
 	if (chan)
@@ -666,7 +666,7 @@ gf100_fifo_intr_sched_ctxsw(struct nvkm_fifo *fifo)
 
 static const struct nvkm_enum
 gf100_fifo_intr_sched_names[] = {
-	{ 0x0a, "CTXSW_TIMEOUT" },
+	{ 0x0a, "CTXSW_TIMEOUT", .data = NULL },
 	{}
 };
 
@@ -957,8 +957,8 @@ gf100_fifo = {
 	.runl = &gf100_runl,
 	.runq = &gf100_runq,
 	.engn = &gf100_engn,
-	.cgrp = {{                            }, &nv04_cgrp },
-	.chan = {{ 0, 0, FERMI_CHANNEL_GPFIFO }, &gf100_chan },
+	.cgrp = {{                            }, &nv04_cgrp, .force = 0 },
+	.chan = {{ 0, 0, FERMI_CHANNEL_GPFIFO, .func = NULL }, &gf100_chan },
 };
 
 int

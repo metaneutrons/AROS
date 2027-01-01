@@ -61,7 +61,7 @@ static void dmub_abm_enable_fractional_pwm(struct dc_context *dc)
 	int i;
 	uint8_t panel_mask = 0;
 
-	for (i = 0; i < edp_id_count; i++)
+	for (i = 0; (unsigned int)i < edp_id_count; i++)
 		panel_mask |= 0x01 << i;
 
 	memset(&cmd, 0, sizeof(cmd));

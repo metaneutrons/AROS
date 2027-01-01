@@ -29,9 +29,9 @@
 const struct nvkm_mmu_func
 nv04_mmu = {
 	.dma_bits = 32,
-	.mmu = {{ -1, -1, NVIF_CLASS_MMU_NV04}},
-	.mem = {{ -1, -1, NVIF_CLASS_MEM_NV04}, nv04_mem_new, nv04_mem_map },
-	.vmm = {{ -1, -1, NVIF_CLASS_VMM_NV04}, nv04_vmm_new, true },
+	.mmu = {{ -1, -1, NVIF_CLASS_MMU_NV04, .func = NULL }},
+	.mem = {{ -1, -1, NVIF_CLASS_MEM_NV04, .func = NULL }, nv04_mem_new, nv04_mem_map },
+	.vmm = {{ -1, -1, NVIF_CLASS_VMM_NV04, .func = NULL }, nv04_vmm_new, true, .pd_offset = 0 },
 };
 
 int

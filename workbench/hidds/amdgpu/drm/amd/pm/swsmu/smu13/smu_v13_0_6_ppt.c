@@ -303,7 +303,7 @@ static void smu_v13_0_14_init_caps(struct smu_context *smu)
 						     SMU_CAP(ACA_SYND) };
 	uint32_t fw_ver = smu->smc_fw_version;
 
-	for (int i = 0; i < ARRAY_SIZE(default_cap_list); i++)
+	for (int i = 0; (size_t)i < ARRAY_SIZE(default_cap_list); i++)
 		smu_v13_0_6_cap_set(smu, default_cap_list[i]);
 
 	if (fw_ver >= 0x05550E00)
@@ -333,7 +333,7 @@ static void smu_v13_0_12_init_caps(struct smu_context *smu)
 						     SMU_CAP(PER_INST_METRICS) };
 	uint32_t fw_ver = smu->smc_fw_version;
 
-	for (int i = 0; i < ARRAY_SIZE(default_cap_list); i++)
+	for (int i = 0; (size_t)i < ARRAY_SIZE(default_cap_list); i++)
 		smu_v13_0_6_cap_set(smu, default_cap_list[i]);
 
 	if (fw_ver < 0x00561900)
@@ -382,7 +382,7 @@ static void smu_v13_0_6_init_caps(struct smu_context *smu)
 	uint32_t fw_ver = smu->smc_fw_version;
 	uint32_t pgm = (fw_ver >> 24) & 0xFF;
 
-	for (int i = 0; i < ARRAY_SIZE(default_cap_list); i++)
+	for (int i = 0; (size_t)i < ARRAY_SIZE(default_cap_list); i++)
 		smu_v13_0_6_cap_set(smu, default_cap_list[i]);
 
 	if (fw_ver < 0x552F00)
@@ -1122,7 +1122,7 @@ static int smu_v13_0_6_set_default_dpm_table(struct smu_context *smu)
 		dpm_table->max = dpm_table->dpm_levels[0].value;
 	}
 
-	for (j = 0; j < ARRAY_SIZE(dpm_map); j++) {
+	for (j = 0; (size_t)j < ARRAY_SIZE(dpm_map); j++) {
 		dpm_table = dpm_map[j].dpm_table;
 		levels = 1;
 		if (smu_cmn_feature_is_enabled(smu, dpm_map[j].feature_num)) {
@@ -1132,7 +1132,7 @@ static int smu_v13_0_6_set_default_dpm_table(struct smu_context *smu)
 				return ret;
 		}
 		dpm_table->count = levels;
-		for (i = 0; i < dpm_table->count; ++i) {
+		for (i = 0; (unsigned int)i < dpm_table->count; ++i) {
 			dpm_table->dpm_levels[i].value =
 				dpm_map[j].freq_table[i];
 			dpm_table->dpm_levels[i].enabled = true;
@@ -1394,7 +1394,7 @@ static int smu_v13_0_6_print_clks(struct smu_context *smu, char *buf, int size,
 
 	if (curr_clk < SMU_13_0_6_DSCLK_THRESHOLD) {
 		size = sysfs_emit_at(buf, size, "S: %uMhz *\n", curr_clk);
-		for (i = 0; i < clocks.num_levels; i++)
+		for (i = 0; (unsigned int)i < clocks.num_levels; i++)
 			size += sysfs_emit_at(buf, size, "%d: %uMhz\n", i,
 					      clocks.data[i].clocks_in_khz /
 						      1000);
@@ -1403,10 +1403,10 @@ static int smu_v13_0_6_print_clks(struct smu_context *smu, char *buf, int size,
 		if ((clocks.num_levels == 1) ||
 		    (curr_clk < (clocks.data[0].clocks_in_khz / 1000)))
 			level = 0;
-		for (i = 0; i < clocks.num_levels; i++) {
+		for (i = 0; (unsigned int)i < clocks.num_levels; i++) {
 			clk1 = clocks.data[i].clocks_in_khz / 1000;
 
-			if (i < (clocks.num_levels - 1))
+			if ((unsigned int)i < (clocks.num_levels - 1))
 				clk2 = clocks.data[i + 1].clocks_in_khz / 1000;
 
 			if (curr_clk == clk1) {
@@ -1428,7 +1428,8 @@ static int smu_v13_0_6_print_clks(struct smu_context *smu, char *buf, int size,
 static int smu_v13_0_6_print_clk_levels(struct smu_context *smu,
 					enum smu_clk_type type, char *buf)
 {
-	int now, size = 0;
+	int size = 0;
+	uint32_t now;
 	int ret = 0;
 	struct smu_umd_pstate_table *pstate_table = &smu->pstate_table;
 	struct smu_13_0_dpm_table *single_dpm_table;
@@ -2568,7 +2569,7 @@ static void smu_v13_0_6_log_thermal_throttling_event(struct smu_context *smu)
 
 	memset(log_buf, 0, sizeof(log_buf));
 	for (throttler_idx = 0;
-	     throttler_idx < ARRAY_SIZE(throttling_logging_label);
+	     (size_t)throttler_idx < ARRAY_SIZE(throttling_logging_label);
 	     throttler_idx++) {
 		if (throttler_status & (1U << throttler_idx)) {
 			throttling_events++;
@@ -2576,7 +2577,7 @@ static void smu_v13_0_6_log_thermal_throttling_event(struct smu_context *smu)
 				log_buf + buf_idx, sizeof(log_buf) - buf_idx,
 				"%s%s", throttling_events > 1 ? " and " : "",
 				throttling_logging_label[throttler_idx]);
-			if (buf_idx >= sizeof(log_buf)) {
+			if ((size_t)buf_idx >= sizeof(log_buf)) {
 				dev_err(adev->dev, "buffer overflow!\n");
 				log_buf[sizeof(log_buf) - 1] = '\0';
 				break;
@@ -3372,7 +3373,7 @@ static int mca_get_mca_entry(struct amdgpu_device *adev, enum amdgpu_mca_error_t
 	int i, ret;
 
 	/* NOTE: populated all mca register by default */
-	for (i = 0; i < ARRAY_SIZE(entry->regs); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(entry->regs); i++) {
 		ret = mca_bank_read_reg(adev, type, idx, i, &entry->regs[i]);
 		if (ret)
 			return ret;
@@ -3395,7 +3396,7 @@ static int mca_decode_ipid_to_hwip(uint64_t val)
 	hwid = REG_GET_FIELD(val, MCMP1_IPIDT0, HardwareID);
 	mcatype = REG_GET_FIELD(val, MCMP1_IPIDT0, McaType);
 
-	for (i = 0; i < ARRAY_SIZE(smu_v13_0_6_mca_ipid_table); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(smu_v13_0_6_mca_ipid_table); i++) {
 		ipid = &smu_v13_0_6_mca_ipid_table[i];
 
 		if (!ipid->hwid)
@@ -3465,7 +3466,7 @@ static bool mca_smu_check_error_code(struct amdgpu_device *adev, const struct mc
 		return true;
 
 	for (i = 0; i < mca_ras->err_code_count; i++) {
-		if (errcode == mca_ras->err_code_array[i])
+		if (errcode == (unsigned int)(mca_ras->err_code_array[i]))
 			return true;
 	}
 
@@ -3627,7 +3628,7 @@ static const struct mca_ras_info *mca_get_mca_ras_info(struct amdgpu_device *ade
 {
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(mca_ras_table); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(mca_ras_table); i++) {
 		if (mca_ras_table[i].blkid == blkid)
 			return &mca_ras_table[i];
 	}

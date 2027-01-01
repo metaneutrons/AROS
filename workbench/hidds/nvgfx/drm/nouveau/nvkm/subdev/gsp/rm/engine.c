@@ -152,7 +152,7 @@ nvkm_rm_engine_new(struct nvkm_rm *rm, enum nvkm_subdev_type type, int inst)
 
 	switch (type) {
 	case NVKM_ENGINE_CE:
-		if (WARN_ON(inst >= ARRAY_SIZE(device->ce)))
+		if (WARN_ON((size_t)inst >= ARRAY_SIZE(device->ce)))
 			return -EINVAL;
 
 		return nvkm_rm_engine_new_(rm, type, inst, gpu->ce.class, &device->ce[inst]);
@@ -162,22 +162,22 @@ nvkm_rm_engine_new(struct nvkm_rm *rm, enum nvkm_subdev_type type, int inst)
 
 		return nvkm_rm_gr_new(rm);
 	case NVKM_ENGINE_NVDEC:
-		if (WARN_ON(inst >= ARRAY_SIZE(device->nvdec)))
+		if (WARN_ON((size_t)inst >= ARRAY_SIZE(device->nvdec)))
 			return -EINVAL;
 
 		return nvkm_rm_nvdec_new(rm, inst);
 	case NVKM_ENGINE_NVENC:
-		if (WARN_ON(inst >= ARRAY_SIZE(device->nvenc)))
+		if (WARN_ON((size_t)inst >= ARRAY_SIZE(device->nvenc)))
 			return -EINVAL;
 
 		return nvkm_rm_nvenc_new(rm, inst);
 	case NVKM_ENGINE_NVJPG:
-		if (WARN_ON(inst >= ARRAY_SIZE(device->nvjpg)))
+		if (WARN_ON((size_t)inst >= ARRAY_SIZE(device->nvjpg)))
 			return -EINVAL;
 
 		return nvkm_rm_engine_new_(rm, type, inst, gpu->nvjpg.class, &device->nvjpg[inst]);
 	case NVKM_ENGINE_OFA:
-		if (WARN_ON(inst >= ARRAY_SIZE(device->ofa)))
+		if (WARN_ON((size_t)inst >= ARRAY_SIZE(device->ofa)))
 			return -EINVAL;
 
 		return nvkm_rm_engine_new_(rm, type, inst, gpu->ofa.class, &device->ofa[inst]);

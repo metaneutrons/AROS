@@ -80,7 +80,7 @@ r570_dp_set_indexed_link_rates(struct nvkm_outp *outp)
 	NV0073_CTRL_CMD_DP_CONFIG_INDEXED_LINK_RATES_PARAMS *ctrl;
 	struct nvkm_disp *disp = outp->disp;
 
-	if (WARN_ON(outp->dp.rates > ARRAY_SIZE(ctrl->linkRateTbl)))
+	if (WARN_ON((size_t)(outp->dp.rates) > ARRAY_SIZE(ctrl->linkRateTbl)))
 		return -EINVAL;
 
 	ctrl = nvkm_gsp_rm_ctrl_get(&disp->rm.objcom,

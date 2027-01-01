@@ -1083,7 +1083,7 @@ gk104_ram_calc_xits(struct gk104_ram *ram, struct nvkm_ram_data *next)
 		}
 	}
 
-	for (i = 0; i < ARRAY_SIZE(fuc->r_mr); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(fuc->r_mr); i++) {
 		if (ram_have(fuc, mr[i]))
 			ram->base.mr[i] = ram_rd32(fuc, mr[i]);
 	}
@@ -1318,7 +1318,7 @@ gk104_ram_train_type(struct nvkm_ram *ram, int i, u8 ramcfg,
 					    remap)))
 			return -EINVAL;
 
-		for (i = 0; i < ARRAY_SIZE(value->data); i++)
+		for (i = 0; (size_t)i < ARRAY_SIZE(value->data); i++)
 			value->data[i] = remap->data[value->data[i]];
 	} else
 	if (M0209E.v02_07 != 1)
@@ -1548,7 +1548,7 @@ gk104_ram_new_(const struct nvkm_ram_func *func, struct nvkm_fb *fb,
 	ram->parts = nvkm_rd32(device, 0x022438);
 	ram->pmask = nvkm_rd32(device, 0x022554);
 	ram->pnuts = 0;
-	for (i = 0, tmp = 0; i < ram->parts; i++) {
+	for (i = 0, tmp = 0; (unsigned int)i < ram->parts; i++) {
 		if (!(ram->pmask & (1 << i))) {
 			u32 cfg1 = nvkm_rd32(device, 0x110204 + (i * 0x1000));
 			if (tmp && tmp != cfg1) {

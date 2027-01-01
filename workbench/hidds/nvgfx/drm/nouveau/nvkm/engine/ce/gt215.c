@@ -33,9 +33,9 @@
 
 static const struct nvkm_enum
 gt215_ce_isr_error_name[] = {
-	{ 0x0001, "ILLEGAL_MTHD" },
-	{ 0x0002, "INVALID_ENUM" },
-	{ 0x0003, "INVALID_BITFIELD" },
+	{ 0x0001, "ILLEGAL_MTHD", .data = NULL },
+	{ 0x0002, "INVALID_ENUM", .data = NULL },
+	{ 0x0003, "INVALID_BITFIELD", .data = NULL },
 	{}
 };
 
@@ -56,7 +56,7 @@ gt215_ce_intr(struct nvkm_falcon *ce, struct nvkm_chan *chan)
 	nvkm_error(subdev, "DISPATCH_ERROR %04x [%s] ch %d [%010llx %s] "
 			   "subc %d mthd %04x data %08x\n", ssta,
 		   en ? en->name : "", chan ? chan->id : -1,
-		   chan ? chan->inst->addr : 0,
+		   (unsigned long long)(chan ? chan->inst->addr : 0),
 		   chan ? chan->name : "unknown",
 		   subc, mthd, data);
 }
@@ -69,7 +69,7 @@ gt215_ce = {
 	.data.size = sizeof(gt215_ce_data),
 	.intr = gt215_ce_intr,
 	.sclass = {
-		{ -1, -1, GT212_DMA },
+		{ -1, -1, GT212_DMA, .func = NULL },
 		{}
 	}
 };

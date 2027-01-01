@@ -193,7 +193,7 @@ nvkm_therm_fan_mode(struct nvkm_therm *therm, int mode)
 	};
 
 	/* The default PPWR ucode on fermi interferes with fan management */
-	if ((mode >= ARRAY_SIZE(name)) ||
+	if (((size_t)mode >= ARRAY_SIZE(name)) ||
 	    (mode != NVKM_THERM_CTRL_NONE && nvkm_pmu_fan_controlled(device)))
 		return -EINVAL;
 

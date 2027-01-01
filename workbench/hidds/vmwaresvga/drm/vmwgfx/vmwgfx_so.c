@@ -182,7 +182,7 @@ static int vmw_view_create(struct vmw_resource *res)
 	memcpy(cmd, &view->cmd, view->cmd_size);
 	WARN_ON(cmd->body.view_id != view->view_id);
 	/* Sid may have changed due to surface eviction. */
-	WARN_ON(view->srf->id == SVGA3D_INVALID_ID);
+	WARN_ON((unsigned int)view->srf->id == SVGA3D_INVALID_ID);
 	cmd->body.sid = view->srf->id;
 	vmw_cmd_commit(res->dev_priv, view->cmd_size);
 	res->id = view->view_id;

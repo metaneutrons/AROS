@@ -105,7 +105,7 @@ nvkm_pcie_init(struct nvkm_pci *pci)
 	if (pci->func->pcie.init)
 		pci->func->pcie.init(pci);
 
-	if (pci->pcie.speed != -1)
+	if (pci->pcie.speed != ~0U)
 		nvkm_pcie_set_link(pci, pci->pcie.speed, pci->pcie.width);
 
 	return 0;

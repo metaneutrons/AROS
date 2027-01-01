@@ -1192,7 +1192,7 @@ bool dce_transform_get_optimal_number_of_taps(
 		pixel_width);
 
 	/* Fail if in_taps are impossible */
-	if (in_taps->v_taps >= max_num_of_lines)
+	if (in_taps->v_taps >= (unsigned int)max_num_of_lines)
 		return false;
 
 	/*
@@ -1212,7 +1212,7 @@ bool dce_transform_get_optimal_number_of_taps(
 	if (!IDENTITY_RATIO(scl_data->ratios.vert)) {
 		/* reduce v_taps if needed but ensure we have at least two */
 		if (in_taps->v_taps == 0
-				&& max_num_of_lines <= scl_data->taps.v_taps
+				&& (unsigned int)max_num_of_lines <= scl_data->taps.v_taps
 				&& scl_data->taps.v_taps > 1) {
 			scl_data->taps.v_taps = max_num_of_lines - 1;
 		}
@@ -1223,7 +1223,7 @@ bool dce_transform_get_optimal_number_of_taps(
 
 	if (!IDENTITY_RATIO(scl_data->ratios.vert_c)) {
 		/* reduce chroma v_taps if needed but ensure we have at least two */
-		if (max_num_of_lines <= scl_data->taps.v_taps_c && scl_data->taps.v_taps_c > 1) {
+		if ((unsigned int)max_num_of_lines <= scl_data->taps.v_taps_c && scl_data->taps.v_taps_c > 1) {
 			scl_data->taps.v_taps_c = max_num_of_lines - 1;
 		}
 

@@ -618,7 +618,7 @@ static int drm_dp_dpcd_access(struct drm_dp_aux *aux, u8 request,
 		if (ret >= 0) {
 			native_reply = msg.reply & DP_AUX_NATIVE_REPLY_MASK;
 			if (native_reply == DP_AUX_NATIVE_REPLY_ACK) {
-				if (ret == size)
+				if ((size_t)ret == size)
 					goto unlock;
 
 				ret = -EPROTO;
@@ -2053,7 +2053,7 @@ static int drm_dp_i2c_do_msg(struct drm_dp_aux *aux, struct drm_dp_aux_msg *msg)
 			 * Both native ACK and I2C ACK replies received. We
 			 * can assume the transfer was successful.
 			 */
-			if (ret != msg->size)
+			if ((size_t)ret != msg->size)
 				drm_dp_i2c_msg_write_status_update(msg);
 			return ret;
 
@@ -2112,7 +2112,7 @@ static int drm_dp_i2c_drain_msg(struct drm_dp_aux *aux, struct drm_dp_aux_msg *o
 		if (err <= 0)
 			return err == 0 ? -EPROTO : err;
 
-		if (err < msg.size && err < ret) {
+		if ((size_t)err < msg.size && err < ret) {
 			drm_dbg_kms(aux->drm_dev,
 				    "%s: Partial I2C reply: requested %zu bytes got %d bytes\n",
 				    aux->name, msg.size, err);
@@ -2152,7 +2152,7 @@ static int drm_dp_i2c_xfer(struct i2c_adapter *adapter, struct i2c_msg *msgs,
 
 	memset(&msg, 0, sizeof(msg));
 
-	for (i = 0; i < num; i++) {
+	for (i = 0; i < (unsigned int)num; i++) {
 		msg.address = msgs[i].addr;
 
 		if (!aux->no_zero_sized) {
@@ -2450,7 +2450,7 @@ int drm_dp_psr_setup_time(const u8 psr_cap[EDP_PSR_RECEIVER_CAP_SIZE])
 	int i;
 
 	i = (psr_cap[1] & DP_PSR_SETUP_TIME_MASK) >> DP_PSR_SETUP_TIME_SHIFT;
-	if (i >= ARRAY_SIZE(psr_setup_time_us))
+	if ((size_t)i >= ARRAY_SIZE(psr_setup_time_us))
 		return -EINVAL;
 
 	return psr_setup_time_us[i];
@@ -2563,7 +2563,7 @@ drm_dp_get_quirks(const struct drm_dp_dpcd_ident *ident, bool is_branch)
 	int i;
 	u8 any_device[] = DEVICE_ID_ANY;
 
-	for (i = 0; i < ARRAY_SIZE(dpcd_quirk_list); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(dpcd_quirk_list); i++) {
 		quirk = &dpcd_quirk_list[i];
 
 		if (quirk->is_branch != is_branch)
@@ -2595,12 +2595,13 @@ static void drm_dp_dump_desc(struct drm_dp_aux *aux,
 			     const char *device_name, const struct drm_dp_desc *desc)
 {
 	const struct drm_dp_dpcd_ident *ident = &desc->ident;
+	const char *device_id = (const char *)ident->device_id;
 
 	drm_dbg_kms(aux->drm_dev,
 		    "%s: %s: OUI %*phD dev-ID %*pE HW-rev %d.%d SW-rev %d.%d quirks 0x%04x\n",
 		    aux->name, device_name,
 		    (int)sizeof(ident->oui), ident->oui,
-		    (int)strnlen(ident->device_id, sizeof(ident->device_id)), ident->device_id,
+		    (int)strnlen(device_id, sizeof(ident->device_id)), device_id,
 		    ident->hw_rev >> 4, ident->hw_rev & 0xf,
 		    ident->sw_major_rev, ident->sw_minor_rev,
 		    desc->quirks);

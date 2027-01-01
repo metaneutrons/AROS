@@ -69,7 +69,7 @@ acpi_read_fast(void *data, u32 offset, u32 length, struct nvkm_bios *bios)
 
 	if (nvbios_extend(bios, limit) >= 0) {
 		int ret = acpi_read_bios(data, bios->data, start, fetch);
-		if (ret == fetch)
+		if ((unsigned int)ret == fetch)
 			return fetch;
 	}
 

@@ -32,10 +32,10 @@
 #include <nvif/class.h>
 
 static const struct nvkm_enum g98_sec_isr_error_name[] = {
-	{ 0x0000, "ILLEGAL_MTHD" },
-	{ 0x0001, "INVALID_BITFIELD" },
-	{ 0x0002, "INVALID_ENUM" },
-	{ 0x0003, "QUERY" },
+	{ 0x0000, "ILLEGAL_MTHD", .data = NULL },
+	{ 0x0001, "INVALID_BITFIELD", .data = NULL },
+	{ 0x0002, "INVALID_ENUM", .data = NULL },
+	{ 0x0003, "QUERY", .data = NULL },
 	{}
 };
 
@@ -55,7 +55,7 @@ g98_sec_intr(struct nvkm_falcon *sec, struct nvkm_chan *chan)
 	nvkm_error(subdev, "DISPATCH_ERROR %04x [%s] ch %d [%010llx %s] "
 			   "subc %d mthd %04x data %08x\n", ssta,
 		   en ? en->name : "UNKNOWN", chan ? chan->id : -1,
-		   chan ? chan->inst->addr : 0,
+		   (unsigned long long)(chan ? chan->inst->addr : 0),
 		   chan ? chan->name : "unknown",
 		   subc, mthd, data);
 }
@@ -68,7 +68,7 @@ g98_sec = {
 	.data.size = sizeof(g98_sec_data),
 	.intr = g98_sec_intr,
 	.sclass = {
-		{ -1, -1, G98_SEC },
+		{ -1, -1, G98_SEC, .func = NULL },
 		{}
 	}
 };

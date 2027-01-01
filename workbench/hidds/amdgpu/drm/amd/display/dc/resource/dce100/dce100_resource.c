@@ -780,7 +780,7 @@ static void dce100_resource_destruct(struct dce110_resource_pool *pool)
 		}
 	}
 
-	for (i = 0; i < pool->base.res_cap->num_ddc; i++) {
+	for (i = 0; i < (unsigned int)(pool->base.res_cap->num_ddc); i++) {
 		if (pool->base.engines[i] != NULL)
 			dce110_engine_destroy(&pool->base.engines[i]);
 		if (pool->base.hw_i2cs[i] != NULL) {
@@ -848,7 +848,7 @@ enum dc_status dce100_validate_bandwidth(
 	struct dc_stream_state *stream = NULL;
 	const uint32_t max_pix_clk_khz = max(dc->clk_mgr->clks.max_supported_dispclk_khz, 400000);
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		stream = context->res_ctx.pipe_ctx[i].stream;
 		if (stream) {
 			at_least_one_pipe = true;
@@ -954,7 +954,7 @@ struct stream_encoder *dce100_find_first_free_match_stream_enc_for_link(
 	int j = -1;
 	struct dc_link *link = stream->link;
 
-	for (i = 0; i < pool->stream_enc_count; i++) {
+	for (i = 0; (unsigned int)i < pool->stream_enc_count; i++) {
 		if (!res_ctx->is_stream_enc_acquired[i] &&
 				pool->stream_enc[i]) {
 			/* DP/MST needs a digital encoder; skip analog/no-DP encoders */
@@ -1145,7 +1145,7 @@ static bool dce100_resource_construct(
 		}
 	}
 
-	for (i = 0; i < pool->base.res_cap->num_ddc; i++) {
+	for (i = 0; i < (unsigned int)(pool->base.res_cap->num_ddc); i++) {
 		pool->base.engines[i] = dce100_aux_engine_create(ctx, i);
 		if (pool->base.engines[i] == NULL) {
 			BREAK_TO_DEBUGGER();

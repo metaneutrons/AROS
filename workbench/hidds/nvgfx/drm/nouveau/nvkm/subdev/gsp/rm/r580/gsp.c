@@ -87,17 +87,17 @@ r580_gsp_get_static_info_fb(struct nvkm_gsp *gsp,
 {
 	int last_usable = -1;
 
-	for (int i = 0; i < info->numFBRegions; i++) {
+	for (unsigned i = 0; i < info->numFBRegions; i++) {
 		const NV2080_CTRL_CMD_FB_GET_FB_REGION_FB_REGION_INFO *reg = &info->fbRegion[i];
 
 		nvkm_debug(&gsp->subdev, "fb region %d: "
 			   "%016llx-%016llx rsvd:%016llx perf:%08x comp:%d iso:%d prot:%d\n", i,
-			   reg->base, reg->limit, reg->reserved, reg->performance,
+			   (unsigned long long)reg->base, (unsigned long long)reg->limit, (unsigned long long)reg->reserved, reg->performance,
 			   reg->supportCompressed, reg->supportISO, reg->bProtected);
 
 		if (!reg->reserved && !reg->bProtected) {
 			if (reg->supportCompressed && reg->supportISO &&
-			    !WARN_ON_ONCE(gsp->fb.region_nr >= ARRAY_SIZE(gsp->fb.region))) {
+			    !WARN_ON_ONCE((size_t)(gsp->fb.region_nr) >= ARRAY_SIZE(gsp->fb.region))) {
 					const u64 size = (reg->limit + 1) - reg->base;
 
 					gsp->fb.region[gsp->fb.region_nr].addr = reg->base;

@@ -302,7 +302,7 @@ void dcn401_init_hw(struct dc *dc)
 		}
 	}
 
-	for (i = 0; i < res_pool->audio_count; i++) {
+	for (i = 0; (unsigned int)i < res_pool->audio_count; i++) {
 		struct audio *audio = res_pool->audios[i];
 
 		audio->funcs->hw_init(audio);
@@ -317,7 +317,7 @@ void dcn401_init_hw(struct dc *dc)
 		}
 	}
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		if (abms[i] != NULL && abms[i]->funcs != NULL)
 			abms[i]->funcs->abm_init(abms[i], backlight, user_level);
 	}
@@ -1253,7 +1253,7 @@ static uint32_t dcn401_calculate_cab_allocation(struct dc *dc, struct dc_state *
 	// mall_ss_psr_active_size_bytes = ctx->bw_ctx.bw.dcn.mall_ss_psr_active_size_bytes;
 
 	// Include cursor size for CAB allocation
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe = &ctx->res_ctx.pipe_ctx[i];
 
 		if (!pipe->stream || !pipe->plane_state)
@@ -1386,8 +1386,8 @@ void dcn401_prepare_bandwidth(struct dc *dc,
 	}
 
 	if (dc->clk_mgr->dc_mode_softmax_enabled)
-		if (dc->clk_mgr->clks.dramclk_khz <= dc->clk_mgr->bw_params->dc_mode_softmax_memclk * 1000 &&
-				context->bw_ctx.bw.dcn.clk.dramclk_khz > dc->clk_mgr->bw_params->dc_mode_softmax_memclk * 1000)
+		if ((unsigned int)(dc->clk_mgr->clks.dramclk_khz) <= dc->clk_mgr->bw_params->dc_mode_softmax_memclk * 1000 &&
+				(unsigned int)(context->bw_ctx.bw.dcn.clk.dramclk_khz) > dc->clk_mgr->bw_params->dc_mode_softmax_memclk * 1000)
 			dc->clk_mgr->funcs->set_max_memclk(dc->clk_mgr, dc->clk_mgr->bw_params->clk_table.entries[dc->clk_mgr->bw_params->clk_table.num_entries - 1].memclk_mhz);
 
 	/* Increase clocks */
@@ -1455,8 +1455,8 @@ void dcn401_optimize_bandwidth(
 	}
 
 	if (dc->clk_mgr->dc_mode_softmax_enabled)
-		if (dc->clk_mgr->clks.dramclk_khz > dc->clk_mgr->bw_params->dc_mode_softmax_memclk * 1000 &&
-				context->bw_ctx.bw.dcn.clk.dramclk_khz <= dc->clk_mgr->bw_params->dc_mode_softmax_memclk * 1000)
+		if ((unsigned int)(dc->clk_mgr->clks.dramclk_khz) > dc->clk_mgr->bw_params->dc_mode_softmax_memclk * 1000 &&
+				(unsigned int)(context->bw_ctx.bw.dcn.clk.dramclk_khz) <= dc->clk_mgr->bw_params->dc_mode_softmax_memclk * 1000)
 			dc->clk_mgr->funcs->set_max_memclk(dc->clk_mgr, dc->clk_mgr->bw_params->dc_mode_softmax_memclk);
 
 	/* increase compbuf size */
@@ -1468,7 +1468,7 @@ void dcn401_optimize_bandwidth(
 			context,
 			true);
 	if (context->bw_ctx.bw.dcn.clk.zstate_support == DCN_ZSTATE_SUPPORT_ALLOW) {
-		for (i = 0; i < dc->res_pool->pipe_count; ++i) {
+		for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; ++i) {
 			struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[i];
 
 			if (pipe_ctx->stream && pipe_ctx->plane_res.hubp->funcs->program_extended_blank
@@ -2116,7 +2116,7 @@ void dcn401_program_front_end_for_ctx(
 		resource_log_pipe_topology_update(dc, context);
 
 	if (dc->hwss.program_triplebuffer != NULL && dc->debug.enable_tri_buf) {
-		for (i = 0; i < dc->res_pool->pipe_count; i++) {
+		for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 			pipe = &context->res_ctx.pipe_ctx[i];
 
 			if (pipe->plane_state) {
@@ -2130,7 +2130,7 @@ void dcn401_program_front_end_for_ctx(
 		}
 	}
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		if (dc->current_state->res_ctx.pipe_ctx[i].plane_state)
 			prev_hubp_count++;
 		if (context->res_ctx.pipe_ctx[i].plane_state)
@@ -2145,14 +2145,14 @@ void dcn401_program_front_end_for_ctx(
 	}
 
 	/* Set pipe update flags and lock pipes */
-	for (i = 0; i < dc->res_pool->pipe_count; i++)
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++)
 		dc->hwss.detect_pipe_changes(dc->current_state, context, &dc->current_state->res_ctx.pipe_ctx[i],
 			&context->res_ctx.pipe_ctx[i]);
 
 	/* When disabling phantom pipes, turn on phantom OTG first (so we can get double
 	 * buffer updates properly)
 	 */
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct dc_stream_state *stream = dc->current_state->res_ctx.pipe_ctx[i].stream;
 
 		pipe = &dc->current_state->res_ctx.pipe_ctx[i];
@@ -2170,7 +2170,7 @@ void dcn401_program_front_end_for_ctx(
 		}
 	}
 	/* OTG blank before disabling all front ends */
-	for (i = 0; i < dc->res_pool->pipe_count; i++)
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++)
 		if (context->res_ctx.pipe_ctx[i].update_flags.bits.disable
 			&& !context->res_ctx.pipe_ctx[i].top_pipe
 			&& !context->res_ctx.pipe_ctx[i].prev_odm_pipe
@@ -2179,7 +2179,7 @@ void dcn401_program_front_end_for_ctx(
 
 
 	/* Disconnect mpcc */
-	for (i = 0; i < dc->res_pool->pipe_count; i++)
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++)
 		if (context->res_ctx.pipe_ctx[i].update_flags.bits.disable
 			|| context->res_ctx.pipe_ctx[i].update_flags.bits.opp_changed) {
 			struct hubbub *hubbub = dc->res_pool->hubbub;
@@ -2207,7 +2207,7 @@ void dcn401_program_front_end_for_ctx(
 		}
 
 	/* update ODM for blanked OTG master pipes */
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		pipe = &context->res_ctx.pipe_ctx[i];
 		if (resource_is_pipe_type(pipe, OTG_MASTER) &&
 			!resource_is_pipe_type(pipe, DPP_PIPE) &&
@@ -2220,7 +2220,7 @@ void dcn401_program_front_end_for_ctx(
 	 * Program all updated pipes, order matters for mpcc setup. Start with
 	 * top pipe and program all pipes that follow in order
 	 */
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		pipe = &context->res_ctx.pipe_ctx[i];
 
 		if (pipe->plane_state && !pipe->top_pipe) {
@@ -2278,13 +2278,13 @@ void dcn401_post_unlock_program_front_end(
 
 	DC_LOGGER_INIT(dc->ctx->logger);
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++)
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++)
 		if (resource_is_pipe_type(&dc->current_state->res_ctx.pipe_ctx[i], OPP_HEAD) &&
 			!resource_is_pipe_type(&context->res_ctx.pipe_ctx[i], OPP_HEAD))
 			dc->hwss.post_unlock_reset_opp(dc,
 				&dc->current_state->res_ctx.pipe_ctx[i]);
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++)
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++)
 		if (context->res_ctx.pipe_ctx[i].update_flags.bits.disable)
 			dc->hwss.disable_plane(dc, dc->current_state, &dc->current_state->res_ctx.pipe_ctx[i]);
 
@@ -2294,7 +2294,7 @@ void dcn401_post_unlock_program_front_end(
 	 * will cause HW to perform an "immediate enable" (as opposed to "vsync enable") which
 	 * is unsupported on DCN.
 	 */
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe = &context->res_ctx.pipe_ctx[i];
 		// Don't check flip pending on phantom pipes
 		if (pipe->plane_state && !pipe->top_pipe && pipe->update_flags.bits.enable &&
@@ -2302,13 +2302,13 @@ void dcn401_post_unlock_program_front_end(
 			struct hubp *hubp = pipe->plane_res.hubp;
 			int j = 0;
 
-			for (j = 0; j < timeout_us / polling_interval_us
+			for (j = 0; (unsigned int)j < timeout_us / polling_interval_us
 				&& hubp->funcs->hubp_is_flip_pending(hubp); j++)
 				udelay(polling_interval_us);
 		}
 	}
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe = &context->res_ctx.pipe_ctx[i];
 		struct pipe_ctx *old_pipe = &dc->current_state->res_ctx.pipe_ctx[i];
 
@@ -2323,7 +2323,7 @@ void dcn401_post_unlock_program_front_end(
 			struct timing_generator *tg = pipe->stream_res.tg;
 
 			if (tg->funcs->get_optc_double_buffer_pending) {
-				for (j = 0; j < timeout_us / polling_interval_us
+				for (j = 0; (unsigned int)j < timeout_us / polling_interval_us
 					&& tg->funcs->get_optc_double_buffer_pending(tg); j++)
 					udelay(polling_interval_us);
 			}
@@ -2335,7 +2335,7 @@ void dcn401_post_unlock_program_front_end(
 			dc->res_pool->hubbub, false, false);
 
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe = &context->res_ctx.pipe_ctx[i];
 
 		if (pipe->plane_state && !pipe->top_pipe) {
@@ -2416,7 +2416,7 @@ bool dcn401_update_bandwidth(
 	dc->hwss.prepare_bandwidth(dc, context);
 
 	/* update hubp configs for all pipes */
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[i];
 
 		if (pipe_ctx->plane_state == NULL)

@@ -623,7 +623,7 @@ static void dce120_resource_destruct(struct dce110_resource_pool *pool)
 		}
 	}
 
-	for (i = 0; i < pool->base.res_cap->num_ddc; i++) {
+	for (i = 0; i < (unsigned int)(pool->base.res_cap->num_ddc); i++) {
 		if (pool->base.engines[i] != NULL)
 			dce110_engine_destroy(&pool->base.engines[i]);
 		if (pool->base.hw_i2cs[i] != NULL) {
@@ -939,7 +939,7 @@ static void bw_calcs_data_update_from_pplib(struct dc *dc)
 		eng_clks.num_levels = 8;
 		clk = 300000;
 
-		for (i = 0; i < eng_clks.num_levels; i++) {
+		for (i = 0; (unsigned int)i < eng_clks.num_levels; i++) {
 			eng_clks.data[i].clocks_in_khz = clk;
 			clk += 100000;
 		}
@@ -973,7 +973,7 @@ static void bw_calcs_data_update_from_pplib(struct dc *dc)
 		clk = 250000;
 		latency = 45;
 
-		for (i = 0; i < eng_clks.num_levels; i++) {
+		for (i = 0; (unsigned int)i < eng_clks.num_levels; i++) {
 			mem_clks.data[i].clocks_in_khz = clk;
 			mem_clks.data[i].latency_in_us = latency;
 			clk += 500000;
@@ -1223,7 +1223,7 @@ static bool dce120_resource_construct(
 		j++;
 	}
 
-	for (i = 0; i < pool->base.res_cap->num_ddc; i++) {
+	for (i = 0; i < (unsigned int)(pool->base.res_cap->num_ddc); i++) {
 		pool->base.engines[i] = dce120_aux_engine_create(ctx, i);
 		if (pool->base.engines[i] == NULL) {
 			BREAK_TO_DEBUGGER();

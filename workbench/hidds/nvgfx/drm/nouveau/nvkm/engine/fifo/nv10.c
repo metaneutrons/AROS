@@ -101,8 +101,8 @@ nv10_fifo = {
 	.runl = &nv04_runl,
 	.engn = &nv04_engn,
 	.engn_sw = &nv04_engn,
-	.cgrp = {{                        }, &nv04_cgrp },
-	.chan = {{ 0, 0, NV10_CHANNEL_DMA }, &nv10_chan },
+	.cgrp = {{                        }, &nv04_cgrp, .force = 0 },
+	.chan = {{ 0, 0, NV10_CHANNEL_DMA, .func = NULL }, &nv10_chan },
 };
 
 int

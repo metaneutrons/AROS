@@ -1205,7 +1205,7 @@ nv50_gr_construct_xfer1(struct nvkm_grctx *ctx)
 		nv50_gr_construct_gene_unk24xx(ctx);
 		nv50_gr_construct_gene_clipid(ctx);
 		nv50_gr_construct_gene_zcull(ctx);
-		if ((ctx->ctxvals_pos-offset)/8 > size)
+		if ((ctx->ctxvals_pos-offset)/8 > (unsigned int)size)
 			size = (ctx->ctxvals_pos-offset)/8;
 
 		/* Strand 1 */
@@ -1215,7 +1215,7 @@ nv50_gr_construct_xfer1(struct nvkm_grctx *ctx)
 		nv50_gr_construct_gene_csched(ctx);
 		nv50_gr_construct_gene_ropm1(ctx);
 		nv50_gr_construct_gene_ropm2(ctx);
-		if ((ctx->ctxvals_pos-offset)/8 > size)
+		if ((ctx->ctxvals_pos-offset)/8 > (unsigned int)size)
 			size = (ctx->ctxvals_pos-offset)/8;
 
 		/* Strand 2 */
@@ -1226,7 +1226,7 @@ nv50_gr_construct_xfer1(struct nvkm_grctx *ctx)
 		nv50_gr_construct_gene_unk14xx(ctx);
 		nv50_gr_construct_gene_unk10xx(ctx);
 		nv50_gr_construct_gene_unk34xx(ctx);
-		if ((ctx->ctxvals_pos-offset)/8 > size)
+		if ((ctx->ctxvals_pos-offset)/8 > (unsigned int)size)
 			size = (ctx->ctxvals_pos-offset)/8;
 
 		/* Strand 3: per-ROP group state */
@@ -1234,7 +1234,7 @@ nv50_gr_construct_xfer1(struct nvkm_grctx *ctx)
 		for (i = 0; i < 6; i++)
 			if (units & (1 << (i + 16)))
 				nv50_gr_construct_gene_ropc(ctx);
-		if ((ctx->ctxvals_pos-offset)/8 > size)
+		if ((ctx->ctxvals_pos-offset)/8 > (unsigned int)size)
 			size = (ctx->ctxvals_pos-offset)/8;
 
 		/* Strands 4-7: per-TP state */
@@ -1244,7 +1244,7 @@ nv50_gr_construct_xfer1(struct nvkm_grctx *ctx)
 				nv50_gr_construct_xfer_tp(ctx);
 			if (units & (1 << (2 * i + 1)))
 				nv50_gr_construct_xfer_tp(ctx);
-			if ((ctx->ctxvals_pos-offset)/8 > size)
+			if ((ctx->ctxvals_pos-offset)/8 > (unsigned int)size)
 				size = (ctx->ctxvals_pos-offset)/8;
 		}
 	} else {
@@ -1256,13 +1256,13 @@ nv50_gr_construct_xfer1(struct nvkm_grctx *ctx)
 		nv50_gr_construct_gene_csched(ctx);
 		nv50_gr_construct_gene_unk1cxx(ctx);
 		nv50_gr_construct_gene_strmout(ctx);
-		if ((ctx->ctxvals_pos-offset)/8 > size)
+		if ((ctx->ctxvals_pos-offset)/8 > (unsigned int)size)
 			size = (ctx->ctxvals_pos-offset)/8;
 
 		/* Strand 1 */
 		ctx->ctxvals_pos = offset + 1;
 		nv50_gr_construct_gene_unk10xx(ctx);
-		if ((ctx->ctxvals_pos-offset)/8 > size)
+		if ((ctx->ctxvals_pos-offset)/8 > (unsigned int)size)
 			size = (ctx->ctxvals_pos-offset)/8;
 
 		/* Strand 2 */
@@ -1270,19 +1270,19 @@ nv50_gr_construct_xfer1(struct nvkm_grctx *ctx)
 		if (device->chipset == 0xa0)
 			nv50_gr_construct_gene_unk14xx(ctx);
 		nv50_gr_construct_gene_unk24xx(ctx);
-		if ((ctx->ctxvals_pos-offset)/8 > size)
+		if ((ctx->ctxvals_pos-offset)/8 > (unsigned int)size)
 			size = (ctx->ctxvals_pos-offset)/8;
 
 		/* Strand 3 */
 		ctx->ctxvals_pos = offset + 3;
 		nv50_gr_construct_gene_vfetch(ctx);
-		if ((ctx->ctxvals_pos-offset)/8 > size)
+		if ((ctx->ctxvals_pos-offset)/8 > (unsigned int)size)
 			size = (ctx->ctxvals_pos-offset)/8;
 
 		/* Strand 4 */
 		ctx->ctxvals_pos = offset + 4;
 		nv50_gr_construct_gene_ccache(ctx);
-		if ((ctx->ctxvals_pos-offset)/8 > size)
+		if ((ctx->ctxvals_pos-offset)/8 > (unsigned int)size)
 			size = (ctx->ctxvals_pos-offset)/8;
 
 		/* Strand 5 */
@@ -1293,7 +1293,7 @@ nv50_gr_construct_xfer1(struct nvkm_grctx *ctx)
 		for (i = 0; i < 8; i++)
 			if (units & (1<<(i+16)))
 				nv50_gr_construct_gene_ropc(ctx);
-		if ((ctx->ctxvals_pos-offset)/8 > size)
+		if ((ctx->ctxvals_pos-offset)/8 > (unsigned int)size)
 			size = (ctx->ctxvals_pos-offset)/8;
 
 		/* Strand 6 */
@@ -1309,7 +1309,7 @@ nv50_gr_construct_xfer1(struct nvkm_grctx *ctx)
 			nv50_gr_construct_xfer_tp(ctx);
 		if (units & (1 << 3))
 			nv50_gr_construct_xfer_tp(ctx);
-		if ((ctx->ctxvals_pos-offset)/8 > size)
+		if ((ctx->ctxvals_pos-offset)/8 > (unsigned int)size)
 			size = (ctx->ctxvals_pos-offset)/8;
 
 		/* Strand 7 */
@@ -1330,7 +1330,7 @@ nv50_gr_construct_xfer1(struct nvkm_grctx *ctx)
 		} else {
 			nv50_gr_construct_gene_unk14xx(ctx);
 		}
-		if ((ctx->ctxvals_pos-offset)/8 > size)
+		if ((ctx->ctxvals_pos-offset)/8 > (unsigned int)size)
 			size = (ctx->ctxvals_pos-offset)/8;
 	}
 
@@ -3289,7 +3289,7 @@ nv50_gr_construct_xfer2(struct nvkm_grctx *ctx)
 				xf_emit(ctx, 1, 0x08100c12); /* FP_INTERPOLANT_CTRL */
 			if (units & (1 << i))
 				nv50_gr_construct_xfer_mpc(ctx);
-			if ((ctx->ctxvals_pos-offset)/8 > size)
+			if ((ctx->ctxvals_pos-offset)/8 > (unsigned int)size)
 				size = (ctx->ctxvals_pos-offset)/8;
 		}
 	} else {
@@ -3302,7 +3302,7 @@ nv50_gr_construct_xfer2(struct nvkm_grctx *ctx)
 			nv50_gr_construct_xfer_mpc(ctx);
 		if (units & (1 << 1))
 			nv50_gr_construct_xfer_mpc(ctx);
-		if ((ctx->ctxvals_pos-offset)/8 > size)
+		if ((ctx->ctxvals_pos-offset)/8 > (unsigned int)size)
 			size = (ctx->ctxvals_pos-offset)/8;
 
 		/* Strand 1: TPs 2, 3 */
@@ -3311,7 +3311,7 @@ nv50_gr_construct_xfer2(struct nvkm_grctx *ctx)
 			nv50_gr_construct_xfer_mpc(ctx);
 		if (units & (1 << 3))
 			nv50_gr_construct_xfer_mpc(ctx);
-		if ((ctx->ctxvals_pos-offset)/8 > size)
+		if ((ctx->ctxvals_pos-offset)/8 > (unsigned int)size)
 			size = (ctx->ctxvals_pos-offset)/8;
 
 		/* Strand 2: TPs 4, 5, 6 */
@@ -3322,7 +3322,7 @@ nv50_gr_construct_xfer2(struct nvkm_grctx *ctx)
 			nv50_gr_construct_xfer_mpc(ctx);
 		if (units & (1 << 6))
 			nv50_gr_construct_xfer_mpc(ctx);
-		if ((ctx->ctxvals_pos-offset)/8 > size)
+		if ((ctx->ctxvals_pos-offset)/8 > (unsigned int)size)
 			size = (ctx->ctxvals_pos-offset)/8;
 
 		/* Strand 3: TPs 7, 8, 9 */
@@ -3333,7 +3333,7 @@ nv50_gr_construct_xfer2(struct nvkm_grctx *ctx)
 			nv50_gr_construct_xfer_mpc(ctx);
 		if (units & (1 << 9))
 			nv50_gr_construct_xfer_mpc(ctx);
-		if ((ctx->ctxvals_pos-offset)/8 > size)
+		if ((ctx->ctxvals_pos-offset)/8 > (unsigned int)size)
 			size = (ctx->ctxvals_pos-offset)/8;
 	}
 	ctx->ctxvals_pos = offset + size * 8;

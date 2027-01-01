@@ -829,7 +829,7 @@ static void gmc_v7_0_enable_mc_ls(struct amdgpu_device *adev,
 	int i;
 	u32 orig, data;
 
-	for (i = 0; i < ARRAY_SIZE(mc_cg_registers); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(mc_cg_registers); i++) {
 		orig = data = RREG32(mc_cg_registers[i]);
 		if (enable && (adev->cg_flags & AMD_CG_SUPPORT_MC_LS))
 			data |= mc_cg_ls_en[i];
@@ -846,7 +846,7 @@ static void gmc_v7_0_enable_mc_mgcg(struct amdgpu_device *adev,
 	int i;
 	u32 orig, data;
 
-	for (i = 0; i < ARRAY_SIZE(mc_cg_registers); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(mc_cg_registers); i++) {
 		orig = data = RREG32(mc_cg_registers[i]);
 		if (enable && (adev->cg_flags & AMD_CG_SUPPORT_MC_MGCG))
 			data |= mc_cg_en[i];
@@ -1161,7 +1161,7 @@ static int gmc_v7_0_wait_for_idle(struct amdgpu_ip_block *ip_block)
 	unsigned int i;
 	struct amdgpu_device *adev = ip_block->adev;
 
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		if (gmc_v7_0_is_idle(ip_block))
 			return 0;
 		udelay(1);

@@ -118,7 +118,7 @@ void drm_connector_ida_init(void)
 {
 	size_t i;
 
-	for (i = 0; i < ARRAY_SIZE(drm_connector_enum_list); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(drm_connector_enum_list); i++)
 		ida_init(&drm_connector_enum_list[i].ida);
 }
 
@@ -126,7 +126,7 @@ void drm_connector_ida_destroy(void)
 {
 	size_t i;
 
-	for (i = 0; i < ARRAY_SIZE(drm_connector_enum_list); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(drm_connector_enum_list); i++)
 		ida_destroy(&drm_connector_enum_list[i].ida);
 }
 
@@ -2431,7 +2431,7 @@ int drm_connector_attach_scaling_mode_property(struct drm_connector *connector,
 	if (!scaling_mode_property)
 		return -ENOMEM;
 
-	for (i = 0; i < ARRAY_SIZE(drm_scaling_mode_enum_list); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(drm_scaling_mode_enum_list); i++) {
 		int ret;
 
 		if (!(BIT(i) & scaling_mode_mask))
@@ -3334,7 +3334,7 @@ int drm_mode_getconnector(struct drm_device *dev, void *data,
 
 	encoders_count = hweight32(connector->possible_encoders);
 
-	if ((out_resp->count_encoders >= encoders_count) && encoders_count) {
+	if ((out_resp->count_encoders >= (unsigned int)encoders_count) && encoders_count) {
 		copied = 0;
 		encoder_ptr = (uint32_t __user *)(unsigned long)(out_resp->encoders_ptr);
 
@@ -3385,7 +3385,7 @@ int drm_mode_getconnector(struct drm_device *dev, void *data,
 	 * This ioctl is called twice, once to determine how much space is
 	 * needed, and the 2nd time to fill it.
 	 */
-	if ((out_resp->count_modes >= mode_count) && mode_count) {
+	if ((out_resp->count_modes >= (unsigned int)mode_count) && mode_count) {
 		copied = 0;
 		mode_ptr = (struct drm_mode_modeinfo __user *)(unsigned long)out_resp->modes_ptr;
 		list_for_each_entry(mode, &connector->modes, head) {
@@ -3562,7 +3562,7 @@ EXPORT_SYMBOL(drm_mode_put_tile_group);
  * tile group or NULL if not found.
  */
 struct drm_tile_group *drm_mode_get_tile_group(struct drm_device *dev,
-					       const char topology_id[9])
+					       const u8 *topology_id)
 {
 	struct drm_tile_group *tg;
 	int id;
@@ -3593,7 +3593,7 @@ EXPORT_SYMBOL(drm_mode_get_tile_group);
  * new tile group or NULL.
  */
 struct drm_tile_group *drm_mode_create_tile_group(struct drm_device *dev,
-						  const char topology_id[9])
+						  const u8 *topology_id)
 {
 	struct drm_tile_group *tg;
 	int ret;

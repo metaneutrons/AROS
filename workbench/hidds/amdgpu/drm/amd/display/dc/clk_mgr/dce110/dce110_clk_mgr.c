@@ -76,8 +76,8 @@ static int determine_sclk_from_bounding_box(
 	if (dc->sclk_lvls.num_levels == 0)
 		return required_sclk;
 
-	for (i = 0; i < dc->sclk_lvls.num_levels; i++) {
-		if (dc->sclk_lvls.clocks_in_khz[i] >= required_sclk)
+	for (i = 0; (unsigned int)i < dc->sclk_lvls.num_levels; i++) {
+		if (dc->sclk_lvls.clocks_in_khz[i] >= (unsigned int)required_sclk)
 			return dc->sclk_lvls.clocks_in_khz[i];
 	}
 	/*

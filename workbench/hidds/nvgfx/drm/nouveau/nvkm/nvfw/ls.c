@@ -77,7 +77,7 @@ nvfw_ls_desc(struct nvkm_subdev *subdev, const void *data)
 	nvfw_ls_desc_head(subdev, &hdr->head);
 
 	nvkm_debug(subdev, "\tnbOverlays           : %d\n", hdr->nb_overlays);
-	for (i = 0; i < ARRAY_SIZE(hdr->load_ovl); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(hdr->load_ovl); i++) {
 		nvkm_debug(subdev, "\tloadOvl[%d]          : 0x%x %d\n", i,
 			   hdr->load_ovl[i].start, hdr->load_ovl[i].size);
 	}
@@ -98,7 +98,7 @@ nvfw_ls_desc_v1(struct nvkm_subdev *subdev, const void *data)
 			   hdr->nb_imem_overlays);
 	nvkm_debug(subdev, "\tnbDmemOverlays       : %d\n",
 			   hdr->nb_imem_overlays);
-	for (i = 0; i < ARRAY_SIZE(hdr->load_ovl); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(hdr->load_ovl); i++) {
 		nvkm_debug(subdev, "\tloadOvl[%2d]          : 0x%x %d\n", i,
 			   hdr->load_ovl[i].start, hdr->load_ovl[i].size);
 	}
@@ -142,7 +142,7 @@ nvfw_ls_desc_v2(struct nvkm_subdev *subdev, const void *data)
 
 	nvkm_debug(subdev, "\tnbImemOverlays       : %d\n", hdr->nb_imem_overlays);
 	nvkm_debug(subdev, "\tnbDmemOverlays       : %d\n", hdr->nb_dmem_overlays);
-	for (i = 0; i < ARRAY_SIZE(hdr->load_ovl); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(hdr->load_ovl); i++) {
 		nvkm_debug(subdev, "\tloadOvl[%d]          : 0x%x %d\n", i,
 			   hdr->load_ovl[i].start, hdr->load_ovl[i].size);
 	}

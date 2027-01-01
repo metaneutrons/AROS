@@ -243,7 +243,7 @@ nouveau_check_bl_size(struct nouveau_drm *drm, struct nouveau_bo *nvbo,
 
 	DRM_DEBUG_KMS("offset=%u stride=%u h=%u gobs_in_block=%u bw=%u bh=%u gob_size=%u bl_size=%llu size=%zu\n",
 		      offset, stride, h, gobs_in_block, bw, bh, gob_size,
-		      bl_size, nvbo->bo.base.size);
+		      (unsigned long long)bl_size, nvbo->bo.base.size);
 
 	if (bl_size + offset > nvbo->bo.base.size)
 		return -ERANGE;
@@ -287,7 +287,7 @@ nouveau_framebuffer_new(struct drm_device *dev,
 		if (nouveau_validate_decode_mod(drm, mode_cmd->modifier[0],
 						&tile_mode, &kind)) {
 			DRM_DEBUG_KMS("Unsupported modifier: 0x%llx\n",
-				      mode_cmd->modifier[0]);
+				      (unsigned long long)mode_cmd->modifier[0]);
 			return -EINVAL;
 		}
 	} else {
@@ -480,7 +480,7 @@ nouveau_display_hpd_work(struct work_struct *work)
 			    connector->base.id, connector->name,
 			    drm_get_connector_status_name(old_status),
 			    drm_get_connector_status_name(connector->status),
-			    old_epoch_counter, connector->epoch_counter);
+			    (unsigned long long)old_epoch_counter, (unsigned long long)connector->epoch_counter);
 	}
 
 	drm_connector_list_iter_end(&conn_iter);

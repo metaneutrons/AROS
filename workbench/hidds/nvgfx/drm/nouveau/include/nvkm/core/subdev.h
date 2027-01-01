@@ -71,7 +71,7 @@ void nvkm_subdev_intr(struct nvkm_subdev *);
 
 /* subdev logging */
 #define nvkm_printk_ok(s,u,l)                                                                \
-	((CONFIG_NOUVEAU_DEBUG >= (l)) && ((s)->debug >= (l) || ((u) && (u)->debug >= (l))))
+	((CONFIG_NOUVEAU_DEBUG >= (l)) && ((s)->debug >= (unsigned int)(l) || ((u) && (u)->debug >= (unsigned int)(l))))
 #define nvkm_printk___(s,u,l,p,f,a...) do {                                                  \
 	if (nvkm_printk_ok((s), (u), (l))) {                                                 \
 		if ((u) && (u) != (s))                                                       \

@@ -331,7 +331,7 @@ void amdgpu_gart_unbind(struct amdgpu_device *adev, uint64_t offset,
 		if (!adev->gart.ptr)
 			continue;
 
-		for (j = 0; j < AMDGPU_GPU_PAGES_IN_CPU_PAGE; j++, t++) {
+		for (j = 0; (unsigned long)j < AMDGPU_GPU_PAGES_IN_CPU_PAGE; j++, t++) {
 			amdgpu_gmc_set_pte_pde(adev, adev->gart.ptr,
 					       t, page_base, flags);
 			page_base += AMDGPU_GPU_PAGE_SIZE;
@@ -368,7 +368,7 @@ void amdgpu_gart_map(struct amdgpu_device *adev, uint64_t offset,
 
 	t = offset / AMDGPU_GPU_PAGE_SIZE;
 
-	for (i = 0; i < pages; i++) {
+	for (i = 0; i < (unsigned int)pages; i++) {
 		page_base = dma_addr[i];
 		for (j = 0; j < AMDGPU_GPU_PAGES_IN_CPU_PAGE; j++, t++) {
 			amdgpu_gmc_set_pte_pde(adev, dst, t, page_base, flags);

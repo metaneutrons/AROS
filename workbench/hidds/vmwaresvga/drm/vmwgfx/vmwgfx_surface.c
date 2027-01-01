@@ -257,7 +257,7 @@ static void vmw_surface_define_encode(const struct vmw_surface *srf,
 	cmd_size = (SVGA3dSize *) cmd;
 	src_size = srf->metadata.sizes;
 
-	for (i = 0; i < srf->metadata.num_sizes; ++i, cmd_size++, src_size++) {
+	for (i = 0; (unsigned int)i < srf->metadata.num_sizes; ++i, cmd_size++, src_size++) {
 		cmd_size->width = src_size->width;
 		cmd_size->height = src_size->height;
 		cmd_size->depth = src_size->depth;
@@ -784,7 +784,7 @@ int vmw_surface_define_ioctl(struct drm_device *dev, void *data,
 	cur_size = metadata->sizes;
 
 	for (i = 0; i < DRM_VMW_MAX_SURFACE_FACES; ++i) {
-		for (j = 0; j < metadata->mip_levels[i]; ++j) {
+		for (j = 0; (unsigned int)j < metadata->mip_levels[i]; ++j) {
 			uint32_t stride = vmw_surface_calculate_pitch(
 						  desc, cur_size);
 

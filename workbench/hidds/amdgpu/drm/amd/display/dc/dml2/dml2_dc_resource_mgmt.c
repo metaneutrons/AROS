@@ -68,7 +68,7 @@ static bool get_plane_id(struct dml2_context *dml2, const struct dc_state *state
 		if (state->streams[i]->stream_id == stream_id) {
 			for (j = 0; j < state->stream_status[i].plane_count; j++) {
 				if (state->stream_status[i].plane_states[j] == plane &&
-					(!is_plane_duplicate || (j == plane_index))) {
+					(!is_plane_duplicate || ((unsigned int)j == plane_index))) {
 					*plane_id = (i << 16) | j;
 					return true;
 				}
@@ -329,7 +329,7 @@ static bool is_pipe_in_candidate_array(const unsigned int pipe_idx,
 {
 	int i;
 
-	for (i = 0; i < candidate_array_size; i++) {
+	for (i = 0; (unsigned int)i < candidate_array_size; i++) {
 		if (candidate_array[i] == pipe_idx)
 			return true;
 	}
@@ -340,8 +340,8 @@ static bool is_pipe_in_candidate_array(const unsigned int pipe_idx,
 static bool find_more_pipes_for_stream(struct dml2_context *ctx,
 	struct dc_state *state, // The state we want to find a free mapping in
 	unsigned int stream_id, // The stream we want this pipe to drive
-	int *assigned_pipes,
-	int *assigned_pipe_count,
+	unsigned int *assigned_pipes,
+	unsigned int *assigned_pipe_count,
 	int pipes_needed,
 	const struct dc_state *existing_state) // The state (optional) that we want to minimize remapping relative to
 {
@@ -361,7 +361,7 @@ static bool find_more_pipes_for_stream(struct dml2_context *ctx,
 	}
 
 	// First see if any of the preferred are unmapped, and choose those instead
-	for (i = 0; pipes_needed > 0 && i < num_preferred_candidates; i++) {
+	for (i = 0; pipes_needed > 0 && (unsigned int)i < num_preferred_candidates; i++) {
 		pipe = &state->res_ctx.pipe_ctx[preferred_pipe_candidates[i]];
 		if (!is_plane_using_pipe(pipe)) {
 			pipes_needed--;
@@ -388,7 +388,7 @@ static bool find_more_pipes_for_stream(struct dml2_context *ctx,
 	}
 
 	// Only use the last resort pipe candidates as a last resort
-	for (i = 0; pipes_needed > 0 && i < num_last_resort_candidates; i++) {
+	for (i = 0; pipes_needed > 0 && (unsigned int)i < num_last_resort_candidates; i++) {
 		pipe = &state->res_ctx.pipe_ctx[last_resort_pipe_candidates[i]];
 		if (!is_plane_using_pipe(pipe)) {
 			pipes_needed--;
@@ -406,8 +406,8 @@ static bool find_more_pipes_for_stream(struct dml2_context *ctx,
 static bool find_more_free_pipes(struct dml2_context *ctx,
 	struct dc_state *state, // The state we want to find a free mapping in
 	unsigned int stream_id, // The stream we want this pipe to drive
-	int *assigned_pipes,
-	int *assigned_pipe_count,
+	unsigned int *assigned_pipes,
+	unsigned int *assigned_pipe_count,
 	int pipes_needed,
 	const struct dc_state *existing_state) // The state (optional) that we want to minimize remapping relative to
 {
@@ -427,7 +427,7 @@ static bool find_more_free_pipes(struct dml2_context *ctx,
 	}
 
 	// First see if any of the preferred are unmapped, and choose those instead
-	for (i = 0; pipes_needed > 0 && i < num_preferred_candidates; i++) {
+	for (i = 0; pipes_needed > 0 && (unsigned int)i < num_preferred_candidates; i++) {
 		pipe = &state->res_ctx.pipe_ctx[preferred_pipe_candidates[i]];
 		if (is_pipe_free(pipe)) {
 			pipes_needed--;
@@ -454,7 +454,7 @@ static bool find_more_free_pipes(struct dml2_context *ctx,
 	}
 
 	// Only use the last resort pipe candidates as a last resort
-	for (i = 0; pipes_needed > 0 && i < num_last_resort_candidates; i++) {
+	for (i = 0; pipes_needed > 0 && (unsigned int)i < num_last_resort_candidates; i++) {
 		pipe = &state->res_ctx.pipe_ctx[last_resort_pipe_candidates[i]];
 		if (is_pipe_free(pipe)) {
 			pipes_needed--;
@@ -496,7 +496,7 @@ static void sort_pipes_for_splitting(struct dc_plane_pipe_pool *pipes)
 
 			cur_index++;
 
-			if (cur_index == pipes->num_pipes_assigned_to_plane_for_mpcc_combine - 1) {
+			if (cur_index == (unsigned int)(pipes->num_pipes_assigned_to_plane_for_mpcc_combine - 1)) {
 				cur_index = 0;
 
 				if (swapped)
@@ -524,7 +524,7 @@ static void calculate_odm_slices(const struct dc_stream_state *stream, unsigned 
 
 	slice_size = stream->src.width / odm_factor;
 
-	for (i = 0; i < odm_factor; i++)
+	for (i = 0; (unsigned int)i < odm_factor; i++)
 		odm_slice_end_x[i] = (slice_size * (i + 1)) - 1;
 
 	odm_slice_end_x[odm_factor - 1] = stream->src.width - 1;
@@ -684,7 +684,7 @@ static bool is_pipe_used(const struct dc_plane_pipe_pool *pool, unsigned int pip
 
 	for (i = 0; i < pool->num_pipes_assigned_to_plane_for_odm_combine; i++) {
 		for (j = 0; j < pool->num_pipes_assigned_to_plane_for_mpcc_combine; j++) {
-			if (pool->pipes_assigned_to_plane[i][j] == pipe_idx && pool->pipe_used[i][j])
+			if ((unsigned int)(pool->pipes_assigned_to_plane[i][j]) == pipe_idx && pool->pipe_used[i][j])
 				return true;
 		}
 	}
@@ -707,7 +707,7 @@ static void free_unused_pipes_for_plane(struct dml2_context *ctx, struct dc_stat
 		if (state->res_ctx.pipe_ctx[i].plane_state == plane &&
 			state->res_ctx.pipe_ctx[i].stream->stream_id == stream_id &&
 			(!is_plane_duplicate ||
-			ctx->v20.scratch.dml_to_dc_pipe_mapping.dml_pipe_idx_to_plane_index[state->res_ctx.pipe_ctx[i].pipe_idx] == plane_index) &&
+			ctx->v20.scratch.dml_to_dc_pipe_mapping.dml_pipe_idx_to_plane_index[state->res_ctx.pipe_ctx[i].pipe_idx] == (unsigned int)plane_index) &&
 			!is_pipe_used(pool, state->res_ctx.pipe_ctx[i].pipe_idx)) {
 			free_pipe(&state->res_ctx.pipe_ctx[i]);
 		}
@@ -741,7 +741,7 @@ static void map_pipes_for_stream(struct dml2_context *ctx, struct dc_state *stat
 	master_pipe = assign_pipes_to_stream(ctx, state, stream, scratch->odm_info.odm_factor, &scratch->pipe_pool, existing_state);
 	sort_pipes_for_splitting(&scratch->pipe_pool);
 
-	for (odm_slice_index = 0; odm_slice_index < scratch->odm_info.odm_factor; odm_slice_index++) {
+	for (odm_slice_index = 0; (unsigned int)odm_slice_index < scratch->odm_info.odm_factor; odm_slice_index++) {
 		remove_pipes_from_blend_trees(ctx, state, &scratch->pipe_pool, odm_slice_index);
 
 		add_odm_slice_to_odm_tree(ctx, state, scratch, odm_slice_index);
@@ -768,7 +768,7 @@ static void map_pipes_for_plane(struct dml2_context *ctx, struct dc_state *state
 			scratch->mpc_info.mpc_factor, plane_index, &scratch->pipe_pool, existing_state);
 	sort_pipes_for_splitting(&scratch->pipe_pool);
 
-	for (odm_slice_index = 0; odm_slice_index < scratch->odm_info.odm_factor; odm_slice_index++) {
+	for (odm_slice_index = 0; (unsigned int)odm_slice_index < scratch->odm_info.odm_factor; odm_slice_index++) {
 		// Now we have a list of all pipes to be used for this plane/stream, now setup the tree.
 		scratch->odm_info.next_higher_pipe_for_odm_slice[odm_slice_index] = add_plane_to_blend_tree(ctx, state,
 				plane,

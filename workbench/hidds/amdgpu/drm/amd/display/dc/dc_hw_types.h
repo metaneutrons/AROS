@@ -50,7 +50,7 @@ union large_integer {
 
 	struct {
 		uint32_t low_part;
-		int32_t high_part;
+		uint32_t high_part;
 	} u;
 
 	int64_t quad_part;

@@ -197,7 +197,7 @@ static bool is_sub_vp_enabled(struct dc *dc, struct dc_state *context)
 {
 	int i;
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[i];
 
 		if (pipe_ctx->stream && dc_state_get_paired_subvp_stream(context, pipe_ctx->stream) &&
@@ -437,7 +437,7 @@ void dml21_build_fams2_programming(const struct dc *dc,
 
 				/* populate pipe masks for planes */
 				for (j = 0; j < context->stream_status[i].plane_count; j++) {
-					for (k = 0; k < dc->res_pool->pipe_count; k++) {
+					for (k = 0; (unsigned int)k < dc->res_pool->pipe_count; k++) {
 						if (context->res_ctx.pipe_ctx[k].stream &&
 								context->res_ctx.pipe_ctx[k].stream->stream_id == stream->stream_id &&
 								context->res_ctx.pipe_ctx[k].plane_state == context->stream_status[i].plane_states[j]) {
@@ -474,7 +474,7 @@ void dml21_build_fams2_programming(const struct dc *dc,
 
 					/* populate pipe masks for phantom planes */
 					for (j = 0; j < phantom_status->plane_count; j++) {
-						for (k = 0; k < dc->res_pool->pipe_count; k++) {
+						for (k = 0; (unsigned int)k < dc->res_pool->pipe_count; k++) {
 							if (context->res_ctx.pipe_ctx[k].stream &&
 									context->res_ctx.pipe_ctx[k].stream->stream_id == phantom_stream->stream_id &&
 									context->res_ctx.pipe_ctx[k].plane_state == phantom_status->plane_states[j]) {

@@ -31,7 +31,7 @@ g84_mpeg = {
 	.intr = nv50_mpeg_intr,
 	.cclass = &nv50_mpeg_cclass,
 	.sclass = {
-		{ -1, -1, G82_MPEG, &nv31_mpeg_object },
+		{ -1, -1, G82_MPEG, &nv31_mpeg_object, .ctor = NULL },
 		{}
 	}
 };

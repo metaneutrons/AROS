@@ -689,7 +689,7 @@ static ssize_t srm_data_read(struct file *filp, struct kobject *kobj,
 	if (pos >= srm_size)
 		ret = 0;
 
-	if (srm_size - pos < count) {
+	if ((size_t)(srm_size - pos) < count) {
 		memcpy(buffer, srm + pos, srm_size - pos);
 		ret = srm_size - pos;
 		goto ret;

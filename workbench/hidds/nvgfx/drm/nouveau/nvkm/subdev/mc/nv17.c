@@ -25,9 +25,9 @@
 
 const struct nvkm_mc_map
 nv17_mc_reset[] = {
-	{ 0x00001000, NVKM_ENGINE_GR },
-	{ 0x00000100, NVKM_ENGINE_FIFO },
-	{ 0x00000002, NVKM_ENGINE_MPEG },
+	{ 0x00001000, NVKM_ENGINE_GR, .inst = 0 },
+	{ 0x00000100, NVKM_ENGINE_FIFO, .inst = 0 },
+	{ 0x00000002, NVKM_ENGINE_MPEG, .inst = 0 },
 	{}
 };
 
@@ -35,7 +35,7 @@ const struct nvkm_intr_data
 nv17_mc_intrs[] = {
 	{ NVKM_ENGINE_DISP , 0, 0, 0x03010000, true },
 	{ NVKM_ENGINE_GR   , 0, 0, 0x00001000, true },
-	{ NVKM_ENGINE_FIFO , 0, 0, 0x00000100 },
+	{ NVKM_ENGINE_FIFO , 0, 0, 0x00000100, .legacy = 0 },
 	{ NVKM_ENGINE_MPEG , 0, 0, 0x00000001, true },
 	{ NVKM_SUBDEV_BUS  , 0, 0, 0x10000000, true },
 	{ NVKM_SUBDEV_TIMER, 0, 0, 0x00100000, true },

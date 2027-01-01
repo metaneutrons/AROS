@@ -132,7 +132,7 @@ gp102_sec2_initmsg(struct nvkm_sec2 *sec2)
 	    msg.msg_type != NV_SEC2_INIT_MSG_INIT)
 		return -EINVAL;
 
-	for (i = 0; i < ARRAY_SIZE(msg.queue_info); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(msg.queue_info); i++) {
 		if (msg.queue_info[i].id == NV_SEC2_INIT_MSG_QUEUE_ID_MSGQ) {
 			nvkm_falcon_msgq_init(sec2->msgq,
 					      msg.queue_info[i].index,
@@ -306,7 +306,7 @@ static const struct nvkm_sec2_fwif
 gp102_sec2_fwif[] = {
 	{  1, gp102_sec2_load, &gp102_sec2, &gp102_sec2_acr_1 },
 	{  0, gp102_sec2_load, &gp102_sec2, &gp102_sec2_acr_0 },
-	{ -1, gp102_sec2_nofw, &gp102_sec2 },
+	{ -1, gp102_sec2_nofw, &gp102_sec2, .acr = NULL },
 	{}
 };
 

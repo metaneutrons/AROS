@@ -195,7 +195,7 @@ nv50_ram_gpio(struct nv50_ramseq *hwsq, u8 tag, u32 val)
 	u32 reg, sh, gpio_val;
 	int ret;
 
-	if (nvkm_gpio_get(gpio, 0, tag, DCB_GPIO_UNUSED) != val) {
+	if ((unsigned int)(nvkm_gpio_get(gpio, 0, tag, DCB_GPIO_UNUSED)) != val) {
 		ret = nvkm_gpio_find(gpio, 0, tag, DCB_GPIO_UNUSED, &func);
 		if (ret)
 			return;
