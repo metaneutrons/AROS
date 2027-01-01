@@ -135,8 +135,8 @@ int main(int argc, char **argv)
     }
 
     broker_hook.h_Entry = HookEntry;
-    broker_hook.h_SubEntry = (HOOKFUNC)broker_func;
-    show_hook.h_Entry = (HOOKFUNC)show_func;
+    broker_hook.h_SubEntry = broker_func;
+    show_hook.h_Entry = show_func;
 
     app = ApplicationObject,
         MUIA_Application_Title, (IPTR)"KeyShow",

@@ -443,19 +443,19 @@ static struct Screen *MakeGUI(void)
         
 #if DO_SPECIAL_BUTTON_LAYOUT
     buttonlayouthook.h_Entry = HookEntry;
-    buttonlayouthook.h_SubEntry = (HOOKFUNC)ButtonLayoutFunc;
+    buttonlayouthook.h_SubEntry = ButtonLayoutFunc;
 #endif
     yearhook.h_Entry = HookEntry;
-    yearhook.h_SubEntry = (HOOKFUNC)YearFunc;
+    yearhook.h_SubEntry = YearFunc;
     
     clockhook.h_Entry = HookEntry;
-    clockhook.h_SubEntry = (HOOKFUNC)ClockFunc;
+    clockhook.h_SubEntry = ClockFunc;
     
     activehook.h_Entry = HookEntry;
-    activehook.h_SubEntry = (HOOKFUNC)ActiveFunc;
+    activehook.h_SubEntry = ActiveFunc;
 
     restorehook.h_Entry = HookEntry;
-    restorehook.h_SubEntry = (HOOKFUNC)RestoreFunc;
+    restorehook.h_SubEntry = RestoreFunc;
     
     if (LocaleBase)
     {

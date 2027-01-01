@@ -129,10 +129,10 @@ static AROS_UFH3(LONG, AppCompare,
     AROS_USERFUNC_EXIT
 }
 
-static struct Hook construct_hook = { { NULL, NULL }, (HOOKFUNC)AROS_ASMSYMNAME(AppConstruct), NULL, NULL };
-static struct Hook destruct_hook = { { NULL, NULL }, (HOOKFUNC)AROS_ASMSYMNAME(AppDestruct), NULL, NULL };
-static struct Hook display_hook = { { NULL, NULL }, (HOOKFUNC)AROS_ASMSYMNAME(AppDisplay), NULL, NULL };
-static struct Hook compare_hook = { { NULL, NULL }, (HOOKFUNC)AROS_ASMSYMNAME(AppCompare), NULL, NULL };
+static struct Hook construct_hook = { { NULL, NULL }, AROS_ASMSYMNAME(AppConstruct), NULL, NULL };
+static struct Hook destruct_hook = { { NULL, NULL }, AROS_ASMSYMNAME(AppDestruct), NULL, NULL };
+static struct Hook display_hook = { { NULL, NULL }, AROS_ASMSYMNAME(AppDisplay), NULL, NULL };
+static struct Hook compare_hook = { { NULL, NULL }, AROS_ASMSYMNAME(AppCompare), NULL, NULL };
 
 /* Add an application to the list once; an existing entry keeps its state. */
 static void AddApp(Object *list, CONST_STRPTR name, BOOL shown)
@@ -608,7 +608,7 @@ int main(void)
     {
         application = (Object *)ApplicationObject,
             MUIA_Application_Title, (IPTR)"Notifications",
-            MUIA_Application_Version, (IPTR)(VERSTAG + 1),
+            MUIA_Application_Version, (IPTR)(&VERSTAG[1]),
             MUIA_Application_Description, (IPTR)"Notifications settings",
             MUIA_Application_SingleTask, TRUE,
             MUIA_Application_Base, (IPTR)"NOTIFYPREF",

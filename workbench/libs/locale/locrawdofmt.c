@@ -141,8 +141,8 @@ AROS_UFH3(VOID, LocRawDoFmtFormatStringFunc_SysV,
     struct Hook hook;
     APTR retval;
 
-    hook.h_Entry = (HOOKFUNC) AROS_ASMSYMNAME(LocRawDoFmtFormatStringFunc);
-    hook.h_SubEntry = (HOOKFUNC) PutChProc;
+    hook.h_Entry = AROS_ASMSYMNAME(LocRawDoFmtFormatStringFunc);
+    hook.h_SubEntry = PutChProc;
     hook.h_Data = PutChData;
 
     //kprintf("LocRawDoFmt: FormatString = \"%s\"\n", FormatString);
@@ -227,8 +227,8 @@ AROS_UFH3(VOID, LocRawDoFmtFormatStringFunc_SysV,
                             iStream, &iSize);
 
     hook.h_Entry =
-        (HOOKFUNC) AROS_ASMSYMNAME(LocRawDoFmtFormatStringFunc_SysV);
-    hook.h_SubEntry = (HOOKFUNC) PutChProc;
+        AROS_ASMSYMNAME(LocRawDoFmtFormatStringFunc_SysV);
+    hook.h_SubEntry = PutChProc;
     hook.h_Data = PutChData;
 
     REPLACEMENT_LOCK;

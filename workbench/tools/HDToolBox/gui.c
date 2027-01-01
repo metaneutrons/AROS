@@ -358,7 +358,7 @@ AROS_UFH3(void, buttons_function,
     AROS_USERFUNC_INIT
 
     LONG active = MUIV_List_Active_Off;
-    struct ListNode *iln;
+    struct ListNode *iln = NULL;
     int i;
 
     D(bug("[HDToolBox] buttons_function()\n"));
@@ -397,7 +397,7 @@ AROS_UFH3(void, buttons_function,
 
                 get(addpartitiongadgets.pt, PTCT_PartitionTable, &iln);
                 table = (struct HDTBPartition *)iln;
-                partition = addPartition(table, de);
+                partition = table ? addPartition(table, de) : NULL;
                 if (partition)
                 {
                     setChanged(&partition->listnode);
@@ -1818,12 +1818,12 @@ LONG initGUI(void)
     if (listcc == NULL)
         return ERR_GADGETS;
 
-    hook_display.h_Entry = (HOOKFUNC)display_function;
-    hook_buttons.h_Entry = (HOOKFUNC)buttons_function;
-    hook_createml.h_Entry = (HOOKFUNC)createml_function;
-    hook_lv_doubleclick.h_Entry = (HOOKFUNC)lv_doubleclick;
-    hook_lv_click.h_Entry = (HOOKFUNC)lv_click;
-    partitiontypegadgets.hook_hexidedit.h_Entry = (HOOKFUNC)hexidedit_function;
+    hook_display.h_Entry = display_function;
+    hook_buttons.h_Entry = buttons_function;
+    hook_createml.h_Entry = createml_function;
+    hook_lv_doubleclick.h_Entry = lv_doubleclick;
+    hook_lv_click.h_Entry = lv_click;
+    partitiontypegadgets.hook_hexidedit.h_Entry = hexidedit_function;
 
     app = ApplicationObject,
                 MUIA_Application_Title      , "HDToolBox",

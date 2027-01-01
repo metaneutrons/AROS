@@ -102,9 +102,9 @@ AROS_UFH3S(LONG, protoDisplayFunc,
     AROS_USERFUNC_EXIT
 }
 
-struct Hook proto_constructHook = { {0}, (HOOKFUNC)protoConstructFunc, NULL, NULL };
-struct Hook proto_destructHook  = { {0}, (HOOKFUNC)protoDestructFunc,  NULL, NULL };
-struct Hook proto_displayHook   = { {0}, (HOOKFUNC)protoDisplayFunc,   NULL, NULL };
+struct Hook proto_constructHook = { {0}, protoConstructFunc, NULL, NULL };
+struct Hook proto_destructHook  = { {0}, protoDestructFunc,  NULL, NULL };
+struct Hook proto_displayHook   = { {0}, protoDisplayFunc,   NULL, NULL };
 
 /*--- Protocol-object list helpers ------------------------------------------*
  * The core keeps each interface's protocol objects on a List of

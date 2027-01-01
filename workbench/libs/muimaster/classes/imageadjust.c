@@ -1042,7 +1042,7 @@ IPTR Imageadjust__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     {
         data->appmessage_hook.h_Data = data;
         data->appmessage_hook.h_Entry = HookEntry;
-        data->appmessage_hook.h_SubEntry = (HOOKFUNC)AppMessage_Function;
+        data->appmessage_hook.h_SubEntry = AppMessage_Function;
         if (bitmap_image != NULL)
             DoMethod(bitmap_image, MUIM_Notify,
                 MUIA_AppMessage, MUIV_EveryTime,
@@ -1061,7 +1061,7 @@ IPTR Imageadjust__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
         data->pattern_select_hook.h_Data = data;
         data->pattern_select_hook.h_Entry = HookEntry;
         data->pattern_select_hook.h_SubEntry =
-            (HOOKFUNC) Pattern_Select_Function;
+            Pattern_Select_Function;
 
         for (i = 0; i < 18; i++)
         {
@@ -1091,7 +1091,7 @@ IPTR Imageadjust__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
             data->vector_select_hook.h_Data = data;
             data->vector_select_hook.h_Entry = HookEntry;
             data->vector_select_hook.h_SubEntry =
-                (HOOKFUNC) Vector_Select_Function;
+                Vector_Select_Function;
 
             for (i = 0; i < 24; i++)
             {
@@ -1122,7 +1122,7 @@ IPTR Imageadjust__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
             data->bitmap_string = bitmap_string;
             data->bitmap_image = bitmap_image;
             data->bitmap_hook.h_Entry = HookEntry;
-            data->bitmap_hook.h_SubEntry = (HOOKFUNC) Bitmap_Function;
+            data->bitmap_hook.h_SubEntry = Bitmap_Function;
             DoMethod(bitmap_popasl, MUIM_Notify, MUIA_Popasl_Active, FALSE,
                 (IPTR) obj, 3, MUIM_CallHook, (IPTR) & data->bitmap_hook,
                 (IPTR) data);
@@ -1152,13 +1152,13 @@ IPTR Imageadjust__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
 
         data->gradient_swap_hook.h_Entry = HookEntry;
         data->gradient_swap_hook.h_SubEntry =
-            (HOOKFUNC) GradientSwap_Function;
+            GradientSwap_Function;
         DoMethod(gradient_swap_button, MUIM_Notify, MUIA_Pressed, FALSE,
             (IPTR) obj, 3, MUIM_CallHook, (IPTR) & data->gradient_swap_hook,
             (IPTR) data);
 
         data->gradient_hook.h_Entry = HookEntry;
-        data->gradient_hook.h_SubEntry = (HOOKFUNC) Gradient_Function;
+        data->gradient_hook.h_SubEntry = Gradient_Function;
         DoMethod(gradient_start_poppen, MUIM_Notify, MUIA_Pendisplay_Spec,
             MUIV_EveryTime, (IPTR) obj, 3, MUIM_CallHook,
             (IPTR) & data->gradient_hook, (IPTR) data);
@@ -1193,19 +1193,19 @@ IPTR Imageadjust__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
         data->external_list = external_list;
         data->external_display_hook.h_Entry = HookEntry;
         data->external_display_hook.h_SubEntry =
-            (HOOKFUNC) Imageadjust_External_Display;
+            Imageadjust_External_Display;
         set(data->external_list, MUIA_List_DisplayHook,
             (IPTR) & data->external_display_hook);
 
         data->external_construct_hook.h_Entry = HookEntry;
         data->external_construct_hook.h_SubEntry =
-            (HOOKFUNC) Imageadjust_External_Construct;
+            Imageadjust_External_Construct;
         set(data->external_list, MUIA_List_ConstructHook,
             (IPTR) & data->external_construct_hook);
 
         data->external_destruct_hook.h_Entry = HookEntry;
         data->external_destruct_hook.h_SubEntry =
-            (HOOKFUNC) Imageadjust_External_Destruct;
+            Imageadjust_External_Destruct;
         set(data->external_list, MUIA_List_DestructHook,
             (IPTR) & data->external_destruct_hook);
 

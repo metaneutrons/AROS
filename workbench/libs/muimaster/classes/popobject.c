@@ -338,9 +338,9 @@ IPTR Popobject__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     data->vol = TRUE;
     data->light = TRUE;
 
-    data->open_hook.h_Entry = (HOOKFUNC) Popobject_Open_Function;
+    data->open_hook.h_Entry = Popobject_Open_Function;
     data->open_hook.h_Data = data;
-    data->close_hook.h_Entry = (HOOKFUNC) Popobject_Close_Function;
+    data->close_hook.h_Entry = Popobject_Close_Function;
     data->close_hook.h_Data = data;
 
     /* parse initial taglist */

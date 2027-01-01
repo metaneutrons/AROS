@@ -227,9 +227,9 @@ IPTR Volumelist__OM_NEW(struct IClass *cl, Object *obj,
     {
         struct Volumelist_DATA *data = INST_DATA(cl, obj);
 
-        data->construct_hook.h_Entry = (HOOKFUNC) construct_func;
-        data->destruct_hook.h_Entry = (HOOKFUNC) destruct_func;
-        data->display_hook.h_Entry = (HOOKFUNC) display_func;
+        data->construct_hook.h_Entry = construct_func;
+        data->destruct_hook.h_Entry = destruct_func;
+        data->display_hook.h_Entry = display_func;
 
         SetAttrs(obj, MUIA_List_ConstructHook,
             (IPTR) & data->construct_hook, MUIA_List_DestructHook,

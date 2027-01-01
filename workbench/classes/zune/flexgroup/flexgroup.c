@@ -819,7 +819,7 @@ IPTR Flexgroup__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
 
     data = INST_DATA(cl, obj);
     data->hook.h_Entry = (HOOKFUNC) HookEntry;
-    data->hook.h_SubEntry = (HOOKFUNC) Flexgroup_LayoutFunc;
+    data->hook.h_SubEntry = Flexgroup_LayoutFunc;
 
     data->direction = GetTagData(MUIA_Flexgroup_Direction,
         MUIV_Flexgroup_Direction_Row, msg->ops_AttrList);

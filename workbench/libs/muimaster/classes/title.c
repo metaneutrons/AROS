@@ -274,7 +274,7 @@ IPTR Title__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
         return (IPTR) NULL;
 
     layout_hook->h_Entry = HookEntry;
-    layout_hook->h_SubEntry = (HOOKFUNC) Tabs_Layout_Function;
+    layout_hook->h_SubEntry = Tabs_Layout_Function;
 
     obj = (Object *) DoSuperNewTags
         (cl, obj, NULL,

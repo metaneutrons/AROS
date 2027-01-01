@@ -455,7 +455,7 @@ ULONG cgxv_Attach(struct VLayerHandle *vh, struct Window *window, struct TagItem
             cgxv_FillKey(vh);
 
         /* Also without a fill: it tells of uncovered parts (cgxv_BackfillHook()) */
-        vh->backfillHook.h_Entry    = (HOOKFUNC)AROS_ASMSYMNAME(cgxv_BackfillHook);
+        vh->backfillHook.h_Entry    = AROS_ASMSYMNAME(cgxv_BackfillHook);
         vh->backfillHook.h_SubEntry = NULL;
         vh->backfillHook.h_Data     = vh;
         vh->oldBackfill = InstallLayerHook(window->WLayer, &vh->backfillHook);

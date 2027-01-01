@@ -89,7 +89,7 @@ AROS_UFH3(ULONG, LocStrToDateGetCharFunc,
     LONG days;
     LONG retval = TRUE;
 
-    hook.h_Entry = (HOOKFUNC) AROS_ASMSYMNAME(LocStrToDateGetCharFunc);
+    hook.h_Entry = AROS_ASMSYMNAME(LocStrToDateGetCharFunc);
     hook.h_Data = &buf;
 
     REPLACEMENT_LOCK;

@@ -304,10 +304,10 @@ IPTR Palette__OM_NEW(struct IClass * cl, Object * obj, struct opSet * msg)
     data->coloradjust = coloradjust;
 
     data->display_hook.h_Entry = HookEntry;
-    data->display_hook.h_SubEntry = (HOOKFUNC) display_func;
+    data->display_hook.h_SubEntry = display_func;
     data->display_hook.h_Data = data;
     data->setcolor_hook.h_Entry = HookEntry;
-    data->setcolor_hook.h_SubEntry = (HOOKFUNC) setcolor_func;
+    data->setcolor_hook.h_SubEntry = setcolor_func;
     data->setcolor_hook.h_Data = data;
 
     nnset(list, MUIA_List_DisplayHook, (IPTR) & data->display_hook);

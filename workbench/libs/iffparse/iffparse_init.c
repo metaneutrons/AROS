@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2006, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     IFFParse initialization code.
 */
@@ -43,7 +43,7 @@ static struct EmulLibEntry    HookEntry_Gate=
 #else
 #define EasyHook(hook, func)  \
         IFFParseBase->hook.h_Entry = HookEntry; \
-        IFFParseBase->hook.h_SubEntry = (IPTR(*)())func; \
+        IFFParseBase->hook.h_SubEntry = func; \
         IFFParseBase->hook.h_Data = IFFParseBase
 #endif
 

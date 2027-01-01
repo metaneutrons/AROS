@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2010-2023, The AROS Development Team. All rights reserved.
+    Copyright (C) 2010-2026, The AROS Development Team. All rights reserved.
 */
 
 #define MUIMASTER_YES_INLINE_STDARG
@@ -163,10 +163,10 @@ Object *PTEditor__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
     {
         SETUP_INST_DATA;
 
-        data->pted_cycleHook.h_Entry = (HOOKFUNC)cycleFunction;
+        data->pted_cycleHook.h_Entry = cycleFunction;
         data->pted_cycleHook.h_Data  = data;
 
-        data->pted_filenameHook.h_Entry = (HOOKFUNC)filenameFunction;
+        data->pted_filenameHook.h_Entry = filenameFunction;
         data->pted_filenameHook.h_Data  = data;
 
         data->pted_previewImage = previewImage;
