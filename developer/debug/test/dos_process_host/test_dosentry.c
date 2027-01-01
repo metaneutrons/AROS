@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2026-2027, The AROS Development Team. All rights reserved.
 
     Compile the complete, unmodified DosEntry and streamSane bodies from
     rom/dos/createnewproc.c. The fixture substitutes native dependencies, not
