@@ -884,7 +884,7 @@ static void gmc_v9_0_flush_gpu_tlb(struct amdgpu_device *adev, uint32_t vmid,
 
 	/* TODO: It needs to continue working on debugging with semaphore for GFXHUB as well. */
 	if (use_semaphore) {
-		for (j = 0; j < adev->usec_timeout; j++) {
+		for (j = 0; j < (unsigned int)adev->usec_timeout; j++) {
 			/* a read return value of 1 means semaphore acquire */
 			if (vmhub >= AMDGPU_MMHUB0(0))
 				tmp = RREG32_SOC15_IP_NO_KIQ(MMHUB, sem, GET_INST(GC, inst));
@@ -895,7 +895,7 @@ static void gmc_v9_0_flush_gpu_tlb(struct amdgpu_device *adev, uint32_t vmid,
 			udelay(1);
 		}
 
-		if (j >= adev->usec_timeout)
+		if (j >= (unsigned int)adev->usec_timeout)
 			DRM_ERROR("Timeout waiting for sem acquire in VM flush!\n");
 	}
 
@@ -913,7 +913,7 @@ static void gmc_v9_0_flush_gpu_tlb(struct amdgpu_device *adev, uint32_t vmid,
 	    (amdgpu_ip_version(adev, GC_HWIP, 0) < IP_VERSION(9, 4, 2)))
 		RREG32_NO_KIQ(req);
 
-	for (j = 0; j < adev->usec_timeout; j++) {
+	for (j = 0; j < (unsigned int)adev->usec_timeout; j++) {
 		if (vmhub >= AMDGPU_MMHUB0(0))
 			tmp = RREG32_SOC15_IP_NO_KIQ(MMHUB, ack, GET_INST(GC, inst));
 		else
@@ -937,7 +937,7 @@ static void gmc_v9_0_flush_gpu_tlb(struct amdgpu_device *adev, uint32_t vmid,
 
 	spin_unlock(&adev->gmc.invalidate_lock);
 
-	if (j < adev->usec_timeout)
+	if (j < (unsigned int)adev->usec_timeout)
 		return;
 
 	DRM_ERROR("Timeout waiting for VM flush ACK!\n");

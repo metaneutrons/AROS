@@ -1311,7 +1311,7 @@ static int sienna_cichlid_print_clk_levels(struct smu_context *smu,
 			goto print_clk_out;
 
 		if (!sienna_cichlid_is_support_fine_grained_dpm(smu, clk_type)) {
-			for (i = 0; i < count; i++) {
+			for (i = 0; (unsigned int)i < count; i++) {
 				ret = smu_v11_0_get_dpm_freq_by_index(smu, clk_type, i, &value);
 				if (ret)
 					goto print_clk_out;
@@ -1337,7 +1337,7 @@ static int sienna_cichlid_print_clk_levels(struct smu_context *smu,
 				freq_values[1] = freq_values[2];
 			}
 
-			for (i = 0; i < count; i++) {
+			for (i = 0; (unsigned int)i < count; i++) {
 				size += sysfs_emit_at(buf, size, "%d: %uMhz %s\n", i, freq_values[i],
 						cur_value  == freq_values[i] ? "*" : "");
 			}
@@ -1801,7 +1801,7 @@ static int sienna_cichlid_set_power_profile_mode(struct smu_context *smu,
 				return -EINVAL;
 			idx = custom_params[0] * SIENNA_CICHLID_CUSTOM_PARAMS_COUNT;
 			smu->custom_profile_params[idx] = 1;
-			for (i = 1; i < custom_params_max_idx; i++)
+			for (i = 1; (unsigned int)i < custom_params_max_idx; i++)
 				smu->custom_profile_params[idx + i] = custom_params[i];
 		}
 		ret = sienna_cichlid_set_power_profile_mode_coeff(smu,
@@ -1875,14 +1875,13 @@ static int sienna_cichlid_set_watermarks_table(struct smu_context *smu,
 {
 	Watermarks_t *table = smu->smu_table.watermarks_table;
 	int ret = 0;
-	int i;
 
 	if (clock_ranges) {
 		if (clock_ranges->num_reader_wm_sets > NUM_WM_RANGES ||
 		    clock_ranges->num_writer_wm_sets > NUM_WM_RANGES)
 			return -EINVAL;
 
-		for (i = 0; i < clock_ranges->num_reader_wm_sets; i++) {
+		for (unsigned int i = 0; i < clock_ranges->num_reader_wm_sets; i++) {
 			table->WatermarkRow[WM_DCEFCLK][i].MinClock =
 				clock_ranges->reader_wm_sets[i].min_drain_clk_mhz;
 			table->WatermarkRow[WM_DCEFCLK][i].MaxClock =
@@ -1896,7 +1895,7 @@ static int sienna_cichlid_set_watermarks_table(struct smu_context *smu,
 				clock_ranges->reader_wm_sets[i].wm_inst;
 		}
 
-		for (i = 0; i < clock_ranges->num_writer_wm_sets; i++) {
+		for (unsigned int i = 0; i < clock_ranges->num_writer_wm_sets; i++) {
 			table->WatermarkRow[WM_SOCCLK][i].MinClock =
 				clock_ranges->writer_wm_sets[i].min_fill_clk_mhz;
 			table->WatermarkRow[WM_SOCCLK][i].MaxClock =
@@ -2309,8 +2308,8 @@ static int sienna_cichlid_od_edit_dpm_table(struct smu_context *smu,
 			return -ENOTSUPP;
 		}
 
-		for (i = 0; i < size; i += 2) {
-			if (i + 2 > size) {
+		for (i = 0; (unsigned int)i < size; i += 2) {
+			if ((unsigned int)(i + 2) > size) {
 				dev_info(smu->adev->dev, "invalid number of input parameters %d\n", size);
 				return -EINVAL;
 			}
@@ -2359,8 +2358,8 @@ static int sienna_cichlid_od_edit_dpm_table(struct smu_context *smu,
 			return -ENOTSUPP;
 		}
 
-		for (i = 0; i < size; i += 2) {
-			if (i + 2 > size) {
+		for (i = 0; (unsigned int)i < size; i += 2) {
+			if ((unsigned int)(i + 2) > size) {
 				dev_info(smu->adev->dev, "invalid number of input parameters %d\n", size);
 				return -EINVAL;
 			}

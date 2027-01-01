@@ -1068,7 +1068,7 @@ static int vega10_get_mvdd_voltage_table(struct pp_hwmgr *hwmgr,
 		phm_ppt_v1_clock_voltage_dependency_table *dep_table,
 		struct pp_atomfwctrl_voltage_table *vol_table)
 {
-	int i;
+	unsigned int i;
 
 	PP_ASSERT_WITH_CODE(dep_table->count,
 			"Voltage Dependency Table empty.",
@@ -1121,7 +1121,7 @@ static int vega10_get_vdd_voltage_table(struct pp_hwmgr *hwmgr,
 		phm_ppt_v1_clock_voltage_dependency_table *dep_table,
 		struct pp_atomfwctrl_voltage_table *vol_table)
 {
-	int i;
+	unsigned int i;
 
 	PP_ASSERT_WITH_CODE(dep_table->count,
 			"Voltage Dependency Table empty.",
@@ -1242,7 +1242,7 @@ static void vega10_setup_default_single_dpm_table(struct pp_hwmgr *hwmgr,
 		struct vega10_single_dpm_table *dpm_table,
 		struct phm_ppt_v1_clock_voltage_dependency_table *dep_table)
 {
-	int i;
+	unsigned int i;
 
 	dpm_table->count = 0;
 
@@ -3493,13 +3493,13 @@ static int vega10_populate_and_upload_sclk_mclk_dpm_levels(
 		return 0;
 
 	if (hwmgr->od_enabled && data->need_update_dpm_table & DPMTABLE_OD_UPDATE_SCLK) {
-		for (count = 0; count < dpm_table->gfx_table.count; count++)
+		for (count = 0; (unsigned int)count < dpm_table->gfx_table.count; count++)
 			dpm_table->gfx_table.dpm_levels[count].value = odn_clk_table->entries[count].clk;
 	}
 
 	odn_clk_table = &odn_table->vdd_dep_on_mclk;
 	if (hwmgr->od_enabled && data->need_update_dpm_table & DPMTABLE_OD_UPDATE_MCLK) {
-		for (count = 0; count < dpm_table->mem_table.count; count++)
+		for (count = 0; (unsigned int)count < dpm_table->mem_table.count; count++)
 			dpm_table->mem_table.dpm_levels[count].value = odn_clk_table->entries[count].clk;
 	}
 
@@ -3781,14 +3781,14 @@ static int vega10_generate_dpm_level_enable_mask(
 	PP_ASSERT_WITH_CODE(!vega10_upload_dpm_max_level(hwmgr),
 			"Attempt to upload DPM Max Levels Failed!",
 			return -1);
-	for(i = data->smc_state_table.gfx_boot_level; i < data->smc_state_table.gfx_max_level; i++)
+	for(i = data->smc_state_table.gfx_boot_level; (unsigned int)i < data->smc_state_table.gfx_max_level; i++)
 		data->dpm_table.gfx_table.dpm_levels[i].enabled = true;
 
 
-	for(i = data->smc_state_table.mem_boot_level; i < data->smc_state_table.mem_max_level; i++)
+	for(i = data->smc_state_table.mem_boot_level; (unsigned int)i < data->smc_state_table.mem_max_level; i++)
 		data->dpm_table.mem_table.dpm_levels[i].enabled = true;
 
-	for (i = data->smc_state_table.soc_boot_level; i < data->smc_state_table.soc_max_level; i++)
+	for (i = data->smc_state_table.soc_boot_level; (unsigned int)i < data->smc_state_table.soc_max_level; i++)
 		data->dpm_table.soc_table.dpm_levels[i].enabled = true;
 
 	return 0;
@@ -4838,7 +4838,8 @@ static int vega10_print_clock_levels(struct pp_hwmgr *hwmgr,
 	uint32_t gen_speed, lane_width, current_gen_speed, current_lane_width;
 	PPTable_t *pptable = &(data->smc_state_table.pp_table);
 
-	int i, ret, now,  size = 0, count = 0;
+	uint32_t i, now, count = 0;
+	int ret, size = 0;
 
 	switch (type) {
 	case PP_SCLK:
@@ -4867,7 +4868,7 @@ static int vega10_print_clock_levels(struct pp_hwmgr *hwmgr,
 		if (ret)
 			break;
 
-		for (i = 0; i < mclk_table->count; i++)
+		for (i = 0; (unsigned int)i < mclk_table->count; i++)
 			size += sprintf(buf + size, "%d: %uMhz %s\n",
 					i, mclk_table->dpm_levels[i].value / 100,
 					(i == now) ? "*" : "");
@@ -4880,7 +4881,7 @@ static int vega10_print_clock_levels(struct pp_hwmgr *hwmgr,
 		if (ret)
 			break;
 
-		for (i = 0; i < soc_table->count; i++)
+		for (i = 0; (unsigned int)i < soc_table->count; i++)
 			size += sprintf(buf + size, "%d: %uMhz %s\n",
 					i, soc_table->dpm_levels[i].value / 100,
 					(i == now) ? "*" : "");
@@ -4894,7 +4895,7 @@ static int vega10_print_clock_levels(struct pp_hwmgr *hwmgr,
 		if (ret)
 			break;
 
-		for (i = 0; i < dcef_table->count; i++)
+		for (i = 0; (unsigned int)i < dcef_table->count; i++)
 			size += sprintf(buf + size, "%d: %uMhz %s\n",
 					i, dcef_table->dpm_levels[i].value / 100,
 					(dcef_table->dpm_levels[i].value / 100 == now) ?
@@ -4930,7 +4931,7 @@ static int vega10_print_clock_levels(struct pp_hwmgr *hwmgr,
 		if (hwmgr->od_enabled) {
 			size += sprintf(buf + size, "%s:\n", "OD_SCLK");
 			podn_vdd_dep = &data->odn_dpm_table.vdd_dep_on_sclk;
-			for (i = 0; i < podn_vdd_dep->count; i++)
+			for (i = 0; (unsigned int)i < podn_vdd_dep->count; i++)
 				size += sprintf(buf + size, "%d: %10uMhz %10umV\n",
 					i, podn_vdd_dep->entries[i].clk / 100,
 						podn_vdd_dep->entries[i].vddc);
@@ -4940,7 +4941,7 @@ static int vega10_print_clock_levels(struct pp_hwmgr *hwmgr,
 		if (hwmgr->od_enabled) {
 			size += sprintf(buf + size, "%s:\n", "OD_MCLK");
 			podn_vdd_dep = &data->odn_dpm_table.vdd_dep_on_mclk;
-			for (i = 0; i < podn_vdd_dep->count; i++)
+			for (i = 0; (unsigned int)i < podn_vdd_dep->count; i++)
 				size += sprintf(buf + size, "%d: %10uMhz %10umV\n",
 					i, podn_vdd_dep->entries[i].clk/100,
 						podn_vdd_dep->entries[i].vddc);
@@ -5322,7 +5323,8 @@ static int vega10_get_thermal_temperature_range(struct pp_hwmgr *hwmgr,
 static int vega10_get_power_profile_mode(struct pp_hwmgr *hwmgr, char *buf)
 {
 	struct vega10_hwmgr *data = hwmgr->backend;
-	uint32_t i, size = 0;
+	uint32_t i;
+	int size = 0;
 	static const uint8_t profile_mode_setting[6][4] = {{70, 60, 0, 0,},
 						{70, 60, 1, 3,},
 						{90, 60, 0, 0,},
@@ -5495,7 +5497,7 @@ static void vega10_odn_update_power_state(struct pp_hwmgr *hwmgr)
 	if (!hwmgr->ps)
 		return;
 
-	ps = (struct pp_power_state *)((unsigned long)(hwmgr->ps) + hwmgr->ps_size * (hwmgr->num_ps - 1));
+	ps = (struct pp_power_state *)((unsigned long)hwmgr->ps + hwmgr->ps_size * (hwmgr->num_ps - 1));
 	vega10_ps = cast_phw_vega10_power_state(&ps->hardware);
 	if (vega10_ps == NULL)
 		return;

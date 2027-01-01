@@ -946,7 +946,7 @@ drm_atomic_get_old_connector_for_encoder(const struct drm_atomic_state *state,
 {
 	struct drm_connector_state *conn_state;
 	struct drm_connector *connector;
-	unsigned int i;
+	int i;
 
 	for_each_old_connector_in_state(state, connector, conn_state, i) {
 		if (conn_state->best_encoder == encoder)
@@ -983,7 +983,7 @@ drm_atomic_get_new_connector_for_encoder(const struct drm_atomic_state *state,
 {
 	struct drm_connector_state *conn_state;
 	struct drm_connector *connector;
-	unsigned int i;
+	int i;
 
 	for_each_new_connector_in_state(state, connector, conn_state, i) {
 		if (conn_state->best_encoder == encoder)
@@ -1665,9 +1665,13 @@ static int update_output_state(struct drm_atomic_state *state,
 	}
 
 	/* Then set all connectors from set->connectors on the target crtc */
+<<<<<<< HEAD:workbench/libs/drm/drm/drm_atomic.c
 	for (i = 0; (size_t)i < set->num_connectors; i++) {
+=======
+	for (size_t index = 0; index < set->num_connectors; index++) {
+>>>>>>> aros-fork/fix/drm-remaining-signs:workbench/hidds/amdgpu/drm/drm_atomic.c
 		new_conn_state = drm_atomic_get_connector_state(state,
-								set->connectors[i]);
+								set->connectors[index]);
 		if (IS_ERR(new_conn_state))
 			return PTR_ERR(new_conn_state);
 

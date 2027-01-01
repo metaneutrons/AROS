@@ -462,7 +462,7 @@ static int vce_v4_0_sw_init(struct amdgpu_ip_block *ip_block)
 			return r;
 	}
 
-	for (i = 0; i < adev->vce.num_rings; i++) {
+	for (i = 0; (unsigned int)i < adev->vce.num_rings; i++) {
 		enum amdgpu_ring_priority_level hw_prio = amdgpu_vce_get_ring_prio(i);
 
 		ring = &adev->vce.ring[i];
@@ -525,7 +525,7 @@ static int vce_v4_0_hw_init(struct amdgpu_ip_block *ip_block)
 	if (r)
 		return r;
 
-	for (i = 0; i < adev->vce.num_rings; i++) {
+	for (i = 0; (unsigned int)i < adev->vce.num_rings; i++) {
 		r = amdgpu_ring_test_helper(&adev->vce.ring[i]);
 		if (r)
 			return r;
@@ -853,7 +853,7 @@ static const struct amdgpu_ring_funcs vce_v4_0_ring_vm_funcs = {
 
 static void vce_v4_0_set_ring_funcs(struct amdgpu_device *adev)
 {
-	int i;
+	unsigned int i;
 
 	for (i = 0; i < adev->vce.num_rings; i++) {
 		adev->vce.ring[i].funcs = &vce_v4_0_ring_vm_funcs;
