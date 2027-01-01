@@ -602,7 +602,7 @@ static int amdgpu_vce_validate_bo(struct amdgpu_cs_parser *p,
 				  unsigned int size, int32_t index)
 {
 	int64_t offset = ((uint64_t)size) * ((int64_t)index);
-	struct ttm_operation_ctx ctx = { false, false };
+	struct ttm_operation_ctx ctx = { 0 };
 	struct amdgpu_bo_va_mapping *mapping;
 	unsigned int i, fpfn, lpfn;
 	struct amdgpu_bo *bo;

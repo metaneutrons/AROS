@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2006, The AROS Development Team. All rights reserved.
+    Copyright (C) 2006-2026, The AROS Development Team. All rights reserved.
 
     Desc: List of ATI cards supported by this driver
 */
@@ -103,5 +103,5 @@ const struct ATIDevice support[] = {
     { 0x1002, 0x5D57, R423,     RADEONInit,    FALSE },
     { 0x1002, 0x791F, R420,	RADEONInit,    FALSE }, /* Added: X1200, RV410 core */
     
-    { 0x0000, 0x0000, }
+    { 0 }
 };

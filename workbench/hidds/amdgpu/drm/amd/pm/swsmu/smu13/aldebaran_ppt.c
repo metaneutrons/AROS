@@ -95,8 +95,8 @@
 #define SUPPORT_BAD_CHANNEL_INFO_MSG_VERSION 0x00443300
 
 static const struct smu_temperature_range smu13_thermal_policy[] = {
-	{-273150,  99000, 99000, -273150, 99000, 99000, -273150, 99000, 99000},
-	{ 120000, 120000, 120000, 120000, 120000, 120000, 120000, 120000, 120000},
+	{-273150,  99000, 99000, -273150, 99000, 99000, -273150, 99000, 99000, .software_shutdown_temp = 0 },
+	{ 120000, 120000, 120000, 120000, 120000, 120000, 120000, 120000, 120000, .software_shutdown_temp = 0 },
 };
 
 static const struct cmn2asic_msg_mapping aldebaran_message_map[SMU_MSG_MAX_COUNT] = {

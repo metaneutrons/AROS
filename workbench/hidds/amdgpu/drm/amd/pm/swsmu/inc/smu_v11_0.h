@@ -67,8 +67,8 @@ static const __maybe_unused uint16_t link_width[] = {0, 1, 2, 4, 8, 12, 16};
 
 static const
 struct smu_temperature_range __maybe_unused smu11_thermal_policy[] = {
-	{-273150,  99000, 99000, -273150, 99000, 99000, -273150, 99000, 99000},
-	{ 120000, 120000, 120000, 120000, 120000, 120000, 120000, 120000, 120000},
+	{-273150,  99000, 99000, -273150, 99000, 99000, -273150, 99000, 99000, .software_shutdown_temp = 0 },
+	{ 120000, 120000, 120000, 120000, 120000, 120000, 120000, 120000, 120000, .software_shutdown_temp = 0 },
 };
 
 struct smu_11_0_max_sustainable_clocks {

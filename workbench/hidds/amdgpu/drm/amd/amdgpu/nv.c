@@ -333,25 +333,25 @@ static bool nv_read_disabled_bios(struct amdgpu_device *adev)
 }
 
 static struct soc15_allowed_register_entry nv_allowed_read_registers[] = {
-	{ SOC15_REG_ENTRY(GC, 0, mmGRBM_STATUS)},
-	{ SOC15_REG_ENTRY(GC, 0, mmGRBM_STATUS2)},
-	{ SOC15_REG_ENTRY(GC, 0, mmGRBM_STATUS_SE0)},
-	{ SOC15_REG_ENTRY(GC, 0, mmGRBM_STATUS_SE1)},
-	{ SOC15_REG_ENTRY(GC, 0, mmGRBM_STATUS_SE2)},
-	{ SOC15_REG_ENTRY(GC, 0, mmGRBM_STATUS_SE3)},
-	{ SOC15_REG_ENTRY(SDMA0, 0, mmSDMA0_STATUS_REG)},
-	{ SOC15_REG_ENTRY(SDMA1, 0, mmSDMA1_STATUS_REG)},
-	{ SOC15_REG_ENTRY(GC, 0, mmCP_STAT)},
-	{ SOC15_REG_ENTRY(GC, 0, mmCP_STALLED_STAT1)},
-	{ SOC15_REG_ENTRY(GC, 0, mmCP_STALLED_STAT2)},
-	{ SOC15_REG_ENTRY(GC, 0, mmCP_STALLED_STAT3)},
-	{ SOC15_REG_ENTRY(GC, 0, mmCP_CPF_BUSY_STAT)},
-	{ SOC15_REG_ENTRY(GC, 0, mmCP_CPF_STALLED_STAT1)},
-	{ SOC15_REG_ENTRY(GC, 0, mmCP_CPF_STATUS)},
-	{ SOC15_REG_ENTRY(GC, 0, mmCP_CPC_BUSY_STAT)},
-	{ SOC15_REG_ENTRY(GC, 0, mmCP_CPC_STALLED_STAT1)},
-	{ SOC15_REG_ENTRY(GC, 0, mmCP_CPC_STATUS)},
-	{ SOC15_REG_ENTRY(GC, 0, mmGB_ADDR_CONFIG)},
+	{ SOC15_REG_ENTRY(GC, 0, mmGRBM_STATUS), false },
+	{ SOC15_REG_ENTRY(GC, 0, mmGRBM_STATUS2), false },
+	{ SOC15_REG_ENTRY(GC, 0, mmGRBM_STATUS_SE0), false },
+	{ SOC15_REG_ENTRY(GC, 0, mmGRBM_STATUS_SE1), false },
+	{ SOC15_REG_ENTRY(GC, 0, mmGRBM_STATUS_SE2), false },
+	{ SOC15_REG_ENTRY(GC, 0, mmGRBM_STATUS_SE3), false },
+	{ SOC15_REG_ENTRY(SDMA0, 0, mmSDMA0_STATUS_REG), false },
+	{ SOC15_REG_ENTRY(SDMA1, 0, mmSDMA1_STATUS_REG), false },
+	{ SOC15_REG_ENTRY(GC, 0, mmCP_STAT), false },
+	{ SOC15_REG_ENTRY(GC, 0, mmCP_STALLED_STAT1), false },
+	{ SOC15_REG_ENTRY(GC, 0, mmCP_STALLED_STAT2), false },
+	{ SOC15_REG_ENTRY(GC, 0, mmCP_STALLED_STAT3), false },
+	{ SOC15_REG_ENTRY(GC, 0, mmCP_CPF_BUSY_STAT), false },
+	{ SOC15_REG_ENTRY(GC, 0, mmCP_CPF_STALLED_STAT1), false },
+	{ SOC15_REG_ENTRY(GC, 0, mmCP_CPF_STATUS), false },
+	{ SOC15_REG_ENTRY(GC, 0, mmCP_CPC_BUSY_STAT), false },
+	{ SOC15_REG_ENTRY(GC, 0, mmCP_CPC_STALLED_STAT1), false },
+	{ SOC15_REG_ENTRY(GC, 0, mmCP_CPC_STATUS), false },
+	{ SOC15_REG_ENTRY(GC, 0, mmGB_ADDR_CONFIG), false },
 };
 
 static uint32_t nv_read_indexed_register(struct amdgpu_device *adev, u32 se_num,
@@ -409,7 +409,7 @@ static int nv_read_register(struct amdgpu_device *adev, u32 se_num,
 
 static int nv_asic_mode2_reset(struct amdgpu_device *adev)
 {
-	u32 i;
+	int i;
 	int ret = 0;
 
 	amdgpu_atombios_scratch_regs_engine_hung(adev, true);

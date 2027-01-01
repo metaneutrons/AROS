@@ -2215,7 +2215,7 @@ static const struct pci_device_id pciidlist[] = {
 	  .class_mask = 0xffffff,
 	  .driver_data = CHIP_IP_DISCOVERY },
 
-	{0, 0, 0}
+	{ 0 }
 };
 
 MODULE_DEVICE_TABLE(pci, pciidlist);
