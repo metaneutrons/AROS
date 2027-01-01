@@ -628,7 +628,7 @@ IPTR Numericbutton__MUIM_HandleEvent(struct IClass *cl, Object *obj,
             if (data->popwin)
             {
                 KillPopupWin(obj, data);
-                if ((msg->imsg->Code == SELECTUP))
+                if (msg->imsg->Code == SELECTUP)
                 {
                     set(obj, MUIA_Numeric_Value, data->knob_val);
                 }

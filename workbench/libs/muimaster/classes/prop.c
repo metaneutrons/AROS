@@ -1482,13 +1482,13 @@ IPTR Prop__MUIM_HandleEvent(struct IClass *cl, Object *obj,
         if (msg->imsg->Class == IDCMP_IDCMPUPDATE)
         {
             struct TagItem *tag;
-            ULONG v;
+            LONG v;
 
             /* Check if we are meant */
             tag = FindTagItem(GA_ID, (struct TagItem *)msg->imsg->IAddress);
             if (!tag)
                 return 0;
-            if (tag->ti_Data != data->gadgetid)
+            if (tag->ti_Data != (IPTR)data->gadgetid)
                 return 0;
 
             /* Check if we PGA_Top has really changed */
@@ -1505,7 +1505,7 @@ IPTR Prop__MUIM_HandleEvent(struct IClass *cl, Object *obj,
                 && (msg->imsg->Qualifier & IEQUALIFIER_REPEAT))
                 return 0;
 
-            if ((LONG) v < 0)
+            if (v < 0)
                 v = 0;
 
             SetAttrs(obj, MUIA_Prop_First, v, MUIA_Prop_OnlyTrigger, TRUE,

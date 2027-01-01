@@ -147,9 +147,9 @@ IPTR Scale__OM_SET(struct IClass *cl, Object *obj, struct opSet *msg)
         switch (tag->ti_Tag)
         {
         case MUIA_Scale_Horiz:
-            if (data->horiz != tag->ti_Data)
+            if (data->horiz != (tag->ti_Data != 0))
                 need_redraw = 1;
-            data->horiz = tag->ti_Data;
+            data->horiz = (tag->ti_Data != 0);
             break;
         }
     }

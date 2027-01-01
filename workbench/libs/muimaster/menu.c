@@ -1396,7 +1396,7 @@ static WORD CalcMaxCommKeyWidth(struct Window *win,
     {
         struct MenuItem *item;
 
-        if ((win == mhd->menuwin))
+        if (win == mhd->menuwin)
         {
             item = mhd->activemenu->FirstItem;
         }
@@ -1512,7 +1512,7 @@ struct ZMenu *zune_open_menu(struct Window *wnd, struct NewMenu *newmenu)
 {
     struct TagItem tags[] = {
         {GTMN_NewLookMenus, TRUE},
-        {TAG_DONE}
+        {TAG_DONE, 0}
     };
 
     struct ZMenu *zmenu;

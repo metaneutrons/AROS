@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2002-2013, The AROS Development Team. All rights reserved.
+    Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
 #ifndef _MUIMASTER_SUPPORT_H
@@ -51,7 +51,7 @@ ULONG ConvertKey(struct IntuiMessage *imsg);
 
 /* add mask in flags if tag is true, else sub mask */
 #define _handle_bool_tag(flags, tag, mask) \
-((tag != 0) ? ((flags) |= (mask)) : ((flags) &= ~(mask)))
+(((tag) != 0) ? ((flags) |= (mask)) : ((flags) &= ~(mask)))
 
 #define CLAMP(x, low, high) \
     (((x) > (high)) ? (high) : (((x) < (low)) ? (low) : (x)))
