@@ -561,7 +561,7 @@ static inline int drm_dp_dpcd_read_data(struct drm_dp_aux *aux,
 	ret = drm_dp_dpcd_read(aux, offset, buffer, size);
 	if (ret < 0)
 		return ret;
-	if ((size_t)ret < size)
+	if (ret < size)
 		return -EPROTO;
 
 	return 0;
@@ -590,7 +590,7 @@ static inline int drm_dp_dpcd_write_data(struct drm_dp_aux *aux,
 	ret = drm_dp_dpcd_write(aux, offset, buffer, size);
 	if (ret < 0)
 		return ret;
-	if ((size_t)ret < size)
+	if (ret < size)
 		return -EPROTO;
 
 	return 0;

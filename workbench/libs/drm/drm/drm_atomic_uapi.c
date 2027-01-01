@@ -27,7 +27,6 @@
  * Daniel Vetter <daniel.vetter@ffwll.ch>
  */
 
-#include <inttypes.h>
 #include <drm/drm_atomic.h>
 #include <drm/drm_atomic_helper.h>
 #include <drm/drm_atomic_uapi.h>
@@ -503,7 +502,7 @@ static int drm_atomic_plane_set_property(struct drm_plane *plane,
 		if (val && !crtc) {
 			drm_dbg_atomic(dev,
 				       "[PROP:%d:%s] cannot find CRTC with ID %llu\n",
-				       property->base.id, property->name, (unsigned long long)val);
+				       property->base.id, property->name, val);
 			return -EACCES;
 		}
 		return drm_atomic_set_crtc_for_plane(state, crtc);
@@ -531,7 +530,7 @@ static int drm_atomic_plane_set_property(struct drm_plane *plane,
 		if (!is_power_of_2(val & DRM_MODE_ROTATE_MASK)) {
 			drm_dbg_atomic(plane->dev,
 				       "[PLANE:%d:%s] bad rotation bitmask: 0x%llx\n",
-				       plane->base.id, plane->name, (unsigned long long)val);
+				       plane->base.id, plane->name, val);
 			return -EINVAL;
 		}
 		state->rotation = val;
@@ -558,7 +557,7 @@ static int drm_atomic_plane_set_property(struct drm_plane *plane,
 		if (plane->type != DRM_PLANE_TYPE_CURSOR) {
 			drm_dbg_atomic(plane->dev,
 				       "[PLANE:%d:%s] is not a cursor plane: 0x%llx\n",
-				       plane->base.id, plane->name, (unsigned long long)val);
+				       plane->base.id, plane->name, val);
 			return -EINVAL;
 		}
 		state->hotspot_x = val;
@@ -566,7 +565,7 @@ static int drm_atomic_plane_set_property(struct drm_plane *plane,
 		if (plane->type != DRM_PLANE_TYPE_CURSOR) {
 			drm_dbg_atomic(plane->dev,
 				       "[PLANE:%d:%s] is not a cursor plane: 0x%llx\n",
-				       plane->base.id, plane->name, (unsigned long long)val);
+				       plane->base.id, plane->name, val);
 			return -EINVAL;
 		}
 		state->hotspot_y = val;
@@ -683,7 +682,7 @@ static int drm_atomic_connector_set_property(struct drm_connector *connector,
 		if (val && !crtc) {
 			drm_dbg_atomic(dev,
 				       "[PROP:%d:%s] cannot find CRTC with ID %llu\n",
-				       property->base.id, property->name, (unsigned long long)val);
+				       property->base.id, property->name, val);
 			return -EACCES;
 		}
 		return drm_atomic_set_crtc_for_connector(state, crtc);
@@ -1328,10 +1327,10 @@ static void complete_signaling(struct drm_device *dev,
 {
 	struct drm_crtc *crtc;
 	struct drm_crtc_state *crtc_state;
-	unsigned int i;
+	int i;
 
 	if (install_fds) {
-		for (i = 0; (unsigned)i < num_fences; i++)
+		for (i = 0; i < num_fences; i++)
 			fd_install(fence_state[i].fd,
 				   fence_state[i].sync_file->file);
 
@@ -1355,7 +1354,7 @@ static void complete_signaling(struct drm_device *dev,
 	if (!fence_state)
 		return;
 
-	for (i = 0; (unsigned)i < num_fences; i++) {
+	for (i = 0; i < num_fences; i++) {
 		if (fence_state[i].sync_file)
 			fput(fence_state[i].sync_file->file);
 		if (fence_state[i].fd >= 0)
@@ -1386,10 +1385,10 @@ int drm_mode_atomic_ioctl(struct drm_device *dev,
 			  void *data, struct drm_file *file_priv)
 {
 	struct drm_mode_atomic *arg = data;
-	uint32_t __user *objs_ptr = (uint32_t __user *)(unsigned long)arg->objs_ptr;
-	uint32_t __user *count_props_ptr = (uint32_t __user *)(unsigned long)arg->count_props_ptr;
-	uint32_t __user *props_ptr = (uint32_t __user *)(unsigned long)arg->props_ptr;
-	uint64_t __user *prop_values_ptr = (uint64_t __user *)(unsigned long)arg->prop_values_ptr;
+	uint32_t __user *objs_ptr = (uint32_t __user *)(unsigned long)(arg->objs_ptr);
+	uint32_t __user *count_props_ptr = (uint32_t __user *)(unsigned long)(arg->count_props_ptr);
+	uint32_t __user *props_ptr = (uint32_t __user *)(unsigned long)(arg->props_ptr);
+	uint64_t __user *prop_values_ptr = (uint64_t __user *)(unsigned long)(arg->prop_values_ptr);
 	unsigned int copied_objs, copied_props;
 	struct drm_atomic_state *state;
 	struct drm_modeset_acquire_ctx ctx;

@@ -29,7 +29,6 @@
  *      Jesse Barnes <jesse.barnes@intel.com>
  */
 
-#include <inttypes.h>
 #include <linux/export.h>
 #include <linux/moduleparam.h>
 
@@ -375,7 +374,7 @@ retry:
 	if (WARN_ON(ret < 0))
 		ret = connector_status_unknown;
 
-	if ((unsigned int)ret != connector->status)
+	if (ret != connector->status)
 		connector->epoch_counter += 1;
 
 	drm_modeset_drop_locks(&ctx);
@@ -411,7 +410,7 @@ drm_helper_probe_detect(struct drm_connector *connector,
 
 	ret = detect_connector_status(connector, ctx, force);
 
-	if ((unsigned int)ret != connector->status)
+	if (ret != connector->status)
 		connector->epoch_counter += 1;
 
 	return ret;
@@ -833,9 +832,9 @@ static void output_poll_execute(struct work_struct *work)
 			drm_dbg_kms(dev, "[CONNECTOR:%d:%s] status updated from %s to %s\n",
 				    connector->base.id, connector->name,
 				    old, new);
-			drm_dbg_kms(dev, "[CONNECTOR:%d:%s] epoch counter %" PRIu64 " -> %" PRIu64 "\n",
+			drm_dbg_kms(dev, "[CONNECTOR:%d:%s] epoch counter %llu -> %llu\n",
 				    connector->base.id, connector->name,
-				    (unsigned long long)old_epoch_counter, (unsigned long long)connector->epoch_counter);
+				    old_epoch_counter, connector->epoch_counter);
 
 			changed = true;
 		}
@@ -989,10 +988,10 @@ static bool check_connector_changed(struct drm_connector *connector)
 	connector->status = drm_helper_probe_detect(connector, NULL, false);
 
 	if (old_epoch_counter == connector->epoch_counter) {
-		drm_dbg_kms(dev, "[CONNECTOR:%d:%s] Same epoch counter %" PRIu64 "\n",
+		drm_dbg_kms(dev, "[CONNECTOR:%d:%s] Same epoch counter %llu\n",
 			    connector->base.id,
 			    connector->name,
-			    (unsigned long long)connector->epoch_counter);
+			    connector->epoch_counter);
 
 		return false;
 	}
@@ -1003,11 +1002,11 @@ static bool check_connector_changed(struct drm_connector *connector)
 		    drm_get_connector_status_name(old_status),
 		    drm_get_connector_status_name(connector->status));
 
-	drm_dbg_kms(dev, "[CONNECTOR:%d:%s] Changed epoch counter %" PRIu64 " => %" PRIu64 "\n",
+	drm_dbg_kms(dev, "[CONNECTOR:%d:%s] Changed epoch counter %llu => %llu\n",
 		    connector->base.id,
 		    connector->name,
-		    (unsigned long long)old_epoch_counter,
-		    (unsigned long long)connector->epoch_counter);
+		    old_epoch_counter,
+		    connector->epoch_counter);
 
 	return true;
 }

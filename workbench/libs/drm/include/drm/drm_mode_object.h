@@ -110,7 +110,7 @@ struct drm_object_properties {
 #define DRM_ENUM_NAME_FN(fnname, list)				\
 	const char *fnname(int val)				\
 	{							\
-		size_t i;						\
+		int i;						\
 		for (i = 0; i < ARRAY_SIZE(list); i++) {	\
 			if (list[i].type == val)		\
 				return list[i].name;		\

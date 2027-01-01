@@ -46,7 +46,7 @@ struct task_barrier {
 static inline void task_barrier_signal_turnstile(struct semaphore *turnstile,
 						 unsigned int n)
 {
-	unsigned int i;
+	int i;
 
 	for (i = 0 ; i < n; i++)
 		up(turnstile);
@@ -77,7 +77,7 @@ static inline void task_barrier_rem_task(struct task_barrier *tb)
  */
 static inline void task_barrier_enter(struct task_barrier *tb)
 {
-	if ((unsigned int)atomic_inc_return(&tb->count) == tb->n)
+	if (atomic_inc_return(&tb->count) == tb->n)
 		task_barrier_signal_turnstile(&tb->enter_turnstile, tb->n);
 
 	down(&tb->enter_turnstile);

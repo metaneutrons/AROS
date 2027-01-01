@@ -24,7 +24,6 @@
  * OTHER DEALINGS IN THE SOFTWARE.
  */
 
-#include <inttypes.h>
 #include <linux/export.h>
 #include <linux/kthread.h>
 #include <linux/moduleparam.h>
@@ -807,10 +806,10 @@ drm_crtc_vblank_helper_get_vblank_timestamp_internal(
 	ts_vblank_time = ktime_to_timespec64(*vblank_time);
 
 	drm_dbg_vbl(dev,
-		    "crtc %u : v p(%d,%d)@ %" PRIu64 ".%06ld -> %" PRIu64 ".%06ld [e %d us, %d rep]\n",
+		    "crtc %u : v p(%d,%d)@ %lld.%06ld -> %lld.%06ld [e %d us, %d rep]\n",
 		    pipe, hpos, vpos,
-		    (long long)((u64)ts_etime.tv_sec), ts_etime.tv_nsec / 1000,
-		    (long long)((u64)ts_vblank_time.tv_sec), ts_vblank_time.tv_nsec / 1000,
+		    (u64)ts_etime.tv_sec, ts_etime.tv_nsec / 1000,
+		    (u64)ts_vblank_time.tv_sec, ts_vblank_time.tv_nsec / 1000,
 		    duration_ns / 1000, i);
 
 	return true;
@@ -1396,7 +1395,7 @@ void drm_crtc_vblank_off(struct drm_crtc *crtc)
 			continue;
 		drm_dbg_core(dev, "Sending premature vblank event on disable: "
 			     "wanted %llu, current %llu\n",
-			     (unsigned long long)e->sequence, (unsigned long long)seq);
+			     e->sequence, seq);
 		list_del(&e->base.link);
 		drm_vblank_put(dev, pipe);
 		send_vblank_event(dev, e, seq, now);
@@ -1583,7 +1582,7 @@ static void drm_vblank_restore(struct drm_device *dev, unsigned int pipe)
 
 	drm_dbg_vbl(dev,
 		    "missed %d vblanks in %lld ns, frame duration=%d ns, hw_diff=%d\n",
-		    diff, (long long)diff_ns, framedur_ns, cur_vblank - vblank->last);
+		    diff, diff_ns, framedur_ns, cur_vblank - vblank->last);
 	vblank->last = (cur_vblank - diff) & max_vblank_count;
 }
 
@@ -1668,7 +1667,7 @@ static int drm_queue_vblank_event(struct drm_device *dev, unsigned int pipe,
 	seq = drm_vblank_count_and_time(dev, pipe, &now);
 
 	drm_dbg_core(dev, "event on vblank count %llu, current %llu, crtc %u\n",
-		     (unsigned long long)req_seq, (unsigned long long)seq, pipe);
+		     req_seq, seq, pipe);
 
 	trace_drm_vblank_event_queued(file_priv, pipe, req_seq);
 
@@ -1850,7 +1849,7 @@ int drm_wait_vblank_ioctl(struct drm_device *dev, void *data,
 		int wait;
 
 		drm_dbg_core(dev, "waiting on vblank count %llu, crtc %u\n",
-			     (unsigned long long)req_seq, pipe);
+			     req_seq, pipe);
 		wait = wait_event_interruptible_timeout(vblank->queue,
 			drm_vblank_passed(drm_vblank_count(dev, pipe), req_seq) ||
 				      !READ_ONCE(vblank->enabled),
@@ -1905,7 +1904,7 @@ static void drm_handle_vblank_events(struct drm_device *dev, unsigned int pipe)
 			continue;
 
 		drm_dbg_core(dev, "vblank event on %llu, current %llu\n",
-			     (unsigned long long)e->sequence, (unsigned long long)seq);
+			     e->sequence, seq);
 
 		list_del(&e->base.link);
 		drm_vblank_put(dev, pipe);

@@ -3,7 +3,6 @@
  * Copyright © 2021 Intel Corporation
  */
 
-#include <inttypes.h>
 #include <kunit/test-bug.h>
 
 #include <linux/export.h>
@@ -393,7 +392,7 @@ void gpu_buddy_fini(struct gpu_buddy *mm)
 
 	size = mm->size;
 
-	for (i = 0; (unsigned int)i < mm->n_roots; ++i) {
+	for (i = 0; i < mm->n_roots; ++i) {
 		order = ilog2(size) - ilog2(mm->chunk_size);
 		start = gpu_buddy_block_offset(mm->roots[i]);
 		__force_merge(mm, start, start + size, order);
@@ -484,7 +483,7 @@ void gpu_buddy_reset_clear(struct gpu_buddy *mm, bool is_clear)
 	int i;
 
 	size = mm->size;
-	for (i = 0; (unsigned int)i < mm->n_roots; ++i) {
+	for (i = 0; i < mm->n_roots; ++i) {
 		order = ilog2(size) - ilog2(mm->chunk_size);
 		start = gpu_buddy_block_offset(mm->roots[i]);
 		__force_merge(mm, start, start + size, order);
@@ -496,7 +495,7 @@ void gpu_buddy_reset_clear(struct gpu_buddy *mm, bool is_clear)
 	src_tree = is_clear ? GPU_BUDDY_DIRTY_TREE : GPU_BUDDY_CLEAR_TREE;
 	dst_tree = is_clear ? GPU_BUDDY_CLEAR_TREE : GPU_BUDDY_DIRTY_TREE;
 
-	for (i = 0; (unsigned int)i <= mm->max_order; ++i) {
+	for (i = 0; i <= mm->max_order; ++i) {
 		struct rb_root *root = &mm->free_trees[src_tree][i];
 		struct gpu_buddy_block *block, *tmp;
 
@@ -605,7 +604,7 @@ __alloc_range_bias(struct gpu_buddy *mm,
 
 	end = end - 1;
 
-	for (i = 0; (unsigned int)i < mm->n_roots; ++i)
+	for (i = 0; i < mm->n_roots; ++i)
 		list_add_tail(&mm->roots[i]->tmp_link, &dfs);
 
 	do {
@@ -895,7 +894,7 @@ static int __gpu_buddy_alloc_range(struct gpu_buddy *mm,
 	LIST_HEAD(dfs);
 	int i;
 
-	for (i = 0; (unsigned int)i < mm->n_roots; ++i)
+	for (i = 0; i < mm->n_roots; ++i)
 		list_add_tail(&mm->roots[i]->tmp_link, &dfs);
 
 	return __alloc_range(mm, &dfs, start, size,
@@ -1284,7 +1283,7 @@ void gpu_buddy_block_print(struct gpu_buddy *mm,
 	u64 start = gpu_buddy_block_offset(block);
 	u64 size = gpu_buddy_block_size(mm, block);
 
-	pr_info("%#018" PRIx64 "-%#018" PRIx64 ": %" PRIu64 "\n", start, start + size, size);
+	pr_info("%#018llx-%#018llx: %llu\n", start, start + size, size);
 }
 EXPORT_SYMBOL(gpu_buddy_block_print);
 
@@ -1298,7 +1297,7 @@ void gpu_buddy_print(struct gpu_buddy *mm)
 {
 	int order;
 
-	pr_info("chunk_size: %" PRIu64 "KiB, total: %" PRIu64 "MiB, free: %" PRIu64 "MiB, clear_free: %" PRIu64 "MiB\n",
+	pr_info("chunk_size: %lluKiB, total: %lluMiB, free: %lluMiB, clear_free: %lluMiB\n",
 		mm->chunk_size >> 10, mm->size >> 20, mm->avail >> 20, mm->clear_avail >> 20);
 
 	for (order = mm->max_order; order >= 0; order--) {
@@ -1318,10 +1317,10 @@ void gpu_buddy_print(struct gpu_buddy *mm)
 
 		free = count * (mm->chunk_size << order);
 		if (free < SZ_1M)
-			pr_info("order-%2d free: %8" PRIu64 " KiB, blocks: %" PRIu64 "\n",
+			pr_info("order-%2d free: %8llu KiB, blocks: %llu\n",
 				order, free >> 10, count);
 		else
-			pr_info("order-%2d free: %8" PRIu64 " MiB, blocks: %" PRIu64 "\n",
+			pr_info("order-%2d free: %8llu MiB, blocks: %llu\n",
 				order, free >> 20, count);
 	}
 }

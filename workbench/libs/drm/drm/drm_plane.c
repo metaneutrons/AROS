@@ -20,7 +20,6 @@
  * OF THIS SOFTWARE.
  */
 
-#include <inttypes.h>
 #include <linux/export.h>
 #include <linux/slab.h>
 #include <linux/uaccess.h>
@@ -725,7 +724,7 @@ drm_plane_from_index(struct drm_device *dev, int idx)
 	struct drm_plane *plane;
 
 	drm_for_each_plane(plane, dev)
-		if ((unsigned int)idx == plane->index)
+		if (idx == plane->index)
 			return plane;
 
 	return NULL;
@@ -840,7 +839,7 @@ int drm_mode_getplane_res(struct drm_device *dev, void *data,
 			continue;
 
 		if (drm_lease_held(file_priv, plane->base.id)) {
-			if ((unsigned int)count < plane_resp->count_planes &&
+			if (count < plane_resp->count_planes &&
 			    put_user(plane->base.id, plane_ptr + count))
 				return -EFAULT;
 			count++;
@@ -964,7 +963,7 @@ static int __setplane_check(struct drm_plane *plane,
 	/* Check whether this plane supports the fb pixel format. */
 	if (!drm_plane_has_format(plane, fb->format->format, fb->modifier)) {
 		DRM_DEBUG_KMS("Invalid pixel format %p4cc, modifier 0x%llx\n",
-			      &fb->format->format, (unsigned long long)fb->modifier);
+			      &fb->format->format, fb->modifier);
 		return -EINVAL;
 	}
 
@@ -1735,7 +1734,7 @@ drm_create_scaling_filter_prop(struct drm_device *dev,
 	if (!prop)
 		return ERR_PTR(-ENOMEM);
 
-	for (i = 0; (size_t)i < ARRAY_SIZE(props); i++) {
+	for (i = 0; i < ARRAY_SIZE(props); i++) {
 		int ret;
 
 		if (!(BIT(props[i].type) & supported_filters))
