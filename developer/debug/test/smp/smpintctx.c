@@ -179,7 +179,7 @@ int main(void)
 
     server.is_Node.ln_Type = NT_INTERRUPT;
     server.is_Node.ln_Name = "smpintctx";
-    server.is_Code         = (VOID_FUNC)IntCtxServer;
+    server.is_Code         = AROS_INT_SERVER(IntCtxServer);
     server.is_Data         = &ic;
 
     bug("[smpintctx] start: sampling a VBlank server for %d ticks\n", RUN_TICKS);

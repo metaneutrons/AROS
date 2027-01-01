@@ -114,8 +114,33 @@ struct SoftIntList
           AROS_UFPA(VOID_FUNC, __ufi_code,    A5),         \
           AROS_UFPA(struct ExecBase *, __ufi_SysBase, A6))
 
+/* Interrupts use a legacy code slot. Check the AROS_INTP prototype
+ * before storing an entry. Call it only via the native AROS_INTC macros.
+ * Memory and input handlers have different calling conventions. */
+struct ExecBase;
+typedef ULONG (*AROS_IntServer)(APTR, ULONG, APTR, VOID_FUNC, struct ExecBase *);
+
+#if !defined(__cplusplus) && (defined(__clang__) || (defined(__GNUC__) && __GNUC__ >= 5) || (defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L))
+/* An old-style ULONG (*)() would match both associations. */
+#define AROS_INT_SERVER(n) \
+    ((void (*)(void))_Generic((n), AROS_IntServer: (n), ULONG (*)(int): (void)0))
+#else
+static inline VOID_FUNC AROS_INT_SERVER(AROS_IntServer server)
+{
+    return (void (*)(void))server;
+}
+#endif
+
+/* is_Code is a legacy, unprototyped storage slot. Only erase this
+ * slot when recovering the interrupt handler for the native ABI call. */
+#if !defined(__cplusplus) && (defined(__clang__) || (defined(__GNUC__) && __GNUC__ >= 5) || (defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L))
+#define __AROS_INT_ENTRY(n) _Generic((n), VOID_FUNC: (void (*)(void))(n), default: (n))
+#else
+#define __AROS_INT_ENTRY(n) (n)
+#endif
+
 #define AROS_INTC4(n, data, intmask, custom, code)         \
-        AROS_UFC5(ULONG, n,                                \
+        AROS_UFC5(ULONG, __AROS_INT_ENTRY(n),              \
                 AROS_UFCA(APTR,      data,    A1),         \
                 AROS_UFCA(ULONG,     intmask, D1),         \
                 AROS_UFCA(APTR,      custom,  A0),         \

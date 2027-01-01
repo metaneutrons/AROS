@@ -1024,7 +1024,7 @@ static BOOL CXGB_AdapterUp(struct CXGBBase *base)
     /* The handler is in place before the queue engine can raise anything */
     base->cxm_IRQHandler.is_Node.ln_Type = NT_INTERRUPT;
     base->cxm_IRQHandler.is_Node.ln_Name = "cxgb.device";
-    base->cxm_IRQHandler.is_Code = (VOID_FUNC)CXGB_IntHandlerF;
+    base->cxm_IRQHandler.is_Code = AROS_INT_SERVER(CXGB_IntHandlerF);
     base->cxm_IRQHandler.is_Data = base;
     base->cxm_Up = TRUE;
     cxgb_os_pci_enable(adap);
@@ -1454,7 +1454,7 @@ struct CXGBUnit *CXGB_CreateUnit(struct CXGBBase *base, ULONG port)
 
     unit->cxu_TXInt.is_Node.ln_Type = NT_INTERRUPT;
     unit->cxu_TXInt.is_Node.ln_Name = "cxgb tx";
-    unit->cxu_TXInt.is_Code = (VOID_FUNC)CXGB_TXIntF;
+    unit->cxu_TXInt.is_Code = AROS_INT_SERVER(CXGB_TXIntF);
     unit->cxu_TXInt.is_Data = unit;
 
     for (i = 0; i < REQUEST_QUEUE_COUNT; i++)

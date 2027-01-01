@@ -105,7 +105,7 @@ AROS_UFH3(static void, Enumerator,
 
     pdev = kzalloc(sizeof(struct pci_dev), GFP_KERNEL);
     if (!pdev)
-        return;
+        return 0;
 
     /* Claim the card before touching it - the attributes set below enable
        bus mastering, which must not happen on hardware another driver owns */
@@ -113,7 +113,7 @@ AROS_UFH3(static void, Enumerator,
     {
         D(bug("[drm] %s: display controller already owned\n", match->owner));
         kfree(pdev);
-        return;
+        return 0;
     }
 
     /* Filling out device properties */
@@ -158,7 +158,7 @@ AROS_UFH3(static void, Enumerator,
     drm_aros_cards[slot] = pdev;
     cs->cards[cs->count++] = pdev;
 
-    return;
+    return 0;
 
     AROS_USERFUNC_EXIT
 }

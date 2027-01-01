@@ -130,7 +130,10 @@ static ULONG KMS_Init(struct kms_base *KMSBase)
 	     */
 	    KMSBase->input_Int.is_Node.ln_Name = "Keymap switcher";
 	    KMSBase->input_Int.is_Node.ln_Pri  = 127;
-	    KMSBase->input_Int.is_Code = (void (*)())kms_InputHandler;
+	    {
+	        struct InputEvent *(*entry)(struct InputEvent *, struct kms_base *) = kms_InputHandler;
+	        KMSBase->input_Int.is_Code = (void (*)(void))entry;
+	    }
 	    KMSBase->input_Int.is_Data = KMSBase;
 
 	    ioreq->io_Command = IND_ADDHANDLER;

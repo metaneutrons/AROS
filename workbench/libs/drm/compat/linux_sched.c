@@ -697,7 +697,7 @@ void drm_compat_freezedump_start(void)
     if (drm_compat_freezedump_secs <= 0)
         return;
     if (!TaskResBase)
-        TaskResBase = OpenResource("task.resource");
+        TaskResBase = OpenResource((CONST_STRPTR)"task.resource");
     if (!TaskResBase)
     {
         bug("[freeze] task.resource not available: dump disabled\n");

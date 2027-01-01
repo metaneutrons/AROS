@@ -271,7 +271,7 @@ static struct TagItem * HIDDNVGfxCreateSyncTagsFromConnector(OOP_Class * cl, drm
         
         /* Name */
         STRPTR syncname = HIDDNVGfxAlloc(32);
-        sprintf(syncname, "NV:%dx%d@%d", mode->hdisplay, mode->vdisplay, mode->vrefresh);
+        sprintf((char *)syncname, "NV:%dx%d@%d", mode->hdisplay, mode->vdisplay, mode->vrefresh);
         
         sync[j].ti_Tag = aHidd_Sync_Description;   sync[j++].ti_Data = (IPTR)syncname;
         

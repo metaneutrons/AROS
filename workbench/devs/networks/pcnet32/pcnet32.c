@@ -62,18 +62,6 @@
 
 #define TIMER_RPROK 3599597124UL
 
-/* BYTE IO */
-extern volatile UBYTE readb(APTR base);
-extern volatile void writeb(UBYTE val, APTR base);
-
-/* WORD IO */
-extern volatile UWORD readw(APTR base);
-extern volatile void writew(UWORD val, APTR base);
-
-/* LONG IO */
-extern volatile ULONG readl(APTR base);
-extern volatile void writel(ULONG val, APTR base);
-
 static ULONG usec2tick(ULONG usec)
 {
     ULONG ret, timer_rpr = TIMER_RPROK;
@@ -110,12 +98,6 @@ static inline struct fe_priv *get_pcnpriv(struct net_device *dev)
 static inline UBYTE *get_hwbase(struct net_device *dev)
 {
     return (UBYTE*)dev->pcnu_BaseMem;
-}
-
-static inline void pci_push(UBYTE *base)
-{
-    /* force out pending posted writes */
-    readl(base);
 }
 
 #if 0

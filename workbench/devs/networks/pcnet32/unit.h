@@ -41,6 +41,13 @@
 #include "pcnet32.h"
 #include LC_LIBDEFS_FILE
 
+UBYTE readb(APTR base);
+void writeb(UBYTE val, APTR base);
+UWORD readw(APTR base);
+void writew(UWORD val, APTR base);
+ULONG readl(APTR base);
+void writel(ULONG val, APTR base);
+
 struct PCN32Unit *CreateUnit(LIBBASETYPEPTR, OOP_Object *);
 void DeleteUnit(struct PCN32Base *, struct PCN32Unit *);
 void FlushUnit(LIBBASETYPEPTR, struct PCN32Unit *, UBYTE, BYTE);

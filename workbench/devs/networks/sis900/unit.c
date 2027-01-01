@@ -307,8 +307,6 @@ static AROS_INTH1(SiS900_TX_IntF, struct SiS900Unit *,unit)
     BOOL proceed = FALSE; /* Fails by default */
 
 	unsigned int  entry;
-	unsigned int  index_cur_tx, index_dirty_tx;
-	unsigned int  count_dirty_tx;
 	
 D(bug("[%s]: SiS900_TX_IntF()\n", unit->sis900u_name));
 
@@ -385,12 +383,6 @@ D(bug("[%s]: SiS900_TX_IntF: packet %d  @ %x [type = %d] queued for transmission
 				LONGOUT(ioaddr + cr, TxENA | LONGIN(ioaddr + cr));
 
 				unit->cur_tx ++;
-				index_cur_tx = unit->cur_tx;
-				index_dirty_tx = unit->dirty_tx;
-
-				for (count_dirty_tx = 0; index_cur_tx != index_dirty_tx; index_dirty_tx++)
-					count_dirty_tx ++;
-
 D(bug("[%s]: SiS900_TX_IntF: Packet Queued.\n", unit->sis900u_name));
 			}
 	
@@ -910,23 +902,23 @@ D(bug("[%s]: CreateUnit: Rx Ring Buffer Descriptors @ %p [DMA @ %p]\n", unit->si
                 unit->sis900u_irqhandler.is_Node.ln_Type = NT_INTERRUPT;
                 unit->sis900u_irqhandler.is_Node.ln_Pri = 100;
                 unit->sis900u_irqhandler.is_Node.ln_Name = LIBBASE->sis900b_Device.dd_Library.lib_Node.ln_Name;
-                unit->sis900u_irqhandler.is_Code = (VOID_FUNC)SiS900_IntHandlerF;
+                unit->sis900u_irqhandler.is_Code = AROS_INT_SERVER(SiS900_IntHandlerF);
                 unit->sis900u_irqhandler.is_Data = unit;
 
                 unit->sis900u_touthandler.is_Node.ln_Type = NT_INTERRUPT;
                 unit->sis900u_touthandler.is_Node.ln_Pri = 100;
                 unit->sis900u_touthandler.is_Node.ln_Name = LIBBASE->sis900b_Device.dd_Library.lib_Node.ln_Name;
-                unit->sis900u_touthandler.is_Code = (VOID_FUNC)SiS900_TimeoutHandlerF;
+                unit->sis900u_touthandler.is_Code = AROS_INT_SERVER(SiS900_TimeoutHandlerF);
                 unit->sis900u_touthandler.is_Data = unit;
 
                 unit->sis900u_rx_int.is_Node.ln_Type = NT_INTERRUPT;
                 unit->sis900u_rx_int.is_Node.ln_Name = AROS_CHAR_BUFFER(unit->sis900u_name);
-                unit->sis900u_rx_int.is_Code = (VOID_FUNC)SiS900_RX_IntF;
+                unit->sis900u_rx_int.is_Code = AROS_INT_SERVER(SiS900_RX_IntF);
                 unit->sis900u_rx_int.is_Data = unit;
 
                 unit->sis900u_tx_int.is_Node.ln_Type = NT_INTERRUPT;
                 unit->sis900u_tx_int.is_Node.ln_Name = AROS_CHAR_BUFFER(unit->sis900u_name);
-                unit->sis900u_tx_int.is_Code = (VOID_FUNC)SiS900_TX_IntF;
+                unit->sis900u_tx_int.is_Code = AROS_INT_SERVER(SiS900_TX_IntF);
                 unit->sis900u_tx_int.is_Data = unit;
 
                 for (i=0; i < REQUEST_QUEUE_COUNT; i++)
