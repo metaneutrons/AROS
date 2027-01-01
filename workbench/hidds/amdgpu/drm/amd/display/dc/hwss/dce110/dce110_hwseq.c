@@ -23,6 +23,7 @@
  *
  */
 
+#include <inttypes.h>
 #include "dm_services.h"
 #include "dc.h"
 #include "dc_bios_types.h"
@@ -812,7 +813,7 @@ void dce110_edp_power_control(
 						current_ts,
 						ctx->dc->link_srv->dp_trace_get_edp_poweron_timestamp(link)), 1000000);
 		DC_LOG_HW_RESUME_S3(
-				"%s: transition: power_up=%d current_ts=%llu edp_poweroff=%llu edp_poweron=%llu time_since_edp_poweroff_ms=%llu time_since_edp_poweron_ms=%llu",
+				"%s: transition: power_up=%d current_ts=%llu edp_poweroff=%" PRIu64 " edp_poweron=%" PRIu64 " time_since_edp_poweroff_ms=%llu time_since_edp_poweron_ms=%llu",
 				__func__,
 				power_up,
 				current_ts,
@@ -895,7 +896,7 @@ void dce110_edp_power_control(
 		ctx->dc->link_srv->dp_trace_set_edp_power_timestamp(link, power_up);
 
 		DC_LOG_HW_RESUME_S3(
-				"%s: updated values: edp_poweroff=%llu edp_poweron=%llu\n",
+				"%s: updated values: edp_poweroff=%" PRIu64 " edp_poweron=%" PRIu64 "\n",
 				__func__,
 				ctx->dc->link_srv->dp_trace_get_edp_poweroff_timestamp(link),
 				ctx->dc->link_srv->dp_trace_get_edp_poweron_timestamp(link));

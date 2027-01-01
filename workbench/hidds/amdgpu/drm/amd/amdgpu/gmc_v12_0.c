@@ -20,6 +20,7 @@
  * OTHER DEALINGS IN THE SOFTWARE.
  *
  */
+#include <inttypes.h>
 #include <linux/firmware.h>
 #include <linux/pci.h>
 
@@ -158,7 +159,7 @@ static int gmc_v12_0_process_interrupt(struct amdgpu_device *adev,
 			amdgpu_vm_put_task_info(task_info);
 		}
 
-		dev_err(adev->dev, "  in page starting at address 0x%016llx from client %d\n",
+		dev_err(adev->dev, "  in page starting at address 0x%016" PRIx64 " from client %d\n",
 				addr, entry->client_id);
 
 		/* Only print L2 fault status if the status register could be read and

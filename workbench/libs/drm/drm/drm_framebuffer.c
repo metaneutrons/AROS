@@ -20,6 +20,7 @@
  * OF THIS SOFTWARE.
  */
 
+#include <inttypes.h>
 #include <linux/export.h>
 #include <linux/uaccess.h>
 

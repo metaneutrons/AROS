@@ -25,6 +25,7 @@
  * Authors: Christian König <christian.koenig@amd.com>
  */
 
+#include <inttypes.h>
 #include <linux/firmware.h>
 #include <linux/module.h>
 
@@ -622,7 +623,7 @@ static int amdgpu_vce_validate_bo(struct amdgpu_cs_parser *p,
 
 	r = amdgpu_cs_find_mapping(p, addr, &bo, &mapping);
 	if (r) {
-		DRM_ERROR("Can't find BO for addr 0x%010llx %d %d %d %d\n",
+		DRM_ERROR("Can't find BO for addr 0x%010" PRIx64 " %d %d %d %d\n",
 			  addr, lo, hi, size, index);
 		return r;
 	}
@@ -668,14 +669,14 @@ static int amdgpu_vce_cs_reloc(struct amdgpu_cs_parser *p, struct amdgpu_ib *ib,
 
 	r = amdgpu_cs_find_mapping(p, addr, &bo, &mapping);
 	if (r) {
-		DRM_ERROR("Can't find BO for addr 0x%010llx %d %d %d %d\n",
+		DRM_ERROR("Can't find BO for addr 0x%010" PRIx64 " %d %d %d %d\n",
 			  addr, lo, hi, size, index);
 		return r;
 	}
 
 	if ((addr + (uint64_t)size) >
 	    (mapping->last + 1) * AMDGPU_GPU_PAGE_SIZE) {
-		DRM_ERROR("BO too small for addr 0x%010llx %d %d\n",
+		DRM_ERROR("BO too small for addr 0x%010" PRIx64 " %d %d\n",
 			  addr, lo, hi);
 		return -EINVAL;
 	}

@@ -21,6 +21,7 @@
  *
  */
 
+#include <inttypes.h>
 #include <linux/delay.h>
 #include <linux/gfp.h>
 #include <linux/kernel.h>
@@ -95,7 +96,7 @@ static int smu8_send_msg_to_smc_with_parameter(struct pp_hwmgr *hwmgr,
 
 	elapsed_us = ktime_us_delta(ktime_get(), t_start);
 
-	WARN(result, "%s(0x%04x, %#x) timed out after %lld us\n",
+	WARN(result, "%s(0x%04x, %#x) timed out after %" PRId64 " us\n",
 			__func__, msg, parameter, elapsed_us);
 
 	return result;

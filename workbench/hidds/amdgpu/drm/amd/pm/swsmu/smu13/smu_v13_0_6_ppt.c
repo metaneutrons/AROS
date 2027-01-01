@@ -23,6 +23,7 @@
 
 #define SWSMU_CODE_LAYER_L2
 
+#include <inttypes.h>
 #include <linux/firmware.h>
 #include "amdgpu.h"
 #include "amdgpu_smu.h"
@@ -3361,7 +3362,7 @@ static int mca_bank_read_reg(struct amdgpu_device *adev, enum amdgpu_mca_error_t
 
 	*val = (uint64_t)data[1] << 32 | data[0];
 
-	dev_dbg(adev->dev, "mca read bank reg: type:%s, index: %d, reg_idx: %d, val: 0x%016llx\n",
+	dev_dbg(adev->dev, "mca read bank reg: type:%s, index: %d, reg_idx: %d, val: 0x%016" PRIx64 "\n",
 		type == AMDGPU_MCA_ERROR_TYPE_UE ? "UE" : "CE", idx, reg_idx, *val);
 
 	return 0;
@@ -3815,7 +3816,7 @@ static int aca_bank_read_reg(struct amdgpu_device *adev, enum aca_smu_type type,
 
 	*val = (u64)data[1] << 32 | data[0];
 
-	dev_dbg(adev->dev, "mca read bank reg: type:%s, index: %d, reg_idx: %d, val: 0x%016llx\n",
+	dev_dbg(adev->dev, "mca read bank reg: type:%s, index: %d, reg_idx: %d, val: 0x%016" PRIx64 "\n",
 		type == ACA_SMU_TYPE_UE ? "UE" : "CE", idx, reg_idx, *val);
 
 	return 0;

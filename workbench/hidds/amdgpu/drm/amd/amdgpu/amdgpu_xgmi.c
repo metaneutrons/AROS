@@ -21,6 +21,7 @@
  *
  *
  */
+#include <inttypes.h>
 #include <linux/list.h>
 #include "amdgpu.h"
 #include "amdgpu_xgmi.h"
@@ -405,7 +406,7 @@ static ssize_t amdgpu_xgmi_show_attrs(struct kobject *kobj,
 		kobj, struct amdgpu_hive_info, kobj);
 
 	if (attr == &amdgpu_xgmi_hive_id)
-		return snprintf(buf, PAGE_SIZE, "%llu\n", hive->hive_id);
+		return snprintf(buf, PAGE_SIZE, "%" PRIu64 "\n", hive->hive_id);
 
 	return 0;
 }
@@ -439,7 +440,7 @@ static ssize_t amdgpu_xgmi_show_device_id(struct device *dev,
 	struct drm_device *ddev = dev_get_drvdata(dev);
 	struct amdgpu_device *adev = drm_to_adev(ddev);
 
-	return sysfs_emit(buf, "%llu\n", adev->gmc.xgmi.node_id);
+	return sysfs_emit(buf, "%" PRIu64 "\n", adev->gmc.xgmi.node_id);
 
 }
 
@@ -801,7 +802,7 @@ int amdgpu_xgmi_set_pstate(struct amdgpu_device *adev, int pstate)
 	ret = amdgpu_dpm_set_xgmi_pstate(request_adev, pstate);
 	if (ret) {
 		dev_err(request_adev->dev,
-			"XGMI: Set pstate failure on device %llx, hive %llx, ret %d",
+			"XGMI: Set pstate failure on device %" PRIx64 ", hive %" PRIx64 ", ret %d",
 			request_adev->gmc.xgmi.node_id,
 			request_adev->gmc.xgmi.hive_id, ret);
 		goto out;
@@ -833,7 +834,7 @@ int amdgpu_xgmi_update_topology(struct amdgpu_hive_info *hive, struct amdgpu_dev
 					 &adev->psp.xgmi_context.top_info);
 	if (ret)
 		dev_err(adev->dev,
-			"XGMI: Set topology failure on device %llx, hive %llx, ret %d",
+			"XGMI: Set topology failure on device %" PRIx64 ", hive %" PRIx64 ", ret %d",
 			adev->gmc.xgmi.node_id,
 			adev->gmc.xgmi.hive_id, ret);
 
@@ -1022,7 +1023,7 @@ int amdgpu_xgmi_add_device(struct amdgpu_device *adev)
 	if (!hive) {
 		ret = -EINVAL;
 		dev_err(adev->dev,
-			"XGMI: node 0x%llx, can not match hive 0x%llx in the hive list.\n",
+			"XGMI: node 0x%" PRIx64 ", can not match hive 0x%" PRIx64 " in the hive list.\n",
 			adev->gmc.xgmi.node_id, adev->gmc.xgmi.hive_id);
 		goto exit;
 	}
@@ -1059,7 +1060,7 @@ int amdgpu_xgmi_add_device(struct amdgpu_device *adev)
 						&adev->psp.xgmi_context.top_info, false);
 			if (ret) {
 				dev_err(adev->dev,
-					"XGMI: Get topology failure on device %llx, hive %llx, ret %d",
+					"XGMI: Get topology failure on device %" PRIx64 ", hive %" PRIx64 ", ret %d",
 					adev->gmc.xgmi.node_id,
 					adev->gmc.xgmi.hive_id, ret);
 				/* To do: continue with some node failed or disable the whole hive*/
@@ -1077,7 +1078,7 @@ int amdgpu_xgmi_add_device(struct amdgpu_device *adev)
 					&tmp_adev->psp.xgmi_context.top_info, false);
 				if (ret) {
 					dev_err(tmp_adev->dev,
-						"XGMI: Get topology failure on device %llx, hive %llx, ret %d",
+						"XGMI: Get topology failure on device %" PRIx64 ", hive %" PRIx64 ", ret %d",
 						tmp_adev->gmc.xgmi.node_id,
 						tmp_adev->gmc.xgmi.hive_id, ret);
 					/* To do : continue with some node failed or disable the whole hive */
@@ -1100,7 +1101,7 @@ int amdgpu_xgmi_add_device(struct amdgpu_device *adev)
 						&tmp_adev->psp.xgmi_context.top_info, true);
 				if (ret) {
 					dev_err(tmp_adev->dev,
-						"XGMI: Get topology for extended data failure on device %llx, hive %llx, ret %d",
+						"XGMI: Get topology for extended data failure on device %" PRIx64 ", hive %" PRIx64 ", ret %d",
 						tmp_adev->gmc.xgmi.node_id,
 						tmp_adev->gmc.xgmi.hive_id, ret);
 					goto exit_unlock;
@@ -1123,11 +1124,11 @@ exit_unlock:
 exit:
 	if (!ret) {
 		adev->hive = hive;
-		dev_info(adev->dev, "XGMI: Add node %d, hive 0x%llx.\n",
+		dev_info(adev->dev, "XGMI: Add node %d, hive 0x%" PRIx64 ".\n",
 			 adev->gmc.xgmi.physical_node_id, adev->gmc.xgmi.hive_id);
 	} else {
 		amdgpu_put_xgmi_hive(hive);
-		dev_err(adev->dev, "XGMI: Failed to add node %d, hive 0x%llx ret: %d\n",
+		dev_err(adev->dev, "XGMI: Failed to add node %d, hive 0x%" PRIx64 " ret: %d\n",
 			adev->gmc.xgmi.physical_node_id, adev->gmc.xgmi.hive_id,
 			ret);
 	}

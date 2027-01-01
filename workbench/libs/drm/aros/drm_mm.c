@@ -12,6 +12,7 @@
     (hole_size, hole_stack, node_list, the head node sentinel) are kept.
 */
 
+#include <inttypes.h>
 #include <linux/kernel.h>
 #include <linux/slab.h>
 #include <linux/list.h>
@@ -227,20 +228,20 @@ void drm_mm_print(const struct drm_mm *mm, struct drm_printer *p)
     u64 total_used = 0, total_free = 0;
 
     if (mm->head_node.hole_size) {
-        drm_printf(p, "%#018llx-%#018llx: %llu: free\n",
+        drm_printf(p, "%#018" PRIx64 "-%#018" PRIx64 ": %" PRIu64 ": free\n",
                    hole_start_of(&mm->head_node), hole_end_of(&mm->head_node), mm->head_node.hole_size);
         total_free += mm->head_node.hole_size;
     }
     drm_mm_for_each_node(entry, mm) {
-        drm_printf(p, "%#018llx-%#018llx: %llu: used\n", entry->start, entry->start + entry->size, entry->size);
+        drm_printf(p, "%#018" PRIx64 "-%#018" PRIx64 ": %" PRIu64 ": used\n", entry->start, entry->start + entry->size, entry->size);
         total_used += entry->size;
         if (entry->hole_size) {
-            drm_printf(p, "%#018llx-%#018llx: %llu: free\n",
+            drm_printf(p, "%#018" PRIx64 "-%#018" PRIx64 ": %" PRIu64 ": free\n",
                        hole_start_of(entry), hole_end_of(entry), entry->hole_size);
             total_free += entry->hole_size;
         }
     }
-    drm_printf(p, "total: %llu, used %llu free %llu\n", total_used + total_free, total_used, total_free);
+    drm_printf(p, "total: %" PRIu64 ", used %" PRIu64 " free %" PRIu64 "\n", total_used + total_free, total_used, total_free);
 }
 
 /* the eviction roaster is not used by either range manager here */

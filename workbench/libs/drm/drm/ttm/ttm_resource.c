@@ -22,6 +22,7 @@
  * Authors: Christian König
  */
 
+#include <inttypes.h>
 #include <linux/debugfs.h>
 #include <linux/export.h>
 #include <linux/io-mapping.h>

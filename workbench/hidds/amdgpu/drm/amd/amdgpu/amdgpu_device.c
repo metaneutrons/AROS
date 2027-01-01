@@ -26,6 +26,7 @@
  *          Jerome Glisse
  */
 
+#include <inttypes.h>
 #include <linux/aperture.h>
 #include <linux/power_supply.h>
 #include <linux/kthread.h>
@@ -225,7 +226,7 @@ static ssize_t amdgpu_device_get_pcie_replay_count(struct device *dev,
 	struct amdgpu_device *adev = drm_to_adev(ddev);
 	uint64_t cnt = amdgpu_asic_get_pcie_replay_count(adev);
 
-	return sysfs_emit(buf, "%llu\n", cnt);
+	return sysfs_emit(buf, "%" PRIu64 "\n", cnt);
 }
 
 static DEVICE_ATTR(pcie_replay_count, 0444,
@@ -763,6 +764,7 @@ uint8_t amdgpu_mm_rreg8(struct amdgpu_device *adev, uint32_t offset)
 	if (offset < adev->rmmio_size)
 		return (readb(adev->rmmio + offset));
 	BUG();
+	return 0;
 }
 
 
@@ -1290,7 +1292,7 @@ static uint32_t amdgpu_invalid_rreg(struct amdgpu_device *adev, uint32_t reg)
 
 static uint32_t amdgpu_invalid_rreg_ext(struct amdgpu_device *adev, uint64_t reg)
 {
-	dev_err(adev->dev, "Invalid callback to read register 0x%llX\n", reg);
+	dev_err(adev->dev, "Invalid callback to read register 0x%" PRIX64 "\n", reg);
 	BUG();
 	return 0;
 }
@@ -1316,7 +1318,7 @@ static void amdgpu_invalid_wreg(struct amdgpu_device *adev, uint32_t reg, uint32
 static void amdgpu_invalid_wreg_ext(struct amdgpu_device *adev, uint64_t reg, uint32_t v)
 {
 	dev_err(adev->dev,
-		"Invalid callback to write register 0x%llX with 0x%08X\n", reg,
+		"Invalid callback to write register 0x%" PRIX64 " with 0x%08X\n", reg,
 		v);
 	BUG();
 }
@@ -1341,7 +1343,7 @@ static uint64_t amdgpu_invalid_rreg64(struct amdgpu_device *adev, uint32_t reg)
 
 static uint64_t amdgpu_invalid_rreg64_ext(struct amdgpu_device *adev, uint64_t reg)
 {
-	dev_err(adev->dev, "Invalid callback to read register 0x%llX\n", reg);
+	dev_err(adev->dev, "Invalid callback to read register 0x%" PRIX64 "\n", reg);
 	BUG();
 	return 0;
 }
@@ -1359,7 +1361,7 @@ static uint64_t amdgpu_invalid_rreg64_ext(struct amdgpu_device *adev, uint64_t r
 static void amdgpu_invalid_wreg64(struct amdgpu_device *adev, uint32_t reg, uint64_t v)
 {
 	dev_err(adev->dev,
-		"Invalid callback to write 64 bit register 0x%04X with 0x%08llX\n",
+		"Invalid callback to write 64 bit register 0x%04X with 0x%08" PRIX64 "\n",
 		reg, v);
 	BUG();
 }
@@ -1367,7 +1369,7 @@ static void amdgpu_invalid_wreg64(struct amdgpu_device *adev, uint32_t reg, uint
 static void amdgpu_invalid_wreg64_ext(struct amdgpu_device *adev, uint64_t reg, uint64_t v)
 {
 	dev_err(adev->dev,
-		"Invalid callback to write 64 bit register 0x%llX with 0x%08llX\n",
+		"Invalid callback to write 64 bit register 0x%" PRIX64 " with 0x%08" PRIX64 "\n",
 		reg, v);
 	BUG();
 }
@@ -7710,7 +7712,7 @@ void amdgpu_device_set_uid(struct amdgpu_uid *uid_info,
 	if (uid_info->uid[type][inst] != 0) {
 		dev_warn_once(
 			uid_info->adev->dev,
-			"Overwriting existing UID %llu for type %d instance %d\n",
+			"Overwriting existing UID %" PRIu64 " for type %d instance %d\n",
 			uid_info->uid[type][inst], type, inst);
 	}
 
