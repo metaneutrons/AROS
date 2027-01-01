@@ -4,6 +4,7 @@
 
 #define MUIMASTER_YES_INLINE_STDARG
 
+#include <aros/text.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -196,12 +197,14 @@ extern struct Library *MUIMasterBase;
  */
 STATIC STRPTR StrDupPooled(APTR pool, CONST_STRPTR str)
 {
-    char *newstr;
+    STRPTR newstr;
+    size_t size;
     if (!str)
         return NULL;
-    newstr = AllocPooled(pool, strlen(str) + 1);
+    size = strlen(AROS_CSTR(str)) + 1;
+    newstr = AllocPooled(pool, size);
     if (newstr)
-        strcpy(newstr, str);
+        CopyMem(str, newstr, size);
     return newstr;
 }
 
@@ -218,7 +221,7 @@ static void Bitmap_Function(struct Hook *hook, Object *obj, APTR msg)
     STRPTR name = NULL;
 
     get(data->bitmap_string, MUIA_String_Contents, &name);
-    if (name && strlen(name) > 0)
+    if (name && strlen(AROS_CSTR(name)) > 0)
     {
         snprintf(buf, 255, "5:%s", name);
         set(data->bitmap_image, MUIA_Imagedisplay_Spec, (IPTR) buf);
@@ -241,9 +244,9 @@ static void AppMessage_Function(struct Hook *hook, Object *obj, void **msg)
 
     wbarg = &appmsg->am_ArgList[0];
     buf[0] = '5', buf[1] = ':';
-    if (NameFromLock(wbarg->wa_Lock, buf + 2, 253))
+    if (NameFromLock(wbarg->wa_Lock, AROS_STRPTR_BUFFER(buf + 2), 253))
     {
-        if (AddPart(buf + 2, wbarg->wa_Name, 253))
+        if (AddPart(AROS_STRPTR_BUFFER(buf + 2), AROS_STRPTR_BUFFER(wbarg->wa_Name), 253))
         {
             set(data->bitmap_image, MUIA_Imagedisplay_Spec, (IPTR)buf);
             set(data->bitmap_string, MUIA_String_Contents, (IPTR)buf + 2);
@@ -391,7 +394,7 @@ static void Imageadjust_External_Display(struct Hook *h, char **strings,
             buf[len - 6] = 0;
 
         /* the image set (and size) the image belongs to */
-        strings[1] = entry->reldir ? entry->reldir : (STRPTR) "";
+        strings[1] = entry->reldir ? AROS_CHAR_BUFFER(entry->reldir) : "";
     }
 }
 
@@ -459,7 +462,7 @@ static int AddDirectory(Object *list, STRPTR dir, CONST_STRPTR root)
     struct ExAllControl *eac;
     struct ExAllData *ead, *EAData;
     LONG more;
-    int dir_len = strlen(dir);
+    int dir_len = strlen(AROS_CSTR(dir));
     if (!lock)
         return 0;
 
@@ -495,7 +498,7 @@ static int AddDirectory(Object *list, STRPTR dir, CONST_STRPTR root)
         ead = EAData;
         do
         {
-            size_t namelen = strlen(ead->ed_Name);
+            size_t namelen = strlen(AROS_CSTR(ead->ed_Name));
             int len = dir_len + namelen + 10;
             char *buf;
 
@@ -519,8 +522,8 @@ static int AddDirectory(Object *list, STRPTR dir, CONST_STRPTR root)
                 else
                     is_directory = 0;
 
-                strcpy(buf, dir);
-                AddPart(buf, ead->ed_Name, len);
+                strlcpy(buf, AROS_CSTR(dir), len);
+                AddPart(AROS_STRPTR_BUFFER(buf), ead->ed_Name, len);
 
                 /* As in MUI, only files named as external images are
                    offered: .mbr, .mb0, .mf0, .mim, .mi1 and .image. That
@@ -536,10 +539,10 @@ static int AddDirectory(Object *list, STRPTR dir, CONST_STRPTR root)
                     //bug("AddDirectory: adding image %s\n", buf);
 
 
-                    ele.reldir = dir + strlen(root);
-                    ele.dirlen = strlen(ele.reldir);
+                    ele.reldir = dir + strlen(AROS_CSTR(root));
+                    ele.dirlen = strlen(AROS_CSTR(ele.reldir));
                     ele.filename = ead->ed_Name;
-                    ele.namelen = strlen(ele.filename);
+                    ele.namelen = strlen(AROS_CSTR(ele.filename));
                     ele.type = ead->ed_Type;
 
                     if (!is_directory)
@@ -550,7 +553,7 @@ static int AddDirectory(Object *list, STRPTR dir, CONST_STRPTR root)
                 }
                 if (num != -1 && is_directory)
                 {
-                    AddDirectory(list, buf, root);
+                    AddDirectory(list, AROS_STRPTR_BUFFER(buf), root);
                 }
                 FreeVec(buf);
             }
@@ -585,7 +588,7 @@ static int AddThemeImages(Object *list)
     ULONG count, i;
     struct FileInfoBlock *fib;
 
-    count = zune_themeimage_sizes(THEMEIMAGE_SETS_DIR, 0, sizes,
+    count = zune_themeimage_sizes(AROS_CONST_STRPTR(THEMEIMAGE_SETS_DIR), 0, sizes,
         THEMEIMAGE_MAXSIZES);
     if (!count)
         return 0;
@@ -620,7 +623,7 @@ static int AddThemeImages(Object *list)
                     || !zune_themeimage_is_image(fib->fib_FileName))
                     continue;
 
-                strlcpy(name, fib->fib_FileName, sizeof(name));
+                strlcpy(name, AROS_CSTR(fib->fib_FileName), sizeof(name));
                 if ((ext = strrchr(name, '.')) != NULL)
                     *ext = 0;
 
@@ -631,7 +634,7 @@ static int AddThemeImages(Object *list)
                     entry = NULL;
                     DoMethod(list, MUIM_List_GetEntry, j, (IPTR) & entry);
                     if (entry && entry->reldir && entry->filename
-                        && !strcmp(entry->reldir, themedir)
+                        && !strcmp(AROS_CSTR(entry->reldir), themedir)
                         && !Stricmp(entry->filename, name))
                     {
                         known = TRUE;
@@ -643,7 +646,7 @@ static int AddThemeImages(Object *list)
 
                 ele.reldir = (STRPTR) themedir;
                 ele.dirlen = strlen(themedir);
-                ele.filename = name;
+                ele.filename = AROS_STRPTR_BUFFER(name);
                 ele.namelen = strlen(name);
                 ele.type = fib->fib_DirEntryType;
                 DoMethod(list, MUIM_List_InsertSingle, (IPTR) & ele,
@@ -749,11 +752,11 @@ STATIC VOID Imageadjust_SetImagespec(Object *obj,
                     if (dirlen > 0 && s[2 + dirlen - 1] == '/')
                         dirlen--;
                     if (dirlen == (LONG) entry->dirlen
-                        && !strncmp(entry->reldir, s + 2, dirlen))
+                        && !strncmp(AROS_CSTR(entry->reldir), s + 2, dirlen))
                     {
                         //bug("entry->filename = %s, file = %s\n",
                         //entry->filename, file);
-                        if (!strcmp(entry->filename, file))
+                        if (!strcmp(AROS_CSTR(entry->filename), AROS_CSTR(file)))
                         {
                             set(data->external_list, MUIA_List_Active, i);
                             break;
@@ -784,7 +787,7 @@ STATIC VOID Imageadjust_SetImagespec(Object *obj,
     case '8':
         {
             struct MUI_ImageSpec_intern spec;
-            if (zune_gradient_string_to_intern(s + 2, &spec))
+            if (zune_gradient_string_to_intern(AROS_CONST_STRPTR(s + 2), &spec))
             {
                 struct MUI_RGBcolor col;
                 col.red = spec.u.gradient.start_rgb[0] * 0x01010101;
@@ -832,35 +835,35 @@ IPTR Imageadjust__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     struct TagItem *tags;
     
     static const char *labels_all[7];
-    labels_all[0] = _(MSG_IMAGEADJUST_PATTERN);
-    labels_all[1] = _(MSG_IMAGEADJUST_VECTOR);
-    labels_all[2] = _(MSG_IMAGEADJUST_COLOR);
-    labels_all[3] = _(MSG_IMAGEADJUST_EXTERNAL);
-    labels_all[4] = _(MSG_IMAGEADJUST_BITMAP);
-    labels_all[5] = _(MSG_IMAGEADJUST_GRADIENT);
+    labels_all[0] = AROS_CSTR(_(MSG_IMAGEADJUST_PATTERN));
+    labels_all[1] = AROS_CSTR(_(MSG_IMAGEADJUST_VECTOR));
+    labels_all[2] = AROS_CSTR(_(MSG_IMAGEADJUST_COLOR));
+    labels_all[3] = AROS_CSTR(_(MSG_IMAGEADJUST_EXTERNAL));
+    labels_all[4] = AROS_CSTR(_(MSG_IMAGEADJUST_BITMAP));
+    labels_all[5] = AROS_CSTR(_(MSG_IMAGEADJUST_GRADIENT));
     labels_all[6] = NULL;
 
     static const char *labels_image[5];
-    labels_image[0] = _(MSG_IMAGEADJUST_PATTERN);
-    labels_image[1] = _(MSG_IMAGEADJUST_VECTOR);
-    labels_image[2] = _(MSG_IMAGEADJUST_COLOR);
-    labels_image[3] = _(MSG_IMAGEADJUST_EXTERNAL);
+    labels_image[0] = AROS_CSTR(_(MSG_IMAGEADJUST_PATTERN));
+    labels_image[1] = AROS_CSTR(_(MSG_IMAGEADJUST_VECTOR));
+    labels_image[2] = AROS_CSTR(_(MSG_IMAGEADJUST_COLOR));
+    labels_image[3] = AROS_CSTR(_(MSG_IMAGEADJUST_EXTERNAL));
     labels_image[4] = NULL;
 
     static const char *labels_bg[5];
-    labels_bg[0] = _(MSG_IMAGEADJUST_PATTERN);
-    labels_bg[1] = _(MSG_IMAGEADJUST_COLOR);
-    labels_bg[2] = _(MSG_IMAGEADJUST_BITMAP);
-    labels_bg[3] = _(MSG_IMAGEADJUST_GRADIENT);
+    labels_bg[0] = AROS_CSTR(_(MSG_IMAGEADJUST_PATTERN));
+    labels_bg[1] = AROS_CSTR(_(MSG_IMAGEADJUST_COLOR));
+    labels_bg[2] = AROS_CSTR(_(MSG_IMAGEADJUST_BITMAP));
+    labels_bg[3] = AROS_CSTR(_(MSG_IMAGEADJUST_GRADIENT));
     labels_bg[4] = NULL;
 
     static const char *labels_color[2];
-    labels_color[0] = _(MSG_IMAGEADJUST_COLOR);
+    labels_color[0] = AROS_CSTR(_(MSG_IMAGEADJUST_COLOR));
     labels_color[1] = NULL;
 
     static const char *gradient_type_entries[3];
-    gradient_type_entries[0] = _(MSG_IMAGEADJUST_SCALED);
-    gradient_type_entries[1] = _(MSG_IMAGEADJUST_TILED);
+    gradient_type_entries[0] = AROS_CSTR(_(MSG_IMAGEADJUST_SCALED));
+    gradient_type_entries[1] = AROS_CSTR(_(MSG_IMAGEADJUST_TILED));
     gradient_type_entries[2] = NULL;
 
     Object *pattern_group = NULL;
@@ -1352,7 +1355,7 @@ IPTR Imageadjust__OM_GET(struct IClass *cl, Object *obj,
                         {
                             LONG len;
                             D(bug("imageadjust: penspec = %s\n", penspec));
-                            len = strlen((STRPTR) penspec) + 3;
+                            len = strlen((const char *) penspec) + 3;
                             if ((data->imagespec = AllocVec(len, 0)))
                                 snprintf(data->imagespec, len, "2:%s",
                                     penspec->buf);
@@ -1371,8 +1374,8 @@ IPTR Imageadjust__OM_GET(struct IClass *cl, Object *obj,
                         {
                             LONG len;
                             len =
-                                2 + strlen(entry->reldir) + 1 +
-                                strlen(entry->filename) + 1;
+                                2 + strlen(AROS_CSTR(entry->reldir)) + 1 +
+                                strlen(AROS_CSTR(entry->filename)) + 1;
                             if ((data->imagespec = AllocVec(len, 0)))
                             {
                                 snprintf(data->imagespec, len, "3:%s%s%s",
@@ -1403,7 +1406,7 @@ IPTR Imageadjust__OM_GET(struct IClass *cl, Object *obj,
                     break;
 
                 case 5:            /* Gradient */
-                    data->imagespec = StrDup(data->gradient_imagespec);
+                    data->imagespec = AROS_CHAR_BUFFER(StrDup(AROS_CONST_STRPTR(data->gradient_imagespec)));
                     break;
                 }
             }
@@ -1436,12 +1439,12 @@ IPTR Imageadjust__MUIM_Imageadjust_ReadExternal(struct IClass *cl,
     AddThemeImages(data->external_list);
 #endif
     /* the image sets, named relative to their directory as in MUI */
-    AddDirectory(data->external_list, IMSPEC_EXTERNAL_PREFIX,
-        IMSPEC_EXTERNAL_PREFIX);
+    static UBYTE imageRoot[] = IMSPEC_EXTERNAL_PREFIX;
+    AddDirectory(data->external_list, imageRoot, imageRoot);
 #ifdef __AROS__
     /* every theme is an image set as well */
-    AddDirectory(data->external_list, THEMEIMAGE_SETS_PREFIX,
-        THEMEIMAGE_SETS_PREFIX);
+    static UBYTE themeRoot[] = THEMEIMAGE_SETS_PREFIX;
+    AddDirectory(data->external_list, themeRoot, themeRoot);
 #endif
     set(data->external_list, MUIA_List_Quiet, FALSE);
     return 0;
@@ -1505,8 +1508,8 @@ BOOPSI_DISPATCHER_END
 
 const struct __MUIBuiltinClass _MUI_Imageadjust_desc =
 {
-    MUIC_Imageadjust,
-    MUIC_Register,
+    AROS_CONST_STRPTR(MUIC_Imageadjust),
+    AROS_CONST_STRPTR(MUIC_Register),
     sizeof(struct Imageadjust_DATA),
     (void *)Imageadjust_Dispatcher
 };

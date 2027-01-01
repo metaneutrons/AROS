@@ -3,6 +3,7 @@
 
 */
 
+#include <aros/text.h>
 #include <ctype.h>
 #include <string.h>
 #include <stdlib.h>
@@ -252,7 +253,7 @@ char *allocPath(const char *str)
     s = NULL;
     s0 = str;
 
-    s1 = PathPart(str);
+    s1 = AROS_CSTR(PathPart(str));
     if (s1)
     {
         for (l = 0; s0 != s1; s0++, l++);
@@ -425,7 +426,7 @@ struct NewImage *GetImageFromFile(char *name, struct Screen *scr)
                     depth = (ULONG) GetBitMapAttr(scr->RastPort.BitMap, BMA_DEPTH);
 
                     if (depth < 15)
-                        ni->o = LoadDTPicture(name, scr, FALSE, FALSE);
+                        ni->o = LoadDTPicture(AROS_CONST_STRPTR(name), scr, FALSE, FALSE);
                     if (ni->o != NULL)
                     {
                         GetDTAttrs(ni->o, PDTA_DestBitMap,
@@ -460,7 +461,7 @@ BOOL ReadPropConfig(struct dt_node * data, struct Screen * scr)
     {
         do
         {
-            line = FGets(file, buffer, 256);
+            line = AROS_CHAR_BUFFER(FGets(file, AROS_STRPTR_BUFFER(buffer), 256));
             if (line)
             {
                 if ((v = strstr(line, "ContainerTop ")) == line)
@@ -545,7 +546,7 @@ BOOL ReadPropConfig(struct dt_node * data, struct Screen * scr)
         while (line);
         Close(file);
     }
-    STRPTR path = allocPath(data->filename);
+    STRPTR path = AROS_STRPTR_BUFFER(allocPath(data->filename));
     if (path)
     {
         BPTR lock = Lock(path, ACCESS_READ);
@@ -568,7 +569,7 @@ BOOL ReadPropConfig(struct dt_node * data, struct Screen * scr)
             UnLock(lock);
 
         }
-        freeString(path);
+        freeString(AROS_CHAR_BUFFER(path));
     }
 
     if (data->img_horizontalcontainer && data->img_horizontalknob
@@ -607,7 +608,7 @@ BOOL ReadFrameConfig(CONST_STRPTR filename, struct dt_frame_image *fi,
     {
         do
         {
-            line = FGets(file, buffer, 256);
+            line = AROS_CHAR_BUFFER(FGets(file, AROS_STRPTR_BUFFER(buffer), 256));
             if (line)
             {
                 if ((v = strstr(line, "TileLeft ")) == line)
@@ -652,7 +653,7 @@ BOOL ReadFrameConfig(CONST_STRPTR filename, struct dt_frame_image *fi,
         Close(file);
     }
 
-    STRPTR path = allocPath(filename);
+    STRPTR path = AROS_STRPTR_BUFFER(allocPath(AROS_CSTR(filename)));
     if (path)
     {
         BPTR lock = Lock(path, ACCESS_READ);
@@ -666,7 +667,7 @@ BOOL ReadFrameConfig(CONST_STRPTR filename, struct dt_frame_image *fi,
             UnLock(lock);
 
         }
-        freeString(path);
+        freeString(AROS_CHAR_BUFFER(path));
     }
     if (fi->img_up && fi->img_down)
         return TRUE;
@@ -744,7 +745,7 @@ struct dt_node *dt_load_picture(CONST_STRPTR filename, struct Screen *scr)
         (struct dt_node *)AllocVec(sizeof(struct dt_node), MEMF_CLEAR)))
     {
 
-        if ((node->filename = StrDup(filename)))
+        if ((node->filename = AROS_CHAR_BUFFER(StrDup(filename))))
         {
             /* create the datatypes object */
             D(bug("[Zune:DTC] %s: loading %s\n", __func__, filename));

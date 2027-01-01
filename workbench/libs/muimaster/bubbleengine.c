@@ -1,10 +1,11 @@
 /*
     Copyright (C) 1999, David Le Corfec.
-    Copyright (C) 2002, The AROS Development Team.
+    Copyright (C) 2002-2026, The AROS Development Team.
     All rights reserved.
 
 */
 
+#include <aros/text.h>
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
@@ -203,7 +204,7 @@ APTR zune_bubble_create(Object *obj, LONG x, LONG y, char *text,
 
     if (!text)
     {
-        text = (STRPTR) DoMethod(obj, MUIM_CreateShortHelp, x, y);
+        text = (char *) DoMethod(obj, MUIM_CreateShortHelp, x, y);
         bubble->flags |= BUBBLEF_CREATESHORTHELP_CALLED;
     }
 
@@ -213,7 +214,7 @@ APTR zune_bubble_create(Object *obj, LONG x, LONG y, char *text,
         return NULL;
     }
 
-    bubble->text = text;
+    bubble->text = AROS_STRPTR_BUFFER(text);
 
     bubble->ztext = zune_text_new(NULL, bubble->text, ZTEXT_ARG_NONE, 0);
     if (!bubble->ztext)

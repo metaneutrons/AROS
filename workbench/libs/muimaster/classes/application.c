@@ -5,6 +5,10 @@
 
 */
 
+#include <aros/text.h>
+static unsigned char defaultDescription[] = "?";
+static unsigned char defaultVersion[] = "Unnamed 0.0";
+static unsigned char defaultTitle[] = "Unnamed";
 #include <exec/types.h>
 #include <devices/timer.h>
 #include <dos/dostags.h>
@@ -1137,7 +1141,7 @@ static BOOL application_do_pushed_method(struct MUI_ApplicationData *data)
  * retain the returned object.
  */
 static Object *find_application_by_base(struct IClass *cl, Object *obj,
-    STRPTR base)
+    const char *base)
 {
     struct MUIMasterBase_intern *intZuneBase = (struct MUIMasterBase_intern *)MUIMasterBase;
     struct TrackingNode *tn;
@@ -1146,11 +1150,11 @@ static Object *find_application_by_base(struct IClass *cl, Object *obj,
     ObtainSemaphore(&intZuneBase->ZuneSemaphore);
     ForeachNode(&intZuneBase->Applications, tn)
     {
-        STRPTR tn_base = "";
+        CONST_STRPTR tn_base = AROS_CONST_STRPTR("");
 
         get(tn->tn_Application, MUIA_Application_Base, &tn_base);
 
-        if (tn_base && (strcmp(base, tn_base)) == 0)
+        if (tn_base && (strcmp(base, AROS_CSTR(tn_base))) == 0)
         {
             retval = tn->tn_Application;
             break;
@@ -1203,7 +1207,7 @@ static void Application_SetupConfigNotify(struct IClass *cl, Object *obj)
         return;
 
     snprintf(name, sizeof(name), "ENV:zune/%s.prefs", data->app_Base);
-    data->app_CfgNotifyName = StrDup(name);
+    data->app_CfgNotifyName = StrDup(AROS_CONST_STRPTR(name));
     if (!data->app_CfgNotifyName)
     {
         DeleteMsgPort(data->app_CfgNotifyPort);
@@ -1283,7 +1287,7 @@ static IPTR Application__OM_NEW(struct IClass *cl, Object *obj,
     data->app_Base =
         (STRPTR) GetTagData(MUIA_Application_Base, (IPTR) "UNNAMED",
         msg->ops_AttrList);
-    if (!data->app_Base || strpbrk(data->app_Base, ":/()#?*,"))
+    if (!data->app_Base || strpbrk(AROS_CSTR(data->app_Base), ":/()#?*,"))
     {
         data->app_Base = NULL;  /* don't remove */
         CoerceMethod(cl, obj, OM_DISPOSE);
@@ -1303,14 +1307,14 @@ static IPTR Application__OM_NEW(struct IClass *cl, Object *obj,
             if (!find_application_by_base(cl, obj, portname))
                 break;
         }
-        data->app_Base = StrDup(portname);
+        data->app_Base = StrDup(AROS_CONST_STRPTR(portname));
     }
     else
     {
         Object *other_app;
 
         ObtainSemaphore(&MUIMB(MUIMasterBase)->ZuneSemaphore);
-        if ((other_app = find_application_by_base(cl, obj, data->app_Base)))
+        if ((other_app = find_application_by_base(cl, obj, AROS_CSTR(data->app_Base))))
         {
             // FIXME: Lifetime of other_app until the queued PushMethod
             // executes is not established here.
@@ -1376,9 +1380,9 @@ static IPTR Application__OM_NEW(struct IClass *cl, Object *obj,
     /* parse initial taglist */
 
     data->app_Active = 1;
-    data->app_Title = "Unnamed";
-    data->app_Version = "Unnamed 0.0";
-    data->app_Description = "?";
+    data->app_Title = defaultTitle;
+    data->app_Version = defaultVersion;
+    data->app_Description = defaultDescription;
 
     for (tags = msg->ops_AttrList; (tag = NextTagItem(&tags));)
     {
@@ -1492,23 +1496,23 @@ static IPTR Application__OM_NEW(struct IClass *cl, Object *obj,
     if (data->app_Version == NULL
         && data->app_Title != NULL && data->app_Version_Number != NULL)
     {
-        STRPTR result = NULL;
+        char *result = NULL;
         ULONG length = 0;
 
         /* Calculate length */
-        length = strlen("$VER: ") + strlen(data->app_Title) + 1 /* space */
-            + strlen(data->app_Version_Number) + 1 /* NULL */ ;
+        length = strlen("$VER: ") + strlen(AROS_CSTR(data->app_Title)) + 1 /* space */
+            + strlen(AROS_CSTR(data->app_Version_Number)) + 1 /* NULL */ ;
 
         if (data->app_Version_Date != NULL)
         {
             length += 1 /* space */  + 1        /* ( */
-                + strlen(data->app_Version_Date) + 1 /* ) */ ;
+                + strlen(AROS_CSTR(data->app_Version_Date)) + 1 /* ) */ ;
         }
 
         if (data->app_Version_Extra != NULL)
         {
             length += 1 /* space */  + 1        /* [ */
-                + strlen(data->app_Version_Extra) + 1 /* ] */ ;
+                + strlen(AROS_CSTR(data->app_Version_Extra)) + 1 /* ] */ ;
         }
 
         /* Allocate memory */
@@ -1520,25 +1524,25 @@ static IPTR Application__OM_NEW(struct IClass *cl, Object *obj,
 
             /* Format string */
             strlcat(result, "$VER: ", length);
-            strlcat(result, data->app_Title, length);
+            strlcat(result, AROS_CSTR(data->app_Title), length);
             strlcat(result, " ", length);
-            strlcat(result, data->app_Version_Number, length);
+            strlcat(result, AROS_CSTR(data->app_Version_Number), length);
 
             if (data->app_Version_Date != NULL)
             {
                 strlcat(result, " (", length);
-                strlcat(result, data->app_Version_Date, length);
+                strlcat(result, AROS_CSTR(data->app_Version_Date), length);
                 strlcat(result, ")", length);
             }
 
             if (data->app_Version_Extra != NULL)
             {
                 strlcat(result, " [", length);
-                strlcat(result, data->app_Version_Extra, length);
+                strlcat(result, AROS_CSTR(data->app_Version_Extra), length);
                 strlcat(result, "]", length);
             }
 
-            data->app_Version = result;
+            data->app_Version = AROS_STRPTR_BUFFER(result);
             data->app_VersionAllocated = TRUE;
         }
 
@@ -1574,7 +1578,7 @@ static IPTR Application__OM_NEW(struct IClass *cl, Object *obj,
             nb.nb_Port = data->app_BrokerPort;
             nb.nb_ReservedChannel = 0;
 
-            if (strncmp(nb.nb_Title, "$VER: ", 6) == 0)
+            if (strncmp(AROS_CSTR(nb.nb_Title), "$VER: ", 6) == 0)
                 nb.nb_Title += 6;
 
             data->app_Broker = CxBroker(&nb, 0);
@@ -1592,7 +1596,7 @@ static IPTR Application__OM_NEW(struct IClass *cl, Object *obj,
         data->app_RexxPort = CreateMsgPort();
         if (data->app_RexxPort)
         {
-            data->app_RexxPort->mp_Node.ln_Name = StrDup(data->app_Base);
+            data->app_RexxPort->mp_Node.ln_Name = AROS_CHAR_BUFFER(StrDup(data->app_Base));
             if (data->app_RexxPort->mp_Node.ln_Name != NULL)
             {
                 D(bug("[MUI] %s is using REXX!\n", data->app_RexxPort->mp_Node.ln_Name));
@@ -2007,7 +2011,7 @@ static IPTR Application__OM_SET(struct IClass *cl, Object *obj,
                         dobj->do_CurrentY = NO_ICON_POSITION;
 
                         data->app_AppIcon =
-                            AddAppIconA(0L, 0L, appname, data->app_AppPort,
+                            AddAppIconA(0L, 0L, AROS_CSTR(appname), data->app_AppPort,
                             BNULL, dobj, NULL);
                     }
                     else
@@ -2617,7 +2621,7 @@ static LONG application_rexx_info(struct MUI_ApplicationData *data,
                 if (node->psn_Screen == screen && node->psn_Node.ln_Name)
                 {
                     CONST_STRPTR name = (CONST_STRPTR)node->psn_Node.ln_Name;
-                    ULONG size = strlen(name);
+                    ULONG size = strlen(AROS_CSTR(name));
                     if (size == ~0UL)
                         error = MUI_RXERR_OUTOFMEMORY;
                     else
@@ -2650,8 +2654,8 @@ static LONG application_rexx_info(struct MUI_ApplicationData *data,
         return 0;
     }
     if (!value)
-        value = "";
-    rmsg->rm_Result2 = (IPTR)CreateArgstring(value, strlen(value));
+        value = AROS_CONST_STRPTR("");
+    rmsg->rm_Result2 = (IPTR)CreateArgstring(value, strlen(AROS_CSTR(value)));
     FreeVec(owned);
     return rmsg->rm_Result2 ? 0 : MUI_RXERR_OUTOFMEMORY;
 }
@@ -2661,14 +2665,14 @@ static LONG application_rexx_help(struct MUI_ApplicationData *data,
 {
     struct RDArgs *rdargs = NULL;
     struct RDArgs *parsed = NULL;
-    IPTR params[1] = {0};
+    SIPTR params[1] = {0};
     STRPTR input = NULL;
     ULONG length;
     BPTR output = BNULL;
     struct MUI_Command *cmd;
     LONG result = RC_ERROR;
 
-    length = strlen(tail);
+    length = strlen(AROS_CSTR(tail));
     if (!length)
         return MUI_RXERR_BADSYNTAX;
     if (length >= ~0UL - 1)
@@ -3083,10 +3087,10 @@ static IPTR Application__MUIM_NewInput(struct IClass *cl, Object *obj,
                                      cmd->mc_Parameters > 0 &&
                                      (ULONG)cmd->mc_Parameters <=
                                      (~0UL / sizeof(IPTR)) &&
-                                     application_rexx_template_fits(cmd->mc_Template,
+                                     application_rexx_template_fits(AROS_CONST_STRPTR(cmd->mc_Template),
                                          (ULONG)cmd->mc_Parameters))
                             {
-                                IPTR *args = NULL;
+                                SIPTR *args = NULL;
                                 STRPTR arguments = NULL;
                                 struct RDArgs *rdargs = NULL;
                                 struct RDArgs *parsed = NULL;
@@ -3095,8 +3099,8 @@ static IPTR Application__MUIM_NewInput(struct IClass *cl, Object *obj,
 
                                 while (*tail && isspace((unsigned char)*tail))
                                     tail++;
-                                length = strlen(tail);
-                                args = AllocVec(cmd->mc_Parameters * sizeof(IPTR),
+                                length = strlen(AROS_CSTR(tail));
+                                args = AllocVec(cmd->mc_Parameters * sizeof(*args),
                                     MEMF_ANY | MEMF_CLEAR);
                                 if (length < ~0UL - 1)
                                     arguments = AllocVec(length + 2, MEMF_ANY);
@@ -3144,7 +3148,7 @@ static IPTR Application__MUIM_NewInput(struct IClass *cl, Object *obj,
                             {
                                 rmsg->rm_Result2 = (IPTR)CreateArgstring(
                                     data->app_RexxString,
-                                    strlen(data->app_RexxString));
+                                    strlen(AROS_CSTR(data->app_RexxString)));
                             }
                             break;
                         }
@@ -3164,7 +3168,7 @@ static IPTR Application__MUIM_NewInput(struct IClass *cl, Object *obj,
                             data->app_RexxMsg = NULL;
                             if ((rmsg->rm_Action & RXFF_RESULT) && data->app_RexxString)
                             {
-                                rmsg->rm_Result2 = (IPTR)CreateArgstring(data->app_RexxString, strlen(data->app_RexxString));
+                                rmsg->rm_Result2 = (IPTR)CreateArgstring(data->app_RexxString, strlen(AROS_CSTR(data->app_RexxString)));
                             }
                         }
                         else
@@ -3645,7 +3649,7 @@ static struct List *Application__CloseWindows(struct IClass *cl, Object *obj)
 
                 if (n)
                 {
-                    n->ln_Name = (STRPTR)child;
+                    n->ln_Name = (char *)child;
                     AddTail(windows, n);
                 }
             }
@@ -4117,8 +4121,8 @@ static IPTR Application__MUIM_UpdateMenus(struct IClass *cl, Object *obj,
 *       files are separate from the .prefs configuration file.
 *
 *   BUGS
-*       Underlying results are ignored. The explicit-name strncpy path does not
-*       append a terminator for an overlong name. The return value cannot
+*       Underlying results are ignored. Explicit names are truncated to fit
+*       the local buffer. The return value cannot
 *       establish successful loading.
 *
 */
@@ -4148,7 +4152,7 @@ static IPTR Application__MUIM_Load(struct IClass *cl, Object *obj,
     else if (message->name == MUIV_Application_Load_ENVARC)
         snprintf(name, sizeof(name), "ENVARC:Zune/%s.cfg", data->app_Base);
     else
-        strncpy(name, message->name, sizeof(name) - 1);
+        strlcpy(name, AROS_CSTR(message->name), sizeof(name));
 
     bug("[MUI:App] %s: opening '%s'\n", __func__, name);
 
@@ -4221,8 +4225,8 @@ static IPTR Application__MUIM_Load(struct IClass *cl, Object *obj,
 *       files are separate from the .prefs configuration file.
 *
 *   BUGS
-*       Underlying results are ignored. The explicit-name strncpy path does not
-*       append a terminator for an overlong name. The return value cannot
+*       Underlying results are ignored. Explicit names are truncated to fit
+*       the local buffer. The return value cannot
 *       establish successful saving.
 *
 */
@@ -4257,7 +4261,7 @@ static IPTR Application__MUIM_Save(struct IClass *cl, Object *obj,
     else if (message->name == MUIV_Application_Save_ENVARC)
         snprintf(name, sizeof(name), "ENVARC:Zune/%s.cfg", data->app_Base);
     else
-        strncpy(name, message->name, sizeof(name) - 1);
+        strlcpy(name, AROS_CSTR(message->name), sizeof(name));
 
     fh = Open(name, MODE_NEWFILE);
     if (fh)
@@ -4599,8 +4603,8 @@ BOOPSI_DISPATCHER_END
  */
 const struct __MUIBuiltinClass _MUI_Application_desc =
 {
-    MUIC_Application,
-    MUIC_Notify,
+    AROS_CONST_STRPTR(MUIC_Application),
+    AROS_CONST_STRPTR(MUIC_Notify),
     sizeof(struct MUI_ApplicationData),
     (void *) Application_Dispatcher
 };

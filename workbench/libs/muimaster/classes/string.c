@@ -8,6 +8,7 @@
 
 #define MUIMASTER_YES_INLINE_STDARG
 
+#include <aros/text.h>
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -756,7 +757,7 @@ static inline VOID CleanVisualBuffer(struct MUI_StringData *data)
 static BOOL Buffer_SetNewContents(struct MUI_StringData *data,
     CONST_STRPTR str)
 {
-    if (NULL == data->Buffer)
+    if (NULL == data->Buffer || !data->BufferSize)
         return FALSE;
 
     if (NULL == str)
@@ -766,15 +767,15 @@ static BOOL Buffer_SetNewContents(struct MUI_StringData *data,
     }
     else
     {
-        if (!strcmp(data->Buffer, str))
+        if (!strcmp(AROS_CSTR(data->Buffer), AROS_CSTR(str)))
             return FALSE;
 
-        data->NumChars = strlen(str);
-        if (data->NumChars >= data->BufferSize)
-            data->NumChars = data->BufferSize - 1;
-
-        strncpy(data->Buffer, str, data->BufferSize);
-        data->Buffer[data->BufferSize - 1] = 0;
+        size_t length = strlen(AROS_CSTR(str));
+        if (length >= data->BufferSize)
+            length = data->BufferSize - 1;
+        data->NumChars = length;
+        CopyMem(str, data->Buffer, length);
+        memset(data->Buffer + length, 0, data->BufferSize - length);
     }
 
     // avoid to BufferPos jumps to end of string if characters are inserted
@@ -1042,7 +1043,7 @@ IPTR String__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     data->BufferSize = 80;
     data->Columns = -1;
 
-    Buffer_SetNewContents(data, "");    /* <-- isn't this pointless? */
+    Buffer_SetNewContents(data, AROS_CONST_STRPTR(""));    /* <-- isn't this pointless? */
 
     /* parse initial taglist */
     for (tags = msg->ops_AttrList; (tag = NextTagItem(&tags));)
@@ -1093,7 +1094,7 @@ IPTR String__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
 
         case MUIA_String_Integer:
             snprintf(integerbuf, 19, "%ld", tag->ti_Data);
-            str = integerbuf;
+            str = AROS_CONST_STRPTR(integerbuf);
             break;
 
         case MUIA_String_LonelyEditHook:
@@ -1731,7 +1732,7 @@ static VOID UpdateStringData(struct IClass *cl, Object *obj)
 {
     struct MUI_StringData *data = INST_DATA(cl, obj);
 
-    data->NumChars = strlen(data->Buffer);
+    data->NumChars = strlen(AROS_CSTR(data->Buffer));
 
     if (data->BufferPos > data->NumChars)
     {
@@ -1807,7 +1808,7 @@ static VOID DrawPlaceholder(Object *obj, struct MUI_StringData *data,
 {
     struct RastPort *rp = _rp(obj);
     struct TextExtent te;
-    ULONG len = strlen(data->Placeholder);
+    ULONG len = strlen(AROS_CSTR(data->Placeholder));
     ULONG fit;
     WORD width, left = _mleft(obj);
 
@@ -2153,7 +2154,7 @@ static int String_HandleVanillakey(struct IClass *cl, Object *obj,
     if (data->msd_Accept != NULL)
     {
         /* Check if character is accepted */
-        if (NULL == strchr(data->msd_Accept, code))
+        if (NULL == strchr(AROS_CSTR(data->msd_Accept), code))
         {
             DisplayBeep(NULL);
             *retval = MUI_EventHandlerRC_Eat;
@@ -2164,7 +2165,7 @@ static int String_HandleVanillakey(struct IClass *cl, Object *obj,
     if (data->msd_Reject != NULL)
     {
         /* Check if character is rejected */
-        if (NULL != strchr(data->msd_Reject, code))
+        if (NULL != strchr(AROS_CSTR(data->msd_Reject), code))
         {
             DisplayBeep(NULL);
             *retval = MUI_EventHandlerRC_Eat;
@@ -2993,8 +2994,8 @@ BOOPSI_DISPATCHER_END
  */
 const struct __MUIBuiltinClass _MUI_String_desc =
 {
-    MUIC_String,
-    MUIC_Area,
+    AROS_CONST_STRPTR(MUIC_String),
+    AROS_CONST_STRPTR(MUIC_Area),
     sizeof(struct MUI_StringData),
     (void *)String_Dispatcher
 };

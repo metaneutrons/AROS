@@ -4,6 +4,7 @@
 
 #define MUIMASTER_YES_INLINE_STDARG
 
+#include <aros/text.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -207,20 +208,20 @@ static IPTR MuipenDisplayFunc(struct Hook *hook, char **array, char *entry)
 IPTR Penadjust__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
 {
     static const char *register_labels[4];
-    register_labels[0] = _(MSG_PENADJUST_MUI);
-    register_labels[1] = _(MSG_PENADJUST_COLORMAP);
-    register_labels[2] = _(MSG_PENADJUST_RGB);
+    register_labels[0] = AROS_CSTR(_(MSG_PENADJUST_MUI));
+    register_labels[1] = AROS_CSTR(_(MSG_PENADJUST_COLORMAP));
+    register_labels[2] = AROS_CSTR(_(MSG_PENADJUST_RGB));
     register_labels[3] = NULL;
     
     static const char *lv_labels[9];
-    lv_labels[0] = _(MSG_PENADJUST_SHINE);
-    lv_labels[1] = _(MSG_PENADJUST_HALFSHINE);
-    lv_labels[2] = _(MSG_PENADJUST_BACKGROUND);
-    lv_labels[3] = _(MSG_PENADJUST_HALFSHADOW);
-    lv_labels[4] = _(MSG_PENADJUST_SHADOW);
-    lv_labels[5] = _(MSG_PENADJUST_TEXT);
-    lv_labels[6] = _(MSG_PENADJUST_FILL);
-    lv_labels[7] = _(MSG_PENADJUST_MARK);
+    lv_labels[0] = AROS_CSTR(_(MSG_PENADJUST_SHINE));
+    lv_labels[1] = AROS_CSTR(_(MSG_PENADJUST_HALFSHINE));
+    lv_labels[2] = AROS_CSTR(_(MSG_PENADJUST_BACKGROUND));
+    lv_labels[3] = AROS_CSTR(_(MSG_PENADJUST_HALFSHADOW));
+    lv_labels[4] = AROS_CSTR(_(MSG_PENADJUST_SHADOW));
+    lv_labels[5] = AROS_CSTR(_(MSG_PENADJUST_TEXT));
+    lv_labels[6] = AROS_CSTR(_(MSG_PENADJUST_FILL));
+    lv_labels[7] = AROS_CSTR(_(MSG_PENADJUST_MARK));
     lv_labels[8] = NULL;
 
     static const struct Hook muipen_display_hook =
@@ -263,7 +264,9 @@ IPTR Penadjust__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     data->sliderobj = sliderobj;
     data->coloradjobj = coloradjobj;
 
-    strcpy(data->penspec.buf, "m5");
+    zune_pen_intern_to_spec(&(struct MUI_PenSpec_intern){
+        .p_type = PST_MUI, .p_mui = 5
+    }, &data->penspec);
 
     /* parse initial taglist */
     for (tags = msg->ops_AttrList; (tag = NextTagItem(&tags));)
@@ -362,8 +365,8 @@ BOOPSI_DISPATCHER_END
 
 const struct __MUIBuiltinClass _MUI_Penadjust_desc =
 {
-    MUIC_Penadjust,
-    MUIC_Register,
+    AROS_CONST_STRPTR(MUIC_Penadjust),
+    AROS_CONST_STRPTR(MUIC_Register),
     sizeof(struct Penadjust_DATA),
     (void *) Penadjust_Dispatcher
 };

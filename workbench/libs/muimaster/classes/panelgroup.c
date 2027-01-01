@@ -4,6 +4,7 @@
     PanelGroup implementation
 */
 
+#include <aros/text.h>
 #include <clib/alib_protos.h>
 #include <exec/memory.h>
 #include <graphics/gfxmacros.h>
@@ -1367,8 +1368,8 @@ BOOPSI_DISPATCHER_END
 /**************************************************************************
  Class descriptor
 **************************************************************************/
-const struct __MUIBuiltinClass _MUI_PanelGroup_desc = { MUIC_PanelGroup,
-                                                        MUIC_Group,
+const struct __MUIBuiltinClass _MUI_PanelGroup_desc = { AROS_CONST_STRPTR(MUIC_PanelGroup),
+                                                        AROS_CONST_STRPTR(MUIC_Group),
                                                         sizeof(struct PanelGroup_DATA),
                                                         (void *) PanelGroup_Dispatcher };
 #endif /* ZUNE_BUILTIN_PANELGROUP */

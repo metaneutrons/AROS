@@ -4,6 +4,7 @@
 
 #define MUIMASTER_YES_INLINE_STDARG
 
+#include <aros/text.h>
 #include <stdio.h>
 
 #include <graphics/gfx.h>
@@ -285,7 +286,7 @@ IPTR Gauge__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
 
     if (data->info)
     {
-        snprintf(data->buf, GAUGE_BUFSIZE, data->info, data->current);
+        snprintf(data->buf, GAUGE_BUFSIZE, AROS_CSTR(data->info), data->current);
     }
     else
         data->buf[0] = 0;
@@ -356,7 +357,7 @@ IPTR Gauge__OM_SET(struct IClass *cl, Object *obj, struct opSet *msg)
             break;
 
         case MUIA_Gauge_InfoText:
-            if (!data->info || strcmp(data->info, (STRPTR) tag->ti_Data))
+            if (!data->info || strcmp(AROS_CSTR(data->info), (const char *) tag->ti_Data))
             {
                 if (data->dupinfo)
                 {
@@ -399,7 +400,7 @@ IPTR Gauge__OM_SET(struct IClass *cl, Object *obj, struct opSet *msg)
     {
         if (data->info)
         {
-            snprintf(data->buf, GAUGE_BUFSIZE, data->info, data->current);
+            snprintf(data->buf, GAUGE_BUFSIZE, AROS_CSTR(data->info), data->current);
         }
         else
             data->buf[0] = 0;
@@ -576,7 +577,7 @@ IPTR Gauge__MUIM_Draw(struct IClass *cl, Object *obj,
         if (data->info)
         {
             ZText *ztext =
-                zune_text_new("\33c\0338", data->buf, ZTEXT_ARG_NONE, 0);
+                zune_text_new(AROS_CONST_STRPTR("\33c\0338"), AROS_CONST_STRPTR(data->buf), ZTEXT_ARG_NONE, 0);
             if (ztext)
             {
                 zune_text_get_bounds(ztext, obj);
@@ -601,7 +602,7 @@ IPTR Gauge__MUIM_Draw(struct IClass *cl, Object *obj,
         if (data->info)
         {
             ZText *ztext =
-                zune_text_new("\33c\0338", data->buf, ZTEXT_ARG_NONE, 0);
+                zune_text_new(AROS_CONST_STRPTR("\33c\0338"), AROS_CONST_STRPTR(data->buf), ZTEXT_ARG_NONE, 0);
             if (ztext)
             {
                 zune_text_get_bounds(ztext, obj);
@@ -650,8 +651,8 @@ BOOPSI_DISPATCHER_END
 
 const struct __MUIBuiltinClass _MUI_Gauge_desc =
 {
-    MUIC_Gauge,
-    MUIC_Area,
+    AROS_CONST_STRPTR(MUIC_Gauge),
+    AROS_CONST_STRPTR(MUIC_Area),
     sizeof(struct Gauge_DATA),
     (void *) Gauge_Dispatcher
 };

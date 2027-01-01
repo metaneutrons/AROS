@@ -4,6 +4,7 @@
 
 #define MUIMASTER_YES_INLINE_STDARG
 
+#include <aros/text.h>
 #include <proto/alib.h>
 #include <proto/intuition.h>
 #include <intuition/classusr.h>
@@ -154,11 +155,11 @@ Object *INTERNAL_ImageButton(CONST_STRPTR label, CONST_STRPTR imagePath,
     {
 
         TEXT imageSpec[BUFFERSIZE];
-        TEXT controlChar = get_control_char(label);
+        TEXT controlChar = get_control_char(AROS_CSTR(label));
 
         imageSpec[0] = '\0';
-        strlcat(imageSpec, "3:", BUFFERSIZE);
-        strlcat(imageSpec, imagePath, BUFFERSIZE);
+        strlcat(AROS_CHAR_BUFFER(imageSpec), "3:", BUFFERSIZE);
+        strlcat(AROS_CHAR_BUFFER(imageSpec), AROS_CSTR(imagePath), BUFFERSIZE);
 
         FreeVec(imageFile);
 

@@ -2,6 +2,8 @@
     Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
+static unsigned char defaultNumericFormat[] = "%ld";
 #include <devices/rawkeycodes.h>
 #include <stdio.h>
 
@@ -453,7 +455,7 @@ IPTR Numeric__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
         return 0;
 
     data = INST_DATA(cl, obj);
-    data->format = "%ld";
+    data->format = defaultNumericFormat;
     data->max = 100;
     data->min = 0;
     data->flags = 0;
@@ -950,7 +952,7 @@ IPTR Numeric__MUIM_Stringify(struct IClass *cl, Object *obj,
 {
     struct MUI_NumericData *data = INST_DATA(cl, obj);
 
-    snprintf(data->buf, 49, data->format, (long)msg->value);
+    snprintf(data->buf, 49, AROS_CSTR(data->format), (long)msg->value);
     data->buf[49] = 0;
 
     return (IPTR) data->buf;
@@ -1131,8 +1133,8 @@ BOOPSI_DISPATCHER_END
  */
 const struct __MUIBuiltinClass _MUI_Numeric_desc =
 {
-    MUIC_Numeric,
-    MUIC_Area,
+    AROS_CONST_STRPTR(MUIC_Numeric),
+    AROS_CONST_STRPTR(MUIC_Area),
     sizeof(struct MUI_NumericData),
     (void *) Numeric_Dispatcher
 };
