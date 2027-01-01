@@ -1,5 +1,5 @@
 #!/bin/sh
-# Copyright (C) 2026, The AROS Development Team. All rights reserved.
+# Copyright (C) 2027, The AROS Development Team. All rights reserved.
 # Give a GRUB rescue image a partition table that names its filesystems.
 # Partition 1 (type 0xCD) holds the ISO 9660 filesystem, partition 2 (0xEF)
 # the EFI boot files. The same image boots from optical media and disks, and
@@ -19,9 +19,12 @@ trap 'exit 1' HUP INT TERM
 
 # Sector 16 of the partition needs its own volume descriptors, so the
 # filesystem starts at 16 * 2048 bytes and stays readable from sector 0.
+# xorriso does not take the name trees of the input over, so ask for them.
 "$xorriso" -indev "$input" -outdev "$work/live.iso" \
     -preparer_id "The AROS Dev Team (www.aros.org)" \
     -hfsplus off \
+    -joliet on \
+    -compliance iso_9660_1999:allow_dir_id_ext \
     -boot_image any discard \
     -boot_image any cat_path=/boot.catalog \
     -boot_image grub bin_path=/boot/grub/i386-pc/eltorito.img \
