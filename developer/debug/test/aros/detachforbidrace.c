@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2027, The AROS Development Team. All rights reserved.
 
     Helper for the "detachforbid" test: the detached process ends as soon as
     it can, on another CPU if there is one, while the original program takes

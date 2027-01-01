@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2027, The AROS Development Team. All rights reserved.
 
     Test: a command that detaches itself leaves task switching as it was.
 
@@ -65,13 +65,13 @@ static int can_switch(void)
     return ran;
 }
 
-static void check(int expected, const char *what)
+static void check(LONG expected, const char *what)
 {
-    int result = can_switch();
+    LONG result = can_switch();
 
     if (result != expected)
     {
-        Printf((CONST_STRPTR)"FAIL: %s: %ld, expected %ld\n", what, (long)result, (long)expected);
+        Printf((CONST_STRPTR)"FAIL: %s: %ld, expected %ld\n", what, result, expected);
         failures++;
     }
 }
@@ -96,7 +96,7 @@ static BPTR load(const char *name)
 
     if (!seg)
     {
-        Printf((CONST_STRPTR)"FAIL: %s could not be loaded (error %ld)\n", name, (long)IoErr());
+        Printf((CONST_STRPTR)"FAIL: %s could not be loaded (error %ld)\n", name, (LONG)IoErr());
         failures++;
     }
 
@@ -127,7 +127,7 @@ static void command(const char *name, BPTR seg)
 
     if (rc != RETURN_OK)
     {
-        Printf((CONST_STRPTR)"FAIL: %s: return code %ld\n", name, (long)rc);
+        Printf((CONST_STRPTR)"FAIL: %s: return code %ld\n", name, rc);
         failures++;
     }
 }
@@ -162,7 +162,7 @@ static void run_direct(void)
     BPTR segs[2] = { BNULL, BNULL };
     BPTR seg = load(DIRECT);
     APTR userdata = me->tc_UserData;
-    int i, ticks;
+    LONG i, ticks;
 
     if (!seg)
         return;
@@ -180,7 +180,7 @@ static void run_direct(void)
             Delay(1);
         if (loaded(segs[i]))
         {
-            Printf((CONST_STRPTR)"FAIL: segment %ld was not unloaded\n", (long)i + 1);
+            Printf((CONST_STRPTR)"FAIL: segment %ld was not unloaded\n", i + 1);
             failures++;
         }
     }

@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2027, The AROS Development Team. All rights reserved.
 
     Helper for the "detachforbid" test: starts two detaching commands by
     calling their code itself, without RunCommand(). Their segments go to the

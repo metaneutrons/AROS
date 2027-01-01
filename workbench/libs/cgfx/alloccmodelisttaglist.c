@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2027, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -133,7 +133,7 @@
 
     NEWLIST(cybermlist);
 
-    while ((mode = NextDisplayInfo(mode)) != (unsigned int)(INVALID_ID))
+    while ((mode = NextDisplayInfo(mode)) != INVALID_ID)
     {
         struct CyberModeNode *cmnode;
         UWORD *cyberpixfmts;
@@ -179,11 +179,11 @@
         if (info.MaxDepth < mindepth || info.MaxDepth > maxdepth)
             continue;
 
-        /* Get the gfxmode pixelf format */
+        /* Get the gfxmode pixel format, as a PIXFMT_* value (-1 if none) */
         pf = (OOP_Object *)info.reserved[1];
-        OOP_GetAttr(pf, aHidd_PixFmt_StdPixFmt, &cyberpf);
+        OOP_GetAttr(pf, aHidd_PixFmt_CgxPixFmt, &cyberpf);
         /* ignore non-CGX modes */
-        if (cyberpf == (unsigned long)(-1))
+        if (cyberpf == -1)
             continue;
 
         D(bug("[cgfx.library] %s:   checking pixfmt...\n", __func__);)

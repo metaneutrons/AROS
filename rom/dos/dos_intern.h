@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2027, The AROS Development Team. All rights reserved.
 
     Desc: Internal types and stuff for dos
 */
@@ -55,9 +55,9 @@ struct IntDosBase
     struct ErrorString          errors  __attribute__((aligned(4)));
     struct SignalSemaphore      segsem;
     struct List                 segdata;
-    struct MinList              running;        /* struct RunningCommand, protected by segsem */
     struct SignalSemaphore      devprocsem;
     struct DevProcUse           *devprocs;      /* DevProcs that refer to an assign (devproc.c) */
+    struct MinList              running;        /* struct RunningCommand, protected by segsem */
     struct Library              *securityBase;  /* security.library, only when resident in ROM */
 #ifdef __arm__
     ULONG                       arm_Arch; /* ARM-specific info for ELF loader */
