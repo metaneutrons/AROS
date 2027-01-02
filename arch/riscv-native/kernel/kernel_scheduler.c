@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2015-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2015-2027, The AROS Development Team. All rights reserved.
 
     Desc: Task scheduler for native RISC-V kernels.
 
@@ -220,7 +220,8 @@ void core_Switch(void)
     DSCHED(bug("[Kernel:%02d] Switching away from '%s' @ 0x%p\n", cpunum, task->tc_Node.ln_Name, task));
 
     /* The task's own hook is called with no lock held */
-    if ((task->tc_State == TS_RUN) && !park && (task->tc_Flags & TF_SWITCH))
+    if ((task->tc_State != TS_REMOVED) && (task->tc_Flags & TF_SWITCH) &&
+        (task->tc_SPReg > task->tc_SPLower) && (task->tc_SPReg <= task->tc_SPUpper))
         AROS_UFC1NR(void, task->tc_Switch, AROS_UFCA(struct ExecBase *, SysBase, A6));
 
     /* The run list locks are taken with interrupts off, everywhere */

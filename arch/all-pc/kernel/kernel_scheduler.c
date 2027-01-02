@@ -236,7 +236,7 @@ void core_Switch(void)
      * hook is called first, with no lock held.
      */
 #if defined(__AROSEXEC_SMP__)
-    if ((task->tc_State == TS_RUN) && !park && (task->tc_Flags & TF_SWITCH) &&
+    if ((task->tc_State != TS_REMOVED) && (task->tc_Flags & TF_SWITCH) &&
         !(task->tc_SPReg <= task->tc_SPLower || task->tc_SPReg > task->tc_SPUpper))
         AROS_UFC1NR(void, task->tc_Switch, AROS_UFCA(struct ExecBase *, SysBase, A6));
 
@@ -345,6 +345,10 @@ void core_Switch(void)
         Enqueue(&SysBase->TaskWait, &task->tc_Node);
 #if defined(__AROSEXEC_SMP__)
         KrnSpinUnLock(&PrivExecBase(SysBase)->TaskWaitSpinLock);
+#else
+        /* A waiting task loses the CPU too. One with a broken stack was not launched. */
+        if (!showAlert && (task->tc_Flags & TF_SWITCH))
+            AROS_UFC1NR(void, task->tc_Switch, AROS_UFCA(struct ExecBase *, SysBase, A6));
 #endif
     }
     else

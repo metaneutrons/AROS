@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2018, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2027, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -102,6 +102,9 @@ void core_Switch(void)
     {
         D(bug("[KRN] Setting '%s' @ 0x%p to wait\n", task->tc_Node.ln_Name, task));
         Enqueue(&SysBase->TaskWait, &task->tc_Node);
+        /* A waiting task loses the CPU too. One with a broken stack was not launched. */
+        if (!showAlert && (task->tc_Flags & TF_SWITCH))
+            AROS_UFC1NR(void, task->tc_Switch, AROS_UFCA(struct ExecBase *, SysBase, A6));
     }
     if (showAlert)
         Alert(showAlert);
