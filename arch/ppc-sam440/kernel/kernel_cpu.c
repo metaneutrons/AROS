@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2012, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2027, The AROS Development Team. All rights reserved.
 */
 
 #include <aros/debug.h>
@@ -66,12 +66,8 @@ void cpu_Dispatch(context_t *regs)
     /* Store the launch time */
     GetIntETask(task)->iet_private1 = mftbu();
 
-    if (task->tc_Flags & TF_LAUNCH)
-    {
-        AROS_UFC1(void, task->tc_Launch,
-                  AROS_UFCA(struct ExecBase *, SysBase, A6));
-    }
-    
+    /* The generic core_Dispatch() has already called tc_Launch */
+
     /* Copy the fpu, mmx, xmm state */
 // FIXME: Change to the lazy saving of the FPU state!!!!
 

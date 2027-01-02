@@ -98,6 +98,18 @@ m68k_VoluntarySwitch:
 
         move.l  %a5,tc_SPReg(%a0)
         move.b  %d1,tc_IDNestCnt(%a0)
+
+        /*
+         * The task loses the CPU: call its own hook, as core_Switch() does
+         * for a preempted task. Interrupts are off, and the hook keeps
+         * d2-d7/a2-a6.
+         */
+        move.b  tc_Flags(%a0),%d0
+        and.b   #TF_SWITCH,%d0
+        beq.s   2f
+        move.l  tc_Switch(%a0),%a0
+        jsr     (%a0)
+2:
         move.b  #-1,IDNestCnt(%a6)
         move.w  #0xc000,0xdff09a
         jmp     __Dispatch_this

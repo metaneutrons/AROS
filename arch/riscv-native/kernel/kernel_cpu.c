@@ -1,5 +1,5 @@
 /*
-    Copyright (c) 2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2026-2027, The AROS Development Team. All rights reserved.
 
     Desc: CPU-level task switching for the native riscv kernels.
 
@@ -402,10 +402,13 @@ void cpu_Dispatch(regs_t *regs)
     if (task->tc_Flags & TF_EXCEPT)
         Exception();
 
+#if defined(__AROSEXEC_SMP__)
+    /* Without SMP, the generic core_Dispatch() calls tc_Launch itself */
     if (task->tc_Flags & TF_LAUNCH)
     {
         AROS_UFC1(void, task->tc_Launch,
                   AROS_UFCA(struct ExecBase *, SysBase, A6));
     }
+#endif
     /* Leave the trap and resume the new task */
 }
