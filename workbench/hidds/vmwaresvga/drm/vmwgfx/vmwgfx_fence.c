@@ -8,7 +8,11 @@
 
 #include "vmwgfx_drv.h"
 
-#define VMW_FENCE_WRAP (1 << 31)
+/* The FIFO reports 32-bit sequence numbers even with a 64-bit dma_fence. */
+static inline bool vmw_fifo_seqno_reached(u32 observed, u32 target)
+{
+	return observed - target < (1U << 31);
+}
 
 struct vmw_fence_manager {
 	struct vmw_private *dev_priv;
@@ -104,7 +108,7 @@ static bool vmw_fence_enable_signaling(struct dma_fence *f)
 	struct vmw_private *dev_priv = fman->dev_priv;
 check_for_race:
 	seqno = vmw_fence_read(dev_priv);
-	if (seqno - fence->base.seqno < VMW_FENCE_WRAP) {
+	if (vmw_fifo_seqno_reached(seqno, (u32)fence->base.seqno)) {
 		if (fence->waiter_added) {
 			vmw_seqno_waiter_remove(dev_priv);
 			fence->waiter_added = false;
@@ -190,7 +194,7 @@ static u32 __vmw_fences_update(struct vmw_fence_manager *fman)
 	const u32 seqno = vmw_fence_read(fman->dev_priv);
 
 	list_for_each_entry_safe(fence, next_fence, &fman->fence_list, head) {
-		if (seqno - fence->base.seqno < VMW_FENCE_WRAP) {
+		if (vmw_fifo_seqno_reached(seqno, (u32)fence->base.seqno)) {
 			list_del_init(&fence->head);
 			if (fence->waiter_added) {
 				vmw_seqno_waiter_remove(fman->dev_priv);

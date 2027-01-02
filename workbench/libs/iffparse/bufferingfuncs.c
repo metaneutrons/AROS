@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2016, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Funtions needed for buffering writes.
 */
@@ -288,7 +288,7 @@ BOOL SeekBuffer
         /* Forwards seek */
 
         /* Are we trying to seek outside the bounds of the buffer */
-        if (new_offset_into_bigbuf > buflist->bl_BufferSize)
+        if (new_offset_into_bigbuf > (long long)(buflist->bl_BufferSize))
         {
             DEBUG_SEEKBUFFER(dprintf("WriteToBuffer: return FALSE #1\n"));
             return (FALSE);
@@ -299,7 +299,7 @@ BOOL SeekBuffer
 
         while (offset) /* While there are more bytes to seek */
         {
-            if (offset > left2seekinbuf)
+            if (offset > (long long)(left2seekinbuf))
             {
                 /* We have to jump to the next buffer in the list */
                 bufnode = (struct BufferNode*)bufnode->bn_Node.mln_Succ;
@@ -356,7 +356,7 @@ BOOL SeekBuffer
 
         while (offset) /* While there are more bytes to seek */
         {
-            if (offset > left2seekinbuf)
+            if (offset > (long long)(left2seekinbuf))
             {
 
                 /* We have to jump to the next buffer in the list */
@@ -451,7 +451,7 @@ BOOL BufferToStream
 
         /* Should we write more than the first buffer ? */
 
-        if (numbytes > buflist->bl_BufferNodeSize)
+        if (numbytes > (long long)(buflist->bl_BufferNodeSize))
         {
 
             nextnode = (struct BufferNode*)node->bn_Node.mln_Succ;

@@ -82,7 +82,7 @@ int amdgpu_jpeg_sw_fini(struct amdgpu_device *adev)
 			&adev->jpeg.inst[i].dpg_sram_gpu_addr,
 			(void **)&adev->jpeg.inst[i].dpg_sram_cpu_addr);
 
-		for (j = 0; j < adev->jpeg.num_jpeg_rings; ++j)
+		for (j = 0; (unsigned int)j < adev->jpeg.num_jpeg_rings; ++j)
 			amdgpu_ring_fini(&adev->jpeg.inst[i].ring_dec[j]);
 	}
 
@@ -172,14 +172,14 @@ int amdgpu_jpeg_dec_ring_test_ring(struct amdgpu_ring *ring)
 	amdgpu_ring_write(ring, 0xABADCAFE);
 	amdgpu_ring_commit(ring);
 
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		tmp = RREG32(adev->jpeg.inst[ring->me].external.jpeg_pitch[ring->pipe]);
 		if (tmp == 0xABADCAFE)
 			break;
 		udelay(1);
 	}
 
-	if (i >= adev->usec_timeout)
+	if (i >= (unsigned int)adev->usec_timeout)
 		r = -ETIMEDOUT;
 
 	return r;
@@ -249,7 +249,7 @@ int amdgpu_jpeg_dec_ring_test_ib(struct amdgpu_ring *ring, long timeout)
 	}
 
 	if (!amdgpu_sriov_vf(adev)) {
-		for (i = 0; i < adev->usec_timeout; i++) {
+		for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 			tmp = RREG32(adev->jpeg.inst[ring->me].external.jpeg_pitch[ring->pipe]);
 			if (tmp == 0xDEADBEEF)
 				break;
@@ -258,7 +258,7 @@ int amdgpu_jpeg_dec_ring_test_ib(struct amdgpu_ring *ring, long timeout)
 				udelay(10);
 		}
 
-		if (i >= adev->usec_timeout)
+		if (i >= (unsigned int)adev->usec_timeout)
 			r = -ETIMEDOUT;
 	}
 
@@ -505,7 +505,7 @@ void amdgpu_jpeg_dump_ip_state(struct amdgpu_ip_block *ip_block)
 		is_powered = ((adev->jpeg.ip_dump[inst_off] & 0x1) != 1);
 
 		if (is_powered)
-			for (j = 1; j < adev->jpeg.reg_count; j++)
+			for (j = 1; (unsigned int)j < adev->jpeg.reg_count; j++)
 				adev->jpeg.ip_dump[inst_off + j] =
 					RREG32(SOC15_REG_ENTRY_OFFSET_INST(adev->jpeg.reg_list[j],
 									   inst_id));
@@ -533,7 +533,7 @@ void amdgpu_jpeg_print_ip_state(struct amdgpu_ip_block *ip_block, struct drm_pri
 
 		if (is_powered) {
 			drm_printf(p, "Active Instance:JPEG%d\n", i);
-			for (j = 0; j < adev->jpeg.reg_count; j++)
+			for (j = 0; (unsigned int)j < adev->jpeg.reg_count; j++)
 				drm_printf(p, "%-50s \t 0x%08x\n", adev->jpeg.reg_list[j].reg_name,
 					   adev->jpeg.ip_dump[inst_off + j]);
 		} else

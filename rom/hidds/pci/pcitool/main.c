@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2003-2018, The AROS Development Team.
+    Copyright (C) 2003-2026, The AROS Development Team.
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/memory.h>
 #include <libraries/mui.h>
 #include <hidd/hidd.h>
@@ -224,14 +225,14 @@ void memoryPrint(STRPTR buffer, unsigned int bar, unsigned int base, unsigned in
 {
     if(type & ADDRF_IO)
     {
-        snprintf(buffer, 59, "Bar%d: %s%s at 0x%04x (size 0x%x)", bar,
+        snprintf(AROS_CHAR_BUFFER(buffer), 59, "Bar%d: %s%s at 0x%04x (size 0x%x)", bar,
             (type & ADDRF_PREFETCH) ? "Prefetchable " :"",
             (type & ADDRF_IO)?"I/O":"Memory",
             base, size);
     }
     else
     {
-        snprintf(buffer, 59, "Bar%d: %s%s at 0x%08x (size 0x%x)", bar,
+        snprintf(AROS_CHAR_BUFFER(buffer), 59, "Bar%d: %s%s at 0x%08x (size 0x%x)", bar,
             (type & ADDRF_PREFETCH) ? "Prefetchable " :"",
             (type & ADDRF_IO)?"I/O":"Memory",
             base, size);
@@ -251,7 +252,7 @@ AROS_UFH3(void, select_function,
     UWORD vendor, product, subvendor, subdevice;
 
     active = xget(object, MUIA_List_Active);
-    if (active != MUIV_List_Active_Off)
+    if (active != (unsigned int)(MUIV_List_Active_Off))
     {
         IPTR val, val2, val3;
         static char buf[MAX_STRING_LENGTH + 1];
@@ -262,16 +263,16 @@ AROS_UFH3(void, select_function,
         OOP_GetAttr(obj, aHidd_PCIDevice_Driver, (APTR)&drv);
         OOP_GetAttr(drv, aHidd_Name, (APTR)&str);
         set(StrDriverName, MUIA_Text_Contents, str);
-        strcpy(SaveDeviceInfo.Driver_name, str); //Save Debug Info
+        strcpy(SaveDeviceInfo.Driver_name, AROS_CSTR(str)); //Save Debug Info
         OOP_GetAttr(drv, aHidd_HardwareName, (APTR)&str);
         set(StrDriverHWName, MUIA_Text_Contents, str);
-        strcpy(SaveDeviceInfo.Hardware_info, str); //Save Debug Info
+        strcpy(SaveDeviceInfo.Hardware_info, AROS_CSTR(str)); //Save Debug Info
         OOP_GetAttr(drv, aHidd_PCIDriver_IOBase, &val);
         snprintf(SaveDeviceInfo.IOBase, 11, "0x%08lx", val);
         set(StrIOBase, MUIA_Text_Contents, SaveDeviceInfo.IOBase);
         OOP_GetAttr(drv, aHidd_PCIDriver_DirectBus, (APTR)&val);
         set(StrDriverDirect, MUIA_Text_Contents, (IPTR)((val)?_(MSG_YES):_(MSG_NO)));
-        strcpy(SaveDeviceInfo.Direct_bus, (val)?_(MSG_YES):_(MSG_NO)); //Save Debug Info
+        strcpy(SaveDeviceInfo.Direct_bus, AROS_CSTR((val)?_(MSG_YES):_(MSG_NO))); //Save Debug Info
         OOP_GetAttr(obj, aHidd_PCIDevice_ClassDesc, (APTR)&class);
         OOP_GetAttr(obj, aHidd_PCIDevice_SubClassDesc, (APTR)&subclass);
         OOP_GetAttr(obj, aHidd_PCIDevice_InterfaceDesc, (APTR)&interface);
@@ -283,20 +284,20 @@ AROS_UFH3(void, select_function,
         snprintf(buf, MAX_STRING_LENGTH, "0x%04lx", val);
         set(VendorID, MUIA_Text_Contents, buf);
         strcpy(SaveDeviceInfo.VendorID, buf);
-        set(VendorName, MUIA_Text_Contents, pciids_GetVendorName(val, buf,
+        set(VendorName, MUIA_Text_Contents, pciids_GetVendorName(val, AROS_STRPTR_BUFFER(buf),
             MAX_STRING_LENGTH));
         vendor = val;
         strcpy(SaveDeviceInfo.Vendor_name,
-            pciids_GetVendorName(val, buf, MAX_STRING_LENGTH)); //Save Debug Info
+            AROS_CSTR(pciids_GetVendorName(val, AROS_STRPTR_BUFFER(buf), MAX_STRING_LENGTH))); //Save Debug Info
         OOP_GetAttr(obj, aHidd_PCIDevice_ProductID, (APTR)&val);
         snprintf(buf, MAX_STRING_LENGTH, "0x%04lx", val);
         set(ProductID, MUIA_Text_Contents, buf);
         strcpy(SaveDeviceInfo.ProductID, buf); //Save Debug Info
         set(ProductName, MUIA_Text_Contents,
-            pciids_GetDeviceName(vendor, val, buf, MAX_STRING_LENGTH));
+            pciids_GetDeviceName(vendor, val, AROS_STRPTR_BUFFER(buf), MAX_STRING_LENGTH));
         product = val;
         strcpy(SaveDeviceInfo.Product_name,
-            pciids_GetDeviceName(vendor, val, buf, MAX_STRING_LENGTH));
+            AROS_CSTR(pciids_GetDeviceName(vendor, val, AROS_STRPTR_BUFFER(buf), MAX_STRING_LENGTH)));
 
         OOP_GetAttr(obj, aHidd_PCIDevice_SubsystemVendorID, (APTR)&val);
         subvendor = val;
@@ -304,15 +305,15 @@ AROS_UFH3(void, select_function,
         subdevice = val;
         set(SubsystemName, MUIA_Text_Contents,
             pciids_GetSubDeviceName(vendor, product, subvendor, subdevice,
-                buf, MAX_STRING_LENGTH));
-        strcpy(SaveDeviceInfo.Subsystem, pciids_GetSubDeviceName(vendor,
-            product, subvendor, subdevice, buf, MAX_STRING_LENGTH));
+                AROS_STRPTR_BUFFER(buf), MAX_STRING_LENGTH));
+        strcpy(SaveDeviceInfo.Subsystem, AROS_CSTR(pciids_GetSubDeviceName(vendor,
+            product, subvendor, subdevice, AROS_STRPTR_BUFFER(buf), MAX_STRING_LENGTH)));
  
         OOP_GetAttr(obj, aHidd_PCIDevice_Owner, (IPTR *)&owner);
         if (owner)
         {
             set(OwnerName, MUIA_Text_Contents, owner);
-            strcpy(SaveDeviceInfo.Owner, owner);
+            strcpy(SaveDeviceInfo.Owner, AROS_CSTR(owner));
         }
         else
         {
@@ -347,7 +348,7 @@ AROS_UFH3(void, select_function,
             snprintf(buf, MAX_STRING_LENGTH, "%ld (%c)", val2,
                 (int)val + 'A' - 1);
         }
-        else strncpy(buf, _(MSG_NA), MAX_STRING_LENGTH);
+        else strncpy(buf, AROS_CSTR(_(MSG_NA)), MAX_STRING_LENGTH);
         buf[MAX_STRING_LENGTH] = 0;
         set(IRQLine, MUIA_Text_Contents, buf);
         strcpy(SaveDeviceInfo.IRQ, buf); //Save Debug Info
@@ -370,9 +371,9 @@ AROS_UFH3(void, select_function,
         else
         {
             set(ROMBase, MUIA_Text_Contents, _(MSG_NA));
-            strcpy(SaveDeviceInfo.ROM_Base, _(MSG_NA));
+            strcpy(SaveDeviceInfo.ROM_Base, AROS_CSTR(_(MSG_NA)));
             set(ROMSize, MUIA_Text_Contents, _(MSG_NA));
-            strcpy(SaveDeviceInfo.ROM_Size, _(MSG_NA));
+            strcpy(SaveDeviceInfo.ROM_Size, AROS_CSTR(_(MSG_NA)));
         }
 
         OOP_GetAttr(obj, aHidd_PCIDevice_ExtendedCapabilitySerialNumber, (APTR)&val);
@@ -393,7 +394,7 @@ AROS_UFH3(void, select_function,
 
         if (val)
         {
-            memoryPrint(ranges[0], 0, val, val2, val3);
+            memoryPrint(AROS_STRPTR_BUFFER(ranges[0]), 0, val, val2, val3);
             DoMethod(RangeList, MUIM_List_InsertSingle, (IPTR)ranges[0], MUIV_List_Insert_Bottom);
             strcpy(SaveDeviceInfo.Rangelist_0, ranges[0]);
         }
@@ -404,7 +405,7 @@ AROS_UFH3(void, select_function,
 
         if (val)
         {
-            memoryPrint(ranges[1], 1, val, val2, val3);
+            memoryPrint(AROS_STRPTR_BUFFER(ranges[1]), 1, val, val2, val3);
             DoMethod(RangeList, MUIM_List_InsertSingle, (IPTR)ranges[1], MUIV_List_Insert_Bottom);
             strcpy(SaveDeviceInfo.Rangelist_1, ranges[1]);
         }
@@ -419,7 +420,7 @@ AROS_UFH3(void, select_function,
 
             if (val)
             {
-                memoryPrint(ranges[2], 2, val, val2, val3);
+                memoryPrint(AROS_STRPTR_BUFFER(ranges[2]), 2, val, val2, val3);
                 DoMethod(RangeList, MUIM_List_InsertSingle, (IPTR)ranges[2], MUIV_List_Insert_Bottom);
                 strcpy(SaveDeviceInfo.Rangelist_2, ranges[2]);
             }
@@ -430,7 +431,7 @@ AROS_UFH3(void, select_function,
 
             if (val)
             {
-                memoryPrint(ranges[3], 3, val, val2, val3);
+                memoryPrint(AROS_STRPTR_BUFFER(ranges[3]), 3, val, val2, val3);
                 DoMethod(RangeList, MUIM_List_InsertSingle, (IPTR)ranges[3], MUIV_List_Insert_Bottom);
                 strcpy(SaveDeviceInfo.Rangelist_3, ranges[3]);
             }
@@ -441,7 +442,7 @@ AROS_UFH3(void, select_function,
 
             if (val)
             {
-                memoryPrint(ranges[4], 4, val, val2, val3);
+                memoryPrint(AROS_STRPTR_BUFFER(ranges[4]), 4, val, val2, val3);
                 DoMethod(RangeList, MUIM_List_InsertSingle, (IPTR)ranges[4], MUIV_List_Insert_Bottom);
                 strcpy(SaveDeviceInfo.Rangelist_4, ranges[4]);
             }
@@ -452,7 +453,7 @@ AROS_UFH3(void, select_function,
 
             if (val)
             {
-                memoryPrint(ranges[5], 5, val, val2, val3);
+                memoryPrint(AROS_STRPTR_BUFFER(ranges[5]), 5, val, val2, val3);
                 DoMethod(RangeList, MUIM_List_InsertSingle, (IPTR)ranges[5], MUIV_List_Insert_Bottom);
                 strcpy(SaveDeviceInfo.Rangelist_5, ranges[5]);
             }
@@ -463,7 +464,7 @@ AROS_UFH3(void, select_function,
             OOP_GetAttr(obj, aHidd_PCIDevice_ISAEnable, (APTR)&val2);
             OOP_GetAttr(obj, aHidd_PCIDevice_VGAEnable, (APTR)&val3);
 
-            snprintf(ranges[2], 59, _(MSG_BRIDGE),
+            snprintf(ranges[2], 59, AROS_CSTR(_(MSG_BRIDGE)),
                      val, (val2) ? (CONST_STRPTR)" " : _(MSG_NOT),
                      (val3) ? (CONST_STRPTR)" " : _(MSG_NOT));
             DoMethod(RangeList, MUIM_List_InsertSingle, (IPTR)ranges[2], MUIV_List_Insert_Bottom);
@@ -471,19 +472,19 @@ AROS_UFH3(void, select_function,
             OOP_GetAttr(obj, aHidd_PCIDevice_MemoryBase, (APTR)&val);
             OOP_GetAttr(obj, aHidd_PCIDevice_MemoryLimit, (APTR)&val2);
 
-            snprintf(ranges[3], 59, _(MSG_MEMORY_RANGE), val, val2);
+            snprintf(ranges[3], 59, AROS_CSTR(_(MSG_MEMORY_RANGE)), val, val2);
             DoMethod(RangeList, MUIM_List_InsertSingle, (IPTR)ranges[3], MUIV_List_Insert_Bottom);
             strcpy(SaveDeviceInfo.Rangelist_3, ranges[3]);
             OOP_GetAttr(obj, aHidd_PCIDevice_PrefetchableBase, (APTR)&val);
             OOP_GetAttr(obj, aHidd_PCIDevice_PrefetchableLimit, (APTR)&val2);
             
-            snprintf(ranges[4], 59, _(MSG_PREFETCHABLE_MEMORY), val, val2);
+            snprintf(ranges[4], 59, AROS_CSTR(_(MSG_PREFETCHABLE_MEMORY)), val, val2);
             DoMethod(RangeList, MUIM_List_InsertSingle, (IPTR)ranges[4], MUIV_List_Insert_Bottom);
             strcpy(SaveDeviceInfo.Rangelist_4, ranges[4]);
             OOP_GetAttr(obj, aHidd_PCIDevice_IOBase, (APTR)&val);
             OOP_GetAttr(obj, aHidd_PCIDevice_IOLimit, (APTR)&val2);
 
-            snprintf(ranges[5], 59, _(MSG_IO_RANGE), val, val2);
+            snprintf(ranges[5], 59, AROS_CSTR(_(MSG_IO_RANGE)), val, val2);
             DoMethod(RangeList, MUIM_List_InsertSingle, (IPTR)ranges[5], MUIV_List_Insert_Bottom);
             strcpy(SaveDeviceInfo.Rangelist_5, ranges[5]);
         }
@@ -496,7 +497,7 @@ AROS_UFH3(void, select_function,
             OOP_GetAttr(obj, aHidd_PCIDevice_paletteSnoop, (APTR)&snoop);
             OOP_GetAttr(obj, aHidd_PCIDevice_is66MHz, (APTR)&is66);
 
-            snprintf(buf, MAX_STRING_LENGTH, _(MSG_IO_MSG),
+            snprintf(buf, MAX_STRING_LENGTH, AROS_CSTR(_(MSG_IO_MSG)),
                 io ? _(MSG_YES):_(MSG_NO),
                 mem ? _(MSG_YES):_(MSG_NO),
                 master ? _(MSG_YES):_(MSG_NO),

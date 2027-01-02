@@ -532,7 +532,7 @@ static uint32_t find_max_clk_value(const uint32_t clocks[], uint32_t num_clocks)
 	uint32_t max = 0;
 	int i;
 
-	for (i = 0; i < num_clocks; ++i) {
+	for (i = 0; (unsigned int)i < num_clocks; ++i) {
 		if (clocks[i] > max)
 			max = clocks[i];
 	}
@@ -596,7 +596,7 @@ static void vg_clk_mgr_helper_populate_bw_params(
 
 	bw_params->clk_table.num_entries = j + 1;
 
-	for (i = 0; i < bw_params->clk_table.num_entries - 1; i++, j--) {
+	for (i = 0; (unsigned int)i < bw_params->clk_table.num_entries - 1; i++, j--) {
 		bw_params->clk_table.entries[i].fclk_mhz = clock_table->DfPstateTable[j].fclk;
 		bw_params->clk_table.entries[i].memclk_mhz = clock_table->DfPstateTable[j].memclk;
 		bw_params->clk_table.entries[i].voltage = clock_table->DfPstateTable[j].voltage;
@@ -619,7 +619,7 @@ static void vg_clk_mgr_helper_populate_bw_params(
 	for (i = 0; i < WM_SET_COUNT; i++) {
 		bw_params->wm_table.entries[i].wm_inst = i;
 
-		if (i >= bw_params->clk_table.num_entries) {
+		if ((unsigned int)i >= bw_params->clk_table.num_entries) {
 			bw_params->wm_table.entries[i].valid = false;
 			continue;
 		}

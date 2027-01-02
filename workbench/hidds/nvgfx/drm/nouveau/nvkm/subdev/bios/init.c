@@ -183,7 +183,7 @@ init_rd32(struct nvbios_init *init, u32 reg)
 {
 	struct nvkm_device *device = init->subdev->device;
 	reg = init_nvreg(init, reg);
-	if (reg != ~0 && init_exec(init))
+	if (reg != ~0U && init_exec(init))
 		return nvkm_rd32(device, reg);
 	return 0x00000000;
 }
@@ -193,7 +193,7 @@ init_wr32(struct nvbios_init *init, u32 reg, u32 val)
 {
 	struct nvkm_device *device = init->subdev->device;
 	reg = init_nvreg(init, reg);
-	if (reg != ~0 && init_exec(init))
+	if (reg != ~0U && init_exec(init))
 		nvkm_wr32(device, reg, val);
 }
 
@@ -202,7 +202,7 @@ init_mask(struct nvbios_init *init, u32 reg, u32 mask, u32 val)
 {
 	struct nvkm_device *device = init->subdev->device;
 	reg = init_nvreg(init, reg);
-	if (reg != ~0 && init_exec(init)) {
+	if (reg != ~0U && init_exec(init)) {
 		u32 tmp = nvkm_rd32(device, reg);
 		nvkm_wr32(device, reg, (tmp & ~mask) | val);
 		return tmp;

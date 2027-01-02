@@ -51,7 +51,7 @@ static const struct vega10_didt_config_reg SEDiDtTuningCtrlConfig_Vega10[] = {
 	{   ixDIDT_DB_TUNING_CTRL,             DIDT_DB_TUNING_CTRL__MAX_POWER_DELTA_HI_MASK,        DIDT_DB_TUNING_CTRL__MAX_POWER_DELTA_HI__SHIFT,        0x3dde },
 	{   ixDIDT_DB_TUNING_CTRL,             DIDT_DB_TUNING_CTRL__MAX_POWER_DELTA_LO_MASK,        DIDT_DB_TUNING_CTRL__MAX_POWER_DELTA_LO__SHIFT,        0x3dde },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct vega10_didt_config_reg SEDiDtCtrl3Config_vega10[] = {
@@ -115,7 +115,7 @@ static const struct vega10_didt_config_reg SEDiDtCtrl3Config_vega10[] = {
 	{   ixDIDT_DB_CTRL3,     DIDT_DB_CTRL3__DIDT_FORCE_STALL_MASK,       DIDT_DB_CTRL3__DIDT_FORCE_STALL__SHIFT,             0x0000 },
 	{   ixDIDT_DB_CTRL3,     DIDT_DB_CTRL3__DIDT_STALL_DELAY_EN_MASK,       DIDT_DB_CTRL3__DIDT_STALL_DELAY_EN__SHIFT,             0x0000 },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct vega10_didt_config_reg SEDiDtCtrl2Config_Vega10[] = {
@@ -143,7 +143,7 @@ static const struct vega10_didt_config_reg SEDiDtCtrl2Config_Vega10[] = {
 	{   ixDIDT_DB_CTRL2,                  DIDT_DB_CTRL2__SHORT_TERM_INTERVAL_SIZE_MASK,        DIDT_DB_CTRL2__SHORT_TERM_INTERVAL_SIZE__SHIFT,        0x00c0 },
 	{   ixDIDT_DB_CTRL2,                  DIDT_DB_CTRL2__LONG_TERM_INTERVAL_RATIO_MASK,        DIDT_DB_CTRL2__LONG_TERM_INTERVAL_RATIO__SHIFT,        0x0001 },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct vega10_didt_config_reg SEDiDtCtrl1Config_Vega10[] = {
@@ -164,7 +164,7 @@ static const struct vega10_didt_config_reg SEDiDtCtrl1Config_Vega10[] = {
 	{   ixDIDT_DB_CTRL1,                   DIDT_DB_CTRL1__MIN_POWER_MASK,                       DIDT_DB_CTRL1__MIN_POWER__SHIFT,                       0x0000 },
 	{   ixDIDT_DB_CTRL1,                   DIDT_DB_CTRL1__MAX_POWER_MASK,                       DIDT_DB_CTRL1__MAX_POWER__SHIFT,                       0xffff },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 
@@ -193,7 +193,7 @@ static const struct vega10_didt_config_reg SEDiDtWeightConfig_Vega10[] = {
 	{   ixDIDT_DB_WEIGHT4_7,                0xFFFFFFFF,                                          0,                                                    0x09061813 },
 	{   ixDIDT_DB_WEIGHT8_11,               0xFFFFFFFF,                                          0,                                                    0x00000013 },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct vega10_didt_config_reg SEDiDtCtrl0Config_Vega10[] = {
@@ -250,7 +250,7 @@ static const struct vega10_didt_config_reg SEDiDtCtrl0Config_Vega10[] = {
 	{  ixDIDT_DB_CTRL0,                   DIDT_DB_CTRL0__DIDT_STALL_EVENT_EN_MASK,   DIDT_DB_CTRL0__DIDT_STALL_EVENT_EN__SHIFT,  0x0000 },
 	{  ixDIDT_DB_CTRL0,                   DIDT_DB_CTRL0__DIDT_STALL_EVENT_COUNTER_CLEAR_MASK,   DIDT_DB_CTRL0__DIDT_STALL_EVENT_COUNTER_CLEAR__SHIFT,  0x0000 },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 
@@ -283,7 +283,7 @@ static const struct vega10_didt_config_reg SEDiDtStallCtrlConfig_vega10[] = {
 	{   ixDIDT_DB_STALL_CTRL,    DIDT_DB_STALL_CTRL__DIDT_MAX_STALLS_ALLOWED_HI_MASK,    DIDT_DB_STALL_CTRL__DIDT_MAX_STALLS_ALLOWED_HI__SHIFT,     0x000a },
 	{   ixDIDT_DB_STALL_CTRL,    DIDT_DB_STALL_CTRL__DIDT_MAX_STALLS_ALLOWED_LO_MASK,    DIDT_DB_STALL_CTRL__DIDT_MAX_STALLS_ALLOWED_LO__SHIFT,     0x000a },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct vega10_didt_config_reg SEDiDtStallPatternConfig_vega10[] = {
@@ -351,7 +351,7 @@ static const struct vega10_didt_config_reg SEDiDtStallPatternConfig_vega10[] = {
 	/* DIDT_DB_STALL_PATTERN_7 */
 	{   ixDIDT_DB_STALL_PATTERN_7,    DIDT_DB_STALL_PATTERN_7__DIDT_STALL_PATTERN_7_MASK,      DIDT_DB_STALL_PATTERN_7__DIDT_STALL_PATTERN_7__SHIFT,    0x0000 },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct vega10_didt_config_reg SELCacConfig_Vega10[] = {
@@ -388,7 +388,7 @@ static const struct vega10_didt_config_reg SELCacConfig_Vega10[] = {
 	{   ixSE_CAC_CNTL,                     0xFFFFFFFF,                                          0,                                                     0x01020008 },
 	{   ixSE_CAC_CNTL,                     0xFFFFFFFF,                                          0,                                                     0x01820008 },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 
@@ -418,7 +418,7 @@ static const struct vega10_didt_config_reg SEEDCStallPatternConfig_Vega10[] = {
 	{   ixDIDT_DB_EDC_STALL_PATTERN_5_6,   0xFFFFFFFF,                                          0,                                                     0x00000000 },
 	{   ixDIDT_DB_EDC_STALL_PATTERN_7,     0xFFFFFFFF,                                          0,                                                     0x00000000 },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct vega10_didt_config_reg SEEDCForceStallPatternConfig_Vega10[] = {
@@ -437,7 +437,7 @@ static const struct vega10_didt_config_reg SEEDCForceStallPatternConfig_Vega10[]
 	{   ixDIDT_TD_EDC_STALL_PATTERN_5_6,   0xFFFFFFFF,                                          0,                                                     0x00000000 },
 	{   ixDIDT_TD_EDC_STALL_PATTERN_7,     0xFFFFFFFF,                                          0,                                                     0x00000000 },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct vega10_didt_config_reg SEEDCStallDelayConfig_Vega10[] = {
@@ -463,7 +463,7 @@ static const struct vega10_didt_config_reg SEEDCStallDelayConfig_Vega10[] = {
 	/* DB */
 	{   ixDIDT_DB_EDC_STALL_DELAY_1,       0xFFFFFFFF,                                          0,                                                     0x00000000 },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct vega10_didt_config_reg SEEDCThresholdConfig_Vega10[] = {
@@ -476,7 +476,7 @@ static const struct vega10_didt_config_reg SEEDCThresholdConfig_Vega10[] = {
 	{   ixDIDT_TCP_EDC_THRESHOLD,          0xFFFFFFFF,                                          0,                                                     0xFFFFFFFF },
 	{   ixDIDT_DB_EDC_THRESHOLD,           0xFFFFFFFF,                                          0,                                                     0xFFFFFFFF },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct vega10_didt_config_reg SEEDCCtrlResetConfig_Vega10[] = {
@@ -497,7 +497,7 @@ static const struct vega10_didt_config_reg SEEDCCtrlResetConfig_Vega10[] = {
 	{   ixDIDT_SQ_EDC_CTRL,                DIDT_SQ_EDC_CTRL__GC_EDC_LEVEL_COMB_EN_MASK,         DIDT_SQ_EDC_CTRL__GC_EDC_LEVEL_COMB_EN__SHIFT,          0x0000 },
 	{   ixDIDT_SQ_EDC_CTRL,                DIDT_SQ_EDC_CTRL__SE_EDC_LEVEL_COMB_EN_MASK,         DIDT_SQ_EDC_CTRL__SE_EDC_LEVEL_COMB_EN__SHIFT,          0x0000 },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct vega10_didt_config_reg SEEDCCtrlConfig_Vega10[] = {
@@ -518,7 +518,7 @@ static const struct vega10_didt_config_reg SEEDCCtrlConfig_Vega10[] = {
 	{   ixDIDT_SQ_EDC_CTRL,                DIDT_SQ_EDC_CTRL__GC_EDC_LEVEL_COMB_EN_MASK,         DIDT_SQ_EDC_CTRL__GC_EDC_LEVEL_COMB_EN__SHIFT,          0x0001 },
 	{   ixDIDT_SQ_EDC_CTRL,                DIDT_SQ_EDC_CTRL__SE_EDC_LEVEL_COMB_EN_MASK,         DIDT_SQ_EDC_CTRL__SE_EDC_LEVEL_COMB_EN__SHIFT,          0x0000 },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct vega10_didt_config_reg SEEDCCtrlForceStallConfig_Vega10[] = {
@@ -552,7 +552,7 @@ static const struct vega10_didt_config_reg SEEDCCtrlForceStallConfig_Vega10[] = 
 	{   ixDIDT_TD_EDC_CTRL,                DIDT_TD_EDC_CTRL__GC_EDC_LEVEL_COMB_EN_MASK,         DIDT_TD_EDC_CTRL__GC_EDC_LEVEL_COMB_EN__SHIFT,          0x0000 },
 	{   ixDIDT_TD_EDC_CTRL,                DIDT_TD_EDC_CTRL__SE_EDC_LEVEL_COMB_EN_MASK,         DIDT_TD_EDC_CTRL__SE_EDC_LEVEL_COMB_EN__SHIFT,          0x0001 },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct vega10_didt_config_reg    GCDiDtDroopCtrlConfig_vega10[] = {
@@ -566,7 +566,7 @@ static const struct vega10_didt_config_reg    GCDiDtDroopCtrlConfig_vega10[] = {
 	{   mmGC_DIDT_DROOP_CTRL,             GC_DIDT_DROOP_CTRL__DIDT_LEVEL_SEL_MASK,   GC_DIDT_DROOP_CTRL__DIDT_LEVEL_SEL__SHIFT,  0x0000 },
 	{   mmGC_DIDT_DROOP_CTRL,             GC_DIDT_DROOP_CTRL__DIDT_DROOP_LEVEL_OVERFLOW_MASK,   GC_DIDT_DROOP_CTRL__DIDT_DROOP_LEVEL_OVERFLOW__SHIFT,  0x0000 },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct vega10_didt_config_reg    GCDiDtCtrl0Config_vega10[] = {
@@ -579,7 +579,7 @@ static const struct vega10_didt_config_reg    GCDiDtCtrl0Config_vega10[] = {
 	{   mmGC_DIDT_CTRL0,                  GC_DIDT_CTRL0__DIDT_SW_RST_MASK,   GC_DIDT_CTRL0__DIDT_SW_RST__SHIFT,  0x0000 },
 	{   mmGC_DIDT_CTRL0,                  GC_DIDT_CTRL0__DIDT_CLK_EN_OVERRIDE_MASK,   GC_DIDT_CTRL0__DIDT_CLK_EN_OVERRIDE__SHIFT,  0x0000 },
 	{   mmGC_DIDT_CTRL0,                  GC_DIDT_CTRL0__DIDT_TRIGGER_THROTTLE_LOWBIT_MASK,   GC_DIDT_CTRL0__DIDT_TRIGGER_THROTTLE_LOWBIT__SHIFT,  0x0000 },
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 
@@ -599,7 +599,7 @@ static const struct vega10_didt_config_reg   PSMSEEDCStallPatternConfig_Vega10[]
 
 	{   ixDIDT_SQ_EDC_STALL_PATTERN_7,  DIDT_SQ_EDC_STALL_PATTERN_7__EDC_STALL_PATTERN_7_MASK,   DIDT_SQ_EDC_STALL_PATTERN_7__EDC_STALL_PATTERN_7__SHIFT,     0x5555 },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct vega10_didt_config_reg   PSMSEEDCStallDelayConfig_Vega10[] = {
@@ -628,7 +628,7 @@ static const struct vega10_didt_config_reg   PSMSEEDCStallDelayConfig_Vega10[] =
 	{   ixDIDT_SQ_EDC_STALL_DELAY_4,      DIDT_SQ_EDC_STALL_DELAY_4__EDC_STALL_DELAY_SQ14_MASK, DIDT_SQ_EDC_STALL_DELAY_4__EDC_STALL_DELAY_SQ14__SHIFT, 0x0000 },
 	{   ixDIDT_SQ_EDC_STALL_DELAY_4,      DIDT_SQ_EDC_STALL_DELAY_4__EDC_STALL_DELAY_SQ15_MASK, DIDT_SQ_EDC_STALL_DELAY_4__EDC_STALL_DELAY_SQ15__SHIFT, 0x0000 },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct vega10_didt_config_reg   PSMSEEDCCtrlResetConfig_Vega10[] = {
@@ -649,7 +649,7 @@ static const struct vega10_didt_config_reg   PSMSEEDCCtrlResetConfig_Vega10[] = 
 	{   ixDIDT_SQ_EDC_CTRL,                DIDT_SQ_EDC_CTRL__GC_EDC_LEVEL_COMB_EN_MASK,         DIDT_SQ_EDC_CTRL__GC_EDC_LEVEL_COMB_EN__SHIFT,          0x0000 },
 	{   ixDIDT_SQ_EDC_CTRL,                DIDT_SQ_EDC_CTRL__SE_EDC_LEVEL_COMB_EN_MASK,         DIDT_SQ_EDC_CTRL__SE_EDC_LEVEL_COMB_EN__SHIFT,          0x0000 },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct vega10_didt_config_reg   PSMSEEDCCtrlConfig_Vega10[] = {
@@ -670,7 +670,7 @@ static const struct vega10_didt_config_reg   PSMSEEDCCtrlConfig_Vega10[] = {
 	{   ixDIDT_SQ_EDC_CTRL,                DIDT_SQ_EDC_CTRL__GC_EDC_LEVEL_COMB_EN_MASK,         DIDT_SQ_EDC_CTRL__GC_EDC_LEVEL_COMB_EN__SHIFT,          0x0001 },
 	{   ixDIDT_SQ_EDC_CTRL,                DIDT_SQ_EDC_CTRL__SE_EDC_LEVEL_COMB_EN_MASK,         DIDT_SQ_EDC_CTRL__SE_EDC_LEVEL_COMB_EN__SHIFT,          0x0000 },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct vega10_didt_config_reg   PSMGCEDCDroopCtrlConfig_vega10[] = {
@@ -684,7 +684,7 @@ static const struct vega10_didt_config_reg   PSMGCEDCDroopCtrlConfig_vega10[] = 
 	{   mmGC_EDC_DROOP_CTRL,               GC_EDC_DROOP_CTRL__AVG_PSM_SEL_MASK,                 GC_EDC_DROOP_CTRL__AVG_PSM_SEL__SHIFT,                  0x0001 },
 	{   mmGC_EDC_DROOP_CTRL,               GC_EDC_DROOP_CTRL__EDC_LEVEL_SEL_MASK,               GC_EDC_DROOP_CTRL__EDC_LEVEL_SEL__SHIFT,                0x0001 },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct vega10_didt_config_reg   PSMGCEDCCtrlResetConfig_vega10[] = {
@@ -699,7 +699,7 @@ static const struct vega10_didt_config_reg   PSMGCEDCCtrlResetConfig_vega10[] = 
 	{   mmGC_EDC_CTRL,                     GC_EDC_CTRL__EDC_TRIGGER_THROTTLE_LOWBIT_MASK,       GC_EDC_CTRL__EDC_TRIGGER_THROTTLE_LOWBIT__SHIFT,        0x0000 },
 	{   mmGC_EDC_CTRL,                     GC_EDC_CTRL__EDC_ALLOW_WRITE_PWRDELTA_MASK,          GC_EDC_CTRL__EDC_ALLOW_WRITE_PWRDELTA__SHIFT,           0x0000 },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct vega10_didt_config_reg   PSMGCEDCCtrlConfig_vega10[] = {
@@ -714,7 +714,7 @@ static const struct vega10_didt_config_reg   PSMGCEDCCtrlConfig_vega10[] = {
 	{   mmGC_EDC_CTRL,                     GC_EDC_CTRL__EDC_TRIGGER_THROTTLE_LOWBIT_MASK,       GC_EDC_CTRL__EDC_TRIGGER_THROTTLE_LOWBIT__SHIFT,        0x0000 },
 	{   mmGC_EDC_CTRL,                     GC_EDC_CTRL__EDC_ALLOW_WRITE_PWRDELTA_MASK,          GC_EDC_CTRL__EDC_ALLOW_WRITE_PWRDELTA__SHIFT,           0x0000 },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct vega10_didt_config_reg    AvfsPSMResetConfig_vega10[] = {
@@ -727,7 +727,7 @@ static const struct vega10_didt_config_reg    AvfsPSMResetConfig_vega10[] = {
 	{   0x16A06,                         0x00000001,                                            0x0,                                                    0x02000000 },
 	{   0x16A01,                         0xFFFFFFFF,                                            0x0,                                                    0x00003027 },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static const struct vega10_didt_config_reg    AvfsPSMInitConfig_vega10[] = {
@@ -743,7 +743,7 @@ static const struct vega10_didt_config_reg    AvfsPSMInitConfig_vega10[] = {
 	{   0x16A06,                         0xFFFFFFFF,                                            0x19,                                                    0x00000001 },
 	{   0x16A01,                         0xFFFFFFFF,                                            0x0,                                                     0x00003027 },
 
-	{   0xFFFFFFFF  }  /* End of list */
+	{ .offset = 0xFFFFFFFF }  /* End of list */
 };
 
 static int vega10_program_didt_config_registers(struct pp_hwmgr *hwmgr, const struct vega10_didt_config_reg *config_regs, enum vega10_didt_config_reg_type reg_type)

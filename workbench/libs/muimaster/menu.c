@@ -1,9 +1,10 @@
 /*
-    Copyright (C) 2002-2011, The AROS Development Team.
+    Copyright (C) 2002-2026, The AROS Development Team.
     All rights reserved.
     
 */
 
+#include <aros/text.h>
 #include <string.h>
 
 #include <graphics/gfxmacros.h>
@@ -656,8 +657,8 @@ static void MakeMenuBarWin(struct MenuHandlerData *mhd)
     mhd->nummenubaritems = 0;
     for (menu = mhd->menu; menu; menu = menu->NextMenu)
     {
-        w = TextLength(&mhd->scr->RastPort, menu->MenuName,
-            strlen(menu->MenuName));
+        w = TextLength(&mhd->scr->RastPort, AROS_STRPTR_BUFFER(menu->MenuName),
+            strlen(AROS_CHAR_BUFFER(menu->MenuName)));
         if (w > maxw)
             maxw = w;
         mhd->nummenubaritems++;
@@ -749,7 +750,7 @@ static void RenderMenuBar(struct MenuHandlerData *mhd)
 static void RenderMenuTitle(struct Menu *menu, struct MenuHandlerData *mhd)
 {
     struct RastPort *rp = mhd->menubarwin->RPort;
-    WORD len = strlen(menu->MenuName);
+    WORD len = strlen(AROS_CHAR_BUFFER(menu->MenuName));
 
 #if MENUS_UNDERMOUSE
     struct Menu *m;
@@ -778,7 +779,7 @@ static void RenderMenuTitle(struct Menu *menu, struct MenuHandlerData *mhd)
 #endif
 
     Move(rp, x, y + rp->TxBaseline);
-    Text(rp, menu->MenuName, len);
+    Text(rp, AROS_STRPTR_BUFFER(menu->MenuName), len);
 
 #if MENUS_UNDERMOUSE
     if (menu->FirstItem)
@@ -1225,7 +1226,7 @@ static void RenderAmigaKey(struct MenuItem *item, WORD itemtype,
         Move(rp, x1,
             item->TopEdge + offy + (item->Height - rp->TxHeight) / 2 +
             rp->TxBaseline);
-        Text(rp, &item->Command, 1);
+        Text(rp, AROS_STRPTR_BUFFER(&item->Command), 1);
 
         if (newfont)
         {
@@ -1395,7 +1396,7 @@ static WORD CalcMaxCommKeyWidth(struct Window *win,
     {
         struct MenuItem *item;
 
-        if ((win == mhd->menuwin))
+        if (win == mhd->menuwin)
         {
             item = mhd->activemenu->FirstItem;
         }
@@ -1511,7 +1512,7 @@ struct ZMenu *zune_open_menu(struct Window *wnd, struct NewMenu *newmenu)
 {
     struct TagItem tags[] = {
         {GTMN_NewLookMenus, TRUE},
-        {TAG_DONE}
+        {TAG_DONE, 0}
     };
 
     struct ZMenu *zmenu;

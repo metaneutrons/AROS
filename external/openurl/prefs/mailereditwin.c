@@ -19,6 +19,7 @@
 ***************************************************************************/
 
 #include "openurl.h"
+#include <aros/text.h>
 
 #define CATCOMP_NUMBERS
 #include "locale.h"
@@ -61,12 +62,12 @@ enum
 
 static CONST_STRPTR syms[] =
 {
-    "%a",
-    "%s",
-    "%b",
-    "%f",
-    "%u",
-    "%p",
+    AROS_CONST_STRPTR("%a"),
+    AROS_CONST_STRPTR("%s"),
+    AROS_CONST_STRPTR("%b"),
+    AROS_CONST_STRPTR("%f"),
+    AROS_CONST_STRPTR("%u"),
+    AROS_CONST_STRPTR("%p"),
     NULL
 };
 
@@ -207,13 +208,13 @@ static IPTR mUse(struct IClass *cl, Object *obj, UNUSED Msg msg)
 
     CLEAR_FLAG(mn->umn_Flags, UNF_NEW);
 
-    strlcpy(mn->umn_Name, (STRPTR)xget(data->name,MUIA_String_Contents), sizeof(mn->umn_Name));
-    strlcpy(mn->umn_Path, (STRPTR)xget(data->path,MUIA_String_Contents), sizeof(mn->umn_Path));
-    strlcpy(mn->umn_Port, (STRPTR)xget(data->port,MUIA_String_Contents), sizeof(mn->umn_Port));
+    strlcpy(mn->umn_Name, AROS_CSTR((STRPTR)xget(data->name,MUIA_String_Contents)), sizeof(mn->umn_Name));
+    strlcpy(mn->umn_Path, AROS_CSTR((STRPTR)xget(data->path,MUIA_String_Contents)), sizeof(mn->umn_Path));
+    strlcpy(mn->umn_Port, AROS_CSTR((STRPTR)xget(data->port,MUIA_String_Contents)), sizeof(mn->umn_Port));
 
-    strlcpy(mn->umn_ShowCmd, (STRPTR)xget(data->show,MUIA_String_Contents), sizeof(mn->umn_ShowCmd));
-    strlcpy(mn->umn_ToFrontCmd, (STRPTR)xget(data->toFront,MUIA_String_Contents), sizeof(mn->umn_ToFrontCmd));
-    strlcpy(mn->umn_WriteMailCmd, (STRPTR)xget(data->write,MUIA_String_Contents), sizeof(mn->umn_WriteMailCmd));
+    strlcpy(mn->umn_ShowCmd, AROS_CSTR((STRPTR)xget(data->show,MUIA_String_Contents)), sizeof(mn->umn_ShowCmd));
+    strlcpy(mn->umn_ToFrontCmd, AROS_CSTR((STRPTR)xget(data->toFront,MUIA_String_Contents)), sizeof(mn->umn_ToFrontCmd));
+    strlcpy(mn->umn_WriteMailCmd, AROS_CSTR((STRPTR)xget(data->write,MUIA_String_Contents)), sizeof(mn->umn_WriteMailCmd));
 
     visible = xget(data->mailerList, MUIA_List_Visible);
     if (visible != -1)
@@ -222,10 +223,12 @@ static IPTR mUse(struct IClass *cl, Object *obj, UNUSED Msg msg)
 
         for (i = first; i<(first + visible); i++)
         {
-            DoMethod(data->mailerList,MUIM_List_GetEntry,i,(IPTR)&mn);
-            if (!mn) break;
+            struct URL_MailerNode *entry = NULL;
+            DoMethod(data->mailerList,MUIM_List_GetEntry,i,&entry);
+            if (!entry)
+                break;
 
-            if (mn==data->mn)
+            if (entry == mn)
             {
                 DoMethod(data->mailerList,MUIM_List_Redraw,i);
                 break;

@@ -222,7 +222,7 @@ nouveau_bo_alloc(struct nouveau_cli *cli, u64 *size, int *align, u32 domain,
 	int i, pi = -1;
 
 	if (!*size) {
-		NV_WARN(drm, "skipped size %016llx\n", *size);
+		NV_WARN(drm, "skipped size %016llx\n", (unsigned long long)(*size));
 		return ERR_PTR(-EINVAL);
 	}
 
@@ -308,7 +308,7 @@ nouveau_bo_alloc(struct nouveau_cli *cli, u64 *size, int *align, u32 domain,
 
 		/* Disable compression if suitable settings couldn't be found. */
 		if (nvbo->comp && !vmm->page[pi].comp) {
-			if (mmu->object.oclass >= NVIF_CLASS_MMU_GF100)
+			if ((unsigned int)(mmu->object.oclass) >= NVIF_CLASS_MMU_GF100)
 				nvbo->kind = mmu->kind[nvbo->kind];
 			nvbo->comp = 0;
 		}
@@ -714,11 +714,11 @@ nouveau_bo_sync_for_device(struct nouveau_bo *nvbo)
 		return;
 
 	i = 0;
-	while (i < ttm_dma->num_pages) {
+	while ((unsigned int)i < ttm_dma->num_pages) {
 		struct page *p = ttm_dma->pages[i];
 		size_t num_pages = 1;
 
-		for (j = i + 1; j < ttm_dma->num_pages; ++j) {
+		for (j = i + 1; (unsigned int)j < ttm_dma->num_pages; ++j) {
 			if (++p != ttm_dma->pages[j])
 				break;
 
@@ -750,11 +750,11 @@ nouveau_bo_sync_for_cpu(struct nouveau_bo *nvbo)
 		return;
 
 	i = 0;
-	while (i < ttm_dma->num_pages) {
+	while ((unsigned int)i < ttm_dma->num_pages) {
 		struct page *p = ttm_dma->pages[i];
 		size_t num_pages = 1;
 
-		for (j = i + 1; j < ttm_dma->num_pages; ++j) {
+		for (j = i + 1; (unsigned int)j < ttm_dma->num_pages; ++j) {
 			if (++p != ttm_dma->pages[j])
 				break;
 
@@ -791,7 +791,7 @@ int
 nouveau_bo_validate(struct nouveau_bo *nvbo, bool interruptible,
 		    bool no_wait_gpu)
 {
-	struct ttm_operation_ctx ctx = { interruptible, no_wait_gpu };
+	struct ttm_operation_ctx ctx = { interruptible, no_wait_gpu, .gfp_retry_mayfail = 0 };
 	int ret;
 
 	ret = ttm_bo_validate(&nvbo->bo, &nvbo->placement, &ctx);
@@ -1266,7 +1266,7 @@ nouveau_ttm_io_mem_free_locked(struct nouveau_drm *drm,
 {
 	struct nouveau_mem *mem = nouveau_mem(reg);
 
-	if (drm->client.mem->oclass >= NVIF_CLASS_MEM_NV50) {
+	if ((unsigned int)(drm->client.mem->oclass) >= NVIF_CLASS_MEM_NV50) {
 		switch (reg->mem_type) {
 		case TTM_PL_TT:
 			if (mem->kind)
@@ -1306,7 +1306,7 @@ retry:
 			reg->bus.caching = ttm_write_combined;
 		}
 #endif
-		if (drm->client.mem->oclass < NVIF_CLASS_MEM_NV50 ||
+		if ((unsigned int)(drm->client.mem->oclass) < NVIF_CLASS_MEM_NV50 ||
 		    !mem->kind) {
 			/* untiled */
 			ret = 0;
@@ -1325,7 +1325,7 @@ retry:
 		else
 			reg->bus.caching = ttm_write_combined;
 
-		if (drm->client.mem->oclass >= NVIF_CLASS_MEM_NV50) {
+		if ((unsigned int)(drm->client.mem->oclass) >= NVIF_CLASS_MEM_NV50) {
 			union {
 				struct nv50_mem_map_v0 nv50;
 				struct gf100_mem_map_v0 gf100;
@@ -1428,7 +1428,7 @@ vm_fault_t nouveau_ttm_fault_reserve_notify(struct ttm_buffer_object *bo)
 		    bo->resource->start + PFN_UP(bo->resource->size) < mappable)
 			return 0;
 
-		for (i = 0; i < nvbo->placement.num_placement; ++i) {
+		for (i = 0; (unsigned)i < nvbo->placement.num_placement; ++i) {
 			nvbo->placements[i].fpfn = 0;
 			nvbo->placements[i].lpfn = mappable;
 		}

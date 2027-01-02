@@ -14,7 +14,6 @@
 
 extern void setchecksum(struct CacheBuffer *);
 extern LONG readcachebuffercheck(struct CacheBuffer **,ULONG,ULONG);
-extern void outputcachebuffer(struct CacheBuffer *cb);
 
 /*
 

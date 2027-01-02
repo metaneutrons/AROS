@@ -2,6 +2,7 @@
     Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 #include <aros/isoascii.h>
+#include <aros/text.h>
 #include "gadtools_intern.h"
 #include <exec/memory.h>
 #include <exec/types.h>
@@ -388,7 +389,7 @@
                                 struct IntuiText *it2 = it + 1;
 
                                 it->NextText = it2;
-                                it2->IText = ISOASCII_RGUILLEMET;
+                                it2->IText = AROS_STRPTR_BUFFER(ISOASCII_RGUILLEMET);
                             }
                         }
 

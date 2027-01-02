@@ -214,14 +214,14 @@ bool dcn32_is_center_timing(struct pipe_ctx *pipe)
 	bool is_center_timing = false;
 
 	if (pipe->stream) {
-		if (pipe->stream->timing.v_addressable != pipe->stream->dst.height ||
-				pipe->stream->timing.v_addressable != pipe->stream->src.height) {
+		if (pipe->stream->timing.v_addressable != (unsigned int)(pipe->stream->dst.height) ||
+				pipe->stream->timing.v_addressable != (unsigned int)(pipe->stream->src.height)) {
 			is_center_timing = true;
 		}
 
 		if (pipe->plane_state) {
-			if (pipe->stream->timing.v_addressable != pipe->plane_state->dst_rect.height &&
-					pipe->stream->timing.v_addressable != pipe->plane_state->src_rect.height) {
+			if (pipe->stream->timing.v_addressable != (unsigned int)(pipe->plane_state->dst_rect.height) &&
+					pipe->stream->timing.v_addressable != (unsigned int)(pipe->plane_state->src_rect.height)) {
 				is_center_timing = true;
 			}
 		}
@@ -386,7 +386,7 @@ void dcn32_set_det_allocations(struct dc *dc, struct dc_state *context,
 	struct pipe_ctx *pipe = 0;
 	bool disable_unbounded_requesting = dc->debug.disable_z9_mpc || dc->debug.disable_unbounded_requesting;
 
-	for (i = 0, pipe_cnt = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0, pipe_cnt = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 
 		if (!res_ctx->pipe_ctx[i].stream)
 			continue;
@@ -594,10 +594,10 @@ bool dcn32_check_native_scaling_for_res(struct pipe_ctx *pipe, unsigned int widt
 
 	if (pipe->stream->timing.h_addressable == width &&
 			pipe->stream->timing.v_addressable == height &&
-			pipe->plane_state->src_rect.width == width &&
-			pipe->plane_state->src_rect.height == height &&
-			pipe->plane_state->dst_rect.width == width &&
-			pipe->plane_state->dst_rect.height == height)
+			(unsigned int)(pipe->plane_state->src_rect.width) == width &&
+			(unsigned int)(pipe->plane_state->src_rect.height) == height &&
+			(unsigned int)(pipe->plane_state->dst_rect.width) == width &&
+			(unsigned int)(pipe->plane_state->dst_rect.height) == height)
 		is_native_scaling = true;
 
 	return is_native_scaling;
@@ -754,7 +754,7 @@ void dcn32_update_dml_pipes_odm_policy_based_on_context(struct dc *dc, struct dc
 	struct resource_context *res_ctx = &context->res_ctx;
 	struct pipe_ctx *pipe = NULL;
 
-	for (i = 0, pipe_cnt = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0, pipe_cnt = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		int odm_slice_count = 0;
 
 		if (!res_ctx->pipe_ctx[i].stream)

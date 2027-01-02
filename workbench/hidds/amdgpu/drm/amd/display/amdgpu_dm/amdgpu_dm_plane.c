@@ -790,7 +790,7 @@ static int amdgpu_dm_plane_get_plane_formats(const struct drm_plane *plane,
 
 	if (plane->type == DRM_PLANE_TYPE_PRIMARY ||
 		(plane_cap && plane_cap->type == DC_PLANE_TYPE_DCN_UNIVERSAL && plane->type != DRM_PLANE_TYPE_CURSOR)) {
-		for (i = 0; i < ARRAY_SIZE(rgb_formats); ++i) {
+		for (i = 0; (size_t)i < ARRAY_SIZE(rgb_formats); ++i) {
 			if (num_formats >= max_formats)
 				break;
 
@@ -810,7 +810,7 @@ static int amdgpu_dm_plane_get_plane_formats(const struct drm_plane *plane,
 	} else {
 		switch (plane->type) {
 		case DRM_PLANE_TYPE_OVERLAY:
-			for (i = 0; i < ARRAY_SIZE(overlay_formats); ++i) {
+			for (i = 0; (size_t)i < ARRAY_SIZE(overlay_formats); ++i) {
 				if (num_formats >= max_formats)
 					break;
 
@@ -819,7 +819,7 @@ static int amdgpu_dm_plane_get_plane_formats(const struct drm_plane *plane,
 			break;
 
 		case DRM_PLANE_TYPE_CURSOR:
-			for (i = 0; i < ARRAY_SIZE(cursor_formats); ++i) {
+			for (i = 0; (size_t)i < ARRAY_SIZE(cursor_formats); ++i) {
 				if (num_formats >= max_formats)
 					break;
 
@@ -1300,8 +1300,8 @@ int amdgpu_dm_plane_get_cursor_position(struct drm_plane *plane, struct drm_crtc
 	if (!crtc || !plane->state->fb)
 		return 0;
 
-	if ((plane->state->crtc_w > amdgpu_crtc->max_cursor_width) ||
-	    (plane->state->crtc_h > amdgpu_crtc->max_cursor_height)) {
+	if ((plane->state->crtc_w > (unsigned int)amdgpu_crtc->max_cursor_width) ||
+	    (plane->state->crtc_h > (unsigned int)amdgpu_crtc->max_cursor_height)) {
 		DRM_ERROR("%s: bad cursor width or height %d x %d\n",
 			  __func__,
 			  plane->state->crtc_w,
@@ -1544,11 +1544,11 @@ static bool amdgpu_dm_plane_format_mod_supported(struct drm_plane *plane,
 	}
 
 	/* Check that the modifier is on the list of the plane's supported modifiers. */
-	for (i = 0; i < plane->modifier_count; i++) {
+	for (i = 0; (unsigned int)i < plane->modifier_count; i++) {
 		if (modifier == plane->modifiers[i])
 			break;
 	}
-	if (i == plane->modifier_count)
+	if ((unsigned int)i == plane->modifier_count)
 		return false;
 
 	/* GFX12 doesn't have these limitations. */
@@ -1907,7 +1907,7 @@ bool amdgpu_dm_plane_is_video_format(uint32_t format)
 {
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(video_formats); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(video_formats); i++)
 		if (format == video_formats[i])
 			return true;
 

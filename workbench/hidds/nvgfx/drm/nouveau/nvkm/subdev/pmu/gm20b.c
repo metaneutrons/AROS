@@ -53,7 +53,7 @@ gm20b_pmu_acr_bootstrap_falcon(struct nvkm_falcon *falcon,
 				    gm20b_pmu_acr_bootstrap_falcon_cb,
 				    &pmu->subdev, msecs_to_jiffies(1000));
 	if (ret >= 0) {
-		if (ret != cmd.falcon_id)
+		if ((unsigned int)ret != cmd.falcon_id)
 			ret = -EIO;
 		else
 			ret = 0;
@@ -258,7 +258,7 @@ gm20b_pmu_load(struct nvkm_pmu *pmu, int ver, const struct nvkm_pmu_fwif *fwif)
 static const struct nvkm_pmu_fwif
 gm20b_pmu_fwif[] = {
 	{  0, gm20b_pmu_load, &gm20b_pmu, &gm20b_pmu_acr },
-	{ -1, gm200_pmu_nofw, &gm20b_pmu },
+	{ -1, gm200_pmu_nofw, &gm20b_pmu, .acr = NULL },
 	{}
 };
 

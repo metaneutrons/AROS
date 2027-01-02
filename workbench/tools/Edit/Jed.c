@@ -39,6 +39,7 @@
 **********************************************************/
 
 #include <intuition/intuition.h>				/* Std types */
+#include <aros/text.h>
 #include <libraries/gadtools.h>				/* Menu events */
 #include <dos/dos.h>								/* Standard error codes */
 #include <exec/memory.h>						/* Memory allocation */
@@ -180,7 +181,7 @@ static void iconify_window(void)
 
 	dobj->do_CurrentX = NO_ICON_POSITION;
 	dobj->do_CurrentY = NO_ICON_POSITION;
-	appicon = AddAppIconA(0, 0, appiconlabel, appiconport, BNULL, dobj, NULL);
+	appicon = AddAppIconA(0, 0, AROS_CSTR(appiconlabel), appiconport, BNULL, dobj, NULL);
 	if(!appicon)
 	{
 		remove_appicon();
@@ -321,7 +322,7 @@ void cleanup(UBYTE *msg, int errcode)
 #endif
 	if(GfxBase)       CloseLibrary((struct Library *)GfxBase);
 	if(IntuitionBase) CloseLibrary((struct Library *)IntuitionBase);
-	if(msg)           puts(msg);
+	if(msg)           puts(AROS_CSTR(msg));
 
 #if	DEBUG
 	/* Here can be compared good programs with the others :-) */
@@ -476,7 +477,7 @@ void dispatch_events()
                                             y = gui.nbline;
 					edit->nbrwc = (x += edit->left_pos);
 					y += (LONG)edit->top_line;
-					if( x != edit->ccp.xc || y != edit->ccp.yc )
+					if( (unsigned int)x != edit->ccp.xc || (unsigned int)y != edit->ccp.yc )
 						/* Move the selected stream */
 						if( !(state = move_selection(edit,x,y)) )
 							set_cursor_line(edit, y, edit->top_line),
@@ -526,12 +527,12 @@ void scroll_disp(Project p, BOOL adjust)
 /*** Be sure that cursor is always visible ***/
 LONG curs_visible(Project p, LONG newtop)
 {
-	if(p->nbl < newtop) {
+	if(p->nbl < (unsigned int)newtop) {
 		/* The cursor is above the top line */
 		p->ycurs = gui.topcurs;
 		p->nbl   = newtop;
 		goto adj_edited;
-	} else if(p->nbl >= newtop+gui.nbline) {
+	} else if(p->nbl >= (unsigned int)(newtop+gui.nbline)) {
 		register LONG nb;
 		register LINE *ln;
 
@@ -550,13 +551,13 @@ LONG curs_visible(Project p, LONG newtop)
 
 	/* Jump too far to the right? */
 	newtop=p->left_pos + gui.nbcol - 1;
-	if(p->nbrc>newtop) p->nbrwc=newtop;
+	if(p->nbrc>(unsigned int)newtop) p->nbrwc=newtop;
 	/* Too far on the left */
 	if((newtop = p->nbrc<p->left_pos)) p->nbrwc=p->left_pos;
 
 	/* Adjust cursor pos */
 	newtop = adjust_rc(p->edited, p->nbrwc, &p->nbc, newtop);
-	if(p->nbrc != newtop)
+	if(p->nbrc != (unsigned int)newtop)
 		p->nbrc  = newtop, draw_info(p);
 
 	p->xcurs = (p->nbrc-p->left_pos)*XSIZE + gui.left;
@@ -657,10 +658,13 @@ void scroll_xdelta(Project p, LONG x)
 	if(x<0)
 	{
 		x=-x;
-		if(x>p->left_pos) x=0; else x=p->left_pos-x;
+		if ((unsigned int)x > p->left_pos)
+			x = 0;
+		else
+			x = p->left_pos - x;
 	}	else x+=p->left_pos;
 	/* Refresh only if different pos */
-	if(x!=p->left_pos)
+	if((unsigned int)x!=p->left_pos)
 	{
 		if(!p->ccp.select) inv_curs(p,FALSE);
 		scroll_xy(p, x, p->top_line, FALSE);
@@ -687,7 +691,7 @@ void scroll_ydelta(Project p, LONG y)
     }
     else pos=0;
 
-	if(pos!=p->top_line)
+	if((unsigned int)pos!=p->top_line)
 	{
         if(p->ccp.select)
             p->ycurs-=(pos-p->top_line)*YSIZE,
@@ -711,7 +715,7 @@ BOOL autoscroll(Project p, WORD y)
 #endif
 	if(pos<0) pos=0;
 
-	if(pos!=p->top_line)
+	if((unsigned int)pos!=p->top_line)
 	{
 		if(!p->ccp.select) inv_curs(p,FALSE);
 		scroll_xy(p, p->left_pos, pos, TRUE);
@@ -819,14 +823,14 @@ void scroll_xy(Project p, LONG xp, LONG yp, BYTE adj)
 		ystart = skipy * YSIZE;
 
 		/* 1. Scroll the display */
-		ScrollRaster(RP, xp<p->left_pos? -xstart:xstart, yp<p->top_line? -ystart:ystart,
+		ScrollRaster(RP, (ULONG)xp<p->left_pos? -xstart:xstart, (ULONG)yp<p->top_line? -ystart:ystart,
 		             skipx ? gui.left : gui.panelleft, gui.top, gui.rcurs-1, gui.bottom);
 
 		/* Only performs changes if required */
 		if(skipy)
 		{
 			/* 2. Update internal variables if vertical scroll */
-			if(yp < p->top_line)
+			if((unsigned int)yp < p->top_line)
 			{
 				/* Scroll display down */
 				register LONG nb=skipy;
@@ -853,7 +857,7 @@ void scroll_xy(Project p, LONG xp, LONG yp, BYTE adj)
 			svg = gui.nbcol;
 			gui.nbcol = skipx;
 
-			if(xp < p->left_pos)
+			if((unsigned int)xp < p->left_pos)
 			{
 				/* Scroll display right */
 				p->xcurs += xstart;
@@ -898,7 +902,7 @@ void scroll_up(Project p, LINE *ln, WORD ystart, LONG leftpos)
 {
 	register WORD nbl;
 	/* If some of redrawn lines are still visible */
-	if( leftpos == p->left_pos )
+	if( (unsigned int)leftpos == p->left_pos )
 		/* Optimize lines to refresh */
 		nbl = p->top_line + gui.nbline - p->nbl - 1,
 		ystart += YSIZE;

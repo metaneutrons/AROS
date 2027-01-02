@@ -85,7 +85,7 @@ nvkm_subdev_fini(struct nvkm_subdev *subdev, enum nvkm_suspend_state suspend)
 	nvkm_mc_reset(device, subdev->type, subdev->inst);
 
 	time = ktime_to_us(ktime_get()) - time;
-	nvkm_trace(subdev, "%s completed in %lldus\n", action, time);
+	nvkm_trace(subdev, "%s completed in %lldus\n", action, (long long)time);
 	return 0;
 }
 
@@ -106,7 +106,7 @@ nvkm_subdev_preinit(struct nvkm_subdev *subdev)
 	}
 
 	time = ktime_to_us(ktime_get()) - time;
-	nvkm_trace(subdev, "preinit completed in %lldus\n", time);
+	nvkm_trace(subdev, "preinit completed in %lldus\n", (long long)time);
 	return 0;
 }
 
@@ -129,7 +129,7 @@ nvkm_subdev_oneinit_(struct nvkm_subdev *subdev)
 
 	subdev->oneinit = true;
 	time = ktime_to_us(ktime_get()) - time;
-	nvkm_trace(subdev, "one-time init completed in %lldus\n", time);
+	nvkm_trace(subdev, "one-time init completed in %lldus\n", (long long)time);
 	return 0;
 }
 
@@ -162,7 +162,7 @@ nvkm_subdev_init_(struct nvkm_subdev *subdev)
 	}
 
 	time = ktime_to_us(ktime_get()) - time;
-	nvkm_trace(subdev, "init completed in %lldus\n", time);
+	nvkm_trace(subdev, "init completed in %lldus\n", (long long)time);
 	return 0;
 }
 
@@ -238,7 +238,7 @@ nvkm_subdev_del(struct nvkm_subdev **psubdev)
 			*psubdev = subdev->func->dtor(subdev);
 		mutex_destroy(&subdev->use.mutex);
 		time = ktime_to_us(ktime_get()) - time;
-		nvkm_trace(subdev, "destroy completed in %lldus\n", time);
+		nvkm_trace(subdev, "destroy completed in %lldus\n", (long long)time);
 		kfree(*psubdev);
 		*psubdev = NULL;
 	}

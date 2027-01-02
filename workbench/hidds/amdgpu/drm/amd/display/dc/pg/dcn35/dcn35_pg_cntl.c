@@ -399,7 +399,7 @@ void pg_cntl35_plane_otg_pg_control(struct pg_cntl *pg_cntl, bool power_on)
 			return;
 	}
 
-	for (i = 0; i < pg_cntl->ctx->dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < pg_cntl->ctx->dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe_ctx = &pg_cntl->ctx->dc->current_state->res_ctx.pipe_ctx[i];
 
 		if (pipe_ctx) {
@@ -431,7 +431,7 @@ void pg_cntl35_plane_otg_pg_control(struct pg_cntl *pg_cntl, bool power_on)
 	REG_UPDATE(DOMAIN24_PG_CONFIG, DOMAIN_POWER_GATE, power_gate);
 	REG_WAIT(DOMAIN24_PG_STATUS, DOMAIN_PGFSM_PWR_STATUS, pwr_status, 1, 1000);
 
-	for (i = 0; i < pg_cntl->ctx->dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < pg_cntl->ctx->dc->res_pool->pipe_count; i++) {
 		pg_cntl->pg_pipe_res_enable[PG_MPCC][i] = power_on;
 		pg_cntl->pg_pipe_res_enable[PG_OPP][i] = power_on;
 		pg_cntl->pg_pipe_res_enable[PG_OPTC][i] = power_on;
@@ -474,7 +474,7 @@ void pg_cntl35_init_pg_status(struct pg_cntl *pg_cntl)
 	pg_cntl->pg_res_enable[PG_DCHUBBUB] = block_enabled;
 	pg_cntl->pg_res_enable[PG_DCHVM] = block_enabled;
 
-	for (i = 0; i < pg_cntl->ctx->dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < pg_cntl->ctx->dc->res_pool->pipe_count; i++) {
 		block_enabled = pg_cntl35_hubp_dpp_pg_status(pg_cntl, i);
 		pg_cntl->pg_pipe_res_enable[PG_HUBP][i] = block_enabled;
 		pg_cntl->pg_pipe_res_enable[PG_DPP][i] = block_enabled;
@@ -484,7 +484,7 @@ void pg_cntl35_init_pg_status(struct pg_cntl *pg_cntl)
 	}
 
 	block_enabled = pg_cntl35_plane_otg_status(pg_cntl);
-	for (i = 0; i < pg_cntl->ctx->dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < pg_cntl->ctx->dc->res_pool->pipe_count; i++) {
 		pg_cntl->pg_pipe_res_enable[PG_MPCC][i] = block_enabled;
 		pg_cntl->pg_pipe_res_enable[PG_OPP][i] = block_enabled;
 		pg_cntl->pg_pipe_res_enable[PG_OPTC][i] = block_enabled;
@@ -513,7 +513,7 @@ static void pg_cntl35_print_pg_status(struct pg_cntl *pg_cntl, const char *debug
 	block_enabled = pg_cntl35_hpo_pg_status(pg_cntl);
 	DC_LOG_DEBUG("ONO3=%d (HPO)\n", block_enabled ? 1 : 0);
 
-	for (i = 0; i < pg_cntl->ctx->dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < pg_cntl->ctx->dc->res_pool->pipe_count; i++) {
 		block_enabled = pg_cntl35_hubp_dpp_pg_status(pg_cntl, i);
 		DC_LOG_DEBUG("ONO%d=%d (DCHUBP%d, DPP%d)\n", 4 + i * 2, block_enabled ? 1 : 0, i, i);
 

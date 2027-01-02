@@ -418,7 +418,7 @@ int amdgpu_gfx_mqd_sw_init(struct amdgpu_device *adev,
 
 	if (adev->asic_type >= CHIP_NAVI10 && amdgpu_async_gfx_ring) {
 		/* create MQD for each KGQ */
-		for (i = 0; i < adev->gfx.num_gfx_rings; i++) {
+		for (i = 0; (unsigned int)i < adev->gfx.num_gfx_rings; i++) {
 			ring = &adev->gfx.gfx_ring[i];
 			if (!ring->mqd_obj) {
 				r = amdgpu_bo_create_kernel(adev, mqd_size, PAGE_SIZE,
@@ -441,7 +441,7 @@ int amdgpu_gfx_mqd_sw_init(struct amdgpu_device *adev,
 	}
 
 	/* create MQD for each KCQ */
-	for (i = 0; i < adev->gfx.num_compute_rings; i++) {
+	for (i = 0; (unsigned int)i < adev->gfx.num_compute_rings; i++) {
 		j = i + xcc_id * adev->gfx.num_compute_rings;
 		ring = &adev->gfx.compute_ring[j];
 		if (!ring->mqd_obj) {
@@ -473,7 +473,7 @@ void amdgpu_gfx_mqd_sw_fini(struct amdgpu_device *adev, int xcc_id)
 	struct amdgpu_kiq *kiq = &adev->gfx.kiq[xcc_id];
 
 	if (adev->asic_type >= CHIP_NAVI10 && amdgpu_async_gfx_ring) {
-		for (i = 0; i < adev->gfx.num_gfx_rings; i++) {
+		for (i = 0; (unsigned int)i < adev->gfx.num_gfx_rings; i++) {
 			ring = &adev->gfx.gfx_ring[i];
 			kfree(adev->gfx.me.mqd_backup[i]);
 			amdgpu_bo_free_kernel(&ring->mqd_obj,
@@ -482,7 +482,7 @@ void amdgpu_gfx_mqd_sw_fini(struct amdgpu_device *adev, int xcc_id)
 		}
 	}
 
-	for (i = 0; i < adev->gfx.num_compute_rings; i++) {
+	for (i = 0; (unsigned int)i < adev->gfx.num_compute_rings; i++) {
 		j = i + xcc_id * adev->gfx.num_compute_rings;
 		ring = &adev->gfx.compute_ring[j];
 		kfree(adev->gfx.mec.mqd_backup[j]);
@@ -506,7 +506,7 @@ int amdgpu_gfx_disable_kcq(struct amdgpu_device *adev, int xcc_id)
 	int j;
 
 	if (adev->enable_mes) {
-		for (i = 0; i < adev->gfx.num_compute_rings; i++) {
+		for (i = 0; (unsigned int)i < adev->gfx.num_compute_rings; i++) {
 			j = i + xcc_id * adev->gfx.num_compute_rings;
 			amdgpu_mes_unmap_legacy_queue(adev,
 						   &adev->gfx.compute_ring[j],
@@ -528,7 +528,7 @@ int amdgpu_gfx_disable_kcq(struct amdgpu_device *adev, int xcc_id)
 		return -ENOMEM;
 	}
 
-	for (i = 0; i < adev->gfx.num_compute_rings; i++) {
+	for (i = 0; (unsigned int)i < adev->gfx.num_compute_rings; i++) {
 		j = i + xcc_id * adev->gfx.num_compute_rings;
 		kiq->pmf->kiq_unmap_queues(kiq_ring,
 					   &adev->gfx.compute_ring[j],
@@ -557,7 +557,7 @@ int amdgpu_gfx_disable_kgq(struct amdgpu_device *adev, int xcc_id)
 
 	if (adev->enable_mes) {
 		if (amdgpu_gfx_is_master_xcc(adev, xcc_id)) {
-			for (i = 0; i < adev->gfx.num_gfx_rings; i++) {
+			for (i = 0; (unsigned int)i < adev->gfx.num_gfx_rings; i++) {
 				j = i + xcc_id * adev->gfx.num_gfx_rings;
 				amdgpu_mes_unmap_legacy_queue(adev,
 						      &adev->gfx.gfx_ring[j],
@@ -581,7 +581,7 @@ int amdgpu_gfx_disable_kgq(struct amdgpu_device *adev, int xcc_id)
 			return -ENOMEM;
 		}
 
-		for (i = 0; i < adev->gfx.num_gfx_rings; i++) {
+		for (i = 0; (unsigned int)i < adev->gfx.num_gfx_rings; i++) {
 			j = i + xcc_id * adev->gfx.num_gfx_rings;
 			kiq->pmf->kiq_unmap_queues(kiq_ring,
 						   &adev->gfx.gfx_ring[j],
@@ -640,7 +640,7 @@ static int amdgpu_gfx_mes_enable_kcq(struct amdgpu_device *adev, int xcc_id)
 			dev_err(adev->dev, "KIQ failed to set resources\n");
 	}
 
-	for (i = 0; i < adev->gfx.num_compute_rings; i++) {
+	for (i = 0; (unsigned int)i < adev->gfx.num_compute_rings; i++) {
 		j = i + xcc_id * adev->gfx.num_compute_rings;
 		r = amdgpu_mes_map_legacy_queue(adev,
 						&adev->gfx.compute_ring[j]);
@@ -673,7 +673,7 @@ int amdgpu_gfx_enable_kcq(struct amdgpu_device *adev, int xcc_id)
 		/* This situation may be hit in the future if a new HW
 		 * generation exposes more than 64 queues. If so, the
 		 * definition of queue_mask needs updating */
-		if (WARN_ON(i > (sizeof(queue_mask)*8))) {
+		if (WARN_ON((size_t)i > (sizeof(queue_mask)*8))) {
 			dev_err(adev->dev, "Invalid KCQ enabled: %d\n", i);
 			break;
 		}
@@ -697,7 +697,7 @@ int amdgpu_gfx_enable_kcq(struct amdgpu_device *adev, int xcc_id)
 	}
 
 	kiq->pmf->kiq_set_resources(kiq_ring, queue_mask);
-	for (i = 0; i < adev->gfx.num_compute_rings; i++) {
+	for (i = 0; (unsigned int)i < adev->gfx.num_compute_rings; i++) {
 		j = i + xcc_id * adev->gfx.num_compute_rings;
 		kiq->pmf->kiq_map_queues(kiq_ring,
 					 &adev->gfx.compute_ring[j]);
@@ -729,7 +729,7 @@ int amdgpu_gfx_enable_kgq(struct amdgpu_device *adev, int xcc_id)
 	amdgpu_device_flush_hdp(adev, NULL);
 
 	if (adev->mes.enable_legacy_queue_map) {
-		for (i = 0; i < adev->gfx.num_gfx_rings; i++) {
+		for (i = 0; (unsigned int)i < adev->gfx.num_gfx_rings; i++) {
 			j = i + xcc_id * adev->gfx.num_gfx_rings;
 			r = amdgpu_mes_map_legacy_queue(adev,
 							&adev->gfx.gfx_ring[j]);
@@ -753,7 +753,7 @@ int amdgpu_gfx_enable_kgq(struct amdgpu_device *adev, int xcc_id)
 			return r;
 		}
 
-		for (i = 0; i < adev->gfx.num_gfx_rings; i++) {
+		for (i = 0; (unsigned int)i < adev->gfx.num_gfx_rings; i++) {
 			j = i + xcc_id * adev->gfx.num_gfx_rings;
 			kiq->pmf->kiq_map_queues(kiq_ring,
 						 &adev->gfx.gfx_ring[j]);
@@ -1522,9 +1522,9 @@ static int amdgpu_gfx_run_cleaner_shader(struct amdgpu_device *adev, int xcp_id)
 		num_xcc_to_clear = 1;
 
 	for (xcc_id = 0; xcc_id < num_xcc; xcc_id++) {
-		for (i = 0; i < adev->gfx.num_compute_rings; i++) {
+		for (i = 0; (unsigned int)i < adev->gfx.num_compute_rings; i++) {
 			ring = &adev->gfx.compute_ring[i + xcc_id * adev->gfx.num_compute_rings];
-			if ((ring->xcp_id == xcp_id) && ring->sched.ready) {
+			if ((ring->xcp_id == (unsigned int)xcp_id) && ring->sched.ready) {
 				r = amdgpu_gfx_run_cleaner_shader_job(ring);
 				if (r)
 					return r;
@@ -2028,7 +2028,7 @@ void amdgpu_gfx_enforce_isolation_handler(struct work_struct *work)
 	struct amdgpu_device *adev = isolation_work->adev;
 	u32 i, idx, fences = 0;
 
-	if (isolation_work->xcp_id == AMDGPU_XCP_NO_PARTITION)
+	if (isolation_work->xcp_id == (unsigned int)AMDGPU_XCP_NO_PARTITION)
 		idx = 0;
 	else
 		idx = isolation_work->xcp_id;
@@ -2136,7 +2136,7 @@ void amdgpu_gfx_enforce_isolation_ring_begin_use(struct amdgpu_ring *ring)
 	if (!adev->gfx.enable_cleaner_shader)
 		return;
 
-	if (ring->xcp_id == AMDGPU_XCP_NO_PARTITION)
+	if (ring->xcp_id == (unsigned int)AMDGPU_XCP_NO_PARTITION)
 		idx = 0;
 	else
 		idx = ring->xcp_id;
@@ -2176,7 +2176,7 @@ void amdgpu_gfx_enforce_isolation_ring_end_use(struct amdgpu_ring *ring)
 	if (!adev->gfx.enable_cleaner_shader)
 		return;
 
-	if (ring->xcp_id == AMDGPU_XCP_NO_PARTITION)
+	if (ring->xcp_id == (unsigned int)AMDGPU_XCP_NO_PARTITION)
 		idx = 0;
 	else
 		idx = ring->xcp_id;

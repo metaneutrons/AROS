@@ -6,6 +6,12 @@
 **************************************************************/
 
 #include "filereq.h"
+#include <aros/text.h>
+
+static UBYTE text0000[] = "0000";
+static UBYTE text000000[] = "000000";
+static UBYTE text0000Alt[] = "0000 ";
+
 
 /****************************************************************************************/
 
@@ -25,7 +31,7 @@ static void REGARGS CheckGadgetsSize (ULONG *gadlen, ULONG *width, ULONG availwi
     if (availwidth >= *width) return;
 
     overlap = ((((*width - availwidth) << 16) / num) + 0xffff) >> 16;
-    for (i = 0; i < num; i++) {
+    for (i = 0; (unsigned int)(i) < num; i++) {
         gadlen[i] -= overlap;
         *width -= overlap;
     }
@@ -218,7 +224,7 @@ retryopenwindow:
                 led_off = glob->led_w + 6;
             }
             gadtxt[0] = GetStr (glob->catalog, MSG_SELECTED);
-            gadlen[0] = StrWidth_noloc (&glob->itxt, "0000");
+            gadlen[0] = StrWidth_noloc (&glob->itxt, text0000);
             gadtxt[1] = GetStr (glob->catalog, MSG_ALL);
             gadtxt[2] = GetStr (glob->catalog, MSG_MATCH);
             gadtxt[3] = GetStr (glob->catalog, MSG_CLEAR);
@@ -238,7 +244,7 @@ retryopenwindow:
         /* Calculate width of top row of gadgets */
         width1 = 0;
         for (i = 0; i < num1; i++) {
-            gadlen[i] += StrWidth_noloc (&glob->itxt, gadtxt[i]) + 16;
+            gadlen[i] += StrWidth_noloc (&glob->itxt, AROS_STRPTR_BUFFER(gadtxt[i])) + 16;
             width1 += gadlen[i];
         }
     } else {
@@ -253,7 +259,7 @@ retryopenwindow:
     /* Calculate width of button row of gadgets */
     width2 = 0;
     for (i = 0; i < num2; i++) {
-        val = StrWidth_noloc (&glob->itxt, gadtxt[i+4]) + 16;
+        val = StrWidth_noloc (&glob->itxt, AROS_STRPTR_BUFFER(gadtxt[i+4])) + 16;
         if (val > width2) width2 = val;
     }
     for (i = 0; i < num2; i++) gadlen[i+4] = width2;
@@ -268,11 +274,11 @@ retryopenwindow:
 
 
         overscanstr = GetStr (glob->catalog, MSG_OVERSCAN);
-        overscanstrlen = StrWidth_noloc (&glob->itxt, overscanstr);
+        overscanstrlen = StrWidth_noloc (&glob->itxt, AROS_STRPTR_BUFFER(overscanstr));
         widthstr = GetStr (glob->catalog, MSG_WIDTH);
-        widthstrlen = widthheightlen = StrWidth_noloc (&glob->itxt, widthstr);
+        widthstrlen = widthheightlen = StrWidth_noloc (&glob->itxt, AROS_STRPTR_BUFFER(widthstr));
         heightstr = GetStr (glob->catalog, MSG_HEIGHT);
-        heightstrlen = StrWidth_noloc (&glob->itxt, heightstr);
+        heightstrlen = StrWidth_noloc (&glob->itxt, AROS_STRPTR_BUFFER(heightstr));
         if (heightstrlen > widthheightlen) widthheightlen = heightstrlen;
         defaultstr = GetStr (glob->catalog, MSG_DEFAULT);
         winwidth = 276;
@@ -282,14 +288,14 @@ retryopenwindow:
             if (overscanstrlen > widthheightlen) widthheightlen = overscanstrlen;
             for (i = 0; oscanlabs_cat[i]; i++) {
                 glob->oscanlabs[i] = GetStr (glob->catalog, oscanlabs_cat[i]);
-                val = StrWidth_noloc (&glob->itxt, glob->oscanlabs[i]);
+                val = StrWidth_noloc (&glob->itxt, AROS_STRPTR_BUFFER(glob->oscanlabs[i]));
                 if (val > len) len = val;
             }
             val = len + overscanstrlen + 36 + 8 + (rightoff + leftoff) + 2;
         }
         if (glob->flags & SCREQF_SIZEGADS) {
-            dimgadwidth = StrWidth_noloc (&glob->itxt, "000000") + 12;
-            val2 = widthheightlen + StrWidth_noloc (&glob->itxt, defaultstr) +
+            dimgadwidth = StrWidth_noloc (&glob->itxt, text000000) + 12;
+            val2 = widthheightlen + StrWidth_noloc (&glob->itxt, AROS_STRPTR_BUFFER(defaultstr)) +
                    dimgadwidth + 8 + 8 + checkw + 8 + 4 + totaloff;
             if (val2 > val) val = val2;
         }
@@ -379,12 +385,12 @@ retryopenwindow:
         if (createpatgad) {
             str = GetStr (glob->catalog, MSG_PATTERN);
             glob->patkey = KeyFromStr (str, '_');
-            val = StrWidth_noloc (&glob->itxt, str) + 8;
+            val = StrWidth_noloc (&glob->itxt, AROS_STRPTR_BUFFER(str)) + 8;
             InitNewGadget (&ng, leftoff + 2 + val, top, winwidth - 2 - val - totaloff,
                            stdgadheight, NULL, PATSTR);
-            glob->patgad = gad = my_CreateStringGadget (gad, &ng, 60, glob->freq->patstr);
+            glob->patgad = gad = my_CreateStringGadget (gad, &ng, 60, AROS_CHAR_BUFFER(glob->freq->patstr));
             if (gad) {
-                glob->patgadstr = ((struct StringInfo *)gad->SpecialInfo)->Buffer;
+                glob->patgadstr = AROS_CHAR_BUFFER(((struct StringInfo *)gad->SpecialInfo)->Buffer);
                 gad->UserData = &glob->strgaduserdata;
             }
             img = my_CreateGadgetLabelImage (img, &ng, str, leftoff + 2, top + 3, TEXTPEN);
@@ -392,10 +398,10 @@ retryopenwindow:
         } else glob->patgad = NULL;
 
         dotinfostr = GetStr (glob->catalog, MSG_DOT_INFO);
-        dotinfowidth = StrWidth_noloc (&glob->itxt, dotinfostr) + 8;
+        dotinfowidth = StrWidth_noloc (&glob->itxt, AROS_STRPTR_BUFFER(dotinfostr)) + 8;
         if (isfilereq) {
             str = GetStr (glob->catalog, MSG_GET);
-            val = StrWidth_noloc (&glob->itxt, str) + 8;
+            val = StrWidth_noloc (&glob->itxt, AROS_STRPTR_BUFFER(str)) + 8;
 
             if (val > dotinfowidth) dotinfowidth = val;
 
@@ -408,11 +414,11 @@ retryopenwindow:
         InitNewGadget (&ng, leftoff + led_off, top, winwidth - totaloff - val - led_off,
                        stdgadheight, NULL, DRAWERSTR);
         gad = glob->drawergad =
-                  my_CreateStringGadget (gad, &ng, 255, glob->freq->dirname);
+                  my_CreateStringGadget (gad, &ng, 255, AROS_CHAR_BUFFER(glob->freq->dirname));
 
         if (gad) {
             glob->led_y = top + (stdgadheight - glob->led_h - 1) / 2;
-            glob->drawerstr = ((struct StringInfo *)gad->SpecialInfo)->Buffer;
+            glob->drawerstr = AROS_CHAR_BUFFER(((struct StringInfo *)gad->SpecialInfo)->Buffer);
             if (!(glob->flags & FREQF_NOFILES))
                 gad->UserData = &glob->strgaduserdata;
         }
@@ -429,7 +435,7 @@ retryopenwindow:
 
             ng.ng_LeftEdge = winwidth - rightoff - val;
             ng.ng_Width = dotinfowidth;
-            ng.ng_GadgetText = dotinfostr;
+            ng.ng_GadgetText = AROS_CONST_STRPTR(dotinfostr);
             ng.ng_GadgetID = INFO;
             gad = my_CreateButtonGadget (gad, '_', &ng);
             if (gad) {
@@ -530,7 +536,7 @@ retryopenwindow:
             ng.ng_LeftEdge += dimgadwidth + 8;
             ng.ng_Width = checkw;
             ng.ng_Height = checkh;
-            ng.ng_GadgetText = defaultstr;
+            ng.ng_GadgetText = AROS_CONST_STRPTR(defaultstr);
             ng.ng_GadgetID = DEFWIDTH;
 
             gad = glob->defwgad = myCreateGadget (CHECKBOX_KIND, gad, &ng, GTCB_Scaled, TRUE,
@@ -575,16 +581,16 @@ retryopenwindow:
             /* Colors gadget */
             str = GetStr (glob->catalog, MSG_COLORS);
             glob->depthkey = KeyFromStr (str, '_');
-            val = StrWidth_noloc (&glob->itxt, str) + 8;
-            val2 = StrWidth_noloc (&glob->itxt, GetStr (glob->catalog, MSG_MAX));
-            InitNewGadget (&ng, leftoff + 2 + val, top, StrWidth_noloc (&glob->itxt, "0000 "),
+            val = StrWidth_noloc (&glob->itxt, AROS_STRPTR_BUFFER(str)) + 8;
+            val2 = StrWidth_noloc (&glob->itxt, AROS_STRPTR_BUFFER(GetStr (glob->catalog, MSG_MAX)));
+            InitNewGadget (&ng, leftoff + 2 + val, top, StrWidth_noloc (&glob->itxt, text0000Alt),
                            glob->fontheight + 3, NULL, 0);
             BuildColStr (glob->currcolstr, glob->depth, glob->modeid);
             gad = glob->currcolgad = myCreateGadget (TEXT_KIND, gad, &ng,
                                      GTTX_Text, (IPTR) glob->currcolstr, GTTX_Clipped, TRUE,
                                      (GadToolsBase->lib_Version >= 40) ? GTTX_Justification : TAG_IGNORE, GTJ_RIGHT, TAG_END);
             ng.ng_LeftEdge += ng.ng_Width + 8;
-            val = StrWidth_noloc (&glob->itxt, "0000 ");
+            val = StrWidth_noloc (&glob->itxt, text0000Alt);
             ng.ng_Width = winwidth - 22 - rightoff - ng.ng_LeftEdge - val - val2;
             ng.ng_GadgetID = DEPTH;
 
@@ -598,7 +604,7 @@ retryopenwindow:
                                              leftoff + 2, top + 2, TEXTPEN);
 
             ng.ng_LeftEdge += ng.ng_Width + val2 + 20;
-            ng.ng_GadgetText = GetStr (glob->catalog, MSG_MAX);
+            ng.ng_GadgetText = AROS_CONST_STRPTR(GetStr (glob->catalog, MSG_MAX));
             ng.ng_Width = val;
             BuildColStr (glob->maxcolstr, glob->currmaxdepth, 0);
             gad = glob->maxcolgad = myCreateGadget (TEXT_KIND, gad, &ng,
@@ -612,7 +618,7 @@ retryopenwindow:
 
             str = GetStr (glob->catalog, MSG_AUTOSCROLL);
             glob->gadkey[CHECKBOX_AUTOSCROLL] = KeyFromStr (str, '_');
-            val = StrWidth_noloc (&glob->itxt, str) + 8;
+            val = StrWidth_noloc (&glob->itxt, AROS_STRPTR_BUFFER(str)) + 8;
             InitNewGadget (&ng, leftoff + 2 + val, top + (checkskip - checkh + 1) / 2, checkw,
                            checkh, NULL, AUTOSCR);
             gad = glob->checkboxgad[CHECKBOX_AUTOSCROLL] =
@@ -644,7 +650,7 @@ retryopenwindow:
         ng.ng_LeftEdge = gadpos[i];
         ng.ng_Width = gadlen[i];
         ng.ng_Height = buttonheight;
-        ng.ng_GadgetText = gadtxt[i];
+        ng.ng_GadgetText = AROS_CONST_STRPTR(gadtxt[i]);
         ng.ng_GadgetID = INFO + i;
 
         if (!isfilereq) {
@@ -719,7 +725,7 @@ retryopenwindow:
             glob->selitxt.TopEdge = glob->numselectedgad->TopEdge + 3;
             glob->selitxt.DrawMode = JAM1;
             glob->selitxt.FrontPen = glob->pens[TEXTPEN];
-            glob->selitxt.IText = gadtxt[0];
+            glob->selitxt.IText = AROS_STRPTR_BUFFER(gadtxt[0]);
             glob->selitxt.ITextFont = &glob->font;
             gad->GadgetText = &glob->selitxt;
             glob->numselectedoff = IntuiTextLength (&glob->selitxt);
@@ -737,7 +743,7 @@ retryopenwindow:
                                 |WFLG_RMBTRAP|WFLG_SIMPLE_REFRESH;
         glob->newreqwin.DetailPen = ( UBYTE ) -1;  /* glob->pens[BACKGROUNDPEN]; */
         glob->newreqwin.BlockPen = ( UBYTE ) -1;   /* glob->pens[SHADOWPEN]; */
-        glob->newreqwin.Title = glob->title;
+        glob->newreqwin.Title = AROS_STRPTR_BUFFER(glob->title);
         glob->newreqwin.LeftEdge = glob->leftedge;
         glob->newreqwin.TopEdge = glob->topedge;
         glob->newreqwin.MinWidth = glob->newreqwin.MaxWidth = winwidth;
@@ -801,7 +807,7 @@ retryopenwindow:
             if (glob->pens[scrollpens[i]] > maxpen)
                 maxpen = glob->pens[scrollpens[i]];
         mask = 1;
-        while (mask < maxpen) {
+        while ((long long)(mask) < maxpen) {
             mask <<= 1;
             mask |= 1;
         }
@@ -826,7 +832,7 @@ retryopenwindow:
     ((FI_REQ)glob->req)->ReqHeight = winheight;
 
     if (glob->filegad)
-        glob->filestr = ((struct StringInfo *)glob->filegad->SpecialInfo)->Buffer;
+        glob->filestr = AROS_CHAR_BUFFER(((struct StringInfo *)glob->filegad->SpecialInfo)->Buffer);
 
     glob->reqrp = glob->reqwin->RPort;
     SetFont (glob->reqrp, glob->reqfont);

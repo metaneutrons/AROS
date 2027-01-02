@@ -711,7 +711,7 @@ void amdgpu_vm_check_compute_bug(struct amdgpu_device *adev)
 				has_compute_vm_bug = true;
 	}
 
-	for (i = 0; i < adev->num_rings; i++) {
+	for (i = 0; (unsigned int)i < adev->num_rings; i++) {
 		ring = adev->rings[i];
 		if (ring->funcs->type == AMDGPU_RING_TYPE_COMPUTE)
 			/* only compute rings */
@@ -1701,7 +1701,7 @@ int amdgpu_vm_flush_compute_tlb(struct amdgpu_device *adev,
 	 * and the worst thing which could happen is that we flush the changes
 	 * into the TLB once more which is harmless.
 	 */
-	if (atomic64_xchg(&vm->kfd_last_flushed_seq, tlb_seq) == tlb_seq)
+	if ((uint64_t)(atomic64_xchg(&vm->kfd_last_flushed_seq, tlb_seq)) == tlb_seq)
 		return 0;
 
 	if (adev->family == AMDGPU_FAMILY_AI ||
@@ -1861,8 +1861,8 @@ int amdgpu_vm_bo_map(struct amdgpu_device *adev,
 	tmp = amdgpu_vm_it_iter_first(&vm->va, saddr, eaddr);
 	if (tmp) {
 		/* bo and tmp overlap, invalid addr */
-		dev_err(adev->dev, "bo %p va 0x%010Lx-0x%010Lx conflict with "
-			"0x%010Lx-0x%010Lx\n", bo, saddr, eaddr,
+		dev_err(adev->dev, "bo %p va 0x%010lx-0x%010lx conflict with "
+			"0x%010lx-0x%010lx\n", bo, saddr, eaddr,
 			tmp->start, tmp->last + 1);
 		return -EINVAL;
 	}
@@ -2815,7 +2815,7 @@ void amdgpu_vm_fini(struct amdgpu_device *adev, struct amdgpu_vm *vm)
 		struct amdgpu_task_info *ti = vm->task_info;
 
 		dev_warn(adev->dev,
-			 "VM memory stats for proc %s(%d) task %s(%d) is non-zero when fini\n",
+			 "VM memory stats for proc %s(%ld) task %s(%ld) is non-zero when fini\n",
 			 ti->process_name, ti->task.pid, ti->task.comm, ti->tgid);
 	}
 
@@ -3199,7 +3199,7 @@ void amdgpu_vm_print_task_info(struct amdgpu_device *adev,
 			       struct amdgpu_task_info *task_info)
 {
 	dev_err(adev->dev,
-		" Process %s pid %d thread %s pid %d\n",
+		" Process %s pid %ld thread %s pid %ld\n",
 		task_info->process_name, task_info->tgid,
 		task_info->task.comm, task_info->task.pid);
 }

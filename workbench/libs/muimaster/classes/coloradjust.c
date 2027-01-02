@@ -224,7 +224,7 @@ static void NotifyGun(Object *obj, struct Coloradjust_DATA *data, ULONG gun)
     struct TagItem tags[] = {
         {0, 0},
         {MUIA_Coloradjust_RGB, 0},
-        {TAG_DONE}
+        { TAG_DONE, 0 }
     };
 
     tags[0].ti_Tag = guntotag[gun];
@@ -246,7 +246,7 @@ static void NotifyAll(Object *obj, struct Coloradjust_DATA *data)
         {MUIA_Coloradjust_Green, 0},
         {MUIA_Coloradjust_Blue, 0},
         {MUIA_Coloradjust_RGB, 0},
-        {TAG_DONE}
+        { TAG_DONE, 0 }
     };
     tags[0].ti_Data = data->rgb[0];
     tags[1].ti_Data = data->rgb[1];
@@ -500,13 +500,13 @@ IPTR Coloradjust__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     }
 
     data->sliderhook.h_Entry = HookEntry;
-    data->sliderhook.h_SubEntry = (HOOKFUNC) SliderFunc;
+    data->sliderhook.h_SubEntry = SliderFunc;
 
     data->wheelhook.h_Entry = HookEntry;
-    data->wheelhook.h_SubEntry = (HOOKFUNC) WheelFunc;
+    data->wheelhook.h_SubEntry = WheelFunc;
 
     data->gradhook.h_Entry = HookEntry;
-    data->gradhook.h_SubEntry = (HOOKFUNC) GradFunc;
+    data->gradhook.h_SubEntry = GradFunc;
 
     data->rslider = rslider;
     data->gslider = gslider;

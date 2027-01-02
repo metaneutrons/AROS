@@ -5,6 +5,9 @@
 // #define MUIMASTER_YES_INLINE_STDARG
 
 #include <proto/alib.h>
+#include <aros/text.h>
+
+
 #include <proto/dos.h>
 #include <proto/intuition.h>
 #include <proto/muimaster.h>
@@ -24,6 +27,7 @@
 
 #define VERSION "$VER: Input 1.2 ("ADATE") The AROS Dev Team"
 #define EXCLUDEPATTERN "~(#?.info|#?.dbg)"
+static UBYTE textLine56[] = "DEVS:Keymaps/" EXCLUDEPATTERN;
 
 /*********************************************************************************************/
 
@@ -53,7 +57,7 @@ int main(int argc, char **argv)
                 if (ARG(PUBSCREEN))
                     pScreen = LockPubScreen((CONST_STRPTR)ARG(PUBSCREEN));
 
-                Prefs_ScanDirectory("DEVS:Keymaps/" EXCLUDEPATTERN, &keymap_list, sizeof(struct KeymapEntry));
+                Prefs_ScanDirectory(textLine56, &keymap_list, sizeof(struct KeymapEntry));
 
                 application = ApplicationObject,
                     MUIA_Application_Title,  __(MSG_NAME),

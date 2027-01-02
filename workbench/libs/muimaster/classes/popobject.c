@@ -2,6 +2,7 @@
     Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
 #include <graphics/gfx.h>
 #include <graphics/view.h>
 #include <clib/alib_protos.h>
@@ -248,7 +249,7 @@ AROS_UFH3(ULONG, Popobject_Open_Function,
             {MUIA_Window_SizeGadget, FALSE},
             {MUIA_Window_DepthGadget, FALSE},
             {MUIA_Window_DragBar, FALSE},
-            {TAG_DONE}
+            {TAG_DONE, 0}
         };
 
         data->wnd = WindowObject,
@@ -338,9 +339,9 @@ IPTR Popobject__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     data->vol = TRUE;
     data->light = TRUE;
 
-    data->open_hook.h_Entry = (HOOKFUNC) Popobject_Open_Function;
+    data->open_hook.h_Entry = Popobject_Open_Function;
     data->open_hook.h_Data = data;
-    data->close_hook.h_Entry = (HOOKFUNC) Popobject_Close_Function;
+    data->close_hook.h_Entry = Popobject_Close_Function;
     data->close_hook.h_Data = data;
 
     /* parse initial taglist */
@@ -595,8 +596,8 @@ BOOPSI_DISPATCHER_END
 
 const struct __MUIBuiltinClass _MUI_Popobject_desc =
 {
-    MUIC_Popobject,
-    MUIC_Popstring,
+    AROS_CONST_STRPTR(MUIC_Popobject),
+    AROS_CONST_STRPTR(MUIC_Popstring),
     sizeof(struct Popobject_DATA),
     (void *) Popobject_Dispatcher
 };

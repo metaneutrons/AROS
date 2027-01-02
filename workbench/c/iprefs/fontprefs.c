@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -7,6 +7,15 @@
 /*********************************************************************************************/
 
 #include "global.h"
+#include <aros/text.h>
+
+static UBYTE textSystemRequest[] = "System Request";
+static UBYTE textRetryCancel[] = "Retry|Cancel";
+static UBYTE textLine143[] = "Intuition is attempting to reset"
+                                                " the Workbench Screen.\n"
+                                                "Please close all windows,"
+                                                " except drawers.";
+
 
 #include <prefs/prefhdr.h>
 #include <prefs/font.h>
@@ -81,7 +90,7 @@ void FontPrefs_Handler(STRPTR filename)
 
                     D(bug("Type = %d  Name = %s\n", type, fontprefs.fp_Name));
                     
-                    ta.ta_Name  = fontprefs.fp_Name;
+                    ta.ta_Name  = AROS_STRPTR_BUFFER(fontprefs.fp_Name);
                     ta.ta_YSize = (fontprefs.fp_TextAttr_ta_YSize[0] << 8) +
                                   fontprefs.fp_TextAttr_ta_YSize[1];
                     ta.ta_Style = fontprefs.fp_TextAttr_ta_Style;
@@ -139,12 +148,9 @@ void FontPrefs_Handler(STRPTR filename)
                                         if (myproc->pr_WindowPtr == (APTR)-1)
                                             cancel = TRUE;
                                         else
-                                            cancel = ShowMessage("System Request",
-                                                "Intuition is attempting to reset"
-                                                " the Workbench Screen.\n"
-                                                "Please close all windows,"
-                                                " except drawers.",
-                                                "Retry|Cancel") == 0;
+                                            cancel = ShowMessage(textSystemRequest,
+                                                textLine143,
+                                                textRetryCancel) == 0;
                                     }
                                 }
                                 if (closed)

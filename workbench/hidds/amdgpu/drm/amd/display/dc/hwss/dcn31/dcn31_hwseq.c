@@ -97,10 +97,10 @@ static void enable_memory_low_power(struct dc *dc)
 
 	if (dc->debug.enable_mem_low_power.bits.vpg && dc->res_pool->stream_enc[0]->vpg->funcs->vpg_powerdown) {
 		// Power down VPGs
-		for (i = 0; i < dc->res_pool->stream_enc_count; i++)
+		for (i = 0; (unsigned int)i < dc->res_pool->stream_enc_count; i++)
 			if (dc->res_pool->stream_enc[i]->vpg)
 				dc->res_pool->stream_enc[i]->vpg->funcs->vpg_powerdown(dc->res_pool->stream_enc[i]->vpg);
-		for (i = 0; i < dc->res_pool->hpo_dp_stream_enc_count; i++)
+		for (i = 0; (unsigned int)i < dc->res_pool->hpo_dp_stream_enc_count; i++)
 			dc->res_pool->hpo_dp_stream_enc[i]->vpg->funcs->vpg_powerdown(dc->res_pool->hpo_dp_stream_enc[i]->vpg);
 	}
 
@@ -191,7 +191,7 @@ void dcn31_init_hw(struct dc *dc)
 
 		// we want to turn off edp displays if odm is enabled and no seamless boot
 		if (!dc->caps.seamless_odm) {
-			for (i = 0; i < dc->res_pool->timing_generator_count; i++) {
+			for (i = 0; (unsigned int)i < dc->res_pool->timing_generator_count; i++) {
 				struct timing_generator *tg = dc->res_pool->timing_generators[i];
 				uint32_t num_opps, opp_id_src0, opp_id_src1;
 
@@ -216,7 +216,7 @@ void dcn31_init_hw(struct dc *dc)
 					!dc->res_pool->hubbub->ctx->dc->debug.disable_stutter);
 	}
 
-	for (i = 0; i < res_pool->audio_count; i++) {
+	for (i = 0; (unsigned int)i < res_pool->audio_count; i++) {
 		struct audio *audio = res_pool->audios[i];
 
 		audio->funcs->hw_init(audio);
@@ -231,7 +231,7 @@ void dcn31_init_hw(struct dc *dc)
 		}
 	}
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		if (abms[i] != NULL)
 			abms[i]->funcs->abm_init(abms[i], backlight, user_level);
 	}
@@ -676,7 +676,7 @@ void dcn31_set_static_screen_control(struct pipe_ctx **pipe_ctx,
 	if (params->triggers.force_trigger)
 		triggers |= 0x1;
 
-	for (i = 0; i < num_pipes; i++)
+	for (i = 0; i < (unsigned int)num_pipes; i++)
 		pipe_ctx[i]->stream_res.tg->funcs->set_static_screen_control(pipe_ctx[i]->stream_res.tg,
 					triggers, params->num_frames);
 }

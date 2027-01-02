@@ -3,6 +3,18 @@
 */
 
 #include <proto/dos.h>
+#include <aros/text.h>
+
+static UBYTE textPrmRtl8029Device[] = "prm-rtl8029.device";
+static UBYTE textAtCgdcont1IpInsertYourApnHere[] = "AT+CGDCONT=1,\"IP\",\"insert.your.apn.here\"";
+static UBYTE textAtdt991[] = "ATDT*99***1#";
+static UBYTE textUsbmodemDevice[] = "usbmodem.device";
+static UBYTE textEmpty[] = "";
+static UBYTE textN[] = "=\n";
+static UBYTE textNAlt[] = " \n";
+static UBYTE textNT[] = "\n\t";
+static UBYTE textNAltAlt[] = "\n";
+
 #include <proto/exec.h>
 #include <proto/intuition.h>
 #include <dos/dosextens.h>
@@ -101,7 +113,7 @@ struct Tokenizer
 };
 
 /* List of devices that require NOTRACKING option */
-static STRPTR notrackingdevices[] = {"prm-rtl8029.device", NULL};
+static STRPTR notrackingdevices[] = {textPrmRtl8029Device, NULL};
 
 static struct FSHandlerNode *ClaimMount(CONST_STRPTR name, BPTR file,
                                         LONG size, struct MountedShare *ms);
@@ -110,7 +122,7 @@ static void DeleteStaleMounts(CONST_STRPTR destdir);
 
 void OpenTokenFile(struct Tokenizer * tok, STRPTR FileName)
 {
-    tok->tokenizedFile = fopen(FileName, "r");
+    tok->tokenizedFile = fopen(AROS_CSTR(FileName), "r");
     tok->token = NULL;
     tok->newline = TRUE;
     if (!tok->tokenizedFile)
@@ -139,7 +151,7 @@ void GetNextToken(struct Tokenizer * tok, STRPTR tk)
     tok->newline = FALSE;
     if (tok->token != NULL)
     {
-        tok->token = strtok(NULL, tk);
+        tok->token = AROS_STRPTR_BUFFER(strtok(NULL, AROS_CSTR(tk)));
         if (!tok->token)
             GetNextToken(tok, tk);
     }
@@ -149,14 +161,14 @@ void GetNextToken(struct Tokenizer * tok, STRPTR tk)
         if (!feof(tok->tokenizedFile))
         {
             tok->tokenizerLine[0] = 0;
-            fgets(tok->tokenizerLine, 8192, tok->tokenizedFile);
+            fgets(AROS_CHAR_BUFFER(tok->tokenizerLine), 8192, tok->tokenizedFile);
             if (tok->tokenizerLine == NULL)
             {
                 tok->token = NULL;
                 GetNextToken(tok, tk);
             }
             else
-                tok->token = strtok(tok->tokenizerLine, tk);
+                tok->token = AROS_STRPTR_BUFFER(strtok(AROS_CHAR_BUFFER(tok->tokenizerLine), AROS_CSTR(tk)));
         }
         else
             tok->fend = TRUE;
@@ -171,8 +183,8 @@ void SetDefaultNetworkPrefsValues()
         InitInterface(GetInterface(i));
     }
     SetInterfaceCount(0);
-    SetDomain(DEFAULTDOMAIN);
-    SetHostname(DEFAULTHOST);
+    SetDomain(AROS_STRPTR_BUFFER(DEFAULTDOMAIN));
+    SetHostname(AROS_STRPTR_BUFFER(DEFAULTHOST));
 
     SetAutostart(FALSE);
 
@@ -216,14 +228,14 @@ void SetDefaultMobilePrefsValues()
     {
         prefs.mobile.atcommand[i][0] = 0;
     }
-    SetMobile_atcommand(0,"AT+CGDCONT=1,\"IP\",\"insert.your.apn.here\"");
-    SetMobile_atcommand(1,"ATDT*99***1#");
+    SetMobile_atcommand(0,textAtCgdcont1IpInsertYourApnHere);
+    SetMobile_atcommand(1,textAtdt991);
     SetMobile_timeout( 10 );
     SetMobile_Autostart(FALSE);
-    SetMobile_devicename( "usbmodem.device" );
+    SetMobile_devicename( textUsbmodemDevice );
     SetMobile_unit( 0 );
-    SetMobile_username("");
-    SetMobile_password("");
+    SetMobile_username(textEmpty);
+    SetMobile_password(textEmpty);
 }
 
 void InitInterface(struct Interface *iface)
@@ -241,14 +253,14 @@ void InitInterface(struct Interface *iface)
      * unknowable. */
     NEWLIST(&iface->protoAddrs);
 
-    SetName(iface, DEFAULTNAME);
-    SetDevice(iface, DEFAULTDEVICE);
+    SetName(iface, AROS_STRPTR_BUFFER(DEFAULTNAME));
+    SetDevice(iface, AROS_STRPTR_BUFFER(DEFAULTDEVICE));
     SetUnit(iface, 0);
     SetUp(iface, FALSE);
     SetDefer(iface, FALSE);
     SetIsTunnel(iface, FALSE);
-    SetTunnelRemote(iface, "");
-    SetTunnelLocal(iface, "");
+    SetTunnelRemote(iface, textEmpty);
+    SetTunnelLocal(iface, textEmpty);
     SetTunnelTTL(iface, 0);
 }
 
@@ -257,7 +269,7 @@ void InitInterface(struct Interface *iface)
 void InitTunnel(struct Interface *iface)
 {
     InitInterface(iface);
-    SetName(iface, DEFAULTTUNNELNAME);
+    SetName(iface, AROS_STRPTR_BUFFER(DEFAULTTUNNELNAME));
     SetIsTunnel(iface, TRUE);
     iface->device[0] = '\0';    /* a tunnel has no SANA-II device */
     SetTunnelTTL(iface, 64);
@@ -271,7 +283,7 @@ BOOL RecursiveCreateDir(CONST_STRPTR dirpath)
 
     BPTR lock = BNULL;
     ULONG lastdirseparator = 0;
-    ULONG dirpathlen = strlen(dirpath);
+    ULONG dirpathlen = strlen(AROS_CSTR(dirpath));
     STRPTR tmpdirpath = AllocVec(dirpathlen + 2, MEMF_CLEAR | MEMF_PUBLIC);
 
     CopyMem(dirpath, tmpdirpath, dirpathlen);
@@ -323,15 +335,15 @@ BOOL GetNoTracking(struct Interface *iface)
 {
     STRPTR devicename = NULL;
     LONG pos = 0;
-    TEXT devicepath[strlen(GetDevice(iface)) + 1];
-    strcpy(devicepath, GetDevice(iface));
-    strupr(devicepath);
+    TEXT devicepath[strlen(AROS_CSTR(GetDevice(iface))) + 1];
+    strcpy(AROS_CHAR_BUFFER(devicepath), AROS_CSTR(GetDevice(iface)));
+    strupr(AROS_CHAR_BUFFER(devicepath));
 
     while ((devicename = notrackingdevices[pos++]) != NULL)
     {
         /* Comparison is done on upper case string so it is case insensitive */
-        strupr(devicename);
-        if (strstr(devicepath, devicename) != NULL)
+        strupr(AROS_CHAR_BUFFER(devicename));
+        if (strstr(AROS_CSTR(devicepath), AROS_CSTR(devicename)) != NULL)
             return TRUE;
     }
 
@@ -365,22 +377,22 @@ BOOL WriteNetworkPrefs(CONST_STRPTR  destdir)
     LONG i;
     struct Interface *iface;
     struct Host *host;
-    ULONG filenamelen = strlen(destdir) + 4 + 20;
+    ULONG filenamelen = strlen(AROS_CSTR(destdir)) + 4 + 20;
     TEXT filename[filenamelen];
-    ULONG destdbdirlen = strlen(destdir) + 3 + 1;
+    ULONG destdbdirlen = strlen(AROS_CSTR(destdir)) + 3 + 1;
     TEXT destdbdir[destdbdirlen];
     LONG interfacecount = GetInterfaceCount();
     LONG hostcount = GetHostCount();
 
-    CombinePath2P(destdbdir, destdbdirlen, destdir, "db");
+    CombinePath2P(destdbdir, destdbdirlen, destdir, AROS_CONST_STRPTR("db"));
 
     /* Create necessary directories */
     if (!RecursiveCreateDir(destdir)) return FALSE;
     if (!RecursiveCreateDir(destdbdir)) return FALSE;
 
     /* Write configuration files */
-    CombinePath2P(filename, filenamelen, destdbdir, "general.config");
-    ConfFile = fopen(filename, "w");
+    CombinePath2P(filename, filenamelen, destdbdir, AROS_CONST_STRPTR("general.config"));
+    ConfFile = fopen(AROS_CSTR(filename), "w");
     if (!ConfFile) return FALSE;
     fprintf(ConfFile, "USELOOPBACK=YES\n");
     fprintf(ConfFile, "DEBUGSANA=NO\n");
@@ -392,8 +404,8 @@ BOOL WriteNetworkPrefs(CONST_STRPTR  destdir)
     fprintf(ConfFile, "OPENGUI=YES\n");
     fclose(ConfFile);
 
-    CombinePath2P(filename, filenamelen, destdbdir, "interfaces");
-    ConfFile = fopen(filename, "w");
+    CombinePath2P(filename, filenamelen, destdbdir, AROS_CONST_STRPTR("interfaces"));
+    ConfFile = fopen(AROS_CSTR(filename), "w");
     if (!ConfFile) return FALSE;
     for (i = 0; i < interfacecount; i++)
     {
@@ -401,7 +413,7 @@ BOOL WriteNetworkPrefs(CONST_STRPTR  destdir)
         CONST_STRPTR upstr;
 
         iface = GetInterface(i);
-        upstr = GetUp(iface) ? "UP" : "";
+        upstr = AROS_CONST_STRPTR(GetUp(iface) ? "UP" : "");
 
         /* The line prefix differs for a device interface vs a tunnel; the rest
          * - the protocol tokens - is written the same way for both, by asking
@@ -419,7 +431,7 @@ BOOL WriteNetworkPrefs(CONST_STRPTR  destdir)
         }
         else
         {
-            CONST_STRPTR notrack = GetNoTracking(iface) ? "NOTRACKING" : "";
+            CONST_STRPTR notrack = AROS_CONST_STRPTR(GetNoTracking(iface) ? "NOTRACKING" : "");
             fprintf(ConfFile, "%s DEV=%s UNIT=%d %s ",
                 GetName(iface), GetDevice(iface), (int)GetUnit(iface), notrack);
         }
@@ -436,23 +448,23 @@ BOOL WriteNetworkPrefs(CONST_STRPTR  destdir)
 
         if (!GetIsTunnel(iface))
         {
-            if (strstr(GetDevice(iface), "atheros5000.device") != NULL
-                || strstr(GetDevice(iface), "prism2.device") != NULL
-                || strstr(GetDevice(iface), "realtek8180.device") != NULL
-                || strstr(GetDevice(iface), "bwfm.device") != NULL)
+            if (strstr(AROS_CSTR(GetDevice(iface)), "atheros5000.device") != NULL
+                || strstr(AROS_CSTR(GetDevice(iface)), "prism2.device") != NULL
+                || strstr(AROS_CSTR(GetDevice(iface)), "realtek8180.device") != NULL
+                || strstr(AROS_CSTR(GetDevice(iface)), "bwfm.device") != NULL)
             {
                 SetWirelessDevice(GetDevice(iface));
                 SetWirelessUnit(GetUnit(iface));
             }
-            else if (strstr(GetDevice(iface), "ppp.device") != NULL)
+            else if (strstr(AROS_CSTR(GetDevice(iface)), "ppp.device") != NULL)
                 SetMobile_Autostart(TRUE);
         }
     }
 
     fclose(ConfFile);
 
-    CombinePath2P(filename, filenamelen, destdbdir, "netdb-myhost");
-    ConfFile = fopen(filename, "w");
+    CombinePath2P(filename, filenamelen, destdbdir, AROS_CONST_STRPTR("netdb-myhost"));
+    ConfFile = fopen(AROS_CSTR(filename), "w");
     if (!ConfFile) return FALSE;
 
     for (i = 0; i < interfacecount; i++)
@@ -476,49 +488,49 @@ BOOL WriteNetworkPrefs(CONST_STRPTR  destdir)
      * NAMESERVER block any more. */
     fclose(ConfFile);
 
-    CombinePath2P(filename, filenamelen, destdbdir, "static-routes");
-    ConfFile = fopen(filename, "w");
+    CombinePath2P(filename, filenamelen, destdbdir, AROS_CONST_STRPTR("static-routes"));
+    ConfFile = fopen(AROS_CSTR(filename), "w");
     if (!ConfFile) return FALSE;
     /* Per-interface gateways are now written as GW= tokens in the interfaces file */
     fclose(ConfFile);
 
     /* Write variables */
-    CombinePath2P(filename, filenamelen, destdir, "Config");
-    ConfFile = fopen(filename, "w");
+    CombinePath2P(filename, filenamelen, destdir, AROS_CONST_STRPTR("Config"));
+    ConfFile = fopen(AROS_CSTR(filename), "w");
     if (!ConfFile) return FALSE;
     fprintf(ConfFile, "%s/db", PREFS_PATH_ENV);
     fclose(ConfFile);
 
-    CombinePath2P(filename, filenamelen, destdir, "AutoRun");
-    ConfFile = fopen(filename, "w");
+    CombinePath2P(filename, filenamelen, destdir, AROS_CONST_STRPTR("AutoRun"));
+    ConfFile = fopen(AROS_CSTR(filename), "w");
     if (!ConfFile) return FALSE;
     fprintf(ConfFile, "%s", (GetAutostart()) ? "True" : "False");
     fclose(ConfFile);
 
-    CombinePath2P(filename, filenamelen, destdir, "MobileAutorun");
-    ConfFile = fopen(filename, "w");
+    CombinePath2P(filename, filenamelen, destdir, AROS_CONST_STRPTR("MobileAutorun"));
+    ConfFile = fopen(AROS_CSTR(filename), "w");
     if (!ConfFile) return FALSE;
     fprintf(ConfFile, "%s", (GetMobile_Autostart()) ? "True" : "False");
     fclose(ConfFile);
 
-    CombinePath2P(filename, filenamelen, destdir, "WirelessAutoRun");
-    ConfFile = fopen(filename, "w");
+    CombinePath2P(filename, filenamelen, destdir, AROS_CONST_STRPTR("WirelessAutoRun"));
+    ConfFile = fopen(AROS_CSTR(filename), "w");
     if (!ConfFile) return FALSE;
     fprintf(ConfFile, "%s", (GetWirelessDevice() != NULL) ? "True" : "False");
     fclose(ConfFile);
 
     if (GetWirelessDevice() != NULL)
     {
-        CombinePath2P(filename, filenamelen, destdir, "WirelessDevice");
-        ConfFile = fopen(filename, "w");
+        CombinePath2P(filename, filenamelen, destdir, AROS_CONST_STRPTR("WirelessDevice"));
+        ConfFile = fopen(AROS_CSTR(filename), "w");
         if (!ConfFile) return FALSE;
         fprintf(ConfFile, "%s UNIT %ld", GetWirelessDevice(),
             (long int)GetWirelessUnit());
         fclose(ConfFile);
     }
 
-    CombinePath2P(filename, filenamelen, destdbdir, "hosts");
-    ConfFile = fopen(filename, "w");
+    CombinePath2P(filename, filenamelen, destdbdir, AROS_CONST_STRPTR("hosts"));
+    ConfFile = fopen(AROS_CSTR(filename), "w");
     if (!ConfFile) return FALSE;
     for (i = 0; i < hostcount; i++)
     {
@@ -539,14 +551,14 @@ BOOL WriteWirelessPrefs(CONST_STRPTR destdir)
     FILE *ConfFile;
     LONG i;
     struct Network *net;
-    ULONG filenamelen = strlen(destdir) + 4 + 20;
+    ULONG filenamelen = strlen(AROS_CSTR(destdir)) + 4 + 20;
     TEXT filename[filenamelen];
 
     /* Write wireless config */
-    CombinePath2P(filename, filenamelen, destdir, "Wireless.prefs");
+    CombinePath2P(filename, filenamelen, destdir, AROS_CONST_STRPTR("Wireless.prefs"));
     if (prefs.networkCount > 0)
     {
-        ConfFile = fopen(filename, "w");
+        ConfFile = fopen(AROS_CSTR(filename), "w");
         if (!ConfFile) return FALSE;
 
         for (i = 0; i < prefs.networkCount; i++)
@@ -593,24 +605,24 @@ BOOL WriteMobilePrefs(CONST_STRPTR destdir)
 {
     FILE *ConfFile;
     LONG i;
-    ULONG filenamelen = strlen(destdir) + 4 + 30;
+    ULONG filenamelen = strlen(AROS_CSTR(destdir)) + 4 + 30;
     TEXT filename[filenamelen];
 
-    CombinePath2P(filename, filenamelen, destdir, "MobileBroadband.prefs");
-    ConfFile = fopen(filename, "w");
+    CombinePath2P(filename, filenamelen, destdir, AROS_CONST_STRPTR("MobileBroadband.prefs"));
+    ConfFile = fopen(AROS_CSTR(filename), "w");
     if (!ConfFile) return FALSE;
 
-    if (strlen(GetMobile_devicename()) > 0)
+    if (strlen(AROS_CSTR(GetMobile_devicename())) > 0)
         fprintf(ConfFile, "DEVICE %s\n", GetMobile_devicename());
     fprintf(ConfFile, "UNIT %d\n" , (int)GetMobile_unit() );
-    if (strlen(GetMobile_username()) > 0)
+    if (strlen(AROS_CSTR(GetMobile_username())) > 0)
         fprintf(ConfFile, "USERNAME %s\n", GetMobile_username());
-    if (strlen(GetMobile_password()) > 0)
+    if (strlen(AROS_CSTR(GetMobile_password())) > 0)
         fprintf(ConfFile, "PASSWORD %s\n", GetMobile_password());
 
     for (i = 0; i < MAXATCOMMANDS; i++)
     {
-        if (strlen( GetMobile_atcommand(i) ) > 0)
+        if (strlen( AROS_CSTR(GetMobile_atcommand(i)) ) > 0)
             fprintf(ConfFile, "SEND %s\n", GetMobile_atcommand(i));
     }
 
@@ -631,13 +643,13 @@ BOOL WriteMounts(CONST_STRPTR destdir, CONST_STRPTR envdir)
 {
     FILE *mount_file, *env_file;
     struct MountedShare *share;
-    ULONG destlen = strlen(destdir), envlen = strlen(envdir);
+    ULONG destlen = strlen(AROS_CSTR(destdir)), envlen = strlen(AROS_CSTR(envdir));
     ULONG filenamelen =
         (destlen > envlen ? destlen : envlen) + MOUNT_DEVBUFLEN + 24;
     TEXT filename[filenamelen];
 
-    CombinePath2P(filename, filenamelen, envdir, "ServerAutoMounts");
-    env_file = fopen(filename, "w");
+    CombinePath2P(filename, filenamelen, envdir, AROS_CONST_STRPTR("ServerAutoMounts"));
+    env_file = fopen(AROS_CSTR(filename), "w");
     if (!env_file) return FALSE;
 
     ForeachNode(&prefs.mountedShares, share)
@@ -648,7 +660,7 @@ BOOL WriteMounts(CONST_STRPTR destdir, CONST_STRPTR envdir)
             continue;
 
         CombinePath2P(filename, filenamelen, destdir, share->ms_device);
-        mount_file = fopen(filename, "w");
+        mount_file = fopen(AROS_CSTR(filename), "w");
         if (!mount_file)
         {
             fclose(env_file);
@@ -720,7 +732,7 @@ static void DeleteStaleMounts(CONST_STRPTR destdir)
                 /* Still in the share list? Then it was just rewritten. */
                 ForeachNode(&prefs.mountedShares, share)
                 {
-                    if (strcasecmp(share->ms_device,
+                    if (strcasecmp(AROS_CSTR(share->ms_device),
                                    (char *)entry->ed_Name) == 0)
                     {
                         known = TRUE;
@@ -755,7 +767,7 @@ static void DeleteStaleMounts(CONST_STRPTR destdir)
             TEXT info[MOUNT_DEVBUFLEN + 8];
 
             DeleteFile(node->ln_Name);
-            snprintf(info, sizeof(info), "%s.info", node->ln_Name);
+            snprintf(AROS_CHAR_BUFFER(info), sizeof(info), "%s.info", node->ln_Name);
             DeleteFile((STRPTR)info);
             FreeVec(node);
         }
@@ -888,11 +900,11 @@ static BOOL ForceRestartRequester(void)
     struct EasyStruct es =
     {
         sizeof(struct EasyStruct), 0,
-        "Network",
-        "In-place reload failed. Force a full stack restart?\n"
+        AROS_CONST_STRPTR("Network"),
+        AROS_CONST_STRPTR("In-place reload failed. Force a full stack restart?\n"
         "This stops and relaunches AROSTCP and will disconnect\n"
-        "programs currently using the network.",
-        "Force Restart|Cancel"
+        "programs currently using the network."),
+        AROS_CONST_STRPTR("Force Restart|Cancel")
     };
 
     /* EasyRequest: 1 = first gadget (Force Restart), 0 = last (Cancel). */
@@ -947,7 +959,7 @@ BOOL RestartStack()
     /* Startup */
     {
         CONST_STRPTR srcdir = GetDefaultStackLocation();
-        ULONG arostcppathlen = strlen(srcdir) + 3 + 20;
+        ULONG arostcppathlen = strlen(AROS_CSTR(srcdir)) + 3 + 20;
         TEXT arostcppath[arostcppathlen];
         struct TagItem tags[] =
         {
@@ -958,7 +970,7 @@ BOOL RestartStack()
             { TAG_DONE,         0                   }
         };
 
-        CombinePath3P(arostcppath, arostcppathlen, srcdir, "C", "AROSTCP");
+        CombinePath3P(arostcppath, arostcppathlen, srcdir, AROS_CONST_STRPTR("C"), AROS_CONST_STRPTR("AROSTCP"));
 
         SystemTagList(arostcppath, tags);
     }
@@ -1016,7 +1028,7 @@ BOOL StartWireless()
             { TAG_DONE,         0                   }
         };
 
-        snprintf(command, 80, "C:WirelessManager \"%s\" UNIT %ld\n",
+        snprintf(AROS_CHAR_BUFFER(command), 80, "C:WirelessManager \"%s\" UNIT %ld\n",
             GetWirelessDevice(), (long int)GetWirelessUnit());
         SystemTagList(command, tags);
     }
@@ -1097,7 +1109,7 @@ BOOL StartMobile()
 static BOOL ShareIsActive(CONST_STRPTR activelist, CONST_STRPTR name)
 {
     CONST_STRPTR p = activelist;
-    ULONG nlen = strlen(name);
+    ULONG nlen = strlen(AROS_CSTR(name));
 
     while (p != NULL && *p != '\0')
     {
@@ -1112,7 +1124,7 @@ static BOOL ShareIsActive(CONST_STRPTR activelist, CONST_STRPTR name)
         tlen = p - t;
         if (tlen > 0 && t[tlen - 1] == ':')
             tlen--;
-        if (tlen == nlen && strncasecmp((const char *)t, name, tlen) == 0)
+        if (tlen == nlen && strncasecmp((const char *)t, AROS_CSTR(name), tlen) == 0)
             return TRUE;
     }
     return FALSE;
@@ -1154,14 +1166,14 @@ BOOL AddFileFromDefaultStackLocation(CONST_STRPTR filename, CONST_STRPTR dstdir)
 {
     /* Build paths */
     CONST_STRPTR srcdir = GetDefaultStackLocation();
-    ULONG srcfilelen = strlen(srcdir) + 4 + strlen(filename) + 1;
+    ULONG srcfilelen = strlen(AROS_CSTR(srcdir)) + 4 + strlen(AROS_CSTR(filename)) + 1;
     TEXT srcfile[srcfilelen];
-    ULONG dstfilelen = strlen(dstdir) + 4 + strlen(filename) + 1;
+    ULONG dstfilelen = strlen(AROS_CSTR(dstdir)) + 4 + strlen(AROS_CSTR(filename)) + 1;
     TEXT dstfile[dstfilelen];
     BPTR dstlock = BNULL;
 
-    CombinePath3P(srcfile, srcfilelen, srcdir, "db", filename);
-    CombinePath3P(dstfile, dstfilelen, dstdir, "db", filename);
+    CombinePath3P(srcfile, srcfilelen, srcdir, AROS_CONST_STRPTR("db"), filename);
+    CombinePath3P(dstfile, dstfilelen, dstdir, AROS_CONST_STRPTR("db"), filename);
 
     /* Check if the destination file already exists. If yes, do not copy */
     dstlock = Lock(dstfile, SHARED_LOCK);
@@ -1177,47 +1189,61 @@ BOOL AddFileFromDefaultStackLocation(CONST_STRPTR filename, CONST_STRPTR dstdir)
 /* Copies files not created by prefs but needed to start stack */
 BOOL CopyDefaultConfiguration(CONST_STRPTR destdir)
 {
-    ULONG destdbdirlen = strlen(destdir) + 3 + 1;
+    ULONG destdbdirlen = strlen(AROS_CSTR(destdir)) + 3 + 1;
     TEXT destdbdir[destdbdirlen];
-    CombinePath2P(destdbdir, destdbdirlen, destdir, "db");
+    CombinePath2P(destdbdir, destdbdirlen, destdir, AROS_CONST_STRPTR("db"));
 
     /* Create necessary directories */
     if (!RecursiveCreateDir(destdir)) return FALSE;
     if (!RecursiveCreateDir(destdbdir)) return FALSE;
 
     /* Copy files */
-    if (!AddFileFromDefaultStackLocation("inet.access", destdir)) return FALSE;
-    if (!AddFileFromDefaultStackLocation("netdb", destdir)) return FALSE;
-    if (!AddFileFromDefaultStackLocation("networks", destdir)) return FALSE;
-    if (!AddFileFromDefaultStackLocation("protocols", destdir)) return FALSE;
-    if (!AddFileFromDefaultStackLocation("services", destdir)) return FALSE;
+    if (!AddFileFromDefaultStackLocation(AROS_CONST_STRPTR("inet.access"), destdir))
+        return FALSE;
+    if (!AddFileFromDefaultStackLocation(AROS_CONST_STRPTR("netdb"), destdir))
+        return FALSE;
+    if (!AddFileFromDefaultStackLocation(AROS_CONST_STRPTR("networks"), destdir))
+        return FALSE;
+    if (!AddFileFromDefaultStackLocation(AROS_CONST_STRPTR("protocols"), destdir))
+        return FALSE;
+    if (!AddFileFromDefaultStackLocation(AROS_CONST_STRPTR("services"), destdir))
+        return FALSE;
 
     return TRUE;
 }
 
 enum ErrorCode SaveNetworkPrefs()
 {
-    if (!CopyDefaultConfiguration(PREFS_PATH_ENVARC)) return NOT_COPIED_FILES_ENVARC;
-    if (!WriteNetworkPrefs(PREFS_PATH_ENVARC)) return NOT_SAVED_PREFS_ENVARC;
-    if (!WriteWirelessPrefs(WIRELESS_PATH_ENVARC)) return NOT_SAVED_PREFS_ENVARC;
-    if (!WriteMobilePrefs(MOBILEBB_PATH_ENVARC)) return NOT_SAVED_PREFS_ENVARC;
-    if (!WriteMounts(MOUNT_PATH_STORAGE, PREFS_PATH_ENVARC))
+    if (!CopyDefaultConfiguration(AROS_CONST_STRPTR(PREFS_PATH_ENVARC)))
+        return NOT_COPIED_FILES_ENVARC;
+    if (!WriteNetworkPrefs(AROS_CONST_STRPTR(PREFS_PATH_ENVARC)))
         return NOT_SAVED_PREFS_ENVARC;
-    WriteNetServices(PREFS_PATH_ENVARC);
+    if (!WriteWirelessPrefs(AROS_CONST_STRPTR(WIRELESS_PATH_ENVARC)))
+        return NOT_SAVED_PREFS_ENVARC;
+    if (!WriteMobilePrefs(AROS_CONST_STRPTR(MOBILEBB_PATH_ENVARC)))
+        return NOT_SAVED_PREFS_ENVARC;
+    if (!WriteMounts(AROS_CONST_STRPTR(MOUNT_PATH_STORAGE), AROS_CONST_STRPTR(PREFS_PATH_ENVARC)))
+        return NOT_SAVED_PREFS_ENVARC;
+    WriteNetServices(AROS_CONST_STRPTR(PREFS_PATH_ENVARC));
 
     return UseNetworkPrefs();
 }
 
 enum ErrorCode UseNetworkPrefs()
 {
-    if (!CopyDefaultConfiguration(PREFS_PATH_ENV)) return NOT_COPIED_FILES_ENV;
-    if (!WriteNetworkPrefs(PREFS_PATH_ENV)) return NOT_SAVED_PREFS_ENV;
-    if (!WriteWirelessPrefs(WIRELESS_PATH_ENV)) return NOT_SAVED_PREFS_ENV;
-    if (!WriteMobilePrefs(MOBILEBB_PATH_ENV)) return NOT_SAVED_PREFS_ENV;
-    if (!RecursiveCreateDir(MOUNT_PATH_ENV)) return NOT_SAVED_PREFS_ENV;
-    if (!WriteMounts(MOUNT_PATH_ENV, PREFS_PATH_ENV))
+    if (!CopyDefaultConfiguration(AROS_CONST_STRPTR(PREFS_PATH_ENV)))
+        return NOT_COPIED_FILES_ENV;
+    if (!WriteNetworkPrefs(AROS_CONST_STRPTR(PREFS_PATH_ENV)))
         return NOT_SAVED_PREFS_ENV;
-    WriteNetServices(PREFS_PATH_ENV);
+    if (!WriteWirelessPrefs(AROS_CONST_STRPTR(WIRELESS_PATH_ENV)))
+        return NOT_SAVED_PREFS_ENV;
+    if (!WriteMobilePrefs(AROS_CONST_STRPTR(MOBILEBB_PATH_ENV)))
+        return NOT_SAVED_PREFS_ENV;
+    if (!RecursiveCreateDir(AROS_CONST_STRPTR(MOUNT_PATH_ENV)))
+        return NOT_SAVED_PREFS_ENV;
+    if (!WriteMounts(AROS_CONST_STRPTR(MOUNT_PATH_ENV), AROS_CONST_STRPTR(PREFS_PATH_ENV)))
+        return NOT_SAVED_PREFS_ENV;
+    WriteNetServices(AROS_CONST_STRPTR(PREFS_PATH_ENV));
 
     if (StopWireless())
         if (GetWirelessDevice() != NULL)
@@ -1234,7 +1260,7 @@ enum ErrorCode UseNetworkPrefs()
 /* Directory points to top of config, so to AAA/AROSTCP not to AAA/AROSTCP/db */
 void ReadNetworkPrefs(CONST_STRPTR directory)
 {
-    ULONG filenamelen = strlen(directory) + 4 + 20;
+    ULONG filenamelen = strlen(AROS_CSTR(directory)) + 4 + 20;
     TEXT filename[filenamelen];
     BOOL comment = FALSE;
     STRPTR tstring;
@@ -1245,7 +1271,7 @@ void ReadNetworkPrefs(CONST_STRPTR directory)
 
     /* This function will not fail. It will load as much data as possible. Rest will be default values */
 
-    CombinePath3P(filename, filenamelen, directory, "db", "general.config");
+    CombinePath3P(filename, filenamelen, directory, AROS_CONST_STRPTR("db"), AROS_CONST_STRPTR("general.config"));
     OpenTokenFile(&tok, filename);
     while (!tok.fend)
     {
@@ -1253,21 +1279,21 @@ void ReadNetworkPrefs(CONST_STRPTR directory)
         { // read tokens from the beginning of line
             if (tok.token)
             {
-                if (strcmp(tok.token, "HOSTNAME") == 0)
+                if (strcmp(AROS_CSTR(tok.token), "HOSTNAME") == 0)
                 {
-                    GetNextToken(&tok, "=\n");
-                    tstring = strchr(tok.token, '.');
+                    GetNextToken(&tok, textN);
+                    tstring = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(tok.token), '.'));
                     SetDomain(tstring + 1);
                     tstring[0] = 0;
                     SetHostname(tok.token);
                 }
             }
         }
-        GetNextToken(&tok, "=\n");
+        GetNextToken(&tok, textN);
     }
     CloseTokenFile(&tok);
 
-    CombinePath3P(filename, filenamelen, directory, "db", "interfaces");
+    CombinePath3P(filename, filenamelen, directory, AROS_CONST_STRPTR("db"), AROS_CONST_STRPTR("interfaces"));
     OpenTokenFile(&tok, filename);
 
     SetInterfaceCount(0);
@@ -1275,11 +1301,11 @@ void ReadNetworkPrefs(CONST_STRPTR directory)
 
     while (!tok.fend && (interfacecount < MAXINTERFACES))
     {
-        GetNextToken(&tok, " \n");
+        GetNextToken(&tok, textNAlt);
         if (tok.token)
         {
             if (tok.newline) comment = FALSE;
-            if (strncmp(tok.token, "#", 1) == 0) comment = TRUE;
+            if (strncmp(AROS_CSTR(tok.token), "#", 1) == 0) comment = TRUE;
 
             if (!comment)
             {
@@ -1290,42 +1316,42 @@ void ReadNetworkPrefs(CONST_STRPTR directory)
                     interfacecount++;
                     SetInterfaceCount(interfacecount);
                 }
-                else if (strncmp(tok.token, "DEV=", 4) == 0)
+                else if (strncmp(AROS_CSTR(tok.token), "DEV=", 4) == 0)
                 {
-                    tstring = strchr(tok.token, '=');
+                    tstring = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(tok.token), '='));
                     SetDevice(iface, tstring + 1);
                 }
-                else if (strncmp(tok.token, "UNIT=", 5) == 0)
+                else if (strncmp(AROS_CSTR(tok.token), "UNIT=", 5) == 0)
                 {
-                    tstring = strchr(tok.token, '=');
-                    SetUnit(iface, atol(tstring + 1));
+                    tstring = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(tok.token), '='));
+                    SetUnit(iface, atol(AROS_CSTR(tstring + 1)));
                 }
-                else if (strncmp(tok.token, "TUNNEL", 6) == 0)
+                else if (strncmp(AROS_CSTR(tok.token), "TUNNEL", 6) == 0)
                 {
                     /* 6in4 (SIT) tunnel pseudo-interface flag */
                     SetIsTunnel(iface, TRUE);
                     iface->device[0] = '\0';   /* a tunnel has no device */
                 }
-                else if (strncmp(tok.token, "TDST=", 5) == 0)
+                else if (strncmp(AROS_CSTR(tok.token), "TDST=", 5) == 0)
                 {
-                    tstring = strchr(tok.token, '=');
+                    tstring = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(tok.token), '='));
                     SetTunnelRemote(iface, tstring + 1);
                 }
-                else if (strncmp(tok.token, "TSRC=", 5) == 0)
+                else if (strncmp(AROS_CSTR(tok.token), "TSRC=", 5) == 0)
                 {
-                    tstring = strchr(tok.token, '=');
+                    tstring = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(tok.token), '='));
                     SetTunnelLocal(iface, tstring + 1);
                 }
-                else if (strncmp(tok.token, "TTL=", 4) == 0)
+                else if (strncmp(AROS_CSTR(tok.token), "TTL=", 4) == 0)
                 {
-                    tstring = strchr(tok.token, '=');
-                    SetTunnelTTL(iface, atol(tstring + 1));
+                    tstring = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(tok.token), '='));
+                    SetTunnelTTL(iface, atol(AROS_CSTR(tstring + 1)));
                 }
-                else if (strcmp(tok.token, "DEFER") == 0)
+                else if (strcmp(AROS_CSTR(tok.token), "DEFER") == 0)
                 {
                     SetDefer(iface, TRUE);
                 }
-                else if (strncmp(tok.token, "UP", 2) == 0)
+                else if (strncmp(AROS_CSTR(tok.token), "UP", 2) == 0)
                 {
                     SetUp(iface, TRUE);
                 }
@@ -1358,14 +1384,14 @@ void ReadNetworkPrefs(CONST_STRPTR directory)
     /* Must match the "AutoRun" filename written by SaveNetworkPrefs - on a
      * case-sensitive host FS "Autorun" would never be found, so the autostart
      * flag would silently read back as unset (boot autostart appears broken). */
-    CombinePath2P(filename, filenamelen, directory, "AutoRun");
+    CombinePath2P(filename, filenamelen, directory, AROS_CONST_STRPTR("AutoRun"));
     OpenTokenFile(&tok, filename);
     while (!tok.fend)
     {
-        GetNextToken(&tok, " \n");
+        GetNextToken(&tok, textNAlt);
         if (tok.token)
         {
-            if (strncmp(tok.token, "True", 4) == 0)
+            if (strncmp(AROS_CSTR(tok.token), "True", 4) == 0)
             {
                 SetAutostart(TRUE);
                 break;
@@ -1379,7 +1405,7 @@ void ReadNetworkPrefs(CONST_STRPTR directory)
     }
     CloseTokenFile(&tok);
 
-    CombinePath3P(filename, filenamelen, directory, "db", "hosts");
+    CombinePath3P(filename, filenamelen, directory, AROS_CONST_STRPTR("db"), AROS_CONST_STRPTR("hosts"));
     OpenTokenFile(&tok, filename);
 
     SetHostCount(0);
@@ -1387,11 +1413,11 @@ void ReadNetworkPrefs(CONST_STRPTR directory)
 
     while (!tok.fend && (hostcount < MAXHOSTS))
     {
-        GetNextToken(&tok, " \n");
+        GetNextToken(&tok, textNAlt);
         if (tok.token)
         {
             if (tok.newline) comment = FALSE;
-            if (strncmp(tok.token, "#", 1) == 0) comment = TRUE;
+            if (strncmp(AROS_CSTR(tok.token), "#", 1) == 0) comment = TRUE;
 
             if (!comment)
             {
@@ -1414,7 +1440,7 @@ void ReadNetworkPrefs(CONST_STRPTR directory)
 
 void ReadWirelessPrefs(CONST_STRPTR directory)
 {
-    ULONG filenamelen = strlen(directory) + 4 + 20;
+    ULONG filenamelen = strlen(AROS_CSTR(directory)) + 4 + 20;
     TEXT filename[filenamelen];
     BOOL comment = FALSE;
     STRPTR tstring;
@@ -1423,7 +1449,7 @@ void ReadWirelessPrefs(CONST_STRPTR directory)
     struct Network *net = NULL;
     BOOL keyIsHex;
 
-    CombinePath2P(filename, filenamelen, directory, "Wireless.prefs");
+    CombinePath2P(filename, filenamelen, directory, AROS_CONST_STRPTR("Wireless.prefs"));
     OpenTokenFile(&tok, filename);
 
     SetNetworkCount(0);
@@ -1431,15 +1457,15 @@ void ReadWirelessPrefs(CONST_STRPTR directory)
 
     while (!tok.fend && (networkCount < MAXNETWORKS))
     {
-        GetNextToken(&tok, "\n\t");
+        GetNextToken(&tok, textNT);
         if (tok.token)
         {
             if (tok.newline) comment = FALSE;
-            if (strncmp(tok.token, "#", 1) == 0) comment = TRUE;
+            if (strncmp(AROS_CSTR(tok.token), "#", 1) == 0) comment = TRUE;
 
             if (!comment)
             {
-                if (strncmp(tok.token, "network=", 8) == 0)
+                if (strncmp(AROS_CSTR(tok.token), "network=", 8) == 0)
                 {
                     net = GetNetwork(networkCount);
                     net->adHoc = FALSE;
@@ -1447,35 +1473,35 @@ void ReadWirelessPrefs(CONST_STRPTR directory)
                     networkCount++;
                     SetNetworkCount(networkCount);
                 }
-                else if (strncmp(tok.token, "ssid=", 5) == 0)
+                else if (strncmp(AROS_CSTR(tok.token), "ssid=", 5) == 0)
                 {
-                    tstring = strchr(tok.token, '=') + 2;
-                    *strchr(tstring, '\"') = '\0';
+                    tstring = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(tok.token), '=') + 2);
+                    *strchr(AROS_CSTR(tstring), '\"') = '\0';
                     SetNetworkName(net, tstring);
                 }
-                else if (strncmp(tok.token, "psk=", 4) == 0
-                    || strncmp(tok.token, "wep_key0=", 9) == 0)
+                else if (strncmp(AROS_CSTR(tok.token), "psk=", 4) == 0
+                    || strncmp(AROS_CSTR(tok.token), "wep_key0=", 9) == 0)
                 {
-                    tstring = strchr(tok.token, '=') + 1;
+                    tstring = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(tok.token), '=') + 1);
                     if (*tstring == '\"')
                     {
                         keyIsHex = FALSE;
                         tstring++;
-                        *strchr(tstring, '\"') = '\0';
+                        *strchr(AROS_CSTR(tstring), '\"') = '\0';
                     }
                     else
                         keyIsHex = TRUE;
                     SetKey(net, tstring, keyIsHex);
                     SetEncType(net, (*tok.token == 'p') ? 2 : 1);
                 }
-                else if (strncmp(tok.token, "scan_ssid=", 10) == 0)
+                else if (strncmp(AROS_CSTR(tok.token), "scan_ssid=", 10) == 0)
                 {
-                    tstring = strchr(tok.token, '=') + 1;
+                    tstring = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(tok.token), '=') + 1);
                     SetHidden(net, *tstring == '1');
                 }
-                else if (strncmp(tok.token, "mode=", 5) == 0)
+                else if (strncmp(AROS_CSTR(tok.token), "mode=", 5) == 0)
                 {
-                    tstring = strchr(tok.token, '=') + 1;
+                    tstring = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(tok.token), '=') + 1);
                     SetAdHoc(net, *tstring == '1');
                 }
             }
@@ -1487,60 +1513,60 @@ void ReadWirelessPrefs(CONST_STRPTR directory)
 
 void ReadMobilePrefs(CONST_STRPTR directory)
 {
-    ULONG filenamelen = strlen(directory) + 4 + 30;
+    ULONG filenamelen = strlen(AROS_CSTR(directory)) + 4 + 30;
     TEXT filename[filenamelen];
     struct Tokenizer tok;
     LONG command=0;
 
-    CombinePath2P(filename, filenamelen, directory, "MobileBroadband.prefs");
+    CombinePath2P(filename, filenamelen, directory, AROS_CONST_STRPTR("MobileBroadband.prefs"));
     OpenTokenFile(&tok, filename);
     while (!tok.fend)
     {
-        GetNextToken(&tok, " \n");
+        GetNextToken(&tok, textNAlt);
         if (tok.token)
         {
             if ( tok.newline && tok.token[0] == '#' ) continue;
 
             if (tok.newline)
             {
-                if (strcasecmp( tok.token, "SEND" ) == 0)
+                if (strcasecmp( AROS_CSTR(tok.token), "SEND" ) == 0)
                 {
-                    GetNextToken(&tok, "\n");
+                    GetNextToken(&tok, textNAltAlt);
                     if ( tok.token && ! tok.newline )
                     {
                         SetMobile_atcommand( command++ , tok.token );
                     }
                 }
-                else if (strcasecmp( tok.token, "DEVICE" ) == 0)
+                else if (strcasecmp( AROS_CSTR(tok.token), "DEVICE" ) == 0)
                 {
-                    GetNextToken(&tok, " \n");
+                    GetNextToken(&tok, textNAlt);
                     if ( tok.token && ! tok.newline )
                     {
                         SetMobile_devicename( tok.token );
                     }
                 }
-                else if (strcasecmp( tok.token, "USERNAME" ) == 0)
+                else if (strcasecmp( AROS_CSTR(tok.token), "USERNAME" ) == 0)
                 {
-                    GetNextToken(&tok, " \n");
+                    GetNextToken(&tok, textNAlt);
                     if ( tok.token && ! tok.newline )
                     {
                         SetMobile_username( tok.token );
                     }
                 }
-                else if (strcasecmp( tok.token, "PASSWORD" ) == 0)
+                else if (strcasecmp( AROS_CSTR(tok.token), "PASSWORD" ) == 0)
                 {
-                    GetNextToken(&tok, " \n");
+                    GetNextToken(&tok, textNAlt);
                     if ( tok.token && ! tok.newline )
                     {
                         SetMobile_password( tok.token );
                     }
                 }
-                else if (strcasecmp( tok.token, "UNIT" ) == 0)
+                else if (strcasecmp( AROS_CSTR(tok.token), "UNIT" ) == 0)
                 {
-                    GetNextToken(&tok, " \n");
+                    GetNextToken(&tok, textNAlt);
                     if ( tok.token && ! tok.newline )
                     {
-                        SetMobile_unit( atoi( tok.token ) );
+                        SetMobile_unit( atoi( AROS_CSTR(tok.token) ) );
                     }
                 }
             }
@@ -1646,7 +1672,7 @@ BOOL ReadNetServices(void)
             if (file == BNULL) continue;
 
             e = &netservices[netserviceCount];
-            svc_copy(e->nse_Name, sizeof(e->nse_Name), fib->fib_FileName);
+            svc_copy(e->nse_Name, sizeof(e->nse_Name), AROS_CSTR(fib->fib_FileName));
             e->nse_FriendlyName[0] = e->nse_Path[0] = e->nse_Order[0] = '\0';
             e->nse_StopSig[0] = e->nse_Policy[0] = e->nse_ConfigTool[0] = '\0';
             e->nse_Enabled = TRUE;
@@ -1688,7 +1714,7 @@ BOOL WriteNetServices(CONST_STRPTR prefspath)
     lock = Lock((STRPTR)dirpath, SHARED_LOCK);
     if (lock != BNULL)
         UnLock(lock);
-    else if (!RecursiveCreateDir(dirpath))
+    else if (!RecursiveCreateDir(AROS_CONST_STRPTR(dirpath)))
         return FALSE;
 
     for (i = 0; i < netserviceCount; i++)
@@ -1793,13 +1819,13 @@ BOOL ReadMounts(void)
                 share = AddShare(fsh->fsh_ID);
                 if (share == NULL)
                     continue;
-                strlcpy(share->ms_host,   ms.ms_host,   sizeof(share->ms_host));
-                strlcpy(share->ms_volume, ms.ms_volume, sizeof(share->ms_volume));
-                strlcpy(share->ms_user,   ms.ms_user,   sizeof(share->ms_user));
-                strlcpy(share->ms_secret, ms.ms_secret, sizeof(share->ms_secret));
-                strlcpy(share->ms_extra,  ms.ms_extra,  sizeof(share->ms_extra));
+                strlcpy(AROS_CHAR_BUFFER(share->ms_host),   AROS_CSTR(ms.ms_host),   sizeof(share->ms_host));
+                strlcpy(AROS_CHAR_BUFFER(share->ms_volume), AROS_CSTR(ms.ms_volume), sizeof(share->ms_volume));
+                strlcpy(AROS_CHAR_BUFFER(share->ms_user),   AROS_CSTR(ms.ms_user),   sizeof(share->ms_user));
+                strlcpy(AROS_CHAR_BUFFER(share->ms_secret), AROS_CSTR(ms.ms_secret), sizeof(share->ms_secret));
+                strlcpy(AROS_CHAR_BUFFER(share->ms_extra),  AROS_CSTR(ms.ms_extra),  sizeof(share->ms_extra));
                 /* the core owns the device name and the active flag */
-                strlcpy(share->ms_device, (char *)entry->ed_Name,
+                strlcpy(AROS_CHAR_BUFFER(share->ms_device), (char *)entry->ed_Name,
                         sizeof(share->ms_device));
                 share->ms_active =
                     ShareIsActive((CONST_STRPTR)active, share->ms_device);
@@ -1856,7 +1882,7 @@ static struct FSHandlerNode *ClaimMount(CONST_STRPTR name, BPTR file,
         mount_rdargs->RDA_Source.CS_Buffer = mount_buffer;
         mount_rdargs->RDA_Source.CS_Length = size + 1;
         mount_rdargs->RDA_Flags = RDAF_NOPROMPT;
-        if (ReadArgs(mount_template, (IPTR *)&mount_args, mount_rdargs) != NULL)
+        if (ReadArgs(mount_template, (SIPTR *)&mount_args, mount_rdargs) != NULL)
         {
             memset(&mi, 0, sizeof(mi));
             mi.nmi_FileName   = name;
@@ -1889,11 +1915,11 @@ static struct FSHandlerNode *ClaimMount(CONST_STRPTR name, BPTR file,
 /* TRUE if <root>/db/interfaces exists. */
 static BOOL InterfacesExistUnder(CONST_STRPTR root)
 {
-    ULONG len = strlen(root) + 4 + 20;
+    ULONG len = strlen(AROS_CSTR(root)) + 4 + 20;
     TEXT filename[len];
     BPTR lock;
 
-    CombinePath3P(filename, len, root, "db", "interfaces");
+    CombinePath3P(filename, len, root, AROS_CONST_STRPTR("db"), AROS_CONST_STRPTR("interfaces"));
     if ((lock = Lock(filename, SHARED_LOCK)))
     {
         UnLock(lock);
@@ -1924,8 +1950,8 @@ static CONST_STRPTR ResolveReadRoot(void)
     TEXT cfg[1024];
 
     /* 1. Live config already present in ENV: */
-    if (InterfacesExistUnder(PREFS_PATH_ENV))
-        return PREFS_PATH_ENV;
+    if (InterfacesExistUnder(AROS_CONST_STRPTR(PREFS_PATH_ENV)))
+        return AROS_CONST_STRPTR(PREFS_PATH_ENV);
 
     /* 2. Stack's AROSTCP/Config override (names the db dir directly). */
     if (GetVar("AROSTCP/Config", cfg, sizeof(cfg), GVF_GLOBAL_ONLY) > 0 && cfg[0])
@@ -1937,7 +1963,7 @@ static CONST_STRPTR ResolveReadRoot(void)
             UnLock(lock);
             /* cfg is "<root>/db"; hand back <root> so the reader's "/db" append
              * reconstructs it. */
-            strlcpy(root, cfg, sizeof(root));
+            strlcpy(AROS_CHAR_BUFFER(root), AROS_CSTR(cfg), sizeof(root));
             pp = PathPart(root);
             pp[0] = '\0';
             if (root[0])
@@ -1950,13 +1976,13 @@ static CONST_STRPTR ResolveReadRoot(void)
         CONST_STRPTR loc = GetDefaultStackLocation();
         if (loc && loc[0] && InterfacesExistUnder(loc))
         {
-            strlcpy(root, loc, sizeof(root));
+            strlcpy(AROS_CHAR_BUFFER(root), AROS_CSTR(loc), sizeof(root));
             return root;
         }
     }
 
     /* 4. Nothing found - fall back to ENV:AROSTCP (list may be empty). */
-    return PREFS_PATH_ENV;
+    return AROS_CONST_STRPTR(PREFS_PATH_ENV);
 }
 
 void InitNetworkPrefs(CONST_STRPTR directory, BOOL use, BOOL save)
@@ -1971,8 +1997,8 @@ void InitNetworkPrefs(CONST_STRPTR directory, BOOL use, BOOL save)
         directory = ResolveReadRoot();
 
     ReadNetworkPrefs(directory);
-    ReadWirelessPrefs(WIRELESS_PATH_ENV);
-    ReadMobilePrefs(MOBILEBB_PATH_ENV);
+    ReadWirelessPrefs(AROS_CONST_STRPTR(WIRELESS_PATH_ENV));
+    ReadMobilePrefs(AROS_CONST_STRPTR(MOBILEBB_PATH_ENV));
     ReadMounts();
     ReadNetServices();
 
@@ -1998,10 +2024,10 @@ BOOL IsLegal(STRPTR str, STRPTR accept)
         return FALSE;
     }
 
-    len = strlen(str);
+    len = strlen(AROS_CSTR(str));
     for (i = 0; i < len; i++)
     {
-        if (strchr(accept, str[i]) == NULL)
+        if (strchr(AROS_CSTR(accept), str[i]) == NULL)
         {
             return FALSE;
         }
@@ -2094,20 +2120,20 @@ BOOL GetAutostart(void)
 
 void SetName(struct Interface *iface, STRPTR w)
 {
-    if (!IsLegal(w, NAMECHARS))
+    if (!IsLegal(w, AROS_STRPTR_BUFFER(NAMECHARS)))
     {
-        w = DEFAULTNAME;
+        w = AROS_STRPTR_BUFFER(DEFAULTNAME);
     }
-    strlcpy(iface->name, w, NAMEBUFLEN);
+    strlcpy(AROS_CHAR_BUFFER(iface->name), AROS_CSTR(w), NAMEBUFLEN);
 }
 
 void SetDevice(struct Interface *iface, STRPTR w)
 {
     if (w == NULL || w[0] == '\0')
     {
-        w = DEFAULTDEVICE;
+        w = AROS_STRPTR_BUFFER(DEFAULTDEVICE);
     }
-    strlcpy(iface->device, w, NAMEBUFLEN);
+    strlcpy(AROS_CHAR_BUFFER(iface->device), AROS_CSTR(w), NAMEBUFLEN);
 }
 
 void SetUnit(struct Interface *iface, LONG w)
@@ -2133,15 +2159,15 @@ void SetIsTunnel(struct Interface *iface, BOOL w)
 void SetTunnelRemote(struct Interface *iface, STRPTR w)
 {
     if (w == NULL)
-        w = "";
-    strlcpy(iface->tunnelRemote, w, IPBUFLEN);
+        w = textEmpty;
+    strlcpy(AROS_CHAR_BUFFER(iface->tunnelRemote), AROS_CSTR(w), IPBUFLEN);
 }
 
 void SetTunnelLocal(struct Interface *iface, STRPTR w)
 {
     if (w == NULL)
-        w = "";
-    strlcpy(iface->tunnelLocal, w, IPBUFLEN);
+        w = textEmpty;
+    strlcpy(AROS_CHAR_BUFFER(iface->tunnelLocal), AROS_CSTR(w), IPBUFLEN);
 }
 
 void SetTunnelTTL(struct Interface *iface, LONG w)
@@ -2151,20 +2177,20 @@ void SetTunnelTTL(struct Interface *iface, LONG w)
 
 void SetHostname(STRPTR w)
 {
-    if (!IsLegal(w, NAMECHARS))
+    if (!IsLegal(w, AROS_STRPTR_BUFFER(NAMECHARS)))
     {
-        w = DEFAULTHOST;
+        w = AROS_STRPTR_BUFFER(DEFAULTHOST);
     }
-    strlcpy(prefs.host, w, NAMEBUFLEN);
+    strlcpy(AROS_CHAR_BUFFER(prefs.host), AROS_CSTR(w), NAMEBUFLEN);
 }
 
 void SetDomain(STRPTR w)
 {
-    if (!IsLegal(w, NAMECHARS))
+    if (!IsLegal(w, AROS_STRPTR_BUFFER(NAMECHARS)))
     {
-        w = DEFAULTDOMAIN;
+        w = AROS_STRPTR_BUFFER(DEFAULTDOMAIN);
     }
-    strlcpy(prefs.domain, w, NAMEBUFLEN);
+    strlcpy(AROS_CHAR_BUFFER(prefs.domain), AROS_CSTR(w), NAMEBUFLEN);
 }
 
 void SetInterfaceCount(LONG w)
@@ -2179,14 +2205,14 @@ void SetAutostart(BOOL w)
 
 void InitHost(struct Host *host)
 {
-    SetHostNames(host, "");
-    SetHostAddress(host, "");
+    SetHostNames(host, textEmpty);
+    SetHostAddress(host, textEmpty);
 }
 
 void InitNetwork(struct Network *net)
 {
-    SetNetworkName(net, "");
-    SetKey(net, "", FALSE);
+    SetNetworkName(net, textEmpty);
+    SetKey(net, textEmpty, FALSE);
     SetEncType(net, 0);
     SetAdHoc(net, FALSE);
 }
@@ -2269,7 +2295,7 @@ STRPTR GetMobile_atcommand(ULONG i)
 {
     if (i < MAXATCOMMANDS)
         return prefs.mobile.atcommand[i];
-    else return "";
+    else return textEmpty;
 }
 
 LONG GetMobile_atcommandcount(void)
@@ -2339,7 +2365,7 @@ struct MountedShare *AddShare(UBYTE fshID)
     if (share)
     {
         share->ms_node.ln_Type = fshID;
-        share->ms_node.ln_Name = share->ms_device;
+        share->ms_node.ln_Name = AROS_CHAR_BUFFER(share->ms_device);
         AddTail(&prefs.mountedShares, &share->ms_node);
     }
     return share;
@@ -2371,19 +2397,19 @@ void SetHost
 
 void SetHostNames(struct Host *host, STRPTR w)
 {
-    strlcpy(host->names, w, NAMEBUFLEN);
+    strlcpy(AROS_CHAR_BUFFER(host->names), AROS_CSTR(w), NAMEBUFLEN);
 }
 
 void AddHostName(struct Host *host, STRPTR w)
 {
     if (host->names[0] != '\0')
-        strlcat(host->names, " ", NAMEBUFLEN);
-    strlcat(host->names, w, NAMEBUFLEN);
+        strlcat(AROS_CHAR_BUFFER(host->names), " ", NAMEBUFLEN);
+    strlcat(AROS_CHAR_BUFFER(host->names), AROS_CSTR(w), NAMEBUFLEN);
 }
 
 void SetHostAddress(struct Host *host, STRPTR w)
 {
-    strlcpy(host->address, w, IPBUFLEN);
+    strlcpy(AROS_CHAR_BUFFER(host->address), AROS_CSTR(w), IPBUFLEN);
 }
 
 void SetHostCount(LONG w)
@@ -2406,7 +2432,7 @@ void SetNetwork
 
 void SetNetworkName(struct Network *net, STRPTR w)
 {
-    strlcpy(net->name, w, SSIDBUFLEN);
+    strlcpy(AROS_CHAR_BUFFER(net->name), AROS_CSTR(w), SSIDBUFLEN);
 }
 
 void SetEncType(struct Network *net, UWORD w)
@@ -2416,7 +2442,7 @@ void SetEncType(struct Network *net, UWORD w)
 
 void SetKey(struct Network *net, STRPTR w, BOOL keyIsHex)
 {
-    strlcpy(net->key, w, KEYBUFLEN);
+    strlcpy(AROS_CHAR_BUFFER(net->key), AROS_CSTR(w), KEYBUFLEN);
     net->keyIsHex = keyIsHex;
 }
 
@@ -2452,26 +2478,26 @@ void SetMobile_Autostart(BOOL w)
 
 void SetMobile_atcommand(ULONG i,STRPTR w)
 {
-    if (strlen(w) < NAMEBUFLEN && i >= 0 && i < MAXATCOMMANDS)
-        strcpy(prefs.mobile.atcommand[i], w);
+    if (strlen(AROS_CSTR(w)) < NAMEBUFLEN && i >= 0 && i < MAXATCOMMANDS)
+        strcpy(AROS_CHAR_BUFFER(prefs.mobile.atcommand[i]), AROS_CSTR(w));
 }
 
 void SetMobile_devicename(STRPTR w)
 {
-    if (strlen(w) < NAMEBUFLEN)
-        strcpy(prefs.mobile.devicename, w);
+    if (strlen(AROS_CSTR(w)) < NAMEBUFLEN)
+        strcpy(AROS_CHAR_BUFFER(prefs.mobile.devicename), AROS_CSTR(w));
 }
 
 void SetMobile_username(STRPTR w)
 {
-    if (strlen(w) < NAMEBUFLEN)
-        strcpy(prefs.mobile.username, w);
+    if (strlen(AROS_CSTR(w)) < NAMEBUFLEN)
+        strcpy(AROS_CHAR_BUFFER(prefs.mobile.username), AROS_CSTR(w));
 }
 
 void SetMobile_password(STRPTR w)
 {
-    if (strlen(w) < NAMEBUFLEN)
-        strcpy(prefs.mobile.password, w);
+    if (strlen(AROS_CSTR(w)) < NAMEBUFLEN)
+        strcpy(AROS_CHAR_BUFFER(prefs.mobile.password), AROS_CSTR(w));
 }
 
 void SetMobile_unit(LONG w)

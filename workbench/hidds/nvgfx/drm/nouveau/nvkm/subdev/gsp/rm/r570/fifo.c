@@ -128,7 +128,7 @@ r570_fifo_ectx_size(struct nvkm_fifo *fifo)
 	if (WARN_ON(IS_ERR(ctrl)))
 		return PTR_ERR(ctrl);
 
-	for (int i = 0; i < ctrl->numConstructedFalcons; i++) {
+	for (unsigned i = 0; i < ctrl->numConstructedFalcons; i++) {
 		nvkm_runl_foreach(runl, fifo) {
 			nvkm_runl_foreach_engn(engn, runl) {
 				if (engn->rm.desc == ctrl->constructedFalconsTable[i].engDesc) {

@@ -6,6 +6,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/utility.h>
 #include <proto/dos.h>
 
@@ -31,19 +32,19 @@ ULONG EntryElementCount(struct List *entry_List)
 BOOL EntryElementRegister(struct List *entry_List, ULONG entry_ID, CONST_STRPTR entry_Name)
 {
     struct EntryElement__Entry    *current_Node = NULL;
-    IPTR                        element_NameLen = strlen(entry_Name) ;
+    IPTR                        element_NameLen = strlen(AROS_CSTR(entry_Name)) ;
 
     //If the element already exists fail ..
     ForeachNode(entry_List, current_Node)
     {
         if ((current_Node->EE_E_ID == (IPTR)entry_ID) ||
-            (strcmp(current_Node->EE_E_Name, entry_Name) == 0))
+            (strcmp(current_Node->EE_E_Name, AROS_CSTR(entry_Name)) == 0))
             return FALSE;
     }
     
     current_Node = AllocVec(sizeof(struct EntryElement__Entry), MEMF_PUBLIC|MEMF_CLEAR);
     current_Node->EE_E_Name = AllocVec(element_NameLen + 1, MEMF_PUBLIC|MEMF_CLEAR);
-    strcpy(current_Node->EE_E_Name, entry_Name);
+    strcpy(current_Node->EE_E_Name, AROS_CSTR(entry_Name));
 
     current_Node->EE_E_ID = (IPTR)entry_ID;
     AddTail(entry_List, (struct Node *)current_Node);

@@ -37,7 +37,7 @@ static bool is_dig_link_enc_stream(struct dc_stream_state *stream)
 
 	/* Loop over created link encoder objects. */
 	if (stream) {
-		for (i = 0; i < stream->ctx->dc->res_pool->res_cap->num_dig_link_enc; i++) {
+		for (i = 0; (unsigned int)i < stream->ctx->dc->res_pool->res_cap->num_dig_link_enc; i++) {
 			link_enc = stream->ctx->dc->res_pool->link_encoders[i];
 
 			/* Need to check link signal type rather than stream signal type which may not
@@ -165,7 +165,7 @@ static enum engine_id find_first_avail_link_enc(
 
 	if (eng_id_requested != ENGINE_ID_UNKNOWN) {
 
-		for (i = 0; i < ctx->dc->res_pool->res_cap->num_dig_link_enc; i++) {
+		for (i = 0; (unsigned int)i < ctx->dc->res_pool->res_cap->num_dig_link_enc; i++) {
 			eng_id = state->res_ctx.link_enc_cfg_ctx.link_enc_avail[i];
 			if (eng_id == eng_id_requested)
 				return eng_id;
@@ -174,7 +174,7 @@ static enum engine_id find_first_avail_link_enc(
 
 	eng_id = ENGINE_ID_UNKNOWN;
 
-	for (i = 0; i < ctx->dc->res_pool->res_cap->num_dig_link_enc; i++) {
+	for (i = 0; (unsigned int)i < ctx->dc->res_pool->res_cap->num_dig_link_enc; i++) {
 		eng_id = state->res_ctx.link_enc_cfg_ctx.link_enc_avail[i];
 		if (eng_id != ENGINE_ID_UNKNOWN)
 			break;
@@ -259,7 +259,7 @@ static void clear_enc_assignments(const struct dc *dc, struct dc_state *state)
 		}
 	}
 
-	for (i = 0; i < dc->res_pool->res_cap->num_dig_link_enc; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->res_cap->num_dig_link_enc; i++) {
 		if (dc->res_pool->link_encoders[i])
 			state->res_ctx.link_enc_cfg_ctx.link_enc_avail[i] = (enum engine_id) i;
 		else
@@ -536,7 +536,7 @@ struct link_encoder *link_enc_cfg_get_next_avail_link_enc(struct dc *dc)
 			encs_assigned[assignment.eng_id - ENGINE_ID_DIGA] = assignment.eng_id;
 	}
 
-	for (i = 0; i < dc->res_pool->res_cap->num_dig_link_enc; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->res_cap->num_dig_link_enc; i++) {
 		if (encs_assigned[i] == ENGINE_ID_UNKNOWN &&
 				dc->res_pool->link_encoders[i] != NULL) {
 			link_enc = dc->res_pool->link_encoders[i];
@@ -692,7 +692,7 @@ bool link_enc_cfg_validate(struct dc *dc, struct dc_state *state)
 		struct link_enc_assignment assignment = state->res_ctx.link_enc_cfg_ctx.link_enc_assignments[i];
 
 		if (assignment.valid) {
-			for (j = 0; j < dc->res_pool->res_cap->num_dig_link_enc; j++) {
+			for (j = 0; (unsigned int)j < dc->res_pool->res_cap->num_dig_link_enc; j++) {
 				if (state->res_ctx.link_enc_cfg_ctx.link_enc_avail[j] == assignment.eng_id) {
 					valid_avail = false;
 					break;

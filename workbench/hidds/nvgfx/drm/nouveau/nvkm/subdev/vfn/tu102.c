@@ -99,7 +99,7 @@ tu102_vfn_intr = {
 static const struct nvkm_vfn_func
 tu102_vfn = {
 	.intr = &tu102_vfn_intr,
-	.user = { 0x030000, 0x010000, { -1, -1, TURING_USERMODE_A } },
+	.user = { 0x030000, 0x010000, { -1, -1, TURING_USERMODE_A, .func = NULL } },
 };
 
 int

@@ -267,7 +267,7 @@ AROS_UFH3(void, bufferProc,
                             curFrame->af_Frame.MethodID = ADTM_LOADFRAME;
 
                             ObtainSemaphoreShared(&priv->pp_Data->ad_FrameData.afd_AnimFramesLock);
-                            if (!(priv->pp_BufferFirst) && (priv->pp_BufferSpecific != -1))
+                            if (!(priv->pp_BufferFirst) && (priv->pp_BufferSpecific != (unsigned long)(-1)))
                             {
                                  if (priv->pp_PlaybackSync != -1)
                                     playbacksig |=  (1 << priv->pp_PlaybackSync);

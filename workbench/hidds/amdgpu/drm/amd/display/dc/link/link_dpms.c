@@ -35,6 +35,7 @@
  * boundary between link and stream is not clearly defined.
  */
 
+#include <inttypes.h>
 #include "link_dpms.h"
 #include "link_hwss.h"
 #include "link_validation.h"
@@ -1100,15 +1101,15 @@ static void log_vcp_x_y(const struct dc_link *link, struct fixed31_32 avg_time_s
 
 	if (link->type == dc_connection_mst_branch)
 		DC_LOG_DP2("MST Update Payload: set_throttled_vcp_size slot X.Y for MST stream "
-				"X: %llu "
-				"Y: %llu/%d",
+				"X: %" PRIu64 " "
+				"Y: %" PRIu64 "/%d",
 				vcp_x,
 				vcp_y,
 				VCP_Y_PRECISION);
 	else
 		DC_LOG_DP2("SST Update Payload: set_throttled_vcp_size slot X.Y for SST stream "
-				"X: %llu "
-				"Y: %llu/%d",
+				"X: %" PRIu64 " "
+				"Y: %" PRIu64 "/%d",
 				vcp_x,
 				vcp_y,
 				VCP_Y_PRECISION);
@@ -1977,7 +1978,7 @@ static void enable_link_hdmi(struct pipe_ctx *pipe_ctx)
 		stream->phy_pix_clk = stream->timing.pix_clk_100hz / 10;
 	if (stream->phy_pix_clk > 340000)
 		is_over_340mhz = true;
-	if (dc_is_tmds_signal(stream->signal) && stream->phy_pix_clk > 6000000UL) {
+	if (dc_is_tmds_signal(stream->signal) && (unsigned long)stream->phy_pix_clk > 6000000UL) {
 		ASSERT(false);
 		return;
 	}
@@ -2289,7 +2290,7 @@ static bool allocate_usb4_bandwidth_for_stream(struct dc_stream_state *stream, i
 		int sink_index = 0;
 		int i = 0;
 
-		for (i = 0; i < link->sink_count; i++) {
+		for (i = 0; (unsigned int)i < link->sink_count; i++) {
 			if (link->remote_sinks[i] == NULL)
 				continue;
 
@@ -2310,7 +2311,7 @@ static bool allocate_usb4_bandwidth_for_stream(struct dc_stream_state *stream, i
 	if (stream->signal == SIGNAL_TYPE_DISPLAY_PORT_MST) {
 		int i = 0;
 
-		for (i = 0; i < link->sink_count; i++) {
+		for (i = 0; (unsigned int)i < link->sink_count; i++) {
 			if (link->remote_sinks[i] == NULL)
 				continue;
 			DC_LOG_DEBUG("%s, remote_sink=%s, request_bw=%d\n", __func__,

@@ -143,9 +143,9 @@ nv50_instobj_kmap(struct nv50_instobj *iobj, struct nvkm_vmm *vmm)
 		eobj = list_first_entry_or_null(&imem->lru, typeof(*eobj), lru);
 		if (eobj) {
 			nvkm_debug(subdev, "evict %016llx %016llx @ %016llx\n",
-				   nvkm_memory_addr(&eobj->base.memory),
-				   nvkm_memory_size(&eobj->base.memory),
-				   eobj->bar->addr);
+				   (unsigned long long)nvkm_memory_addr(&eobj->base.memory),
+				   (unsigned long long)nvkm_memory_size(&eobj->base.memory),
+				   (unsigned long long)eobj->bar->addr);
 			list_del_init(&eobj->lru);
 			ebar = eobj->bar;
 			eobj->bar = NULL;

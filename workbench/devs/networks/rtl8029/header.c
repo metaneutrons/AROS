@@ -54,7 +54,7 @@ const struct Resident romtag =
    0,
    (STRPTR)device_name,
    (STRPTR)version_string,
-   (APTR)DevInit
+   .rt_Init = (APTR)DevInit
 };
 
 

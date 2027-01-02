@@ -1,4 +1,5 @@
 #include "defs.h"
+#include <aros/text.h>
 
 static const char *Policies [4];
 static const char *PagingDevice [4];
@@ -36,8 +37,8 @@ static __saveds __asm void RaiseHook (void)
 #endif
 #endif
 
-IPTR CurMinMem,
-      CurMaxMem;
+IPTR CurMinMem = 0,
+      CurMaxMem = 0;
 
 get (SL_MinMem, MUIA_Slider_Level, &CurMinMem);
 get (SL_MaxMem, MUIA_Slider_Level, &CurMaxMem);
@@ -204,24 +205,24 @@ if (de != NULL)
 Object *CreateMemoryPage (void)
 
 {
-InitHook (&ConstructHook, (HOOKFUNC)ConstructFunc);
-InitHook (&DestructHook, (HOOKFUNC)DestructFunc);
-InitHook (&DisplayHook, (HOOKFUNC)DisplayFunc);
-InitHook (&List2StrHook, (HOOKFUNC)List2StrFunc);
+InitHook (&ConstructHook, ConstructFunc);
+InitHook (&DestructHook, DestructFunc);
+InitHook (&DisplayHook, DisplayFunc);
+InitHook (&List2StrHook, List2StrFunc);
 
-Policies [0] = _(msgFixedSize);
-Policies [1] = _(msgDynamic);
-Policies [2] = _(msgRestrictedDynamic);
+Policies [0] = AROS_CSTR(_(msgFixedSize));
+Policies [1] = AROS_CSTR(_(msgDynamic));
+Policies [2] = AROS_CSTR(_(msgRestrictedDynamic));
 Policies [3] = NULL;
 
-PagingDevice [0] = _(msgFile);
-PagingDevice [1] = _(msgDevice);
-PagingDevice [2] = _(msgPseudoPart);
+PagingDevice [0] = AROS_CSTR(_(msgFile));
+PagingDevice [1] = AROS_CSTR(_(msgDevice));
+PagingDevice [2] = AROS_CSTR(_(msgPseudoPart));
 PagingDevice [3] = NULL;
 
-MemoryOptions [0] = _(msgAny);
-MemoryOptions [1] = _(msgChip);
-MemoryOptions [2] = _(msgFast);
+MemoryOptions [0] = AROS_CSTR(_(msgAny));
+MemoryOptions [1] = AROS_CSTR(_(msgChip));
+MemoryOptions [2] = AROS_CSTR(_(msgFast));
 MemoryOptions [3] = NULL;
 
 GR_File = PopaslObject,
@@ -477,8 +478,8 @@ DoMethod (CY_Device, MUIM_Notify,
           3,
           MUIM_Set, MUIA_Disabled, FALSE);
 
-InitHook (&MinMemHook, (HOOKFUNC)RaiseHook);
-InitHook (&MaxMemHook, (HOOKFUNC)LowerHook);
+InitHook (&MinMemHook, RaiseHook);
+InitHook (&MaxMemHook, LowerHook);
 
 DoMethod (SL_MinMem, MUIM_Notify,
           MUIA_Slider_Level, MUIV_EveryTime,
@@ -500,7 +501,7 @@ return (GR_Memory);
 void HandleDiskPopup (void)
 
 {
-ULONG num_entries;
+IPTR num_entries = 0;
 char *DriveName;
 int length;
 struct DosList *dl;

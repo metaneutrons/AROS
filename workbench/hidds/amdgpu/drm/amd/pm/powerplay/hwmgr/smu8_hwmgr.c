@@ -1077,7 +1077,7 @@ static int smu8_apply_state_adjust_rules(struct pp_hwmgr *hwmgr,
 	struct smu8_power_state *smu8_ps;
 	const struct smu8_power_state *smu8_current_ps;
 	struct smu8_hwmgr *data = hwmgr->backend;
-	struct PP_Clocks clocks = {0, 0, 0, 0};
+	struct PP_Clocks clocks = { 0 };
 	bool force_high;
 
 	smu8_ps = cast_smu8_power_state(&prequest_ps->hardware);
@@ -1658,7 +1658,7 @@ static int smu8_get_clock_by_type(struct pp_hwmgr *hwmgr, enum amd_pp_clock_type
 						struct amd_pp_clocks *clocks)
 {
 	struct smu8_hwmgr *data = hwmgr->backend;
-	int i;
+	unsigned int i;
 	struct phm_clock_voltage_dependency_table *table;
 
 	clocks->count = smu8_get_max_sclk_level(hwmgr);

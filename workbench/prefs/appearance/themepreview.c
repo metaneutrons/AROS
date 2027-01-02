@@ -9,6 +9,7 @@
 
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #define MUIMASTER_YES_INLINE_STDARG
 
@@ -132,7 +133,7 @@ static void ThemePreview__FillRect(struct RastPort *rp, LONG x0, LONG y0, LONG x
 static void ThemePreview__Text(struct RastPort *rp, struct TextFont *font, CONST_STRPTR text,
     LONG tx, LONG top, LONG barh, ULONG color, ULONG shadow, BOOL outline, BOOL shadowed)
 {
-    LONG len = strlen(text);
+    LONG len = strlen(AROS_CSTR(text));
     LONG tymax = barh - (font->tf_YSize - font->tf_Baseline) - 1;
     LONG ty = (barh + font->tf_Baseline - 1) >> 1;
 
@@ -200,7 +201,7 @@ static void ThemePreview__RenderPreview(struct ThemePreview_DATA *data)
 
     D(bug("[ThemePreview] %s: loading '%s'\n", __func__, data->tp_Theme));
 
-    data->tp_DecorTheme = DTLoadThemeSize(data->tp_Theme, data->tp_Size);
+    data->tp_DecorTheme = DTLoadThemeSize(AROS_STRPTR_BUFFER(data->tp_Theme), data->tp_Size);
     if (!data->tp_DecorTheme)
     {
         ThemePreview__DisposeBuffer(data);
@@ -297,7 +298,7 @@ static void ThemePreview__RenderPreview(struct ThemePreview_DATA *data)
             (sbarh - di->img_sdepth->h) >> 1, -1, -1, 0);
 
     /* Screen title */
-    ThemePreview__Text(rp, font, "AROS", dc->STitleOffset, 0, sbarh,
+    ThemePreview__Text(rp, font, AROS_CONST_STRPTR("AROS"), dc->STitleOffset, 0, sbarh,
         dc->STitleColorText, dc->STitleColorShadow,
         truecolor && dc->STitleOutline, truecolor && dc->STitleShadow);
 
@@ -411,7 +412,7 @@ static void ThemePreview__RenderPreview(struct ThemePreview_DATA *data)
 
         /* Window title */
         if (textw > 0)
-            ThemePreview__Text(rp, font, "Preview", tx, wy0, barh,
+            ThemePreview__Text(rp, font, AROS_CONST_STRPTR("Preview"), tx, wy0, barh,
                 dc->TitleColorText, dc->TitleColorShadow,
                 truecolor && dc->TitleOutline, truecolor && dc->TitleShadow);
     }
@@ -510,9 +511,9 @@ Object *ThemePreview__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
         theme = (STRPTR)GetTagData(MUIA_ThemePreview_Theme, (IPTR)NULL, message->ops_AttrList);
         if (theme)
         {
-            data->tp_Theme = AllocVec(strlen(theme) + 1, MEMF_ANY);
+            data->tp_Theme = AllocVec(strlen(AROS_CSTR(theme)) + 1, MEMF_ANY);
             if (data->tp_Theme)
-                strcpy(data->tp_Theme, theme);
+                strcpy(data->tp_Theme, AROS_CSTR(theme));
         }
     }
 
@@ -559,7 +560,7 @@ IPTR ThemePreview__OM_SET(Class *CLASS, Object *self, struct opSet *message)
                 D(bug("[ThemePreview] %s: Theme '%s'\n", __PRETTY_FUNCTION__, theme ? theme : (STRPTR)"(none)"));
 
                 /* Ignore if unchanged */
-                if (theme && data->tp_Theme && !strcmp(theme, data->tp_Theme))
+                if (theme && data->tp_Theme && !strcmp(AROS_CSTR(theme), data->tp_Theme))
                     break;
                 if (!theme && !data->tp_Theme)
                     break;
@@ -568,9 +569,9 @@ IPTR ThemePreview__OM_SET(Class *CLASS, Object *self, struct opSet *message)
                 data->tp_Theme = NULL;
                 if (theme)
                 {
-                    data->tp_Theme = AllocVec(strlen(theme) + 1, MEMF_ANY);
+                    data->tp_Theme = AllocVec(strlen(AROS_CSTR(theme)) + 1, MEMF_ANY);
                     if (data->tp_Theme)
-                        strcpy(data->tp_Theme, theme);
+                        strcpy(data->tp_Theme, AROS_CSTR(theme));
                 }
                 changed = TRUE;
                 break;

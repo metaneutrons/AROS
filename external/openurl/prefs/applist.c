@@ -19,6 +19,7 @@
 ***************************************************************************/
 
 #include "openurl.h"
+#include <aros/text.h>
 
 #define CATCOMP_NUMBERS
 #include "locale.h"
@@ -330,7 +331,7 @@ HOOKPROTO(dispFunc, void, STRPTR *array, struct URL_Node *node)
         {
             set(data->olamp, MUIA_Lamp_Disabled, isFlagSet(node->Flags, UNF_DISABLED));
             #if defined(__LP64__)
-            sprintf(data->col0buf,"\33O[%016lx]", (IPTR)data->lamp);
+            sprintf(AROS_CHAR_BUFFER(data->col0buf),"\33O[%016lx]", (IPTR)data->lamp);
             #else
             sprintf(data->col0buf,"\33O[%08lx]", (IPTR)data->lamp);
             #endif
@@ -382,7 +383,7 @@ static IPTR mListNew(struct IClass *cl, Object *obj, struct opSet *msg)
         data->pathOfs  = GetTagData(MUIA_AppList_NodePathOffset,0,msg->ops_AttrList);
         data->nodeSize = GetTagData(MUIA_AppList_NodeSize,0,msg->ops_AttrList);
 
-        strlcpy(data->format,"C=0,C=1,C=2", sizeof(data->format));
+        strlcpy(AROS_CHAR_BUFFER(data->format),"C=0,C=1,C=2", sizeof(data->format));
 
         if (lampClass) data->olamp = lampObject, End;
 
@@ -476,7 +477,7 @@ static IPTR mListImport(struct IClass *cl, Object *obj, struct MUIP_Import *msg)
         {
             struct listData *data = INST_DATA(cl,obj);
 
-            strlcpy(data->format, io->format, sizeof(data->format));
+            strlcpy(AROS_CHAR_BUFFER(data->format), AROS_CSTR(io->format), sizeof(data->format));
             set(obj,MUIA_List_Format,data->format);
         }
     }
@@ -503,8 +504,8 @@ static IPTR mListExport(UNUSED struct IClass *cl, Object *obj, struct MUIP_Impor
 
         if((f = (STRPTR)xget(obj, MUIA_List_Format)) != NULL)
         {
-          io.len = strlen(f)+1;
-          strlcpy(io.format, f, sizeof(io.format));
+          io.len = strlen(AROS_CSTR(f))+1;
+          strlcpy(AROS_CHAR_BUFFER(io.format), AROS_CSTR(f), sizeof(io.format));
 
           DoMethod(msg->dataspace,MUIM_Dataspace_Add,(IPTR)&io,sizeof(ULONG)+io.len,id);
         }
@@ -524,7 +525,7 @@ static IPTR mListCheckSave(struct IClass *cl, Object *obj, UNUSED Msg msg)
   STRPTR f;
 
   if((f = (STRPTR)xget(obj, MUIA_List_Format)) != NULL)
-    return (IPTR)strcmp(f,(STRPTR)&data->format);
+    return (IPTR)strcmp(AROS_CSTR(f),AROS_CSTR((STRPTR)&data->format));
   else
     return 0;
 }
@@ -616,7 +617,7 @@ static IPTR mNew(struct IClass *cl, Object *obj, struct opSet *msg)
             editWinAttr        = MUIA_BrowserEditWin_Browser;
             listAttr           = MUIA_BrowserEditWin_ListObj;
             nodeName           = getString(MSG_Browser_NewBrowser);
-            helpNode           = "BROWSER";
+            helpNode           = AROS_CONST_STRPTR("BROWSER");
             help               = MSG_Browser_List_Help;
             id                 = MAKE_ID('B','L','S','T');
             break;
@@ -629,7 +630,7 @@ static IPTR mNew(struct IClass *cl, Object *obj, struct opSet *msg)
             editWinAttr        = MUIA_MailerEditWin_Mailer;
             listAttr           = MUIA_MailerEditWin_ListObj;
             nodeName           = getString(MSG_Mailer_NewMailer);
-            helpNode           = "MAILERS";
+            helpNode           = AROS_CONST_STRPTR("MAILERS");
             help               = MSG_Mailer_List_Help;
             id                 = MAKE_ID('M','L','S','T');
             break;
@@ -642,7 +643,7 @@ static IPTR mNew(struct IClass *cl, Object *obj, struct opSet *msg)
             editWinAttr        = MUIA_FTPEditWin_FTP;
             listAttr           = MUIA_FTPEditWin_ListObj;
             nodeName           = getString(MSG_FTP_NewFTP);
-            helpNode           = "FTPS";
+            helpNode           = AROS_CONST_STRPTR("FTPS");
             help               = MSG_FTP_List_Help;
             id                 = MAKE_ID('F','L','S','T');
             break;
@@ -767,7 +768,7 @@ static IPTR mAdd(struct IClass *cl, Object *obj, UNUSED Msg msg)
     if (!(node = AllocPooled(g_pool,data->nodeSize))) return FALSE;
 
     memset(node,0,data->nodeSize);
-    strcpy((STRPTR)node+data->nameOfs,data->newNodeName);
+    strcpy(AROS_CHAR_BUFFER((STRPTR)node+data->nameOfs),AROS_CSTR(data->newNodeName));
 
     node->Flags = UNF_NEW|UNF_NTALLOC;
 

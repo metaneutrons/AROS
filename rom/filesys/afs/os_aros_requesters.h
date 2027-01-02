@@ -1,3 +1,4 @@
+#include <aros/text.h>
 /*
     Copyright (C) 2026, The AROS Development Team. All rights reserved.
 
@@ -9,7 +10,7 @@ AFS_REQUESTER_LINKAGE LONG showText(struct AFSBase *afsbase, const char *format,
 {
     LONG ret;
 
-    AROS_SLOWSTACKFORMAT_PRE(format);
+    AROS_SLOWSTACKFORMAT_PRE(AROS_CONST_STRPTR(format));
     ret = showPtrArgsText(afsbase, format, Req_Cancel, AROS_SLOWSTACKFORMAT_ARG(format));
     AROS_SLOWSTACKFORMAT_POST(format);
 
@@ -20,7 +21,7 @@ AFS_REQUESTER_LINKAGE LONG showRetriableError(struct AFSBase *afsbase, const cha
 {
     LONG ret;
 
-    AROS_SLOWSTACKFORMAT_PRE(format);
+    AROS_SLOWSTACKFORMAT_PRE(AROS_CONST_STRPTR(format));
     ret = showPtrArgsText(afsbase, format, Req_RetryCancel, AROS_SLOWSTACKFORMAT_ARG(format));
     AROS_SLOWSTACKFORMAT_POST(format);
 

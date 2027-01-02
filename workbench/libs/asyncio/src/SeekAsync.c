@@ -280,7 +280,7 @@ GetFileSize( AsyncFile *file, LONG *size )
 	else
 	{
 		/* flush the buffers */
-		if( file->af_BufferSize > file->af_BytesLeft )
+		if( (long long)(file->af_BufferSize) > file->af_BytesLeft )
 		{
 			if( AS_WriteAll( file,
 				file->af_Buffers[ file->af_CurrentBuf ],

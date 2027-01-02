@@ -37,7 +37,7 @@ nvkm_gsp_intr_stall(struct nvkm_gsp *gsp, enum nvkm_subdev_type type, int inst)
 {
 	for (int i = 0; i < gsp->intr_nr; i++) {
 		if (gsp->intr[i].type == type && gsp->intr[i].inst == inst) {
-			if (gsp->intr[i].stall != ~0)
+			if (gsp->intr[i].stall != ~0U)
 				return gsp->intr[i].stall;
 
 			return -EINVAL;

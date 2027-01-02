@@ -298,7 +298,7 @@ void vmw_diff_memcpy(struct vmw_diff_cpy *diff, u8 *dest, const u8 *src,
 
 	/* TODO: Possibly use a single vmw_find_first_diff per line? */
 	csize = vmw_find_first_diff(dest, src, n, diff->cpp);
-	if (csize < n) {
+	if ((size_t)csize < n) {
 		vmw_adjust_rect(diff, csize);
 		byte_len = diff->cpp;
 
@@ -514,7 +514,7 @@ static int vmw_external_bo_copy(struct vmw_bo *dst, u32 dst_offset,
 	if (src_stride == dst_stride && width_in_bytes == dst_stride) {
 		memcpy(vdst, vsrc, dst_stride * (size_t)height);
 	} else {
-		for (i = 0; i < height; ++i) {
+		for (i = 0; (unsigned int)i < height; ++i) {
 			memcpy(vdst, vsrc, width_in_bytes);
 			vsrc += src_stride;
 			vdst += dst_stride;

@@ -1,9 +1,10 @@
 /*
-    Copyright (C) 1995-2006, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: GadTools initialization code.
 */
 #include <exec/libraries.h>
+#include <aros/text.h>
 #include <exec/types.h>
 
 #include <aros/symbolsets.h>
@@ -75,7 +76,7 @@ Object *makebevelobj(struct GadToolsBase_intern *GadToolsBase)
     tags[2].ti_Tag  = IA_Top;
     tags[2].ti_Data = 0UL;
     tags[3].ti_Tag  = TAG_DONE;
-    obj = NewObjectA(NULL, FRAMEICLASS, tags);
+    obj = NewObjectA(NULL, AROS_STRPTR_BUFFER(FRAMEICLASS), tags);
 
     return obj;
 }

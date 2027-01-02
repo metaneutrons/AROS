@@ -25,6 +25,7 @@
  * Authors: Christian König <christian.koenig@amd.com>
  */
 
+#include <inttypes.h>
 #include <linux/firmware.h>
 #include <linux/module.h>
 
@@ -499,7 +500,7 @@ static int amdgpu_vce_get_create_msg(struct amdgpu_ring *ring, uint32_t handle,
 	ib->ptr[ib->length_dw++] = addr;
 	ib->ptr[ib->length_dw++] = 0x00000001;
 
-	for (i = ib->length_dw; i < ib_size_dw; ++i)
+	for (i = ib->length_dw; (unsigned int)i < ib_size_dw; ++i)
 		ib->ptr[i] = 0x0;
 
 	r = amdgpu_job_submit_direct(job, ring, &f);
@@ -565,7 +566,7 @@ static int amdgpu_vce_get_destroy_msg(struct amdgpu_ring *ring, uint32_t handle,
 	ib->ptr[ib->length_dw++] = 0x00000008; /* len */
 	ib->ptr[ib->length_dw++] = 0x02000001; /* destroy cmd */
 
-	for (i = ib->length_dw; i < ib_size_dw; ++i)
+	for (i = ib->length_dw; (unsigned int)i < ib_size_dw; ++i)
 		ib->ptr[i] = 0x0;
 
 	if (direct)
@@ -602,7 +603,7 @@ static int amdgpu_vce_validate_bo(struct amdgpu_cs_parser *p,
 				  unsigned int size, int32_t index)
 {
 	int64_t offset = ((uint64_t)size) * ((int64_t)index);
-	struct ttm_operation_ctx ctx = { false, false };
+	struct ttm_operation_ctx ctx = { 0 };
 	struct amdgpu_bo_va_mapping *mapping;
 	unsigned int i, fpfn, lpfn;
 	struct amdgpu_bo *bo;
@@ -622,7 +623,7 @@ static int amdgpu_vce_validate_bo(struct amdgpu_cs_parser *p,
 
 	r = amdgpu_cs_find_mapping(p, addr, &bo, &mapping);
 	if (r) {
-		DRM_ERROR("Can't find BO for addr 0x%010llx %d %d %d %d\n",
+		DRM_ERROR("Can't find BO for addr 0x%010" PRIx64 " %d %d %d %d\n",
 			  addr, lo, hi, size, index);
 		return r;
 	}
@@ -656,7 +657,7 @@ static int amdgpu_vce_cs_reloc(struct amdgpu_cs_parser *p, struct amdgpu_ib *ib,
 	uint64_t addr;
 	int r;
 
-	if (lo >= ib->length_dw || hi >= ib->length_dw)
+	if ((unsigned int)lo >= ib->length_dw || (unsigned int)hi >= ib->length_dw)
 		return -EINVAL;
 
 	if (index == 0xffffffff)
@@ -668,14 +669,14 @@ static int amdgpu_vce_cs_reloc(struct amdgpu_cs_parser *p, struct amdgpu_ib *ib,
 
 	r = amdgpu_cs_find_mapping(p, addr, &bo, &mapping);
 	if (r) {
-		DRM_ERROR("Can't find BO for addr 0x%010llx %d %d %d %d\n",
+		DRM_ERROR("Can't find BO for addr 0x%010" PRIx64 " %d %d %d %d\n",
 			  addr, lo, hi, size, index);
 		return r;
 	}
 
 	if ((addr + (uint64_t)size) >
 	    (mapping->last + 1) * AMDGPU_GPU_PAGE_SIZE) {
-		DRM_ERROR("BO too small for addr 0x%010llx %d %d\n",
+		DRM_ERROR("BO too small for addr 0x%010" PRIx64 " %d %d\n",
 			  addr, lo, hi);
 		return -EINVAL;
 	}
@@ -707,7 +708,7 @@ static int amdgpu_vce_validate_handle(struct amdgpu_cs_parser *p,
 
 	/* validate the handle */
 	for (i = 0; i < AMDGPU_MAX_VCE_HANDLES; ++i) {
-		if (atomic_read(&p->adev->vce.handles[i]) == handle) {
+		if ((unsigned int)(atomic_read(&p->adev->vce.handles[i])) == handle) {
 			if (p->adev->vce.filp[i] != p->filp) {
 				DRM_ERROR("VCE handle collision detected!\n");
 				return -EINVAL;
@@ -997,7 +998,7 @@ int amdgpu_vce_ring_parse_cs_vm(struct amdgpu_cs_parser *p,
 	uint32_t tmp, handle = 0;
 	int i, r = 0, idx = 0;
 
-	while (idx < ib->length_dw) {
+	while ((unsigned int)idx < ib->length_dw) {
 		uint32_t len = amdgpu_ib_get_value(ib, idx);
 		uint32_t cmd = amdgpu_ib_get_value(ib, idx + 1);
 
@@ -1138,13 +1139,13 @@ int amdgpu_vce_ring_test_ring(struct amdgpu_ring *ring)
 	amdgpu_ring_write(ring, VCE_CMD_END);
 	amdgpu_ring_commit(ring);
 
-	for (i = 0; i < timeout; i++) {
+	for (i = 0; i < (unsigned int)timeout; i++) {
 		if (amdgpu_ring_get_rptr(ring) != rptr)
 			break;
 		udelay(1);
 	}
 
-	if (i >= timeout)
+	if (i >= (unsigned int)timeout)
 		r = -ETIMEDOUT;
 
 	return r;

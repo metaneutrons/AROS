@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2008-2015, The AROS Development Team. All rights reserved.
+    Copyright (C) 2008-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <string.h>
+#include <aros/text.h>
 #include <stdio.h>
 #include <errno.h>
 
@@ -71,7 +72,7 @@
     strncpy(name->machine, (cpu?cpu:architecture), sizeof(name->machine) - 1);
 
     /* If TCP is running it will set the ENV:HOSTNAME var with our hostname */
-    if (GetVar("HOSTNAME", name->nodename, sizeof(name->nodename) - 1, GVF_GLOBAL_ONLY) == -1)
+    if (GetVar("HOSTNAME", AROS_STRPTR_BUFFER(name->nodename), sizeof(name->nodename) - 1, GVF_GLOBAL_ONLY) == -1)
     {
         strncpy(name->nodename, "localhost.localdomain", sizeof(name->nodename) - 1);
     }

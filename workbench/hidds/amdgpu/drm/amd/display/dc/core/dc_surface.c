@@ -70,7 +70,7 @@ uint8_t  dc_plane_get_pipe_mask(struct dc_state *dc_state, const struct dc_plane
 	uint8_t pipe_mask = 0;
 	int i;
 
-	for (i = 0; i < plane_state->ctx->dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < plane_state->ctx->dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe_ctx = &dc_state->res_ctx.pipe_ctx[i];
 
 		if (pipe_ctx->plane_state == plane_state && pipe_ctx->plane_res.hubp)
@@ -130,7 +130,7 @@ const struct dc_plane_status *dc_plane_get_status(
 		return NULL;
 
 	/* Find the current plane state and set its pending bit to false */
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe_ctx =
 				&dc->current_state->res_ctx.pipe_ctx[i];
 
@@ -145,7 +145,7 @@ const struct dc_plane_status *dc_plane_get_status(
 
 	dc_exit_ips_for_hw_access(dc);
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe_ctx =
 				&dc->current_state->res_ctx.pipe_ctx[i];
 
@@ -286,7 +286,7 @@ void dc_plane_force_dcc_and_tiling_disable(struct dc_plane_state *plane_state,
 	if (!dc || !dc->current_state)
 		return;
 
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe_ctx = &dc->current_state->res_ctx.pipe_ctx[i];
 
 		if (!pipe_ctx)

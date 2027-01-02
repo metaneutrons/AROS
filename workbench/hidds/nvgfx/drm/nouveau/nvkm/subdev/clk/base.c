@@ -105,7 +105,7 @@ nvkm_cstate_valid(struct nvkm_clk *clk, struct nvkm_cstate *cstate,
 	voltage = nvkm_volt_map(volt, cstate->voltage, temp);
 	if (voltage < 0)
 		return false;
-	return voltage <= min(max_volt, volt->max_uv);
+	return (unsigned int)voltage <= min(max_volt, volt->max_uv);
 }
 
 static struct nvkm_cstate *
@@ -236,7 +236,7 @@ nvkm_cstate_new(struct nvkm_clk *clk, int idx, struct nvkm_pstate *pstate)
 	if (!data)
 		return -ENOENT;
 
-	if (volt && nvkm_volt_map_min(volt, cstepX.voltage) > volt->max_uv)
+	if (volt && (unsigned int)(nvkm_volt_map_min(volt, cstepX.voltage)) > volt->max_uv)
 		return -EINVAL;
 
 	cstate = kzalloc(sizeof(*cstate), GFP_KERNEL);
@@ -369,7 +369,7 @@ nvkm_pstate_info(struct nvkm_clk *clk, struct nvkm_pstate *pstate)
 			nvkm_debug(subdev, "%10d KHz\n", freq);
 		}
 
-		if (clock->mname && ++i < ARRAY_SIZE(info)) {
+		if (clock->mname && (size_t)(++i) < ARRAY_SIZE(info)) {
 			lo /= clock->mdiv;
 			hi /= clock->mdiv;
 			if (lo == hi) {

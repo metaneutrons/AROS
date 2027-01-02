@@ -24,6 +24,14 @@
  */
 
 #include "debug.h"
+#include <aros/text.h>
+
+static UBYTE textSLdS[] = "%s/%ld: %s";
+static UBYTE textSLdFirmwareLoaderSSelected[] = "%s/%ld: firmware loader '%s' selected.";
+static UBYTE textSLdFirmwareLoadFailedErrorLd[] = "%s/%ld: firmware load failed (error %ld).";
+static UBYTE textFirmwareLoaderSRegistered[] = "firmware loader '%s' registered.";
+static UBYTE textFirmwareLoaderSRemoved[] = "firmware loader '%s' removed.";
+
 
 #include "bluetooth.library.h"
 #include "hwtask.h"
@@ -67,7 +75,7 @@ static void bFwLog(struct BtFirmwareContext *ctx, LONG level, CONST_STRPTR fmt, 
     va_end(ap);
 
     btAddErrorMsg((UWORD) level, (STRPTR) GM_UNIQUENAME(libname),
-                   "%s/%ld: %s", bth->bth_DevName, bth->bth_Unit, buf);
+                   textSLdS, bth->bth_DevName, bth->bth_Unit, buf);
 }
 /* \\\ */
 
@@ -138,7 +146,7 @@ BOOL bDoFirmware(struct BtHWCore *hc)
     }
 
     btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                   "%s/%ld: firmware loader '%s' selected.",
+                   textSLdFirmwareLoaderSSelected,
                    bth->bth_DevName, bth->bth_Unit,
                    best->fwl_Name ? (STRPTR) best->fwl_Name : (STRPTR) "?");
 
@@ -146,7 +154,7 @@ BOOL bDoFirmware(struct BtHWCore *hc)
         LONG err = best->fwl_Load(best, &ctx);
         if(err) {
             btAddErrorMsg(RETURN_FAIL, (STRPTR) GM_UNIQUENAME(libname),
-                           "%s/%ld: firmware load failed (error %ld).",
+                           textSLdFirmwareLoadFailedErrorLd,
                            bth->bth_DevName, bth->bth_Unit, err);
         } else {
             loaded = TRUE;
@@ -243,7 +251,7 @@ AROS_LH1(void, btAddFirmwareLoader,
     ReleaseSemaphore(&BluetoothBase->bt_FirmwareLock);
 
     btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                   "firmware loader '%s' registered.",
+                   textFirmwareLoaderSRegistered,
                    loader->fwl_Name ? (STRPTR) loader->fwl_Name : (STRPTR) "?");
 
     /* re-check controllers already present: a hot-plugged radio may have come up
@@ -291,7 +299,7 @@ AROS_LH1(void, btRemFirmwareLoader,
     ReleaseSemaphore(&BluetoothBase->bt_FirmwareLock);
 
     btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                   "firmware loader '%s' removed.",
+                   textFirmwareLoaderSRemoved,
                    loader->fwl_Name ? (STRPTR) loader->fwl_Name : (STRPTR) "?");
     AROS_LIBFUNC_EXIT
 }

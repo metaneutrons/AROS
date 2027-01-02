@@ -1,6 +1,7 @@
 #define DEBUG 0
 
 #include <clib/alib_protos.h>
+#include <aros/text.h>
 #include <devices/trackdisk.h>
 #include <dos/dosextens.h>
 #include <intuition/imageclass.h>
@@ -119,7 +120,7 @@ void InitUnitPrefs(struct TDU_Prefs *UnitPrefs, int nunit)
 Object *CreateDriveControls(struct DriveControls *dc, int ndrive)
 {
 	D(bug("[Trackdisk.Prefs] CreateDriveControls()\n"));
-    sprintf(dc->DriveLabel, _(MSG_DRIVE), ndrive);
+    sprintf(dc->DriveLabel, AROS_CSTR(_(MSG_DRIVE)), ndrive);
 	return MUI_NewObject("Group.mui", MUIA_Group_Horiz, TRUE,
 		MUIA_Disabled, dc->Disabled,
 		MUIA_FrameTitle, dc->DriveLabel,

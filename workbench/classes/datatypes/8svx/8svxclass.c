@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2017, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 /**********************************************************************/
@@ -177,7 +177,7 @@ BOOL Read8SVX(Class *cl, Object *o)
     
     samplesize = vhd->vh_OneShotHiSamples + vhd->vh_RepeatHiSamples;
     
-    if (samplesize > cn->cn_Size)
+    if ((long long)(samplesize) > cn->cn_Size)
     {
         SetIoErr(ERROR_BAD_NUMBER);
         return FALSE;
@@ -190,7 +190,7 @@ BOOL Read8SVX(Class *cl, Object *o)
         return FALSE;
     }
     
-    if (ReadChunkBytes(handle, sample, samplesize) != samplesize)
+    if (ReadChunkBytes(handle, sample, samplesize) != (long long)(samplesize))
     {
         FreeVec(sample);
         SetIoErr(ERROR_UNKNOWN);

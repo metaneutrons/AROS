@@ -80,7 +80,7 @@ static struct mii_chip_info {
 	{ "NS 83847 PHY",                       0x2000, 0x5C30, MIX },
 	{ "Realtek RTL8201 PHY",		0x0000, 0x8200, LAN },
 	{ "VIA 6103 PHY",			0x0101, 0x8f20, LAN },
-	{NULL,},
+	{ 0 },
 };
 
 #define TIMER_RPROK 3599597124UL
@@ -181,27 +181,6 @@ void udelay(LONG usec)
         if (tick > oldtick) usec -= 0x10000;
         oldtick = tick;
     }
-}
-
-/* sis900_mcast_bitnr - compute hashtable index 
- *	@addr: multicast address
- *	@revision: revision id of chip
- *
- *	SiS 900 uses the most sigificant 7 bits to index a 128 bits multicast
- *	hash table, which makes this function a little bit different from other drivers
- *	SiS 900 B0 & 635 M/B uses the most significat 8 bits to index 256 bits
- *   	multicast hash table. 
- */
-static inline UWORD sis900_mcast_bitnr(UBYTE *addr, UBYTE revision)
-{
-
-	ULONG crc = ether_crc(6, addr);
-
-	/* leave 8 or 7 most siginifant bits */
-	if ((revision >= SIS635A_900_REV) || (revision == SIS900B_900_REV))
-		return ((int)(crc >> 24));
-	else
-		return ((int)(crc >> 25));
 }
 
 /* Delay between EEPROM clock transitions. */
@@ -1226,31 +1205,9 @@ D(bug("[%s]: set_rx_mode()\n", unit->sis900u_name));
 		table_entries = 8;
 
 /* TODO: Fix multicast settings */
-	//if (unit->sis900u_ifflags & IFF_PROMISC) {
-		// Accept any kinds of packets
 	rx_mode = RFPromiscuous;
 	for (i = 0; i < table_entries; i++)
 		mc_filter[i] = 0xffff;
-	/*} else if ((unit->mc_count > multicast_filter_limit) ||
-		   (unit->sis900u_ifflags & IFF_ALLMULTI)) {
-		// too many multicast addresses or accept all multicast packet
-		rx_mode = RFAAB | RFAAM;
-		for (i = 0; i < table_entries; i++)
-			mc_filter[i] = 0xffff;
-	} else {
-		// Accept Broadcast packet, destination address matchs our
-        // MAC address, use Receive Filter to reject unwanted MCAST
-        // packets
-		struct dev_mc_list *mclist;
-		rx_mode = RFAAB;
-		for (i = 0, mclist = unit->mc_list;
-			mclist && i < unit->mc_count;
-			i++, mclist = mclist->next) {
-			unsigned int bit_nr =
-				sis900_mcast_bitnr(mclist->dmi_addr, unit->sis900u_RevisionID);
-			mc_filter[bit_nr >> 4] |= (1 << (bit_nr & 0xf));
-		}
-	}*/
 
 	/* update Multicast Hash Table in Receive Filter */
 	for (i = 0; i < table_entries; i++) {

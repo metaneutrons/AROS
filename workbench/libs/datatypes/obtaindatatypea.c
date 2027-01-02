@@ -3,6 +3,10 @@
 */
 
 #include "datatypes_intern.h"
+#include <aros/text.h>
+
+static UBYTE textEmpty[] = "";
+
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <proto/iffparse.h>
@@ -177,7 +181,7 @@ static inline struct DataType *DataTypeFromANode(struct Node *aNode)
                                       grpid,
                                       CheckArray,
                                       (UWORD)cbh->cbh_Req.io_Actual,
-                                      "",
+                                      textEmpty,
                                       0);
                     
                     D(bug("datatypes.library/ObtainDataType: DTST_CLIPBOARD: ExamineData call returned\n"));

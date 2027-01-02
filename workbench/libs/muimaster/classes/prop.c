@@ -1,7 +1,9 @@
 /*
-    Copyright  2002-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
+static unsigned char propClassName[] = "propgclass";
 #include <exec/memory.h>
 #include <intuition/icclass.h>
 #include <intuition/gadgetclass.h>
@@ -1164,7 +1166,7 @@ IPTR Prop__MUIM_Show(struct IClass *cl, Object *obj, struct MUIP_Show *msg)
 
     ULONG rc = DoSuperMethodA(cl, obj, (Msg) msg);
 #ifdef __AROS__
-    data->dhook.h_Entry = (HOOKFUNC) CustomPropRenderFunc;
+    data->dhook.h_Entry = CustomPropRenderFunc;
 #endif
     if (!data->usewinborder)
     {
@@ -1230,7 +1232,7 @@ IPTR Prop__MUIM_Show(struct IClass *cl, Object *obj, struct MUIP_Show *msg)
                             if (node->mode == MODE_PROP)
                             {
                                 data->dhook.h_Entry =
-                                    (HOOKFUNC) CustomPropRenderFunc;
+                                    CustomPropRenderFunc;
                                 data->node = node;
                                 data->dhook.h_Data = data;
                                 data->obj = obj;
@@ -1315,7 +1317,7 @@ IPTR Prop__MUIM_Show(struct IClass *cl, Object *obj, struct MUIP_Show *msg)
                 DisposeObject(data->prop_object);
             }
 
-            if ((data->prop_object = NewObject(NULL, "propgclass",
+            if ((data->prop_object = NewObject(NULL, propClassName,
                         GA_Left, _mleft(obj),
                         GA_Top, _mtop(obj),
                         GA_Width, width,
@@ -1480,13 +1482,13 @@ IPTR Prop__MUIM_HandleEvent(struct IClass *cl, Object *obj,
         if (msg->imsg->Class == IDCMP_IDCMPUPDATE)
         {
             struct TagItem *tag;
-            ULONG v;
+            LONG v;
 
             /* Check if we are meant */
             tag = FindTagItem(GA_ID, (struct TagItem *)msg->imsg->IAddress);
             if (!tag)
                 return 0;
-            if (tag->ti_Data != data->gadgetid)
+            if (tag->ti_Data != (IPTR)data->gadgetid)
                 return 0;
 
             /* Check if we PGA_Top has really changed */
@@ -1503,7 +1505,7 @@ IPTR Prop__MUIM_HandleEvent(struct IClass *cl, Object *obj,
                 && (msg->imsg->Qualifier & IEQUALIFIER_REPEAT))
                 return 0;
 
-            if ((LONG) v < 0)
+            if (v < 0)
                 v = 0;
 
             SetAttrs(obj, MUIA_Prop_First, v, MUIA_Prop_OnlyTrigger, TRUE,
@@ -1607,8 +1609,8 @@ BOOPSI_DISPATCHER_END
 
 const struct __MUIBuiltinClass _MUI_Prop_desc =
 {
-    MUIC_Prop,
-    MUIC_Area,
+    AROS_CONST_STRPTR(MUIC_Prop),
+    AROS_CONST_STRPTR(MUIC_Area),
     sizeof(struct Prop_DATA),
     (void *) Prop_Dispatcher
 };

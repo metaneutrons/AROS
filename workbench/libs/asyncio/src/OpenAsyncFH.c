@@ -1,4 +1,5 @@
 #include "async.h"
+#include <aros/text.h>
 
 
 /* Internal constructor for an existing DOS file handle.
@@ -216,7 +217,7 @@ AS_OpenAsyncFH( BPTR handle, OpenModes mode, LONG bufferSize, BOOL closeIt )
 			file->af_Packet.sp_Pkt.dp_Arg3			= file->af_BufferSize;
 			file->af_Packet.sp_Pkt.dp_Res1			= 0;
 			file->af_Packet.sp_Pkt.dp_Res2			= 0;
-			file->af_Packet.sp_Msg.mn_Node.ln_Name		= ( STRPTR ) &file->af_Packet.sp_Pkt;
+			file->af_Packet.sp_Msg.mn_Node.ln_Name		= AROS_CHAR_BUFFER(( STRPTR ) &file->af_Packet.sp_Pkt);
 			file->af_Packet.sp_Msg.mn_Node.ln_Type		= NT_MESSAGE;
 			file->af_Packet.sp_Msg.mn_Length		= sizeof( struct StandardPacket );
 

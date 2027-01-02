@@ -12,6 +12,10 @@
 /****************************************************************/
 
 #include <proto/exec.h>
+#include <aros/text.h>
+
+static UBYTE textLowlevelLibraryTest[] = "lowlevel.library test";
+
 #include <proto/dos.h>
 #include <proto/lowlevel.h>
 #include <proto/intuition.h>
@@ -339,7 +343,7 @@ int main (int argc, char *argv[])
                    WFLG_SIMPLE_REFRESH ;
   nw.FirstGadget = NULL ; /* Pointer to first gadget */
   nw.CheckMark   = NULL ; /* Pointer to checkmark */
-  nw.Title       = "lowlevel.library test",
+  nw.Title       = textLowlevelLibraryTest,
   nw.Screen      = NULL ; /* screen pointer */
   nw.BitMap      = NULL ; /* bitmap pointer */
   nw.MinWidth    = 200 ;
@@ -392,7 +396,7 @@ int main (int argc, char *argv[])
         for ( i = 0 ; i < 4 ; i ++ )
         {
           joy    = ReadJoyPort(i) ;
-          action = joytype(joy) ;
+          action = AROS_STRPTR_BUFFER(joytype(joy)) ;
           
           sprintf(msg, "ReadJoyPort(%ld)     0x%08lx %s", i, joy, action) ;
           SetAPen(w->RPort, 1) ;

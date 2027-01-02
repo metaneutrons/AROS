@@ -126,7 +126,7 @@ r580_fbsr_suspend(struct nvkm_gsp *gsp, bool runtime)
 	size  = gsp->fb.heap.size;
 	size += gsp->fb.rsvd_size;
 	size += gsp->fb.bios.vga_workspace.size;
-	nvkm_debug(subdev, "fbsr: size: 0x%llx bytes\n", size);
+	nvkm_debug(subdev, "fbsr: size: 0x%llx bytes\n", (unsigned long long)size);
 
 	ret = nvkm_gsp_sg(device, size, &gsp->sr.fbsr);
 	if (ret)

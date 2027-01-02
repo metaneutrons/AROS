@@ -21,6 +21,7 @@
  *
  */
 
+#include <inttypes.h>
 #include <linux/firmware.h>
 #include "amdgpu.h"
 #include "amdgpu_vcn.h"
@@ -1348,9 +1349,9 @@ static int vcn_v4_0_start_sriov(struct amdgpu_device *adev)
 	uint32_t enabled_vcn;
 
 	struct mmsch_v4_0_cmd_direct_write
-		direct_wt = { {0} };
+		direct_wt = { 0 };
 	struct mmsch_v4_0_cmd_direct_read_modify_write
-		direct_rd_mod_wt = { {0} };
+		direct_rd_mod_wt = { 0 };
 	struct mmsch_v4_0_cmd_end end = { {0} };
 	struct mmsch_v4_0_init_header header;
 
@@ -1823,7 +1824,7 @@ static int vcn_v4_0_limit_sched(struct amdgpu_cs_parser *p,
 static int vcn_v4_0_dec_msg(struct amdgpu_cs_parser *p, struct amdgpu_job *job,
 			    uint64_t addr)
 {
-	struct ttm_operation_ctx ctx = { false, false };
+	struct ttm_operation_ctx ctx = { 0 };
 	struct amdgpu_bo_va_mapping *map;
 	uint32_t *msg, num_buffers, len_dw;
 	struct amdgpu_bo *bo;
@@ -1835,7 +1836,7 @@ static int vcn_v4_0_dec_msg(struct amdgpu_cs_parser *p, struct amdgpu_job *job,
 	addr &= AMDGPU_GMC_HOLE_MASK;
 	r = amdgpu_cs_find_mapping(p, addr, &bo, &map);
 	if (r) {
-		DRM_ERROR("Can't find BO for addr 0x%08llx\n", addr);
+		DRM_ERROR("Can't find BO for addr 0x%08" PRIx64 "\n", addr);
 		return r;
 	}
 

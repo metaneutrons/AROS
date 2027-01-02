@@ -51,10 +51,10 @@ NV04EXASetROP(PixmapPtr ppix, int subc, int mthd, int alu, Pixel planemask)
 
 	if (ppix->drawable.bitsPerPixel < 32)
 		planemask |= ~0 << ppix->drawable.bitsPerPixel;
-	if (planemask != ~0 || alu != GXcopy) {
+	if (planemask != ~0U || alu != GXcopy) {
 		if (ppix->drawable.bitsPerPixel == 32)
 			return FALSE;
-		if (planemask != ~0) {
+		if (planemask != ~0U) {
 			NV04EXASetPattern(pNv, 0, planemask, ~0, ~0);
 			if (pNv->currentRop != (alu + 32)) {
 				BEGIN_NV04(push, NV01_SUBC(MISC, OBJECT), 1);

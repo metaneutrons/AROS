@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2009-2010, The AROS Development Team. All rights reserved.
+    Copyright (C) 2009-2026, The AROS Development Team. All rights reserved.
 
     Desc: Request string from user
 */
@@ -58,6 +58,7 @@
 ******************************************************************************/
 
 #include <aros/debug.h>
+#include <aros/text.h>
 #include <libraries/mui.h>
 
 #include <proto/dos.h>
@@ -101,7 +102,7 @@ const char version[] = "\0$VER: RequestString 40.0 (24.10.2010)";
 
 int main(void)
 {
-    IPTR                args[ARG_COUNT] = {0};
+    SIPTR                args[ARG_COUNT] = {0};
     struct RDArgs      *rdargs = NULL;
     Object             *app, *win, *string;
     TEXT                cbuffer[12], uname[48];
@@ -153,7 +154,7 @@ int main(void)
 
     if (app)
     {
-        persisthook.h_Entry = (HOOKFUNC)persistfunc;
+        persisthook.h_Entry = persistfunc;
 
         DoMethod
         (
@@ -198,13 +199,13 @@ int main(void)
             returntext = cbuffer;
         }
 
-        Printf("\"%s\"\n", returntext);
+        Printf(AROS_CONST_STRPTR("\"%s\"\n"), returntext);
 
         /* Here follows the COMPARE parameter. If the input string is not equal
          * to the argument of COMPARE we return WARN.
          */
         if (args[ARG_COMPARE] != 0)
-            retval = (strcmp(returntext, (STRPTR)args[ARG_COMPARE])) ? RETURN_WARN : 0;
+            retval = (strcmp(AROS_CSTR(returntext), AROS_CSTR((STRPTR)args[ARG_COMPARE]))) ? RETURN_WARN : 0;
         else
             retval = 0;
 

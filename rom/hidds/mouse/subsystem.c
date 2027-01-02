@@ -161,7 +161,7 @@ BOOL MouseHW__HW__RemoveDriver(OOP_Class *cl, OOP_Object *o, struct pHW_RemoveDr
 
     struct Hook searchHook =
     {
-        .h_Entry = (HOOKFUNC)searchFunc,
+        .h_Entry = searchFunc,
         .h_Data  = NULL
     };
     struct pHW_EnumDrivers enum_msg =
@@ -205,7 +205,7 @@ void MouseHW__HW__EnumDrivers(OOP_Class *cl, OOP_Object *o, struct pHW_EnumDrive
 {
     struct Hook enumHook =
     {
-        .h_Entry = (HOOKFUNC)enumFunc,
+        .h_Entry = enumFunc,
         .h_Data  = Msg->callback
     };
     struct pHW_EnumDrivers enum_msg =

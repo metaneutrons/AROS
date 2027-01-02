@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2002-2025, The AROS Development Team.
+    Copyright (C) 2002-2026, The AROS Development Team.
     All rights reserved.
     
 */
@@ -12,6 +12,7 @@
 #include <clib/alib_protos.h>
 
 #include "muimaster_intern.h"
+#include "penspec.h"
 
 #include <aros/symbolsets.h>
 
@@ -22,8 +23,9 @@
 struct Library *MUIMasterBase;
 struct Library *MUIScreenBase;
 
+static UBYTE defaultFontName[] = "topaz.font";
 static struct TextAttr topaz8Attr =
-    { "topaz.font", 8, FS_NORMAL, FPF_ROMFONT, };
+    { defaultFontName, 8, FS_NORMAL, FPF_ROMFONT, };
 
 
 static int MUIMasterInit(LIBBASETYPEPTR lh)
@@ -35,56 +37,42 @@ static int MUIMasterInit(LIBBASETYPEPTR lh)
     NewList((struct List *)&MUIMB(lh)->BuiltinClasses);
     NewList((struct List *)&MUIMB(lh)->Applications);
 
+    /* Unspecified half tones are calculated by the window class. */
+    static const LONG systemPens[MPEN_COUNT] = {
+        [MPEN_SHINE] = SHINEPEN,
+        [MPEN_BACKGROUND] = BACKGROUNDPEN,
+        [MPEN_SHADOW] = SHADOWPEN,
+        [MPEN_TEXT] = TEXTPEN,
+        [MPEN_FILL] = FILLPEN,
+        [MPEN_MARK] = HIGHLIGHTTEXTPEN,
+#if !defined(ZUNE_FORCE_SYSPENS)
+        [MPEN_HALFSHINE] = -1,
+        [MPEN_HALFSHADOW] = -1,
+#elif MAXPENS > 8
+        [MPEN_HALFSHINE] = BARBLOCKPEN,
+        [MPEN_HALFSHADOW] = BARTRIMPEN,
+#else
+        [MPEN_HALFSHINE] = SHINEPEN,
+        [MPEN_HALFSHADOW] = SHADOWPEN,
+#endif
+    };
+    struct MUI_PenSpec *pens = AllocMem(sizeof(*pens) * MPEN_COUNT, MEMF_CLEAR);
+    if (!pens)
+        return FALSE;
+    MUIMB(lh)->defaultPens = pens;
+    for (int i = 0; i < MPEN_COUNT; ++i)
+    {
+        if (systemPens[i] >= 0)
+            zune_pen_intern_to_spec(&(struct MUI_PenSpec_intern){
+                .p_type = PST_SYS, .p_sys = systemPens[i]
+            }, &pens[i]);
+    }
+
     MUIMB(lh)->topaz8font = OpenFont(&topaz8Attr);
 
     /* Attempt to allocate memory locations corresponding to Notify class's
      * special values (to avoid clashes) */
     MUIMB(lh)->SpecialMemory = AllocAbs(4, (APTR)MUIV_TriggerValue);
-
-    /* Initalize the default "MUI" pens-specs */
-    MUIMB(lh)->defaultPens = AllocMem(sizeof(struct MUI_PenSpec) * MPEN_COUNT, MEMF_ANY);
-    struct MUI_PenSpec *defaultPen = MUIMB(lh)->defaultPens;
-
-    // 'MPEN_SHINE'
-    snprintf(defaultPen->buf, sizeof(defaultPen->buf), "%lc%d", (int)PST_SYS, (int)SHINEPEN);
-    defaultPen++;
-    // MPEN_HALFSHINE
-#if !defined(ZUNE_FORCE_SYSPENS)
-    defaultPen->buf[0] = 0; // Let the window class calculate the spec to use
-#else
-#if (MAXPENS > 8)
-    snprintf(defaultPen->buf, sizeof(defaultPen->buf), "%lc%d", (int)PST_SYS, (int)BARBLOCKPEN);
-#else
-    snprintf(defaultPen->buf, sizeof(defaultPen->buf), "%lc%d", (int)PST_SYS, (int)SHINEPEN);
-#endif
-#endif
-    defaultPen++;
-    // MPEN_BACKGROUND
-    snprintf(defaultPen->buf, sizeof(defaultPen->buf), "%lc%d", (int)PST_SYS, (int)BACKGROUNDPEN);
-    defaultPen++;
-    // MPEN_HALFSHADOW
-#if !defined(ZUNE_FORCE_SYSPENS)
-    defaultPen->buf[0] = 0; // Let the window class calculate the spec to use
-#else
-#if (MAXPENS > 8)
-    snprintf(defaultPen->buf, sizeof(defaultPen->buf), "%lc%d", (int)PST_SYS, (int)BARTRIMPEN);
-#else
-    snprintf(defaultPen->buf, sizeof(defaultPen->buf), "%lc%d", (int)PST_SYS, (int)SHADOWPEN);
-#endif
-#endif
-    defaultPen++;
-    // MPEN_SHADOW
-    snprintf(defaultPen->buf, sizeof(defaultPen->buf), "%lc%d", (int)PST_SYS, (int)SHADOWPEN);
-    defaultPen++;
-    // MPEN_TEXT
-    snprintf(defaultPen->buf, sizeof(defaultPen->buf), "%lc%d", (int)PST_SYS, (int)TEXTPEN);
-    defaultPen++;
-    // MPEN_FILL
-    snprintf(defaultPen->buf, sizeof(defaultPen->buf), "%lc%d", (int)PST_SYS, (int)FILLPEN);
-    defaultPen++;
-    // MPEN_MARK
-    snprintf(defaultPen->buf, sizeof(defaultPen->buf), "%lc%d", (int)PST_SYS, (int)HIGHLIGHTTEXTPEN);
-    defaultPen++;
 
     MUIScreenBase = OpenLibrary("muiscreen.library", 0);
 

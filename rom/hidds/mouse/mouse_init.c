@@ -4,6 +4,7 @@
 
 #define DEBUG 0
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <aros/symbolsets.h>
 #include <hidd/hidd.h>
@@ -25,11 +26,11 @@ static int MouseHidd_InitClass(struct mousebase *LIBBASE)
 {
     struct OOP_ABDescr attrbases[] =
     {
-        {IID_HW,            &LIBBASE->csd.hwAttrBase    },
-        {IID_Hidd_Input,    &LIBBASE->csd.hiddInputAB   },
-        {IID_HW_Input,      &LIBBASE->csd.hwInputAB     },
-        {IID_Hidd_Mouse,    &LIBBASE->csd.hiddMouseAB   },
-        {IID_DriverData,    &LIBBASE->csd.driverdataAB  },
+        {AROS_CONST_STRPTR(IID_HW),            &LIBBASE->csd.hwAttrBase    },
+        {AROS_CONST_STRPTR(IID_Hidd_Input),    &LIBBASE->csd.hiddInputAB   },
+        {AROS_CONST_STRPTR(IID_HW_Input),      &LIBBASE->csd.hwInputAB     },
+        {AROS_CONST_STRPTR(IID_Hidd_Mouse),    &LIBBASE->csd.hiddMouseAB   },
+        {AROS_CONST_STRPTR(IID_DriverData),    &LIBBASE->csd.driverdataAB  },
         {NULL,              NULL                        }
     };
     D(bug("[Mouse] base class initialization\n"));
@@ -58,11 +59,11 @@ static int MouseHidd_ExpungeClass(struct mousebase *LIBBASE)
 {
     struct OOP_ABDescr attrbases[] =
     {
-        {IID_HW,            &LIBBASE->csd.hwAttrBase    },
-        {IID_Hidd_Input,    &LIBBASE->csd.hiddInputAB   },
-        {IID_HW_Input,      &LIBBASE->csd.hwInputAB     },
-        {IID_Hidd_Mouse,    &LIBBASE->csd.hiddMouseAB   },
-        {IID_DriverData,    &LIBBASE->csd.driverdataAB  },
+        {AROS_CONST_STRPTR(IID_HW),            &LIBBASE->csd.hwAttrBase    },
+        {AROS_CONST_STRPTR(IID_Hidd_Input),    &LIBBASE->csd.hiddInputAB   },
+        {AROS_CONST_STRPTR(IID_HW_Input),      &LIBBASE->csd.hwInputAB     },
+        {AROS_CONST_STRPTR(IID_Hidd_Mouse),    &LIBBASE->csd.hiddMouseAB   },
+        {AROS_CONST_STRPTR(IID_DriverData),    &LIBBASE->csd.driverdataAB  },
         {NULL,              NULL                        }
     };
 

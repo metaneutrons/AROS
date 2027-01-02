@@ -41,8 +41,8 @@ gf100_ltc_cbc_wait(struct nvkm_ltc *ltc)
 {
 	struct nvkm_device *device = ltc->subdev.device;
 	int c, s;
-	for (c = 0; c < ltc->ltc_nr; c++) {
-		for (s = 0; s < ltc->lts_nr; s++) {
+	for (c = 0; (unsigned)c < ltc->ltc_nr; c++) {
+		for (s = 0; (unsigned)s < ltc->lts_nr; s++) {
 			const u32 addr = 0x1410c8 + (c * 0x2000) + (s * 0x400);
 			nvkm_msec(device, 2000,
 				if (!nvkm_rd32(device, addr))
@@ -132,7 +132,7 @@ gf100_ltc_invalidate(struct nvkm_ltc *ltc)
 	taken = nvkm_wait_msec(device, 2000, 0x70004, 0x00000003, 0x00000000);
 
 	if (taken > 0)
-		nvkm_debug(&ltc->subdev, "LTC invalidate took %lld ns\n", taken);
+		nvkm_debug(&ltc->subdev, "LTC invalidate took %lld ns\n", (long long)taken);
 }
 
 void
@@ -145,7 +145,7 @@ gf100_ltc_flush(struct nvkm_ltc *ltc)
 	taken = nvkm_wait_msec(device, 2000, 0x70010, 0x00000003, 0x00000000);
 
 	if (taken > 0)
-		nvkm_debug(&ltc->subdev, "LTC flush took %lld ns\n", taken);
+		nvkm_debug(&ltc->subdev, "LTC flush took %lld ns\n", (long long)taken);
 }
 
 /* TODO: Figure out tag memory details and drop the over-cautious allocation.
@@ -213,7 +213,7 @@ gf100_ltc_oneinit(struct nvkm_ltc *ltc)
 	const u32 slice = nvkm_rd32(device, 0x17e8dc) >> 28;
 	int i;
 
-	for (i = 0; i < parts; i++) {
+	for (i = 0; (unsigned)i < parts; i++) {
 		if (!(mask & (1 << i)))
 			ltc->ltc_nr++;
 	}

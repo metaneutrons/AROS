@@ -53,10 +53,10 @@ const struct dmub_srv_dcn31_regs dmub_srv_dcn315_regs = {
 #undef DMUB_SR
 
 #define DMUB_SF(reg, field) FD_MASK(reg, field),
-	{ DMUB_DCN315_FIELDS() },
+	{ DMUB_DCN315_FIELDS() .DMCUB_CNTL__DMCUB_PWAIT_MODE_STATUS = 0 },
 #undef DMUB_SF
 
 #define DMUB_SF(reg, field) FD_SHIFT(reg, field),
-	{ DMUB_DCN315_FIELDS() },
+	{ DMUB_DCN315_FIELDS() .DMCUB_CNTL__DMCUB_PWAIT_MODE_STATUS = 0 },
 #undef DMUB_SF
 };

@@ -21,6 +21,7 @@
  *
  */
 
+#include <inttypes.h>
 #include <linux/delay.h>
 #include <linux/gfp.h>
 #include <linux/kernel.h>
@@ -95,7 +96,7 @@ static int smu8_send_msg_to_smc_with_parameter(struct pp_hwmgr *hwmgr,
 
 	elapsed_us = ktime_us_delta(ktime_get(), t_start);
 
-	WARN(result, "%s(0x%04x, %#x) timed out after %lld us\n",
+	WARN(result, "%s(0x%04x, %#x) timed out after %" PRId64 " us\n",
 			__func__, msg, parameter, elapsed_us);
 
 	return result;
@@ -146,7 +147,7 @@ static int smu8_write_smc_sram_dword(struct pp_hwmgr *hwmgr,
 static int smu8_check_fw_load_finish(struct pp_hwmgr *hwmgr,
 				   uint32_t firmware)
 {
-	int i;
+	unsigned int i;
 	uint32_t index = SMN_MP1_SRAM_START_ADDR +
 			 SMU8_FIRMWARE_HEADER_LOCATION +
 			 offsetof(struct SMU8_Firmware_Header, UcodeLoadStatus);

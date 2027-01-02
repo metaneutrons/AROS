@@ -522,7 +522,7 @@ void dmub_dcn401_send_reg_inbox0_cmd_msg(struct dmub_srv *dmub,
 
 	/* read remaining data based on payload size */
 	for (msg_index = 0; msg_index < 15; msg_index++) {
-		if (payload_size_bytes <= msg_index * 4) {
+		if ((unsigned int)payload_size_bytes <= msg_index * 4) {
 			break;
 		}
 

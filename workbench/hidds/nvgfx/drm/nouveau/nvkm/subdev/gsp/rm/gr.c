@@ -67,7 +67,7 @@ nvkm_rm_gr_new(struct nvkm_rm *rm)
 	func->units = r535_gr_units;
 	func->chan_new = r535_gr_chan_new;
 
-	for (int i = 0; i < ARRAY_SIZE(classes); i++) {
+	for (size_t i = 0; i < ARRAY_SIZE(classes); i++) {
 		func->sclass[i].oclass = classes[i];
 		func->sclass[i].minver = -1;
 		func->sclass[i].maxver = 0;

@@ -1593,7 +1593,7 @@ wait_for_reply(register int sock, register struct sockaddr_in *fromp,
 	struct timeval now, wait;
 	register int cc = 0;
 	register int error;
-	int fromlen = sizeof(*fromp);
+	socklen_t fromlen = sizeof(*fromp);
 
 	nfds = howmany(sock + 1, NFDBITS);
 	if ((fdsp = malloc(nfds * sizeof(fd_mask))) == NULL)

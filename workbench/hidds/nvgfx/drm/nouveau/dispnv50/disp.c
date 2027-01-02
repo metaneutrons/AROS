@@ -194,7 +194,7 @@ nv50_disp_sv_release(struct nvif_device *device)
 				t0 = now;
 			logged++;
 			printk(KERN_NOTICE "[nouveau] sv: t=%llu us evt %08x main %08x head0 %08x\n",
-			       (now - t0) / 1000, e, m, h);
+			       (unsigned long long)((now - t0) / 1000), e, m, h);
 			le = e; lm = m; lh = h;
 		}
 	}
@@ -388,7 +388,7 @@ nv50_dmac_wait(struct nvif_push *push, u32 size)
 	}
 
 	if (nvif_msec(dmac->base.device, 2000,
-		if ((free = nv50_dmac_free(dmac)) >= size)
+		if ((unsigned int)(free = nv50_dmac_free(dmac)) >= size)
 			break;
 	) < 0) {
 		WARN_ON(1);
@@ -3047,7 +3047,7 @@ nv50_display_read_hw_or_state(struct drm_device *dev, struct nv50_disp *disp,
 	head_idx = ret;
 
 	drm_for_each_crtc(crtc, dev) {
-		if (crtc->index != head_idx)
+		if (crtc->index != (unsigned int)head_idx)
 			continue;
 
 		armh = nv50_head_atom(crtc->state);

@@ -61,6 +61,7 @@
 ******************************************************************************/
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <dos/dos.h>
 #include <libraries/application.h>
 #include <proto/exec.h>
@@ -79,7 +80,7 @@ enum { A_TEXT, A_TITLE, A_APP, A_IMAGE, A_ICON, A_SOUND, A_PRI, A_SCREEN, A_URL,
 
 struct Library *ApplicationBase;
 
-static CONST_STRPTR Reason(ULONG res)
+static const char *Reason(ULONG res)
 {
     switch (res)
     {
@@ -95,11 +96,11 @@ static CONST_STRPTR Reason(ULONG res)
 
 int main(void)
 {
-    IPTR args[A_COUNT];
+    SIPTR args[A_COUNT];
     struct RDArgs *rda;
     struct MsgPort *port = NULL;
-    TEXT app[APPNOTIFY_TITLE_MAX], backmsg[512], gauges[512] = "";
-    CONST_STRPTR backtag = BACKMSG;
+    char app[APPNOTIFY_TITLE_MAX], backmsg[512], gauges[512] = "";
+    const char *backtag = BACKMSG;
     ULONG appid, res, i;
     LONG pri, rc = RETURN_FAIL;
 
@@ -119,7 +120,7 @@ int main(void)
     }
 
     /* Application names have no spaces. */
-    strncpy(app, args[A_APP] ? (CONST_STRPTR)args[A_APP] : (CONST_STRPTR)"Shell", sizeof(app) - 1);
+    strncpy(app, args[A_APP] ? (const char *)args[A_APP] : "Shell", sizeof(app) - 1);
     app[sizeof(app) - 1] = '\0';
     for (i = 0; app[i]; i++)
         if (app[i] == ' ')
@@ -128,7 +129,7 @@ int main(void)
     if (args[A_URL])
     {
         strcpy(backmsg, "URL:");
-        strncat(backmsg, (STRPTR)args[A_URL], sizeof(backmsg) - 5);
+        strncat(backmsg, (const char *)args[A_URL], sizeof(backmsg) - 5);
         backtag = backmsg;
     }
     pri = args[A_PRI] ? *(LONG *)args[A_PRI] : 0;
@@ -138,15 +139,15 @@ int main(void)
 
         for (g = (STRPTR *)args[A_GAUGE]; *g; g++)
         {
-            if (strlen(gauges) + strlen(*g) + 2 >= sizeof(gauges))
+            if (strlen(gauges) + strlen(AROS_CSTR(*g)) + 2 >= sizeof(gauges))
                 break;
             if (gauges[0])
                 strcat(gauges, "\n");
-            strcat(gauges, *g);
+            strcat(gauges, AROS_CSTR(*g));
         }
     }
 
-    if (!(appid = RegisterApplication(app, REGAPP_NoIcon, TRUE, TAG_DONE)))
+    if (!(appid = RegisterApplication(AROS_CONST_STRPTR(app), REGAPP_NoIcon, TRUE, TAG_DONE)))
     {
         PutStr("Notify: cannot register the application\n");
         goto out;
@@ -171,7 +172,7 @@ int main(void)
 
     if (res != APPNOTIFY_OK_MSGQUEUED)
     {
-        Printf("Notify: %s\n", (IPTR)Reason(res));
+        Printf(AROS_CONST_STRPTR("Notify: %s\n"), (IPTR)Reason(res));
         goto out;
     }
     rc = RETURN_OK;

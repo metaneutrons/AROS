@@ -58,6 +58,7 @@
 ******************************************************************************/
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/memory.h>
 #include <dos/dos.h>
 #include <dos/rdargs.h>
@@ -85,12 +86,12 @@ static void
 NearbyPrintKind(const struct SDService *sv, BOOL gone, BOOL raw)
 {
     if (gone) {
-        SDPrintf("  gone: %s\n", SDTypeFriendly((CONST_STRPTR)sv->sv_Type));
+        SDPrintf(AROS_CONST_STRPTR("  gone: %s\n"), SDTypeFriendly((CONST_STRPTR)sv->sv_Type));
     } else if (raw) {
-        SDPrintf("  %-26s  %s\n", SDTypeFriendly((CONST_STRPTR)sv->sv_Type),
+        SDPrintf(AROS_CONST_STRPTR("  %-26s  %s\n"), SDTypeFriendly((CONST_STRPTR)sv->sv_Type),
             sv->sv_Type);
     } else {
-        SDPrintf("  %s\n", SDTypeFriendly((CONST_STRPTR)sv->sv_Type));
+        SDPrintf(AROS_CONST_STRPTR("  %s\n"), SDTypeFriendly((CONST_STRPTR)sv->sv_Type));
     }
 }
 
@@ -98,36 +99,36 @@ static void
 NearbyPrint(const struct SDService *sv, BOOL gone, BOOL raw, BOOL ports)
 {
     if (gone) {
-        SDPrintf("  gone: %s\n", sv->sv_Name);
+        SDPrintf(AROS_CONST_STRPTR("  gone: %s\n"), sv->sv_Name);
         return;
     }
     if (!ports) {
         if (raw) {
-            SDPrintf("  %-28s  (%s)\n", sv->sv_Name, sv->sv_Type);
+            SDPrintf(AROS_CONST_STRPTR("  %-28s  (%s)\n"), sv->sv_Name, sv->sv_Type);
         } else {
-            SDPrintf("  %s\n", sv->sv_Name);
+            SDPrintf(AROS_CONST_STRPTR("  %s\n"), sv->sv_Name);
         }
         return;
     }
-    SDPrintf("  %-26s port %ld", sv->sv_Name, (LONG)sv->sv_Port);
+    SDPrintf(AROS_CONST_STRPTR("  %-26s port %ld"), sv->sv_Name, (LONG)sv->sv_Port);
     if (sv->sv_AddressCount != 0) {
         UWORD i;
 
         /* every address it has, IPv4 and IPv6 */
-        SDPrintf("  (");
+        SDPrintf(AROS_CONST_STRPTR("  ("));
         for (i = 0; i < sv->sv_AddressCount; i++) {
             char text[64];
 
             SDAddressText(&sv->sv_Addresses[i], text, (LONG)sizeof(text));
-            SDPrintf("%s%s", (CONST_STRPTR)(i != 0 ? ", " : ""), text);
+            SDPrintf(AROS_CONST_STRPTR("%s%s"), (CONST_STRPTR)(i != 0 ? ", " : ""), text);
         }
-        SDPrintf(")");
+        SDPrintf(AROS_CONST_STRPTR(")"));
     }
-    SDPrintf("\n");
+    SDPrintf(AROS_CONST_STRPTR("\n"));
     if (sv->sv_TXTLength > 1) {
-        SDPrintf("      info: ");
+        SDPrintf(AROS_CONST_STRPTR("      info: "));
         SDPrintTXT(sv->sv_TXT, sv->sv_TXTLength);
-        SDPrintf("\n");
+        SDPrintf(AROS_CONST_STRPTR("\n"));
     }
 }
 
@@ -145,29 +146,29 @@ NearbyRun(CONST_STRPTR word, BOOL all, LONG timeSecs, BOOL raw, BOOL ports)
 
     sv = AllocVec(sizeof(*sv), MEMF_ANY | MEMF_CLEAR);
     if (sv == NULL) {
-        SDAppPrintError("browse", DNSSD_ERR_NOMEM);
+        SDAppPrintError(AROS_CONST_STRPTR("browse"), DNSSD_ERR_NOMEM);
         return 20;
     }
     if ((rc = SDSessionOpen(&session, timeSecs)) != DNSSD_OK) {
         FreeVec(sv);
-        SDAppPrintError("browse", rc);
+        SDAppPrintError(AROS_CONST_STRPTR("browse"), rc);
         return 20;
     }
     if ((rc = SDFinderStart(&finder, &session, type)) != DNSSD_OK) {
         SDSessionClose(&session);
         FreeVec(sv);
-        SDAppPrintError("browse", rc);
+        SDAppPrintError(AROS_CONST_STRPTR("browse"), rc);
         return 20;
     }
     if (kinds) {
-        SDPrintf("Kinds of service on your local network");
+        SDPrintf(AROS_CONST_STRPTR("Kinds of service on your local network"));
     } else {
-        SDPrintf("Looking for %s", SDTypeFriendly(type));
+        SDPrintf(AROS_CONST_STRPTR("Looking for %s"), SDTypeFriendly(type));
     }
     if (timeSecs > 0) {
-        SDPrintf(" (%ld seconds)...\n\n", timeSecs);
+        SDPrintf(AROS_CONST_STRPTR(" (%ld seconds)...\n\n"), timeSecs);
     } else {
-        SDPrintf(" (Ctrl-C to stop)...\n\n");
+        SDPrintf(AROS_CONST_STRPTR(" (Ctrl-C to stop)...\n\n"));
     }
     while (result < 0 && SDSessionWait(&session) == SD_WAIT_EVENTS) {
         const struct DNSSDEvent *e;
@@ -188,18 +189,18 @@ NearbyRun(CONST_STRPTR word, BOOL all, LONG timeSecs, BOOL raw, BOOL ports)
                 NearbyPrint(sv, TRUE, raw, ports);
                 break;
             case SD_FOUND_END:
-                SDAppPrintError("browse", rc);
+                SDAppPrintError(AROS_CONST_STRPTR("browse"), rc);
                 result = 20;
                 break;
             }
         }
         if (result < 0 && rc != DNSSD_ERR_EMPTY) {
-            SDAppPrintError("browse", rc);
+            SDAppPrintError(AROS_CONST_STRPTR("browse"), rc);
             result = 20;
         }
     }
     if (result < 0) {
-        SDPrintf("\nDone.\n");
+        SDPrintf(AROS_CONST_STRPTR("\nDone.\n"));
         result = 0;
     }
     SDFinderStop(&finder);
@@ -212,7 +213,7 @@ int
 main(void)
 {
     struct RDArgs *rda;
-    IPTR args[ARG_COUNT];
+    SIPTR args[ARG_COUNT];
     LONG timeSecs = 0;
     int result;
     int i;
@@ -229,7 +230,7 @@ main(void)
         timeSecs = *((LONG *)args[ARG_TIME]);
     }
     if (!SDAppOpen()) {
-        SDPrintf("Cannot open %s version %ld.\n", DNSSDNAME, (LONG)DNSSD_VERSION);
+        SDPrintf(AROS_CONST_STRPTR("Cannot open %s version %ld.\n"), DNSSDNAME, (LONG)DNSSD_VERSION);
         FreeArgs(rda);
         return 20;
     }

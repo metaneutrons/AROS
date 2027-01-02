@@ -23,6 +23,7 @@
  * Authors: Christian König, Felix Kuehling
  */
 
+#include <inttypes.h>
 #include "amdgpu.h"
 
 /**
@@ -41,7 +42,7 @@ static ssize_t mem_info_preempt_used_show(struct device *dev,
 	struct amdgpu_device *adev = drm_to_adev(ddev);
 	struct ttm_resource_manager *man = &adev->mman.preempt_mgr;
 
-	return sysfs_emit(buf, "%llu\n", ttm_resource_manager_usage(man));
+	return sysfs_emit(buf, "%" PRIu64 "\n", ttm_resource_manager_usage(man));
 }
 
 static DEVICE_ATTR_RO(mem_info_preempt_used);

@@ -26,6 +26,12 @@
 #define __OOP_NOMETHODBASES__
 
 #include "debug.h"
+#include <aros/text.h>
+
+static UBYTE textSLdButTelemetryHiddIsNotAvailableToShowI[] = "%s: %ld%%, but telemetry.hidd is not available to show it.";
+static UBYTE textSLdShownAsATelemetryDevice[] = "%s: %ld%% (shown as a telemetry device).";
+static UBYTE textBatteryLevelOfBluetoothDevicesAsTelemetr[] = "Battery level of Bluetooth devices, as telemetry";
+
 
 #include "btbattery.h"
 
@@ -35,7 +41,7 @@
 #include <oop/oop.h>
 #include <proto/oop.h>
 
-static const STRPTR libname = MOD_NAME_STRING;
+static const STRPTR libname = AROS_STRPTR_BUFFER(MOD_NAME_STRING);
 
 #define UtilityBase nh->nh_UtilityBase
 
@@ -128,7 +134,7 @@ static BOOL BTBat__Hidd_Telemetry__GetEntryAttribs(OOP_Class *cl, OOP_Object *o,
         switch(tag->ti_Tag)
         {
             case tHidd_Telemetry_EntryID:
-                *(CONST_STRPTR *) tag->ti_Data = "Battery Level";
+                *(CONST_STRPTR *) tag->ti_Data = AROS_CONST_STRPTR("Battery Level");
                 break;
             case tHidd_Telemetry_EntryUnits:
                 *(ULONG *) tag->ti_Data = vHW_TelemetryUnit_Percent;
@@ -180,9 +186,9 @@ static BOOL bTelInit(struct BTBatBase *nh)
     {
         struct OOP_ABDescr attrbases[] =
         {
-            { IID_Hidd,           (OOP_AttrBase *) &nh->nh_TelAB[0] },
-            { IID_Hidd_Telemetry, (OOP_AttrBase *) &nh->nh_TelAB[1] },
-            { IID_HW,             (OOP_AttrBase *) &nh->nh_TelAB[2] },
+            { AROS_CONST_STRPTR(IID_Hidd),           (OOP_AttrBase *) &nh->nh_TelAB[0] },
+            { AROS_CONST_STRPTR(IID_Hidd_Telemetry), (OOP_AttrBase *) &nh->nh_TelAB[1] },
+            { AROS_CONST_STRPTR(IID_HW),             (OOP_AttrBase *) &nh->nh_TelAB[2] },
             { NULL,               NULL                              }
         };
 
@@ -216,8 +222,8 @@ static BOOL bTelInit(struct BTBatBase *nh)
                 };
                 struct OOP_InterfaceDescr ifdescr[] =
                 {
-                    { root_descr, IID_Root,           3 },
-                    { tel_descr,  IID_Hidd_Telemetry, 1 },
+                    { root_descr, AROS_CONST_STRPTR(IID_Root),           3 },
+                    { tel_descr,  AROS_CONST_STRPTR(IID_Hidd_Telemetry), 1 },
                     { NULL, NULL, 0 }
                 };
                 struct TagItem tags[] =
@@ -264,9 +270,9 @@ static void bTelExit(struct BTBatBase *nh)
     {
         struct OOP_ABDescr attrbases[] =
         {
-            { IID_Hidd,           (OOP_AttrBase *) &nh->nh_TelAB[0] },
-            { IID_Hidd_Telemetry, (OOP_AttrBase *) &nh->nh_TelAB[1] },
-            { IID_HW,             (OOP_AttrBase *) &nh->nh_TelAB[2] },
+            { AROS_CONST_STRPTR(IID_Hidd),           (OOP_AttrBase *) &nh->nh_TelAB[0] },
+            { AROS_CONST_STRPTR(IID_Hidd_Telemetry), (OOP_AttrBase *) &nh->nh_TelAB[1] },
+            { AROS_CONST_STRPTR(IID_HW),             (OOP_AttrBase *) &nh->nh_TelAB[2] },
             { NULL,               NULL                              }
         };
 
@@ -300,7 +306,7 @@ static void bTelAttach(struct BTBatBinding *bb)
         {
             bb->bb_Complained = TRUE;
             btAddErrorMsg(RETURN_WARN, (STRPTR) libname,
-                           "%s: %ld%%, but telemetry.hidd is not available to show it.", bb->bb_Name, bb->bb_Level);
+                           textSLdButTelemetryHiddIsNotAvailableToShowI, bb->bb_Name, bb->bb_Level);
         }
         return;
     }
@@ -317,7 +323,7 @@ static void bTelAttach(struct BTBatBinding *bb)
     }
     if(bb->bb_Object)
     {
-        btAddErrorMsg(RETURN_OK, (STRPTR) libname, "%s: %ld%% (shown as a telemetry device).",
+        btAddErrorMsg(RETURN_OK, (STRPTR) libname, textSLdShownAsATelemetryDevice,
                        bb->bb_Name, bb->bb_Level);
     }
 }
@@ -401,9 +407,9 @@ static struct BTBatBinding * bForceServiceBinding(struct BTBatBase *nh, struct B
     bb->bb_Handle = handle;
     bb->bb_CanNotify = (props & 0x30) ? TRUE : FALSE; /* notify | indicate */
     bb->bb_Level = -1;
-    btSafeRawDoFmt((STRPTR) bb->bb_Name, sizeof(bb->bb_Name), "%s battery", devname ? devname : (STRPTR) "Bluetooth device");
+    btSafeRawDoFmt((STRPTR) bb->bb_Name, sizeof(bb->bb_Name), AROS_CONST_STRPTR("%s battery"), devname ? devname : (STRPTR) "Bluetooth device");
 
-    btSafeRawDoFmt(buf, 64, "btbattery.class<%08lx>", (IPTR) bb);
+    btSafeRawDoFmt(buf, 64, AROS_CONST_STRPTR("btbattery.class<%08lx>"), (IPTR) bb);
     bb->bb_ReadySignal = SIGB_SINGLE;
     bb->bb_ReadySigTask = FindTask(NULL);
     SetSignal(0, SIGF_SINGLE);
@@ -536,7 +542,7 @@ AROS_LH3(LONG, btcGetAttrsA,
             }
             if((ti = FindTagItem(BCCA_Description, tags)))
             {
-                *((STRPTR *) ti->ti_Data) = "Battery level of Bluetooth devices, as telemetry";
+                *((STRPTR *) ti->ti_Data) = textBatteryLevelOfBluetoothDevicesAsTelemetr;
                 count++;
             }
             if((ti = FindTagItem(BCCA_HasClassCfgGUI, tags)))

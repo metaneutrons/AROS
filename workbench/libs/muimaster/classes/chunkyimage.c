@@ -2,6 +2,7 @@
     Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
 #include <graphics/gfx.h>
 #include <graphics/view.h>
 #include <clib/alib_protos.h>
@@ -529,8 +530,8 @@ BOOPSI_DISPATCHER_END
  */
 const struct __MUIBuiltinClass _MUI_ChunkyImage_desc =
 {
-    MUIC_ChunkyImage,
-    MUIC_Bitmap,
+    AROS_CONST_STRPTR(MUIC_ChunkyImage),
+    AROS_CONST_STRPTR(MUIC_Bitmap),
     sizeof(struct MUI_ChunkyImageData),
     (void *) ChunkyImage_Dispatcher
 };

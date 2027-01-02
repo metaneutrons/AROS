@@ -196,7 +196,7 @@ nv44_mpeg = {
 	.tile = nv31_mpeg_tile,
 	.fifo.cclass = nv44_mpeg_chan_new,
 	.sclass = {
-		{ -1, -1, NV31_MPEG, &nv31_mpeg_object },
+		{ -1, -1, NV31_MPEG, &nv31_mpeg_object, .ctor = NULL },
 		{}
 	}
 };

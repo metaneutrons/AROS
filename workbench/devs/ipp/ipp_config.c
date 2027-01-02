@@ -3,6 +3,7 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -61,7 +62,7 @@ BOOL IPP_ReadConfig(struct IPPBase *IPPBase, ULONG unit, struct IPPConfig *ic)
     fh = Open(path, MODE_OLDFILE);
     if (fh == BNULL)
         return FALSE;
-    while (FGets(fh, line, sizeof(line))) {
+    while (FGets(fh, AROS_STRPTR_BUFFER(line), sizeof(line))) {
         if (strncmp(line, "URI=", 4) == 0)
             copyValue(ic->ic_URI, line + 4, sizeof(ic->ic_URI));
         else if (strncmp(line, "FORMAT=", 7) == 0)
@@ -157,7 +158,7 @@ BOOL IPP_UpdateConfig(struct IPPBase *IPPBase, ULONG unit, const struct IPPKey *
         text[0] = 0;
         len = 0;
         if ((fh = Open(path, MODE_OLDFILE)) != BNULL) {
-            while (FGets(fh, line, TXT_LINE_MAX)) {
+            while (FGets(fh, AROS_STRPTR_BUFFER(line), TXT_LINE_MAX)) {
                 LONG n = strlen(line);
                 BOOL replaced = FALSE;
                 for (k = 0; k < nkeys; k++)

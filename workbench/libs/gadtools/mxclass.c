@@ -6,6 +6,7 @@
  
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <exec/libraries.h>
 #include <exec/memory.h>
 #include <proto/dos.h>
@@ -143,7 +144,7 @@ IPTR GTMX__OM_NEW(Class *cl, Object *objcl, struct opSet *msg)
     tags[0].ti_Data = g->Width;
     tags[1].ti_Data = GetTagData(GTMX_TickHeight, MX_HEIGHT, msg->ops_AttrList);
     tags[2].ti_Data = (IPTR) data->dri;
-    data->mximage = (struct Image *) NewObjectA(NULL, SYSICLASS, tags);
+    data->mximage = (struct Image *) NewObjectA(NULL, AROS_STRPTR_BUFFER(SYSICLASS), tags);
 
     if ((!data->dri) || (!data->labels) || (!data->mximage) || (!data->numlabels))
     {
@@ -270,11 +271,11 @@ IPTR GTMX__GM_RENDER(Class *cl, struct ExtGadget *g, struct gpRender *msg)
             SetFont(msg->gpr_RPort, msg->gpr_GInfo->gi_DrInfo->dri_Font);
         
         /* Draw ticks */
-        for (y=0; y<data->numlabels; y++)
+        for (y=0; (unsigned int)(y)<data->numlabels; y++)
         {
             ULONG state;
 
-            if (y == data->active)
+            if (y == (long long)(data->active))
                 state = IDS_SELECTED;
             else
                 state = IDS_NORMAL;
@@ -307,7 +308,7 @@ IPTR GTMX__GM_RENDER(Class *cl, struct ExtGadget *g, struct gpRender *msg)
             x = g->LeftEdge;
             y = ypos;
 
-            len = strlen(*labels);
+            len = strlen(AROS_CSTR(*labels));
             TextExtent(msg->gpr_RPort, *labels, len, &te);
             width  = te.te_Width;
             height = te.te_Height;
@@ -403,12 +404,12 @@ IPTR GTMX__GM_GOACTIVE(Class *cl, Object *o, struct gpInput *msg)
     rmsg.gpr_GInfo = msg->gpi_GInfo;
     rmsg.gpr_Redraw = GREDRAW_UPDATE;
 
-    for (y = 0; y < data->numlabels; y++)
+    for (y = 0; (unsigned int)(y) < data->numlabels; y++)
     {
         D(bug("Mouse.Y: %d, y: %d\n", msg->gpi_Mouse.Y, y));
         if (msg->gpi_Mouse.Y < blobheight *(y + 1))
         {
-            if (y != data->active)
+            if (y != (long long)(data->active))
             {
                 rmsg.gpr_RPort = ObtainGIRPort(msg->gpi_GInfo);
                 if (rmsg.gpr_RPort)

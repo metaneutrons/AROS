@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2004-2017, The AROS Development Team. All rights reserved.
+    Copyright (C) 2004-2026, The AROS Development Team. All rights reserved.
 */
 
 #include "ati.h"
+#include <aros/text.h>
 #include "radeon.h"
 #include "radeon_reg.h"
 #include "radeon_bios.h"
@@ -795,8 +796,8 @@ static void RADEONInitFPRegisters(struct ati_staticdata *sd, struct CardState *s
         Hratio = 1.0;
         Vratio = 1.0;
     } else {
-        if (xres > sd->Card.PanelXRes) xres = sd->Card.PanelXRes;
-        if (yres > sd->Card.PanelYRes) yres = sd->Card.PanelYRes;
+        if (xres > (long long)(sd->Card.PanelXRes)) xres = sd->Card.PanelXRes;
+        if (yres > (long long)(sd->Card.PanelYRes)) yres = sd->Card.PanelYRes;
 
         Hratio = (float)xres/(float)sd->Card.PanelXRes;
         Vratio = (float)yres/(float)sd->Card.PanelYRes;
@@ -1271,9 +1272,9 @@ RADEONMonitorType RADEONDisplayDDCConnected(struct ati_staticdata *sd, RADEONDDC
             struct pHidd_I2CDevice_WriteRead msg;
 
             msg.mID = OOP_GetMethodID((STRPTR)IID_Hidd_I2CDevice, moHidd_I2CDevice_WriteRead);
-            msg.readBuffer = &edid[0];
+            msg.readBuffer = AROS_STRPTR_BUFFER(&edid[0]);
             msg.readLength = 128;
-            msg.writeBuffer = &wb[0];
+            msg.writeBuffer = AROS_STRPTR_BUFFER(&wb[0]);
             msg.writeLength = 1;
 
             OOP_DoMethod(obj, &msg.mID);
@@ -1592,7 +1593,7 @@ void InitMode(struct ati_staticdata *sd, struct CardState *save,
     RADEONModeInfo info = {
         width, height, bpp, pixelc, base,
         HDisplay, VDisplay, HSyncStart, HSyncEnd, HTotal,
-        VSyncStart, VSyncEnd, VTotal };
+        VSyncStart, VSyncEnd, VTotal, .Flags = 0 };
 
     RADEONInitCommonRegisters(sd, save, &info);
 

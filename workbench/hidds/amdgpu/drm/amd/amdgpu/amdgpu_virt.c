@@ -21,7 +21,9 @@
  *
  */
 
+#include <inttypes.h>
 #include <linux/module.h>
+#include <aros/text.h>
 
 #ifdef CONFIG_X86
 #include <asm/hypervisor.h>
@@ -210,7 +212,7 @@ int amdgpu_virt_alloc_mm_table(struct amdgpu_device *adev)
 	}
 
 	memset((void *)adev->virt.mm_table.cpu_addr, 0, PAGE_SIZE);
-	DRM_INFO("MM table gpu addr = 0x%llx, cpu addr = %p.\n",
+	DRM_INFO("MM table gpu addr = 0x%" PRIx64 ", cpu addr = %p.\n",
 		 adev->virt.mm_table.gpu_addr,
 		 adev->virt.mm_table.cpu_addr);
 	return 0;
@@ -258,12 +260,12 @@ unsigned int amd_sriov_msg_checksum(void *obj,
 	unsigned long i = 0;
 	unsigned char *pos;
 
-	pos = (char *)obj;
+	pos = AROS_STRPTR_BUFFER((char *)obj);
 	/* calculate checksum */
 	for (i = 0; i < obj_size; ++i)
 		ret += *(pos + i);
 	/* minus the checksum itself */
-	pos = (char *)&checksum;
+	pos = AROS_STRPTR_BUFFER((char *)&checksum);
 	for (i = 0; i < sizeof(checksum); ++i)
 		ret -= *(pos + i);
 	return ret;
@@ -390,7 +392,7 @@ static void amdgpu_virt_ras_reserve_bps(struct amdgpu_device *adev)
 			if (amdgpu_bo_create_kernel_at(adev, bp << AMDGPU_GPU_PAGE_SHIFT,
 							AMDGPU_GPU_PAGE_SIZE,
 							&bo, NULL))
-				DRM_DEBUG("RAS WARN: reserve vram for retired page %llx fail\n", bp);
+				DRM_DEBUG("RAS WARN: reserve vram for retired page %" PRIx64 " fail\n", bp);
 			data->bps_bo[i] = bo;
 		}
 		data->last_reserved = i + 1;
@@ -592,7 +594,7 @@ static int amdgpu_virt_write_vf2pf_data(struct amdgpu_device *adev)
 		strcpy(vf2pf_info->driver_version, THIS_MODULE->version);
 	else
 #endif
-		strcpy(vf2pf_info->driver_version, "N/A");
+		strcpy(AROS_CHAR_BUFFER(vf2pf_info->driver_version), "N/A");
 
 	vf2pf_info->pf2vf_version_required = 0; // no requirement, guest understands all
 	vf2pf_info->driver_cert = 0;
@@ -1090,12 +1092,12 @@ u32 amdgpu_virt_rlcg_reg_rw(struct amdgpu_device *adev, u32 offset, u32 v, u32 f
 	if (offset == reg_access_ctrl->grbm_cntl) {
 		/* if the target reg offset is grbm_cntl, write to scratch_reg2 */
 		writel(v, scratch_reg2);
-		if (flag == AMDGPU_RLCG_GC_WRITE_LEGACY)
+		if (flag == (unsigned int)AMDGPU_RLCG_GC_WRITE_LEGACY)
 			writel(v, ((void __iomem *)adev->rmmio) + (offset * 4));
 	} else if (offset == reg_access_ctrl->grbm_idx) {
 		/* if the target reg offset is grbm_idx, write to scratch_reg3 */
 		writel(v, scratch_reg3);
-		if (flag == AMDGPU_RLCG_GC_WRITE_LEGACY)
+		if (flag == (unsigned int)AMDGPU_RLCG_GC_WRITE_LEGACY)
 			writel(v, ((void __iomem *)adev->rmmio) + (offset * 4));
 	} else {
 		/*
@@ -1401,7 +1403,7 @@ amdgpu_virt_write_cpers_to_ring(struct amdgpu_device *adev,
 	if (cper_dump->wptr < adev->virt.ras.cper_rptr) {
 		dev_warn(
 			adev->dev,
-			"guest specified rptr that was too high! guest rptr: 0x%llx, host rptr: 0x%llx\n",
+			"guest specified rptr that was too high! guest rptr: 0x%" PRIx64 ", host rptr: 0x%" PRIx64 "\n",
 			adev->virt.ras.cper_rptr, cper_dump->wptr);
 
 		adev->virt.ras.cper_rptr = cper_dump->wptr;
@@ -1418,7 +1420,7 @@ amdgpu_virt_write_cpers_to_ring(struct amdgpu_device *adev,
 
 	if (cper_dump->overflow_count)
 		dev_warn(adev->dev,
-			 "host reported CPER overflow of 0x%llx entries!\n",
+			 "host reported CPER overflow of 0x%" PRIx64 " entries!\n",
 			 cper_dump->overflow_count);
 
 	adev->virt.ras.cper_rptr = cper_dump->wptr;

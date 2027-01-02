@@ -180,7 +180,7 @@ nvkm_object_fini(struct nvkm_object *object, enum nvkm_suspend_state suspend)
 	}
 
 	time = ktime_to_us(ktime_get()) - time;
-	nvif_debug(object, "%s completed in %lldus\n", action, time);
+	nvif_debug(object, "%s completed in %lldus\n", action, (long long)time);
 	return 0;
 
 fail:
@@ -219,7 +219,7 @@ nvkm_object_init(struct nvkm_object *object)
 	}
 
 	time = ktime_to_us(ktime_get()) - time;
-	nvif_debug(object, "init completed in %lldus\n", time);
+	nvif_debug(object, "init completed in %lldus\n", (long long)time);
 	return 0;
 
 fail_child:
@@ -251,7 +251,7 @@ nvkm_object_dtor(struct nvkm_object *object)
 		data = object->func->dtor(object);
 	nvkm_engine_unref(&object->engine);
 	time = ktime_to_us(ktime_get()) - time;
-	nvif_debug(object, "destroy completed in %lldus...\n", time);
+	nvif_debug(object, "destroy completed in %lldus...\n", (long long)time);
 	return data;
 }
 

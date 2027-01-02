@@ -51,7 +51,7 @@ AROS_UFH3(LONG, ScanDisplay, AROS_UFHA(struct Hook *, h, A0), AROS_UFHA(char **,
     return 0;
     AROS_USERFUNC_EXIT
 }
-static struct Hook scanhook = { { NULL, NULL }, (APTR)ScanDisplay };
+static struct Hook scanhook = { .h_Entry = (APTR)ScanDisplay };
 
 /* The connect/pair calls block until the device answers (or times out) and
  * pairing waits on the user, so they must not run on the GUI task. A small

@@ -26,6 +26,7 @@
  *          Jerome Glisse
  */
 
+#include <inttypes.h>
 #include <linux/aperture.h>
 #include <linux/power_supply.h>
 #include <linux/kthread.h>
@@ -225,7 +226,7 @@ static ssize_t amdgpu_device_get_pcie_replay_count(struct device *dev,
 	struct amdgpu_device *adev = drm_to_adev(ddev);
 	uint64_t cnt = amdgpu_asic_get_pcie_replay_count(adev);
 
-	return sysfs_emit(buf, "%llu\n", cnt);
+	return sysfs_emit(buf, "%" PRIu64 "\n", cnt);
 }
 
 static DEVICE_ATTR(pcie_replay_count, 0444,
@@ -581,7 +582,7 @@ void amdgpu_device_mm_access(struct amdgpu_device *adev, loff_t pos,
 	BUG_ON(!IS_ALIGNED(pos, 4) || !IS_ALIGNED(size, 4));
 
 	spin_lock_irqsave(&adev->mmio_idx_lock, flags);
-	for (last = pos + size; pos < last; pos += 4) {
+	for (last = pos + size; (unsigned long)pos < last; pos += 4) {
 		tmp = pos >> 31;
 
 		WREG32_NO_KIQ(mmMM_INDEX, ((uint32_t)pos) | 0x80000000);
@@ -622,7 +623,7 @@ size_t amdgpu_device_aper_access(struct amdgpu_device *adev, loff_t pos,
 		return 0;
 
 	last = min(pos + size, adev->gmc.visible_vram_size);
-	if (last > pos) {
+	if (last > (unsigned long)pos) {
 		addr = adev->mman.aper_base_kaddr + pos;
 		count = last - pos;
 
@@ -763,6 +764,7 @@ uint8_t amdgpu_mm_rreg8(struct amdgpu_device *adev, uint32_t offset)
 	if (offset < adev->rmmio_size)
 		return (readb(adev->rmmio + offset));
 	BUG();
+	return 0;
 }
 
 
@@ -1290,7 +1292,7 @@ static uint32_t amdgpu_invalid_rreg(struct amdgpu_device *adev, uint32_t reg)
 
 static uint32_t amdgpu_invalid_rreg_ext(struct amdgpu_device *adev, uint64_t reg)
 {
-	dev_err(adev->dev, "Invalid callback to read register 0x%llX\n", reg);
+	dev_err(adev->dev, "Invalid callback to read register 0x%" PRIX64 "\n", reg);
 	BUG();
 	return 0;
 }
@@ -1316,7 +1318,7 @@ static void amdgpu_invalid_wreg(struct amdgpu_device *adev, uint32_t reg, uint32
 static void amdgpu_invalid_wreg_ext(struct amdgpu_device *adev, uint64_t reg, uint32_t v)
 {
 	dev_err(adev->dev,
-		"Invalid callback to write register 0x%llX with 0x%08X\n", reg,
+		"Invalid callback to write register 0x%" PRIX64 " with 0x%08X\n", reg,
 		v);
 	BUG();
 }
@@ -1341,7 +1343,7 @@ static uint64_t amdgpu_invalid_rreg64(struct amdgpu_device *adev, uint32_t reg)
 
 static uint64_t amdgpu_invalid_rreg64_ext(struct amdgpu_device *adev, uint64_t reg)
 {
-	dev_err(adev->dev, "Invalid callback to read register 0x%llX\n", reg);
+	dev_err(adev->dev, "Invalid callback to read register 0x%" PRIX64 "\n", reg);
 	BUG();
 	return 0;
 }
@@ -1359,7 +1361,7 @@ static uint64_t amdgpu_invalid_rreg64_ext(struct amdgpu_device *adev, uint64_t r
 static void amdgpu_invalid_wreg64(struct amdgpu_device *adev, uint32_t reg, uint64_t v)
 {
 	dev_err(adev->dev,
-		"Invalid callback to write 64 bit register 0x%04X with 0x%08llX\n",
+		"Invalid callback to write 64 bit register 0x%04X with 0x%08" PRIX64 "\n",
 		reg, v);
 	BUG();
 }
@@ -1367,7 +1369,7 @@ static void amdgpu_invalid_wreg64(struct amdgpu_device *adev, uint32_t reg, uint
 static void amdgpu_invalid_wreg64_ext(struct amdgpu_device *adev, uint64_t reg, uint64_t v)
 {
 	dev_err(adev->dev,
-		"Invalid callback to write 64 bit register 0x%llX with 0x%08llX\n",
+		"Invalid callback to write 64 bit register 0x%" PRIX64 " with 0x%08" PRIX64 "\n",
 		reg, v);
 	BUG();
 }
@@ -1507,7 +1509,7 @@ void amdgpu_device_program_register_sequence(struct amdgpu_device *adev,
 					     const u32 array_size)
 {
 	u32 tmp, reg, and_mask, or_mask;
-	int i;
+	unsigned int i;
 
 	if (array_size % 3)
 		return;
@@ -2491,7 +2493,7 @@ static const char *ip_block_name(struct amdgpu_device *adev, enum amd_ip_block_t
 {
 	int idx = (int)type;
 
-	return idx < ARRAY_SIZE(ip_block_names) ? ip_block_names[idx] : "unknown";
+	return (unsigned long)idx < ARRAY_SIZE(ip_block_names) ? ip_block_names[idx] : "unknown";
 }
 
 /**
@@ -3472,7 +3474,7 @@ static int amdgpu_device_enable_mgpu_fan_boost(void)
 	if (mgpu_info.num_dgpu < 2)
 		goto out;
 
-	for (i = 0; i < mgpu_info.num_dgpu; i++) {
+	for (i = 0; (unsigned int)i < mgpu_info.num_dgpu; i++) {
 		gpu_ins = &(mgpu_info.gpu_ins[i]);
 		adev = gpu_ins->adev;
 		if (!(adev->flags & AMD_IS_APU || amdgpu_sriov_multi_vf_mode(adev)) &&
@@ -3565,7 +3567,7 @@ static int amdgpu_device_ip_late_init(struct amdgpu_device *adev)
 		 * different hives. But that should be OK.
 		 */
 		if (mgpu_info.num_dgpu == adev->gmc.xgmi.num_physical_nodes) {
-			for (i = 0; i < mgpu_info.num_gpu; i++) {
+			for (i = 0; (unsigned int)i < mgpu_info.num_gpu; i++) {
 				gpu_instance = &(mgpu_info.gpu_ins[i]);
 				if (gpu_instance->adev->flags & AMD_IS_APU)
 					continue;
@@ -3953,7 +3955,7 @@ static int amdgpu_device_ip_reinit_early_sriov(struct amdgpu_device *adev)
 	};
 
 	for (i = 0; i < adev->num_ip_blocks; i++) {
-		int j;
+		size_t j;
 		struct amdgpu_ip_block *block;
 
 		block = &adev->ip_blocks[i];
@@ -3995,7 +3997,7 @@ static int amdgpu_device_ip_reinit_late_sriov(struct amdgpu_device *adev)
 		AMD_IP_BLOCK_TYPE_JPEG
 	};
 
-	for (i = 0; i < ARRAY_SIZE(ip_order); i++) {
+	for (i = 0; (unsigned long)i < ARRAY_SIZE(ip_order); i++) {
 		block = amdgpu_device_ip_get_ip_block(adev, ip_order[i]);
 
 		if (!block)
@@ -5776,7 +5778,7 @@ int amdgpu_device_mode1_reset(struct amdgpu_device *adev)
 		goto mode1_reset_failed;
 
 	/* wait for asic to come out of reset */
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		u32 memsize = adev->nbio.funcs->get_memsize(adev);
 
 		if (memsize != 0xffffffff)
@@ -5784,7 +5786,7 @@ int amdgpu_device_mode1_reset(struct amdgpu_device *adev)
 		udelay(1);
 	}
 
-	if (i >= adev->usec_timeout) {
+	if (i >= (unsigned int)adev->usec_timeout) {
 		ret = -ETIMEDOUT;
 		goto mode1_reset_failed;
 	}
@@ -7710,7 +7712,7 @@ void amdgpu_device_set_uid(struct amdgpu_uid *uid_info,
 	if (uid_info->uid[type][inst] != 0) {
 		dev_warn_once(
 			uid_info->adev->dev,
-			"Overwriting existing UID %llu for type %d instance %d\n",
+			"Overwriting existing UID %" PRIu64 " for type %d instance %d\n",
 			uid_info->uid[type][inst], type, inst);
 	}
 

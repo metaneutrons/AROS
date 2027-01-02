@@ -22,6 +22,7 @@
  *
  */
 
+#include <inttypes.h>
 #include <drm/drm_auth.h>
 #include <drm/drm_exec.h>
 #include <linux/pm_runtime.h>
@@ -189,7 +190,7 @@ amdgpu_userq_wait_for_last_fence(struct amdgpu_userq_mgr *uq_mgr,
 	if (f && !dma_fence_is_signaled(f)) {
 		ret = dma_fence_wait_timeout(f, true, msecs_to_jiffies(100));
 		if (ret <= 0)
-			drm_file_err(uq_mgr->file, "Timed out waiting for fence=%llu:%llu\n",
+			drm_file_err(uq_mgr->file, "Timed out waiting for fence=%" PRIu64 ":%" PRIu64 "\n",
 				     f->context, f->seqno);
 	}
 }
@@ -368,7 +369,7 @@ amdgpu_userq_get_doorbell_index(struct amdgpu_userq_mgr *uq_mgr,
 	index = amdgpu_doorbell_index_on_bar(uq_mgr->adev, db_obj->obj,
 					     db_info->doorbell_offset, db_size);
 	drm_dbg_driver(adev_to_drm(uq_mgr->adev),
-		       "[Usermode queues] doorbell index=%lld\n", index);
+		       "[Usermode queues] doorbell index=%" PRIu64 "\n", index);
 	amdgpu_bo_unreserve(db_obj->obj);
 	return index;
 
@@ -766,7 +767,7 @@ amdgpu_userq_restore_all(struct amdgpu_userq_mgr *uq_mgr)
 
 static int amdgpu_userq_validate_vm(void *param, struct amdgpu_bo *bo)
 {
-	struct ttm_operation_ctx ctx = { false, false };
+	struct ttm_operation_ctx ctx = { 0 };
 
 	amdgpu_bo_placement_from_domain(bo, bo->allowed_domains);
 	return ttm_bo_validate(&bo->tbo, &bo->placement, &ctx);
@@ -777,7 +778,7 @@ static int
 amdgpu_userq_bo_validate(struct amdgpu_device *adev, struct drm_exec *exec,
 			 struct amdgpu_vm *vm)
 {
-	struct ttm_operation_ctx ctx = { false, false };
+	struct ttm_operation_ctx ctx = { 0 };
 	struct amdgpu_bo_va *bo_va;
 	struct amdgpu_bo *bo;
 	int ret;
@@ -932,7 +933,7 @@ amdgpu_userq_wait_for_signal(struct amdgpu_userq_mgr *uq_mgr)
 			continue;
 		ret = dma_fence_wait_timeout(f, true, msecs_to_jiffies(100));
 		if (ret <= 0) {
-			drm_file_err(uq_mgr->file, "Timed out waiting for fence=%llu:%llu\n",
+			drm_file_err(uq_mgr->file, "Timed out waiting for fence=%" PRIu64 ":%" PRIu64 "\n",
 				     f->context, f->seqno);
 			return -ETIMEDOUT;
 		}
@@ -995,7 +996,7 @@ void amdgpu_userq_mgr_fini(struct amdgpu_userq_mgr *userq_mgr)
 	struct amdgpu_device *adev = userq_mgr->adev;
 	struct amdgpu_usermode_queue *queue;
 	struct amdgpu_userq_mgr *uqm, *tmp;
-	uint32_t queue_id;
+	int queue_id;
 
 	cancel_delayed_work_sync(&userq_mgr->resume_work);
 

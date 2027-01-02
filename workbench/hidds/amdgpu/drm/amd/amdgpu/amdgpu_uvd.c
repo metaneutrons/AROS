@@ -28,6 +28,7 @@
  *    Christian König <deathsimple@vodafone.de>
  */
 
+#include <inttypes.h>
 #include <linux/firmware.h>
 #include <linux/module.h>
 
@@ -141,7 +142,7 @@ static int amdgpu_uvd_create_msg_bo_helper(struct amdgpu_device *adev,
 					   uint32_t size,
 					   struct amdgpu_bo **bo_ptr)
 {
-	struct ttm_operation_ctx ctx = { true, false };
+	struct ttm_operation_ctx ctx = { .interruptible = true, .no_wait_gpu = false };
 	struct amdgpu_bo *bo = NULL;
 	void *addr;
 	int r;
@@ -343,7 +344,7 @@ int amdgpu_uvd_sw_init(struct amdgpu_device *adev)
 		}
 	}
 
-	for (i = 0; i < adev->uvd.max_handles; ++i) {
+	for (i = 0; (unsigned int)i < adev->uvd.max_handles; ++i) {
 		atomic_set(&adev->uvd.handles[i], 0);
 		adev->uvd.filp[i] = NULL;
 	}
@@ -434,11 +435,11 @@ int amdgpu_uvd_prepare_suspend(struct amdgpu_device *adev)
 
 	/* only valid for physical mode */
 	if (adev->asic_type < CHIP_POLARIS10) {
-		for (i = 0; i < adev->uvd.max_handles; ++i)
+		for (i = 0; (unsigned int)i < adev->uvd.max_handles; ++i)
 			if (atomic_read(&adev->uvd.handles[i]))
 				break;
 
-		if (i == adev->uvd.max_handles)
+		if ((unsigned int)i == adev->uvd.max_handles)
 			return 0;
 	}
 
@@ -527,7 +528,7 @@ void amdgpu_uvd_free_handles(struct amdgpu_device *adev, struct drm_file *filp)
 	struct amdgpu_ring *ring = &adev->uvd.inst[0].ring;
 	int i, r;
 
-	for (i = 0; i < adev->uvd.max_handles; ++i) {
+	for (i = 0; (unsigned int)i < adev->uvd.max_handles; ++i) {
 		uint32_t handle = atomic_read(&adev->uvd.handles[i]);
 
 		if (handle != 0 && adev->uvd.filp[i] == filp) {
@@ -569,7 +570,7 @@ static void amdgpu_uvd_force_into_vcpu_segment(struct amdgpu_bo *bo)
 
 static void amdgpu_uvd_force_into_uvd_segment(struct amdgpu_bo *abo)
 {
-	int i;
+	unsigned int i;
 
 	for (i = 0; i < abo->placement.num_placement; ++i) {
 		abo->placements[i].fpfn = 0 >> PAGE_SHIFT;
@@ -601,7 +602,7 @@ static u64 amdgpu_uvd_get_addr_from_ctx(struct amdgpu_uvd_cs_ctx *ctx)
  */
 static int amdgpu_uvd_cs_pass1(struct amdgpu_uvd_cs_ctx *ctx)
 {
-	struct ttm_operation_ctx tctx = { false, false };
+	struct ttm_operation_ctx tctx = { 0 };
 	struct amdgpu_bo_va_mapping *mapping;
 	struct amdgpu_bo *bo;
 	uint32_t cmd;
@@ -610,7 +611,7 @@ static int amdgpu_uvd_cs_pass1(struct amdgpu_uvd_cs_ctx *ctx)
 
 	r = amdgpu_cs_find_mapping(ctx->parser, addr, &bo, &mapping);
 	if (r) {
-		DRM_ERROR("Can't find BO for addr 0x%08llx\n", addr);
+		DRM_ERROR("Can't find BO for addr 0x%08" PRIx64 "\n", addr);
 		return r;
 	}
 
@@ -845,7 +846,8 @@ static int amdgpu_uvd_cs_msg(struct amdgpu_uvd_cs_ctx *ctx,
 			     struct amdgpu_bo *bo, unsigned int offset)
 {
 	struct amdgpu_device *adev = ctx->parser->adev;
-	int32_t *msg, msg_type, handle;
+	uint32_t *msg;
+	int32_t msg_type, handle;
 	void *ptr;
 	long r;
 	int i;
@@ -878,7 +880,7 @@ static int amdgpu_uvd_cs_msg(struct amdgpu_uvd_cs_ctx *ctx,
 		amdgpu_bo_kunmap(bo);
 
 		/* try to alloc a new handle */
-		for (i = 0; i < adev->uvd.max_handles; ++i) {
+		for (i = 0; (unsigned int)i < adev->uvd.max_handles; ++i) {
 			if (atomic_read(&adev->uvd.handles[i]) == handle) {
 				DRM_ERROR(")Handle 0x%x already in use!\n",
 					  handle);
@@ -902,7 +904,7 @@ static int amdgpu_uvd_cs_msg(struct amdgpu_uvd_cs_ctx *ctx,
 			return r;
 
 		/* validate the handle */
-		for (i = 0; i < adev->uvd.max_handles; ++i) {
+		for (i = 0; (unsigned int)i < adev->uvd.max_handles; ++i) {
 			if (atomic_read(&adev->uvd.handles[i]) == handle) {
 				if (adev->uvd.filp[i] != ctx->parser->filp) {
 					DRM_ERROR("UVD handle collision detected!\n");
@@ -917,7 +919,7 @@ static int amdgpu_uvd_cs_msg(struct amdgpu_uvd_cs_ctx *ctx,
 
 	case 2:
 		/* it's a destroy msg, free the handle */
-		for (i = 0; i < adev->uvd.max_handles; ++i)
+		for (i = 0; (unsigned int)i < adev->uvd.max_handles; ++i)
 			atomic_cmpxchg(&adev->uvd.handles[i], handle, 0);
 		amdgpu_bo_kunmap(bo);
 		return 0;
@@ -948,7 +950,7 @@ static int amdgpu_uvd_cs_pass2(struct amdgpu_uvd_cs_ctx *ctx)
 
 	r = amdgpu_cs_find_mapping(ctx->parser, addr, &bo, &mapping);
 	if (r) {
-		DRM_ERROR("Can't find BO for addr 0x%08llx\n", addr);
+		DRM_ERROR("Can't find BO for addr 0x%08" PRIx64 "\n", addr);
 		return r;
 	}
 
@@ -986,14 +988,14 @@ static int amdgpu_uvd_cs_pass2(struct amdgpu_uvd_cs_ctx *ctx)
 
 	if (!ctx->parser->adev->uvd.address_64_bit) {
 		if ((start >> 28) != ((end - 1) >> 28)) {
-			DRM_ERROR("reloc %llx-%llx crossing 256MB boundary!\n",
+			DRM_ERROR("reloc %" PRIx64 "-%" PRIx64 " crossing 256MB boundary!\n",
 				  start, end);
 			return -EINVAL;
 		}
 
 		if ((cmd == 0 || cmd == 0x3) &&
 		    (start >> 28) != (ctx->parser->adev->uvd.inst->gpu_addr >> 28)) {
-			DRM_ERROR("msg/fb buffer %llx-%llx out of 256MB segment!\n",
+			DRM_ERROR("msg/fb buffer %" PRIx64 "-%" PRIx64 " out of 256MB segment!\n",
 				  start, end);
 			return -EINVAL;
 		}
@@ -1026,7 +1028,7 @@ static int amdgpu_uvd_cs_reg(struct amdgpu_uvd_cs_ctx *ctx,
 	int i, r;
 
 	ctx->idx++;
-	for (i = 0; i <= ctx->count; ++i) {
+	for (i = 0; (unsigned int)i <= ctx->count; ++i) {
 		unsigned int reg = ctx->reg + i;
 
 		if (ctx->idx >= ctx->ib->length_dw) {

@@ -6,6 +6,10 @@
 #define DEBUG 0
 
 #include <proto/exec.h>
+#include <aros/text.h>
+
+static UBYTE textSelectFile[] = "Select File";
+
 #include <proto/intuition.h>
 #include <proto/utility.h>
 #include <proto/graphics.h>
@@ -97,7 +101,7 @@ IPTR GetFile__OM_NEW(Class *cl, Object *o, struct opSet *msg)
         memset(data, 0, sizeof(struct GetFileData));
 
         /* Default title text */
-        data->gfd_TitleText = "Select File";
+        data->gfd_TitleText = textSelectFile;
 
         getfile_set(cl, (Object *)retval, msg);
     }
@@ -212,7 +216,7 @@ IPTR GetFile__GM_RENDER(Class *cl, Object *o, struct gpRender *msg)
     disptext = data->gfd_FullFile ? data->gfd_FullFile : data->gfd_File;
     if (disptext)
     {
-        WORD len = strlen(disptext);
+        WORD len = strlen(AROS_CSTR(disptext));
         WORD maxchars;
 
         SetAPen(rp, textpen);

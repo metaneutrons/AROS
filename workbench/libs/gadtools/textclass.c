@@ -6,6 +6,10 @@
  
 
 #include <proto/exec.h>
+#include <aros/text.h>
+
+static UBYTE textLd[] = "%ld";
+
 #include <exec/libraries.h>
 #include <exec/memory.h>
 #include <proto/dos.h>
@@ -199,7 +203,7 @@ IPTR GTText__OM_NEW(Class * cl, Object * o, struct opSet *msg)
         struct TextAttr *tattr, def_tattr;
         
         /* Set some defaults */
-        data->format    = "%ld";
+        data->format    = textLd;
         data->flags     = 0;
         data->frontpen  = TEXTPEN;
         data->backpen   = BACKGROUNDPEN;
@@ -215,7 +219,7 @@ IPTR GTText__OM_NEW(Class * cl, Object * o, struct opSet *msg)
         /* We will *ALWAYS* have a valid DrawInfo struct */
         data->dri = (struct DrawInfo *)GetTagData(GA_DrawInfo, (IPTR) NULL, msg->ops_AttrList);
 
-        def_tattr.ta_Name  = data->dri->dri_Font->tf_Message.mn_Node.ln_Name;
+        def_tattr.ta_Name  = AROS_STRPTR_BUFFER(data->dri->dri_Font->tf_Message.mn_Node.ln_Name);
         def_tattr.ta_YSize = data->dri->dri_Font->tf_YSize;
         def_tattr.ta_Style = 0;
         def_tattr.ta_Flags = 0;
@@ -237,12 +241,12 @@ IPTR GTText__OM_NEW(Class * cl, Object * o, struct opSet *msg)
             {
                 D(bug("Text: %s\n", text));
                 /* Allocate copy buffer for the text */
-                data->toprint = (IPTR)AllocVec(strlen(text) + 1, MEMF_ANY);
+                data->toprint = (IPTR)AllocVec(strlen(AROS_CSTR(text)) + 1, MEMF_ANY);
                 if (data->toprint)
                 {
                     data->flags |= TEXTF_COPYTEXT;
                     D(bug("Copying text\n"));
-                    strcpy((STRPTR)data->toprint, text);
+                    strcpy(AROS_CHAR_BUFFER((STRPTR)data->toprint), AROS_CSTR(text));
                 }
                 else
                 {
@@ -345,7 +349,7 @@ IPTR GTText__GM_RENDER(Class *cl, struct Gadget *g, struct gpRender *msg)
         str = textbuf;
         if (data->gadgetkind == TEXT_KIND)
         {
-            strncpy(str, (char *)data->toprint, sizeof(textbuf));
+            strncpy(AROS_CHAR_BUFFER(str), (char *)data->toprint, sizeof(textbuf));
             textbuf[sizeof(textbuf) - 1] = '\0';
         }
         else /* NUMERIC_KIND or label of SLIDER_KIND */
@@ -355,7 +359,7 @@ IPTR GTText__GM_RENDER(Class *cl, struct Gadget *g, struct gpRender *msg)
         }
 
         D(bug("Text formatted into: %s\n", textbuf));
-        numchars = strlen(textbuf);
+        numchars = strlen(AROS_CSTR(textbuf));
 
         if (data->flags & TEXTF_BORDER)
         {

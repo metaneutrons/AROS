@@ -5,6 +5,10 @@
 /*********************************************************************************************/
 
 #include "global.h"
+#include <aros/text.h>
+
+static UBYTE textSystemPrefsTimeCatalog[] = "System/Prefs/Time.catalog";
+
 #include "version.h"
 #include "catalogs/catalog_version.h"
 
@@ -43,7 +47,7 @@ static struct Hook              buttonlayouthook;
 #endif
 static struct RDArgs            *myargs;
 static Object                   *activetimestrobj = NULL;
-static IPTR                     args[NUM_ARGS];
+static SIPTR                     args[NUM_ARGS];
 
 static CONST_STRPTR monthlabels[] =
 {
@@ -439,19 +443,19 @@ static struct Screen *MakeGUI(void)
         
 #if DO_SPECIAL_BUTTON_LAYOUT
     buttonlayouthook.h_Entry = HookEntry;
-    buttonlayouthook.h_SubEntry = (HOOKFUNC)ButtonLayoutFunc;
+    buttonlayouthook.h_SubEntry = ButtonLayoutFunc;
 #endif
     yearhook.h_Entry = HookEntry;
-    yearhook.h_SubEntry = (HOOKFUNC)YearFunc;
+    yearhook.h_SubEntry = YearFunc;
     
     clockhook.h_Entry = HookEntry;
-    clockhook.h_SubEntry = (HOOKFUNC)ClockFunc;
+    clockhook.h_SubEntry = ClockFunc;
     
     activehook.h_Entry = HookEntry;
-    activehook.h_SubEntry = (HOOKFUNC)ActiveFunc;
+    activehook.h_SubEntry = ActiveFunc;
 
     restorehook.h_Entry = HookEntry;
-    restorehook.h_SubEntry = (HOOKFUNC)RestoreFunc;
+    restorehook.h_SubEntry = RestoreFunc;
     
     if (LocaleBase)
     {
@@ -679,7 +683,7 @@ static void HandleAll(struct Screen *pScreen)
     {
         returnid = (LONG) DoMethod(app, MUIM_Application_NewInput, (IPTR) &sigs);
 
-        if ((returnid == MUIV_Application_ReturnID_Quit) ||
+        if (((unsigned int)returnid == MUIV_Application_ReturnID_Quit) ||
             (returnid == RETURNID_SAVE) || (returnid == RETURNID_USE)) break;
         
         if (sigs)
@@ -740,7 +744,7 @@ static void HandleAll(struct Screen *pScreen)
 
 int main(int argc, char **argv)
 {
-    InitLocale("System/Prefs/Time.catalog", CATALOG_VERSION);
+    InitLocale(textSystemPrefsTimeCatalog, CATALOG_VERSION);
     InitMenus();
     OpenTimerDev();
     OpenBattClockRes();

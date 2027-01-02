@@ -117,7 +117,7 @@ static void dcn201_update_clocks(struct clk_mgr *clk_mgr_base,
 		clk_mgr_base->clks.phyclk_khz = new_clocks->phyclk_khz;
 
 	if (dc->debug.force_min_dcfclk_mhz > 0)
-		new_clocks->dcfclk_khz = (new_clocks->dcfclk_khz > (dc->debug.force_min_dcfclk_mhz * 1000)) ?
+		new_clocks->dcfclk_khz = ((unsigned int)new_clocks->dcfclk_khz > (dc->debug.force_min_dcfclk_mhz * 1000)) ?
 		new_clocks->dcfclk_khz : (dc->debug.force_min_dcfclk_mhz * 1000);
 
 	if (should_set_clock(safe_to_lower, new_clocks->dcfclk_khz, clk_mgr_base->clks.dcfclk_khz))

@@ -129,10 +129,10 @@ gm20b_gr = {
 	.grctx = &gm20b_grctx,
 	.zbc = &gf100_gr_zbc,
 	.sclass = {
-		{ -1, -1, FERMI_TWOD_A },
-		{ -1, -1, KEPLER_INLINE_TO_MEMORY_B },
-		{ -1, -1, MAXWELL_B, &gf100_fermi },
-		{ -1, -1, MAXWELL_COMPUTE_B },
+		{ -1, -1, FERMI_TWOD_A, .func = NULL },
+		{ -1, -1, KEPLER_INLINE_TO_MEMORY_B, .func = NULL },
+		{ -1, -1, MAXWELL_B, &gf100_fermi, .ctor = NULL },
+		{ -1, -1, MAXWELL_COMPUTE_B, .func = NULL },
 		{}
 	}
 };
@@ -176,8 +176,8 @@ MODULE_FIRMWARE("nvidia/gm20b/gr/sw_method_init.bin");
 
 static const struct gf100_gr_fwif
 gm20b_gr_fwif[] = {
-	{  0, gm20b_gr_load, &gm20b_gr, &gm20b_gr_fecs_acr },
-	{ -1, gm200_gr_nofw },
+	{  0, gm20b_gr_load, &gm20b_gr, &gm20b_gr_fecs_acr, .gpccs = NULL },
+	{ -1, gm200_gr_nofw, .func = NULL },
 	{}
 };
 

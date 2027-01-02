@@ -67,7 +67,7 @@ nv04_clk_pll_prog(struct nvkm_clk *clk, u32 reg1, struct nvkm_pll_vals *pv)
 static const struct nvkm_clk_func
 nv04_clk = {
 	.domains = {
-		{ nv_clk_src_max }
+		{ nv_clk_src_max, .bios = 0 }
 	}
 };
 

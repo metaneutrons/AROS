@@ -28,6 +28,7 @@
  *    Jerome Glisse <glisse@freedesktop.org>
  *    Dave Airlie
  */
+#include <inttypes.h>
 #include <linux/seq_file.h>
 #include <linux/atomic.h>
 #include <linux/wait.h>
@@ -241,7 +242,7 @@ bool amdgpu_fence_process(struct amdgpu_ring *ring)
 		last_seq = atomic_read(&ring->fence_drv.last_seq);
 		seq = amdgpu_fence_read(ring);
 
-	} while (atomic_cmpxchg(&drv->last_seq, last_seq, seq) != last_seq);
+	} while ((unsigned int)(atomic_cmpxchg(&drv->last_seq, last_seq, seq)) != last_seq);
 
 	if (timer_delete(&ring->fence_drv.fallback_timer) &&
 	    seq != ring->fence_drv.sync_seq)
@@ -461,7 +462,7 @@ int amdgpu_fence_driver_start_ring(struct amdgpu_ring *ring,
 	ring->fence_drv.irq_type = irq_type;
 	ring->fence_drv.initialized = true;
 
-	DRM_DEV_DEBUG(adev->dev, "fence driver on ring %s use gpu addr 0x%016llx\n",
+	DRM_DEV_DEBUG(adev->dev, "fence driver on ring %s use gpu addr 0x%016" PRIx64 "\n",
 		      ring->name, ring->fence_drv.gpu_addr);
 	return 0;
 }
@@ -680,7 +681,7 @@ void amdgpu_fence_driver_clear_job_fences(struct amdgpu_ring *ring)
 	int i;
 	struct dma_fence *old, **ptr;
 
-	for (i = 0; i <= ring->fence_drv.num_fences_mask; i++) {
+	for (i = 0; (unsigned int)i <= ring->fence_drv.num_fences_mask; i++) {
 		ptr = &ring->fence_drv.fences[i];
 		old = rcu_dereference_protected(*ptr, 1);
 		if (old && old->ops == &amdgpu_job_fence_ops) {

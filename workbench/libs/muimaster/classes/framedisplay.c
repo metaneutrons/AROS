@@ -1,9 +1,10 @@
 /*
-    Copyright  2002-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
 #define MUIMASTER_YES_INLINE_STDARG
 
+#include <aros/text.h>
 #include <stdio.h>
 
 #include <clib/alib_protos.h>
@@ -222,7 +223,6 @@ IPTR Framedisplay__MUIM_Draw(struct IClass *cl, Object *obj,
         return 0;
 
     struct dt_frame_image temp_frame;
-    struct MUI_FrameSpec_intern tempframe;
     struct dt_frame_image *frame_img =
         zune_frame_prepare_for_drawing(zframe, &data->fs_intern, &temp_frame);
 
@@ -316,7 +316,7 @@ BOOPSI_DISPATCHER(IPTR, Framedisplay_Dispatcher, cl, obj, msg)
 BOOPSI_DISPATCHER_END
 
 const struct __MUIBuiltinClass _MUI_Framedisplay_desc = {
-    MUIC_Framedisplay, MUIC_Area, sizeof(struct Framedisplay_DATA),
+    AROS_CONST_STRPTR(MUIC_Framedisplay), AROS_CONST_STRPTR(MUIC_Area), sizeof(struct Framedisplay_DATA),
     (void *)Framedisplay_Dispatcher
 };
 #endif /* ZUNE_BUILTIN_FRAMEDISPLAY */

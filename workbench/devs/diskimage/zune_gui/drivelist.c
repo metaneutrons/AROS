@@ -28,6 +28,7 @@
 #include <proto/utility.h>
 #endif
 #include "diskimagegui.h"
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <proto/intuition.h>
 #include <proto/muimaster.h>
@@ -58,9 +59,9 @@ struct DriveListData {
 };
 
 static CONST CONST_STRPTR image_name[DRIVE_ICO_MAX] = {
-	"Disk",
-	"CD",
-	"Crypt"
+	AROS_CONST_STRPTR("Disk"),
+	AROS_CONST_STRPTR("CD"),
+	AROS_CONST_STRPTR("Crypt")
 };
 
 static TEXT image_path[DRIVE_ICO_MAX][IMG_PATH_LEN];
@@ -130,7 +131,7 @@ static IPTR DriveList_Setup(Class *cl, Object *o, Msg msg) {
 		} else {
 			data->handle[i] = (IPTR)NULL;
 		}
-		SNPrintf(image_str[i], sizeof(image_str[i]), "\33O[%p]", data->handle[i]);
+		SNPrintf(image_str[i], sizeof(image_str[i]), AROS_CONST_STRPTR("\33O[%p]"), data->handle[i]);
 	}
 	return TRUE;
 }
@@ -189,7 +190,7 @@ HOOKPROTO(DriveList_DisplayFunc, IPTR, CONST_STRPTR *array, struct DriveEntry *e
 		array[DRIVE_COL_WP] = e->writeprotect ? image_str[DRIVE_ICO_WP] : (STRPTR)"";
 		array[DRIVE_COL_DISKIMAGE] = e->diskimage ? e->diskimage : GetString(&LocaleInfo, MSG_NO_DISK);
 	} else {
-		array[DRIVE_COL_ICON] = "";
+		array[DRIVE_COL_ICON] = AROS_CONST_STRPTR("");
 		array[DRIVE_COL_UNIT] = GetString(&LocaleInfo, MSG_UNIT_LBL);
 		array[DRIVE_COL_DEVICE] = GetString(&LocaleInfo, MSG_DEVICE_LBL);
 		array[DRIVE_COL_WP] = GetString(&LocaleInfo, MSG_WRITEPROTECT_LBL);

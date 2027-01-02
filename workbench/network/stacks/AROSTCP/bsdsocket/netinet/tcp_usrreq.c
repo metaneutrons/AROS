@@ -583,7 +583,7 @@ struct mbuf **mp;
         switch(optname) {
 
         case TCP_NODELAY:
-            if(m == NULL || m->m_len < sizeof(int))
+            if(m == NULL || m->m_len < (int)(sizeof(int)))
                 error = EINVAL;
             else if(*mtod(m, int *))
                 tp->t_flags |= TF_NODELAY;
@@ -595,14 +595,14 @@ struct mbuf **mp;
             /* as FreeBSD: not above the MSS in use, nor (with the
              * room for options) below tcp_minmss */
             if(m && (i = *mtod(m, int *)) > 0 && i <= tp->t_maxseg &&
-                    i + TCP_MAXOLEN >= TCP_MSS_FLOOR)
+                    i + TCP_MAXOLEN >= (unsigned long)TCP_MSS_FLOOR)
                 tp->t_maxseg = i;
             else
                 error = EINVAL;
             break;
 
         case TCP_NOOPT:
-            if(m == NULL || m->m_len < sizeof(int))
+            if(m == NULL || m->m_len < (int)(sizeof(int)))
                 error = EINVAL;
             else if(*mtod(m, int *))
                 tp->t_flags |= TF_NOOPT;
@@ -611,7 +611,7 @@ struct mbuf **mp;
             break;
 
         case TCP_NOPUSH:
-            if(m == NULL || m->m_len < sizeof(int))
+            if(m == NULL || m->m_len < (int)(sizeof(int)))
                 error = EINVAL;
             else if(*mtod(m, int *))
                 tp->t_flags |= TF_NOPUSH;
@@ -629,7 +629,7 @@ struct mbuf **mp;
         case TCP_KEEPINTVL:
         case TCP_KEEPINIT:
         case TCP_KEEPCNT:
-            if(m == NULL || m->m_len < sizeof(int) || (i = *mtod(m, int *)) < 0 ||
+            if(m == NULL || m->m_len < (int)(sizeof(int)) || (i = *mtod(m, int *)) < 0 ||
                     i > (optname == TCP_KEEPCNT ? 32767 : TCP_KEEP_MAXSECS)) {
                 error = EINVAL;
                 break;
@@ -657,7 +657,7 @@ struct mbuf **mp;
             break;
 
         case TCP_USER_TIMEOUT:      /* ms, RFC 5482; 0 is off */
-            if(m == NULL || m->m_len < sizeof(int) || *mtod(m, int *) < 0)
+            if(m == NULL || m->m_len < (int)(sizeof(int)) || *mtod(m, int *) < 0)
                 error = EINVAL;
             else
                 tp->t_uto_ms = (u_int)*mtod(m, int *);
@@ -986,7 +986,7 @@ static const struct netvar tcp_netvars[] = {
     { "tcpstat", &tcpstat, sizeof(tcpstat), NVT_STATS, PF_INET, IPPROTO_TCP, TCPCTL_STATS },
     /* the list of TCP's PCBs, which netstat walks: a block read from
      * outside, as the statistics are */
-    { "tcb",     &tcb,     sizeof(tcb),     NVT_STATS },
+    { "tcb",     &tcb,     sizeof(tcb),     NVT_STATS, .nv_family = 0 },
     /* (the two buffer sizes are u_long; what is read and set is an int's
      * worth of them, as it always was) */
     TCPVAR("tcp_sendspace",          tcp_sendspace,          TCPCTL_SENDSPACE),

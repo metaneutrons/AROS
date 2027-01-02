@@ -49,7 +49,7 @@ struct enumeration *find_enumeration (const char *name, int length)
 	struct enumeration *e;
 
 	for (e = enumerations; e; e = e -> next)
-		if (strlen (e -> name) == length &&
+		if (strlen (e -> name) == (unsigned long)length &&
 		    !memcmp (e -> name, name, (unsigned)length))
 			return e;
 	return (struct enumeration *)0;
@@ -397,7 +397,7 @@ parse_ip6_addr(struct parse *cfile, struct iaddr *addr) {
 
 			next_raw_token(&val, NULL, cfile);
 			val_len = strlen(val);
-			if ((v6_len + val_len) >= sizeof(v6)) {
+			if ((v6_len + val_len) >= (int)(sizeof(v6))) {
 				parse_warn(cfile, "Invalid IPv6 address.");
 				skip_to_semi(cfile);
 				return 0;
@@ -515,7 +515,7 @@ parse_ip_addr_with_subnet(cfile, match)
 			prefixlen = atoi(val);
 
 			if (prefixlen < 0 ||
-			    prefixlen > (match->addr.len * 8)) {
+			    (unsigned int)prefixlen > (match->addr.len * 8)) {
 				parse_warn(cfile, "subnet prefix is out of "
 						  "range [0..%d].",
 						  match->addr.len * 8);
@@ -535,7 +535,7 @@ parse_ip_addr_with_subnet(cfile, match)
 		memset(match->mask.iabuf, 0xff, fflen);
 
 		/* set zeroes */
-		if (fflen < match->mask.len) {
+		if ((unsigned int)fflen < match->mask.len) {
 			match->mask.iabuf[fflen] =
 			    "\x00\x80\xc0\xe0\xf0\xf8\xfc\xfe"[prefixlen % 8];
 
@@ -552,7 +552,7 @@ parse_ip_addr_with_subnet(cfile, match)
 					warnmask = 1;
 					match->addr.iabuf[fflen] = newval;
 				}
-			} while (++fflen < match->mask.len);
+			} while ((unsigned int)(++fflen) < match->mask.len);
 
 			if (warnmask) {
 				log_error("Warning: Extraneous bits removed "
@@ -723,7 +723,7 @@ unsigned char *parse_numeric_aggregate (cfile, buf,
 	do {
 		if (count) {
 			token = peek_token (&val, (unsigned *)0, cfile);
-			if (token != separator) {
+			if (token != (unsigned int)separator) {
 				if (!*max)
 					break;
 				if (token != RBRACE && token != LBRACE)
@@ -863,7 +863,7 @@ void convert_num (cfile, buf, str, base, size)
 		max = (1 << (size - 1));
 	else
 		max = (1 << (size - 1)) + ((1 << (size - 1)) - 1);
-	if (val > max) {
+	if (val > (unsigned int)max) {
 		switch (base) {
 		      case 8:
 			parse_warn (cfile,
@@ -1761,7 +1761,7 @@ int parse_option_code_definition (cfile, option)
 
 	if (recordp) {
 		token = next_token (&val, (unsigned *)0, cfile);
-		if (arrayp > recordp) {
+		if (arrayp > (unsigned int)recordp) {
 			if (tokix == sizeof tokbuf) {
 				parse_warn (cfile,
 					    "too many types in record.");
@@ -1811,7 +1811,7 @@ int parse_option_code_definition (cfile, option)
 	}
 	memcpy(s, tokbuf, tokix);
 	if (arrayp) {
-		s[tokix++] = (arrayp > recordp) ? 'a' : 'A';
+		s[tokix++] = (arrayp > (unsigned int)recordp) ? 'a' : 'A';
 	}
 	s[tokix] = '\0';
 
@@ -5613,7 +5613,7 @@ int parse_warn (struct parse *cfile, const char *fmt, ...)
 
 	lix = 0;
 	for (i = 0;
-	     cfile -> token_line [i] && i < (cfile -> lexchar - 1); i++) {
+	     cfile -> lexchar > 0 && i + 1 < (unsigned)cfile -> lexchar && cfile -> token_line [i]; i++) {
 		if (lix < (sizeof lexbuf) - 1)
 			lexbuf [lix++] = ' ';
 		if (cfile -> token_line [i] == '\t') {

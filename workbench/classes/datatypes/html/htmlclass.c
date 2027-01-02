@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2004-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 2004-2026, The AROS Development Team. All rights reserved.
 
     Based on ascii.datatype
 */
@@ -7,6 +7,7 @@
 /**********************************************************************/
 
 #include <stdio.h>
+#include <aros/text.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -64,7 +65,7 @@ static int call_parser( struct HtmlData *data, STRPTR buffer, LONG bytes )
     if( !page )
         return FALSE;
     D(bug("parse_init done, page %p\n", page);)
-    ret = parse_do( page, buffer, bytes );
+    ret = parse_do( page, AROS_CHAR_BUFFER(buffer), bytes );
     if( !ret )
     {
         parse_free( page );
@@ -184,7 +185,7 @@ void * linelist_store( layout_struct *ldata, string textseg, u_short textlen,
     /* Allocate a new line segment from our memory pool */
     if( (line = AllocPooled(data->mempool, sizeof(struct Line))) )
     {
-        line->ln_Text = textseg;
+        line->ln_Text = AROS_STRPTR_BUFFER(textseg);
         line->ln_TextLen = textlen;
         line->ln_Data = (APTR)data->linenum++;
         line->ln_XOffset = xpos;

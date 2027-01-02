@@ -211,7 +211,7 @@ static void CloseLibs(void)
  * BOOKMARK, and BOOKMARK over CLIPBOARD. An explicit filename is not cleared
  * by this routine.
  */
-static void GetArguments(IPTR *args)
+static void GetArguments(SIPTR *args)
 {
     D(bug("[MultiView] %s()\n", __func__));
 
@@ -537,7 +537,7 @@ int main(int argc, char **argv)
 {
     struct WBStartup *WBenchMsg;
     struct WBArg *wbarg;
-    IPTR args[NUM_ARGS] = { 0 };
+    SIPTR args[NUM_ARGS] = { 0 };
     char filepath[256]; /* viewobj.filename may point to it */
     int rc;
 

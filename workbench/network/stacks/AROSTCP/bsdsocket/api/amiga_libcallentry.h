@@ -97,7 +97,7 @@ static inline LONG getSock(struct SocketBase *p, int fd, struct socket **sop)
 {
   register struct socket *so;
   
-  if ((unsigned)fd >= p->dTableSize || (so = p->dTable[(short)fd]) == NULL)
+  if ((unsigned)fd >= (unsigned int)p->dTableSize || (so = p->dTable[(short)fd]) == NULL)
     return (EBADF);
   *sop = so;
   return 0;

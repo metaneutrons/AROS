@@ -160,7 +160,7 @@ static void ramp_up_dispclk_with_dpp(
 
 
 	/* update request dpp clk division option */
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe_ctx = &dc->current_state->res_ctx.pipe_ctx[i];
 
 		if (!pipe_ctx->plane_state)

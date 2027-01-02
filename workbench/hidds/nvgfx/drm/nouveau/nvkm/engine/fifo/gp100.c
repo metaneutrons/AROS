@@ -54,25 +54,25 @@ gp100_runl = {
 
 static const struct nvkm_enum
 gp100_fifo_mmu_fault_engine[] = {
-	{ 0x01, "DISPLAY" },
-	{ 0x03, "IFB", NULL, NVKM_ENGINE_IFB },
-	{ 0x04, "BAR1", NULL, NVKM_SUBDEV_BAR },
-	{ 0x05, "BAR2", NULL, NVKM_SUBDEV_INSTMEM },
-	{ 0x06, "HOST0" },
-	{ 0x07, "HOST1" },
-	{ 0x08, "HOST2" },
-	{ 0x09, "HOST3" },
-	{ 0x0a, "HOST4" },
-	{ 0x0b, "HOST5" },
-	{ 0x0c, "HOST6" },
-	{ 0x0d, "HOST7" },
-	{ 0x0e, "HOST8" },
-	{ 0x0f, "HOST9" },
-	{ 0x10, "HOST10" },
-	{ 0x13, "PERF" },
-	{ 0x17, "PMU" },
-	{ 0x18, "PTP" },
-	{ 0x1f, "PHYSICAL" },
+	{ 0x01, "DISPLAY", .data = NULL },
+	{ 0x03, "IFB", NULL, NVKM_ENGINE_IFB, .inst = 0 },
+	{ 0x04, "BAR1", NULL, NVKM_SUBDEV_BAR, .inst = 0 },
+	{ 0x05, "BAR2", NULL, NVKM_SUBDEV_INSTMEM, .inst = 0 },
+	{ 0x06, "HOST0", .data = NULL },
+	{ 0x07, "HOST1", .data = NULL },
+	{ 0x08, "HOST2", .data = NULL },
+	{ 0x09, "HOST3", .data = NULL },
+	{ 0x0a, "HOST4", .data = NULL },
+	{ 0x0b, "HOST5", .data = NULL },
+	{ 0x0c, "HOST6", .data = NULL },
+	{ 0x0d, "HOST7", .data = NULL },
+	{ 0x0e, "HOST8", .data = NULL },
+	{ 0x0f, "HOST9", .data = NULL },
+	{ 0x10, "HOST10", .data = NULL },
+	{ 0x13, "PERF", .data = NULL },
+	{ 0x17, "PMU", .data = NULL },
+	{ 0x18, "PTP", .data = NULL },
+	{ 0x1f, "PHYSICAL", .data = NULL },
 	{}
 };
 
@@ -127,8 +127,8 @@ gp100_fifo = {
 	.runq = &gk208_runq,
 	.engn = &gk104_engn,
 	.engn_ce = &gk104_engn_ce,
-	.cgrp = {{ 0, 0, KEPLER_CHANNEL_GROUP_A  }, &gk110_cgrp, .force = true },
-	.chan = {{ 0, 0, PASCAL_CHANNEL_GPFIFO_A }, &gm107_chan },
+	.cgrp = {{ 0, 0, KEPLER_CHANNEL_GROUP_A, .func = NULL }, &gk110_cgrp, .force = true },
+	.chan = {{ 0, 0, PASCAL_CHANNEL_GPFIFO_A, .func = NULL }, &gm107_chan },
 };
 
 int

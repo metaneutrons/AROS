@@ -519,7 +519,7 @@ vmw_resource_check_buffer(struct ww_acquire_ctx *ticket,
 			  bool interruptible,
 			  struct ttm_validate_buffer *val_buf)
 {
-	struct ttm_operation_ctx ctx = { true, false };
+	struct ttm_operation_ctx ctx = { .interruptible = true, .no_wait_gpu = false };
 	struct list_head val_list;
 	bool guest_memory_dirty = false;
 	int ret;
@@ -965,7 +965,7 @@ void vmw_resource_evict_all(struct vmw_private *dev_priv)
  */
 int vmw_resource_pin(struct vmw_resource *res, bool interruptible)
 {
-	struct ttm_operation_ctx ctx = { interruptible, false };
+	struct ttm_operation_ctx ctx = { .interruptible = interruptible, .no_wait_gpu = false };
 	struct vmw_private *dev_priv = res->dev_priv;
 	int ret;
 

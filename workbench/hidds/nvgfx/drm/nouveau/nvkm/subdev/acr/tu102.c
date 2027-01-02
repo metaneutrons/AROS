@@ -110,7 +110,7 @@ MODULE_FIRMWARE("nvidia/tu117/acr/ucode_unload.bin");
 static const struct nvkm_acr_hsf_fwif
 tu102_acr_unload_fwif[] = {
 	{  0, gm200_acr_hsfw_ctor, &gp108_acr_hsfw_0, NVKM_ACR_HSF_PMU, 0, 0x00000000 },
-	{ -1, tu102_acr_hsfw_nofw },
+	{ -1, tu102_acr_hsfw_nofw, .func = NULL },
 	{}
 };
 
@@ -123,7 +123,7 @@ MODULE_FIRMWARE("nvidia/tu117/acr/ucode_asb.bin");
 static const struct nvkm_acr_hsf_fwif
 tu102_acr_asb_fwif[] = {
 	{  0, gm200_acr_hsfw_ctor, &gp108_acr_hsfw_0, NVKM_ACR_HSF_GSP, 0, 0x00000000 },
-	{ -1, tu102_acr_hsfw_nofw },
+	{ -1, tu102_acr_hsfw_nofw, .func = NULL },
 	{}
 };
 
@@ -145,7 +145,7 @@ MODULE_FIRMWARE("nvidia/tu117/acr/ucode_ahesasc.bin");
 static const struct nvkm_acr_hsf_fwif
 tu102_acr_ahesasc_fwif[] = {
 	{  0, gm200_acr_hsfw_ctor, &gp108_acr_load_0, NVKM_ACR_HSF_SEC2, 0, 0x00000000 },
-	{ -1, tu102_acr_hsfw_nofw },
+	{ -1, tu102_acr_hsfw_nofw, .func = NULL },
 	{}
 };
 

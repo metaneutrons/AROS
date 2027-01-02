@@ -1075,7 +1075,7 @@ nv04_gr_channel(struct nv04_gr *gr)
 	struct nv04_gr_chan *chan = NULL;
 	if (nvkm_rd32(device, NV04_PGRAPH_CTX_CONTROL) & 0x00010000) {
 		int chid = nvkm_rd32(device, NV04_PGRAPH_CTX_USER) >> 24;
-		if (chid < ARRAY_SIZE(gr->chan))
+		if ((size_t)chid < ARRAY_SIZE(gr->chan))
 			chan = gr->chan[chid];
 	}
 	return chan;
@@ -1087,7 +1087,7 @@ nv04_gr_load_context(struct nv04_gr_chan *chan, int chid)
 	struct nvkm_device *device = chan->gr->base.engine.subdev.device;
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(nv04_gr_ctx_regs); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(nv04_gr_ctx_regs); i++)
 		nvkm_wr32(device, nv04_gr_ctx_regs[i], chan->nv04[i]);
 
 	nvkm_wr32(device, NV04_PGRAPH_CTX_CONTROL, 0x10010100);
@@ -1102,7 +1102,7 @@ nv04_gr_unload_context(struct nv04_gr_chan *chan)
 	struct nvkm_device *device = chan->gr->base.engine.subdev.device;
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(nv04_gr_ctx_regs); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(nv04_gr_ctx_regs); i++)
 		chan->nv04[i] = nvkm_rd32(device, nv04_gr_ctx_regs[i]);
 
 	nvkm_wr32(device, NV04_PGRAPH_CTX_CONTROL, 0x10000000);
@@ -1136,7 +1136,7 @@ static u32 *ctx_reg(struct nv04_gr_chan *chan, u32 reg)
 {
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(nv04_gr_ctx_regs); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(nv04_gr_ctx_regs); i++) {
 		if (nv04_gr_ctx_regs[i] == reg)
 			return &chan->nv04[i];
 	}
@@ -1367,47 +1367,47 @@ nv04_gr = {
 	.intr = nv04_gr_intr,
 	.chan_new = nv04_gr_chan_new,
 	.sclass = {
-		{ -1, -1, 0x0012, &nv04_gr_object }, /* beta1 */
-		{ -1, -1, 0x0017, &nv04_gr_object }, /* chroma */
-		{ -1, -1, 0x0018, &nv04_gr_object }, /* pattern (nv01) */
-		{ -1, -1, 0x0019, &nv04_gr_object }, /* clip */
-		{ -1, -1, 0x001c, &nv04_gr_object }, /* line */
-		{ -1, -1, 0x001d, &nv04_gr_object }, /* tri */
-		{ -1, -1, 0x001e, &nv04_gr_object }, /* rect */
-		{ -1, -1, 0x001f, &nv04_gr_object },
-		{ -1, -1, 0x0021, &nv04_gr_object },
-		{ -1, -1, 0x0030, &nv04_gr_object }, /* null */
-		{ -1, -1, 0x0036, &nv04_gr_object },
-		{ -1, -1, 0x0037, &nv04_gr_object },
-		{ -1, -1, 0x0038, &nv04_gr_object }, /* dvd subpicture */
-		{ -1, -1, 0x0039, &nv04_gr_object }, /* m2mf */
-		{ -1, -1, 0x0042, &nv04_gr_object }, /* surf2d */
-		{ -1, -1, 0x0043, &nv04_gr_object }, /* rop */
-		{ -1, -1, 0x0044, &nv04_gr_object }, /* pattern */
-		{ -1, -1, 0x0048, &nv04_gr_object },
-		{ -1, -1, 0x004a, &nv04_gr_object },
-		{ -1, -1, 0x004b, &nv04_gr_object },
-		{ -1, -1, 0x0052, &nv04_gr_object }, /* swzsurf */
-		{ -1, -1, 0x0053, &nv04_gr_object },
-		{ -1, -1, 0x0054, &nv04_gr_object }, /* ttri */
-		{ -1, -1, 0x0055, &nv04_gr_object }, /* mtri */
-		{ -1, -1, 0x0057, &nv04_gr_object }, /* chroma */
-		{ -1, -1, 0x0058, &nv04_gr_object }, /* surf_dst */
-		{ -1, -1, 0x0059, &nv04_gr_object }, /* surf_src */
-		{ -1, -1, 0x005a, &nv04_gr_object }, /* surf_color */
-		{ -1, -1, 0x005b, &nv04_gr_object }, /* surf_zeta */
-		{ -1, -1, 0x005c, &nv04_gr_object }, /* line */
-		{ -1, -1, 0x005d, &nv04_gr_object }, /* tri */
-		{ -1, -1, 0x005e, &nv04_gr_object }, /* rect */
-		{ -1, -1, 0x005f, &nv04_gr_object },
-		{ -1, -1, 0x0060, &nv04_gr_object },
-		{ -1, -1, 0x0061, &nv04_gr_object },
-		{ -1, -1, 0x0064, &nv04_gr_object }, /* iifc (nv05) */
-		{ -1, -1, 0x0065, &nv04_gr_object }, /* ifc (nv05) */
-		{ -1, -1, 0x0066, &nv04_gr_object }, /* sifc (nv05) */
-		{ -1, -1, 0x0072, &nv04_gr_object }, /* beta4 */
-		{ -1, -1, 0x0076, &nv04_gr_object },
-		{ -1, -1, 0x0077, &nv04_gr_object },
+		{ -1, -1, 0x0012, &nv04_gr_object, .ctor = NULL }, /* beta1 */
+		{ -1, -1, 0x0017, &nv04_gr_object, .ctor = NULL }, /* chroma */
+		{ -1, -1, 0x0018, &nv04_gr_object, .ctor = NULL }, /* pattern (nv01) */
+		{ -1, -1, 0x0019, &nv04_gr_object, .ctor = NULL }, /* clip */
+		{ -1, -1, 0x001c, &nv04_gr_object, .ctor = NULL }, /* line */
+		{ -1, -1, 0x001d, &nv04_gr_object, .ctor = NULL }, /* tri */
+		{ -1, -1, 0x001e, &nv04_gr_object, .ctor = NULL }, /* rect */
+		{ -1, -1, 0x001f, &nv04_gr_object, .ctor = NULL },
+		{ -1, -1, 0x0021, &nv04_gr_object, .ctor = NULL },
+		{ -1, -1, 0x0030, &nv04_gr_object, .ctor = NULL }, /* null */
+		{ -1, -1, 0x0036, &nv04_gr_object, .ctor = NULL },
+		{ -1, -1, 0x0037, &nv04_gr_object, .ctor = NULL },
+		{ -1, -1, 0x0038, &nv04_gr_object, .ctor = NULL }, /* dvd subpicture */
+		{ -1, -1, 0x0039, &nv04_gr_object, .ctor = NULL }, /* m2mf */
+		{ -1, -1, 0x0042, &nv04_gr_object, .ctor = NULL }, /* surf2d */
+		{ -1, -1, 0x0043, &nv04_gr_object, .ctor = NULL }, /* rop */
+		{ -1, -1, 0x0044, &nv04_gr_object, .ctor = NULL }, /* pattern */
+		{ -1, -1, 0x0048, &nv04_gr_object, .ctor = NULL },
+		{ -1, -1, 0x004a, &nv04_gr_object, .ctor = NULL },
+		{ -1, -1, 0x004b, &nv04_gr_object, .ctor = NULL },
+		{ -1, -1, 0x0052, &nv04_gr_object, .ctor = NULL }, /* swzsurf */
+		{ -1, -1, 0x0053, &nv04_gr_object, .ctor = NULL },
+		{ -1, -1, 0x0054, &nv04_gr_object, .ctor = NULL }, /* ttri */
+		{ -1, -1, 0x0055, &nv04_gr_object, .ctor = NULL }, /* mtri */
+		{ -1, -1, 0x0057, &nv04_gr_object, .ctor = NULL }, /* chroma */
+		{ -1, -1, 0x0058, &nv04_gr_object, .ctor = NULL }, /* surf_dst */
+		{ -1, -1, 0x0059, &nv04_gr_object, .ctor = NULL }, /* surf_src */
+		{ -1, -1, 0x005a, &nv04_gr_object, .ctor = NULL }, /* surf_color */
+		{ -1, -1, 0x005b, &nv04_gr_object, .ctor = NULL }, /* surf_zeta */
+		{ -1, -1, 0x005c, &nv04_gr_object, .ctor = NULL }, /* line */
+		{ -1, -1, 0x005d, &nv04_gr_object, .ctor = NULL }, /* tri */
+		{ -1, -1, 0x005e, &nv04_gr_object, .ctor = NULL }, /* rect */
+		{ -1, -1, 0x005f, &nv04_gr_object, .ctor = NULL },
+		{ -1, -1, 0x0060, &nv04_gr_object, .ctor = NULL },
+		{ -1, -1, 0x0061, &nv04_gr_object, .ctor = NULL },
+		{ -1, -1, 0x0064, &nv04_gr_object, .ctor = NULL }, /* iifc (nv05) */
+		{ -1, -1, 0x0065, &nv04_gr_object, .ctor = NULL }, /* ifc (nv05) */
+		{ -1, -1, 0x0066, &nv04_gr_object, .ctor = NULL }, /* sifc (nv05) */
+		{ -1, -1, 0x0072, &nv04_gr_object, .ctor = NULL }, /* beta4 */
+		{ -1, -1, 0x0076, &nv04_gr_object, .ctor = NULL },
+		{ -1, -1, 0x0077, &nv04_gr_object, .ctor = NULL },
 		{}
 	}
 };

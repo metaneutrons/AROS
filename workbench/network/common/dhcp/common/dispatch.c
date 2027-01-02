@@ -42,7 +42,7 @@ static struct timeout *free_timeouts;
 void set_time(TIME t)
 {
 	/* Do any outstanding timeouts. */
-	if (cur_tv . tv_sec != t) {
+	if (cur_tv . tv_sec != (unsigned int)t) {
 		cur_tv . tv_sec = t;
 		cur_tv . tv_usec = 0;
 		process_outstanding_timeouts ((struct timeval *)0);

@@ -8,6 +8,8 @@
 
 #define MUIMASTER_YES_INLINE_STDARG
 
+#include <stdint.h>
+#include <aros/text.h>
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -631,7 +633,7 @@ struct MUI_StringData
     ULONG NumChars;             /* string length                    */
     ULONG BufferPos;            /* cursor (insert/delete) position  */
     ULONG MarkPos;              /* cursor text marking start pos    */
-    LONG DispPos;               /* leftmost visible char            */
+    ULONG DispPos;               /* leftmost visible char            */
     ULONG DispCount;            /* number of visible chars          */
 
     ULONG OldClick_Sec;
@@ -756,7 +758,7 @@ static inline VOID CleanVisualBuffer(struct MUI_StringData *data)
 static BOOL Buffer_SetNewContents(struct MUI_StringData *data,
     CONST_STRPTR str)
 {
-    if (NULL == data->Buffer)
+    if (NULL == data->Buffer || !data->BufferSize)
         return FALSE;
 
     if (NULL == str)
@@ -766,15 +768,15 @@ static BOOL Buffer_SetNewContents(struct MUI_StringData *data,
     }
     else
     {
-        if (!strcmp(data->Buffer, str))
+        if (!strcmp(AROS_CSTR(data->Buffer), AROS_CSTR(str)))
             return FALSE;
 
-        data->NumChars = strlen(str);
-        if (data->NumChars >= data->BufferSize)
-            data->NumChars = data->BufferSize - 1;
-
-        strncpy(data->Buffer, str, data->BufferSize);
-        data->Buffer[data->BufferSize - 1] = 0;
+        size_t length = strlen(AROS_CSTR(str));
+        if (length >= data->BufferSize)
+            length = data->BufferSize - 1;
+        data->NumChars = length;
+        CopyMem(str, data->Buffer, length);
+        memset(data->Buffer + length, 0, data->BufferSize - length);
     }
 
     // avoid to BufferPos jumps to end of string if characters are inserted
@@ -817,11 +819,11 @@ static BOOL Buffer_AddChar(struct MUI_StringData *data, unsigned char code)
     return TRUE;
 }
 
-/* Find preceding literal-space boundary; input/output positions use WORD. */
-static WORD Buffer_GetWordStartIndex(struct MUI_StringData *data,
-    WORD startindex)
+/* Find preceding literal-space boundary; input/output positions use byte offsets. */
+static ULONG Buffer_GetWordStartIndex(const struct MUI_StringData *data,
+    ULONG startindex)
 {
-    WORD index = startindex;
+    ULONG index = startindex;
 
     while (index > 0)
     {
@@ -835,11 +837,11 @@ static WORD Buffer_GetWordStartIndex(struct MUI_StringData *data,
     return index;
 }
 
-/* Find following literal-space boundary, bounded by NumChars; WORD indexing. */
-static WORD Buffer_GetWordEndIndex(struct MUI_StringData *data,
-    WORD startindex)
+/* Find following literal-space boundary, bounded by NumChars; byte indexing. */
+static ULONG Buffer_GetWordEndIndex(const struct MUI_StringData *data,
+    ULONG startindex)
 {
-    WORD index = startindex;
+    ULONG index = startindex;
 
     while (index < data->NumChars)
     {
@@ -879,13 +881,13 @@ static WORD Buffer_GetPrevWordIndex(struct MUI_StringData *data,
 }
 
 /*
- * Find following word boundary using literal spaces; requires valid WORD
+ * Find following word boundary using literal spaces; requires valid byte
  * position.
  */
-static WORD Buffer_GetSuccWordIndex(struct MUI_StringData *data,
-    WORD startindex)
+static ULONG Buffer_GetSuccWordIndex(const struct MUI_StringData *data,
+    ULONG startindex)
 {
-    WORD index = startindex;
+    ULONG index = startindex;
 
     while (index < data->NumChars)
     {
@@ -909,14 +911,8 @@ static WORD Buffer_GetSuccWordIndex(struct MUI_StringData *data,
 static BOOL Buffer_GetMarkedRange(struct MUI_StringData *data, WORD *start,
     WORD *stop)
 {
-    WORD markstart = data->MarkPos;
-    WORD markstop = data->BufferPos;
-
-    markstart = MIN(markstart, data->NumChars);
-    markstart = MAX(markstart, 0);
-
-    markstop = MIN(markstop, data->NumChars);
-    markstop = MAX(markstop, 0);
+    ULONG markstart = MIN(data->MarkPos, data->NumChars);
+    ULONG markstop = MIN(data->BufferPos, data->NumChars);
 
     if (markstart > markstop)
     {
@@ -945,7 +941,7 @@ static BOOL Buffer_GetMarkedRange(struct MUI_StringData *data, WORD *start,
 
     }
 
-    if (markstart == markstop)
+    if (markstart == markstop || markstop > INT16_MAX)
         return FALSE;
 
     if (start)
@@ -1042,7 +1038,7 @@ IPTR String__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     data->BufferSize = 80;
     data->Columns = -1;
 
-    Buffer_SetNewContents(data, "");    /* <-- isn't this pointless? */
+    Buffer_SetNewContents(data, AROS_CONST_STRPTR(""));    /* <-- isn't this pointless? */
 
     /* parse initial taglist */
     for (tags = msg->ops_AttrList; (tag = NextTagItem(&tags));)
@@ -1093,7 +1089,7 @@ IPTR String__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
 
         case MUIA_String_Integer:
             snprintf(integerbuf, 19, "%ld", tag->ti_Data);
-            str = integerbuf;
+            str = AROS_CONST_STRPTR(integerbuf);
             break;
 
         case MUIA_String_LonelyEditHook:
@@ -1166,6 +1162,18 @@ IPTR String__OM_DISPOSE(struct IClass *cl, Object *obj, Msg msg)
     return DoSuperMethodA(cl, obj, msg);
 }
 
+/* Only suppress notification when both attribute reads succeeded. */
+static BOOL set_integer_unchanged(Object *obj, LONG value)
+{
+    char buf[16];
+    IPTR before, after;
+    BOOL known = get(obj, MUIA_String_Integer, &before);
+
+    snprintf(buf, sizeof(buf), "%ld", (long)value);
+    set(obj, MUIA_String_Contents, buf);
+    return get(obj, MUIA_String_Integer, &after) && known && before == after;
+}
+
 /**************************************************************************
  OM_SET
 **************************************************************************/
@@ -1212,14 +1220,8 @@ IPTR String__OM_SET(struct IClass *cl, Object *obj, struct opSet *msg)
 
         case MUIA_String_Integer:
             {
-                char buf[20];
-                IPTR oldval, newval;
-
-                get(obj, MUIA_String_Integer, &oldval);
-                snprintf(buf, 19, "%ld", tag->ti_Data);
-                set(obj, MUIA_String_Contents, buf);
-                get(obj, MUIA_String_Integer, &newval);
-                if (oldval == newval) tag->ti_Tag = TAG_IGNORE; /* Attribute value not changed */
+                if (set_integer_unchanged(obj, (LONG)tag->ti_Data))
+                    tag->ti_Tag = TAG_IGNORE;
             }
             break;
 
@@ -1497,10 +1499,10 @@ IPTR String__MUIM_AskMinMax(struct IClass *cl, Object *obj,
  * Measure greatest useful display start using the current font and cursor
  * space; requires valid text range.
  */
-static WORD MaxDispPos(struct IClass *cl, Object *obj)
+static ULONG MaxDispPos(struct IClass *cl, Object *obj)
 {
     struct MUI_StringData *data = INST_DATA(cl, obj);
-    WORD numfit, max_disppos, numchars;
+    ULONG numfit, max_disppos, numchars;
     struct TextExtent te;
     BOOL cursor_at_end;
 
@@ -1533,7 +1535,7 @@ static WORD MaxDispPos(struct IClass *cl, Object *obj)
         &(data->Buffer[numchars - 1]),
         numchars, &te, NULL, -1, _mwidth(obj), _mheight(obj));
 
-    max_disppos = numchars - numfit;
+    max_disppos = numchars - MIN(numfit, numchars);
 
 /*    if ((max_disppos > 0) && (!cursor_at_end))
             max_disppos --;
@@ -1584,7 +1586,7 @@ static void UpdateDisp(struct IClass *cl, Object *obj)
     /* 1) Cursor to the left of visible area */
     if (data->BufferPos < data->DispPos)
     {
-        WORD max_disppos;
+        ULONG max_disppos;
 
         max_disppos = MaxDispPos(cl, obj);
         data->DispPos = MIN(data->BufferPos, max_disppos);
@@ -1605,7 +1607,7 @@ static void UpdateDisp(struct IClass *cl, Object *obj)
             data->DispPos = data->BufferPos
                 - TextFit(_rp(obj),
                 &(data->VisualBuffer[data->BufferPos]),
-                data->NumChars, &te, NULL, -1,
+                data->BufferPos + 1, &te, NULL, -1,
                 _mwidth(obj), _mheight(obj)) + 1;
 
 /*              D(bug("cursor right of visible area, new disppos: %d\n", */
@@ -1613,7 +1615,7 @@ static void UpdateDisp(struct IClass *cl, Object *obj)
         }
         else                    /* 3). Cursor inside gadget */
         {
-            WORD max_disppos;
+            ULONG max_disppos;
 
             max_disppos = MaxDispPos(cl, obj);
             if (data->DispPos > max_disppos)
@@ -1731,7 +1733,7 @@ static VOID UpdateStringData(struct IClass *cl, Object *obj)
 {
     struct MUI_StringData *data = INST_DATA(cl, obj);
 
-    data->NumChars = strlen(data->Buffer);
+    data->NumChars = strlen(AROS_CSTR(data->Buffer));
 
     if (data->BufferPos > data->NumChars)
     {
@@ -1807,7 +1809,7 @@ static VOID DrawPlaceholder(Object *obj, struct MUI_StringData *data,
 {
     struct RastPort *rp = _rp(obj);
     struct TextExtent te;
-    ULONG len = strlen(data->Placeholder);
+    ULONG len = strlen(AROS_CSTR(data->Placeholder));
     ULONG fit;
     WORD width, left = _mleft(obj);
 
@@ -2153,7 +2155,7 @@ static int String_HandleVanillakey(struct IClass *cl, Object *obj,
     if (data->msd_Accept != NULL)
     {
         /* Check if character is accepted */
-        if (NULL == strchr(data->msd_Accept, code))
+        if (NULL == strchr(AROS_CSTR(data->msd_Accept), code))
         {
             DisplayBeep(NULL);
             *retval = MUI_EventHandlerRC_Eat;
@@ -2164,7 +2166,7 @@ static int String_HandleVanillakey(struct IClass *cl, Object *obj,
     if (data->msd_Reject != NULL)
     {
         /* Check if character is rejected */
-        if (NULL != strchr(data->msd_Reject, code))
+        if (NULL != strchr(AROS_CSTR(data->msd_Reject), code))
         {
             DisplayBeep(NULL);
             *retval = MUI_EventHandlerRC_Eat;
@@ -2887,7 +2889,7 @@ IPTR String__MUIM_Insert(struct IClass *cl, Object *obj,
         break;
     }
 
-    if ((pos < 0) || (pos > data->NumChars))
+    if ((pos < 0) || ((ULONG)pos > data->NumChars))
         return 0;
 
     old_bufferpos = data->BufferPos;
@@ -2901,7 +2903,7 @@ IPTR String__MUIM_Insert(struct IClass *cl, Object *obj,
 
     if (num_inserted)
     {
-        if (old_bufferpos >= pos)
+        if (old_bufferpos >= (ULONG)pos)
         {
             data->BufferPos = old_bufferpos + num_inserted;
         }
@@ -2993,8 +2995,8 @@ BOOPSI_DISPATCHER_END
  */
 const struct __MUIBuiltinClass _MUI_String_desc =
 {
-    MUIC_String,
-    MUIC_Area,
+    AROS_CONST_STRPTR(MUIC_String),
+    AROS_CONST_STRPTR(MUIC_Area),
     sizeof(struct MUI_StringData),
     (void *)String_Dispatcher
 };

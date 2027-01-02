@@ -23,6 +23,7 @@
  */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <string.h>
 
@@ -30,61 +31,61 @@
 
 static CONST_STRPTR commands[] =
 {
-    "SYSTEM$",
-    "CPU$",
-    "FPU$",
-    "MMU$",
-    "OSVER$",
-    "EXECVER$",
-    "WBVER$",
-    "ROMSIZE$",
-    "CHIPSET$",
-    "GFXSYS$",
-    "CHIPRAM$",
-    "FASTRAM$",
-    "RAM$",
-    "SETPATCHVER$",
-    "AUDIOSYS$",
-    "OSNR$",
-    "VMMCHIPRAM$",
-    "VMMFASTRAM$",
-    "VMMRAM$",
-    "PLNCHIPRAM$",
-    "PLNFASTRAM$",
-    "PLNRAM$",
-    "VBR$",
-    "LASTALERT$",
-    "VBLANKFREQ$",
-    "POWERFREQ$",
-    "ECLOCK$",
-    "SLOWRAM$",
-    "GARY$",
-    "RAMSEY$",
-    "BATTCLOCK$",
-    "CHUNKYPLANAR$",
-    "POWERPC$",
-    "PPCCLOCK$",
-    "CPUREV$",
-    "CPUCLOCK$",
-    "FPUCLOCK$",
-    "RAMACCESS$",
-    "RAMWIDTH$",
-    "RAMCAS$",
-    "RAMBANDWIDTH$",
-    "TCPIP$",
-    "PPCOS$",
-    "AGNUS$",
-    "AGNUSMODE$",
-    "DENISE$",
-    "DENISEREV$",
-    "BOINGBAG$",
-    "EMULATED$",
-    "XLVERSION$",
-    "HOSTOS$",
-    "HOSTVERS$",
-    "HOSTMACHINE$",
-    "HOSTCPU$",
-    "HOSTSPEED$"
+    AROS_CONST_STRPTR("SYSTEM$"),
+    AROS_CONST_STRPTR("CPU$"),
+    AROS_CONST_STRPTR("FPU$"),
+    AROS_CONST_STRPTR("MMU$"),
+    AROS_CONST_STRPTR("OSVER$"),
+    AROS_CONST_STRPTR("EXECVER$"),
+    AROS_CONST_STRPTR("WBVER$"),
+    AROS_CONST_STRPTR("ROMSIZE$"),
+    AROS_CONST_STRPTR("CHIPSET$"),
+    AROS_CONST_STRPTR("GFXSYS$"),
+    AROS_CONST_STRPTR("CHIPRAM$"),
+    AROS_CONST_STRPTR("FASTRAM$"),
+    AROS_CONST_STRPTR("RAM$"),
+    AROS_CONST_STRPTR("SETPATCHVER$"),
+    AROS_CONST_STRPTR("AUDIOSYS$"),
+    AROS_CONST_STRPTR("OSNR$"),
+    AROS_CONST_STRPTR("VMMCHIPRAM$"),
+    AROS_CONST_STRPTR("VMMFASTRAM$"),
+    AROS_CONST_STRPTR("VMMRAM$"),
+    AROS_CONST_STRPTR("PLNCHIPRAM$"),
+    AROS_CONST_STRPTR("PLNFASTRAM$"),
+    AROS_CONST_STRPTR("PLNRAM$"),
+    AROS_CONST_STRPTR("VBR$"),
+    AROS_CONST_STRPTR("LASTALERT$"),
+    AROS_CONST_STRPTR("VBLANKFREQ$"),
+    AROS_CONST_STRPTR("POWERFREQ$"),
+    AROS_CONST_STRPTR("ECLOCK$"),
+    AROS_CONST_STRPTR("SLOWRAM$"),
+    AROS_CONST_STRPTR("GARY$"),
+    AROS_CONST_STRPTR("RAMSEY$"),
+    AROS_CONST_STRPTR("BATTCLOCK$"),
+    AROS_CONST_STRPTR("CHUNKYPLANAR$"),
+    AROS_CONST_STRPTR("POWERPC$"),
+    AROS_CONST_STRPTR("PPCCLOCK$"),
+    AROS_CONST_STRPTR("CPUREV$"),
+    AROS_CONST_STRPTR("CPUCLOCK$"),
+    AROS_CONST_STRPTR("FPUCLOCK$"),
+    AROS_CONST_STRPTR("RAMACCESS$"),
+    AROS_CONST_STRPTR("RAMWIDTH$"),
+    AROS_CONST_STRPTR("RAMCAS$"),
+    AROS_CONST_STRPTR("RAMBANDWIDTH$"),
+    AROS_CONST_STRPTR("TCPIP$"),
+    AROS_CONST_STRPTR("PPCOS$"),
+    AROS_CONST_STRPTR("AGNUS$"),
+    AROS_CONST_STRPTR("AGNUSMODE$"),
+    AROS_CONST_STRPTR("DENISE$"),
+    AROS_CONST_STRPTR("DENISEREV$"),
+    AROS_CONST_STRPTR("BOINGBAG$"),
+    AROS_CONST_STRPTR("EMULATED$"),
+    AROS_CONST_STRPTR("XLVERSION$"),
+    AROS_CONST_STRPTR("HOSTOS$"),
+    AROS_CONST_STRPTR("HOSTVERS$"),
+    AROS_CONST_STRPTR("HOSTMACHINE$"),
+    AROS_CONST_STRPTR("HOSTCPU$"),
+    AROS_CONST_STRPTR("HOSTSPEED$")
 };
 
 static LONG findcommand(TEXT *);
@@ -246,13 +247,13 @@ static LONG findcommand(TEXT *);
 	        else if ((commandindex = findcommand(from)) != -1)
 	        {
                 toinsert = IdHardware(commandindex, NULL);
-                cpycnt = strlen(toinsert);
+                cpycnt = strlen(AROS_CSTR(toinsert));
                 if (cpycnt > len)
                 {
                     cpycnt = len;
                 }
                 memcpy(to, toinsert, cpycnt);
-                from += strlen(commands[commandindex]);
+                from += strlen(AROS_CSTR(commands[commandindex]));
                 to += cpycnt;
                 len -= cpycnt;
 	        }
@@ -273,11 +274,11 @@ static LONG findcommand(TEXT *);
 
 static LONG findcommand(TEXT *t)
 {
-    int i;
+    size_t i;
 
     for (i = 0; i < sizeof commands / sizeof (STRPTR); i++)
     {
-        if (strncmp(t, commands[i], strlen(commands[i])) == 0)
+        if (strncmp(AROS_CSTR(t), AROS_CSTR(commands[i]), strlen(AROS_CSTR(commands[i]))) == 0)
         {
             return i;
         }

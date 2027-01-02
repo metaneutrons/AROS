@@ -6,6 +6,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <exec/memory.h>
@@ -33,7 +34,7 @@ static BOOL LoginSetup(struct Req *req)
     struct LoginReq *lr = req->ClientData;
     struct TagItem *tag, *tstate = req->Tags;
 
-    if (GetVar("USERNAME", lr->Name, sizeof(lr->Name), GVF_GLOBAL_ONLY) <= 0)
+    if (GetVar("USERNAME", AROS_STRPTR_BUFFER(lr->Name), sizeof(lr->Name), GVF_GLOBAL_ONLY) <= 0)
         lr->Name[0] = '\0';
     while ((tag = NextTagItem(&tstate)))
     {
@@ -45,16 +46,16 @@ static BOOL LoginSetup(struct Req *req)
         case LREQ_PassBuffLen: lr->PassLen = tag->ti_Data; break;
         case LREQ_UserName:
             if (tag->ti_Data)
-                ReqCopyOut(lr->Name, sizeof(lr->Name), (CONST_STRPTR)tag->ti_Data);
+                ReqCopyOut(AROS_STRPTR_BUFFER(lr->Name), sizeof(lr->Name), (CONST_STRPTR)tag->ti_Data);
             break;
         case LREQ_Password:
             if (tag->ti_Data)
-                ReqCopyOut(lr->Pass, sizeof(lr->Pass), (CONST_STRPTR)tag->ti_Data);
+                ReqCopyOut(AROS_STRPTR_BUFFER(lr->Pass), sizeof(lr->Pass), (CONST_STRPTR)tag->ti_Data);
             break;
         }
     }
-    ReqSetString(req, 0, lr->Name);
-    ReqSetString(req, 1, lr->Pass);
+    ReqSetString(req, 0, AROS_CONST_STRPTR(lr->Name));
+    ReqSetString(req, 1, AROS_CONST_STRPTR(lr->Pass));
     ReqActivate(req, (lr->Name[0] && !lr->Pass[0]) ? 1 : 0);
     return TRUE;
 }
@@ -70,10 +71,10 @@ static BOOL LoginEvent(struct Req *req, ULONG id)
         return TRUE;
     case RQID_STRING2:
     case RQID_OK:
-        ReqGetString(req, 0, lr->Name, sizeof(lr->Name));
-        ReqGetString(req, 1, lr->Pass, sizeof(lr->Pass));
-        ReqCopyOut(lr->NameBuff, lr->NameLen, lr->Name);
-        ReqCopyOut(lr->PassBuff, lr->PassLen, lr->Pass);
+        ReqGetString(req, 0, AROS_STRPTR_BUFFER(lr->Name), sizeof(lr->Name));
+        ReqGetString(req, 1, AROS_STRPTR_BUFFER(lr->Pass), sizeof(lr->Pass));
+        ReqCopyOut(lr->NameBuff, lr->NameLen, AROS_CONST_STRPTR(lr->Name));
+        ReqCopyOut(lr->PassBuff, lr->PassLen, AROS_CONST_STRPTR(lr->Pass));
         req->Result = TRUE;
         return FALSE;
     }

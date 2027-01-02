@@ -20,6 +20,7 @@
  * OTHER DEALINGS IN THE SOFTWARE.
  *
  */
+#include <inttypes.h>
 #include "amdgpu.h"
 #include "df_v3_6.h"
 
@@ -295,7 +296,7 @@ static u32 df_v3_6_get_hbm_channel_number(struct amdgpu_device *adev)
 	int fb_channel_number;
 
 	fb_channel_number = adev->df.funcs->get_fb_channel_number(adev);
-	if (fb_channel_number >= ARRAY_SIZE(df_v3_6_channel_number))
+	if ((size_t)fb_channel_number >= ARRAY_SIZE(df_v3_6_channel_number))
 		fb_channel_number = 0;
 
 	return df_v3_6_channel_number[fb_channel_number];
@@ -433,7 +434,7 @@ static int df_v3_6_pmc_get_ctrl_settings(struct amdgpu_device *adev,
 	*lo_val = is_enable ? *lo_val | (1 << 22) : *lo_val & ~(1 << 22);
 	*hi_val = (instance_76 << 29) | instance_5432;
 
-	DRM_DEBUG_DRIVER("config=%llx addr=%08x:%08x val=%08x:%08x",
+	DRM_DEBUG_DRIVER("config=%" PRIx64 " addr=%08x:%08x val=%08x:%08x",
 		config, *lo_base_addr, *hi_base_addr, *lo_val, *hi_val);
 
 	return 0;
@@ -628,7 +629,7 @@ static void df_v3_6_pmc_get_count(struct amdgpu_device *adev,
 		if (*count >= DF_V3_6_PERFMON_OVERFLOW)
 			*count = 0;
 
-		DRM_DEBUG_DRIVER("config=%llx addr=%08x:%08x val=%08x:%08x",
+		DRM_DEBUG_DRIVER("config=%" PRIx64 " addr=%08x:%08x val=%08x:%08x",
 			 config, lo_base_addr, hi_base_addr, lo_val, hi_val);
 
 		break;

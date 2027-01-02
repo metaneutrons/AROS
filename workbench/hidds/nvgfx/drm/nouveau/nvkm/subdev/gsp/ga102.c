@@ -180,7 +180,7 @@ ga102_gsps[] = {
 	{  2, tu102_gsp_load, &ga102_gsp_r535, &r580_rm_ga102, "580.178.04" },
 	{  1, tu102_gsp_load, &ga102_gsp_r535, &r570_rm_ga102, "570.144" },
 	{  0, tu102_gsp_load, &ga102_gsp_r535, &r535_rm_ga102, "535.113.01" },
-	{ -1, gv100_gsp_nofw, &ga102_gsp },
+	{ -1, gv100_gsp_nofw, &ga102_gsp, .rm = 0 },
 	{}
 };
 

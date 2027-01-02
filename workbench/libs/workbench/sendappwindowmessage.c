@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2013, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: check if the given window is an app window and send it a list of files
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/ports.h>
 #include <dos/dos.h>
 #include <intuition/intuition.h>
@@ -102,9 +103,9 @@ static char *allocPath(char *str, APTR WorkbenchBase);
                 if (wbargs)
                 {
                     struct WBArg *wb = wbargs;
-                    for (i = 0; i < numfiles; i++)
+                    for (i = 0; (unsigned int)(i) < numfiles; i++)
                     {
-                        wb->wa_Name = FilePart(files[i]);
+                        wb->wa_Name = AROS_BYTE_BUFFER(FilePart(files[i]));
                         char *path = allocPath(files[i], WorkbenchBase);
                         if (path)
                         {
@@ -140,7 +141,7 @@ static char *allocPath(char *str, APTR WorkbenchBase);
                         }
                     }
                     wb = wbargs;
-                    for (i = 0; i < numfiles; i++)
+                    for (i = 0; (unsigned int)(i) < numfiles; i++)
                     {
                         if (wb->wa_Lock) UnLock(wb->wa_Lock);
                         wb++;
@@ -167,7 +168,7 @@ static char *allocPath(char *str, APTR WorkbenchBase)
     s = NULL;
     s0 = str;
 
-    s1 = PathPart(str);
+    s1 = AROS_CHAR_BUFFER(PathPart(str));
     if (s1)
     {
         int  l;

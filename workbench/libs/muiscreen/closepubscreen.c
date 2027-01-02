@@ -1,8 +1,12 @@
 /*
-    Copyright (C) 2009-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 2009-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <libraries/muiscreen.h>
+#include <aros/text.h>
+
+static UBYTE textEmpty[] = "";
+
 #include <proto/intuition.h>
 #include <intuition/screens.h>
 #include <proto/intuition.h>
@@ -67,7 +71,7 @@
     UnlockPubScreenList();
 
     if (MUIScreenBase->muisb_def && !strcmp(MUIScreenBase->muisb_def, name)) {
-        SetDefaultPubScreen("");
+        SetDefaultPubScreen(textEmpty);
     }
 
     if(found)

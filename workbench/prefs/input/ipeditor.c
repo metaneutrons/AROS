@@ -1,10 +1,11 @@
 /*
-    Copyright  2003-2014, The AROS Development Team. All rights reserved.
+    Copyright (C) 2003-2026, The AROS Development Team. All rights reserved.
 */
 
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <devices/rawkeycodes.h>
+#include <aros/text.h>
 #include <libraries/kms.h>
 #include <mui/HotkeyString_mcc.h>
 #include <zune/customclasses.h>
@@ -66,7 +67,7 @@ static BOOL Gadgets2InputPrefs(struct IPEditor_DATA *data);
 *****************************************************************/
 static void keytypes_display_func(struct Hook *h, char **array, struct ListviewEntry * entry)
 {
-    *array++ = entry->displayflag;
+    *array++ = AROS_CHAR_BUFFER(entry->displayflag);
     *array   = entry->node.ln_Name;
 }
 
@@ -121,7 +122,7 @@ AROS_UFH3(static void, switchEnableFunction,
     SET(data->iped_SwitchKey, MUIA_Disabled, disabled);
     SET(data->iped_AltKey, MUIA_Disabled, disabled);
     GET(data->iped_KeyTypes, MUIA_List_Active, &active);
-    SET(data->iped_SetAltKey, MUIA_Disabled, disabled || (active == MUIV_List_Active_Off));
+    SET(data->iped_SetAltKey, MUIA_Disabled, disabled || (active == (IPTR)MUIV_List_Active_Off));
 
     SET(obj, MUIA_PrefsEditor_Changed, TRUE);
 
@@ -151,7 +152,7 @@ Object *IPEditor__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
     struct ListviewEntry *entry;
 
     display_hook.h_Entry = HookEntry;
-    display_hook.h_SubEntry = (HOOKFUNC)keytypes_display_func;
+    display_hook.h_SubEntry = keytypes_display_func;
 
     InputTabs[0] = _(MSG_GAD_TAB_KEYBOARD);
     InputTabs[1] = _(MSG_GAD_TAB_MOUSE);
@@ -312,11 +313,11 @@ Object *IPEditor__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
         data->iped_DoubleClickDelay = DoubleClickDelay;
         data->iped_LeftHandedMouse = LeftHandedMouse;
 
-        data->iped_setHook.h_Entry = (HOOKFUNC)setFunction;
+        data->iped_setHook.h_Entry = setFunction;
         data->iped_setHook.h_Data = data;
-        data->iped_setEnableHook.h_Entry = (HOOKFUNC)setEnableFunction;
+        data->iped_setEnableHook.h_Entry = setEnableFunction;
         data->iped_setEnableHook.h_Data = data;
-        data->iped_switchEnableHook.h_Entry = (HOOKFUNC)switchEnableFunction;
+        data->iped_switchEnableHook.h_Entry = switchEnableFunction;
         data->iped_switchEnableHook.h_Data = data;
 
         IPTR root;
@@ -400,7 +401,7 @@ static BOOL Gadgets2InputPrefs(struct IPEditor_DATA *data)
     IPTR    val = 0;
     ULONG   micros, secs;
     STRPTR key = NULL;
-    struct InputXpression ix = {IX_VERSION, 0};
+    struct InputXpression ix = { .ix_Version = IX_VERSION };
 
     GET(data->iped_RepeatRate, MUIA_Numeric_Value, &val);
 
@@ -445,7 +446,7 @@ static BOOL Gadgets2InputPrefs(struct IPEditor_DATA *data)
     if (entry != NULL)
     {
         D(Printf("Gadgets2Prefs: Default keymap: %s\n", entry->realname));
-        strncpy(inputprefs.ip_KeymapName, entry->realname, sizeof(inputprefs.ip_KeymapName));
+        strncpy(inputprefs.ip_KeymapName, AROS_CSTR(entry->realname), sizeof(inputprefs.ip_KeymapName));
     }
     else
     {
@@ -461,7 +462,7 @@ static BOOL Gadgets2InputPrefs(struct IPEditor_DATA *data)
 
     GET(data->iped_AltKey, MUIA_Keymap_Keymap, &entry);
     if (entry)
-        strncpy(kmsprefs.kms_AltKeymap, entry->realname, sizeof(kmsprefs.kms_AltKeymap));
+        strncpy(kmsprefs.kms_AltKeymap, AROS_CSTR(entry->realname), sizeof(kmsprefs.kms_AltKeymap));
     else
         kmsprefs.kms_AltKeymap[0] = 0;
 
@@ -527,9 +528,9 @@ static BOOL InputPrefs2Gadgets(struct IPEditor_DATA *data)
 
     ForeachNode(&keymap_list, entry)
     {
-        if (!stricmp(keymap, entry->realname))
+        if (!stricmp(keymap, AROS_CSTR(entry->realname)))
             SET(data->iped_DefKey, MUIA_Keymap_Keymap, entry);
-        if (!stricmp(kmsprefs.kms_AltKeymap, entry->realname))
+        if (!stricmp(kmsprefs.kms_AltKeymap, AROS_CSTR(entry->realname)))
             SET(data->iped_AltKey, MUIA_Keymap_Keymap, entry);
     }
 

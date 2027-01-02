@@ -275,8 +275,8 @@ BOOL split_line(JBuf jb, LINE *ln, ULONG pos, ULONG *nbrwc, BYTE indent)
 	if( indent )
 	{
 		register UBYTE *str;
-		for(str=ln->stream; spc<ln->size && (*str=='\t' || *str==' '); spc++, str++);
-		if(spc>pos) spc=pos;
+		for(str=ln->stream; spc<(long long)(ln->size) && (*str=='\t' || *str==' '); spc++, str++);
+		if(spc>(long long)(pos)) spc=pos;
 	}
 	if(NULL != (new = create_line(NULL, ln->size-pos+spc)))
 	{

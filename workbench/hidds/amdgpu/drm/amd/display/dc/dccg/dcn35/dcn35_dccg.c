@@ -564,7 +564,7 @@ dccg35_is_symclk32_se_src_functional_le_new(struct dccg *dccg, int symclk_32_se_
 
 	REG_GET_2(SYMCLK32_SE_CNTL, SYMCLK32_SE3_SRC_SEL, &src_sel, SYMCLK32_SE3_EN, &en);
 
-	if (en == 1 && src_sel == symclk_32_le_inst)
+	if (en == 1 && src_sel == (unsigned int)symclk_32_le_inst)
 		return 1;
 
 	return 0;
@@ -805,7 +805,7 @@ static int dccg35_is_symclk_fe_src_functional_be(struct dccg *dccg,
 		break;
 	}
 
-	if (en == 1 && src_sel == symclk_be_inst)
+	if (en == 1 && src_sel == (unsigned int)symclk_be_inst)
 		return 1;
 
 	return 0;

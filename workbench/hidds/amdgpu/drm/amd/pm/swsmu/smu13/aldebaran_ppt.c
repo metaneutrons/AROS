@@ -95,8 +95,8 @@
 #define SUPPORT_BAD_CHANNEL_INFO_MSG_VERSION 0x00443300
 
 static const struct smu_temperature_range smu13_thermal_policy[] = {
-	{-273150,  99000, 99000, -273150, 99000, 99000, -273150, 99000, 99000},
-	{ 120000, 120000, 120000, 120000, 120000, 120000, 120000, 120000, 120000},
+	{-273150,  99000, 99000, -273150, 99000, 99000, -273150, 99000, 99000, .software_shutdown_temp = 0 },
+	{ 120000, 120000, 120000, 120000, 120000, 120000, 120000, 120000, 120000, .software_shutdown_temp = 0 },
 };
 
 static const struct cmn2asic_msg_mapping aldebaran_message_map[SMU_MSG_MAX_COUNT] = {
@@ -948,7 +948,7 @@ static int aldebaran_emit_clk_levels(struct smu_context *smu,
 
 	switch (type) {
 	case SMU_SCLK:
-		for (i = 0; i < display_levels; i++) {
+		for (i = 0; i < (unsigned int)display_levels; i++) {
 			clock_mhz = freq_values[i];
 			freq_match = aldebaran_freqs_in_same_level(clock_mhz, cur_value);
 			freq_match |= (display_levels == 1);
@@ -1722,7 +1722,7 @@ static void aldebaran_log_thermal_throttling_event(struct smu_context *smu)
 		return;
 
 	memset(log_buf, 0, sizeof(log_buf));
-	for (throttler_idx = 0; throttler_idx < ARRAY_SIZE(logging_label);
+	for (throttler_idx = 0; throttler_idx < (int)(ARRAY_SIZE(logging_label));
 	     throttler_idx++) {
 		if (throttler_status & logging_label[throttler_idx].feature_mask) {
 			throttling_events++;
@@ -1731,7 +1731,7 @@ static void aldebaran_log_thermal_throttling_event(struct smu_context *smu)
 					    "%s%s",
 					    throttling_events > 1 ? " and " : "",
 					    logging_label[throttler_idx].label);
-			if (buf_idx >= sizeof(log_buf)) {
+			if (buf_idx >= (int)(sizeof(log_buf))) {
 				dev_err(adev->dev, "buffer overflow!\n");
 				log_buf[sizeof(log_buf) - 1] = '\0';
 				break;

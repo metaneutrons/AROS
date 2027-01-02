@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2004, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <proto/dos.h>
@@ -14,7 +14,7 @@
 #  include AROS_DEBUG_H_FILE
 
 
-struct SignalSemaphore camdwaitsemaphore2={{0}};
+struct SignalSemaphore camdwaitsemaphore2={ 0 };
 
 struct Task *camdwaittask;
 struct Task *camdwaitcaller;	// under camdwaitsemaphore2

@@ -4,6 +4,7 @@
     Panel class implementation
 */
 
+#include <aros/text.h>
 #include "clib/exec_protos.h"
 #include "clib/intuition_protos.h"
 #include "clib/muimaster_protos.h"
@@ -646,8 +647,6 @@ IPTR DragHandle__OM_GET(struct IClass *cl, Object *obj, struct opGet *msg)
  */
 IPTR DragHandle__MUIM_CreateDragImage(struct IClass *cl, Object *obj, struct MUIP_CreateDragImage *msg)
 {
-    struct DragHandle_DATA *data = INST_DATA(cl, obj);
-
     Object *parent = _parent(obj);
 
     if (parent) {
@@ -665,8 +664,6 @@ IPTR DragHandle__MUIM_CreateDragImage(struct IClass *cl, Object *obj, struct MUI
  */
 IPTR DragHandle__MUIM_DeleteDragImage(struct IClass *cl, Object *obj, struct MUIP_DeleteDragImage *msg)
 {
-    struct DragHandle_DATA *data = INST_DATA(cl, obj);
-
     Object *parent = _parent(obj);
 
     if (parent) {
@@ -818,8 +815,8 @@ BOOPSI_DISPATCHER(IPTR, DragHandle_Dispatcher, cl, obj, msg)
 }
 BOOPSI_DISPATCHER_END
 
-const struct __MUIBuiltinClass _MUI_DragHandle_desc = { MUIC_DragHandle,
-                                                        MUIC_Area,
+const struct __MUIBuiltinClass _MUI_DragHandle_desc = { AROS_CONST_STRPTR(MUIC_DragHandle),
+                                                        AROS_CONST_STRPTR(MUIC_Area),
                                                         sizeof(struct DragHandle_DATA),
                                                         (void *) DragHandle_Dispatcher };
 #endif /* ZUNE_BUILTIN_DRAGHANDLE */
@@ -832,8 +829,6 @@ const struct __MUIBuiltinClass _MUI_DragHandle_desc = { MUIC_DragHandle,
  */
 Object *Panel_CreateDragHandle(struct IClass *cl, Object *panel, ULONG title_position)
 {
-    struct Panel_DATA *data = INST_DATA(cl, panel);
-
     Object *drag_handle = MUI_NewObject(MUIC_DragHandle,
                                         MUIA_DragHandle_Vertical,
                                         title_position == MUIV_PanelTitle_Position_Left,
@@ -867,10 +862,10 @@ static void PanelTitle_CalculateTextSize(struct PanelTitle_DATA *data, Object *o
             struct TextExtent te;
             TextExtent(rp, "A", 1, &te);
             data->text_width = te.te_Width;
-            data->text_height = te.te_Height * strlen(data->text);
+            data->text_height = te.te_Height * strlen(AROS_CSTR(data->text));
         } else {
             data->text_width = 8;
-            data->text_height = strlen(data->text) * 16;
+            data->text_height = strlen(AROS_CSTR(data->text)) * 16;
         }
     } else {
         /* Horizontal text: use ZText for accurate measurement */
@@ -883,7 +878,7 @@ static void PanelTitle_CalculateTextSize(struct PanelTitle_DATA *data, Object *o
             }
             zune_text_destroy(ztext);
         } else {
-            data->text_width = strlen(data->text) * 8;
+            data->text_width = strlen(AROS_CSTR(data->text)) * 8;
             data->text_height = 16;
         }
     }
@@ -1369,16 +1364,15 @@ IPTR PanelTitle__MUIM_Draw(struct IClass *cl, Object *obj, struct MUIP_Draw *msg
     if (data->vertical && data->position == MUIV_PanelTitle_Position_Left) {
         /* Render text vertically */
         LONG char_x, char_y;
-        WORD char_height, char_width;
+        WORD char_height;
 
-        char_height = data->text_height / strlen(data->text);
-        char_width = data->text_width;
+        char_height = data->text_height / strlen(AROS_CSTR(data->text));
 
         /* Calculate starting position based on text position */
         switch (data->text_position) {
         case MUIV_PanelTitle_TextPosition_Left: char_y = _top(obj) + PANELTITLE_TEXT_PADDING; break;
         case MUIV_PanelTitle_TextPosition_Right:
-            char_y = _bottom(obj) - (char_height * strlen(data->text)) - PANELTITLE_TEXT_PADDING;
+            char_y = _bottom(obj) - (char_height * strlen(AROS_CSTR(data->text))) - PANELTITLE_TEXT_PADDING;
             break;
         case MUIV_PanelTitle_TextPosition_Centered:
         default: {
@@ -1391,7 +1385,7 @@ IPTR PanelTitle__MUIM_Draw(struct IClass *cl, Object *obj, struct MUIP_Draw *msg
         char_x = _left(obj) + (_width(obj) / 2 - data->text_width / 2);
 
         /* Draw each character vertically */
-        for (LONG i = 0; i < strlen(data->text); i++) {
+        for (size_t i = 0; data->text[i]; i++) {
             char single_char[2] = { data->text[i], '\0' };
             Move(rp, char_x, char_y + char_height);
             Text(rp, single_char, 1);
@@ -1537,8 +1531,8 @@ BOOPSI_DISPATCHER_END
 /**************************************************************************
  Class descriptor
 **************************************************************************/
-const struct __MUIBuiltinClass _MUI_PanelTitle_desc = { MUIC_PanelTitle,
-                                                        MUIC_Area,
+const struct __MUIBuiltinClass _MUI_PanelTitle_desc = { AROS_CONST_STRPTR(MUIC_PanelTitle),
+                                                        AROS_CONST_STRPTR(MUIC_Area),
                                                         sizeof(struct PanelTitle_DATA),
                                                         (void *) PanelTitle_Dispatcher };
 #endif
@@ -1961,8 +1955,6 @@ IPTR Panel__MUIM_Group_InitChange(struct IClass *cl, Object *obj, Msg msg)
 IPTR Panel__MUIM_Group_ExitChange(struct IClass *cl, Object *obj, Msg msg)
 {
 
-    struct Panel_DATA *data = INST_DATA(cl, obj);
-
     IPTR result = DoSuperMethodA(cl, obj, msg);
 
     Panel__Sort_Children(cl, obj);
@@ -2041,8 +2033,8 @@ BOOPSI_DISPATCHER(IPTR, Panel_Dispatcher, cl, obj, msg)
 }
 BOOPSI_DISPATCHER_END
 
-const struct __MUIBuiltinClass _MUI_Panel_desc = { MUIC_Panel,
-                                                   MUIC_Group,
+const struct __MUIBuiltinClass _MUI_Panel_desc = { AROS_CONST_STRPTR(MUIC_Panel),
+                                                   AROS_CONST_STRPTR(MUIC_Group),
                                                    sizeof(struct Panel_DATA),
                                                    (void *) Panel_Dispatcher };
 #endif /* ZUNE_BUILTIN_PANEL */

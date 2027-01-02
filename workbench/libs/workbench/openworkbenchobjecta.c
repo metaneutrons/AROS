@@ -5,6 +5,11 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
+
+static UBYTE textCli[] = "CLI";
+static UBYTE textToolpri[] = "TOOLPRI";
+
 
 #include <exec/types.h>
 #include <exec/ports.h>
@@ -95,7 +100,7 @@ static BPTR   GetSearchPath(struct WorkbenchBase *WorkbenchBase);
 
         D(bug("[WBLIB] OpenWorkbenchObjectA: forward %s to uae\n", name));
 
-        forward_to_uae(tags, name, WorkbenchBase);
+        forward_to_uae(tags, AROS_CHAR_BUFFER(name), WorkbenchBase);
         success = TRUE;
     }
     else
@@ -140,7 +145,7 @@ static BPTR   GetSearchPath(struct WorkbenchBase *WorkbenchBase);
                 path: that is, it must not contain any ':' or '/'.
             */
 
-            if (strpbrk(name, "/:") == NULL)
+            if (strpbrk(AROS_CSTR(name), "/:") == NULL)
             {
                 BPTR searchpath = GetSearchPath(WorkbenchBase);
                 if (searchpath != BNULL)
@@ -438,7 +443,7 @@ static BOOL WB_BuildArguments
         if
         (
                (args[i].wa_Lock = DupLock(lock)) == BNULL
-            || (args[i].wa_Name = StrDup(name))  == NULL
+            || (args[i].wa_Name = AROS_BYTE_BUFFER(StrDup(name)))  == NULL
         )
         {
             goto error;
@@ -482,7 +487,7 @@ static BOOL WB_BuildArguments
                         /* Duplicate the name */
                         if (name != NULL)
                         {
-                            args[i].wa_Name = StrDup(name);
+                            args[i].wa_Name = AROS_BYTE_BUFFER(StrDup(name));
 
                             if (args[i].wa_Name == NULL)
                             {
@@ -729,7 +734,7 @@ static BOOL HandleTool
     if
     (
            !isDefaultIcon
-        && FindToolType(icon->do_ToolTypes, "CLI") == NULL
+        && FindToolType(icon->do_ToolTypes, textCli) == NULL
     )
     {
         /* It's a Workbench program */
@@ -808,7 +813,7 @@ static BOOL HandleProject
     if
     (
            icon->do_DefaultTool != NULL
-        && strlen(icon->do_DefaultTool) > 0
+        && strlen(AROS_CSTR(icon->do_DefaultTool)) > 0
     )
     {
         BPTR lock = BNULL, parent = BNULL;
@@ -823,11 +828,11 @@ static BOOL HandleProject
          */
         {
             STRPTR iconname;
-            if ((iconname = AllocVec(strlen(name) + 6, MEMF_ANY)) == NULL)
+            if ((iconname = AllocVec(strlen(AROS_CSTR(name)) + 6, MEMF_ANY)) == NULL)
                 return success;
             iconname[0] = '\0';
-            strcat(iconname, name);
-            strcat(iconname, ".info");
+            strcat(AROS_CHAR_BUFFER(iconname), AROS_CSTR(name));
+            strcat(AROS_CHAR_BUFFER(iconname), ".info");
             if ((lock = Lock(iconname, ACCESS_READ)) != BNULL)
                 parent = ParentDir(lock);
             FreeVec(iconname);
@@ -841,7 +846,7 @@ static BOOL HandleProject
 
             /* check for TOOLPRI */
             LONG priority = 0;
-            STRPTR prio_tt = FindToolType(icon->do_ToolTypes, "TOOLPRI");
+            STRPTR prio_tt = FindToolType(icon->do_ToolTypes, textToolpri);
             if (prio_tt)
             {
                 StrToLong(prio_tt, &priority);
@@ -866,7 +871,7 @@ static BOOL HandleProject
             if (tags == NULL)
                 deftool_tags[4].ti_Tag = TAG_IGNORE;
             
-            if (FindToolType(icon->do_ToolTypes, "CLI") == NULL)
+            if (FindToolType(icon->do_ToolTypes, textCli) == NULL)
             {
                 BPTR deftool_lock = BNULL, deftool_parent = BNULL, old_parent = BNULL;
                 BOOL found = FALSE;
@@ -887,7 +892,7 @@ static BOOL HandleProject
                 UnLock(deftool_parent);
                 UnLock(deftool_lock);
 
-                if (!found && strpbrk(icon->do_DefaultTool, "/:") == NULL) /* relative path */
+                if (!found && strpbrk(AROS_CSTR(icon->do_DefaultTool), "/:") == NULL) /* relative path */
                 {
                     BPTR searchpath = GetSearchPath(WorkbenchBase);
                     if (searchpath != BNULL)

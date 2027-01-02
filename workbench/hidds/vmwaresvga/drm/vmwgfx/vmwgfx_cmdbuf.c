@@ -190,7 +190,7 @@ struct vmw_cmdbuf_alloc_info {
 
 /* Loop over each context in the command buffer manager. */
 #define for_each_cmdbuf_ctx(_man, _i, _ctx)				\
-	for (_i = 0, _ctx = &(_man)->ctx[0]; (_i) < (_man)->num_contexts; \
+	for (_i = 0, _ctx = &(_man)->ctx[0]; (unsigned int)(_i) < (_man)->num_contexts; \
 	     ++(_i), ++(_ctx))
 
 static int vmw_cmdbuf_startstop(struct vmw_cmdbuf_man *man, u32 context,
@@ -376,7 +376,7 @@ static void vmw_cmdbuf_ctx_submit(struct vmw_cmdbuf_man *man,
  */
 static void vmw_cmdbuf_ctx_process(struct vmw_cmdbuf_man *man,
 				   struct vmw_cmdbuf_context *ctx,
-				   int *notempty)
+				   uint32_t *notempty)
 {
 	struct vmw_cmdbuf_header *entry, *next;
 
@@ -433,7 +433,7 @@ static void vmw_cmdbuf_ctx_process(struct vmw_cmdbuf_man *man,
  */
 static void vmw_cmdbuf_man_process(struct vmw_cmdbuf_man *man)
 {
-	int notempty;
+	uint32_t notempty;
 	struct vmw_cmdbuf_context *ctx;
 	int i;
 
@@ -918,7 +918,7 @@ static int vmw_cmdbuf_space_inline(struct vmw_cmdbuf_man *man,
 	struct vmw_cmdbuf_dheader *dheader;
 	SVGACBHeader *cb_hdr;
 
-	if (WARN_ON_ONCE(size > VMW_CMDBUF_INLINE_SIZE))
+	if (WARN_ON_ONCE((size_t)size > VMW_CMDBUF_INLINE_SIZE))
 		return -ENOMEM;
 
 	dheader = dma_pool_zalloc(man->dheaders, GFP_KERNEL,
@@ -1009,7 +1009,7 @@ static void *vmw_cmdbuf_reserve_cur(struct vmw_cmdbuf_man *man,
 	cur = man->cur;
 	if (cur && (size + man->cur_pos > cur->size ||
 		    ((cur->cb_header->flags & SVGA_CB_FLAG_DX_CONTEXT) &&
-		     ctx_id != cur->cb_header->dxContext)))
+		     (unsigned int)ctx_id != cur->cb_header->dxContext)))
 		__vmw_cmdbuf_cur_flush(man);
 
 	if (!man->cur) {
@@ -1024,7 +1024,7 @@ static void *vmw_cmdbuf_reserve_cur(struct vmw_cmdbuf_man *man,
 		cur = man->cur;
 	}
 
-	if (ctx_id != SVGA3D_INVALID_ID) {
+	if ((unsigned int)ctx_id != SVGA3D_INVALID_ID) {
 		cur->cb_header->flags |= SVGA_CB_FLAG_DX_CONTEXT;
 		cur->cb_header->dxContext = ctx_id;
 	}
@@ -1080,7 +1080,7 @@ void *vmw_cmdbuf_reserve(struct vmw_cmdbuf_man *man, size_t size,
 	if (size > header->size)
 		return ERR_PTR(-EINVAL);
 
-	if (ctx_id != SVGA3D_INVALID_ID) {
+	if ((unsigned int)ctx_id != SVGA3D_INVALID_ID) {
 		header->cb_header->flags |= SVGA_CB_FLAG_DX_CONTEXT;
 		header->cb_header->dxContext = ctx_id;
 	}

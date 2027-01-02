@@ -86,28 +86,28 @@ BOOL allocPens(struct ColorMap *cm, penarray_t *pens)
 
     pens->cm = NULL;
 
-    if ((pens->pen[0] = ObtainPen(cm, -1, 0, 0, 0, PEN_EXCLUSIVE | PEN_NO_SETCOLOR)) != -1)
+    if ((pens->pen[0] = ObtainPen(cm, -1, 0, 0, 0, PEN_EXCLUSIVE | PEN_NO_SETCOLOR)) != (unsigned int)(-1))
     {
         DPENS(bug("[PaletteEditor] %s: pen #0 = %d\n", __func__, pens->pen[0]);)
-        if ((pens->pen[1] = ObtainPen(cm, -1, 0, 0, 0, PEN_EXCLUSIVE | PEN_NO_SETCOLOR)) != -1)
+        if ((pens->pen[1] = ObtainPen(cm, -1, 0, 0, 0, PEN_EXCLUSIVE | PEN_NO_SETCOLOR)) != (unsigned int)(-1))
         {
             DPENS(bug("[PaletteEditor] %s: pen #1 = %d\n", __func__, pens->pen[1]);)
-            if ((pens->pen[2] = ObtainPen(cm, -1, 0, 0, 0, PEN_EXCLUSIVE | PEN_NO_SETCOLOR)) != -1)
+            if ((pens->pen[2] = ObtainPen(cm, -1, 0, 0, 0, PEN_EXCLUSIVE | PEN_NO_SETCOLOR)) != (unsigned int)(-1))
             {
                 DPENS(bug("[PaletteEditor] %s: pen #2 = %d\n", __func__, pens->pen[2]);)
-                if ((pens->pen[3] = ObtainPen(cm, -1, 0, 0, 0, PEN_EXCLUSIVE | PEN_NO_SETCOLOR)) != -1)
+                if ((pens->pen[3] = ObtainPen(cm, -1, 0, 0, 0, PEN_EXCLUSIVE | PEN_NO_SETCOLOR)) != (unsigned int)(-1))
                 {
                     DPENS(bug("[PaletteEditor] %s: pen #3 = %d\n", __func__, pens->pen[3]);)
-                    if ((pens->pen[4] = ObtainPen(cm, -1, 0, 0, 0, PEN_EXCLUSIVE | PEN_NO_SETCOLOR)) != -1)
+                    if ((pens->pen[4] = ObtainPen(cm, -1, 0, 0, 0, PEN_EXCLUSIVE | PEN_NO_SETCOLOR)) != (unsigned int)(-1))
                     {
                         DPENS(bug("[PaletteEditor] %s: pen #4 = %d\n", __func__, pens->pen[4]);)
-                        if ((pens->pen[5] = ObtainPen(cm, -1, 0, 0, 0, PEN_EXCLUSIVE | PEN_NO_SETCOLOR)) != -1)
+                        if ((pens->pen[5] = ObtainPen(cm, -1, 0, 0, 0, PEN_EXCLUSIVE | PEN_NO_SETCOLOR)) != (unsigned int)(-1))
                         {
                             DPENS(bug("[PaletteEditor] %s: pen #5 = %d\n", __func__, pens->pen[5]);)
-                            if ((pens->pen[6] = ObtainPen(cm, -1, 0, 0, 0, PEN_EXCLUSIVE | PEN_NO_SETCOLOR)) != -1)
+                            if ((pens->pen[6] = ObtainPen(cm, -1, 0, 0, 0, PEN_EXCLUSIVE | PEN_NO_SETCOLOR)) != (unsigned int)(-1))
                             {
                                 DPENS(bug("[PaletteEditor] %s: pen #6 = %d\n", __func__, pens->pen[6]);)
-                                if ((pens->pen[7] = ObtainPen(cm, -1, 0, 0, 0, PEN_EXCLUSIVE | PEN_NO_SETCOLOR)) != -1)
+                                if ((pens->pen[7] = ObtainPen(cm, -1, 0, 0, 0, PEN_EXCLUSIVE | PEN_NO_SETCOLOR)) != (unsigned int)(-1))
                                 {
                                     DPENS(bug("[PaletteEditor] %s: pen #7 = %d\n", __func__, pens->pen[7]);)
                                     pens->cm = cm;
@@ -147,7 +147,7 @@ void releasePens(penarray_t *pens)
         int i;
         for (i = 0; i < 8; i ++)
         {
-            if (pens->pen[i] != -1)
+            if (pens->pen[i] != (unsigned int)(-1))
             {
                 ReleasePen(pens->cm, pens->pen[i]);
                 pens->pen[i] = -1;

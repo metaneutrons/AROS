@@ -25,6 +25,7 @@
  *          Alex Deucher
  *          Jerome Glisse
  */
+#include <inttypes.h>
 #include <linux/ktime.h>
 #include <linux/module.h>
 #include <linux/overflow.h>
@@ -63,7 +64,7 @@ amdgpu_gem_add_input_fence(struct drm_file *filp,
 	if (IS_ERR(syncobj_handles))
 		return PTR_ERR(syncobj_handles);
 
-	for (i = 0; i < num_syncobj_handles; i++) {
+	for (i = 0; (unsigned int)i < num_syncobj_handles; i++) {
 
 		if (!syncobj_handles[i]) {
 			ret = -EINVAL;
@@ -289,7 +290,7 @@ static int amdgpu_gem_object_open(struct drm_gem_object *obj,
 
 			dev_warn(adev->dev, "validate_and_fence failed: %d\n", r);
 			if (ti) {
-				dev_warn(adev->dev, "pid %d\n", ti->task.pid);
+				dev_warn(adev->dev, "pid %ld\n", ti->task.pid);
 				amdgpu_vm_put_task_info(ti);
 			}
 		}
@@ -457,7 +458,7 @@ retry:
 			initial_domain |= AMDGPU_GEM_DOMAIN_GTT;
 			goto retry;
 		}
-		DRM_DEBUG("Failed to allocate GEM object (%llu, %d, %llu, %d)\n",
+		DRM_DEBUG("Failed to allocate GEM object (%" PRIu64 ", %d, %" PRIu64 ", %d)\n",
 				size, initial_domain, args->in.alignment, r);
 	}
 
@@ -486,7 +487,7 @@ retry:
 int amdgpu_gem_userptr_ioctl(struct drm_device *dev, void *data,
 			     struct drm_file *filp)
 {
-	struct ttm_operation_ctx ctx = { true, false };
+	struct ttm_operation_ctx ctx = { .interruptible = true, .no_wait_gpu = false };
 	struct amdgpu_device *adev = drm_to_adev(dev);
 	struct drm_amdgpu_gem_userptr *args = data;
 	struct amdgpu_fpriv *fpriv = filp->driver_priv;
@@ -824,7 +825,7 @@ int amdgpu_gem_va_ioctl(struct drm_device *dev, void *data,
 	/* Validate virtual address range against reserved regions. */
 	if (args->va_address < AMDGPU_VA_RESERVED_BOTTOM) {
 		dev_dbg(dev->dev,
-			"va_address 0x%llx is in reserved area 0x%llx\n",
+			"va_address 0x%" PRIx64 " is in reserved area 0x%llx\n",
 			args->va_address, AMDGPU_VA_RESERVED_BOTTOM);
 		return -EINVAL;
 	}
@@ -832,7 +833,7 @@ int amdgpu_gem_va_ioctl(struct drm_device *dev, void *data,
 	if (args->va_address >= AMDGPU_GMC_HOLE_START &&
 	    args->va_address < AMDGPU_GMC_HOLE_END) {
 		dev_dbg(dev->dev,
-			"va_address 0x%llx is in VA hole 0x%llx-0x%llx\n",
+			"va_address 0x%" PRIx64 " is in VA hole 0x%llx-0x%llx\n",
 			args->va_address, AMDGPU_GMC_HOLE_START,
 			AMDGPU_GMC_HOLE_END);
 		return -EINVAL;
@@ -844,7 +845,7 @@ int amdgpu_gem_va_ioctl(struct drm_device *dev, void *data,
 	vm_size -= AMDGPU_VA_RESERVED_TOP;
 	if (args->va_address + args->map_size > vm_size) {
 		dev_dbg(dev->dev,
-			"va_address 0x%llx is in top reserved area 0x%llx\n",
+			"va_address 0x%" PRIx64 " is in top reserved area 0x%" PRIx64 "\n",
 			args->va_address + args->map_size, vm_size);
 		return -EINVAL;
 	}
@@ -1093,7 +1094,7 @@ int amdgpu_gem_op_ioctl(struct drm_device *dev, void *data,
 		}
 
 		amdgpu_vm_bo_va_for_each_valid_mapping(bo_va, mapping) {
-			if (num_mappings < args->num_entries) {
+			if ((unsigned int)num_mappings < args->num_entries) {
 				vm_entries[num_mappings].addr = mapping->start * AMDGPU_GPU_PAGE_SIZE;
 				vm_entries[num_mappings].size = (mapping->last - mapping->start + 1) * AMDGPU_GPU_PAGE_SIZE;
 				vm_entries[num_mappings].offset = mapping->offset;
@@ -1103,7 +1104,7 @@ int amdgpu_gem_op_ioctl(struct drm_device *dev, void *data,
 		}
 
 		amdgpu_vm_bo_va_for_each_invalid_mapping(bo_va, mapping) {
-			if (num_mappings < args->num_entries) {
+			if ((unsigned int)num_mappings < args->num_entries) {
 				vm_entries[num_mappings].addr = mapping->start * AMDGPU_GPU_PAGE_SIZE;
 				vm_entries[num_mappings].size = (mapping->last - mapping->start + 1) * AMDGPU_GPU_PAGE_SIZE;
 				vm_entries[num_mappings].offset = mapping->offset;
@@ -1114,7 +1115,7 @@ int amdgpu_gem_op_ioctl(struct drm_device *dev, void *data,
 
 		drm_exec_fini(&exec);
 
-		if (num_mappings > 0 && num_mappings <= args->num_entries)
+		if (num_mappings > 0 && (unsigned int)num_mappings <= args->num_entries)
 			if (copy_to_user(u64_to_user_ptr(args->value), vm_entries, num_mappings * sizeof(*vm_entries)))
 				r = -EFAULT;
 
@@ -1166,7 +1167,7 @@ int amdgpu_gem_list_handles_ioctl(struct drm_device *dev, void *data,
 		num_bos += 1;
 	spin_unlock(&filp->table_lock);
 
-	if (args->num_entries < num_bos) {
+	if (args->num_entries < (unsigned int)num_bos) {
 		args->num_entries = num_bos;
 		return 0;
 	}

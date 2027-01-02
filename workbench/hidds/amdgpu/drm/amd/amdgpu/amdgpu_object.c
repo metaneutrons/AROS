@@ -29,6 +29,7 @@
  *    Thomas Hellstrom <thomas-at-tungstengraphics-dot-com>
  *    Dave Airlie
  */
+#include <inttypes.h>
 #include <linux/list.h>
 #include <linux/slab.h>
 #include <linux/dma-buf.h>
@@ -450,7 +451,7 @@ int amdgpu_bo_create_kernel_at(struct amdgpu_device *adev,
 			       uint64_t offset, uint64_t size,
 			       struct amdgpu_bo **bo_ptr, void **cpu_addr)
 {
-	struct ttm_operation_ctx ctx = { false, false };
+	struct ttm_operation_ctx ctx = { 0 };
 	unsigned int i;
 	int r;
 
@@ -584,14 +585,19 @@ static bool amdgpu_bo_validate_size(struct amdgpu_device *adev,
 	if (size < man->size)
 		return true;
 
-	DRM_DEBUG("BO size %lu > total memory in domain: %llu\n", size, man->size);
+	DRM_DEBUG("BO size %lu > total memory in domain: %" PRIu64 "\n", size, man->size);
 	return false;
 }
 
 bool amdgpu_bo_support_uswc(u64 bo_flags)
 {
 
-#ifdef CONFIG_X86_32
+#if defined(__AROS__) && defined(CONFIG_X86)
+	/* AROS has no Linux PAT configuration or GTT WC mapping contract. */
+	if (bo_flags & AMDGPU_GEM_CREATE_CPU_GTT_USWC)
+		DRM_INFO_ONCE("GTT write combining unavailable on AROS x86\n");
+	return false;
+#elif defined(CONFIG_X86_32)
 	/* XXX: Write-combined CPU mappings of GTT seem broken on 32-bit
 	 * See https://bugs.freedesktop.org/show_bug.cgi?id=84627
 	 */
@@ -936,7 +942,7 @@ void amdgpu_bo_unref(struct amdgpu_bo **bo)
 int amdgpu_bo_pin(struct amdgpu_bo *bo, u32 domain)
 {
 	struct amdgpu_device *adev = amdgpu_ttm_adev(bo->tbo.bdev);
-	struct ttm_operation_ctx ctx = { false, false };
+	struct ttm_operation_ctx ctx = { 0 };
 	int r, i;
 
 	if (amdgpu_ttm_tt_get_usermm(bo->tbo.ttm))
@@ -982,7 +988,7 @@ int amdgpu_bo_pin(struct amdgpu_bo *bo, u32 domain)
 	if (!(bo->flags & AMDGPU_GEM_CREATE_NO_CPU_ACCESS))
 		bo->flags |= AMDGPU_GEM_CREATE_CPU_ACCESS_REQUIRED;
 	amdgpu_bo_placement_from_domain(bo, domain);
-	for (i = 0; i < bo->placement.num_placement; i++) {
+	for (i = 0; (unsigned int)i < bo->placement.num_placement; i++) {
 		if (bo->flags & AMDGPU_GEM_CREATE_VRAM_CONTIGUOUS &&
 		    bo->placements[i].mem_type == TTM_PL_VRAM)
 			bo->placements[i].flags |= TTM_PL_FLAG_CONTIGUOUS;
@@ -1083,7 +1089,7 @@ int amdgpu_bo_init(struct amdgpu_device *adev)
 				adev->gmc.aper_size);
 	}
 
-	DRM_INFO("Detected VRAM RAM=%lluM, BAR=%lluM\n",
+	DRM_INFO("Detected VRAM RAM=%" PRIu64 "M, BAR=%lluM\n",
 		 adev->gmc.mc_vram_size >> 20,
 		 (unsigned long long)adev->gmc.aper_size >> 20);
 	DRM_INFO("RAM width %dbits %s\n",
@@ -1351,7 +1357,7 @@ out:
 vm_fault_t amdgpu_bo_fault_reserve_notify(struct ttm_buffer_object *bo)
 {
 	struct amdgpu_device *adev = amdgpu_ttm_adev(bo->bdev);
-	struct ttm_operation_ctx ctx = { false, false };
+	struct ttm_operation_ctx ctx = { 0 };
 	struct amdgpu_bo *abo = ttm_to_amdgpu_bo(bo);
 	int r;
 

@@ -207,9 +207,9 @@ static int vce_v4_0_sriov_start(struct amdgpu_device *adev)
 	struct amdgpu_ring *ring;
 	uint32_t offset, size;
 	uint32_t table_size = 0;
-	struct mmsch_v1_0_cmd_direct_write direct_wt = { { 0 } };
-	struct mmsch_v1_0_cmd_direct_read_modify_write direct_rd_mod_wt = { { 0 } };
-	struct mmsch_v1_0_cmd_direct_polling direct_poll = { { 0 } };
+	struct mmsch_v1_0_cmd_direct_write direct_wt = { 0 };
+	struct mmsch_v1_0_cmd_direct_read_modify_write direct_rd_mod_wt = { 0 };
+	struct mmsch_v1_0_cmd_direct_polling direct_poll = { 0 };
 	struct mmsch_v1_0_cmd_end end = { { 0 } };
 	uint32_t *init_table = adev->virt.mm_table.cpu_addr;
 	struct mmsch_v1_0_init_header *header = (struct mmsch_v1_0_init_header *)init_table;
@@ -462,7 +462,7 @@ static int vce_v4_0_sw_init(struct amdgpu_ip_block *ip_block)
 			return r;
 	}
 
-	for (i = 0; i < adev->vce.num_rings; i++) {
+	for (i = 0; (unsigned int)i < adev->vce.num_rings; i++) {
 		enum amdgpu_ring_priority_level hw_prio = amdgpu_vce_get_ring_prio(i);
 
 		ring = &adev->vce.ring[i];
@@ -525,7 +525,7 @@ static int vce_v4_0_hw_init(struct amdgpu_ip_block *ip_block)
 	if (r)
 		return r;
 
-	for (i = 0; i < adev->vce.num_rings; i++) {
+	for (i = 0; (unsigned int)i < adev->vce.num_rings; i++) {
 		r = amdgpu_ring_test_helper(&adev->vce.ring[i]);
 		if (r)
 			return r;
@@ -853,7 +853,7 @@ static const struct amdgpu_ring_funcs vce_v4_0_ring_vm_funcs = {
 
 static void vce_v4_0_set_ring_funcs(struct amdgpu_device *adev)
 {
-	int i;
+	unsigned int i;
 
 	for (i = 0; i < adev->vce.num_rings; i++) {
 		adev->vce.ring[i].funcs = &vce_v4_0_ring_vm_funcs;

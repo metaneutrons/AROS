@@ -1,3 +1,4 @@
+#include <aros/text.h>
 #ifndef RTLFWCOMMON_H
 #define RTLFWCOMMON_H
 /*
@@ -89,7 +90,7 @@ static LONG rtlReadRomVersion(struct BtFirmwareContext *ctx, UBYTE *ever)
     err = ctx->fwc_HciCommand(ctx, HC_OP_RTL_READ_ROM_VERSION, NULL, 0,
                               &status, resp, &rlen, sizeof(resp));
     if(err || status) {
-        ctx->fwc_Log(ctx, RETURN_FAIL, "read ROM version failed (status 0x%02lx).", (ULONG) status);
+        ctx->fwc_Log(ctx, RETURN_FAIL, AROS_CONST_STRPTR("read ROM version failed (status 0x%02lx)."), (ULONG) status);
         return(-1);
     }
     if(rlen >= 2) {
@@ -120,14 +121,14 @@ static LONG rtlDownload(struct BtFirmwareContext *ctx, const UBYTE *payload, ULO
         err = ctx->fwc_HciCommand(ctx, HC_OP_RTL_DOWNLOAD, cmd, (UWORD)(1 + chunk),
                                   &status, NULL, NULL, 0);
         if(err || status) {
-            ctx->fwc_Log(ctx, RETURN_FAIL, "download failed at fragment %ld (status 0x%02lx).",
+            ctx->fwc_Log(ctx, RETURN_FAIL, AROS_CONST_STRPTR("download failed at fragment %ld (status 0x%02lx)."),
                          (ULONG) frag, (ULONG) status);
             return(-1);
         }
         pos += chunk;
         frag++;
     }
-    ctx->fwc_Log(ctx, RETURN_OK, "firmware downloaded (%ld bytes, %ld fragments).", len, (ULONG) frag);
+    ctx->fwc_Log(ctx, RETURN_OK, AROS_CONST_STRPTR("firmware downloaded (%ld bytes, %ld fragments)."), len, (ULONG) frag);
     return(0);
 }
 /* \\\ */

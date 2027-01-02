@@ -448,7 +448,7 @@ amdgpu_atomfirmware_get_vram_info(struct amdgpu_device *adev,
 						if (module_id > vram_info->v23.vram_module_num)
 							module_id = 0;
 						vram_module = (union vram_module *)vram_info->v23.vram_module;
-						while (i < module_id) {
+						while ((unsigned int)i < module_id) {
 							vram_module = (union vram_module *)
 								((u8 *)vram_module + vram_module->v9.vram_module_size);
 							i++;
@@ -469,7 +469,7 @@ amdgpu_atomfirmware_get_vram_info(struct amdgpu_device *adev,
 						if (module_id > vram_info->v24.vram_module_num)
 							module_id = 0;
 						vram_module = (union vram_module *)vram_info->v24.vram_module;
-						while (i < module_id) {
+						while ((unsigned int)i < module_id) {
 							vram_module = (union vram_module *)
 								((u8 *)vram_module + vram_module->v10.vram_module_size);
 							i++;
@@ -490,7 +490,7 @@ amdgpu_atomfirmware_get_vram_info(struct amdgpu_device *adev,
 						if (module_id > vram_info->v25.vram_module_num)
 							module_id = 0;
 						vram_module = (union vram_module *)vram_info->v25.vram_module;
-						while (i < module_id) {
+						while ((unsigned int)i < module_id) {
 							vram_module = (union vram_module *)
 								((u8 *)vram_module + vram_module->v11.vram_module_size);
 							i++;
@@ -511,7 +511,7 @@ amdgpu_atomfirmware_get_vram_info(struct amdgpu_device *adev,
 						if (module_id > vram_info->v26.vram_module_num)
 							module_id = 0;
 						vram_module = (union vram_module *)vram_info->v26.vram_module;
-						while (i < module_id) {
+						while ((unsigned int)i < module_id) {
 							vram_module = (union vram_module *)
 								((u8 *)vram_module + vram_module->v9.vram_module_size);
 							i++;

@@ -5,6 +5,7 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 #include <exec/memory.h>
 #include <proto/exec.h>
 #include <proto/utility.h>
@@ -525,7 +526,7 @@ static STRPTR pf_AppFile(struct ApplicationBase *AppBase, ULONG appID, STRPTR bu
     ObtainSemaphore(&AppBase->ab_Lock);
     if ((ae = app_Find(AppBase, appID)) && ae->ae_PrefsName)
     {
-        strncpy(buf, ae->ae_PrefsName, APP_PATHMAX - 1);
+        strncpy(AROS_CHAR_BUFFER(buf), AROS_CSTR(ae->ae_PrefsName), APP_PATHMAX - 1);
         buf[APP_PATHMAX - 1] = '\0';
         name = buf;
     }

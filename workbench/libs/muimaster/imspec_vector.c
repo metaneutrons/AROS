@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2003, The AROS Development Team.
+    Copyright (C) 2003-2026, The AROS Development Team.
     All rights reserved.
     
 */
@@ -833,11 +833,16 @@ static const struct vector_image vector_table[] = {
 
 #define VECTOR_TABLE_ENTRIES (sizeof(vector_table)/sizeof(vector_table[0]))
 
+static BOOL valid_vector_index(LONG index)
+{
+    return index >= 0 && (size_t)index < VECTOR_TABLE_ENTRIES;
+}
+
 struct MUI_ImageSpec_intern *zune_imspec_create_vector(LONG vect)
 {
     struct MUI_ImageSpec_intern *spec;
 
-    if (!(vect >= 0 && vect < VECTOR_TABLE_ENTRIES))
+    if (!valid_vector_index(vect))
         return NULL;
 
     if ((spec = mui_alloc_struct(struct MUI_ImageSpec_intern)))
@@ -854,8 +859,7 @@ BOOL zune_imspec_vector_get_minmax(struct MUI_ImageSpec_intern *spec,
 {
     if (!spec || spec->type != IST_VECTOR)
         return FALSE;
-    if ((spec->u.vect.type >= 0)
-        && (spec->u.vect.type < VECTOR_TABLE_ENTRIES))
+    if (valid_vector_index(spec->u.vect.type))
     {
         minmax->MinWidth = vector_table[spec->u.vect.type].minwidth;
         minmax->MinHeight = vector_table[spec->u.vect.type].minheight;

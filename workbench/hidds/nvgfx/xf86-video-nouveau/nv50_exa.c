@@ -152,7 +152,7 @@ NV50EXASetROP(PixmapPtr pdpix, int alu, Pixel planemask)
 	NV50EXA_LOCALS(pdpix);
 	int rop;
 
-	if (planemask != ~0)
+	if (planemask != ~0U)
 		rop = NVROP[alu].copy_planemask;
 	else
 		rop = NVROP[alu].copy;

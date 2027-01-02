@@ -30,7 +30,7 @@ void setPartitionName(struct HDTBPartition *pnode)
 {
     D(bug("[HDToolBox] setPartitionName()\n"));
 
-    if (pnode->pos != -1)
+    if (pnode->pos != (unsigned int)(-1))
         sprintf(pnode->listnode.ln.ln_Name, "Partition %d", (int)pnode->pos);
     else
     {

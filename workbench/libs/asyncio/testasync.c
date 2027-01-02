@@ -1,4 +1,9 @@
 #include <stdio.h>
+#include <aros/text.h>
+
+static UBYTE textThisIsATest[] = "This is a test.";
+static UBYTE textTestasyncTxt[] = "testasync.txt";
+
 
 #include <libraries/asyncio.h>
 
@@ -12,9 +17,9 @@ int main(void)
     LONG bytes = 0;
     LONG i;
     
-    STRPTR line = "This is a test.";
+    STRPTR line = textThisIsATest;
   
-    if ((write_fh = OpenAsync("testasync.txt", MODE_WRITE, 2000)))
+    if ((write_fh = OpenAsync(textTestasyncTxt, MODE_WRITE, 2000)))
     {
         puts("File opened.");
         for (i = 0; i < 1000; i++)

@@ -126,12 +126,12 @@ nvkm_uvmm_mthd_unmap(struct nvkm_uvmm *uvmm, void *argv, u32 argc)
 	vma = nvkm_vmm_node_search(vmm, addr);
 	if (ret = -ENOENT, !vma || vma->addr != addr) {
 		VMM_DEBUG(vmm, "lookup %016llx: %016llx",
-			  addr, vma ? vma->addr : ~0ULL);
+			  (unsigned long long)addr, vma ? vma->addr : ~0ULL);
 		goto done;
 	}
 
 	if (ret = -ENOENT, vma->busy) {
-		VMM_DEBUG(vmm, "denied %016llx: %d", addr, vma->busy);
+		VMM_DEBUG(vmm, "denied %016llx: %d", (unsigned long long)addr, vma->busy);
 		goto done;
 	}
 
@@ -173,23 +173,23 @@ nvkm_uvmm_mthd_map(struct nvkm_uvmm *uvmm, void *argv, u32 argc)
 
 	memory = nvkm_umem_search(client, handle);
 	if (IS_ERR(memory)) {
-		VMM_DEBUG(vmm, "memory %016llx %ld\n", handle, PTR_ERR(memory));
+		VMM_DEBUG(vmm, "memory %016llx %ld\n", (unsigned long long)handle, PTR_ERR(memory));
 		return PTR_ERR(memory);
 	}
 
 	mutex_lock(&vmm->mutex.vmm);
 	if (ret = -ENOENT, !(vma = nvkm_vmm_node_search(vmm, addr))) {
-		VMM_DEBUG(vmm, "lookup %016llx", addr);
+		VMM_DEBUG(vmm, "lookup %016llx", (unsigned long long)addr);
 		goto fail;
 	}
 
 	if (ret = -ENOENT, vma->busy) {
-		VMM_DEBUG(vmm, "denied %016llx: %d", addr, vma->busy);
+		VMM_DEBUG(vmm, "denied %016llx: %d", (unsigned long long)addr, vma->busy);
 		goto fail;
 	}
 
 	if (ret = -EINVAL, vma->mapped && !vma->memory) {
-		VMM_DEBUG(vmm, "pfnmap %016llx", addr);
+		VMM_DEBUG(vmm, "pfnmap %016llx", (unsigned long long)addr);
 		goto fail;
 	}
 
@@ -199,7 +199,7 @@ nvkm_uvmm_mthd_map(struct nvkm_uvmm *uvmm, void *argv, u32 argc)
 			VMM_DEBUG(vmm, "split %d %d %d "
 				       "%016llx %016llx %016llx %016llx",
 				  !!vma->memory, vma->refd, vma->mapref,
-				  addr, size, vma->addr, (u64)vma->size);
+				  (unsigned long long)addr, (unsigned long long)size, (unsigned long long)vma->addr, (unsigned long long)((u64)vma->size));
 			goto fail;
 		}
 
@@ -247,13 +247,13 @@ nvkm_uvmm_mthd_put(struct nvkm_uvmm *uvmm, void *argv, u32 argc)
 	mutex_lock(&vmm->mutex.vmm);
 	vma = nvkm_vmm_node_search(vmm, args->v0.addr);
 	if (ret = -ENOENT, !vma || vma->addr != addr || vma->part) {
-		VMM_DEBUG(vmm, "lookup %016llx: %016llx %d", addr,
+		VMM_DEBUG(vmm, "lookup %016llx: %016llx %d", (unsigned long long)addr,
 			  vma ? vma->addr : ~0ULL, vma ? vma->part : 0);
 		goto done;
 	}
 
 	if (ret = -ENOENT, vma->busy) {
-		VMM_DEBUG(vmm, "denied %016llx: %d", addr, vma->busy);
+		VMM_DEBUG(vmm, "denied %016llx: %d", (unsigned long long)addr, vma->busy);
 		goto done;
 	}
 
@@ -339,7 +339,7 @@ nvkm_uvmm_page_index(struct nvkm_uvmm *uvmm, u64 size, u8 shift, u8 *refd)
 		}
 
 		if (!page->shift || !IS_ALIGNED(size, 1ULL << page->shift)) {
-			VMM_DEBUG(vmm, "page %d %016llx", shift, size);
+			VMM_DEBUG(vmm, "page %d %016llx", shift, (unsigned long long)size);
 			return -EINVAL;
 		}
 	} else {
@@ -416,7 +416,7 @@ nvkm_uvmm_mthd_raw_map(struct nvkm_uvmm *uvmm, struct nvif_vmm_raw_v0 *args)
 
 	memory = nvkm_umem_search(client, args->memory);
 	if (IS_ERR(memory)) {
-		VMM_DEBUG(vmm, "memory %016llx %ld\n", handle, PTR_ERR(memory));
+		VMM_DEBUG(vmm, "memory %016llx %ld\n", (unsigned long long)handle, PTR_ERR(memory));
 		return PTR_ERR(memory);
 	}
 

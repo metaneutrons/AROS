@@ -1330,7 +1330,7 @@ bool dp_overwrite_extended_receiver_cap(struct dc_link *link)
 
 	int i;
 
-	for (i = 0; i < read_dpcd_retry_cnt; i++) {
+	for (i = 0; (unsigned int)i < read_dpcd_retry_cnt; i++) {
 		status = core_link_read_dpcd(
 				link,
 				DP_DPCD_REV,
@@ -1735,7 +1735,7 @@ static bool retrieve_link_cap(struct dc_link *link)
 
 	dpcd_set_source_specific_data(link);
 
-	for (i = 0; i < read_dpcd_retry_cnt; i++) {
+	for (i = 0; (unsigned int)i < read_dpcd_retry_cnt; i++) {
 		/*
 		 * Sink may need to configure internals based on vendor, so allow some
 		 * time before proceeding with possibly vendor specific transactions
@@ -1773,7 +1773,7 @@ static bool retrieve_link_cap(struct dc_link *link)
 			uint8_t ext_cap_data[16];
 
 			memset(ext_cap_data, '\0', sizeof(ext_cap_data));
-			for (i = 0; i < read_dpcd_retry_cnt; i++) {
+			for (i = 0; (unsigned int)i < read_dpcd_retry_cnt; i++) {
 				status = core_link_read_dpcd(
 				link,
 				DP_DP13_DPCD_REV,
@@ -1793,7 +1793,7 @@ static bool retrieve_link_cap(struct dc_link *link)
 			dpcd_data[DP_DPCD_REV - DP_DPCD_REV];
 
 	if (link->dpcd_caps.ext_receiver_cap_field_present) {
-		for (i = 0; i < read_dpcd_retry_cnt; i++) {
+		for (i = 0; (unsigned int)i < read_dpcd_retry_cnt; i++) {
 			status = core_link_read_dpcd(
 					link,
 					DP_DPRX_FEATURE_ENUMERATION_LIST,
@@ -1810,7 +1810,7 @@ static bool retrieve_link_cap(struct dc_link *link)
 
 		/* AdaptiveSyncCapability  */
 		dpcd_dprx_data = 0;
-		for (i = 0; i < read_dpcd_retry_cnt; i++) {
+		for (i = 0; (unsigned int)i < read_dpcd_retry_cnt; i++) {
 			status = core_link_read_dpcd(
 					link, DP_DPRX_FEATURE_ENUMERATION_LIST_CONT_1,
 					&dpcd_dprx_data, sizeof(dpcd_dprx_data));

@@ -2,6 +2,7 @@
     Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -407,8 +408,8 @@ BOOPSI_DISPATCHER_END
 
 const struct __MUIBuiltinClass _MUI_Scrollbutton_desc =
 {
-    MUIC_Scrollbutton,
-    MUIC_Area,
+    AROS_CONST_STRPTR(MUIC_Scrollbutton),
+    AROS_CONST_STRPTR(MUIC_Area),
     sizeof(struct Scrollbutton_DATA),
     (void *) Scrollbutton_Dispatcher
 };

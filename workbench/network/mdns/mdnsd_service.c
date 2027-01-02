@@ -11,6 +11,7 @@
  */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/libraries.h>
 #include <utility/tagitem.h>
 #include <libraries/netservice.h>
@@ -31,7 +32,7 @@ mdnsdServiceOpen(struct MDNSDSignals *sig)
 
     sig->ms_Stop = sig->ms_Begin = sig->ms_End = 0;
 
-    NetServicesBase = OpenLibrary(NETSERVICESNAME, 0);
+    NetServicesBase = OpenLibrary(AROS_CONST_STRPTR(NETSERVICESNAME), 0);
     if (NetServicesBase == NULL) {
         return FALSE;
     }

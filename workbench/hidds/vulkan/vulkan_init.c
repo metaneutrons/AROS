@@ -24,7 +24,7 @@ static int HiddVulkan_ExpungeLib(LIBBASETYPEPTR LIBBASE)
 static int HiddVulkan_InitLib(LIBBASETYPEPTR LIBBASE)
 {
     LIBBASE->sd.vulkanAttrBase = OOP_ObtainAttrBase((STRPTR)IID_Hidd_Vulkan);
-    LIBBASE->sd.mbase = OOP_GetMethodID(IID_Hidd_Vulkan, 0);
+    LIBBASE->sd.mbase = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_Vulkan, 0);
 
     return (LIBBASE->sd.vulkanAttrBase != 0);
 }

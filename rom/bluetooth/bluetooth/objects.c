@@ -11,6 +11,10 @@
  */
 
 #include "debug.h"
+#include <aros/text.h>
+
+static UBYTE textDevice[] = "Device";
+
 
 #include "bluetooth.library.h"
 
@@ -41,7 +45,7 @@ struct BtHardware * bFindHardware(LIBBASETYPEPTR BluetoothBase, STRPTR name, ULO
     while(*name) {
         bth = (struct BtHardware *) BluetoothBase->bt_Hardware.lh_Head;
         while(bth->bth_Node.ln_Succ) {
-            if((bth->bth_Unit == unit) && (!strcmp(bth->bth_DevName, name))) {
+            if((bth->bth_Unit == unit) && (!strcmp(AROS_CSTR(bth->bth_DevName), AROS_CSTR(name)))) {
                 Permit();
                 return(bth);
             }
@@ -117,7 +121,7 @@ AROS_LH2(struct BtHardware *, btAddHardware,
         /* normal since a saved config mounts its radios at BTStackLoader
            time: an AddBTHardware that follows finds its work done */
         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                       "Hardware %s/%ld is already online.", name, unit);
+                       ((UBYTE[]){"Hardware %s/%ld is already online."}), name, unit);
         return(bth);
     }
 
@@ -127,17 +131,17 @@ AROS_LH2(struct BtHardware *, btAddHardware,
         bth->bth_Unit = unit;
         bth->bth_Base = BluetoothBase;
         bth->bth_State = BHS_OFFLINE;
-        if((bth->bth_Node.ln_Name = bth->bth_DevName = btCopyStr(name))) {
-            btSafeRawDoFmt(buf, 64, "bthw<%s/%ld>", name, unit);
+        if((bth->bth_Node.ln_Name = AROS_CHAR_BUFFER(bth->bth_DevName = btCopyStr(name)))) {
+            btSafeRawDoFmt(AROS_STRPTR_BUFFER(buf), 64, AROS_CONST_STRPTR("bthw<%s/%ld>"), name, unit);
             bth->bth_ReadySignal = SIGB_SINGLE;
             bth->bth_ReadySigTask = FindTask(NULL);
             SetSignal(0, SIGF_SINGLE); // clear single bit
-            if((tmptask = btSpawnSubTask(buf, bHWTask, bth))) {
+            if((tmptask = btSpawnSubTask(AROS_STRPTR_BUFFER(buf), bHWTask, bth))) {
                 btBorrowLocksWait(tmptask, 1UL<<bth->bth_ReadySignal);
                 if(bth->bth_Task) {
                     bth->bth_ReadySigTask = NULL;
                     btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                                   "New hardware %s/%ld added (%s, %s).",
+                                   ((UBYTE[]){"New hardware %s/%ld added (%s, %s)."}),
                                    bth->bth_DevName,
                                    bth->bth_Unit,
                                    bth->bth_ProductName,
@@ -239,12 +243,12 @@ AROS_LH1(void, btRemHardware,
             KPRINTF(20, ("Can't remove device, usecnt %ld\n", bd->bd_UseCnt));
             if(++cnt == 5) {
                 btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                               "Can't remove device '%s', there are still %ld channels in use...",
+                               ((UBYTE[]){"Can't remove device '%s', there are still %ld channels in use..."}),
                                bd->bd_Name, bd->bd_UseCnt);
             }
             if(++cnt == 30) {
                 btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                               "Okay, going down with device '%s' anyway, maybe the driver crashed?",
+                               ((UBYTE[]){"Okay, going down with device '%s' anyway, maybe the driver crashed?"}),
                                bd->bd_Name);
                 bd->bd_UseCnt = 0;
                 cnt--;
@@ -259,7 +263,7 @@ AROS_LH1(void, btRemHardware,
 
     KPRINTF(1, ("FreeHardware(%p) freevec name\n", bth));
     btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                   "Removed hardware %s/%ld. Bye bye!",
+                   ((UBYTE[]){"Removed hardware %s/%ld. Bye bye!"}),
                    bth->bth_DevName, bth->bth_Unit);
     btFreeVec(bth->bth_DevName);
     btFreeVec(bth->bth_ProductName);
@@ -304,7 +308,7 @@ AROS_LH1(APTR, btEnumerateHardware,
 
     if(count) {
         btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                       "%s/%ld: %ld registered device(s) restored.",
+                       ((UBYTE[]){"%s/%ld: %ld registered device(s) restored."}),
                        bth->bth_DevName, bth->bth_Unit, count);
     }
     return(bth);
@@ -359,7 +363,7 @@ AROS_LH1(struct BtDevice *, btAllocDevice,
         bd->bd_RSSI = 127;
         bd->bd_IsNewToMe = TRUE;
 
-        bInitSem(BluetoothBase, &bd->bd_Lock, "Device");
+        bInitSem(BluetoothBase, &bd->bd_Lock, textDevice);
 
         NewList(&bd->bd_Services);
 
@@ -839,7 +843,7 @@ AROS_LH2(struct BtDevice *, btFindDeviceA,
             }
         }
         if((ti = FindTagItem(BDA_AddressString, tags))) {
-            if(stricmp((STRPTR) ti->ti_Data, (STRPTR) bd->bd_AddrString)) {
+            if(stricmp(AROS_CSTR((STRPTR) ti->ti_Data), AROS_CSTR((STRPTR) bd->bd_AddrString))) {
                 takeit = FALSE;
             }
         }
@@ -869,12 +873,12 @@ AROS_LH2(struct BtDevice *, btFindDeviceA,
             }
         }
         if((ti = FindTagItem(BDA_Name, tags))) {
-            if(!bd->bd_Name || strcmp((STRPTR) ti->ti_Data, bd->bd_Name)) {
+            if(!bd->bd_Name || strcmp(AROS_CSTR((STRPTR) ti->ti_Data), AROS_CSTR(bd->bd_Name))) {
                 takeit = FALSE;
             }
         }
         if((ti = FindTagItem(BDA_IDString, tags))) {
-            if(!bd->bd_IDString || strcmp((STRPTR) ti->ti_Data, bd->bd_IDString)) {
+            if(!bd->bd_IDString || strcmp(AROS_CSTR((STRPTR) ti->ti_Data), AROS_CSTR(bd->bd_IDString))) {
                 takeit = FALSE;
             }
         }
@@ -1015,12 +1019,12 @@ AROS_LH3(struct BtService *, btFindServiceA,
             }
         }
         if((ti = FindTagItem(BSVA_Name, tags))) {
-            if(!bsv->bsv_Name || strcmp((STRPTR) ti->ti_Data, bsv->bsv_Name)) {
+            if(!bsv->bsv_Name || strcmp(AROS_CSTR((STRPTR) ti->ti_Data), AROS_CSTR(bsv->bsv_Name))) {
                 takeit = FALSE;
             }
         }
         if((ti = FindTagItem(BSVA_IDString, tags))) {
-            if(!bsv->bsv_IDString || strcmp((STRPTR) ti->ti_Data, bsv->bsv_IDString)) {
+            if(!bsv->bsv_IDString || strcmp(AROS_CSTR((STRPTR) ti->ti_Data), AROS_CSTR(bsv->bsv_IDString))) {
                 takeit = FALSE;
             }
         }
@@ -1193,16 +1197,16 @@ void bApplyDevConfig(LIBBASETYPEPTR BluetoothBase, struct BtDevice *bd)
                 /* the name the device reported last time */
                 btFreeVec(bd->bd_OrigName);
                 bd->bd_OrigName = name;
-                if(!bd->bd_Name || !strcmp(bd->bd_Name, (char *) bd->bd_AddrString)) {
+                if(!bd->bd_Name || !strcmp(AROS_CSTR(bd->bd_Name), (char *) bd->bd_AddrString)) {
                     btFreeVec(bd->bd_Name);
                     bd->bd_Name = btCopyStr(name);
-                    bd->bd_Node.ln_Name = bd->bd_Name;
+                    bd->bd_Node.ln_Name = AROS_CHAR_BUFFER(bd->bd_Name);
                 }
             }
             if((name = bGetStringChunk(BluetoothBase, pic, IFFCHNK_NAME))) {
                 btFreeVec(bd->bd_Name);
                 bd->bd_Name = name;
-                bd->bd_Node.ln_Name = bd->bd_Name;
+                bd->bd_Node.ln_Name = AROS_CHAR_BUFFER(bd->bd_Name);
             }
             if((chnk = bFindCfgChunk(BluetoothBase, pic, IFFCHNK_POPUP))) {
                 struct BtPoPoCfg *bpc = (struct BtPoPoCfg *) chnk;
@@ -1279,7 +1283,7 @@ ULONG bRestoreDevices(LIBBASETYPEPTR BluetoothBase, struct BtHardware *bth)
                     CopyMem(brd->brd_Address, bd->bd_Address.bd_Addr, 6);
                     bd->bd_AddrType = brd->brd_AddressType;
                     bAddrToStr(bd->bd_Address.bd_Addr, (STRPTR) bd->bd_AddrString);
-                    bd->bd_IDString = btCopyStrFmt("BT:%s", bd->bd_AddrString);
+                    bd->bd_IDString = btCopyStrFmt(AROS_CONST_STRPTR("BT:%s"), bd->bd_AddrString);
                     bd->bd_ClassOfDevice = brd->brd_ClassOfDevice;
                     bd->bd_Appearance = brd->brd_Appearance;
                     bd->bd_VendorIDSource = brd->brd_VendorIDSource;
@@ -1300,7 +1304,7 @@ ULONG bRestoreDevices(LIBBASETYPEPTR BluetoothBase, struct BtHardware *bth)
                     if(!bd->bd_Name) {
                         bd->bd_Name = btCopyStr(bd->bd_AddrString);
                     }
-                    bd->bd_Node.ln_Name = bd->bd_Name;
+                    bd->bd_Node.ln_Name = AROS_CHAR_BUFFER(bd->bd_Name);
                     btUnlockDevice(bd);
                     bRestoreSDPCache(BluetoothBase, bd);
                     count++;
@@ -1351,11 +1355,11 @@ void bRekeyDevice(LIBBASETYPEPTR BluetoothBase, struct BtDevice *bd, const UBYTE
     CopyMem(bd->bd_Address.bd_Addr, bd->bd_CurAddr, 6);
     bd->bd_CurAddrType = bd->bd_AddrType;
     bd->bd_CurAddrValid = TRUE;
-    addrname = bd->bd_Name && !strcmp(bd->bd_Name, (char *) bd->bd_AddrString);
+    addrname = bd->bd_Name && !strcmp(AROS_CSTR(bd->bd_Name), (char *) bd->bd_AddrString);
     CopyMem((APTR) addr, bd->bd_Address.bd_Addr, 6);
     bd->bd_AddrType = addrtype;
     bAddrToStr(bd->bd_Address.bd_Addr, (STRPTR) bd->bd_AddrString);
-    newid = btCopyStrFmt("BT:%s", bd->bd_AddrString);
+    newid = btCopyStrFmt(AROS_CONST_STRPTR("BT:%s"), bd->bd_AddrString);
     if(!newid) {
         return;
     }
@@ -1363,7 +1367,7 @@ void bRekeyDevice(LIBBASETYPEPTR BluetoothBase, struct BtDevice *bd, const UBYTE
     if(addrname) {
         btFreeVec(bd->bd_Name);
         bd->bd_Name = btCopyStr(bd->bd_AddrString);
-        bd->bd_Node.ln_Name = bd->bd_Name;
+        bd->bd_Node.ln_Name = AROS_CHAR_BUFFER(bd->bd_Name);
     }
     /* move the config form (custom name, popup settings) to the new id */
     if(oldid) {
@@ -1417,7 +1421,7 @@ void bStoreDevConfig(LIBBASETYPEPTR BluetoothBase, struct BtDevice *bd, BOOL per
         /* NAME: a custom name given by the user; DNAM: the name the device
            reported, so a device restored at boot is listed by name until it
            is heard from again */
-        if(bd->bd_Name && (!bd->bd_OrigName || strcmp(bd->bd_Name, bd->bd_OrigName))) {
+        if(bd->bd_Name && (!bd->bd_OrigName || strcmp(AROS_CSTR(bd->bd_Name), AROS_CSTR(bd->bd_OrigName)))) {
             bAddStringChunk(BluetoothBase, pic, IFFCHNK_NAME, bd->bd_Name);
         } else {
             bRemCfgChunk(BluetoothBase, pic, IFFCHNK_NAME);
@@ -1543,7 +1547,7 @@ AROS_LH3(struct BtChannel *, btAllocChannel,
         return(NULL);
     }
     if(bep && (bep->bep_Service->bsv_Device != bd)) {
-        btAddErrorMsg0(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname), "Endpoint does not belong to the device given!");
+        btAddErrorMsg0(RETURN_ERROR, (STRPTR) GM_UNIQUENAME(libname), ((UBYTE[]){"Endpoint does not belong to the device given!"}));
         return(NULL);
     }
     if((bch = btAllocVec(sizeof(struct BtChannel)))) {
@@ -1624,7 +1628,7 @@ AROS_LH1(void, btFreeChannel,
 
     if(bch->bch_Msg.mn_Node.ln_Type == NT_MESSAGE) {
         btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                       "Tried to free channel on %s that was still pending!", bd->bd_Name);
+                       ((UBYTE[]){"Tried to free channel on %s that was still pending!"}), bd->bd_Name);
         btAbortChannel(bch);
         btWaitChannel(bch);
     }
@@ -1979,14 +1983,14 @@ AROS_LH1(LONG, btWaitChannel,
             if(!(bd->bd_Flags & BDFF_DEAD)) {
                 bd->bd_Flags |= BDFF_DEAD;
                 btAddErrorMsg(RETURN_WARN, (STRPTR) GM_UNIQUENAME(libname),
-                               "Device %s probably out of range or switched off!", bd->bd_Name);
+                               ((UBYTE[]){"Device %s probably out of range or switched off!"}), bd->bd_Name);
                 btSendEvent(BEHMB_DEVICEDEAD, bd, NULL);
             }
         } else {
             if((!bd->bd_DeadCount) && (bd->bd_Flags & BDFF_DEAD)) {
                 bd->bd_Flags &= ~BDFF_DEAD;
                 btAddErrorMsg(RETURN_OK, (STRPTR) GM_UNIQUENAME(libname),
-                               "Device %s is reachable again.", bd->bd_Name);
+                               ((UBYTE[]){"Device %s is reachable again."}), bd->bd_Name);
             }
         }
     }
@@ -3023,7 +3027,7 @@ static struct BtServiceRecord *bAddGattRecord(LIBBASETYPEPTR BluetoothBase, stru
         CopyMem((APTR) uuid128, bsr->bsr_UUID128, 16);
     }
     bsr->bsr_Name = name ? btCopyStr(name) : NULL;
-    bsr->bsr_Node.ln_Name = bsr->bsr_Name;
+    bsr->bsr_Node.ln_Name = AROS_CHAR_BUFFER(bsr->bsr_Name);
     if(!owner) {
         owner = (STRPTR) FindTask(NULL)->tc_Node.ln_Name;
     }
@@ -3274,7 +3278,7 @@ AROS_LH1(APTR, btAddServiceRecordA,
         return(NULL);
     }
     CopyMem(buf, bsr->bsr_Attrs, bsr->bsr_AttrsLen);
-    bsr->bsr_Node.ln_Name = bsr->bsr_Name;
+    bsr->bsr_Node.ln_Name = AROS_CHAR_BUFFER(bsr->bsr_Name);
 
     btLockWriteBase();
     AddTail(&BluetoothBase->bt_ServiceRecords, &bsr->bsr_Node);

@@ -3,6 +3,7 @@
 */
 
 #include <aros/libcall.h>
+#include <aros/text.h>
 #include <aros/debug.h>
 
 #include <proto/oop.h>
@@ -108,7 +109,7 @@ AROS_UFH3(static void, Enumerator,
 
     /* Claim the card before touching it - the attributes set below enable
        bus mastering, which must not happen on hardware another driver owns */
-    if (HIDD_PCIDevice_Obtain(pciDevice, match->owner) != NULL)
+    if (HIDD_PCIDevice_Obtain(pciDevice, AROS_CONST_STRPTR(match->owner)) != NULL)
     {
         D(bug("[drm] %s: display controller already owned\n", match->owner));
         kfree(pdev);
@@ -213,8 +214,8 @@ int drm_aros_pci_claim(const struct drm_aros_pci_match *match, struct pci_dev **
     {
         struct Hook FindHook =
         {
-            h_Entry:    (IPTR (*)())Enumerator,
-            h_Data:     &cs,
+            .h_Entry = Enumerator,
+            .h_Data = &cs,
         };
         struct TagItem Requirements[5];
         int n = 0;
@@ -230,9 +231,9 @@ int drm_aros_pci_claim(const struct drm_aros_pci_match *match, struct pci_dev **
 
         struct pHidd_PCI_EnumDevices enummsg =
         {
-            mID:        OOP_GetMethodID(IID_Hidd_PCI, moHidd_PCI_EnumDevices),
-            callback:   &FindHook,
-            requirements:   (struct TagItem*)&Requirements,
+            .mID = OOP_GetMethodID(IID_Hidd_PCI, moHidd_PCI_EnumDevices),
+            .callback = &FindHook,
+            .requirements = (struct TagItem*)&Requirements,
         }, *msg = &enummsg;
 
         OOP_DoMethod(pciBus, (OOP_Msg)msg);

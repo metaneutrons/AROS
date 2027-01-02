@@ -120,23 +120,23 @@ static void idformatstring(void)
 {
     puts("\nIdFormatString");
     puts("--------------");
-    idformatstringtst("abcdef", 50);
-    idformatstringtst("abcdef", 3); // shortened
-    idformatstringtst("ab$$cd$$ef", 50); // $$ -> $
-    idformatstringtst("ab$$cd$$ef", 4);
-    idformatstringtst("abc$AUDIOSYS$def", 50);
-    idformatstringtst("abc$AUDIOSYS$def", 5); // shortened
-    idformatstringtst("abc$AUDYS$def", 50); // mis-spelled command
+    idformatstringtst((TEXT[]){ "abcdef" }, 50);
+    idformatstringtst((TEXT[]){ "abcdef" }, 3); // shortened
+    idformatstringtst((TEXT[]){ "ab$$cd$$ef" }, 50); // $$ -> $
+    idformatstringtst((TEXT[]){ "ab$$cd$$ef" }, 4);
+    idformatstringtst((TEXT[]){ "abc$AUDIOSYS$def" }, 50);
+    idformatstringtst((TEXT[]){ "abc$AUDIOSYS$def" }, 5); // shortened
+    idformatstringtst((TEXT[]){ "abc$AUDYS$def" }, 50); // mis-spelled command
 }
 
 static void idestimateformatsize(void)
 {
     puts("\nIdEstimateFormatSize");
     puts("--------------------");
-    printf("result %d\n", (int)IdEstimateFormatSize("abcdef", NULL));
-    printf("result %d\n", (int)IdEstimateFormatSize("abc$$def", NULL));
-    printf("result %d\n", (int)IdEstimateFormatSize("abc$AUDIOSYS$def", NULL));
-    printf("result %d\n", (int)IdEstimateFormatSize("abc$AUDYS$def", NULL));
+    printf("result %d\n", (int)IdEstimateFormatSize((TEXT[]){ "abcdef" }, NULL));
+    printf("result %d\n", (int)IdEstimateFormatSize((TEXT[]){ "abc$$def" }, NULL));
+    printf("result %d\n", (int)IdEstimateFormatSize((TEXT[]){ "abc$AUDIOSYS$def" }, NULL));
+    printf("result %d\n", (int)IdEstimateFormatSize((TEXT[]){ "abc$AUDYS$def" }, NULL));
 }
 
 static void idalert(void)
@@ -169,9 +169,9 @@ static void idfunction(void)
     puts("\nIdFunction");
     puts("-----------");
     TEXT buffer[30];
-    printf("result %d\n", (int)IdFunctionTags("identify", 30, IDTAG_FuncNameStr, buffer, IDTAG_StrLength, 30, TAG_DONE));
+    printf("result %d\n", (int)IdFunctionTags((TEXT[]){ "identify" }, 30, IDTAG_FuncNameStr, buffer, IDTAG_StrLength, 30, TAG_DONE));
     printf("FuncNameStr %s\n", buffer);
-    printf("result %d\n", (int)IdFunctionTags("identify", 36, IDTAG_FuncNameStr, buffer, IDTAG_StrLength, 30, TAG_DONE));
+    printf("result %d\n", (int)IdFunctionTags((TEXT[]){ "identify" }, 36, IDTAG_FuncNameStr, buffer, IDTAG_StrLength, 30, TAG_DONE));
     printf("FuncNameStr %s\n", buffer);
 }
 

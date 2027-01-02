@@ -514,6 +514,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <utility/tagitem.h>
+#include <aros/text.h>
 #include <libraries/mui.h>
 #include <dos/dos.h>
 
@@ -597,7 +598,7 @@ IPTR PrefsEditor__MUIM_Setup
     }
     
     /*-- Store backup of initial preferences -------------------------------*/
-    data->ped_BackupFH = CreateTemporary(data->ped_BackupPath, BACKUP_PREFIX);
+    data->ped_BackupFH = CreateTemporary(data->ped_BackupPath, AROS_CONST_STRPTR(BACKUP_PREFIX));
     if (data->ped_BackupFH != BNULL)
     {
         if

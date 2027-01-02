@@ -1,4 +1,5 @@
 #include <prefs/prefhdr.h>
+#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -38,7 +39,7 @@ static VOID FileFontPrefs2FontPrefs(struct FileFontPrefs *ffp, struct FontPrefs 
     fp->fp_FrontPen = ffp->fp_FrontPen;
     fp->fp_BackPen = ffp->fp_BackPen;
     fp->fp_DrawMode = ffp->fp_Drawmode;
-    fp->fp_TextAttr.ta_Name = fp->fp_Name;
+    fp->fp_TextAttr.ta_Name = AROS_STRPTR_BUFFER(fp->fp_Name);
     CopyMem
     (
         &ffp->fp_TextAttr_ta_YSize,
@@ -95,20 +96,20 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
     {
         if (!Prefs_Load(from, fp))
         {
-            ShowMessage("Can't read from input file");
+            ShowMessage(AROS_CONST_STRPTR("Can't read from input file"));
             return FALSE;
         }
     }
     else
     {
-        if (!Prefs_Load(PREFS_PATH_ENV, fp))
+        if (!Prefs_Load(AROS_STRPTR_BUFFER(PREFS_PATH_ENV), fp))
         {
-            if (!Prefs_Load(PREFS_PATH_ENVARC, fp))
+            if (!Prefs_Load(AROS_STRPTR_BUFFER(PREFS_PATH_ENVARC), fp))
             {
                 ShowMessage
                 (
-                    "Can't read from file " PREFS_PATH_ENVARC
-                    ".\nUsing default values."
+                    AROS_CONST_STRPTR("Can't read from file " PREFS_PATH_ENVARC
+                    ".\nUsing default values.")
                 );
                 Prefs_Default(fp);
             }
@@ -125,7 +126,7 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
         }
         else
         {
-            ShowMessage("Cant' open " PREFS_PATH_ENV " for writing.");
+            ShowMessage(AROS_CONST_STRPTR("Cant' open " PREFS_PATH_ENV " for writing."));
         }
     }
     if (save)
@@ -138,7 +139,7 @@ BOOL Prefs_HandleArgs(STRPTR from, BOOL use, BOOL save)
         }
         else
         {
-            ShowMessage("Cant' open " PREFS_PATH_ENVARC " for writing.");
+            ShowMessage(AROS_CONST_STRPTR("Cant' open " PREFS_PATH_ENVARC " for writing."));
         }
     }
     return TRUE;
@@ -160,8 +161,8 @@ BOOL Prefs_Default(struct FontPrefs fp[])
         fp[i].fp_TextAttr.ta_Flags = FPB_DISKFONT; /* FIXME: Is this (really) default? Look it up! */
 
         fp[i].fp_Name[0] = '\0';
-        strlcat(fp[i].fp_Name, "topaz.font", FONTNAMESIZE); /* FIXME: Is this (really) default? Check it up! */
-        fp[i].fp_TextAttr.ta_Name = fp[i].fp_Name;
+        strlcat(AROS_CHAR_BUFFER(fp[i].fp_Name), "topaz.font", FONTNAMESIZE); /* FIXME: Is this (really) default? Check it up! */
+        fp[i].fp_TextAttr.ta_Name = AROS_STRPTR_BUFFER(fp[i].fp_Name);
     }
     return TRUE;
 }

@@ -274,7 +274,7 @@ dst_hmac_md5_key_to_file_format(const DST_KEY *dkey, char *buff,
 
 	if (dkey == NULL || dkey->dk_KEY_struct == NULL) 
 		return (0);
-	if (buff == NULL || buff_len <= (int) strlen(key_file_fmt_str))
+	if (buff == NULL || (long long)(buff_len) <= (int) strlen(key_file_fmt_str))
 		return (-1);	/* no OR not enough space in output area */
 
 	hkey = (HMAC_Key *) dkey->dk_KEY_struct;
@@ -379,7 +379,7 @@ dst_hmac_md5_to_dns_key(const DST_KEY *in_key, u_char *out_str,
 	int i;
 	
 	if (in_key == NULL || in_key->dk_KEY_struct == NULL ||
-	    out_len <= in_key->dk_key_size || out_str == NULL)
+	    (long long)(out_len) <= in_key->dk_key_size || out_str == NULL)
 		return (-1);
 
 	hkey = (HMAC_Key *) in_key->dk_KEY_struct;
@@ -443,7 +443,7 @@ dst_hmac_md5_generate_key(DST_KEY *key, const int nothing)
 
 	n = dst_random(DST_RAND_SEMI, len, buff);
 	n += dst_random(DST_RAND_KEY, len, buff);
-	if (n <= len) {	/* failed getting anything */
+	if (n <= (long long)(len)) {	/* failed getting anything */
 		SAFE_FREE2(buff, len);
 		return (-1);
 	}

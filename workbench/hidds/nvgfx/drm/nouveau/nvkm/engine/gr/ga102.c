@@ -177,10 +177,10 @@ ga102_gr = {
 	.grctx = &ga102_grctx,
 	.zbc = &ga102_gr_zbc,
 	.sclass = {
-		{ -1, -1, FERMI_TWOD_A },
-		{ -1, -1, KEPLER_INLINE_TO_MEMORY_B },
-		{ -1, -1, AMPERE_B, &gf100_fermi },
-		{ -1, -1, AMPERE_COMPUTE_B },
+		{ -1, -1, FERMI_TWOD_A, .func = NULL },
+		{ -1, -1, KEPLER_INLINE_TO_MEMORY_B, .func = NULL },
+		{ -1, -1, AMPERE_B, &gf100_fermi, .ctor = NULL },
+		{ -1, -1, AMPERE_COMPUTE_B, .func = NULL },
 		{}
 	}
 };
@@ -288,7 +288,7 @@ ga102_gr_load(struct gf100_gr *gr, int ver, const struct gf100_gr_fwif *fwif)
 	nvkm_debug(subdev, "netlist version %d, %d regions\n",
 		   net->header.version, net->header.regions);
 
-	for (i = 0; i < net->header.regions; i++) {
+	for (i = 0; (unsigned)i < net->header.regions; i++) {
 		const struct netlist_region *reg = &net->regions[i];
 		struct nvkm_blob blob = {
 			.data = (void *)fw->data + reg->data_offset,
@@ -344,7 +344,7 @@ ga102_gr_load(struct gf100_gr *gr, int ver, const struct gf100_gr_fwif *fwif)
 static const struct gf100_gr_fwif
 ga102_gr_fwif[] = {
 	{  0, ga102_gr_load, &ga102_gr, &ga102_gr_fecs_acr, &ga102_gr_gpccs_acr },
-	{ -1, gm200_gr_nofw },
+	{ -1, gm200_gr_nofw, .func = NULL },
 	{}
 };
 

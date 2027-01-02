@@ -314,7 +314,7 @@ in6_rawoutput(struct mbuf *m, struct inpcb *inp, const void *laddr, const void *
             dontfrag = (opts[0] & RO6_DF) != 0;
     }
 
-    M_PREPEND(m, sizeof(struct ip6_hdr), M_DONTWAIT);
+    M_PREPEND(m, (int)(sizeof(struct ip6_hdr)), M_DONTWAIT);
     if(m == NULL)
         return (ENOBUFS);
     ip6 = mtod(m, struct ip6_hdr *);

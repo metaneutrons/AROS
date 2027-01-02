@@ -191,13 +191,13 @@ static int uvd_v7_0_enc_ring_test_ring(struct amdgpu_ring *ring)
 	amdgpu_ring_write(ring, HEVC_ENC_CMD_END);
 	amdgpu_ring_commit(ring);
 
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		if (amdgpu_ring_get_rptr(ring) != rptr)
 			break;
 		udelay(1);
 	}
 
-	if (i >= adev->usec_timeout)
+	if (i >= (unsigned int)adev->usec_timeout)
 		r = -ETIMEDOUT;
 
 	return r;
@@ -250,7 +250,7 @@ static int uvd_v7_0_enc_get_create_msg(struct amdgpu_ring *ring, u32 handle,
 	ib->ptr[ib->length_dw++] = 0x00000008;
 	ib->ptr[ib->length_dw++] = 0x08000001; /* op initialize */
 
-	for (i = ib->length_dw; i < ib_size_dw; ++i)
+	for (i = ib->length_dw; (unsigned int)i < ib_size_dw; ++i)
 		ib->ptr[i] = 0x0;
 
 	r = amdgpu_job_submit_direct(job, ring, &f);
@@ -314,7 +314,7 @@ static int uvd_v7_0_enc_get_destroy_msg(struct amdgpu_ring *ring, u32 handle,
 	ib->ptr[ib->length_dw++] = 0x00000008;
 	ib->ptr[ib->length_dw++] = 0x08000002; /* op close session */
 
-	for (i = ib->length_dw; i < ib_size_dw; ++i)
+	for (i = ib->length_dw; (unsigned int)i < ib_size_dw; ++i)
 		ib->ptr[i] = 0x0;
 
 	r = amdgpu_job_submit_direct(job, ring, &f);
@@ -413,7 +413,7 @@ static int uvd_v7_0_sw_init(struct amdgpu_ip_block *ip_block)
 			return r;
 
 		/* UVD ENC TRAP */
-		for (i = 0; i < adev->uvd.num_enc_rings; ++i) {
+		for (i = 0; (unsigned int)i < adev->uvd.num_enc_rings; ++i) {
 			r = amdgpu_irq_add_id(adev, amdgpu_ih_clientid_uvds[j], i + UVD_7_0__SRCID__UVD_ENC_GEN_PURP, &adev->uvd.inst[j].irq);
 			if (r)
 				return r;
@@ -455,7 +455,7 @@ static int uvd_v7_0_sw_init(struct amdgpu_ip_block *ip_block)
 				return r;
 		}
 
-		for (i = 0; i < adev->uvd.num_enc_rings; ++i) {
+		for (i = 0; (unsigned int)i < adev->uvd.num_enc_rings; ++i) {
 			ring = &adev->uvd.inst[j].ring_enc[i];
 			ring->vm_hub = AMDGPU_MMHUB0(0);
 			sprintf(ring->name, "uvd_enc_%d.%d", ring->me, i);
@@ -503,7 +503,7 @@ static int uvd_v7_0_sw_fini(struct amdgpu_ip_block *ip_block)
 	for (j = 0; j < adev->uvd.num_uvd_inst; ++j) {
 		if (adev->uvd.harvest_config & (1 << j))
 			continue;
-		for (i = 0; i < adev->uvd.num_enc_rings; ++i)
+		for (i = 0; (unsigned int)i < adev->uvd.num_enc_rings; ++i)
 			amdgpu_ring_fini(&adev->uvd.inst[j].ring_enc[i]);
 	}
 	return amdgpu_uvd_sw_fini(adev);
@@ -573,7 +573,7 @@ static int uvd_v7_0_hw_init(struct amdgpu_ip_block *ip_block)
 			amdgpu_ring_commit(ring);
 		}
 
-		for (i = 0; i < adev->uvd.num_enc_rings; ++i) {
+		for (i = 0; (unsigned int)i < adev->uvd.num_enc_rings; ++i) {
 			ring = &adev->uvd.inst[j].ring_enc[i];
 			r = amdgpu_ring_test_helper(ring);
 			if (r)
@@ -790,9 +790,9 @@ static int uvd_v7_0_sriov_start(struct amdgpu_device *adev)
 	struct amdgpu_ring *ring;
 	uint32_t offset, size, tmp;
 	uint32_t table_size = 0;
-	struct mmsch_v1_0_cmd_direct_write direct_wt = { {0} };
-	struct mmsch_v1_0_cmd_direct_read_modify_write direct_rd_mod_wt = { {0} };
-	struct mmsch_v1_0_cmd_direct_polling direct_poll = { {0} };
+	struct mmsch_v1_0_cmd_direct_write direct_wt = { 0 };
+	struct mmsch_v1_0_cmd_direct_read_modify_write direct_rd_mod_wt = { 0 };
+	struct mmsch_v1_0_cmd_direct_polling direct_poll = { 0 };
 	struct mmsch_v1_0_cmd_end end = { {0} };
 	uint32_t *init_table = adev->virt.mm_table.cpu_addr;
 	struct mmsch_v1_0_init_header *header = (struct mmsch_v1_0_init_header *)init_table;
@@ -1265,14 +1265,14 @@ static int uvd_v7_0_ring_test_ring(struct amdgpu_ring *ring)
 		PACKET0(SOC15_REG_OFFSET(UVD, ring->me, mmUVD_CONTEXT_ID), 0));
 	amdgpu_ring_write(ring, 0xDEADBEEF);
 	amdgpu_ring_commit(ring);
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		tmp = RREG32_SOC15(UVD, ring->me, mmUVD_CONTEXT_ID);
 		if (tmp == 0xDEADBEEF)
 			break;
 		udelay(1);
 	}
 
-	if (i >= adev->usec_timeout)
+	if (i >= (unsigned int)adev->usec_timeout)
 		r = -ETIMEDOUT;
 
 	return r;
@@ -1422,7 +1422,7 @@ static void uvd_v7_0_ring_insert_nop(struct amdgpu_ring *ring, uint32_t count)
 
 	WARN_ON(ring->wptr % 2 || count % 2);
 
-	for (i = 0; i < count / 2; i++) {
+	for (i = 0; (unsigned int)i < count / 2; i++) {
 		amdgpu_ring_write(ring, PACKET0(SOC15_REG_OFFSET(UVD, ring->me, mmUVD_NO_OP), 0));
 		amdgpu_ring_write(ring, 0);
 	}
@@ -1617,7 +1617,7 @@ static void uvd_v7_0_set_enc_ring_funcs(struct amdgpu_device *adev)
 	for (j = 0; j < adev->uvd.num_uvd_inst; j++) {
 		if (adev->uvd.harvest_config & (1 << j))
 			continue;
-		for (i = 0; i < adev->uvd.num_enc_rings; ++i) {
+		for (i = 0; (unsigned int)i < adev->uvd.num_enc_rings; ++i) {
 			adev->uvd.inst[j].ring_enc[i].funcs = &uvd_v7_0_enc_ring_vm_funcs;
 			adev->uvd.inst[j].ring_enc[i].me = j;
 		}

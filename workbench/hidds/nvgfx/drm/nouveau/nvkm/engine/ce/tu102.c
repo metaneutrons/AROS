@@ -30,7 +30,7 @@ tu102_ce = {
 	.intr = gp100_ce_intr,
 	.cclass = &gv100_ce_cclass,
 	.sclass = {
-		{ -1, -1, TURING_DMA_COPY_A },
+		{ -1, -1, TURING_DMA_COPY_A, .func = NULL },
 		{}
 	}
 };

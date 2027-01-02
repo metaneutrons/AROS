@@ -5,6 +5,7 @@
 /**********************************************************************/
 
 #include <stdio.h>
+#include <aros/text.h>
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -625,7 +626,7 @@ static BOOL LoadTIFF(struct IClass *cl, Object *o)
         return FALSE;
     }
 
-    NameFromFH(filehandle.bptr, tiffFName, 1023);
+    NameFromFH(filehandle.bptr, AROS_STRPTR_BUFFER(tiffFName), 1023);
     D(bug("[tiff.datatype] %s: opening '%s'\n", __func__, tiffFName));
 
     tif = TIFFOpen(tiffFName, "r");

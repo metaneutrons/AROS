@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2004, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <aros/atomic.h>
@@ -19,7 +19,7 @@ SAVEDS void ReceiverFunc(void){
 	struct DriverData *driverdata=driverdatatemp;
 
 	driverdata->ReceiverSig=AllocSignal(-1);
-	if(driverdata->ReceiverSig==-1){
+	if(driverdata->ReceiverSig==(unsigned int)(-1)){
 		driverdata->isReceiverProcessAlive=2;
 		return;
 	}

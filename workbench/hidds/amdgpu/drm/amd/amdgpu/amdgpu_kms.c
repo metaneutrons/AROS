@@ -50,7 +50,7 @@
 void amdgpu_unregister_gpu_instance(struct amdgpu_device *adev)
 {
 	struct amdgpu_gpu_instance *gpu_instance;
-	int i;
+	unsigned int i;
 
 	mutex_lock(&mgpu_info.mutex);
 
@@ -321,7 +321,7 @@ static int amdgpu_firmware_info(struct drm_amdgpu_info_firmware *fw_info,
 		}
 		break;
 	case AMDGPU_INFO_FW_SDMA:
-		if (query_fw->index >= adev->sdma.num_instances)
+		if (query_fw->index >= (unsigned int)adev->sdma.num_instances)
 			return -EINVAL;
 		fw_info->ver = adev->sdma.instance[query_fw->index].fw_version;
 		fw_info->feature = adev->sdma.instance[query_fw->index].feature_version;
@@ -441,7 +441,7 @@ static int amdgpu_hw_ip_info(struct amdgpu_device *adev,
 		break;
 	case AMDGPU_HW_IP_DMA:
 		type = AMD_IP_BLOCK_TYPE_SDMA;
-		for (i = 0; i < adev->sdma.num_instances; i++)
+		for (i = 0; i < (unsigned int)adev->sdma.num_instances; i++)
 			if (adev->sdma.instance[i].ring.sched.ready &&
 			    !adev->sdma.instance[i].ring.no_user_submission)
 				++num_rings;
@@ -545,12 +545,12 @@ static int amdgpu_hw_ip_info(struct amdgpu_device *adev,
 		return -EINVAL;
 	}
 
-	for (i = 0; i < adev->num_ip_blocks; i++)
+	for (i = 0; i < (unsigned int)adev->num_ip_blocks; i++)
 		if (adev->ip_blocks[i].version->type == type &&
 		    adev->ip_blocks[i].status.valid)
 			break;
 
-	if (i == adev->num_ip_blocks)
+	if (i == (unsigned int)adev->num_ip_blocks)
 		return 0;
 
 	num_rings = min(amdgpu_ctx_num_entities[info->query_hw_ip.type],
@@ -629,7 +629,7 @@ int amdgpu_info_ioctl(struct drm_device *dev, void *data, struct drm_file *filp)
 	uint32_t ui32 = 0;
 	uint64_t ui64 = 0;
 	int i, found, ret;
-	int ui32_size = sizeof(ui32);
+	uint32_t ui32_size = sizeof(ui32);
 
 	if (!info->return_size || !info->return_pointer)
 		return -EINVAL;
@@ -872,7 +872,7 @@ int amdgpu_info_ioctl(struct drm_device *dev, void *data, struct drm_file *filp)
 		alloc_size = info->read_mmr_reg.count * sizeof(*regs);
 		amdgpu_gfx_off_ctrl(adev, false);
 		ret = 0;
-		for (i = 0; i < info->read_mmr_reg.count; i++) {
+		for (i = 0; (unsigned int)i < info->read_mmr_reg.count; i++) {
 			if (amdgpu_asic_read_register(adev, se_num, sh_num,
 						      info->read_mmr_reg.dword_offset + i,
 						      &regs[i])) {
@@ -1288,7 +1288,7 @@ int amdgpu_info_ioctl(struct drm_device *dev, void *data, struct drm_file *filp)
 		if (!caps)
 			return -ENOMEM;
 
-		for (i = 0; i < codecs->codec_count; i++) {
+		for (i = 0; (unsigned int)i < codecs->codec_count; i++) {
 			int idx = codecs->codec_array[i].codec_type;
 
 			switch (idx) {
@@ -1568,7 +1568,7 @@ u32 amdgpu_get_vblank_counter_kms(struct drm_crtc *crtc)
 	int vpos, hpos, stat;
 	u32 count;
 
-	if (pipe >= adev->mode_info.num_crtc) {
+	if (pipe >= (unsigned int)adev->mode_info.num_crtc) {
 		DRM_ERROR("Invalid crtc %u\n", pipe);
 		return -EINVAL;
 	}

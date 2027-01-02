@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
 
 #include <proto/alib.h>
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
@@ -64,7 +65,7 @@ IPTR AslButton__OM_NEW(Class * cl, Object * o, struct opSet * msg)
         if (FindTagItem(GA_Image, msg->ops_AttrList))
         {
             if (g->GadgetText) fitags[1].ti_Tag = TAG_IGNORE;
-            data->frame = NewObjectA(NULL, FRAMEICLASS, fitags);
+            data->frame = NewObjectA(NULL, AROS_STRPTR_BUFFER(FRAMEICLASS), fitags);
         }
 
         data->coolimage = (struct CoolImage *)GetTagData(ASLBT_CoolImage, 0, msg->ops_AttrList);
@@ -320,12 +321,12 @@ IPTR AslButton__GM_GOINACTIVE(Class *cl, Object *o, Msg msg)
 IPTR AslButton__GM_RENDER(Class *cl, struct Gadget *g, struct gpRender *msg)
 {
     struct AslButtonData *data;
-    char *text = (STRPTR)g->GadgetText;
+    char *text = AROS_CHAR_BUFFER((STRPTR)g->GadgetText);
     struct TagItem im_tags[] =
     {
         {IA_Width       , 0     },
         {IA_Height      , 0     },
-        {TAG_DONE               }
+        { TAG_DONE, 0 }
     };
     WORD x, y, w, h;
 

@@ -307,10 +307,10 @@ gv100_gr = {
 	.grctx = &gv100_grctx,
 	.zbc = &gp102_gr_zbc,
 	.sclass = {
-		{ -1, -1, FERMI_TWOD_A },
-		{ -1, -1, KEPLER_INLINE_TO_MEMORY_B },
-		{ -1, -1, VOLTA_A, &gf100_fermi },
-		{ -1, -1, VOLTA_COMPUTE_A },
+		{ -1, -1, FERMI_TWOD_A, .func = NULL },
+		{ -1, -1, KEPLER_INLINE_TO_MEMORY_B, .func = NULL },
+		{ -1, -1, VOLTA_A, &gf100_fermi, .ctor = NULL },
+		{ -1, -1, VOLTA_COMPUTE_A, .func = NULL },
 		{}
 	}
 };
@@ -331,7 +331,7 @@ MODULE_FIRMWARE("nvidia/gv100/gr/sw_method_init.bin");
 static const struct gf100_gr_fwif
 gv100_gr_fwif[] = {
 	{  0, gm200_gr_load, &gv100_gr, &gp108_gr_fecs_acr, &gp108_gr_gpccs_acr },
-	{ -1, gm200_gr_nofw },
+	{ -1, gm200_gr_nofw, .func = NULL },
 	{}
 };
 

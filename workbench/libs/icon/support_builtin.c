@@ -6,6 +6,7 @@
 */
 
 #include <workbench/workbench.h>
+#include <aros/text.h>
 #include <workbench/icon.h>
 #include <proto/icon.h>
 
@@ -208,7 +209,7 @@ struct DiskObject *__GetBuiltinIcon_WB(LONG type, struct IconBase *IconBase)
     temp.do_Gadget.Width         = img1.Width;
     temp.do_Gadget.Height        = img1.Height;
     temp.do_Gadget.Flags        |= GFLG_GADGIMAGE;
-    temp.do_DefaultTool          = (type == WBDISK) ? "SYS:System/DiskCopy" : "";
+    temp.do_DefaultTool          = AROS_STRPTR_BUFFER((type == WBDISK) ? "SYS:System/DiskCopy" : "");
    
     dobj = DupDiskObject(&temp,
             ICONDUPA_DuplicateImages, TRUE,

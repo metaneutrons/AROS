@@ -19,6 +19,7 @@
 ***************************************************************************/
 
 #include <stdio.h>
+#include <aros/text.h>
 
 #include "openurl.h"
 
@@ -68,7 +69,7 @@ static Object *ourltext(CONST_STRPTR url, CONST_STRPTR text)
 
 static IPTR mNew(struct IClass *cl,Object *obj,struct opSet *msg)
 {
-    TEXT  buf[256];
+    char  buf[256];
     Object *ok;
 
     strlcpy(buf, "OpenURL-Prefs " LIB_REV_STRING " [" SYSTEMSHORT "/" CPU "] (" LIB_DATE ")\n" LIB_COPYRIGHT, sizeof(buf));
@@ -108,7 +109,7 @@ static IPTR mNew(struct IClass *cl,Object *obj,struct opSet *msg)
 
                 Child, HGroup,
                     Child, HSpace(0),
-                    Child, ourltext("http://sourceforge.net/projects/openurllib",NULL),
+                    Child, ourltext(AROS_CONST_STRPTR("http://sourceforge.net/projects/openurllib"),NULL),
                     Child, HSpace(0),
                 End,
 

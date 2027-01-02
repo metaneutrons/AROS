@@ -14,6 +14,7 @@
 #define MUIMASTER_YES_INLINE_STDARG
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <libraries/mui.h>
 #include <intuition/classes.h>
 #include <proto/exec.h>
@@ -164,8 +165,8 @@ static IPTR Net6Win__MUIM_PAWin_Apply(Class *cl, Object *obj,
     /* strlcpy always NUL-terminates and never over-reads (unlike strncpy). */
     if (pa->pa_mode == IP_MODE_MANUAL)
     {
-        strlcpy(pa->pa_addr,
-                (STRPTR)XGET(data->n6_addrObj, MUIA_String_Contents),
+        strlcpy(AROS_CHAR_BUFFER(pa->pa_addr),
+                AROS_CSTR((STRPTR)XGET(data->n6_addrObj, MUIA_String_Contents)),
                 sizeof(pa->pa_addr));
         pa->pa_prefix = (LONG)XGET(data->n6_prefixObj, MUIA_String_Integer);
     }
@@ -174,14 +175,14 @@ static IPTR Net6Win__MUIM_PAWin_Apply(Class *cl, Object *obj,
         pa->pa_addr[0] = '\0';
         pa->pa_prefix  = 0;
     }
-    strlcpy(pa->pa_gate,
-            (STRPTR)XGET(data->n6_gateObj, MUIA_String_Contents),
+    strlcpy(AROS_CHAR_BUFFER(pa->pa_gate),
+            AROS_CSTR((STRPTR)XGET(data->n6_gateObj, MUIA_String_Contents)),
             sizeof(pa->pa_gate));
-    strlcpy(pa->pa_dns[0],
-            (STRPTR)XGET(data->n6_dnsObj[0], MUIA_String_Contents),
+    strlcpy(AROS_CHAR_BUFFER(pa->pa_dns[0]),
+            AROS_CSTR((STRPTR)XGET(data->n6_dnsObj[0], MUIA_String_Contents)),
             sizeof(pa->pa_dns[0]));
-    strlcpy(pa->pa_dns[1],
-            (STRPTR)XGET(data->n6_dnsObj[1], MUIA_String_Contents),
+    strlcpy(AROS_CHAR_BUFFER(pa->pa_dns[1]),
+            AROS_CSTR((STRPTR)XGET(data->n6_dnsObj[1], MUIA_String_Contents)),
             sizeof(pa->pa_dns[1]));
     return 0;
 }
@@ -309,38 +310,38 @@ struct Node *Net6_ReadTokens(struct List *protoList, CONST_STRPTR token, UBYTE i
     struct ProtocolAddress *pa;
     CONST_STRPTR val;
 
-    if (strncmp(token, "IP6=", 4) == 0)
+    if (strncmp(AROS_CSTR(token), "IP6=", 4) == 0)
     {
         if (!(pa = net6_node(protoList, id))) return NULL;
         val = token + 4;
-        if (strncmp(val, "DHCP", 4) == 0)
+        if (strncmp(AROS_CSTR(val), "DHCP", 4) == 0)
         {
             pa->pa_mode = IP_MODE_DHCP; pa->pa_addr[0] = '\0';
         }
-        else if (strncmp(val, "AUTO", 4) == 0)
+        else if (strncmp(AROS_CSTR(val), "AUTO", 4) == 0)
         {
             pa->pa_mode = IP_MODE_AUTO; pa->pa_addr[0] = '\0';
         }
         else
         {
             pa->pa_mode = IP_MODE_MANUAL;
-            strlcpy(pa->pa_addr, val, sizeof(pa->pa_addr));
+            strlcpy(AROS_CHAR_BUFFER(pa->pa_addr), AROS_CSTR(val), sizeof(pa->pa_addr));
         }
         return &pa->pa_node;
     }
-    if (strncmp(token, "PREFIXLEN=", 10) == 0)
+    if (strncmp(AROS_CSTR(token), "PREFIXLEN=", 10) == 0)
     {
         if (!(pa = net6_node(protoList, id))) return NULL;
-        pa->pa_prefix = atol(token + 10);
+        pa->pa_prefix = atol(AROS_CSTR(token + 10));
         return &pa->pa_node;
     }
-    if (strncmp(token, "GW6=", 4) == 0)
+    if (strncmp(AROS_CSTR(token), "GW6=", 4) == 0)
     {
         if (!(pa = net6_node(protoList, id))) return NULL;
-        strlcpy(pa->pa_gate, token + 4, sizeof(pa->pa_gate));
+        strlcpy(AROS_CHAR_BUFFER(pa->pa_gate), AROS_CSTR(token + 4), sizeof(pa->pa_gate));
         return &pa->pa_node;
     }
-    if (strncmp(token, "DNS6=", 5) == 0)
+    if (strncmp(AROS_CSTR(token), "DNS6=", 5) == 0)
     {
         CONST_STRPTR comma;
         if (!(pa = net6_node(protoList, id))) return NULL;
@@ -353,11 +354,11 @@ struct Node *Net6_ReadTokens(struct List *protoList, CONST_STRPTR token, UBYTE i
                 n = sizeof(pa->pa_dns[0]) - 1;
             memcpy(pa->pa_dns[0], val, n);
             pa->pa_dns[0][n] = '\0';
-            strlcpy(pa->pa_dns[1], comma + 1, sizeof(pa->pa_dns[1]));
+            strlcpy(AROS_CHAR_BUFFER(pa->pa_dns[1]), AROS_CSTR(comma + 1), sizeof(pa->pa_dns[1]));
         }
         else
         {
-            strlcpy(pa->pa_dns[0], val, sizeof(pa->pa_dns[0]));
+            strlcpy(AROS_CHAR_BUFFER(pa->pa_dns[0]), AROS_CSTR(val), sizeof(pa->pa_dns[0]));
         }
         return &pa->pa_node;
     }
@@ -370,13 +371,13 @@ void Net6_Display(struct ProtocolAddress *pa, STRPTR buf, ULONG buflen)
     switch (pa->pa_mode)
     {
         case IP_MODE_DHCP:
-            strlcpy(buf, _(MSG_IP_MODE_DHCP), buflen);
+            strlcpy(AROS_CHAR_BUFFER(buf), AROS_CSTR(_(MSG_IP_MODE_DHCP)), buflen);
             break;
         case IP_MODE_AUTO:
-            strlcpy(buf, _(MSG_IP6_MODE_AUTO), buflen);
+            strlcpy(AROS_CHAR_BUFFER(buf), AROS_CSTR(_(MSG_IP6_MODE_AUTO)), buflen);
             break;
         default:
-            strlcpy(buf, pa->pa_addr[0] ? pa->pa_addr : _(MSG_IP_MODE_MANUAL),
+            strlcpy(AROS_CHAR_BUFFER(buf), AROS_CSTR(pa->pa_addr[0] ? pa->pa_addr : _(MSG_IP_MODE_MANUAL)),
                     buflen);
             break;
     }

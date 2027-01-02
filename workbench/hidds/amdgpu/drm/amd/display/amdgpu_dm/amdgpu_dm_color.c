@@ -360,7 +360,7 @@ static bool __is_lut_linear(const struct drm_color_lut *lut, uint32_t size)
 	uint32_t expected;
 	int delta;
 
-	for (i = 0; i < size; i++) {
+	for (i = 0; (unsigned int)i < size; i++) {
 		/* All color values should equal */
 		if ((lut[i].red != lut[i].green) || (lut[i].green != lut[i].blue))
 			return false;
@@ -701,7 +701,7 @@ static void __drm_3dlut_to_dc_3dlut(const struct drm_color_lut *lut,
 		lut3 = params->tetrahedral_17.lut3;
 	}
 
-	for (lut_i = 0, i = 0; i < lut3d_size - 4; lut_i++, i += 4) {
+	for (lut_i = 0, i = 0; (unsigned int)i < lut3d_size - 4; lut_i++, i += 4) {
 		/*
 		 * We should consider the 3D LUT RGB values are distributed
 		 * along four arrays lut0-3 where the first sizes 1229 and the

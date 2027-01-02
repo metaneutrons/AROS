@@ -37,7 +37,7 @@ static const struct nvkm_falcon_func
 gf100_mspdec = {
 	.init = gf100_mspdec_init,
 	.sclass = {
-		{ -1, -1, GF100_MSPDEC },
+		{ -1, -1, GF100_MSPDEC, .func = NULL },
 		{}
 	}
 };

@@ -29,7 +29,7 @@ static const struct nvkm_falcon_func
 gt215_msvld = {
 	.init = g98_msvld_init,
 	.sclass = {
-		{ -1, -1, GT212_MSVLD },
+		{ -1, -1, GT212_MSVLD, .func = NULL },
 		{}
 	}
 };

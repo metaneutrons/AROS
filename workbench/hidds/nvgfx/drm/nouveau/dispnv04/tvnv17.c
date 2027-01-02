@@ -252,7 +252,7 @@ static int nv17_tv_get_hd_modes(struct drm_encoder *encoder,
 	};
 	int i, n = 0;
 
-	for (i = 0; i < ARRAY_SIZE(modes); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(modes); i++) {
 		if (modes[i].hdisplay > output_mode->hdisplay ||
 		    modes[i].vdisplay > output_mode->vdisplay)
 			continue;

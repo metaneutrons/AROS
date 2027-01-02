@@ -21,6 +21,7 @@
 ***************************************************************************/
 
 #include <stdio.h>
+#include <aros/text.h>
 #include <string.h>
 
 #include <clib/alib_protos.h>
@@ -210,7 +211,7 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
 
       case MUIA_String_Accept:
       {
-        data->Accept = (STRPTR)ti_Data;
+        data->Accept = AROS_CHAR_BUFFER((STRPTR)ti_Data);
       }
       break;
 
@@ -247,9 +248,9 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
 
         if(new_str != NULL)
         {
-          circular = !strcmp(data->Contents, new_str);
-          if(circular == FALSE && data->MaxLength && strlen(new_str) > data->MaxLength)
-            circular = !strncmp(data->Contents, new_str, data->MaxLength);
+          circular = !strcmp(data->Contents, AROS_CSTR(new_str));
+          if(circular == FALSE && data->MaxLength && strlen(AROS_CSTR(new_str)) > data->MaxLength)
+            circular = !strncmp(data->Contents, AROS_CSTR(new_str), data->MaxLength);
         }
 
         if(circular == FALSE)
@@ -259,7 +260,7 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
 
           if(new_str != NULL)
           {
-            LONG extra = strlen(new_str)-strlen(data->Contents);
+            LONG extra = strlen(AROS_CSTR(new_str))-strlen(data->Contents);
             BOOL ok;
 
             if(extra > 0)
@@ -269,7 +270,7 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
 
             if(ok == TRUE)
             {
-              strlcpy(data->Contents, new_str, ContentStringSize(data->Contents));
+              strlcpy(data->Contents, AROS_CSTR(new_str), ContentStringSize(data->Contents));
               data->BufferPos = strlen(data->Contents);
               data->DisplayPos = 0;
               if(data->MaxLength != 0 && data->BufferPos >= data->MaxLength)
@@ -340,7 +341,7 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
 
       case MUIA_String_Reject:
       {
-        data->Reject = (STRPTR)ti_Data;
+        data->Reject = AROS_CHAR_BUFFER((STRPTR)ti_Data);
       }
       break;
 
@@ -370,7 +371,7 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
 
       case MUIA_BetterString_InactiveContents:
       {
-        data->InactiveContents = (STRPTR)ti_Data;
+        data->InactiveContents = AROS_CHAR_BUFFER((STRPTR)ti_Data);
         redraw = TRUE;
       }
       break;

@@ -23,6 +23,7 @@
  *
  */
 
+#include <inttypes.h>
 #include <linux/firmware.h>
 #include <drm/drm_drv.h>
 
@@ -340,7 +341,7 @@ static int psp_memory_training_init(struct psp_context *psp)
 	}
 
 	dev_dbg(psp->adev->dev,
-		"train_data_size:%llx,p2c_train_data_offset:%llx,c2p_train_data_offset:%llx.\n",
+		"train_data_size:%" PRIx64 ",p2c_train_data_offset:%" PRIx64 ",c2p_train_data_offset:%" PRIx64 ".\n",
 		ctx->train_data_size,
 		ctx->p2c_train_data_offset,
 		ctx->c2p_train_data_offset);
@@ -611,7 +612,7 @@ int psp_wait_for_spirom_update(struct psp_context *psp, uint32_t reg_index,
 			       uint32_t reg_val, uint32_t mask, uint32_t msec_timeout)
 {
 	uint32_t val;
-	int i;
+	unsigned int i;
 	struct amdgpu_device *adev = psp->adev;
 
 	if (psp->adev->no_hw_access)
@@ -715,7 +716,7 @@ psp_cmd_submit_buf(struct psp_context *psp,
 	}
 
 	amdgpu_device_invalidate_hdp(psp->adev, NULL);
-	while (*((unsigned int *)psp->fence_buf) != index) {
+	while (*((unsigned int *)psp->fence_buf) != (unsigned int)index) {
 		if (--timeout == 0)
 			break;
 		/*
@@ -850,7 +851,7 @@ static int psp_load_toc(struct psp_context *psp,
 static int psp_tmr_init(struct psp_context *psp)
 {
 	int ret = 0;
-	int tmr_size;
+	uint32_t tmr_size;
 	void *tmr_buf;
 	void **pptr;
 
@@ -922,7 +923,7 @@ static int psp_tmr_load(struct psp_context *psp)
 
 	psp_prep_tmr_cmd_buf(psp, cmd, psp->tmr_mc_addr, psp->tmr_bo);
 	if (psp->tmr_bo)
-		dev_info(psp->adev->dev, "reserve 0x%lx from 0x%llx for PSP TMR\n",
+		dev_info(psp->adev->dev, "reserve 0x%lx from 0x%" PRIx64 " for PSP TMR\n",
 			 amdgpu_bo_size(psp->tmr_bo), psp->tmr_mc_addr);
 
 	ret = psp_cmd_submit_buf(psp, NULL, cmd,
@@ -1547,7 +1548,7 @@ static void psp_xgmi_reflect_topology_info(struct psp_context *psp,
 
 	list_for_each_entry(mirror_adev, &hive->device_list, gmc.xgmi.head) {
 		struct psp_xgmi_topology_info *mirror_top_info;
-		int j;
+		unsigned int j;
 
 		if (mirror_adev->gmc.xgmi.node_id != dst_node_id)
 			continue;
@@ -1583,7 +1584,7 @@ int psp_xgmi_get_topology_info(struct psp_context *psp,
 	struct ta_xgmi_shared_memory *xgmi_cmd;
 	struct ta_xgmi_cmd_get_topology_info_input *topology_info_input;
 	struct ta_xgmi_cmd_get_topology_info_output *topology_info_output;
-	int i;
+	unsigned int i;
 	int ret;
 
 	if (!topology || topology->num_nodes > TA_XGMI__MAX_CONNECTED_NODES)
@@ -1701,7 +1702,7 @@ int psp_xgmi_set_topology_info(struct psp_context *psp,
 {
 	struct ta_xgmi_shared_memory *xgmi_cmd;
 	struct ta_xgmi_cmd_get_topology_info_input *topology_info_input;
-	int i;
+	unsigned int i;
 
 	if (!topology || topology->num_nodes > TA_XGMI__MAX_CONNECTED_NODES)
 		return -EINVAL;
@@ -3048,7 +3049,7 @@ static int psp_load_non_psp_fw(struct psp_context *psp)
 	/* Load P2S table first if it's available */
 	psp_load_p2s_table(psp);
 
-	for (i = 0; i < adev->firmware.max_ucodes; i++) {
+	for (i = 0; (unsigned int)i < adev->firmware.max_ucodes; i++) {
 		ucode = &adev->firmware.ucode[i];
 
 		if (ucode->ucode_id == AMDGPU_UCODE_ID_SMC &&
@@ -3726,7 +3727,7 @@ int psp_init_sos_microcode(struct psp_context *psp, const char *chip_name)
 
 		fw_bin_count = le32_to_cpu(sos_hdr_v2_0->psp_fw_bin_count);
 
-		if (fw_bin_count >= UCODE_MAX_PSP_PACKAGING) {
+		if ((unsigned long)fw_bin_count >= UCODE_MAX_PSP_PACKAGING) {
 			dev_err(adev->dev, "packed SOS count exceeds maximum limit\n");
 			err = -EINVAL;
 			goto out;
@@ -3934,7 +3935,7 @@ static int parse_ta_v2_microcode(struct psp_context *psp)
 		return -EINVAL;
 	}
 
-	for (ta_index = 0; ta_index < le32_to_cpu(ta_hdr->ta_fw_bin_count); ta_index++) {
+	for (ta_index = 0; (unsigned int)ta_index < le32_to_cpu(ta_hdr->ta_fw_bin_count); ta_index++) {
 		err = parse_ta_bin_descriptor(psp,
 					      &ta_hdr->ta_fw_bin[ta_index],
 					      ta_hdr);

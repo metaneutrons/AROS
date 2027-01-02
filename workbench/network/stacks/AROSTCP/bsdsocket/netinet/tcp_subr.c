@@ -231,7 +231,7 @@ tcp_sc_mss_encode(u_int16_t mss)
 {
 	int i, best = 0;
 
-	for(i = 0; i < TCP_SC_MSS_ENTRIES; i++) {
+	for(i = 0; (unsigned long)i < TCP_SC_MSS_ENTRIES; i++) {
 		if(tcp_sc_msstab[i] <= mss)
 			best = i;
 	}
@@ -495,7 +495,7 @@ transport_ifevent(int event, struct ifnet *ifp)
     return (0);
 }
 
-static const struct netfamily_ifops transport_ifops = { AF_UNSPEC, 30, transport_ifevent, NULL };
+static const struct netfamily_ifops transport_ifops = { AF_UNSPEC, 30, transport_ifevent, NULL, .nfo_addrquery = 0 };
 
 /*
  * Tcp initialization
@@ -524,7 +524,7 @@ tcp_init()
     tcp_autobuf_init();
     tcp_rack_init();
     /* room for a TCP header behind the largest network header */
-    if(max_protohdr < TCP_NETHDR_MAX + sizeof(struct tcphdr))
+    if(max_protohdr < (int)(TCP_NETHDR_MAX + sizeof(struct tcphdr)))
         max_protohdr = TCP_NETHDR_MAX + sizeof(struct tcphdr);
     if(max_linkhdr + TCP_NETHDR_MAX + sizeof(struct tcphdr) + TCP_MAXOLEN > MHLEN)
         panic("tcp_init");

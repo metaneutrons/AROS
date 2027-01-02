@@ -12,6 +12,7 @@
 */
 
 #include <aros/debug.h>
+#include <aros/text.h>
 
 #include <proto/exec.h>
 #include <proto/netprefs.h>
@@ -45,7 +46,7 @@ extern void EFS_InitShare(struct MountedShare *ms, CONST_STRPTR domain);
 static void EFSStartup(struct NetPrefsBase *NetPrefsBase)
 {
     struct NetPrefsEFSBase *EFSBase =
-        (struct NetPrefsEFSBase *)GetBase("EnvoyFS.Module");
+        (struct NetPrefsEFSBase *)GetBase(AROS_CONST_STRPTR("EnvoyFS.Module"));
 
     D(bug("[envoyfs.netprefs] %s: EFSBase @ %p\n", __func__, EFSBase));
 
@@ -56,7 +57,7 @@ static void EFSStartup(struct NetPrefsBase *NetPrefsBase)
     EnvoyBase    = OpenLibrary("envoy.library", 50);
 
     struct MUI_CustomClass *PAWinCl =
-        (struct MUI_CustomClass *)GetBase("PAWin.Class");
+        (struct MUI_CustomClass *)GetBase(AROS_CONST_STRPTR("PAWin.Class"));
 
     if (PAWinCl && EFSWin_InitClass(PAWinCl))
         EFSBase->npe_WinClass = EFSWinClass;

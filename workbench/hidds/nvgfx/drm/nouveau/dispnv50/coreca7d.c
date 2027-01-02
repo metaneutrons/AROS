@@ -132,7 +132,7 @@ coreca7d_wndw_owner(struct nv50_core *core)
 	if ((ret = PUSH_WAIT(push, windows * 4)))
 		return ret;
 
-	for (i = 0; i < windows; i++) {
+	for (i = 0; (unsigned)i < windows; i++) {
 		u32 owner = NVVAL_GET(coreca7d_armed(core, NVCA7D_WINDOW_SET_CONTROL(i)),
 				      NVCA7D, WINDOW_SET_CONTROL, OWNER);
 		u32 head = i >> 1;
@@ -225,7 +225,7 @@ coreca7d_init(struct nv50_core *core)
 	int ret, i;
 
 	coreca7d_owned(core, &active, &tiles, &phywins);
-	for (i = 0; i < heads; i++)
+	for (i = 0; (unsigned)i < heads; i++)
 		NVIF_DEBUG(&core->chan.base.user, "head %d: tiles %08x sor-active %d", i,
 			   coreca7d_armed(core, NVCA7D_HEAD_SET_TILE_MASK(i)), !!(active & BIT(i)));
 
@@ -238,7 +238,7 @@ coreca7d_init(struct nv50_core *core)
 		struct nvkm_disp_imp_result res;
 		int n = 0;
 
-		for (i = 0; i < heads; i++) {
+		for (i = 0; (unsigned)i < heads; i++) {
 			u32 rs, bs, be, vb2, vp;
 
 			if (!(active & BIT(i)))
@@ -269,11 +269,11 @@ coreca7d_init(struct nv50_core *core)
 	/* Only known after the IMP query above read the capabilities (2026-10-25: computing
 	 * this at function entry sent RGB-only bounds, 0x0f, and every YUV flip failed). */
 	yuv = nouveau_wndw_yuv_mask();
-	for (i = 0; i < windows; i++)
+	for (i = 0; (unsigned)i < windows; i++)
 		printk(KERN_NOTICE "[nouveau] wndw %d: control %08x phywin %08x\n", i,
 		       coreca7d_armed(core, NVCA7D_WINDOW_SET_CONTROL(i)),
 		       coreca7d_armed(core, NVCA7D_WINDOW_SET_PHYSICAL(i)));
-	for (i = 0; i < heads; i++)
+	for (i = 0; (unsigned)i < heads; i++)
 		printk(KERN_NOTICE "[nouveau] head %d: tiles %08x live %d\n", i,
 		       coreca7d_armed(core, NVCA7D_HEAD_SET_TILE_MASK(i)), !!(active & BIT(i)));
 
@@ -281,7 +281,7 @@ coreca7d_init(struct nv50_core *core)
 	if (ret)
 		return ret;
 
-	for (i = 0; i < windows; i++) {
+	for (i = 0; (unsigned)i < windows; i++) {
 		u32 owner = NVVAL_GET(coreca7d_armed(core, NVCA7D_WINDOW_SET_CONTROL(i)),
 				      NVCA7D, WINDOW_SET_CONTROL, OWNER);
 
@@ -294,7 +294,7 @@ coreca7d_init(struct nv50_core *core)
 		PUSH_MTHD(push, NVCA7D, WINDOW_SET_PHYSICAL(i), 0);
 	}
 
-	for (i = 0; i < heads; i++) {
+	for (i = 0; (unsigned)i < heads; i++) {
 		if (active & BIT(i))
 			continue;
 

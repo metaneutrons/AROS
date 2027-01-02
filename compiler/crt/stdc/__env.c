@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2023, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Internal functions for environment variables handling.
 */
@@ -237,7 +237,7 @@ __env_item *__stdcio_env_getvar(const char *name, int valuesize)
 
     if (*curr)
     {
-        if (strlen((*curr)->value) < valuesize)
+        if (valuesize > 0 && strlen((*curr)->value) < (size_t)valuesize)
         {
             free((*curr)->value);
             (*curr)->value = malloc(valuesize);
@@ -436,12 +436,12 @@ int __env_get_environ(char **environ, int size)
     u.varbufsize = 0;
 
     memset(&hook, 0, sizeof(struct Hook));
-    hook.h_Entry = (HOOKFUNC) get_var_len;
+    hook.h_Entry = get_var_len;
     ScanVars(&hook, GVF_LOCAL_ONLY, &u);
 
     if(environ == NULL)
         return sizeof(char*) * (u.envcount + 1) + u.varbufsize;
-    else if(size < sizeof(char*) *(u.envcount + 1) + u.varbufsize)
+    else if(size < 0 || (size_t)size < sizeof(char*) *(u.envcount + 1) + u.varbufsize)
         return -1;
 
     /* store name=value strings after table of pointers */
@@ -450,7 +450,7 @@ int __env_get_environ(char **environ, int size)
     /* time to fill in the buffers */
     u.varbufptr = varbuf;
     u.varbufptr[0] = '\0';
-    hook.h_Entry = (HOOKFUNC) get_var;
+    hook.h_Entry = get_var;
     ScanVars(&hook, GVF_LOCAL_ONLY, &u);
 
     for(i = 0; i < u.envcount; i++)

@@ -94,7 +94,7 @@ int res_mkquery(struct SocketBase *libPtr,
     /*
      * Initialize header fields.
      */
-    if((buf == NULL) || (buflen < sizeof(HEADER)))
+    if((buf == NULL) || (buflen < (int)(sizeof(HEADER))))
         return(-1);
     bzero(buf, sizeof(HEADER));
     hp = (HEADER *) buf;

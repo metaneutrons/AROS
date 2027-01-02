@@ -2,6 +2,8 @@
     Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <stdint.h>
+#include <aros/text.h>
 #include <string.h>
 #include <stdlib.h>
 
@@ -1274,7 +1276,7 @@ struct MUI_ListData
     LONG insert_position;       /* pos of the last insertion */
 
     LONG entry_maxheight;       /* Maximum height of an entry */
-    ULONG entry_minheight;      /* from MUIA_List_MinLineHeight */
+    LONG entry_minheight;      /* from MUIA_List_MinLineHeight */
 
     LONG entries_totalheight;
     LONG entries_maxwidth;
@@ -1364,7 +1366,7 @@ struct MUI_ListData
     /* double click */
     ULONG last_secs;
     ULONG last_mics;
-    ULONG last_active;
+    LONG last_active;
 
     struct MUI_EventHandlerNode ehn;
 
@@ -1594,7 +1596,7 @@ static BOOL ParseListFormat(struct MUI_ListData *data, STRPTR format,
     STRPTR format_sep;
     char c;
 
-    IPTR args[ARG_CNT];
+    SIPTR args[ARG_CNT];
     struct RDArgs *rdargs;
 
     if (!format)
@@ -1654,7 +1656,7 @@ static BOOL ParseListFormat(struct MUI_ListData *data, STRPTR format,
             do
             {
                 rdargs->RDA_Source.CS_Buffer = ptr;
-                rdargs->RDA_Source.CS_Length = strlen(ptr);
+                rdargs->RDA_Source.CS_Length = strlen(AROS_CSTR(ptr));
                 rdargs->RDA_Source.CS_CurChr = 0;
                 rdargs->RDA_DAList = 0;
                 rdargs->RDA_Buffer = NULL;
@@ -1693,7 +1695,7 @@ static BOOL ParseListFormat(struct MUI_ListData *data, STRPTR format,
 
                     FreeArgs(rdargs);
                 }
-                ptr += strlen(ptr) + 1;
+                ptr += strlen(AROS_CSTR(ptr)) + 1;
                 i++;
             }
             while (i < new_columns);
@@ -2226,7 +2228,7 @@ IPTR List__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     data->entries_active = MUIV_List_Active_Off;
     data->intern_puddle_size = 2008;
     data->intern_thresh_size = 1024;
-    data->default_compare_hook.h_Entry = (HOOKFUNC) default_compare_func;
+    data->default_compare_hook.h_Entry = default_compare_func;
     data->default_compare_hook.h_SubEntry = 0;
     data->compare_hook = &(data->default_compare_hook);
     data->sort_column = -1;
@@ -2269,7 +2271,7 @@ IPTR List__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
     muiAreaData(obj)->mad_ehn.ehn_Priority--;
 
     data->hook.h_Entry = HookEntry;
-    data->hook.h_SubEntry = (HOOKFUNC) List_Function;
+    data->hook.h_SubEntry = List_Function;
     data->hook.h_Data = data;
 
     area = (Object *)GetTagData(MUIA_List_ListArea, (IPTR) 0,
@@ -2342,7 +2344,7 @@ IPTR List__OM_NEW(struct IClass *cl, Object *obj, struct opSet *msg)
             break;
 
         case MUIA_List_MinLineHeight:
-            data->entry_minheight = tag->ti_Data;
+            data->entry_minheight = MIN(tag->ti_Data, (IPTR)INT32_MAX);
             break;
 
         case MUIA_List_AdjustHeight:
@@ -2573,7 +2575,7 @@ IPTR List__OM_SET(struct IClass *cl, Object *obj, struct opSet *msg)
 
         case MUIA_List_VertProp_First:
             data->vertprop_first = tag->ti_Data;
-            if (data->entries_first != tag->ti_Data)
+            if (data->entries_first != data->vertprop_first)
             {
                 set(obj, MUIA_List_First, tag->ti_Data);
             }
@@ -2698,7 +2700,7 @@ IPTR List__OM_SET(struct IClass *cl, Object *obj, struct opSet *msg)
             {
                 data->update = (UPDATEMODE_ENTRY|UPDATEMODE_ALL);
                 MUI_Redraw(obj, MADF_DRAWUPDATE);
-                if (data->vertprop_first != tag->ti_Data)
+                if (data->vertprop_first != (SIPTR)tag->ti_Data)
                 {
                     set(obj, MUIA_List_VertProp_First, tag->ti_Data);
                 }
@@ -2711,12 +2713,12 @@ IPTR List__OM_SET(struct IClass *cl, Object *obj, struct opSet *msg)
             break;
 
         case MUIA_List_Visible:    /* Shouldn't be settable? */
-            if (data->vertprop_visible != tag->ti_Data)
+            if (data->vertprop_visible != (SIPTR)tag->ti_Data)
                 set(obj, MUIA_List_VertProp_Visible, tag->ti_Data);
             break;
 
         case MUIA_List_Entries:
-            if (data->confirm_entries_num == tag->ti_Data)
+            if (data->confirm_entries_num == (SIPTR)tag->ti_Data)
             {
                 data->entries_num = tag->ti_Data;
                 if (!(data->flags & LIST_QUIET))
@@ -2737,9 +2739,9 @@ IPTR List__OM_SET(struct IClass *cl, Object *obj, struct opSet *msg)
                 if (data->flags & LIST_CHANGED)
                 {
                     MUI_Redraw(obj, MADF_DRAWUPDATE);
-                    if (data->entries_num != XGET(obj, MUIA_List_VertProp_Entries))
+                    if (data->entries_num != (SIPTR)XGET(obj, MUIA_List_VertProp_Entries))
                         set(obj, MUIA_List_VertProp_Entries, data->entries_num);
-                    if (data->entries_first != XGET(obj, MUIA_List_VertProp_First))
+                    if (data->entries_first != (SIPTR)XGET(obj, MUIA_List_VertProp_First))
                         set(obj, MUIA_List_VertProp_First, data->entries_first);
                 }
                 data->flags &= ~LIST_CHANGED;
@@ -3387,15 +3389,15 @@ IPTR List__MUIM_Draw(struct IClass *cl, Object *obj, struct MUIP_Draw *msg)
         }
     }
 
-    ULONG x1 = _mleft(data->area);
-    ULONG col;
+    LONG x1 = _mleft(data->area);
+    LONG col;
     y = _mtop(data->area);
 
     if (data->title_height && data->title)
     {
         for (col = 0; col < data->columns; col++)
         {
-            ULONG halfdelta = data->ci[col].delta / 2;
+            LONG halfdelta = data->ci[col].delta / 2;
             x1 += data->ci[col].entries_width + halfdelta;
 
             if (x1 + (data->ci[col].bar ? BAR_WIDTH : 0) > _mright(data->area))
@@ -3423,7 +3425,7 @@ IPTR List__MUIM_Draw(struct IClass *cl, Object *obj, struct MUIP_Draw *msg)
 
     for (col = 0; col < data->columns; col++)
     {
-        ULONG halfdelta = data->ci[col].delta / 2;
+        LONG halfdelta = data->ci[col].delta / 2;
         x1 += data->ci[col].entries_width + halfdelta;
 
         if (x1 + (data->ci[col].bar ? BAR_WIDTH : 0) > _mright(data->area))
@@ -4075,14 +4077,18 @@ IPTR List__MUIM_Construct(struct IClass *cl, Object *obj,
         return (IPTR) msg->entry;
     if ((IPTR) data->construct_hook == MUIV_List_ConstructHook_String)
     {
-        int len = msg->entry ? strlen((STRPTR) msg->entry) : 0;
-        ULONG *mem = AllocPooled(msg->pool, len + 5);
+        size_t len = msg->entry ? strlen((const char *)msg->entry) : 0;
+        ULONG *mem;
+
+        if (len > (ULONG)-1 - sizeof(*mem) - 1)
+            return 0;
+        mem = AllocPooled(msg->pool, sizeof(*mem) + len + 1);
 
         if (NULL == mem)
             return 0;
-        mem[0] = len + 5;
+        mem[0] = sizeof(*mem) + len + 1;
         if (msg->entry != NULL)
-            strcpy((STRPTR) (mem + 1), (STRPTR) msg->entry);
+            CopyMem(msg->entry, mem + 1, len + 1);
         else
             *(STRPTR) (mem + 1) = 0;
         return (IPTR) (mem + 1);
@@ -4292,7 +4298,6 @@ IPTR List__MUIM_Jump(struct IClass *cl, Object *obj,
 
 
 /*
-/*
  * Order of two sort items: by the copied texts when the list sorts by
  * displayed text, by MUIM_List_Compare otherwise; reversed for a descending
  * sort column. Positive when a belongs after b.
@@ -4322,7 +4327,7 @@ static LONG CompareSortItems(Object *obj, const struct SortItem *a,
 static CONST_STRPTR SortText(CONST_STRPTR text)
 {
     if (!text)
-        return "";
+        return AROS_CONST_STRPTR("");
 
     while (text[0] == '\033' && text[1] != '\0')
     {
@@ -5458,8 +5463,8 @@ BOOPSI_DISPATCHER_END
  */
 const struct __MUIBuiltinClass _MUI_List_desc =
 {
-    MUIC_List,
-    MUIC_Group,
+    AROS_CONST_STRPTR(MUIC_List),
+    AROS_CONST_STRPTR(MUIC_Group),
     sizeof(struct MUI_ListData),
     (void *) List_Dispatcher
 };

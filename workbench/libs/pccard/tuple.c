@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 2011-2026, The AROS Development Team. All rights reserved.
 */
 
 /*
@@ -35,67 +35,67 @@ static const struct TagItem device_tag_list[]=
 {
    {PCCARD_RegionCount,0},
    {PCCARD_RegionLists,0},
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem longlinkcb_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem configcb_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem cftableentrycb_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem longlinkmfc_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem bar_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem checksum_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem longlinka_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem longlinkc_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem linktarget_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem nolink_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
@@ -105,25 +105,25 @@ static const struct TagItem vers1_tag_list[]=
    {PCCARD_MinorVersion,0},
    {PCCARD_InfoStringCount,0},
    {PCCARD_InfoStrings,0},
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem altstr_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem jedecc_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem jedeca_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
@@ -131,7 +131,7 @@ static const struct TagItem config_tag_list[]=
 {
    {PCCARD_RegisterBase,0},
    {PCCARD_ModeCount,0},
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
@@ -156,31 +156,31 @@ static const struct TagItem cftableentry_tag_list[]=
    {PCCARD_MemWinBases,0},
    {PCCARD_MemWinHostBases,0},
    {PCCARD_MemWinLengths,0},
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem deviceoc_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem deviceoa_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem devicegeo_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem devicegeoa_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
@@ -188,7 +188,7 @@ static const struct TagItem manfid_tag_list[]=
 {
    {PCCARD_Maker,0},
    {PCCARD_Product,0},
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
@@ -196,61 +196,61 @@ static const struct TagItem funcid_tag_list[]=
 {
    {PCCARD_Type,0},
    {PCCARD_Flags,0},
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem funce_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem swil_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem vers2_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem format_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem geometry_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem byteorder_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem date_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem battery_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
 static const struct TagItem org_tag_list[]=
 {
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
@@ -340,7 +340,7 @@ static const struct TagItem power_tag_list[]=
    {PCCARD_PeakCurrent,0},
    {PCCARD_DownCurrent,0},
    {PCCARD_Flags,0},
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
@@ -348,7 +348,7 @@ static const struct TagItem timing_tag_list[]=
 {
    {PCCARD_Value,0},
    {PCCARD_Scale,0},
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 
@@ -359,7 +359,7 @@ static const struct TagItem region_tag_list[]=
    {PCCARD_Speed,0},
    {PCCARD_Base,0},
    {PCCARD_Length,0},
-   {TAG_END}
+   { TAG_END, 0 }
 };
 
 

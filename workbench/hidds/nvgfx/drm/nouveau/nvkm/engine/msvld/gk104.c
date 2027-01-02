@@ -29,7 +29,7 @@ static const struct nvkm_falcon_func
 gk104_msvld = {
 	.init = gf100_msvld_init,
 	.sclass = {
-		{ -1, -1, GK104_MSVLD },
+		{ -1, -1, GK104_MSVLD, .func = NULL },
 		{}
 	}
 };

@@ -32,8 +32,8 @@ static const double huge = 1.0e300;
 double
 ceil(double x)
 {
-	int32_t i0,i1,j0;
-	uint32_t i,j;
+	int32_t i0,j0;
+	uint32_t i,i1;
 	EXTRACT_WORDS(i0,i1,x);
 	j0 = ((i0>>20)&0x7ff)-0x3ff;
 	if(j0<20) {
@@ -60,7 +60,7 @@ ceil(double x)
 		if(i0>0) {
 		    if(j0==20) i0+=1;
 		    else {
-			j = i1 + (1<<(52-j0));
+			uint32_t j = i1 + (1U<<(52-j0));
 			if(j<i1) i0+=1;	/* got a carry */
 			i1 = j;
 		    }

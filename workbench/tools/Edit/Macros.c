@@ -9,6 +9,7 @@
 ***************************************************/
 
 #include <intuition/intuition.h>
+#include <aros/text.h>
 #include <intuition/screens.h>
 #include <exec/memory.h>
 #include "Project.h"
@@ -44,9 +45,10 @@ void init_macros( void )
 {
 	TmplLen = strlen(
 /* "FIXME: Missing buffer overflow check!" */
-	strcpy(NewTmpl, ErrMsg(WARN_REC)));
-	strcat(NewTmpl, "  "); TmplLen += 2;
-	strcat(NewTmpl, InfoTmpl);
+	strcpy(AROS_CHAR_BUFFER(NewTmpl), AROS_CSTR(ErrMsg(WARN_REC))));
+	strcat(AROS_CHAR_BUFFER(NewTmpl), "  ");
+	TmplLen += 2;
+	strcat(AROS_CHAR_BUFFER(NewTmpl), AROS_CSTR(InfoTmpl));
 }
 
 /*** Free memory used by a macro ***/

@@ -4,6 +4,7 @@
 
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/intuition.h>
 #include <proto/graphics.h>
@@ -217,7 +218,7 @@ void FRRefreshListview(struct LayoutData *ld, struct AslBase_intern *AslBase)
     struct TagItem      set_tags[] =
     {
         {ASLLV_Labels, (IPTR)&udata->ListviewList       },
-        {TAG_DONE                                       }
+        { TAG_DONE, 0 }
     };
 
     SetGadgetAttrsA((struct Gadget *)udata->Listview, ld->ld_Window, NULL, set_tags);
@@ -252,7 +253,7 @@ void FRFreeListviewList(struct LayoutData *ld, struct AslBase_intern *AslBase)
     struct TagItem              set_tags [] =
     {
         {ASLLV_Labels   , 0     },
-        {TAG_DONE               }
+        { TAG_DONE, 0 }
     };
 
     if (udata->Listview)
@@ -281,7 +282,7 @@ void FRReSortListview(struct LayoutData *ld, struct AslBase_intern *AslBase)
     {
         {ASLLV_Labels   , 0     },
         {ASLLV_Top      , 0     },
-        {TAG_DONE               }
+        { TAG_DONE, 0 }
     };
     IPTR                        old_top;
 
@@ -322,7 +323,7 @@ void FRDirectoryScanSymbolState(struct LayoutData *ld, BOOL on, struct AslBase_i
         struct TagItem          set_tags[] =
         {
             {GA_Selected        , on    },
-            {TAG_DONE           }
+            { TAG_DONE, 0 }
         };
 
         SetAttrsA(udata->DirectoryScanSymbol, set_tags);
@@ -485,7 +486,7 @@ BOOL FRGetDirectory(STRPTR path, struct LayoutData *ld, struct AslBase_intern *A
 
                     if (addentry && (ifreq->ifr_Flags2 & FRF_REJECTICONS))
                     {
-                        WORD len = strlen(fib->fib_FileName);
+                        WORD len = strlen(AROS_CSTR(fib->fib_FileName));
                         if (len >= 5)
                         {
                             if (Stricmp(fib->fib_FileName + len - 5, ".info") == 0) addentry = FALSE;
@@ -573,7 +574,7 @@ BOOL FRGetDirectory(STRPTR path, struct LayoutData *ld, struct AslBase_intern *A
 
                         if (fib->fib_FileName[0])
                         {
-                            node->text[0] = node->node.ln_Name = PooledCloneString(fib->fib_FileName,
+                            node->text[0] = node->node.ln_Name = PooledCloneString(AROS_CSTR(fib->fib_FileName),
                                                                                    NULL,
                                                                                    ld->ld_IntReq->ir_MemPool,
                                                                                    AslBase);
@@ -581,10 +582,10 @@ BOOL FRGetDirectory(STRPTR path, struct LayoutData *ld, struct AslBase_intern *A
 
                         if (fib->fib_DirEntryType >= 0)
                         {
-                            node->text[1] = GetString(MSG_FILEREQ_LV_DRAWER, GetIR(ifreq)->ir_Catalog, AslBase);
+                            node->text[1] = AROS_CHAR_BUFFER(GetString(MSG_FILEREQ_LV_DRAWER, GetIR(ifreq)->ir_Catalog, AslBase));
                             node->dontfreetext |= (1 << 1);
                         } else {
-                            node->text[1] = PooledIntegerToString("%lu", (ULONG)fib->fib_Size,
+                            node->text[1] = PooledIntegerToString(AROS_CONST_STRPTR("%lu"), (ULONG)fib->fib_Size,
                                                                   ld->ld_IntReq->ir_MemPool,
                                                                   AslBase);
 
@@ -597,8 +598,8 @@ BOOL FRGetDirectory(STRPTR path, struct LayoutData *ld, struct AslBase_intern *A
                         dt.dat_Format = FORMAT_DOS;
                         dt.dat_Flags = 0;
                         dt.dat_StrDay = NULL;
-                        dt.dat_StrDate = datebuffer;
-                        dt.dat_StrTime = timebuffer;
+                        dt.dat_StrDate = AROS_STRPTR_BUFFER(datebuffer);
+                        dt.dat_StrTime = AROS_STRPTR_BUFFER(timebuffer);
 
                         if (DateToStr(&dt))
                         {
@@ -611,7 +612,7 @@ BOOL FRGetDirectory(STRPTR path, struct LayoutData *ld, struct AslBase_intern *A
 
                         if (fib->fib_Comment[0])
                         {
-                            node->text[4] = PooledCloneString(fib->fib_Comment, NULL, ld->ld_IntReq->ir_MemPool, AslBase);
+                            node->text[4] = PooledCloneString(AROS_CSTR(fib->fib_Comment), NULL, ld->ld_IntReq->ir_MemPool, AslBase);
                         }
 
                         node->userdata = ld;
@@ -733,7 +734,7 @@ BOOL FRGetVolumes(struct LayoutData *ld, struct AslBase_intern *AslBase)
         {
             if (dlist->dol_Name)
             {
-                char *name = AROS_BSTR_ADDR(dlist->dol_Name);
+                char *name = AROS_CHAR_BUFFER(AROS_BSTR_ADDR(dlist->dol_Name));
                 ULONG len = AROS_BSTR_strlen(dlist->dol_Name);
 
                 node->text[0] = PooledCloneStringLen(name, len, ":", 1, ld->ld_IntReq->ir_MemPool, AslBase);
@@ -745,7 +746,7 @@ BOOL FRGetVolumes(struct LayoutData *ld, struct AslBase_intern *AslBase)
                 case DLT_DIRECTORY:
                 case DLT_LATE:
                 case DLT_NONBINDING:
-                    node->text[1] = GetString(MSG_FILEREQ_LV_ASSIGN, GetIR(ifreq)->ir_Catalog, AslBase);
+                    node->text[1] = AROS_CHAR_BUFFER(GetString(MSG_FILEREQ_LV_ASSIGN, GetIR(ifreq)->ir_Catalog, AslBase));
                     node->dontfreetext |= (1 << 1);
                     break;
 
@@ -767,7 +768,7 @@ BOOL FRGetVolumes(struct LayoutData *ld, struct AslBase_intern *AslBase)
                                 if (node->text[1])
                                 {
                                 node->text[1][0] = '(';
-                                strncpy(&node->text[1][1], devname, devlen);
+                                strncpy(&node->text[1][1], AROS_CSTR(devname), devlen);
                                 node->text[1][devlen+1] = ')';
                                 node->text[1][devlen+2] = 0;
                                 }
@@ -826,7 +827,7 @@ void FRSetPath(STRPTR path, struct LayoutData *ld, struct AslBase_intern *AslBas
     struct TagItem      set_tags[] =
     {
         {STRINGA_TextVal        , path ? (IPTR)path : (IPTR)""  },
-        {TAG_DONE                                               }
+        { TAG_DONE, 0 }
     };
 
     SetGadgetAttrsA((struct Gadget *)udata->PathGad, ld->ld_Window, NULL, set_tags);
@@ -843,7 +844,7 @@ BOOL FRValidPath(CONST_STRPTR path, struct AslBase_intern *AslBase)
 
     /* Figure out how many '/'s are there in the pathstring end.
      */
-    len = strlen(path);
+    len = strlen(AROS_CSTR(path));
     for (depth = 0; len && path[len - 1] == '/'; len--)
     {
         depth--;
@@ -860,7 +861,7 @@ BOOL FRValidPath(CONST_STRPTR path, struct AslBase_intern *AslBase)
     {
         ret = TRUE;
 
-        len = NameFromLock(lock, pathstring, sizeof(pathstring));
+        len = NameFromLock(lock, AROS_STRPTR_BUFFER(pathstring), sizeof(pathstring));
         UnLock(lock);
         if (len)
         {
@@ -894,11 +895,11 @@ BOOL FRNewPath(STRPTR path, struct LayoutData *ld, struct AslBase_intern *AslBas
     char                pathstring[MAX_PATH_LEN];
     BOOL                result = FALSE;
 
-    strcpy(pathstring, path);
+    strcpy(pathstring, AROS_CSTR(path));
     fixpath(pathstring);
 
 #if 1
-    if (!FRValidPath(pathstring, AslBase))
+    if (!FRValidPath(AROS_CONST_STRPTR(pathstring), AslBase))
     {
         //dprintf("FRNewPath: can't lock \"%s\", ignore new path\n", pathstring);
         //DisplayBeep(ld->ld_Window->WScreen);
@@ -906,9 +907,9 @@ BOOL FRNewPath(STRPTR path, struct LayoutData *ld, struct AslBase_intern *AslBas
     }
 #endif
 
-    FRSetPath(pathstring, ld, AslBase);
+    FRSetPath(AROS_STRPTR_BUFFER(pathstring), ld, AslBase);
 
-    result = FRGetDirectory(pathstring, ld, AslBase);
+    result = FRGetDirectory(AROS_STRPTR_BUFFER(pathstring), ld, AslBase);
 
     return result;
 }
@@ -924,9 +925,9 @@ BOOL FRAddPath(STRPTR path, struct LayoutData *ld, struct AslBase_intern *AslBas
     GetAttr(STRINGA_TextVal, udata->PathGad, (IPTR *)&gadpath);
 
     strcpy(pathstring, gadpath);
-    AddPart(pathstring, path, MAX_PATH_LEN);
+    AddPart(AROS_STRPTR_BUFFER(pathstring), path, MAX_PATH_LEN);
 
-    result = FRNewPath(pathstring, ld, AslBase);
+    result = FRNewPath(AROS_STRPTR_BUFFER(pathstring), ld, AslBase);
 
     return result;
 
@@ -946,13 +947,13 @@ BOOL FRUpdatePath(STRPTR path, struct LayoutData *ld, struct AslBase_intern *Asl
     {
         *(FilePart(pathstring)) = '\0';
     }
-    if (!AddPart(pathstring, path, MAX_PATH_LEN))
+    if (!AddPart(AROS_STRPTR_BUFFER(pathstring), path, MAX_PATH_LEN))
         return FALSE;
 
     fixpath(pathstring);
 
 #if 1
-    if (!FRValidPath(pathstring, AslBase))
+    if (!FRValidPath(AROS_CONST_STRPTR(pathstring), AslBase))
     {
         //dprintf("FRUpdatePath: can't lock \"%s\", ignore new path\n", pathstring);
         //DisplayBeep(ld->ld_Window->WScreen);
@@ -960,7 +961,7 @@ BOOL FRUpdatePath(STRPTR path, struct LayoutData *ld, struct AslBase_intern *Asl
     }
 #endif
 
-    FRSetPath(pathstring, ld, AslBase);
+    FRSetPath(AROS_STRPTR_BUFFER(pathstring), ld, AslBase);
 
     udata->Flags |= FRFLG_SUBDIR_ADDED;
 
@@ -1011,7 +1012,7 @@ BOOL FRParentPath(struct LayoutData *ld, struct AslBase_intern *AslBase)
     else
     {
         UnLock(lock);
-        result = FRNewPath(pathstring, ld, AslBase);
+        result = FRNewPath(AROS_STRPTR_BUFFER(pathstring), ld, AslBase);
     }
 
 
@@ -1026,7 +1027,7 @@ void FRSetFile(STRPTR file, struct LayoutData *ld, struct AslBase_intern *AslBas
     struct TagItem      set_tags[] =
     {
         {STRINGA_TextVal        , file ? (IPTR)file : (IPTR)""  },
-        {TAG_DONE                                               }
+        { TAG_DONE, 0 }
     };
 
     SetGadgetAttrsA((struct Gadget *)udata->FileGad, ld->ld_Window, NULL, set_tags);
@@ -1045,7 +1046,7 @@ void FRChangeActiveLVItem(struct LayoutData *ld, WORD delta, ULONG quali, struct
     {
         {ASLLV_Active           , 0             },
         {ASLLV_MakeVisible      , 0             },
-        {TAG_DONE                               }
+        { TAG_DONE, 0 }
     };
 
     GetAttr(ASLLV_Active , udata->Listview, &active );
@@ -1161,16 +1162,16 @@ void FRChangeActiveLVItem(struct LayoutData *ld, WORD delta, ULONG quali, struct
                 {
                     /* 21-Jul-2003 bugfix: replace path completely. - Piru
                         */
-                    FRSetPath(pathstring, ld, AslBase);
+                    FRSetPath(AROS_STRPTR_BUFFER(pathstring), ld, AslBase);
                 }
                 else
                 {
                     /* 21-Jul-2003 bugfix: update part of the path. - Piru
                         */
-                    FRUpdatePath(pathstring, ld, AslBase);
+                    FRUpdatePath(AROS_STRPTR_BUFFER(pathstring), ld, AslBase);
                 }
             } else {
-                FRSetFile(pathstring, ld, AslBase);
+                FRSetFile(AROS_STRPTR_BUFFER(pathstring), ld, AslBase);
             }
         }
     }
@@ -1206,7 +1207,7 @@ void FRMultiSelectOnOff(struct LayoutData *ld, BOOL onoff, struct AslBase_intern
     struct TagItem      set_tags[] =
     {
         {ASLLV_DoMultiSelect    , onoff },
-        {TAG_DONE                       }
+        { TAG_DONE, 0 }
     };
 
     SetGadgetAttrsA((struct Gadget *)udata->Listview, ld->ld_Window, NULL, set_tags);
@@ -1220,7 +1221,7 @@ void FRSetPattern(STRPTR pattern, struct LayoutData *ld, struct AslBase_intern *
     struct TagItem      set_tags[] =
     {
         {STRINGA_TextVal        , pattern ? (IPTR)pattern : (IPTR)""    },
-        {TAG_DONE                                                       }
+        { TAG_DONE, 0 }
     };
 
     SetGadgetAttrsA((struct Gadget *)udata->PatternGad, ld->ld_Window, NULL, set_tags);
@@ -1245,7 +1246,7 @@ void FRSelectRequester(struct LayoutData *ld, struct AslBase_intern *AslBase)
 
     if (udata->SelectPattern)
     {
-        LONG patternlen = strlen(udata->SelectPattern);
+        LONG patternlen = strlen(AROS_CSTR(udata->SelectPattern));
 
         if (patternlen > 0)
         {
@@ -1307,13 +1308,13 @@ void FRDeleteRequester(struct LayoutData *ld, struct AslBase_intern *AslBase)
 
     if (ifreq->ifr_Flags2 & FRF_DRAWERSONLY)
     {
-        name = name2 = VecPooledCloneString(name, NULL, ld->ld_IntReq->ir_MemPool, AslBase);
+        name = name2 = AROS_STRPTR_BUFFER(VecPooledCloneString(AROS_CSTR(name), NULL, ld->ld_IntReq->ir_MemPool, AslBase));
     } else {
         GetAttr(STRINGA_TextVal, udata->FileGad, (IPTR *)&name2);
 
-        if ((s = MyAllocVecPooled(ld->ld_IntReq->ir_MemPool, strlen(name) + strlen(name2) + 4, AslBase)))
+        if ((s = MyAllocVecPooled(ld->ld_IntReq->ir_MemPool, strlen(AROS_CSTR(name)) + strlen(AROS_CSTR(name2)) + 4, AslBase)))
         {
-            strcpy(s, name);
+            strcpy(AROS_CHAR_BUFFER(s), AROS_CSTR(name));
             AddPart(s, name2, 10000);
             name = s;
         }
@@ -1339,7 +1340,7 @@ D(bug("[ASL] delete() name = '%s'\n", name));
                 {
                     {ASLLV_Labels       , 0     },
                     {ASLLV_Top          , 0     },
-                    {TAG_DONE                   }
+                    { TAG_DONE, 0 }
                 };
                 IPTR                    top;
 
@@ -1403,7 +1404,7 @@ void FRNewDrawerRequester(struct LayoutData *ld, struct AslBase_intern *AslBase)
                     struct TagItem      set_tags[] =
                     {
                         {ASLLV_Top      , 0     },
-                        {TAG_DONE               }
+                        { TAG_DONE, 0 }
                     };
                     IPTR                top;
 
@@ -1472,7 +1473,7 @@ void FRRenameRequester(struct LayoutData *ld, struct AslBase_intern *AslBase)
                         struct TagItem  set_tags[] =
                         {
                             {ASLLV_Top  , 0     },
-                            {TAG_DONE           }
+                            { TAG_DONE, 0 }
                         };
                         IPTR            top;
 

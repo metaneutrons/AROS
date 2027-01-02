@@ -5,6 +5,12 @@
 /* variables.c -- Here are all functions related to variables */
 
 #include "Installer.h"
+#include <aros/text.h>
+
+static UBYTE textAppname[] = "APPNAME";
+static UBYTE textLanguage[] = "LANGUAGE";
+static UBYTE textEnglish[] = "english";
+
 #include "texts.h"
 #include "main.h"
 #include "gui.h"
@@ -13,7 +19,7 @@
 
 /* External variables */
 extern InstallerPrefs preferences;
-extern IPTR args[TOTAL_ARGS];
+extern SIPTR args[TOTAL_ARGS];
 extern UBYTE **tooltypes;
 
 
@@ -173,7 +179,7 @@ void set_preset_variables(int argc)
     { /* Started from Shell */
         if (args[ARG_APPNAME])
         {
-            set_variable("@app-name", (STRPTR)args[ARG_APPNAME], 0);
+            set_variable("@app-name", AROS_CHAR_BUFFER((STRPTR)args[ARG_APPNAME]), 0);
         }
         else
         {
@@ -191,16 +197,16 @@ void set_preset_variables(int argc)
     }
     else
     { /* Started from Workbench */
-        ttemp = ArgString(tooltypes, "APPNAME", NULL);
+        ttemp = ArgString(tooltypes, textAppname, NULL);
         if (ttemp)
         {
-            set_variable("@app-name", ttemp, 0);
+            set_variable("@app-name", AROS_CHAR_BUFFER(ttemp), 0);
         }
         else
         {
             set_variable("@app-name", "DemoApp", 0);
         }
-        set_variable("@language", ArgString(tooltypes, "LANGUAGE", "english"), 0);
+        set_variable("@language", AROS_CHAR_BUFFER(ArgString(tooltypes, textLanguage, textEnglish)), 0);
     }
 
     set_variable("@abort-button", ABORT_BUTTON, 0);

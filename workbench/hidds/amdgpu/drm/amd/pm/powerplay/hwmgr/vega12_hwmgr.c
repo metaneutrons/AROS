@@ -21,6 +21,7 @@
  *
  */
 
+#include <inttypes.h>
 #include <linux/delay.h>
 #include <linux/module.h>
 #include <linux/slab.h>
@@ -1857,7 +1858,7 @@ static int vega12_get_sclks(struct pp_hwmgr *hwmgr,
 {
 	struct vega12_hwmgr *data = (struct vega12_hwmgr *)(hwmgr->backend);
 	uint32_t ucount;
-	int i;
+	unsigned int i;
 	struct vega12_single_dpm_table *dpm_table;
 
 	if (!data->smu_features[GNLD_DPM_GFXCLK].enabled)
@@ -1890,7 +1891,7 @@ static int vega12_get_memclocks(struct pp_hwmgr *hwmgr,
 {
 	struct vega12_hwmgr *data = (struct vega12_hwmgr *)(hwmgr->backend);
 	uint32_t ucount;
-	int i;
+	unsigned int i;
 	struct vega12_single_dpm_table *dpm_table;
 	if (!data->smu_features[GNLD_DPM_UCLK].enabled)
 		return -1;
@@ -1917,7 +1918,7 @@ static int vega12_get_dcefclocks(struct pp_hwmgr *hwmgr,
 {
 	struct vega12_hwmgr *data = (struct vega12_hwmgr *)(hwmgr->backend);
 	uint32_t ucount;
-	int i;
+	unsigned int i;
 	struct vega12_single_dpm_table *dpm_table;
 
 	if (!data->smu_features[GNLD_DPM_DCEFCLK].enabled)
@@ -1945,7 +1946,7 @@ static int vega12_get_socclocks(struct pp_hwmgr *hwmgr,
 {
 	struct vega12_hwmgr *data = (struct vega12_hwmgr *)(hwmgr->backend);
 	uint32_t ucount;
-	int i;
+	unsigned int i;
 	struct vega12_single_dpm_table *dpm_table;
 
 	if (!data->smu_features[GNLD_DPM_SOCCLK].enabled)
@@ -2179,7 +2180,7 @@ static int vega12_get_ppfeature_status(struct pp_hwmgr *hwmgr, char *buf)
 		"[EnableAllSmuFeatures] Failed to get enabled smc features!",
 		return ret);
 
-	size += sysfs_emit_at(buf, size, "Current ppfeatures: 0x%016llx\n", features_enabled);
+	size += sysfs_emit_at(buf, size, "Current ppfeatures: 0x%016" PRIx64 "\n", features_enabled);
 	size += sysfs_emit_at(buf, size, "%-19s %-22s %s\n",
 				output_title[0],
 				output_title[1],
@@ -2213,8 +2214,8 @@ static int vega12_set_ppfeature_status(struct pp_hwmgr *hwmgr, uint64_t new_ppfe
 	features_to_enable =
 		~features_enabled & new_ppfeature_masks;
 
-	pr_debug("features_to_disable 0x%llx\n", features_to_disable);
-	pr_debug("features_to_enable 0x%llx\n", features_to_enable);
+	pr_debug("features_to_disable 0x%" PRIx64 "\n", features_to_disable);
+	pr_debug("features_to_enable 0x%" PRIx64 "\n", features_to_enable);
 
 	if (features_to_disable) {
 		ret = vega12_enable_smc_features(hwmgr, false, features_to_disable);
@@ -2274,7 +2275,8 @@ static int vega12_get_current_pcie_link_speed(struct pp_hwmgr *hwmgr)
 static int vega12_print_clock_levels(struct pp_hwmgr *hwmgr,
 		enum pp_clock_type type, char *buf)
 {
-	int i, now, size = 0;
+	uint32_t now;
+	int i, size = 0;
 	struct pp_clock_levels_with_latency clocks;
 
 	switch (type) {
@@ -2288,7 +2290,7 @@ static int vega12_print_clock_levels(struct pp_hwmgr *hwmgr,
 				vega12_get_sclks(hwmgr, &clocks) == 0,
 				"Attempt to get gfx clk levels Failed!",
 				return -1);
-		for (i = 0; i < clocks.num_levels; i++)
+		for (i = 0; (unsigned int)i < clocks.num_levels; i++)
 			size += sprintf(buf + size, "%d: %uMhz %s\n",
 				i, clocks.data[i].clocks_in_khz / 1000,
 				(clocks.data[i].clocks_in_khz / 1000 == now / 100) ? "*" : "");
@@ -2304,7 +2306,7 @@ static int vega12_print_clock_levels(struct pp_hwmgr *hwmgr,
 				vega12_get_memclocks(hwmgr, &clocks) == 0,
 				"Attempt to get memory clk levels Failed!",
 				return -1);
-		for (i = 0; i < clocks.num_levels; i++)
+		for (i = 0; (unsigned int)i < clocks.num_levels; i++)
 			size += sprintf(buf + size, "%d: %uMhz %s\n",
 				i, clocks.data[i].clocks_in_khz / 1000,
 				(clocks.data[i].clocks_in_khz / 1000 == now / 100) ? "*" : "");
@@ -2322,7 +2324,7 @@ static int vega12_print_clock_levels(struct pp_hwmgr *hwmgr,
 				vega12_get_socclocks(hwmgr, &clocks) == 0,
 				"Attempt to get soc clk levels Failed!",
 				return -1);
-		for (i = 0; i < clocks.num_levels; i++)
+		for (i = 0; (unsigned int)i < clocks.num_levels; i++)
 			size += sprintf(buf + size, "%d: %uMhz %s\n",
 				i, clocks.data[i].clocks_in_khz / 1000,
 				(clocks.data[i].clocks_in_khz / 1000 == now) ? "*" : "");
@@ -2340,7 +2342,7 @@ static int vega12_print_clock_levels(struct pp_hwmgr *hwmgr,
 				vega12_get_dcefclocks(hwmgr, &clocks) == 0,
 				"Attempt to get dcef clk levels Failed!",
 				return -1);
-		for (i = 0; i < clocks.num_levels; i++)
+		for (i = 0; (unsigned int)i < clocks.num_levels; i++)
 			size += sprintf(buf + size, "%d: %uMhz %s\n",
 				i, clocks.data[i].clocks_in_khz / 1000,
 				(clocks.data[i].clocks_in_khz / 1000 == now) ? "*" : "");

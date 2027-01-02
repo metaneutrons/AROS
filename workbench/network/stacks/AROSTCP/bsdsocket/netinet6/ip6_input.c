@@ -150,7 +150,7 @@ frag6_input(struct mbuf *m, int off)
     spl_t s;
 
     /* pull up fragment header (m_pullup may reallocate) */
-    if(m->m_len < off + sizeof(struct ip6_frag) &&
+    if((unsigned long)m->m_len < off + sizeof(struct ip6_frag) &&
        (m = m_pullup(m, off + sizeof(struct ip6_frag))) == NULL) {
         ip6stat.ip6s_toosmall++;
         return NULL;
@@ -403,7 +403,7 @@ ip6_forward(struct mbuf *m, struct ifnet *srcifp)
     ifp = rt->rt_ifp;
 
     /* Packet too big? Send ICMPv6 Packet Too Big */
-    if(m->m_pkthdr.len > ifp->if_mtu) {
+    if((unsigned long)m->m_pkthdr.len > ifp->if_mtu) {
         icmp6_error(m, ICMP6_PACKET_TOO_BIG, 0,
                     ifp->if_mtu);
         RTFREE(rt);
@@ -463,8 +463,8 @@ ip6_forward(struct mbuf *m, struct ifnet *srcifp)
  * symbols up (netstat; net/netmodule.h). Registered from ip6_init().
  */
 static const struct netvar ip6_netvars[] = {
-    { "ip6stat",   &ip6stat,   sizeof(ip6stat),   NVT_STATS },
-    { "icmp6stat", &icmp6stat, sizeof(icmp6stat), NVT_STATS },
+    { "ip6stat",   &ip6stat,   sizeof(ip6stat),   NVT_STATS, .nv_family = 0 },
+    { "icmp6stat", &icmp6stat, sizeof(icmp6stat), NVT_STATS, .nv_family = 0 },
     /* the neighbour cache's limits (nd6.c) */
     { "nd6_maxqueuelen", (void *)nd6_sysctl_maxqueuelen, 0, NVT_SYSCTL,
       PF_INET6, IPPROTO_ICMPV6, ICMPV6CTL_ND6_MAXQLEN },
@@ -655,7 +655,7 @@ ip6_input(struct mbuf *m)
     });
 
     /* pull up to minimum header size */
-    if(m->m_len < sizeof(struct ip6_hdr) &&
+    if(m->m_len < (int)(sizeof(struct ip6_hdr)) &&
             (m = m_pullup(m, sizeof(struct ip6_hdr))) == NULL) {
         ip6stat.ip6s_toosmall++;
         return;
@@ -669,12 +669,12 @@ ip6_input(struct mbuf *m)
     }
 
     plen = ntohs(ip6->ip6_plen);
-    if(m->m_pkthdr.len < sizeof(struct ip6_hdr) + plen) {
+    if(m->m_pkthdr.len < (int)(sizeof(struct ip6_hdr) + plen)) {
         ip6stat.ip6s_tooshort++;
         goto bad;
     }
     /* trim any trailing junk */
-    if(m->m_pkthdr.len > sizeof(struct ip6_hdr) + plen)
+    if(m->m_pkthdr.len > (int)(sizeof(struct ip6_hdr) + plen))
         m_adj(m, sizeof(struct ip6_hdr) + plen - m->m_pkthdr.len);
 
     /*

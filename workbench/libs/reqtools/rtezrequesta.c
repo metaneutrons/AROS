@@ -5,6 +5,7 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <proto/reqtools.h>
 #include <proto/intuition.h>
@@ -316,7 +317,7 @@
 {
     AROS_LIBFUNC_INIT
 
-    return GetString(bodyfmt,
+    return GetString(AROS_STRPTR_BUFFER(bodyfmt),
                      (SIPTR)argarray,
                      gadfmt,
                      0,

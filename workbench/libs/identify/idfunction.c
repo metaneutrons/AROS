@@ -23,6 +23,7 @@
  */
 
 #include <proto/utility.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 
 #include <string.h>
@@ -152,7 +153,7 @@ static CONST_STRPTR searchFunction(struct LibNode *libNode, ULONG offset);
 
     if (libNode)
     {
-        strlcpy(funcNameStr, searchFunction(libNode, offset), strLength);
+        strlcpy(AROS_CHAR_BUFFER(funcNameStr), AROS_CSTR(searchFunction(libNode, offset)), strLength);
         if (funcNameStr == NULL)
         {
             retVal = IDERR_OFFSET;
@@ -177,7 +178,7 @@ static struct LibNode *searchLibrary(struct List *libList, CONST_STRPTR libname)
 {
     struct LibNode *libNode;
     ULONG len;
-    STRPTR dot = strchr(libname, '.');
+    STRPTR dot = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(libname), '.'));
 
     if (dot)
     {
@@ -185,14 +186,14 @@ static struct LibNode *searchLibrary(struct List *libList, CONST_STRPTR libname)
     }
     else
     {
-        len = strlen(libname);
+        len = strlen(AROS_CSTR(libname));
     }
 
     D(bug("[idfunction/searchLibrary] libList %p libname %s len %u\n", libList, libname, len));
 
     ForeachNode(libList, libNode)
     {
-        if (strncmp(libname, libNode->nd.ln_Name, len) == 0)
+        if (strncmp(AROS_CSTR(libname), libNode->nd.ln_Name, len) == 0)
         {
             D(bug("[idfunction/searchLibrary] found %p\n", libNode));
             return libNode;
@@ -212,21 +213,21 @@ static BOOL addFuncNode(struct List *funcList, CONST_STRPTR line, ULONG offset, 
         memset(newNode, 0, sizeof (struct FuncNode));
         int len;
 
-        STRPTR bracket = strchr(line, '(');
+        STRPTR bracket = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(line), '('));
         if (bracket)
         {
             len = (IPTR)bracket - (IPTR)line;
         }
         else
         {
-            len = strlen(line);
+            len = strlen(AROS_CSTR(line));
         }
 
         STRPTR name = AllocVecPooled(libBase->poolMem, len + 1);
         if (name)
         {
-            newNode->nd.ln_Name = name;
-            strlcpy(newNode->nd.ln_Name, line, len + 1);
+            newNode->nd.ln_Name = AROS_CHAR_BUFFER(name);
+            strlcpy(newNode->nd.ln_Name, AROS_CSTR(line), len + 1);
             newNode->offset = offset;
             AddTail(funcList, (struct Node *)newNode);
             D(bug("[idfunction/addFuncNode] funcnode %p name %s offset %u created\n", newNode, newNode->nd.ln_Name, newNode->offset));
@@ -251,7 +252,7 @@ static struct LibNode *loadFD(struct List *libList, CONST_STRPTR libname, struct
     TEXT buffer[256];
     ULONG offset = 0;
     ULONG len;
-    STRPTR dot = strchr(libname, '.');
+    STRPTR dot = AROS_STRPTR_BUFFER(strchr(AROS_CSTR(libname), '.'));
 
     D(bug("[idfunction/loadFD] libList %p libname %s\n", libList, libname));
 
@@ -261,7 +262,7 @@ static struct LibNode *loadFD(struct List *libList, CONST_STRPTR libname, struct
     }
     else
     {
-        len = strlen(libname);
+        len = strlen(AROS_CSTR(libname));
     }
 
     libNameStripped = AllocVecPooled(libBase->poolMem, len + 1);
@@ -270,7 +271,7 @@ static struct LibNode *loadFD(struct List *libList, CONST_STRPTR libname, struct
         D(bug("[idfunction/loadFD] out of mem for libNameStripped\n"));
         goto bailout;
     }
-    strlcpy(libNameStripped, libname, len + 1);
+    strlcpy(AROS_CHAR_BUFFER(libNameStripped), AROS_CSTR(libname), len + 1);
 
     fileName = AllocVecPooled(libBase->poolMem, len + 30);
     if (fileName == NULL)
@@ -278,7 +279,7 @@ static struct LibNode *loadFD(struct List *libList, CONST_STRPTR libname, struct
         D(bug("[idfunction/loadFD] out of mem for filename\n"));
         goto bailout;
     }
-    sprintf(fileName, "Developer:fd/%s_lib.fd", libNameStripped);
+    sprintf(AROS_CHAR_BUFFER(fileName), "Developer:fd/%s_lib.fd", libNameStripped);
 
     D(bug("[idfunction/loadFD] libnamestripped %s filename %s\n", libNameStripped, fileName));
 
@@ -296,7 +297,7 @@ static struct LibNode *loadFD(struct List *libList, CONST_STRPTR libname, struct
         goto bailout;
     }
 
-    newNode->nd.ln_Name = libNameStripped;
+    newNode->nd.ln_Name = AROS_CHAR_BUFFER(libNameStripped);
 
     NEWLIST(&newNode->funcList);
 
@@ -310,14 +311,14 @@ static struct LibNode *loadFD(struct List *libList, CONST_STRPTR libname, struct
         }
         else if (buffer[0] == '#')
         {
-            if (strncmp(buffer, "##bias", 6) == 0) 
+            if (strncmp(AROS_CSTR(buffer), "##bias", 6) == 0)
             {
                 D(bug("[idfunction/loadFD] ##bias\n"));
                 LONG value;
                 StrToLong(buffer + 6, &value);
                 offset = value;
             }
-            else if (strncmp(buffer, "##end", 5) == 0) 
+            else if (strncmp(AROS_CSTR(buffer), "##end", 5) == 0)
             {
                 D(bug("[idfunction/loadFD] ##end\n"));
                 break;
@@ -353,8 +354,8 @@ static CONST_STRPTR searchFunction(struct LibNode *libNode, ULONG offset)
         if (node->offset == offset)
         {
             D(bug("[idfunction/searchFunction] found node %p name %s\n", node, node->nd.ln_Name));
-            return node->nd.ln_Name;
+            return AROS_CONST_STRPTR(node->nd.ln_Name);
         }
     }
-    return ""; // FIXME: should we check that offset doesn't exceed highest LVO?
+    return AROS_CONST_STRPTR(""); // FIXME: should we check that offset doesn't exceed highest LVO?
 }

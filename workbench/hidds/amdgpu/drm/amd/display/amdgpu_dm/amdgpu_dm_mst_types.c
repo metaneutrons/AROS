@@ -1109,7 +1109,7 @@ static int try_disable_dsc(struct drm_atomic_state *state,
 
 	for (i = 0; i < count; i++) {
 		if (vars[i + k].dsc_enabled
-				&& vars[i + k].bpp_x16 == params[i].bw_range.max_target_bpp_x16
+				&& (unsigned int)(vars[i + k].bpp_x16) == params[i].bw_range.max_target_bpp_x16
 				&& params[i].clock_force_enable == DSC_CLK_FORCE_DEFAULT) {
 			kbps_increase[i] = params[i].bw_range.stream_kbps - params[i].bw_range.max_kbps;
 			tried[i] = false;
@@ -1976,7 +1976,7 @@ enum dc_status dm_dp_mst_is_port_support_mode(
 		}
 
 		if (branch_max_throughput_mps != 0 &&
-			((stream->timing.pix_clk_100hz / 10) >  branch_max_throughput_mps * 1000)) {
+			((stream->timing.pix_clk_100hz / 10) >  (unsigned int)(branch_max_throughput_mps * 1000))) {
 			DRM_DEBUG_DRIVER("MST_DSC require dsc but max throughput mps fails\n");
 			return DC_FAIL_BANDWIDTH_VALIDATE;
 		}

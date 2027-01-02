@@ -129,8 +129,8 @@ int dce_adjust_dp_ref_freq_for_ss(struct clk_mgr_internal *clk_mgr_dce, int dp_r
 int dce_get_dp_ref_freq_khz(struct clk_mgr *clk_mgr_base)
 {
 	struct clk_mgr_internal *clk_mgr = TO_CLK_MGR_INTERNAL(clk_mgr_base);
-	int dprefclk_wdivider;
-	int dprefclk_src_sel;
+	uint32_t dprefclk_wdivider;
+	uint32_t dprefclk_src_sel;
 	int dp_ref_clk_khz;
 	int target_div;
 
@@ -237,9 +237,12 @@ int dce_set_clock(
 	struct dmcu *dmcu = clk_mgr_dce->base.ctx->dc->res_pool->dmcu;
 
 	/* Make sure requested clock isn't lower than minimum threshold*/
-	if (requested_clk_khz > 0)
-		requested_clk_khz = max(requested_clk_khz,
-				clk_mgr_dce->base.dentist_vco_freq_khz / 64);
+	if (requested_clk_khz > 0) {
+		uint32_t minimum_clk_khz = clk_mgr_dce->base.dentist_vco_freq_khz / 64;
+
+		if ((uint32_t)requested_clk_khz < minimum_clk_khz)
+			requested_clk_khz = (int)minimum_clk_khz;
+	}
 
 	/* Prepare to program display clock*/
 	pxl_clk_params.target_pixel_clock_100hz = requested_clk_khz * 10;
@@ -334,7 +337,7 @@ void dce_clock_read_ss_info(struct clk_mgr_internal *clk_mgr_dce)
 			bp, AS_SIGNAL_TYPE_GPU_PLL);
 
 	if (ss_info_num) {
-		struct spread_spectrum_info info = { { 0 } };
+		struct spread_spectrum_info info = { 0 };
 		enum bp_result result = bp->funcs->get_spread_spectrum_info(
 				bp, AS_SIGNAL_TYPE_GPU_PLL, 0, &info);
 

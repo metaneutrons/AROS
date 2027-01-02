@@ -42,7 +42,7 @@ gp10b_fault = {
 	.buffer.init = gp100_fault_buffer_init,
 	.buffer.fini = gp100_fault_buffer_fini,
 	.buffer.intr = gp100_fault_buffer_intr,
-	.user = { { 0, 0, MAXWELL_FAULT_BUFFER_A }, 0 },
+	.user = { { 0, 0, MAXWELL_FAULT_BUFFER_A, .func = NULL }, 0 },
 };
 
 int

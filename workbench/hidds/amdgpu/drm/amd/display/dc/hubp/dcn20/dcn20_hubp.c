@@ -710,7 +710,7 @@ void hubp2_dmdata_load(
 	struct dcn20_hubp *hubp2 = TO_DCN20_HUBP(hubp);
 
 	/* load dmdata into HUBP buffer in SW mode */
-	for (i = 0; i < dmdata_sw_size / 4; i++)
+	for (i = 0; (unsigned int)i < dmdata_sw_size / 4; i++)
 		REG_WRITE(DMDATA_SW_DATA, dmdata_sw_data[i]);
 }
 
@@ -936,7 +936,7 @@ bool hubp2_is_flip_pending(struct hubp *hubp)
 			SURFACE_EARLIEST_INUSE_ADDRESS, &earliest_inuse_address.grph.addr.low_part);
 
 	REG_GET(DCSURF_SURFACE_EARLIEST_INUSE_HIGH,
-			SURFACE_EARLIEST_INUSE_ADDRESS_HIGH, &earliest_inuse_address.grph.addr.high_part);
+			SURFACE_EARLIEST_INUSE_ADDRESS_HIGH, &earliest_inuse_address.grph.addr.u.high_part);
 
 	if (flip_pending)
 		return true;

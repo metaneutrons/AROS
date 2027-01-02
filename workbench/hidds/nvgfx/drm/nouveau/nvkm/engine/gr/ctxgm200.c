@@ -97,7 +97,7 @@ gm200_grctx_generate_dist_skip_table(struct gf100_gr *gr)
 		}
 	}
 
-	for (i = 0; i < ARRAY_SIZE(data); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(data); i++)
 		nvkm_wr32(device, 0x4064d0 + (i * 0x04), data[i]);
 }
 

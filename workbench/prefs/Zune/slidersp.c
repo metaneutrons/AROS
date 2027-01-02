@@ -1,8 +1,9 @@
 /*
-    Copyright (C) 2002-2006, The AROS Development Team. All rights reserved.
+    Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
 #include <graphics/gfx.h>
+#include <aros/text.h>
 #include <graphics/view.h>
 #include <clib/alib_protos.h>
 #include <libraries/asl.h>
@@ -194,7 +195,7 @@ static IPTR SlidersP_GadgetsToConfig(struct IClass *cl, Object *obj,
     STRPTR str;
 
 /* Fonts */
-    str = getstring(data->knob_font_string);
+    str = AROS_STRPTR_BUFFER(getstring(data->knob_font_string));
     DoMethod(msg->configdata, MUIM_Configdata_SetFont, MUICFG_Font_Knob, (IPTR)str);
 
 /* Backgrounds */
@@ -234,8 +235,8 @@ BOOPSI_DISPATCHER_END
  * Class descriptor.
  */
 const struct __MUIBuiltinClass _MUIP_Sliders_desc = {
-    "Sliders",
-    MUIC_Group,
+    AROS_CONST_STRPTR("Sliders"),
+    AROS_CONST_STRPTR(MUIC_Group),
     sizeof(struct MUI_SlidersPData),
     (void*)SlidersP_Dispatcher
 };

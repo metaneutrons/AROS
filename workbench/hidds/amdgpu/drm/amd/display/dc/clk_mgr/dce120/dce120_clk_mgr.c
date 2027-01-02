@@ -56,7 +56,7 @@ static const struct state_dependent_clocks dce120_max_clks_by_state[] = {
 static void dce121_clock_patch_xgmi_ss_info(struct clk_mgr_internal *clk_mgr_dce)
 {
 	enum bp_result result;
-	struct spread_spectrum_info info = { { 0 } };
+	struct spread_spectrum_info info = { 0 };
 	struct dc_bios *bp = clk_mgr_dce->base.ctx->dc_bios;
 
 	clk_mgr_dce->xgmi_enabled = false;

@@ -566,7 +566,7 @@ IPTR Scrollgroup__OM_NEW(struct IClass *cl, Object *obj,
     if (!layout_hook)
         return 0;
 
-    layout_hook->h_Entry = (HOOKFUNC) Scrollgroup_Layout_Function;
+    layout_hook->h_Entry = Scrollgroup_Layout_Function;
 
     usewinborder =
         GetTagData(MUIA_Scrollgroup_UseWinBorder, FALSE, msg->ops_AttrList);
@@ -609,7 +609,7 @@ IPTR Scrollgroup__OM_NEW(struct IClass *cl, Object *obj,
     data->contents = contents;
     data->usewinborder = usewinborder;
 
-    data->hook.h_Entry = (HOOKFUNC) Scrollgroup_Function;
+    data->hook.h_Entry = Scrollgroup_Function;
     data->hook.h_Data = data;
     data->layout_hook = layout_hook;
     layout_hook->h_Data = data;

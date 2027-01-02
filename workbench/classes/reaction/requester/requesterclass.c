@@ -6,6 +6,10 @@
 #define DEBUG 0
 
 #include <exec/types.h>
+#include <aros/text.h>
+
+static UBYTE textOkCancel[] = " _Ok | _Cancel ";
+
 #include <exec/memory.h>
 #include <intuition/intuition.h>
 #include <intuition/classes.h>
@@ -147,7 +151,7 @@ IPTR Requester__OM_NEW(Class *cl, Object *o, struct opSet *msg)
     data->rd_Type           = REQTYPE_INFO;
     data->rd_TitleText      = NULL;
     data->rd_BodyText       = NULL;
-    data->rd_GadgetText     = " _Ok | _Cancel ";
+    data->rd_GadgetText     = textOkCancel;
     data->rd_ReturnCode     = 0;
     data->rd_TabSize        = 8;
     data->rd_IntMin         = (LONG)0x80000000;

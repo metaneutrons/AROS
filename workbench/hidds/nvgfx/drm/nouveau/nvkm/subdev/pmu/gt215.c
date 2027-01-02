@@ -222,12 +222,12 @@ gt215_pmu_init(struct nvkm_pmu *pmu)
 
 	/* upload data segment */
 	nvkm_wr32(device, 0x10a1c0, 0x01000000);
-	for (i = 0; i < pmu->func->data.size / 4; i++)
+	for (i = 0; (unsigned)i < pmu->func->data.size / 4; i++)
 		nvkm_wr32(device, 0x10a1c4, pmu->func->data.data[i]);
 
 	/* upload code segment */
 	nvkm_wr32(device, 0x10a180, 0x01000000);
-	for (i = 0; i < pmu->func->code.size / 4; i++) {
+	for (i = 0; (unsigned)i < pmu->func->code.size / 4; i++) {
 		if ((i & 0x3f) == 0)
 			nvkm_wr32(device, 0x10a188, i >> 6);
 		nvkm_wr32(device, 0x10a184, pmu->func->code.data[i]);
@@ -282,7 +282,7 @@ gt215_pmu = {
 
 static const struct nvkm_pmu_fwif
 gt215_pmu_fwif[] = {
-	{ -1, gf100_pmu_nofw, &gt215_pmu },
+	{ -1, gf100_pmu_nofw, &gt215_pmu, .acr = NULL },
 	{}
 };
 

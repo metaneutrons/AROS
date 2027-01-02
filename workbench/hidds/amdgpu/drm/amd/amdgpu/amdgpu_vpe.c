@@ -20,6 +20,7 @@
  * OTHER DEALINGS IN THE SOFTWARE.
  */
 
+#include <inttypes.h>
 #include <linux/firmware.h>
 #include <drm/drm_drv.h>
 
@@ -486,7 +487,7 @@ static void vpe_ring_insert_nop(struct amdgpu_ring *ring, uint32_t count)
 {
 	int i;
 
-	for (i = 0; i < count; i++)
+	for (i = 0; (unsigned int)i < count; i++)
 		if (i == 0)
 			amdgpu_ring_write(ring, ring->funcs->nop |
 				VPE_CMD_NOP_HEADER_COUNT(count - 1));
@@ -712,12 +713,12 @@ static uint64_t vpe_ring_get_rptr(struct amdgpu_ring *ring)
 
 	if (ring->use_doorbell) {
 		rptr = atomic64_read((atomic64_t *)ring->rptr_cpu_addr);
-		dev_dbg(adev->dev, "rptr/doorbell before shift == 0x%016llx\n", rptr);
+		dev_dbg(adev->dev, "rptr/doorbell before shift == 0x%016" PRIx64 "\n", rptr);
 	} else {
 		rptr = RREG32(vpe_get_reg_offset(vpe, ring->me, vpe->regs.queue0_rb_rptr_hi));
 		rptr = rptr << 32;
 		rptr |= RREG32(vpe_get_reg_offset(vpe, ring->me, vpe->regs.queue0_rb_rptr_lo));
-		dev_dbg(adev->dev, "rptr before shift [%i] == 0x%016llx\n", ring->me, rptr);
+		dev_dbg(adev->dev, "rptr before shift [%i] == 0x%016" PRIx64 "\n", ring->me, rptr);
 	}
 
 	return (rptr >> 2);
@@ -731,12 +732,12 @@ static uint64_t vpe_ring_get_wptr(struct amdgpu_ring *ring)
 
 	if (ring->use_doorbell) {
 		wptr = atomic64_read((atomic64_t *)ring->wptr_cpu_addr);
-		dev_dbg(adev->dev, "wptr/doorbell before shift == 0x%016llx\n", wptr);
+		dev_dbg(adev->dev, "wptr/doorbell before shift == 0x%016" PRIx64 "\n", wptr);
 	} else {
 		wptr = RREG32(vpe_get_reg_offset(vpe, ring->me, vpe->regs.queue0_rb_wptr_hi));
 		wptr = wptr << 32;
 		wptr |= RREG32(vpe_get_reg_offset(vpe, ring->me, vpe->regs.queue0_rb_wptr_lo));
-		dev_dbg(adev->dev, "wptr before shift [%i] == 0x%016llx\n", ring->me, wptr);
+		dev_dbg(adev->dev, "wptr before shift [%i] == 0x%016" PRIx64 "\n", ring->me, wptr);
 	}
 
 	return (wptr >> 2);
@@ -762,7 +763,7 @@ static void vpe_ring_set_wptr(struct amdgpu_ring *ring)
 	} else {
 		int i;
 
-		for (i = 0; i < vpe->num_instances; i++) {
+		for (i = 0; (unsigned int)i < vpe->num_instances; i++) {
 			dev_dbg(adev->dev, "Not using doorbell, \
 				regVPEC_QUEUE0_RB_WPTR == 0x%08x, \
 				regVPEC_QUEUE0_RB_WPTR_HI == 0x%08x\n",
@@ -805,7 +806,7 @@ static int vpe_ring_test_ring(struct amdgpu_ring *ring)
 	amdgpu_ring_write(ring, test_pattern);
 	amdgpu_ring_commit(ring);
 
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		if (le32_to_cpu(adev->wb.wb[index]) == test_pattern)
 			goto out;
 		udelay(1);

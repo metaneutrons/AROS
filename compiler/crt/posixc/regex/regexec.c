@@ -230,7 +230,7 @@ regexec(
 
 	s = (char *)string;
 
-	if (g->nstates <= CHAR_BIT*sizeof(states1) && !(eflags&REG_LARGE))
+	if (g->nstates <= (long long)(CHAR_BIT*sizeof(states1)) && !(eflags&REG_LARGE))
 		return(smatcher(g, s, nmatch, pmatch, eflags));
 	else
 		return(lmatcher(g, s, nmatch, pmatch, eflags));

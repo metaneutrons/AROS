@@ -112,7 +112,7 @@ static void program_rlc_ram_register_setting(struct amdgpu_device *adev,
 	u32 reg, data;
 	int i;
 
-	for (i = 0; i < array_size; ++i) {
+	for (i = 0; (unsigned int)i < array_size; ++i) {
 		entry = &regs[i];
 		reg =  adev->reg_offset[entry->hwip][entry->instance][entry->segment] + entry->reg;
 		reg |= entry->addr_mask;

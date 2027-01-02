@@ -848,10 +848,10 @@ start_operation(struct MDNSDaemon *md, struct ServerSession *ss, LONG sslot,
     if (ss->ss_Operations >= sv->sv_OperationLimit / 2) {
         return DNSSD_ERR_BUSY;
     }
-    for (i = 0; i < sv->sv_OperationLimit && sv->sv_Operations[i] != NULL;
+    for (i = 0; (unsigned int)(i) < sv->sv_OperationLimit && sv->sv_Operations[i] != NULL;
          i++) {
     }
-    if (i == sv->sv_OperationLimit) {
+    if (i == (long long)(sv->sv_OperationLimit)) {
         return DNSSD_ERR_BUSY;
     }
     op = AllocVec(sizeof(*op), MEMF_ANY | MEMF_CLEAR);

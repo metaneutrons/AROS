@@ -26,7 +26,7 @@ BOOL METHOD(SiSAgp3BridgeDevice, Hidd_AGPBridgeDevice, Initialize)
         OOP_INST_DATA(SD(cl)->genericBridgeDeviceClass, o);
 
     struct pHidd_AGPBridgeDevice_ScanAndDetectDevices saddmsg = {
-        .mID    = OOP_GetMethodID(IID_Hidd_AGPBridgeDevice, moHidd_AGPBridgeDevice_ScanAndDetectDevices)
+        .mID    = OOP_GetMethodID((CONST_STRPTR)IID_Hidd_AGPBridgeDevice, moHidd_AGPBridgeDevice_ScanAndDetectDevices)
     };
 
     ULONG major, minor = 0;

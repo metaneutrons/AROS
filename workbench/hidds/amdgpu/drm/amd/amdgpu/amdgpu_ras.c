@@ -21,6 +21,7 @@
  *
  *
  */
+#include <inttypes.h>
 #include <linux/debugfs.h>
 #include <linux/list.h>
 #include <linux/module.h>
@@ -100,7 +101,7 @@ const char *get_ras_block_str(struct ras_common_if *ras_block)
 		return "NULL";
 
 	if (ras_block->block >= AMDGPU_RAS_BLOCK_COUNT ||
-	    ras_block->block >= ARRAY_SIZE(ras_block_string))
+	    (size_t)ras_block->block >= ARRAY_SIZE(ras_block_string))
 		return "OUT OF RANGE";
 
 	if (ras_block->block == AMDGPU_RAS_BLOCK__MCA)
@@ -110,7 +111,7 @@ const char *get_ras_block_str(struct ras_common_if *ras_block)
 }
 
 #define ras_block_str(_BLOCK_) \
-	(((_BLOCK_) < ARRAY_SIZE(ras_block_string)) ? ras_block_string[_BLOCK_] : "Out Of Range")
+	(((unsigned long)(_BLOCK_) < ARRAY_SIZE(ras_block_string)) ? ras_block_string[_BLOCK_] : "Out Of Range")
 
 #define ras_err_str(i) (ras_error_string[ffs(i)])
 
@@ -179,12 +180,12 @@ static int amdgpu_reserve_page_direct(struct amdgpu_device *adev, uint64_t addre
 	ret = amdgpu_ras_check_bad_page(adev, address);
 	if (ret == -EINVAL) {
 		dev_warn(adev->dev,
-			"RAS WARN: input address 0x%llx is invalid.\n",
+			"RAS WARN: input address 0x%" PRIx64 " is invalid.\n",
 			address);
 		return -EINVAL;
 	} else if (ret == 1) {
 		dev_warn(adev->dev,
-			"RAS WARN: 0x%llx has already been marked as bad page!\n",
+			"RAS WARN: 0x%" PRIx64 " has already been marked as bad page!\n",
 			address);
 		return 0;
 	}
@@ -311,7 +312,7 @@ static int amdgpu_ras_find_block_id_by_name(const char *name, int *block_id)
 {
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(ras_block_string); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(ras_block_string); i++) {
 		*block_id = i;
 		if (strcmp(name, ras_block_string[i]) == 0)
 			return 0;
@@ -586,11 +587,11 @@ static ssize_t amdgpu_ras_debugfs_ctrl_write(struct file *f,
 		if (data.head.block == AMDGPU_RAS_BLOCK__UMC)
 			ret = amdgpu_ras_check_bad_page(adev, data.inject.address);
 		if (ret == -EINVAL) {
-			dev_warn(adev->dev, "RAS WARN: input address 0x%llx is invalid.",
+			dev_warn(adev->dev, "RAS WARN: input address 0x%" PRIx64 " is invalid.",
 					data.inject.address);
 			break;
 		} else if (ret == 1) {
-			dev_warn(adev->dev, "RAS WARN: inject: 0x%llx has already been marked as bad!\n",
+			dev_warn(adev->dev, "RAS WARN: inject: 0x%" PRIx64 " has already been marked as bad!\n",
 					data.inject.address);
 			break;
 		}
@@ -1130,7 +1131,7 @@ static void amdgpu_ras_error_print_error_data(struct amdgpu_device *adev,
 			mcm_info = &err_info->mcm_info;
 			if (err_info->ue_count) {
 				RAS_EVENT_LOG(adev, event_id, "socket: %d, die: %d, "
-					      "%lld new uncorrectable hardware errors detected in %s block\n",
+					      "%" PRIu64 " new uncorrectable hardware errors detected in %s block\n",
 					      mcm_info->socket_id,
 					      mcm_info->die_id,
 					      err_info->ue_count,
@@ -1142,7 +1143,7 @@ static void amdgpu_ras_error_print_error_data(struct amdgpu_device *adev,
 			err_info = &err_node->err_info;
 			mcm_info = &err_info->mcm_info;
 			RAS_EVENT_LOG(adev, event_id, "socket: %d, die: %d, "
-				      "%lld uncorrectable hardware errors detected in total in %s block\n",
+				      "%" PRIu64 " uncorrectable hardware errors detected in total in %s block\n",
 				      mcm_info->socket_id, mcm_info->die_id, err_info->ue_count, blk_name);
 		}
 
@@ -1153,7 +1154,7 @@ static void amdgpu_ras_error_print_error_data(struct amdgpu_device *adev,
 				mcm_info = &err_info->mcm_info;
 				if (err_info->de_count) {
 					RAS_EVENT_LOG(adev, event_id, "socket: %d, die: %d, "
-						      "%lld new deferred hardware errors detected in %s block\n",
+						      "%" PRIu64 " new deferred hardware errors detected in %s block\n",
 						      mcm_info->socket_id,
 						      mcm_info->die_id,
 						      err_info->de_count,
@@ -1165,7 +1166,7 @@ static void amdgpu_ras_error_print_error_data(struct amdgpu_device *adev,
 				err_info = &err_node->err_info;
 				mcm_info = &err_info->mcm_info;
 				RAS_EVENT_LOG(adev, event_id, "socket: %d, die: %d, "
-					      "%lld deferred hardware errors detected in total in %s block\n",
+					      "%" PRIu64 " deferred hardware errors detected in total in %s block\n",
 					      mcm_info->socket_id, mcm_info->die_id,
 					      err_info->de_count, blk_name);
 			}
@@ -1178,7 +1179,7 @@ static void amdgpu_ras_error_print_error_data(struct amdgpu_device *adev,
 				mcm_info = &err_info->mcm_info;
 				if (err_info->ce_count) {
 					RAS_EVENT_LOG(adev, event_id, "socket: %d, die: %d, "
-						      "%lld new correctable hardware errors detected in %s block\n",
+						      "%" PRIu64 " new correctable hardware errors detected in %s block\n",
 						      mcm_info->socket_id,
 						      mcm_info->die_id,
 						      err_info->ce_count,
@@ -1190,7 +1191,7 @@ static void amdgpu_ras_error_print_error_data(struct amdgpu_device *adev,
 				err_info = &err_node->err_info;
 				mcm_info = &err_info->mcm_info;
 				RAS_EVENT_LOG(adev, event_id, "socket: %d, die: %d, "
-					      "%lld correctable hardware errors detected in total in %s block\n",
+					      "%" PRIu64 " correctable hardware errors detected in total in %s block\n",
 					      mcm_info->socket_id, mcm_info->die_id,
 					      err_info->ce_count, blk_name);
 			}
@@ -1880,10 +1881,10 @@ static ssize_t amdgpu_ras_sysfs_event_state_show(struct device *dev,
 	if (!event_mgr)
 		return -EINVAL;
 
-	size += sysfs_emit_at(buf, size, "current seqno: %llu\n", atomic64_read(&event_mgr->seqno));
-	for (i = 0; i < ARRAY_SIZE(dump_event); i++) {
+	size += sysfs_emit_at(buf, size, "current seqno: %" PRId64 "\n", atomic64_read(&event_mgr->seqno));
+	for (i = 0; (size_t)i < ARRAY_SIZE(dump_event); i++) {
 		event_state = &event_mgr->event_state[dump_event[i].type];
-		size += sysfs_emit_at(buf, size, "%s: count:%llu, last_seqno:%llu\n",
+		size += sysfs_emit_at(buf, size, "%s: count:%" PRId64 ", last_seqno:%" PRIu64 "\n",
 				      dump_event[i].name,
 				      atomic64_read(&event_state->count),
 				      event_state->last_seqno);
@@ -2932,7 +2933,7 @@ static int __amdgpu_ras_convert_rec_array_from_rom(struct amdgpu_device *adev,
 		goto out;
 	}
 
-	for (i = 0; i < adev->umc.retire_unit; i++)
+	for (i = 0; (unsigned int)i < adev->umc.retire_unit; i++)
 		bps[i].retired_page &= ~(UMC_NPS_MASK << UMC_NPS_SHIFT);
 
 	if (save_nps) {
@@ -2940,7 +2941,7 @@ static int __amdgpu_ras_convert_rec_array_from_rom(struct amdgpu_device *adev,
 			if (amdgpu_umc_pages_in_a_row(adev, err_data,
 					bps[0].retired_page << AMDGPU_GPU_PAGE_SHIFT))
 				return -EINVAL;
-			for (i = 0; i < adev->umc.retire_unit; i++) {
+			for (i = 0; (unsigned int)i < adev->umc.retire_unit; i++) {
 				err_data->err_addr[i].address = bps[0].address;
 				err_data->err_addr[i].mem_channel = bps[0].mem_channel;
 				err_data->err_addr[i].bank = bps[0].bank;
@@ -2956,9 +2957,11 @@ static int __amdgpu_ras_convert_rec_array_from_rom(struct amdgpu_device *adev,
 			/* for specific old eeprom data, mca address is not stored,
 			 * calc it from pa
 			 */
+			uint64_t address;
 			if (amdgpu_umc_pa2mca(adev, bps[0].retired_page << AMDGPU_GPU_PAGE_SHIFT,
-				&(bps[0].address), AMDGPU_NPS1_PARTITION_MODE))
+				&address, AMDGPU_NPS1_PARTITION_MODE))
 				return -EINVAL;
+			bps[0].address = address;
 		}
 
 		if (amdgpu_ras_mca2pa(adev, &bps[0], err_data)) {
@@ -2988,7 +2991,7 @@ static int __amdgpu_ras_convert_rec_from_rom(struct amdgpu_device *adev,
 		if (amdgpu_umc_pages_in_a_row(adev, err_data,
 				bps->retired_page << AMDGPU_GPU_PAGE_SHIFT))
 			return -EINVAL;
-		for (i = 0; i < adev->umc.retire_unit; i++) {
+		for (i = 0; (unsigned int)i < adev->umc.retire_unit; i++) {
 			err_data->err_addr[i].address = bps->address;
 			err_data->err_addr[i].mem_channel = bps->mem_channel;
 			err_data->err_addr[i].bank = bps->bank;
@@ -3003,9 +3006,11 @@ static int __amdgpu_ras_convert_rec_from_rom(struct amdgpu_device *adev,
 			/* for specific old eeprom data, mca address is not stored,
 			 * calc it from pa
 			 */
+			uint64_t address;
 			if (amdgpu_umc_pa2mca(adev, bps->retired_page << AMDGPU_GPU_PAGE_SHIFT,
-				&(bps->address), AMDGPU_NPS1_PARTITION_MODE))
+				&address, AMDGPU_NPS1_PARTITION_MODE))
 				return -EINVAL;
+			bps->address = address;
 
 			if (amdgpu_ras_mca2pa(adev, bps, err_data))
 				return -EOPNOTSUPP;
@@ -3049,7 +3054,7 @@ int amdgpu_ras_add_bad_pages(struct amdgpu_device *adev,
 	if (from_rom) {
 		/* there is no pa recs in V3, so skip pa recs processing */
 		if (control->tbl_hdr.version < RAS_TABLE_VER_V3) {
-			for (i = 0; i < pages; i++) {
+			for (i = 0; i < (unsigned int)pages; i++) {
 				if (control->ras_num_recs - i >= adev->umc.retire_unit) {
 					if ((bps[i].address == bps[i + 1].address) &&
 						(bps[i].mem_channel == bps[i + 1].mem_channel)) {
@@ -3065,7 +3070,7 @@ int amdgpu_ras_add_bad_pages(struct amdgpu_device *adev,
 				}
 			}
 		}
-		for (; i < pages; i++) {
+		for (; i < (unsigned int)pages; i++) {
 			ret = __amdgpu_ras_convert_rec_from_rom(adev,
 				&bps[i], &err_data, nps);
 		}
@@ -3176,7 +3181,7 @@ static int amdgpu_ras_load_bad_pages(struct amdgpu_device *adev)
 			as pa recs, so add verion check to avoid it.
 			*/
 			if (control->tbl_hdr.version < RAS_TABLE_VER_V3) {
-				for (i = 0; i < control->ras_num_recs; i++) {
+				for (i = 0; (unsigned int)i < control->ras_num_recs; i++) {
 					if ((control->ras_num_recs - i) >= adev->umc.retire_unit) {
 						if ((bps[i].address == bps[i + 1].address) &&
 							(bps[i].mem_channel == bps[i + 1].mem_channel)) {
@@ -3455,7 +3460,7 @@ static int amdgpu_ras_poison_consumption_handler(struct amdgpu_device *adev,
 
 	kgd2kfd_set_sram_ecc_flag(adev->kfd.dev);
 
-	for (i = 0; i < msg_count; i++) {
+	for (i = 0; (unsigned int)i < msg_count; i++) {
 		ret = amdgpu_ras_get_poison_req(adev, &msg);
 		if (!ret)
 			continue;
@@ -3799,9 +3804,9 @@ static void amdgpu_ras_get_quirks(struct amdgpu_device *adev)
 	if (!ctx)
 		return;
 
-	if (strnstr(ctx->vbios_pn, "D16406",
+	if (strnstr((const char *)ctx->vbios_pn, "D16406",
 		    sizeof(ctx->vbios_pn)) ||
-		strnstr(ctx->vbios_pn, "D36002",
+		strnstr((const char *)ctx->vbios_pn, "D36002",
 			sizeof(ctx->vbios_pn)))
 		adev->ras_hw_enabled |= (1 << AMDGPU_RAS_BLOCK__GFX);
 }
@@ -3992,7 +3997,7 @@ static void ras_event_mgr_init(struct ras_event_manager *mgr)
 	memset(mgr, 0, sizeof(*mgr));
 	atomic64_set(&mgr->seqno, 0);
 
-	for (i = 0; i < ARRAY_SIZE(mgr->event_state); i++) {
+	for (i = 0; (size_t)i < ARRAY_SIZE(mgr->event_state); i++) {
 		event_state = &mgr->event_state[i];
 		event_state->last_seqno = RAS_EVENT_INVALID_ID;
 		atomic64_set(&event_state->count, 0);
@@ -5393,7 +5398,7 @@ void amdgpu_ras_event_log_print(struct amdgpu_device *adev, u64 event_id,
 	vaf.va = &args;
 
 	if (RAS_EVENT_ID_IS_VALID(event_id))
-		dev_printk(KERN_INFO, adev->dev, "{%llu}%pV", event_id, &vaf);
+		dev_printk(KERN_INFO, adev->dev, "{%" PRIu64 "}%pV", event_id, &vaf);
 	else
 		dev_printk(KERN_INFO, adev->dev, "%pV", &vaf);
 

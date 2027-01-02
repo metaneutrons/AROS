@@ -114,7 +114,7 @@ enum dp_panel_mode dp_get_panel_mode(struct dc_link *link)
 			 * scheme will  be overriden later by querying
 			 * Encoder features
 			 */
-			if (strncmp(
+			if (memcmp(
 				link->dpcd_caps.branch_dev_name,
 				DP_VGA_LVDS_CONVERTER_ID_2,
 				sizeof(
@@ -129,7 +129,7 @@ enum dp_panel_mode dp_get_panel_mode(struct dc_link *link)
 			 * sink device id, alternate scrambler scheme will
 			 * be overriden later by querying Encoder feature
 			 */
-			if (strncmp(link->dpcd_caps.branch_dev_name,
+			if (memcmp(link->dpcd_caps.branch_dev_name,
 				DP_VGA_LVDS_CONVERTER_ID_3,
 				sizeof(
 				link->dpcd_caps.

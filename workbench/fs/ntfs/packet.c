@@ -1,7 +1,7 @@
 /*
  * ntfs.handler - New Technology FileSystem handler
  *
- * Copyright (C) 2012-2025 The AROS Development Team
+ * Copyright (C) 2012-2026 The AROS Development Team
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the same terms as AROS itself.
@@ -327,7 +327,7 @@ void ProcessPackets(void)
         case ACTION_SEEK: {
             struct ExtFileLock *fl = BADDR(pkt->dp_Arg1);
             LONG offset = pkt->dp_Arg2;
-            ULONG offsetfrom = pkt->dp_Arg3;
+            LONG offsetfrom = pkt->dp_Arg3;
 
             D(
                 bug("[NTFS] %s: ** SEEK: lock 0x%08x (dir %ld/%ld)\n", __func__, pkt->dp_Arg1,
@@ -345,7 +345,7 @@ void ProcessPackets(void)
 
             if (offsetfrom == OFFSET_BEGINNING &&
                     offset >= 0 &&
-                    offset <= fl->gl->size) {
+                    (ULONG)offset <= fl->gl->size) {
                 D(bug("[NTFS] %s: ** SEEK: from BEGINNING\n", __func__));
                 fl->pos = offset;
             } else if (offsetfrom == OFFSET_CURRENT &&

@@ -482,7 +482,7 @@ bool resource_construct(
 	if (pool->audio_count < pool->stream_enc_count) {
 		dc->caps.dynamic_audio = true;
 	}
-	for (i = 0; i < num_virtual_links; i++) {
+	for (i = 0; (unsigned int)i < num_virtual_links; i++) {
 		pool->stream_enc[pool->stream_enc_count] =
 			virtual_stream_encoder_create(
 					ctx, ctx->dc_bios);
@@ -504,7 +504,7 @@ static int find_matching_clock_source(
 
 	int i;
 
-	for (i = 0; i < pool->clk_src_count; i++) {
+	for (i = 0; (unsigned int)i < pool->clk_src_count; i++) {
 		if (pool->clock_sources[i] == clock_source)
 			return i;
 	}
@@ -1826,7 +1826,7 @@ int recource_find_free_pipe_not_used_in_cur_res_ctx(
 	const struct pipe_ctx *new_pipe, *cur_pipe;
 	int i;
 
-	for (i = 0; i < pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < pool->pipe_count; i++) {
 		cur_pipe = &cur_res_ctx->pipe_ctx[i];
 		new_pipe = &new_res_ctx->pipe_ctx[i];
 
@@ -1849,7 +1849,7 @@ int recource_find_free_pipe_used_as_otg_master_in_cur_res_ctx(
 	const struct pipe_ctx *new_pipe, *cur_pipe;
 	int i;
 
-	for (i = 0; i < pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < pool->pipe_count; i++) {
 		cur_pipe = &cur_res_ctx->pipe_ctx[i];
 		new_pipe = &new_res_ctx->pipe_ctx[i];
 
@@ -1872,7 +1872,7 @@ int resource_find_free_pipe_used_as_cur_sec_dpp(
 	const struct pipe_ctx *new_pipe, *cur_pipe;
 	int i;
 
-	for (i = 0; i < pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < pool->pipe_count; i++) {
 		cur_pipe = &cur_res_ctx->pipe_ctx[i];
 		new_pipe = &new_res_ctx->pipe_ctx[i];
 
@@ -1896,7 +1896,7 @@ int resource_find_free_pipe_used_as_cur_sec_dpp_in_mpcc_combine(
 	const struct pipe_ctx *new_pipe, *cur_pipe;
 	int i;
 
-	for (i = 0; i < pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < pool->pipe_count; i++) {
 		cur_pipe = &cur_res_ctx->pipe_ctx[i];
 		new_pipe = &new_res_ctx->pipe_ctx[i];
 
@@ -1919,7 +1919,7 @@ int resource_find_any_free_pipe(struct resource_context *new_res_ctx,
 	const struct pipe_ctx *new_pipe;
 	int i;
 
-	for (i = 0; i < pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < pool->pipe_count; i++) {
 		new_pipe = &new_res_ctx->pipe_ctx[i];
 
 		if (resource_is_pipe_type(new_pipe, FREE_PIPE)) {
@@ -2487,7 +2487,7 @@ static bool update_pipe_params_after_odm_slice_count_change(
 	struct pipe_ctx *pipe;
 	bool result = true;
 
-	for (i = 0; i < pool->pipe_count && result; i++) {
+	for (i = 0; (unsigned int)i < pool->pipe_count && result; i++) {
 		pipe = &context->res_ctx.pipe_ctx[i];
 		if (pipe->stream == otg_master->stream && pipe->plane_state)
 			result = resource_build_scaling_params(pipe);
@@ -2510,7 +2510,7 @@ static bool update_pipe_params_after_mpc_slice_count_change(
 	struct pipe_ctx *pipe;
 	bool result = true;
 
-	for (i = 0; i < pool->pipe_count && result; i++) {
+	for (i = 0; (unsigned int)i < pool->pipe_count && result; i++) {
 		pipe = &context->res_ctx.pipe_ctx[i];
 		if (pipe->plane_state == plane)
 			result = resource_build_scaling_params(pipe);
@@ -2525,7 +2525,7 @@ static int acquire_first_split_pipe(
 {
 	int i;
 
-	for (i = 0; i < pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < pool->pipe_count; i++) {
 		struct pipe_ctx *split_pipe = &res_ctx->pipe_ctx[i];
 
 		if (split_pipe->top_pipe &&
@@ -2561,7 +2561,7 @@ static void update_stream_engine_usage(
 {
 	int i;
 
-	for (i = 0; i < pool->stream_enc_count; i++) {
+	for (i = 0; (unsigned int)i < pool->stream_enc_count; i++) {
 		if (pool->stream_enc[i] == stream_enc)
 			res_ctx->is_stream_enc_acquired[i] = acquired;
 	}
@@ -2575,7 +2575,7 @@ static void update_hpo_dp_stream_engine_usage(
 {
 	int i;
 
-	for (i = 0; i < pool->hpo_dp_stream_enc_count; i++) {
+	for (i = 0; (unsigned int)i < pool->hpo_dp_stream_enc_count; i++) {
 		if (pool->hpo_dp_stream_enc[i] == hpo_dp_stream_enc)
 			res_ctx->is_hpo_dp_stream_enc_acquired[i] = acquired;
 	}
@@ -2587,7 +2587,7 @@ static inline int find_acquired_hpo_dp_link_enc_for_link(
 {
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(res_ctx->hpo_dp_link_enc_to_link_idx); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(res_ctx->hpo_dp_link_enc_to_link_idx); i++)
 		if (res_ctx->hpo_dp_link_enc_ref_cnts[i] > 0 &&
 				res_ctx->hpo_dp_link_enc_to_link_idx[i] == link->link_index)
 			return i;
@@ -2600,12 +2600,12 @@ static inline int find_free_hpo_dp_link_enc(const struct resource_context *res_c
 {
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(res_ctx->hpo_dp_link_enc_ref_cnts); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(res_ctx->hpo_dp_link_enc_ref_cnts); i++)
 		if (res_ctx->hpo_dp_link_enc_ref_cnts[i] == 0)
 			break;
 
-	return (i < ARRAY_SIZE(res_ctx->hpo_dp_link_enc_ref_cnts) &&
-			i < pool->hpo_dp_link_enc_count) ? i : -1;
+	return ((size_t)i < ARRAY_SIZE(res_ctx->hpo_dp_link_enc_ref_cnts) &&
+			(unsigned int)i < pool->hpo_dp_link_enc_count) ? i : -1;
 }
 
 static inline void acquire_hpo_dp_link_enc(
@@ -2675,7 +2675,7 @@ static inline int find_acquired_dio_link_enc_for_link(
 {
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(res_ctx->dio_link_enc_ref_cnts); i++)
+	for (i = 0; (size_t)i < ARRAY_SIZE(res_ctx->dio_link_enc_ref_cnts); i++)
 		if (res_ctx->dio_link_enc_ref_cnts[i] > 0 &&
 				res_ctx->dio_link_enc_to_link_idx[i] == link->link_index)
 			return i;
@@ -2830,7 +2830,7 @@ static int get_num_of_free_pipes(const struct resource_pool *pool, const struct 
 	int i;
 	int count = 0;
 
-	for (i = 0; i < pool->pipe_count; i++)
+	for (i = 0; (unsigned int)i < pool->pipe_count; i++)
 		if (resource_is_pipe_type(&context->res_ctx.pipe_ctx[i], FREE_PIPE))
 			count++;
 	return count;
@@ -3503,7 +3503,7 @@ void update_audio_usage(
 		bool acquired)
 {
 	int i;
-	for (i = 0; i < pool->audio_count; i++) {
+	for (i = 0; (unsigned int)i < pool->audio_count; i++) {
 		if (pool->audios[i] == audio)
 			res_ctx->is_audio_acquired[i] = acquired;
 	}
@@ -3516,7 +3516,7 @@ static struct hpo_dp_stream_encoder *find_first_free_match_hpo_dp_stream_enc_for
 {
 	int i;
 
-	for (i = 0; i < pool->hpo_dp_stream_enc_count; i++) {
+	for (i = 0; (unsigned int)i < pool->hpo_dp_stream_enc_count; i++) {
 		if (!res_ctx->is_hpo_dp_stream_enc_acquired[i] &&
 				pool->hpo_dp_stream_enc[i]) {
 
@@ -3647,11 +3647,11 @@ static int acquire_resource_from_hw_enabled_state(
 
 	inst = link->link_enc->funcs->get_dig_frontend(link->link_enc);
 
-	if (inst == ENGINE_ID_UNKNOWN)
+	if (inst == (unsigned int)ENGINE_ID_UNKNOWN)
 		return -1;
 
 	for (i = 0; i < pool->stream_enc_count; i++) {
-		if (pool->stream_enc[i]->id == inst) {
+		if ((unsigned int)(pool->stream_enc[i]->id) == inst) {
 			tg_inst = pool->stream_enc[i]->funcs->dig_source_otg(
 				pool->stream_enc[i]);
 			break;
@@ -3842,7 +3842,7 @@ static bool acquire_otg_master_pipe_for_stream(
 		if (pool->dpps[pipe_idx])
 			pipe_ctx->plane_res.mpcc_inst = pool->dpps[pipe_idx]->inst;
 
-		if (pipe_idx >= pool->timing_generator_count && pool->timing_generator_count != 0) {
+		if ((unsigned int)pipe_idx >= pool->timing_generator_count && pool->timing_generator_count != 0) {
 			int tg_inst = pool->timing_generator_count - 1;
 
 			pipe_ctx->stream_res.tg = pool->timing_generators[tg_inst];
@@ -4175,7 +4175,7 @@ enum dc_status dc_validate_with_context(struct dc *dc,
 			for (j = 0; j < add_streams_count; j++) {
 				if (del_streams[i]->sink == add_streams[j]->sink) {
 					add_streams[j]->num_wb_info = del_streams[i]->num_wb_info;
-					for (k = 0; k < del_streams[i]->num_wb_info; k++)
+					for (k = 0; (unsigned int)k < del_streams[i]->num_wb_info; k++)
 						add_streams[j]->writeback_info[k] = del_streams[i]->writeback_info[k];
 				}
 			}
@@ -4327,7 +4327,7 @@ enum dc_status dc_validate_global_state(
 	for (i = 0; i < new_ctx->stream_count; i++) {
 		struct dc_stream_state *stream = new_ctx->streams[i];
 
-		for (j = 0; j < dc->res_pool->pipe_count; j++) {
+		for (j = 0; (unsigned int)j < dc->res_pool->pipe_count; j++) {
 			struct pipe_ctx *pipe_ctx = &new_ctx->res_ctx.pipe_ctx[j];
 
 			if (pipe_ctx->stream != stream)
@@ -4774,7 +4774,7 @@ struct clock_source *dc_resource_find_first_free_pll(
 {
 	int i;
 
-	for (i = 0; i < pool->clk_src_count; ++i) {
+	for (i = 0; (unsigned int)i < pool->clk_src_count; ++i) {
 		if (res_ctx->clock_source_ref_count[i] == 0)
 			return pool->clock_sources[i];
 	}
@@ -5259,7 +5259,7 @@ void reset_syncd_pipes_from_disabled_pipes(struct dc *dc,
 	struct pipe_ctx *pipe_ctx_old, *pipe_ctx, *pipe_ctx_syncd;
 
 	/* If pipe backend is reset, need to reset pipe syncd status */
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		pipe_ctx_old =	&dc->current_state->res_ctx.pipe_ctx[i];
 		pipe_ctx = &context->res_ctx.pipe_ctx[i];
 
@@ -5270,7 +5270,7 @@ void reset_syncd_pipes_from_disabled_pipes(struct dc *dc,
 				pipe_need_reprogram(pipe_ctx_old, pipe_ctx)) {
 
 			/* Reset all the syncd pipes from the disabled pipe */
-			for (j = 0; j < dc->res_pool->pipe_count; j++) {
+			for (j = 0; (unsigned int)j < dc->res_pool->pipe_count; j++) {
 				pipe_ctx_syncd = &context->res_ctx.pipe_ctx[j];
 				if ((GET_PIPE_SYNCD_FROM_PIPE(pipe_ctx_syncd) == pipe_ctx_old->pipe_idx) ||
 					!IS_PIPE_SYNCD_VALID(pipe_ctx_syncd))
@@ -5293,7 +5293,7 @@ void check_syncd_pipes_for_disabled_master_pipe(struct dc *dc,
 		SET_PIPE_SYNCD_TO_PIPE(pipe_ctx, disabled_master_pipe_idx);
 
 	/* for the pipe disabled, check if any slave pipe exists and assert */
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		pipe_ctx_check = &context->res_ctx.pipe_ctx[i];
 
 		if ((GET_PIPE_SYNCD_FROM_PIPE(pipe_ctx_check) == disabled_master_pipe_idx) &&
@@ -5322,7 +5322,7 @@ void reset_sync_context_for_pipe(const struct dc *dc,
 	struct pipe_ctx *pipe_ctx_reset;
 
 	/* reset the otg sync context for the pipe and its slave pipes if any */
-	for (i = 0; i < dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < dc->res_pool->pipe_count; i++) {
 		pipe_ctx_reset = &context->res_ctx.pipe_ctx[i];
 
 		if (((GET_PIPE_SYNCD_FROM_PIPE(pipe_ctx_reset) == pipe_idx) &&

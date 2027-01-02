@@ -667,7 +667,7 @@ static uint32_t vmw_sou_surface_post_clip(struct vmw_du_update_plane *update,
 	blit->body.destRect.bottom = bb->y2;
 
 	/* rects are relative to dest bb rect */
-	for (i = 0; i < num_hits; i++) {
+	for (i = 0; (unsigned int)i < num_hits; i++) {
 		rect->left -= bb->x1;
 		rect->top -= bb->y1;
 		rect->right -= bb->x1;
@@ -1024,7 +1024,7 @@ static void vmw_sou_surface_fifo_commit(struct vmw_kms_dirty *dirty)
 	cmd->body.destScreenId = dirty->unit->unit;
 
 	/* Blits are relative to the destination rect. Translate. */
-	for (i = 0; i < dirty->num_hits; ++i, ++blit) {
+	for (i = 0; (unsigned int)i < dirty->num_hits; ++i, ++blit) {
 		blit->left -= sdirty->left;
 		blit->right -= sdirty->left;
 		blit->top -= sdirty->top;

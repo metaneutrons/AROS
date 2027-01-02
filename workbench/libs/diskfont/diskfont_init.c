@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2016, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Diskfont initialization code.
 */
@@ -50,7 +50,10 @@ static int Init(LIBBASETYPEPTR LIBBASE)
     LIBBASE->dsh.h_Data = DOSBase;
 
     LIBBASE->memint.is_Data = (APTR) LIBBASE;
-    LIBBASE->memint.is_Code = (VOID (*)()) CleanMem;
+    {
+        int (*entry)(struct MemHandlerData *, struct DiskfontBase *, struct ExecBase *) = CleanMem;
+        LIBBASE->memint.is_Code = (void (*)(void))entry;
+    }
     LIBBASE->memint.is_Node.ln_Pri = 1; /* Just above RamLib */
     AddMemHandler(&LIBBASE->memint);
     

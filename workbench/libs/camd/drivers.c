@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2007, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: 
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/camd.h>
 #include <proto/utility.h>
@@ -88,7 +89,7 @@ BOOL AllocDriverData(
 		return FALSE;
 	}
 
-	for(lokke=0;lokke<nports;lokke++){
+	for(lokke=0;(unsigned int)(lokke)<nports;lokke++){
 		driverdata=AllocMem(sizeof(struct DriverData),MEMF_ANY | MEMF_CLEAR | MEMF_PUBLIC);
 		if(driverdata==NULL){
 			return FALSE;
@@ -345,7 +346,7 @@ void LoadDriver(char *name,
 
 	D(bug("camd.library: drivers.c/LoadDriver - trying to open %s..\n",name));
 
-	mididevicedata=OpenMidiDevice(name);
+	mididevicedata=OpenMidiDevice(AROS_STRPTR_BUFFER(name));
 	D(bug("camd.library: drivers.c/LoadDriver - It was%s a success..\n",mididevicedata==NULL?" not":""));
 
 	if(mididevicedata==NULL) return;

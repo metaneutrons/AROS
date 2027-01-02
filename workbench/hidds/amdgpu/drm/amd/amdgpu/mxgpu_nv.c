@@ -21,6 +21,7 @@
  *
  */
 
+#include <inttypes.h>
 #include "amdgpu.h"
 #include "nbio/nbio_2_3_offset.h"
 #include "nbio/nbio_2_3_sh_mask.h"
@@ -113,7 +114,7 @@ static int xgpu_nv_poll_msg(struct amdgpu_device *adev, enum idh_event event)
 	do {
 		r = xgpu_nv_mailbox_rcv_msg(adev, event);
 		if (!r) {
-			dev_dbg(adev->dev, "rcv_msg 0x%x after %llu ms\n",
+			dev_dbg(adev->dev, "rcv_msg 0x%x after %" PRIu64 " ms\n",
 					event, NV_MAILBOX_POLL_MSG_TIMEDOUT - timeout + now);
 			return 0;
 		} else if (r == -ENODEV) {
@@ -209,7 +210,7 @@ send_request:
 		break;
 	}
 
-	if (event != -1) {
+	if (event != (unsigned int)(-1)) {
 		r = xgpu_nv_poll_msg(adev, event);
 		if (r) {
 			if (retry++ < 5)

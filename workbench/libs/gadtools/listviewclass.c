@@ -313,7 +313,7 @@ STATIC VOID UpdateScroller(struct Gadget *g, struct LVData *data, struct GadgetI
         {PGA_Top        , 0L    },
         {PGA_Total      , 1L    },
         {PGA_Visible    , 1L    },
-        {TAG_DONE               }
+        { TAG_DONE, 0 }
     };
 
     EnterFunc(bug("UpdateScroller(data=%p, gi=%p\n", data, gi));
@@ -392,7 +392,7 @@ STATIC VOID DoShowSelected(struct LVData *data, struct GadgetInfo *gi, struct Ga
         struct TagItem set_tags[] =
         {
             {GTST_String, (IPTR)""      },
-            {TAG_DONE                   }
+            { TAG_DONE, 0 }
         };
         
         if ((data->ld_Selected >= 0) && (data->ld_Selected < data->ld_NumEntries))
@@ -634,7 +634,7 @@ STATIC IPTR listview_set(Class *cl, struct Gadget *g,struct opSet *msg)
                     struct TagItem set_tags[] =
                     {
                         {GA_Disabled    , tag->ti_Data  },
-                        {TAG_DONE                       }
+                        { TAG_DONE, 0 }
                     };
                     
                     D(bug("Listview::Set: GA_Disabled\n"));
@@ -853,7 +853,7 @@ IPTR GTListView__GM_HANDLEINPUT(Class *cl, struct Gadget *g, struct gpInput *msg
                     struct TagItem set_tags[] =
                     {
                          {GTLV_Top, data->ld_Top - 1},
-                         {TAG_DONE                  }
+                         { TAG_DONE, 0 }
                     };
                     smsg.ops_AttrList = set_tags;
                     DoMethodA((Object *)g, &smsg);
@@ -872,7 +872,7 @@ IPTR GTListView__GM_HANDLEINPUT(Class *cl, struct Gadget *g, struct gpInput *msg
                     struct TagItem set_tags[] =
                     {
                          {GTLV_Top, data->ld_Top + 1},
-                         {TAG_DONE                  }
+                         { TAG_DONE, 0 }
                     };
                     smsg.ops_AttrList = set_tags;
                     DoMethodA((Object *)g, &smsg);
@@ -988,7 +988,7 @@ IPTR GTListView__GM_RENDER(Class *cl, struct Gadget *g, struct gpRender *msg)
             {
                 {IA_Width       , 0L    },
                 {IA_Height      , 0L    },
-                {TAG_DONE               }
+                { TAG_DONE, 0 }
             };
         
             D(bug("GTListView__GM_RENDER: GREDRAW_REDRAW\n"));

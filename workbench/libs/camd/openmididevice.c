@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: 
 */
 
 #include <aros/macros.h>
+#include <aros/text.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
 #ifdef __amigaos4__
@@ -116,10 +117,10 @@ BOOL isPointerInSeglist(APTR pointer,BPTR seglist,ULONG minsize);
     	    	    #endif
 			   isPointerInSeglist(
 					      mididevicedata->Name,
-					      seglist,mystrlen(findonlyfilename(name))
+					      seglist,mystrlen(findonlyfilename(AROS_CHAR_BUFFER(name)))
 					      )
 			   &&
-			   mystrcmp(findonlyfilename(name),mididevicedata->Name)==TRUE &&
+			   mystrcmp(findonlyfilename(AROS_CHAR_BUFFER(name)),mididevicedata->Name)==TRUE &&
 			   (
 			    mididevicedata->Expunge==NULL  ||
 			    (

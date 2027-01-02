@@ -353,9 +353,12 @@ int gh100_vmm_new(struct nvkm_mmu *, bool, u64, u64, void *, u32,
 
 #define VMM_FO(m,o,d,c,b) nvkm_fo##b((m)->memory, (o), (d), (c))
 #define VMM_WO(m,o,d,c,b) nvkm_wo##b((m)->memory, (o), (d))
+/* Match the variadic trace formats even where u64 is unsigned long. */
+#define VMM_FMT32(x) ((unsigned int)(x))
+#define VMM_FMT64(x) ((unsigned long long)(x))
 #define VMM_XO(m,v,o,d,c,b,fn,f,a...) do {                                     \
 	const u32 _pteo = (o); u##b _data = (d);                               \
-	VMM_SPAM((v), "   %010llx "f, (m)->addr + _pteo, _data, ##a);          \
+	VMM_SPAM((v), "   %010llx "f, (unsigned long long)((m)->addr + _pteo), VMM_FMT##b(_data), ##a);          \
 	VMM_##fn((m), (m)->base + _pteo, _data, (c), b);                       \
 } while(0)
 
@@ -370,7 +373,7 @@ int gh100_vmm_new(struct nvkm_mmu *, bool, u64, u64, void *, u32,
 #define VMM_XO128(m,v,o,lo,hi,c,f,a...) do {                                   \
 	u32 _pteo = (o), _ptes = (c);                                          \
 	const u64 _addr = (m)->addr + _pteo;                                   \
-	VMM_SPAM((v), "   %010llx %016llx%016llx"f, _addr, (hi), (lo), ##a);   \
+	VMM_SPAM((v), "   %010llx %016llx%016llx"f, (unsigned long long)_addr, (unsigned long long)(hi), (unsigned long long)(lo), ##a);   \
 	while (_ptes--) {                                                      \
 		nvkm_wo64((m)->memory, (m)->base + _pteo + 0, (lo));           \
 		nvkm_wo64((m)->memory, (m)->base + _pteo + 8, (hi));           \

@@ -23,6 +23,7 @@
  *
  */
 
+#include <inttypes.h>
 #include "dccg.h"
 #include "clk_mgr_internal.h"
 #include "dcn32/dcn32_clk_mgr_smu_msg.h"
@@ -236,7 +237,7 @@ void dcn32_init_clocks(struct clk_mgr *clk_mgr_base)
 	if (clk_mgr_base->ctx->dc->debug.min_disp_clk_khz) {
 		for (i = 0; i < num_levels; i++)
 			if (clk_mgr_base->bw_params->clk_table.entries[i].dispclk_mhz
-					< khz_to_mhz_ceil(clk_mgr_base->ctx->dc->debug.min_disp_clk_khz))
+					< (unsigned int)(khz_to_mhz_ceil(clk_mgr_base->ctx->dc->debug.min_disp_clk_khz)))
 				clk_mgr_base->bw_params->clk_table.entries[i].dispclk_mhz
 					= khz_to_mhz_ceil(clk_mgr_base->ctx->dc->debug.min_disp_clk_khz);
 	}
@@ -247,7 +248,7 @@ void dcn32_init_clocks(struct clk_mgr *clk_mgr_base)
 	if (clk_mgr_base->ctx->dc->debug.min_dpp_clk_khz) {
 		for (i = 0; i < num_levels; i++)
 			if (clk_mgr_base->bw_params->clk_table.entries[i].dppclk_mhz
-					< khz_to_mhz_ceil(clk_mgr_base->ctx->dc->debug.min_dpp_clk_khz))
+					< (unsigned int)(khz_to_mhz_ceil(clk_mgr_base->ctx->dc->debug.min_dpp_clk_khz)))
 				clk_mgr_base->bw_params->clk_table.entries[i].dppclk_mhz
 					= khz_to_mhz_ceil(clk_mgr_base->ctx->dc->debug.min_dpp_clk_khz);
 	}
@@ -271,7 +272,7 @@ static void dcn32_update_clocks_update_dtb_dto(struct clk_mgr_internal *clk_mgr,
 	uint32_t tg_mask = 0;
 	int i;
 
-	for (i = 0; i < clk_mgr->base.ctx->dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < clk_mgr->base.ctx->dc->res_pool->pipe_count; i++) {
 		struct pipe_ctx *pipe_ctx = &context->res_ctx.pipe_ctx[i];
 		struct dtbclk_dto_params dto_params = {0};
 
@@ -324,7 +325,7 @@ void dcn32_update_clocks_update_dpp_dto(struct clk_mgr_internal *clk_mgr,
 	int i;
 
 	clk_mgr->dccg->ref_dppclk = clk_mgr->base.clks.dppclk_khz;
-	for (i = 0; i < clk_mgr->base.ctx->dc->res_pool->pipe_count; i++) {
+	for (i = 0; (unsigned int)i < clk_mgr->base.ctx->dc->res_pool->pipe_count; i++) {
 		int dpp_inst = 0, dppclk_khz, prev_dppclk_khz;
 
 		dppclk_khz = context->res_ctx.pipe_ctx[i].plane_res.bw.dppclk_khz;
@@ -500,8 +501,8 @@ static bool dcn32_check_native_scaling(struct pipe_ctx *pipe)
 	int width = pipe->plane_state->src_rect.width;
 	int height = pipe->plane_state->src_rect.height;
 
-	if (pipe->stream->timing.h_addressable == width &&
-			pipe->stream->timing.v_addressable == height &&
+	if (pipe->stream->timing.h_addressable == (unsigned int)width &&
+			pipe->stream->timing.v_addressable == (unsigned int)height &&
 			pipe->plane_state->dst_rect.width == width &&
 			pipe->plane_state->dst_rect.height == height)
 		is_native_scaling = true;
@@ -601,10 +602,10 @@ static void dcn32_auto_dpm_test_log(
 			"dtbclk_hw:%d - fclk_hw:%d - pix_clk_0:%d - pix_clk_1:%d - "
 			"pix_clk_2:%d - pix_clk_3:%d - mall_ss_size:%d - p_state_type_0:%d - "
 			"p_state_type_1:%d - p_state_type_2:%d - p_state_type_3:%d - "
-			"pix_width_0:%d - pix_height_0:%d - refresh_rate_0:%lld - is_scaled_0:%d - "
-			"pix_width_1:%d - pix_height_1:%d - refresh_rate_1:%lld - is_scaled_1:%d - "
-			"pix_width_2:%d - pix_height_2:%d - refresh_rate_2:%lld - is_scaled_2:%d - "
-			"pix_width_3:%d - pix_height_3:%d - refresh_rate_3:%lld - is_scaled_3:%d - LOG_END\n",
+			"pix_width_0:%d - pix_height_0:%d - refresh_rate_0:%" PRIu64 " - is_scaled_0:%d - "
+			"pix_width_1:%d - pix_height_1:%d - refresh_rate_1:%" PRIu64 " - is_scaled_1:%d - "
+			"pix_width_2:%d - pix_height_2:%d - refresh_rate_2:%" PRIu64 " - is_scaled_2:%d - "
+			"pix_width_3:%d - pix_height_3:%d - refresh_rate_3:%" PRIu64 " - is_scaled_3:%d - LOG_END\n",
 			dramclk_khz_override,
 			fclk_khz_override,
 			new_clocks->dcfclk_khz,
@@ -681,7 +682,7 @@ static void dcn32_update_clocks(struct clk_mgr *clk_mgr_base,
 		}
 
 		if (dc->debug.force_min_dcfclk_mhz > 0)
-			new_clocks->dcfclk_khz = (new_clocks->dcfclk_khz > (dc->debug.force_min_dcfclk_mhz * 1000)) ?
+			new_clocks->dcfclk_khz = ((unsigned int)new_clocks->dcfclk_khz > (dc->debug.force_min_dcfclk_mhz * 1000)) ?
 					new_clocks->dcfclk_khz : (dc->debug.force_min_dcfclk_mhz * 1000);
 
 		if (should_set_clock(safe_to_lower, new_clocks->dcfclk_khz, clk_mgr_base->clks.dcfclk_khz) &&
@@ -949,7 +950,7 @@ static void dcn32_clock_read_ss_info(struct clk_mgr_internal *clk_mgr)
 			bp, AS_SIGNAL_TYPE_GPU_PLL);
 
 	if (ss_info_num) {
-		struct spread_spectrum_info info = { { 0 } };
+		struct spread_spectrum_info info = { 0 };
 		enum bp_result result = bp->funcs->get_spread_spectrum_info(
 				bp, AS_SIGNAL_TYPE_GPU_PLL, 0, &info);
 
@@ -1200,7 +1201,7 @@ void dcn32_clk_mgr_construct(
 	dcn32_dump_clk_registers(&clk_mgr->base.boot_snapshot, &clk_mgr->base, &log_info);
 
 	if (ctx->dc->debug.disable_dtb_ref_clk_switch &&
-			clk_mgr->base.clks.ref_dtbclk_khz != clk_mgr->base.boot_snapshot.dtbclk) {
+			(unsigned int)(clk_mgr->base.clks.ref_dtbclk_khz) != clk_mgr->base.boot_snapshot.dtbclk) {
 		clk_mgr->base.clks.ref_dtbclk_khz = clk_mgr->base.boot_snapshot.dtbclk;
 	}
 

@@ -5,6 +5,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/pam.h>
 #include <resources/log.h>
@@ -206,7 +207,7 @@ static void ApplyFailDelay(struct PamBase *PamBase, struct PamHandle *h)
     if (r != PAM_SUCCESS && r != PAM_NEW_AUTHTOK_REQD)
     {
         ApplyFailDelay(PamBase, handle);
-        PamLogA(PamBase, handle, LOGF_Flag_Type_Warn, "authentication of %s failed: %s",
+        PamLogA(PamBase, handle, LOGF_Flag_Type_Warn, AROS_CONST_STRPTR("authentication of %s failed: %s"),
                 (IPTR []){ (IPTR)(handle->User ? handle->User : (STRPTR)"?"), (IPTR)PamStrError(handle, r) });
     }
     else
@@ -400,7 +401,7 @@ static void ApplyFailDelay(struct PamBase *PamBase, struct PamHandle *h)
         h->InUpdate = FALSE;
     }
     PamLogA(PamBase, h, (r == PAM_SUCCESS) ? LOGF_Flag_Type_Information : LOGF_Flag_Type_Warn,
-            "password change for %s: %s", (IPTR []){ (IPTR)(h->User ? h->User : (STRPTR)"?"), (IPTR)PamStrError(h, r) });
+            AROS_CONST_STRPTR("password change for %s: %s"), (IPTR []){ (IPTR)(h->User ? h->User : (STRPTR)"?"), (IPTR)PamStrError(h, r) });
     h->LastStatus = r;
     return r;
 

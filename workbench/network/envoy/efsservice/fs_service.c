@@ -16,6 +16,7 @@
 */
 
 #include <proto/exec.h>
+#include <aros/text.h>
 #include <proto/dos.h>
 #include <proto/utility.h>
 #include <proto/nipc.h>
@@ -102,7 +103,7 @@
 
     if (!err && entname)
     {
-        strncpy(entname, FS_ENTITY_NAME, 63);
+        strncpy(AROS_CHAR_BUFFER(entname), FS_ENTITY_NAME, 63);
         entname[63] = '\0';
     }
 

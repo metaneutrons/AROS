@@ -1,10 +1,14 @@
 /*
-    Copyright (C) 1995-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
 
 #include <stdarg.h>
+#include <aros/text.h>
+
+static UBYTE textEmpty[] = "";
+
 #include <stdlib.h>
 #include <string.h>
 #include <exec/types.h>
@@ -264,7 +268,7 @@ APTR InternalFormatString(const struct Locale * locale,
                         }
                         else
                         {
-                            buffer = "";
+                            buffer = textEmpty;
                             buflen = 0;
                         }
 
@@ -466,8 +470,8 @@ APTR InternalFormatString(const struct Locale * locale,
                              * %b is handled in similar manner.
                              */
                             if (!buffer)
-                                buffer = "";
-                            buflen = strlen(buffer);
+                                buffer = textEmpty;
+                            buflen = strlen(AROS_CSTR(buffer));
 
 #if !USE_GLOBALLIMIT
                             if (buflen > limit)
@@ -531,14 +535,14 @@ APTR InternalFormatString(const struct Locale * locale,
 
                     /* Print padding if right aligned */
                     if (!left)
-                        for (i = buflen; i < width; i++)
+                        for (i = buflen; i < (long long)(width); i++)
                             AROS_UFC3NR(VOID, putCharFunc->h_Entry,
                                 AROS_UFCA(const struct Hook *, putCharFunc, A0),
                                 AROS_UFCA(const struct Locale *, locale, A2),
                                 AROS_UFCA(UBYTE, fill, A1));
 
                     /* Print body up to buflen */
-                    for (i = 0; i < buflen; i++)
+                    for (i = 0; (unsigned int)(i) < buflen; i++)
                     {
                         AROS_UFC3NR(VOID, putCharFunc->h_Entry,
                             AROS_UFCA(const struct Hook *, putCharFunc, A0),
@@ -548,7 +552,7 @@ APTR InternalFormatString(const struct Locale * locale,
 
                     /* Pad right if left aligned */
                     if (left)
-                        for (i = buflen; i < width; i++)
+                        for (i = buflen; i < (long long)(width); i++)
                             AROS_UFC3NR(VOID, putCharFunc->h_Entry,
                                 AROS_UFCA(const struct Hook *, putCharFunc, A0),
                                 AROS_UFCA(const struct Locale *, locale, A2),

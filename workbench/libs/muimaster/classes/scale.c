@@ -4,6 +4,7 @@
 
 #define MUIMASTER_YES_INLINE_STDARG
 
+#include <aros/text.h>
 #include <stdio.h>
 
 #include <graphics/gfx.h>
@@ -146,9 +147,9 @@ IPTR Scale__OM_SET(struct IClass *cl, Object *obj, struct opSet *msg)
         switch (tag->ti_Tag)
         {
         case MUIA_Scale_Horiz:
-            if (data->horiz != tag->ti_Data)
+            if (data->horiz != (tag->ti_Data != 0))
                 need_redraw = 1;
-            data->horiz = tag->ti_Data;
+            data->horiz = (tag->ti_Data != 0);
             break;
         }
     }
@@ -293,7 +294,7 @@ IPTR Scale__MUIM_Draw(struct IClass *cl, Object *obj,
             /* draw 0% */
             if (k == 0)
             {
-                ZText *ztext = zune_text_new(NULL, "0%", ZTEXT_ARG_NONE, 0);
+                ZText *ztext = zune_text_new(NULL, AROS_CONST_STRPTR("0%"), ZTEXT_ARG_NONE, 0);
                 if (ztext)
                 {
                     zune_text_get_bounds(ztext, obj);
@@ -308,7 +309,7 @@ IPTR Scale__MUIM_Draw(struct IClass *cl, Object *obj,
             else if (k == i)    /* draw 100% */
             {
                 ZText *ztext =
-                    zune_text_new("\33r", "100%", ZTEXT_ARG_NONE, 0);
+                    zune_text_new(AROS_CONST_STRPTR("\33r"), AROS_CONST_STRPTR("100%"), ZTEXT_ARG_NONE, 0);
                 if (ztext)
                 {
                     zune_text_get_bounds(ztext, obj);
@@ -326,7 +327,7 @@ IPTR Scale__MUIM_Draw(struct IClass *cl, Object *obj,
                 int val = k * 100 / i;
 
                 snprintf(buf, 255, "%d%%", (int)val);
-                ztext = zune_text_new(NULL, buf, ZTEXT_ARG_NONE, 0);
+                ztext = zune_text_new(NULL, AROS_CONST_STRPTR(buf), ZTEXT_ARG_NONE, 0);
                 if (ztext)
                 {
                     int width;
@@ -389,8 +390,8 @@ BOOPSI_DISPATCHER_END
 
 const struct __MUIBuiltinClass _MUI_Scale_desc =
 {
-    MUIC_Scale,
-    MUIC_Area,
+    AROS_CONST_STRPTR(MUIC_Scale),
+    AROS_CONST_STRPTR(MUIC_Area),
     sizeof(struct Scale_DATA),
     (void *) Scale_Dispatcher
 };

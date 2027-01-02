@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2004-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 2004-2026, The AROS Development Team. All rights reserved.
 */
 
 #define DEBUG 0
@@ -174,7 +174,7 @@ OOP_Object *Mouse__Root__New(OOP_Class *cl, OOP_Object *o, struct pRoot_New *msg
     {
         {aHidd_Input_Subsystem, (IPTR)CSD(cl)->hwObject },
         {TAG_MORE,              (IPTR)msg->attrList     },
-        {TAG_DONE                                       }
+        { TAG_DONE, 0 }
     };
     mouseNewMsg.mID = msg->mID;
     mouseNewMsg.attrList = mouseTags;

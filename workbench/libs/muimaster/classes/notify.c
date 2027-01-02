@@ -2,6 +2,8 @@
     Copyright (C) 2002-2026, The AROS Development Team. All rights reserved.
 */
 
+#include <aros/text.h>
+#include <inttypes.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -336,7 +338,7 @@ static struct NotifyNode *CreateNNode(struct MUI_NotifyData *data,
     if ((msg->TrigAttr == MUIA_Window_InputEvent)
         && (msg->TrigVal != MUIV_EveryTime))
     {
-        IX ix = { IX_VERSION };
+        IX ix = { .ix_Version = IX_VERSION };
 
         if (ParseIX((CONST_STRPTR) msg->TrigVal, &ix) != 0)
             return NULL;
@@ -506,7 +508,7 @@ static void check_notify(NNode nnode, Object *obj, struct TagItem *tag)
 {
     IPTR *params;
     APTR destobj;
-    int i;
+    ULONG i;
     BOOL donotify = FALSE;
 
     /* is it the good attribute? */
@@ -565,7 +567,7 @@ static void check_notify(NNode nnode, Object *obj, struct TagItem *tag)
             D(bug("  Dest object: 0x%p\n", nnode->nn_DestObj));
             break;
         }
-        D(bug("  Attribute: 0x%08x   Value: %p\n", tag->ti_Tag,
+        D(bug("  Attribute: 0x%08x   Value: 0x%" PRIxPTR "\n", tag->ti_Tag,
                 tag->ti_Data));
 
 #endif
@@ -1594,8 +1596,8 @@ BOOPSI_DISPATCHER_END
  */
 const struct __MUIBuiltinClass _MUI_Notify_desc =
 {
-    MUIC_Notify,                /* Class name */
-    ROOTCLASS,                  /* super class name */
+    AROS_CONST_STRPTR(MUIC_Notify),                /* Class name */
+    AROS_CONST_STRPTR(ROOTCLASS),                  /* super class name */
     sizeof(struct MUI_NotifyData),      /* size of class's own data */
     (void *) Notify_Dispatcher   /* class dispatcher */
 };

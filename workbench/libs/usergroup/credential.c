@@ -454,9 +454,9 @@ static struct pcred *crfind(pid_t pid)
 
     D(bug("[UserGroup] %s()\n", __func__));
 
-    if (ruid == NOID)
+    if (ruid == (unsigned int)NOID)
         ruid = pc->p_ruid;
-    if (euid == NOID)
+    if (euid == (unsigned int)NOID)
         euid = pc->pc_ucred->cr_uid;
 
     /*
@@ -591,9 +591,9 @@ static struct pcred *crfind(pid_t pid)
 
     D(bug("[UserGroup] %s()\n", __func__));
 
-    if (rgid == NOID)
+    if (rgid == (unsigned int)NOID)
         rgid = pc->p_rgid;
-    if (egid == NOID)
+    if (egid == (unsigned int)NOID)
         egid = pc->pc_ucred->cr_gid;
 
     /*

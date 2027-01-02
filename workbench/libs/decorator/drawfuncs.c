@@ -152,13 +152,6 @@ static inline void BltDecorImageSubImageRastPort(struct DecorImage * di, ULONG s
             xDest, yDest, widthSrc, heightSrc, -1, -1);
 }
 
-static inline void BltDecorImageSubImageRastPortSimple(struct DecorImage * di, ULONG subimageCol, ULONG subimageRow,
-    struct RastPort * destRP, LONG xDest, LONG yDest)
-{
-    BltDecorImageSubImageRastPort(di, subimageCol, subimageRow, 0, 0, destRP,
-            xDest, yDest, -1, -1);
-}
-
 static inline void BltScaleDecorImageSubImageRastPortSimple(struct DecorImage * di, ULONG subimageCol, ULONG subimageRow,
     struct RastPort * destRP, LONG xDest, LONG yDest, LONG widthDest, LONG heightDest)
 {
@@ -827,7 +820,7 @@ void HorizRepeatBuffer(UBYTE * buf, LONG offy, LONG pen, BOOL tc, struct RastPor
     /* Copy one column buffer into blit buffer; each row is a single RGB
        value repeated, so write the first pixel and then double the filled
        region until the row is full */
-    for (yi = 0; yi < h; yi++)
+    for (yi = 0; (long long)(yi) < h; yi++)
     {
         UBYTE *row = bufblit + ((ULONG)yi * w * 3);
         LONG rowlen = w * 3;
@@ -1192,7 +1185,7 @@ void ShadeLine(LONG pen, BOOL tc, BOOL usegradients, struct RastPort *rp, struct
         shadeParams.offy = _offy;
         shadeParams.fact = fact;
 
-        shadeHook.h_Entry = (HOOKFUNC)AROS_ASMSYMNAME(RectShadeFunc);
+        shadeHook.h_Entry = AROS_ASMSYMNAME(RectShadeFunc);
         shadeHook.h_Data = &shadeParams;
 
         DoHookClipRects(&shadeHook, rp, &shadeRect);

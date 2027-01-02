@@ -21,6 +21,7 @@
  *
  */
 
+#include <inttypes.h>
 #include <linux/delay.h>
 #include <linux/firmware.h>
 #include <linux/module.h>
@@ -657,7 +658,7 @@ static uint64_t sdma_v4_0_ring_get_rptr(struct amdgpu_ring *ring)
 	/* XXX check if swapping is necessary on BE */
 	rptr = ((u64 *)ring->rptr_cpu_addr);
 
-	DRM_DEBUG("rptr before shift == 0x%016llx\n", *rptr);
+	DRM_DEBUG("rptr before shift == 0x%016" PRIx64 "\n", *rptr);
 	return ((*rptr) >> 2);
 }
 
@@ -676,12 +677,12 @@ static uint64_t sdma_v4_0_ring_get_wptr(struct amdgpu_ring *ring)
 	if (ring->use_doorbell) {
 		/* XXX check if swapping is necessary on BE */
 		wptr = READ_ONCE(*((u64 *)ring->wptr_cpu_addr));
-		DRM_DEBUG("wptr/doorbell before shift == 0x%016llx\n", wptr);
+		DRM_DEBUG("wptr/doorbell before shift == 0x%016" PRIx64 "\n", wptr);
 	} else {
 		wptr = RREG32_SDMA(ring->me, mmSDMA0_GFX_RB_WPTR_HI);
 		wptr = wptr << 32;
 		wptr |= RREG32_SDMA(ring->me, mmSDMA0_GFX_RB_WPTR);
-		DRM_DEBUG("wptr before shift [%i] wptr == 0x%016llx\n",
+		DRM_DEBUG("wptr before shift [%i] wptr == 0x%016" PRIx64 "\n",
 				ring->me, wptr);
 	}
 
@@ -712,7 +713,7 @@ static void sdma_v4_0_ring_set_wptr(struct amdgpu_ring *ring)
 				upper_32_bits(ring->wptr << 2));
 		/* XXX check if swapping is necessary on BE */
 		WRITE_ONCE(*wb, (ring->wptr << 2));
-		DRM_DEBUG("calling WDOORBELL64(0x%08x, 0x%016llx)\n",
+		DRM_DEBUG("calling WDOORBELL64(0x%08x, 0x%016" PRIx64 ")\n",
 				ring->doorbell_index, ring->wptr << 2);
 		WDOORBELL64(ring->doorbell_index, ring->wptr << 2);
 	} else {
@@ -784,7 +785,7 @@ static void sdma_v4_0_page_ring_set_wptr(struct amdgpu_ring *ring)
 static void sdma_v4_0_ring_insert_nop(struct amdgpu_ring *ring, uint32_t count)
 {
 	struct amdgpu_sdma_instance *sdma = amdgpu_sdma_get_instance_from_ring(ring);
-	int i;
+	unsigned int i;
 
 	for (i = 0; i < count; i++)
 		if (sdma && sdma->burst_nop && (i == 0))
@@ -1360,7 +1361,7 @@ static int sdma_v4_0_load_microcode(struct amdgpu_device *adev)
 
 		WREG32_SDMA(i, mmSDMA0_UCODE_ADDR, 0);
 
-		for (j = 0; j < fw_size; j++)
+		for (j = 0; (unsigned int)j < fw_size; j++)
 			WREG32_SDMA(i, mmSDMA0_UCODE_DATA,
 				    le32_to_cpup(fw_data++));
 
@@ -1489,14 +1490,14 @@ static int sdma_v4_0_ring_test_ring(struct amdgpu_ring *ring)
 	amdgpu_ring_write(ring, 0xDEADBEEF);
 	amdgpu_ring_commit(ring);
 
-	for (i = 0; i < adev->usec_timeout; i++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
 		tmp = le32_to_cpu(adev->wb.wb[index]);
 		if (tmp == 0xDEADBEEF)
 			break;
 		udelay(1);
 	}
 
-	if (i >= adev->usec_timeout)
+	if (i >= (unsigned int)adev->usec_timeout)
 		r = -ETIMEDOUT;
 
 error_free_wb:
@@ -1669,7 +1670,7 @@ static void sdma_v4_0_ring_pad_ib(struct amdgpu_ring *ring, struct amdgpu_ib *ib
 {
 	struct amdgpu_sdma_instance *sdma = amdgpu_sdma_get_instance_from_ring(ring);
 	u32 pad_count;
-	int i;
+	unsigned int i;
 
 	pad_count = (-ib->length_dw) & 7;
 	for (i = 0; i < pad_count; i++)
@@ -2020,7 +2021,7 @@ static bool sdma_v4_0_is_idle(struct amdgpu_ip_block *ip_block)
 	struct amdgpu_device *adev = ip_block->adev;
 	u32 i;
 
-	for (i = 0; i < adev->sdma.num_instances; i++) {
+	for (i = 0; i < (unsigned int)adev->sdma.num_instances; i++) {
 		u32 tmp = RREG32_SDMA(i, mmSDMA0_STATUS_REG);
 
 		if (!(tmp & SDMA0_STATUS_REG__IDLE_MASK))
@@ -2036,13 +2037,13 @@ static int sdma_v4_0_wait_for_idle(struct amdgpu_ip_block *ip_block)
 	u32 sdma[AMDGPU_MAX_SDMA_INSTANCES];
 	struct amdgpu_device *adev = ip_block->adev;
 
-	for (i = 0; i < adev->usec_timeout; i++) {
-		for (j = 0; j < adev->sdma.num_instances; j++) {
+	for (i = 0; i < (unsigned int)adev->usec_timeout; i++) {
+		for (j = 0; j < (unsigned int)adev->sdma.num_instances; j++) {
 			sdma[j] = RREG32_SDMA(j, mmSDMA0_STATUS_REG);
 			if (!(sdma[j] & SDMA0_STATUS_REG__IDLE_MASK))
 				break;
 		}
-		if (j == adev->sdma.num_instances)
+		if (j == (unsigned int)adev->sdma.num_instances)
 			return 0;
 		udelay(1);
 	}
@@ -2178,14 +2179,14 @@ static int sdma_v4_0_print_iv_entry(struct amdgpu_device *adev,
 	addr |= ((u64)entry->src_data[1] & 0xf) << 44;
 
 	dev_dbg_ratelimited(adev->dev,
-			   "[sdma%d] address:0x%016llx src_id:%u ring:%u vmid:%u pasid:%u\n",
+			   "[sdma%d] address:0x%016" PRIx64 " src_id:%u ring:%u vmid:%u pasid:%u\n",
 			   instance, addr, entry->src_id, entry->ring_id, entry->vmid,
 			   entry->pasid);
 
 	task_info = amdgpu_vm_get_task_info_pasid(adev, entry->pasid);
 	if (task_info) {
 		dev_dbg_ratelimited(adev->dev,
-				    " for process %s pid %d thread %s pid %d\n",
+				    " for process %s pid %ld thread %s pid %ld\n",
 				    task_info->process_name, task_info->tgid,
 				    task_info->task.comm, task_info->task.pid);
 		amdgpu_vm_put_task_info(task_info);
@@ -2365,7 +2366,7 @@ static void sdma_v4_0_print_ip_state(struct amdgpu_ip_block *ip_block, struct dr
 		instance_offset = i * reg_count;
 		drm_printf(p, "\nInstance:%d\n", i);
 
-		for (j = 0; j < reg_count; j++)
+		for (j = 0; (unsigned int)j < reg_count; j++)
 			drm_printf(p, "%-50s \t 0x%08x\n", sdma_reg_list_4_0[j].reg_name,
 				   adev->sdma.ip_dump[instance_offset + j]);
 	}
@@ -2383,7 +2384,7 @@ static void sdma_v4_0_dump_ip_state(struct amdgpu_ip_block *ip_block)
 
 	for (i = 0; i < adev->sdma.num_instances; i++) {
 		instance_offset = i * reg_count;
-		for (j = 0; j < reg_count; j++)
+		for (j = 0; (unsigned int)j < reg_count; j++)
 			adev->sdma.ip_dump[instance_offset + j] =
 				RREG32(sdma_v4_0_get_reg_offset(adev, i,
 				       sdma_reg_list_4_0[j].reg_offset));
@@ -2629,7 +2630,7 @@ static void sdma_v4_0_set_vm_pte_funcs(struct amdgpu_device *adev)
 	unsigned i;
 
 	adev->vm_manager.vm_pte_funcs = &sdma_v4_0_vm_pte_funcs;
-	for (i = 0; i < adev->sdma.num_instances; i++) {
+	for (i = 0; i < (unsigned int)adev->sdma.num_instances; i++) {
 		if (adev->sdma.has_page_queue)
 			sched = &adev->sdma.instance[i].page.sched;
 		else

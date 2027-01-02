@@ -125,7 +125,7 @@ const struct Resident rom_tag =
    0,
    (STRPTR)device_name,
    (STRPTR)version_string,
-   (APTR)init_table
+   .rt_Init = (APTR)init_table
 };
 
 

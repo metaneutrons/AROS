@@ -30,7 +30,7 @@ g84_bsp = {
 	.fifo_val = 0x1111,
 	.unkd28 = 0x90044,
 	.sclass = {
-		{ -1, -1, NV74_BSP },
+		{ -1, -1, NV74_BSP, .func = NULL },
 		{}
 	}
 };

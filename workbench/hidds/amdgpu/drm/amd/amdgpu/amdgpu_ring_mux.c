@@ -84,7 +84,7 @@ static void amdgpu_mux_resubmit_chunks(struct amdgpu_ring_mux *mux)
 	if (!mux->s_resubmit)
 		return;
 
-	for (i = 0; i < mux->num_ring_entries; i++) {
+	for (i = 0; (unsigned int)i < mux->num_ring_entries; i++) {
 		if (mux->ring_entry[i].ring->hw_prio <= AMDGPU_RING_PRIO_DEFAULT) {
 			e = &mux->ring_entry[i];
 			break;
@@ -178,7 +178,7 @@ void amdgpu_ring_mux_fini(struct amdgpu_ring_mux *mux)
 	struct amdgpu_mux_chunk *chunk, *chunk2;
 	int i;
 
-	for (i = 0; i < mux->num_ring_entries; i++) {
+	for (i = 0; (unsigned int)i < mux->num_ring_entries; i++) {
 		e = &mux->ring_entry[i];
 		list_for_each_entry_safe(chunk, chunk2, &e->list, entry) {
 			list_del(&chunk->entry);
@@ -348,13 +348,13 @@ void amdgpu_sw_ring_insert_nop(struct amdgpu_ring *ring, uint32_t count)
 
 const char *amdgpu_sw_ring_name(int idx)
 {
-	return idx < ARRAY_SIZE(sw_ring_info) ?
+	return (size_t)idx < ARRAY_SIZE(sw_ring_info) ?
 		sw_ring_info[idx].ring_name : NULL;
 }
 
 unsigned int amdgpu_sw_ring_priority(int idx)
 {
-	return idx < ARRAY_SIZE(sw_ring_info) ?
+	return (size_t)idx < ARRAY_SIZE(sw_ring_info) ?
 		sw_ring_info[idx].hw_pio : AMDGPU_RING_PRIO_DEFAULT;
 }
 
@@ -365,7 +365,7 @@ static int amdgpu_mcbp_scan(struct amdgpu_ring_mux *mux)
 	int i, need_preempt;
 
 	need_preempt = 0;
-	for (i = 0; i < mux->num_ring_entries; i++) {
+	for (i = 0; (unsigned int)i < mux->num_ring_entries; i++) {
 		ring = mux->ring_entry[i].ring;
 		if (ring->hw_prio > AMDGPU_RING_PRIO_DEFAULT &&
 		    amdgpu_fence_count_emitted(ring) > 0)
@@ -551,7 +551,7 @@ bool amdgpu_mcbp_handle_trailing_fence_irq(struct amdgpu_ring_mux *mux)
 	if (mux->real_ring->trail_seq != le32_to_cpu(*mux->real_ring->trail_fence_cpu_addr))
 		return false;
 
-	for (i = 0; i < mux->num_ring_entries; i++) {
+	for (i = 0; (unsigned int)i < mux->num_ring_entries; i++) {
 		e = &mux->ring_entry[i];
 		if (e->ring->hw_prio <= AMDGPU_RING_PRIO_DEFAULT) {
 			ring = e->ring;

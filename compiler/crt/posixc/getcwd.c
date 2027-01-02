@@ -1,10 +1,11 @@
 /*
-    Copyright (C) 1995-2012, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     POSIX.1-2008 function getcwd().
 */
 
 #include <stdlib.h>
+#include <aros/text.h>
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
@@ -61,7 +62,7 @@
   
     lock = CurrentDir(BNULL);
     CurrentDir(lock);
-    if (NameFromLock (lock, pathname, FILENAME_MAX) == 0)
+    if (NameFromLock (lock, AROS_STRPTR_BUFFER(pathname), FILENAME_MAX) == 0)
     {
         errno = __stdc_ioerr2errno (IoErr ());
         return NULL;
@@ -84,7 +85,7 @@
     }
     else
     {
-        int len;
+        size_t len;
         char *newbuf;
 
         len = strlen(pathname);

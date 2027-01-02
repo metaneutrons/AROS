@@ -3,6 +3,7 @@
 */
 
 #include <string.h>
+#include <aros/text.h>
 #include <errno.h>
 #include <sys/mount.h>
 #include <proto/exec.h>
@@ -85,7 +86,7 @@ short getnixfilesystemtype(LONG id_DiskType);
             buf->f_ffree = 0;
             buf->f_fsid.val[0] = 0;
             buf->f_fsid.val[1] = 0;
-        CopyMem(__path_a2u(AROS_BSTR_ADDR(((struct DeviceList *)BADDR(data.id_VolumeNode))->dl_Name)), buf->f_mntonname, MNAMELEN);
+        CopyMem(__path_a2u(AROS_CSTR(AROS_BSTR_ADDR(((struct DeviceList *)BADDR(data.id_VolumeNode))->dl_Name))), buf->f_mntonname, MNAMELEN);
         buf->f_mntonname[MNAMELEN -1] = '\0';
             buf->f_mntfromname[0] = '\0';
         }

@@ -109,8 +109,8 @@ static const struct
     int          sensor, min, max;      /* -1: none */
 } powerEntries[] =
 {
-    { "Core Voltage", vHW_TelemetryUnit_MilliVolts, NVSENSOR_VOLT,  NVSENSOR_VOLT_MIN, NVSENSOR_VOLT_MAX  },
-    { "Board Power",  vHW_TelemetryUnit_MilliWatts, NVSENSOR_POWER, -1,                NVSENSOR_POWER_MAX }
+    { (CONST_STRPTR)"Core Voltage", vHW_TelemetryUnit_MilliVolts, NVSENSOR_VOLT,  NVSENSOR_VOLT_MIN, NVSENSOR_VOLT_MAX  },
+    { (CONST_STRPTR)"Board Power",  vHW_TelemetryUnit_MilliWatts, NVSENSOR_POWER, -1,                NVSENSOR_POWER_MAX }
 };
 #define NUM_POWERENTRIES (sizeof(powerEntries) / sizeof(powerEntries[0]))
 
@@ -241,16 +241,16 @@ VOID HIDDNVGfxTelemetryInit(OOP_Class *cl, OOP_Object *gfx, OOP_Object *pcidev)
     ULONG points = 0, values = 0, i;
     LONG value;
 
-    sensorHiddAB      = OOP_ObtainAttrBase(IID_Hidd);
-    sensorTelemetryAB = OOP_ObtainAttrBase(IID_Hidd_Telemetry);
-    sensorThermalAB   = OOP_ObtainAttrBase(IID_Hidd_Thermal);
-    sensorFanAB       = OOP_ObtainAttrBase(IID_Hidd_Fan);
+    sensorHiddAB      = OOP_ObtainAttrBase((CONST_STRPTR)IID_Hidd);
+    sensorTelemetryAB = OOP_ObtainAttrBase((CONST_STRPTR)IID_Hidd_Telemetry);
+    sensorThermalAB   = OOP_ObtainAttrBase((CONST_STRPTR)IID_Hidd_Thermal);
+    sensorFanAB       = OOP_ObtainAttrBase((CONST_STRPTR)IID_Hidd_Fan);
     if (!sensorHiddAB || !sensorTelemetryAB || !sensorThermalAB || !sensorFanAB)
         return;
 
-    root = OOP_NewObject(NULL, CLID_Hidd_System, NULL);
+    root = OOP_NewObject(NULL, (CONST_STRPTR)CLID_Hidd_System, NULL);
     if (!root)
-        root = OOP_NewObject(NULL, CLID_HW_Root, NULL);
+        root = OOP_NewObject(NULL, (CONST_STRPTR)CLID_HW_Root, NULL);
     if (!root)
         return;
 
@@ -262,7 +262,7 @@ VOID HIDDNVGfxTelemetryInit(OOP_Class *cl, OOP_Object *gfx, OOP_Object *pcidev)
             if (HIDDNVGfxSensor(thermalPoints[i].sensor, &value))
                 points |= vHidd_ThermalF(thermalPoints[i].point);
         }
-        HIDDNVGfxAddSensor(root, sd->thermalclass, "GPU Thermal Zone",
+        HIDDNVGfxAddSensor(root, sd->thermalclass, (CONST_STRPTR)"GPU Thermal Zone",
                            aHidd_Thermal_Points, points, gfx, pcidev);
     }
 
@@ -272,9 +272,9 @@ VOID HIDDNVGfxTelemetryInit(OOP_Class *cl, OOP_Object *gfx, OOP_Object *pcidev)
     if (HIDDNVGfxSensor(NVSENSOR_FAN_DUTY, &value))
         values |= vHidd_FanF(vHidd_Fan_Duty);
     if (values)
-        HIDDNVGfxAddSensor(root, sd->fanclass, "GPU Fan", aHidd_Fan_Values, values, gfx, pcidev);
+        HIDDNVGfxAddSensor(root, sd->fanclass, (CONST_STRPTR)"GPU Fan", aHidd_Fan_Values, values, gfx, pcidev);
 
     /* Core voltage and board power (the class looks for them itself) */
     if (HIDDNVGfxSensor(NVSENSOR_VOLT, &value) || HIDDNVGfxSensor(NVSENSOR_POWER, &value))
-        HIDDNVGfxAddSensor(root, sd->powerclass, "GPU Power Supply", TAG_IGNORE, 0, gfx, pcidev);
+        HIDDNVGfxAddSensor(root, sd->powerclass, (CONST_STRPTR)"GPU Power Supply", TAG_IGNORE, 0, gfx, pcidev);
 }
