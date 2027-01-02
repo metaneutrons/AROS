@@ -1479,7 +1479,6 @@ part6(){
 		break;
 
 		case	3:
-		X = X;
 		break;
 
 		case	4:
