@@ -32,6 +32,7 @@ struct HWData
     UBYTE        palettewidth;
     UBYTE        DAC[768];
     struct KrnFrameBufferOps *ops;
+    const struct P4BacklightOps *backlight; /* NULL: not controllable */
     /* Used by PCI scanning routine */
     OOP_AttrBase pciDeviceAttrBase;
 };
