@@ -1,5 +1,5 @@
 /*
-    Copyright  2010-2020, The AROS Development Team. All rights reserved.
+    Copyright  2010-2026, The AROS Development Team. All rights reserved.
 */
 
 #define MUIMASTER_YES_INLINE_STDARG
@@ -161,7 +161,7 @@ Object *PalEditor__OM_NEW(Class *CLASS, Object *self, struct opSet *message)
 {
     APTR usepens = (APTR)GetTagData(MUIA_PalEditor_Pens, 0, message->ops_AttrList);
     penarray_t *penarray = (penarray_t *)GetTagData(MUIA_UserData, 0, message->ops_AttrList);
-    Object *pale = NULL, *palpe_palette;
+    Object *palpe_palette;
     struct MUI_Palette_Entry *pens;
     ULONG *pen4, *pen8;
     int i;

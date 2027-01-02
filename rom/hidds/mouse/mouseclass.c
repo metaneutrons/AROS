@@ -190,7 +190,6 @@ OOP_Object *Mouse__Root__New(OOP_Class *cl, OOP_Object *o, struct pRoot_New *msg
 
 VOID Mouse__Root__Dispose(OOP_Class *cl, OOP_Object *o, OOP_Msg msg)
 {
-    struct MouseInput_Data *data = OOP_INST_DATA(cl, o);
 
     D(bug("[MouseHidd] %s()\n", __func__));
     
