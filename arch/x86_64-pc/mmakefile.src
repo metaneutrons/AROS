@@ -1,6 +1,14 @@
 
 include $(SRCDIR)/config/aros.cfg
 
+# The top-level AROS rule requests the system and variant roots. The
+# empty variant has no additional components and inherits the base system.
+#MM- AROS-pc-x86_64 : kernel-pc-x86_64 kernel-pc-x86_64-kernel software-pc-x86_64
+#MM- software-pc-x86_64 : workbench-pc-x86_64 demos
+#MM- workbench-pc-x86_64 : workbench-complete workbench
+#MM- AROS-pc-x86_64- : AROS-pc-x86_64
+#MM- AROS-complete-pc-x86_64 : AROS-pc-x86_64
+
 #MM- distfiles-pc-x86_64 : \
 #MM                              bootiso
 
