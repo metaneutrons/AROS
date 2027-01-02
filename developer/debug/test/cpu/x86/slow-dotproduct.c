@@ -24,4 +24,5 @@ int main() {
 
   printf("calculating dot product without avx..\n");
   printf("result = %f\n", slow_dot_product(a,b));
+  return 0;
 }
