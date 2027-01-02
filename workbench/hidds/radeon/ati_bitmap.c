@@ -901,7 +901,6 @@ VOID METHOD(ATIOnBM, Hidd_BitMap, DrawEllipse)
 	WORD    	x = msg->rx, y = 0;     /* ellipse points */
 	HIDDT_Pixel     	    	    src;
 	HIDDT_DrawMode  	    	    mode;
-	HIDDT_Pixel     	    	    writeMask;
 
 	/* intermediate terms to speed up loop */
 	LONG    	t1 = msg->rx * msg->rx, t2 = t1 << 1, t3 = t2 << 1;
@@ -917,10 +916,8 @@ VOID METHOD(ATIOnBM, Hidd_BitMap, DrawEllipse)
 
 	LOCK_BITMAP
 
-	UBYTE *ptr = (UBYTE*)((IPTR)bm->framebuffer);
     if (bm->fbgfx)
     {
-        ptr += (IPTR)sd->Card.FrameBuffer;
         if (sd->Card.Busy)
         {
             LOCK_HW
