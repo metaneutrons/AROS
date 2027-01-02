@@ -127,18 +127,6 @@ struct BtPopupMsg
     ULONG               bpm_Passkey;
 };
 
-struct BtWStringMap
-{
-    WORD   bsm_ID;
-    STRPTR bsm_String;
-};
-
-struct BtUWStringMap
-{
-    UWORD  bsm_ID;
-    STRPTR bsm_String;
-};
-
 struct BtULStringMap
 {
     ULONG  bsm_ID;
