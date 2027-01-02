@@ -430,7 +430,7 @@ BOOL st_HookDamage(struct SurfaceTrack *st, struct HIDD_SurfaceHookMsg *msg)
 
 /*****************************************************************************/
 
-AROS_UFH3(static void, st_CloseNotifyHook,
+AROS_UFH3(static IPTR, st_CloseNotifyHook,
     AROS_UFHA(struct Hook *, hook, A0),
     AROS_UFHA(APTR, object, A2),
     AROS_UFHA(struct ScreenNotifyMessage *, msg, A1))
@@ -458,6 +458,7 @@ AROS_UFH3(static void, st_CloseNotifyHook,
     if (msg && msg->snm_Class == SNOTIFY_BEFORE_CLOSEWINDOW && notify->Func)
         notify->Func((struct Window *)msg->snm_Object, notify->UserData);
 
+    return 0;
     AROS_USERFUNC_EXIT
 }
 
