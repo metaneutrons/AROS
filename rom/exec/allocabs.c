@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2015, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Allocate memory at address
 */
@@ -76,6 +76,9 @@
     /* Make room for mungwall if needed */
     if (PrivExecBase(SysBase)->IntFlags & EXECF_MungWall)
     {
+        if (byteSize > ~(IPTR)0 - MUNGWALL_TOTAL_SIZE)
+            return NULL;
+
         location -= MUNGWALL_BLOCK_SHIFT;
         byteSize += MUNGWALL_TOTAL_SIZE;
     }
