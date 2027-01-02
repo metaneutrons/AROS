@@ -31,9 +31,7 @@ static char sccsid[] = "@(#)linkaddr.c	5.2 (Berkeley) 2/24/91";
 #define LETTER	(4*3)
 
 void
-link_addr(addr, sdl)
-	register const char *addr;
-	register struct sockaddr_dl *sdl;
+link_addr(const char *addr, struct sockaddr_dl *sdl)
 {
 	register char *cp = sdl->sdl_data;
 	char *cplim = sdl->sdl_len + (char *)sdl;
@@ -82,7 +80,7 @@ link_addr(addr, sdl)
 	} while (cp < cplim); 
 	sdl->sdl_alen = cp - LLADDR(sdl);
 	new = cp - (char *)sdl;
-	if (new > sizeof(*sdl))
+	if ((size_t)new > sizeof(*sdl))
 		sdl->sdl_len = new;
 	return;
 }

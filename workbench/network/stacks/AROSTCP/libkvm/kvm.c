@@ -22,7 +22,7 @@ ULONG __kvm_errno = 0;
 
 kvm_t *kvm_openfiles(const char *execfile, const char *corefile, const char *swapfile, int flags, char *errstr)
 {
-    STRPTR StackVer = "";
+    STRPTR StackVer = (STRPTR)"";
 
     /* We have only one core and kernel (currently running) */
     if (execfile || corefile) {
@@ -30,7 +30,7 @@ kvm_t *kvm_openfiles(const char *execfile, const char *corefile, const char *swa
 		return NULL;
     }
     SocketBaseTags(SBTM_GETREF(SBTC_RELEASESTRPTR), (IPTR)&StackVer, TAG_DONE);
-    if (strcmp(StackVer, STACK_RELEASE)) {
+    if (strcmp((const char *)StackVer, STACK_RELEASE)) {
 		strcpy (errstr, "Wrong bsdsocket.library version");
 		return NULL;
     }
@@ -47,7 +47,7 @@ int kvm_nlist (kvm_t *kd, struct nlist *nl)
     int inval = 0;
 
     for (; nl->n_name && nl->n_name[0]; nl++) {
-		nl->n_value = (unsigned long)FindKernelVar (nl->n_name);
+		nl->n_value = (unsigned long)FindKernelVar ((STRPTR)nl->n_name);
 		if (nl->n_value)
 			nl->n_type = N_TEXT;
 		else {

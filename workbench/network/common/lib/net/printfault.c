@@ -51,14 +51,14 @@ PrintNetFault(LONG code, const UBYTE *banner)
 {
   struct Process *p = (struct Process *)FindTask(NULL);
   BPTR Stderr = p->pr_CES ? p->pr_CES : p->pr_COS;
-  const UBYTE *err = strerror(errno);
+  const UBYTE *err = (CONST_STRPTR)strerror(errno);
 
   if (banner != NULL) {
     FPuts(Stderr, (STRPTR)banner);
-    FPuts(Stderr, ": ");
+    FPuts(Stderr, (CONST_STRPTR)": ");
   }
   FPuts(Stderr, (STRPTR)err);
-  FPuts(Stderr, "\n");
+  FPuts(Stderr, (CONST_STRPTR)"\n");
   Flush(Stderr);
 }
 

@@ -293,7 +293,7 @@ char *mktemp(char * template)
 
     if (*++cp != 0) {
         *cp = 'A';
-        while (lock = Lock(template, ACCESS_READ))
+        while (lock = Lock((CONST_STRPTR)template, ACCESS_READ))
         {
 	    UnLock(lock);
             if (*cp == 'Z') {
@@ -303,7 +303,7 @@ char *mktemp(char * template)
             ++*cp;
         }
     } else {
-        if (lock = Lock(template, ACCESS_READ)) {
+        if (lock = Lock((CONST_STRPTR)template, ACCESS_READ)) {
 	    UnLock(lock);
             *template = 0;
 	}
@@ -335,7 +335,7 @@ static int INTERRUPT childprocess(void)
     if(DOSBase)
     {
         /* Now run the command.  stdin and stdout are already set up */
-        i = SystemTags(startupmsg->cmd,
+        i = SystemTags((CONST_STRPTR)startupmsg->cmd,
                SYS_UserShell, 1,
                TAG_DONE);
     } /* if */

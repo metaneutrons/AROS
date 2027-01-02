@@ -27,19 +27,19 @@ LONG STDARGS CONSTRUCTOR _STI_200_openMiami(void)
 {
   struct Library *IntuitionBase;
 
-  MiamiBase = OpenLibrary("miami.library", 0);
+  MiamiBase = OpenLibrary((CONST_STRPTR)"miami.library", 0);
   if (MiamiBase)
     return 0;
 
-  IntuitionBase = OpenLibrary("intuition.library", 36);
+  IntuitionBase = OpenLibrary((CONST_STRPTR)"intuition.library", 36);
   if (IntuitionBase) {
     struct EasyStruct libraryES;
 
     libraryES.es_StructSize = sizeof(libraryES);
     libraryES.es_Flags = 0;
     libraryES.es_Title = _ProgramName;
-    libraryES.es_TextFormat = "Unable to open miami.library";
-    libraryES.es_GadgetFormat = "Exit %s";
+    libraryES.es_TextFormat = (CONST_STRPTR)"Unable to open miami.library";
+    libraryES.es_GadgetFormat = (CONST_STRPTR)"Exit %s";
 
     EasyRequestArgs(NULL, &libraryES, NULL, (APTR)&_ProgramName);
 
