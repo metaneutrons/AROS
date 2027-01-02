@@ -743,7 +743,7 @@ static void writeresident(FILE *out, struct config *cfg)
         if (cfg->options & OPTION_RESAUTOINIT)
         {
             fprintf(out,
-                    "    (APTR)&GM_UNIQUENAME(InitTable)\n"
+                    "    .rt_Init = (APTR)&GM_UNIQUENAME(InitTable)\n"
                     "};\n"
                     "\n"
                     "__section(\".text.romtag\") static struct InitTable const GM_UNIQUENAME(InitTable) =\n"
@@ -756,7 +756,7 @@ static void writeresident(FILE *out, struct config *cfg)
             );
         }
         else
-            fprintf(out, "    (APTR)GM_UNIQUENAME(InitLib)\n};\n");
+            fprintf(out, "    .rt_Init = (APTR)GM_UNIQUENAME(InitLib)\n};\n");
     }
 
     fprintf(out,
@@ -1275,7 +1275,7 @@ static void writeinitlib(FILE *out, struct config *cfg)
 
     if ((cfg->options & OPTION_PERTASKBASE) || (cfg->options & OPTION_DUPBASE))
         fprintf(out,
-            "    TaskResBase = OpenResource(\"task.resource\");\n"
+            "    TaskResBase = OpenResource((CONST_STRPTR)\"task.resource\");\n"
             "    if (!TaskResBase)\n"
             "        return NULL;\n"
             "\n"
