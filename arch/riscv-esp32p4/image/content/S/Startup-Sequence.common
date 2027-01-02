@@ -13,6 +13,21 @@ If EXISTS SYS:System/Network/AROSTCP/C/AROSTCP
     Run >NIL: SYS:System/Network/AROSTCP/C/AROSTCP
 EndIf
 
+; The WLAN: WirelessManager joins the networks in ENV:Sys/Wireless.prefs,
+; on the device the network preferences name, as AROSTCP's Package-Startup
+; does it
+If EXISTS C:WirelessManager
+    If "${AROSTCP/WirelessAutoRun}" EQ "True"
+        Run >NIL: QUIET C:WirelessManager ${AROSTCP/WirelessDevice} NOGUI
+    EndIf
+EndIf
+
+; Bluetooth keyboards and mice.  In the background: opening the controller
+; waits until the ESP32-C6 is up
+If EXISTS S:Bluetooth-Startup
+    Run >NIL: QUIET Execute S:Bluetooth-Startup
+EndIf
+
 ; The desktop, if the volume carries it
 If EXISTS SYS:System/Wanderer/Wanderer
     Assign LIBS: SYS:Classes ADD

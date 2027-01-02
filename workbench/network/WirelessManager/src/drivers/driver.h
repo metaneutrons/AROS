@@ -494,6 +494,8 @@ struct wpa_driver_capa {
 /* Driver takes care of RSN 4-way handshake internally; PMK is configured with
  * struct wpa_driver_ops::set_key using alg = WPA_ALG_PMK */
 #define WPA_DRIVER_FLAGS_4WAY_HANDSHAKE 0x00000008
+/* Station PSK only. Does not imply offload of 802.1X keys. */
+#define WPA_DRIVER_FLAGS_PSK_OFFLOAD_STA 0x00000200
 #define WPA_DRIVER_FLAGS_WIRED		0x00000010
 /* Driver provides separate commands for authentication and association (SME in
  * wpa_supplicant). */
@@ -502,6 +504,9 @@ struct wpa_driver_capa {
 #define WPA_DRIVER_FLAGS_AP		0x00000040
 /* Driver needs static WEP key setup after association has been completed */
 #define WPA_DRIVER_FLAGS_SET_KEYS_AFTER_ASSOC_DONE	0x00000080
+/* Driver runs SAE and the following 4-way handshake in firmware and takes
+ * the SAE password in wpa_driver_associate_params::passphrase. */
+#define WPA_DRIVER_FLAGS_SAE_OFFLOAD_STA	0x00000100
 	unsigned int flags;
 
 	int max_scan_ssids;

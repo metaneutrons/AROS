@@ -32,6 +32,15 @@ P4_BOARD_SETUP := jc1060p470c
 # wires it up.
 P4_BOARD_TOUCH_MODULE := gt911
 
+# The V2 routes all four C6 data lines and runs 40 MHz after SDIO
+# negotiation. Storage and radio must agree on the shared source divider.
+ifeq ($(P4_BOARD)-$(P4_WIFI),jc1060p470c-v2-1)
+ifeq ($(filter 0,$(P4_WIFI_HOSTED_OWNER) $(P4_WIFI_HOSTED_INIT) $(P4_WIFI_SDIO_SETUP)),)
+P4_WIFI_SDIO_HIGH_SPEED_TEST ?= 1
+P4_WIFI_SDIO_4BIT_TEST ?= 1
+endif
+endif
+
 # Where the system volume comes from: the self-contained recovery image in
 # flash, or the desktop image on the SD card (image/mmakefile.src).
 P4_SYSTEM_VOLUME ?= flash
@@ -48,6 +57,10 @@ endif
 endif
 # The recovery volume, which flashdisk.device serves (board/flash_layout.h).
 P4_BOARD_FLASHDISK_SIZE_BYTES := 0x5c0000
+
+# The package file name follows the radio option, so that a tree built
+# with and without P4_WIFI cannot mix the two.
+P4_BSP_SUFFIX := $(if $(filter 1,$(P4_WIFI)),-wifi)
 
 # Physical flash capacity, for esptool and the flash layout checks.
 P4_BOARD_FLASH_MIB ?= 16
