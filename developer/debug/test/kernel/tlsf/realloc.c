@@ -259,6 +259,40 @@ static void test_allocabs_repeat(void)
     tlsf_destroy(mhe);
 }
 
+/* Take an aligned block out of used memory, behind "lead" bytes in use. */
+static void test_malloc_aligned(IPTR lead, IPTR size, IPTR align, BOOL last)
+{
+    _Alignas(256) UBYTE region[REGION_SIZE] = {0};
+    struct MemHeaderExt *mhe = (void *)region;
+    krnCreateTLSFMemHeader(NULL, 0, region, sizeof(region), MEMF_ANY);
+    IPTR initial = tlsf_avail(mhe, 0);
+    APTR first = tlsf_malloc(mhe, lead, NULL);
+    /* The hole ends at a block in use, or the pool is free behind it */
+    UBYTE *hole = tlsf_malloc(mhe, size + align + 64, NULL);
+    APTR guard = last ? NULL : tlsf_malloc(mhe, 256, NULL);
+    assert(first && hole && (last || guard));
+    memset(hole, 0xff, size + align + 64);
+    tlsf_freevec(mhe, hole);
+
+    IPTR before = tlsf_avail(mhe, 0);
+    UBYTE *mem = tlsf_malloc_aligned(mhe, size, align, NULL);
+    assert(mem && ((IPTR)mem & (align - 1)) == 0);
+    assert(GET_SIZE(MEM_TO_BHDR(mem)) >= size);
+    expect_free(mhe, before - GET_SIZE(MEM_TO_BHDR(mem)));
+    check_blocks(mhe);
+    memset(mem, 0xa5, size);
+    check_blocks(mhe);
+
+    tlsf_freevec(mhe, mem);
+    check_blocks(mhe);
+    expect_free(mhe, before);
+    tlsf_freevec(mhe, first);
+    tlsf_freevec(mhe, guard);
+    check_blocks(mhe);
+    expect_free(mhe, initial);
+    tlsf_destroy(mhe);
+}
+
 int main(void)
 {
     const IPTR header = ROUNDUP(sizeof(hdr_t));
@@ -287,6 +321,12 @@ int main(void)
 
     test_allocabs_repeat();
 
-    puts("TLSF realloc accounting and AllocAbs passed");
+    for (int last = 0; last <= 1; ++last)
+        for (IPTR align = SIZE_ALIGN; align <= 256; align *= 2)
+            for (IPTR lead = SIZE_ALIGN; lead <= 256; lead += SIZE_ALIGN)
+                for (IPTR size = 1; size <= 512; size += 7)
+                    test_malloc_aligned(lead, size, align, last);
+
+    puts("TLSF realloc accounting, AllocAbs and aligned allocation passed");
     return 0;
 }
