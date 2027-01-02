@@ -31,9 +31,7 @@
  * SUCH DAMAGE.
  */
 
-#ifndef lint
-static char sccsid[] = "@(#)mbuf.c	8.1 (Berkeley) 6/6/93";
-#endif /* not lint */
+/* @(#)mbuf.c	8.1 (Berkeley) 6/6/93 */
 
 #if defined(__AROS__)
 #include <err.h>
@@ -85,8 +83,7 @@ bool seen[MTCOUNT];		/* "have we seen this type yet?" */
  * Print mbuf statistics.
  */
 void
-mbpr(mbaddr)
-	u_long mbaddr;
+mbpr(u_long mbaddr)
 {
 	register int totmem, totfree, totmbufs;
 	register int i;
