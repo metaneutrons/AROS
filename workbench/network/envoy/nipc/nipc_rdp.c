@@ -39,7 +39,6 @@ static UWORD LocMaxForBps(ULONG bps)
 
 static void SetState(struct RdpConn *conn, UWORD state)
 {
-    struct NIPCBase *NIPCBase = conn->Base;
 
     if (conn->State == state)
         return;
@@ -397,7 +396,6 @@ static void DecideAck(struct RdpConn *conn)
 /* Data path in OPEN (§5.3): order, deliver, acknowledge */
 static void ProcessData(struct RdpConn *conn, ULONG seq, const UBYTE *data, ULONG len)
 {
-    struct NIPCBase *NIPCBase = conn->Base;
     ULONG expect = conn->RcvDlv + 1;
     struct RdpSeg *q, *next;
 
@@ -473,7 +471,6 @@ static void Handshake(struct RdpConn *conn, const UBYTE *seg, ULONG dstip)
 
 static void StateMachine(struct RdpConn *conn, ULONG srcip, ULONG dstip, UBYTE *seg, ULONG len)
 {
-    struct NIPCBase *NIPCBase = conn->Base;
     UBYTE flags = seg[0] & 0xF8;
     ULONG hlen = seg[1] * 2;
     ULONG seq = nipc_get32(seg + 8), ack = nipc_get32(seg + 12);
