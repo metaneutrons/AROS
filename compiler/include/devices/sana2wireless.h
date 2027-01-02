@@ -75,7 +75,7 @@
  * The flags follow the extended features of Linux nl80211; further ones
  * may follow the same way, for example for the 802.1X handshake, for AP
  * mode or for SAE that the host runs through the device. For a device
- * that has one of them, S2EVENT_CONNECT means that the port is authorized
+ * that offloads the selected handshake, S2EVENT_CONNECT means that the port is authorized
  * and open for data, as NL80211_CMD_PORT_AUTHORIZED does, and the device
  * may refuse S2_SETOPTIONS when the key material it needs is missing. */
 
@@ -89,6 +89,13 @@
  * key management suite, it takes the SAE password as S2INFO_Passphrase
  * with S2_SETOPTIONS, as nl80211 passes NL80211_ATTR_SAE_PASSWORD. */
 #define S2WCAPF_SAE_OFFLOAD_STA (1 << 1)
+
+/* On successful S2_ONEVENT completion with S2EVENT_DISCONNECT, the
+ * device returns a reason in ios2_PacketType (host order, 1..65535),
+ * or zero when unknown. Codes can include device-specific reasons.
+ * The event mask remains in ios2_WireError. Ignore the reason unless
+ * this capability was advertised. */
+#define S2WCAPF_DISCONNECT_REASON (1 << 2)
 
 /* Network topologies */
 
