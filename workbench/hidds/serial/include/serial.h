@@ -2,7 +2,7 @@
 #define HIDD_SERIAL_H
 
 /*
-    Copyright © 1995-2001, The AROS Development Team. All rights reserved.
+    Copyright © 1995-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     Desc: Definitions for the Serial HIDD system.
@@ -170,8 +170,22 @@ struct pHidd_SerialUnit_GetStatus
 
 #define PARITY_1	0x01
 #define PARITY_0	0x02
-#define PARITY_EVEN	0x03
-#define PARITY_ODD	0x04
+
+#define HIDD_PARITY_EVEN 0x03
+#ifdef __AROS_ALIAS_PARITY_EVEN
+# undef PARITY_EVEN
+#else
+# define __AROS_ALIAS_PARITY_EVEN
+# define PARITY_EVEN HIDD_PARITY_EVEN
+#endif
+
+#define HIDD_PARITY_ODD 0x04
+#ifdef __AROS_ALIAS_PARITY_ODD
+# undef PARITY_ODD
+#else
+# define __AROS_ALIAS_PARITY_ODD
+# define PARITY_ODD HIDD_PARITY_ODD
+#endif
 
 
 /* for range values - for example on baudrates */
