@@ -541,17 +541,6 @@ dns_server_same(const struct NameserventNode *a, const struct NameserventNode *b
     return a->nsn_Ent.ns_addr.s_addr == b->nsn_Ent.ns_addr.s_addr;
 }
 
-/* A server as text for ObtainDomainNameServerList(); buf of 46 at least. */
-static void
-dns_server_text(const struct NameserventNode *nsn, char *buf, int size,
-                struct SocketBase *libPtr)
-{
-    if(nsn->nsn_Family != AF_INET6)
-        fmt_ipaddr(buf, nsn->nsn_Ent.ns_addr);
-    else if(__inet_ntop(AF_INET6, &nsn->nsn_Addr6, buf, size, libPtr) == NULL)
-        buf[0] = '\0';
-}
-
 LONG
 rsadm_AddDomainNameServer(STRPTR address, struct SocketBase *libPtr)
 {
