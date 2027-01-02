@@ -62,6 +62,11 @@
 /* AROS-specific methods */
 #define MM_SetDefaultGammaTables 0x1401 /* Set default gamma correction table */
 
+/* The pointer moves in the pixels of the display, which a screen need not
+   share: it may be scaled, or have a low resolution mode. */
+#define MM_GetDisplayBounds	 0x2408 /* Get the area the pointer moves in	 */
+#define MM_ScreenToDisplayCoords 0x240A /* Convert screen to pointer coordinates */
+
 struct msGetRootBitMap
 {
     STACKED ULONG  MethodID;
@@ -105,5 +110,25 @@ struct msGetPointerBounds
 };
 
 #define msSetDefaultGammaTables msGetDefaultGammaTables
+
+struct Rectangle;
+struct Screen;
+
+struct msGetDisplayBounds
+{
+    STACKED ULONG             MethodID;
+    STACKED struct Rectangle *Bounds;
+};
+
+/* The coordinates count from the display's origin, not from the screen's. */
+struct msScreenToDisplayCoords
+{
+    STACKED ULONG          MethodID;
+    STACKED struct Screen *Screen;
+    STACKED UWORD          ScrX;
+    STACKED UWORD          ScrY;
+    STACKED UWORD         *DispX;
+    STACKED UWORD         *DispY;
+};
 
 #endif
