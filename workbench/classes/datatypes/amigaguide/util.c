@@ -24,50 +24,50 @@ DTIO_DOS64_SUPPORT()
 
 static const struct AmigaGuideCmd globalcmds[] =
 {
-   {"$ver:",     CMD_VERSION},
-   {"(c)",       CMD_COPYRIGHT},
-   {"amigaguide",CMD_DATABASE},
-   {"author",    CMD_AUTHOR},
-   {"database",  CMD_DATABASE},
-   {"dnode",     CMD_DNODE},
-   {"font",      CMD_FONT},
-   {"height",    CMD_HEIGHT},
-   {"help",      CMD_HELP},
-   {"index",     CMD_INDEX},
-   {"macro",     CMD_MACRO},
-   {"master",    CMD_MASTER},
-   {"node",      CMD_NODE},
-   {"onclose",   CMD_ONCLOSE},
-   {"onopen",    CMD_ONOPEN},
-   {"rem",       CMD_REMARK},
-   {"remark",    CMD_REMARK},
-   {"smartwrap", CMD_SMARTWRAP},
-   {"tab",       CMD_TAB},
-   {"toc",       CMD_TOC},
-   {"width",     CMD_WIDTH},
-   {"wordwrap",  CMD_WORDWRAP},
-   {"worddelim", CMD_WORDDELIM},
+   {AROS_CONST_STRPTR("$ver:"),     CMD_VERSION},
+   {AROS_CONST_STRPTR("(c)"),       CMD_COPYRIGHT},
+   {AROS_CONST_STRPTR("amigaguide"),CMD_DATABASE},
+   {AROS_CONST_STRPTR("author"),    CMD_AUTHOR},
+   {AROS_CONST_STRPTR("database"),  CMD_DATABASE},
+   {AROS_CONST_STRPTR("dnode"),     CMD_DNODE},
+   {AROS_CONST_STRPTR("font"),      CMD_FONT},
+   {AROS_CONST_STRPTR("height"),    CMD_HEIGHT},
+   {AROS_CONST_STRPTR("help"),      CMD_HELP},
+   {AROS_CONST_STRPTR("index"),     CMD_INDEX},
+   {AROS_CONST_STRPTR("macro"),     CMD_MACRO},
+   {AROS_CONST_STRPTR("master"),    CMD_MASTER},
+   {AROS_CONST_STRPTR("node"),      CMD_NODE},
+   {AROS_CONST_STRPTR("onclose"),   CMD_ONCLOSE},
+   {AROS_CONST_STRPTR("onopen"),    CMD_ONOPEN},
+   {AROS_CONST_STRPTR("rem"),       CMD_REMARK},
+   {AROS_CONST_STRPTR("remark"),    CMD_REMARK},
+   {AROS_CONST_STRPTR("smartwrap"), CMD_SMARTWRAP},
+   {AROS_CONST_STRPTR("tab"),       CMD_TAB},
+   {AROS_CONST_STRPTR("toc"),       CMD_TOC},
+   {AROS_CONST_STRPTR("width"),     CMD_WIDTH},
+   {AROS_CONST_STRPTR("wordwrap"),  CMD_WORDWRAP},
+   {AROS_CONST_STRPTR("worddelim"), CMD_WORDDELIM},
    {NULL,~0}
 };
 
 
 static const struct AmigaGuideCmd nodecmds[] =
 {
-   {"endnode",   CMD_ENDNODE},
-   {"font",      CMD_FONT},
-   {"help",      CMD_HELP},
-   {"index",     CMD_INDEX},
-   {"keywords",  CMD_KEYWORDS},
-   {"onclose",   CMD_ONCLOSE},
-   {"onopen",    CMD_ONOPEN},
-   {"next",      CMD_NEXT},
-   {"node",      CMD_NODE},
-   {"prev",      CMD_PREV},
-   {"smartwrap", CMD_SMARTWRAP},
-   {"tab",       CMD_TAB},
-   {"title",     CMD_TITLE},
-   {"toc",       CMD_TOC},
-   {"wordwrap",  CMD_WORDWRAP},
+   {AROS_CONST_STRPTR("endnode"),   CMD_ENDNODE},
+   {AROS_CONST_STRPTR("font"),      CMD_FONT},
+   {AROS_CONST_STRPTR("help"),      CMD_HELP},
+   {AROS_CONST_STRPTR("index"),     CMD_INDEX},
+   {AROS_CONST_STRPTR("keywords"),  CMD_KEYWORDS},
+   {AROS_CONST_STRPTR("onclose"),   CMD_ONCLOSE},
+   {AROS_CONST_STRPTR("onopen"),    CMD_ONOPEN},
+   {AROS_CONST_STRPTR("next"),      CMD_NEXT},
+   {AROS_CONST_STRPTR("node"),      CMD_NODE},
+   {AROS_CONST_STRPTR("prev"),      CMD_PREV},
+   {AROS_CONST_STRPTR("smartwrap"), CMD_SMARTWRAP},
+   {AROS_CONST_STRPTR("tab"),       CMD_TAB},
+   {AROS_CONST_STRPTR("title"),     CMD_TITLE},
+   {AROS_CONST_STRPTR("toc"),       CMD_TOC},
+   {AROS_CONST_STRPTR("wordwrap"),  CMD_WORDWRAP},
    {NULL,-1}
 };
 
@@ -82,7 +82,7 @@ LONG GetCommand(struct ClassBase *cb,
 
    while(cmdptr->agc_Id != -1)
    {
-      int cmdlen = strlen(cmdptr->agc_Name);
+      int cmdlen = strlen(AROS_CSTR(cmdptr->agc_Name));
       if(!Strnicmp(cmdptr->agc_Name, cmd, cmdlen) &&
          (cmd[cmdlen] == ' ' || cmd[cmdlen] == '\t' ||
           cmd[cmdlen] == '\n' || cmd[cmdlen] == '\0'))
@@ -174,11 +174,11 @@ void FreeAGVec(Class *cl, Object *obj, APTR mem)
 
 /* ----------------------- string support functions ----------------------- */
 
-STRPTR CopyAGString(Class *cl, Object *obj, STRPTR args)
+STRPTR CopyAGString(Class *cl, Object *obj, CONST_STRPTR args)
 {
    STRPTR str;
-   STRPTR ptr = args;
-   STRPTR help = ptr;
+   CONST_STRPTR ptr = args;
+   CONST_STRPTR help = ptr;
 
    if(*ptr == '"')
       help = ++ptr;
@@ -187,21 +187,21 @@ STRPTR CopyAGString(Class *cl, Object *obj, STRPTR args)
       ptr++;
 
    if((str = AllocAGVec(cl, obj, ptr-help+1)) != NULL)
-      strncpy(str, help, ptr-help);
+      strncpy(AROS_CHAR_BUFFER(str), AROS_CSTR(help), ptr-help);
 
    return str;
 }
 
-STRPTR CopyString(Class *cl, Object *obj, STRPTR args)
+STRPTR CopyString(Class *cl, Object *obj, CONST_STRPTR args)
 {
    STRPTR str;
-   STRPTR ptr = args;
+   CONST_STRPTR ptr = args;
 
    while(*ptr != '\n' && *ptr != '\0')
       ptr++;
 
    if((str = AllocAGVec(cl, obj, ptr-args+1)) != NULL)
-      strncpy(str, args, ptr-args);
+      strncpy(AROS_CHAR_BUFFER(str), AROS_CSTR(args), ptr-args);
 
    return str;
 }
@@ -323,7 +323,7 @@ struct AmigaGuideNode *GetAGNode(Class *cl, Object *obj,
       {
          STRPTR ptr = agn->agn_Keywords;
          STRPTR keyword;
-         LONG len = strlen(name);
+         LONG len = strlen(AROS_CSTR(name));
          do
          {
             ptr = eatws(ptr);
@@ -437,7 +437,7 @@ struct AmigaGuideObject *AllocAGObjectNode(Class *cl, Object *obj,
       } else
       {
 	 DTIO_Seek64(agf->agf_Handle, OFFSET_BEGINNING, agnode->agn_Pos);
-	 if(Read(agf->agf_Handle, agobj->ago_Buffer, agnode->agn_Length) != agnode->agn_Length)
+	 if((UQUAD)Read(agf->agf_Handle, agobj->ago_Buffer, agnode->agn_Length) != agnode->agn_Length)
 	 {
 	    FreeAGMem(cl, obj, agobj->ago_Buffer, agobj->ago_BufferLen);
 	    FreeAGMem(cl, obj, agobj, sizeof(struct AmigaGuideObject));
@@ -522,7 +522,7 @@ BOOL ParseFontLine(Class *cl, Object *obj, STRPTR args,
 
    /* Preserve the original >5-character rule for adding .font. */
    suffixLength = (nameLength > 5 &&
-                   strncmp(args + nameLength - 5, ".font", 5)) ? 5 : 0;
+                   strncmp(AROS_CSTR(args + nameLength - 5), ".font", 5)) ? 5 : 0;
    if(nameCapacity <= suffixLength ||
       nameLength > nameCapacity - suffixLength - 1)
       return FALSE;
@@ -751,16 +751,21 @@ static APTR mysprintf_hook(APTR s, UBYTE chr)
    }
    return buf;
 }
-LONG mysprintf(struct ClassBase *cb, STRPTR buf, LONG len, STRPTR format,...)
+/* VNewRawDoFmt stores a putch callback in its legacy VOID_FUNC slot. */
+static inline VOID_FUNC mysprintf_code(APTR (*putch)(APTR, UBYTE))
+{
+   return (void (*)(void))putch;
+}
+LONG mysprintf(struct ClassBase *cb, STRPTR buf, LONG len, const char *format,...)
 {
    va_list ap;
    va_start(ap, format);
    memset(buf, 0, len);
    buf[len-1] = 127;
-   VNewRawDoFmt(format, (VOID_FUNC)mysprintf_hook, buf, ap);
+   VNewRawDoFmt(AROS_CONST_STRPTR(format), mysprintf_code(mysprintf_hook), buf, ap);
    buf[len-1] = 0;
    va_end(ap);
-   return strlen(buf);
+   return strlen(AROS_CSTR(buf));
 }
 
 #else
@@ -776,7 +781,7 @@ static void mysprintf_hook((REG(d0, UBYTE chr), REG(a3, struct spf *spf)))
    *(spf->buf++) = chr;
 }
 
-LONG mysprintf(struct ClassBase *cb, STRPTR buf, LONG len, STRPTR format,...)
+LONG mysprintf(struct ClassBase *cb, STRPTR buf, LONG len, const char *format,...)
 {
    struct spf data;
    va_list ap;
@@ -786,14 +791,17 @@ LONG mysprintf(struct ClassBase *cb, STRPTR buf, LONG len, STRPTR format,...)
 
    va_start(ap, format);
 
-   RawDoFmt(format,ap,(void (*)()) mysprintf_hook, &data);
+   RawDoFmt(AROS_CONST_STRPTR(format),ap,(void (*)()) mysprintf_hook, &data);
 
    va_end(ap);
 
-   return strlen(buf);
+   return strlen(AROS_CSTR(buf));
 }
 #endif
 
+
+/* CreateRexxMsg() takes a non-const extension */
+static UBYTE rexxext[] = "rexx";
 
 ULONG SendRexxCommand(Class *cl, Object *obj, STRPTR command, ULONG mode)
 {
@@ -824,14 +832,14 @@ ULONG SendRexxCommand(Class *cl, Object *obj, STRPTR command, ULONG mode)
 	 DB(("replyport : %lx\n",rxport));
 
 	 if(RexxSysBase != NULL)
-	    if((rxmsg = CreateRexxMsg(rxport, "rexx" ,rxport->mp_Node.ln_Name)) != NULL)
+	    if((rxmsg = CreateRexxMsg(rxport, rexxext, AROS_STRPTR_BUFFER(rxport->mp_Node.ln_Name))) != NULL)
 	    {
 	       if(mode == AGRX_RX)
 		  rxmsg->rm_Action = RXCOMM | RXFF_RESULT;
 	       else
 		  rxmsg->rm_Action = RXCOMM | RXFF_STRING;
 
-	       if((rxmsg->rm_Args[0] = (IPTR)CreateArgstring(command, strlen(command))))
+	       if((rxmsg->rm_Args[0] = (IPTR)CreateArgstring(command, strlen(AROS_CSTR(command)))))
 	       {
 		  if(FindTask(NULL)->tc_Node.ln_Type == NT_PROCESS && mode == AGRX_RX)
 		     rxmsg->rm_Stdout = Open("CON:////AmigaGuide ARexx/AUTO/WAIT/CLOSE", MODE_NEWFILE);
@@ -890,6 +898,7 @@ BOOL GetFontDimension(Class *cl, Object *obj, STRPTR font, WORD *x, WORD *y)
 {
    struct TextFont *tf;
    UBYTE fontname[128];
+   static UBYTE topazname[] = "topaz";
    struct TextAttr ta;
    if(font == NULL)
    {
@@ -911,7 +920,7 @@ BOOL GetFontDimension(Class *cl, Object *obj, STRPTR font, WORD *x, WORD *y)
       }
    }
 
-   ta.ta_Name = "topaz";
+   ta.ta_Name = topazname;
    ta.ta_YSize = 8;
    ta.ta_Style = FS_NORMAL;
    ta.ta_Flags = 0;

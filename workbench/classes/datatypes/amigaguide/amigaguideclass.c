@@ -34,26 +34,44 @@ static void ActivateAGObject(Class *cl, Object *obj, struct GadgetInfo *ginfo,
 
 static const struct NavigatorButton navbuttons[] =
 {
-   {"Contents", STM_CONTENTS, NBF_DISABLED},
-   {"Index",    STM_INDEX, NBF_DISABLED},
-   {"Help",     STM_HELP, 0},
-   {"Retrace",  STM_RETRACE, NBF_DISABLED},
-   {"< Browse", STM_BROWSE_PREV, NBF_DISABLED},
-   {"> Browse", STM_BROWSE_NEXT, NBF_DISABLED},
+   {AROS_CONST_STRPTR("Contents"), STM_CONTENTS, NBF_DISABLED},
+   {AROS_CONST_STRPTR("Index"),    STM_INDEX, NBF_DISABLED},
+   {AROS_CONST_STRPTR("Help"),     STM_HELP, 0},
+   {AROS_CONST_STRPTR("Retrace"),  STM_RETRACE, NBF_DISABLED},
+   {AROS_CONST_STRPTR("< Browse"), STM_BROWSE_PREV, NBF_DISABLED},
+   {AROS_CONST_STRPTR("> Browse"), STM_BROWSE_NEXT, NBF_DISABLED},
    {NULL, 0, 0}
 };
 
+/* dtm_Label and dtm_Command are STRPTR in the public header, so the
+   strings need UBYTE storage. They are only read. */
+static UBYTE tm_contents[]  = "Contents";
+static UBYTE tm_index[]     = "Index";
+static UBYTE tm_help[]      = "Help";
+static UBYTE tm_retrace[]   = "Retrace";
+static UBYTE tm_prevlabel[] = "< Browse";
+static UBYTE tm_nextlabel[] = "> Browse";
+static UBYTE tm_nextfield[] = "Next Field";
+static UBYTE tm_prevfield[] = "Prev Field";
+static UBYTE tm_actfield[]  = "Activate Field";
+static UBYTE tc_contents[]  = "CONTENTS";
+static UBYTE tc_index[]     = "INDEX";
+static UBYTE tc_help[]      = "HELP";
+static UBYTE tc_retrace[]   = "RETRACE";
+static UBYTE tc_prev[]      = "PREVIOUS";
+static UBYTE tc_next[]      = "NEXT";
+
 static const struct DTMethod triggermethods[] =
 {
-   {"Contents", "CONTENTS", STM_CONTENTS},
-   {"Index",    "INDEX",    STM_INDEX},
-   {"Help",     "HELP",     STM_HELP},
-   {"Retrace",  "RETRACE",  STM_RETRACE},
-   {"< Browse", "PREVIOUS", STM_BROWSE_PREV},
-   {"> Browse", "NEXT",     STM_BROWSE_NEXT},
-   {"Next Field", NULL,     STM_NEXT_FIELD},
-   {"Prev Field", NULL,     STM_PREV_FIELD},
-   {"Activate Field", NULL, STM_ACTIVATE_FIELD},
+   {tm_contents,  tc_contents, STM_CONTENTS},
+   {tm_index,     tc_index,    STM_INDEX},
+   {tm_help,      tc_help,     STM_HELP},
+   {tm_retrace,   tc_retrace,  STM_RETRACE},
+   {tm_prevlabel, tc_prev,     STM_BROWSE_PREV},
+   {tm_nextlabel, tc_next,     STM_BROWSE_NEXT},
+   {tm_nextfield, NULL,        STM_NEXT_FIELD},
+   {tm_prevfield, NULL,        STM_PREV_FIELD},
+   {tm_actfield,  NULL,        STM_ACTIVATE_FIELD},
    {NULL, NULL, 0}
 };
 
@@ -196,7 +214,7 @@ IPTR om_new(Class *cl, Object *obj, struct opSet *msg)
 
    InitSemaphore(&data->ag_ASyncLayout);
 
-   data->ag_ARexxPortName = "AMIGAGUIDE";
+   data->ag_ARexxPortName = AROS_CONST_STRPTR("AMIGAGUIDE");
 
    /* lets use this object for the actual one until one node
       could be loaded. Therefore we don't need to check some
@@ -214,7 +232,7 @@ IPTR om_new(Class *cl, Object *obj, struct opSet *msg)
 	 nodename = (STRPTR) tag->ti_Data;
 	 break;
       case DTA_ARexxPortName:
-         data->ag_ARexxPortName = (STRPTR) tag->ti_Data;
+         data->ag_ARexxPortName = (CONST_STRPTR) tag->ti_Data;
          break;
       }
    }
@@ -274,7 +292,7 @@ IPTR om_new(Class *cl, Object *obj, struct opSet *msg)
 
                if(first->ln_Succ != NULL)
                {
-                  STRPTR initial = CopyString(cl, obj, first->ln_Name);
+                  STRPTR initial = CopyString(cl, obj, AROS_CONST_STRPTR(first->ln_Name));
 
                   if(initial != NULL)
                   {
@@ -863,9 +881,9 @@ IPTR dtm_asynclayout(Class *cl, Object *obj, struct gpLayout *msg)
    struct DTSpecialInfo *si = (struct DTSpecialInfo *) CAST_GAD(obj)->SpecialInfo;
    struct DTSpecialInfo *sosi = (struct DTSpecialInfo *) CAST_GAD(data->ag_Actual)->SpecialInfo;
    struct IBox domain;
-   LONG topv,totv = 0,unitv;
-   LONG toph,toth,unith;
-   STRPTR title = "amigaguide.datatype";
+   LONG topv = 0,totv = 0,unitv = 1;
+   LONG toph = 0,toth = 0,unith = 1;
+   CONST_STRPTR title = AROS_CONST_STRPTR("amigaguide.datatype");
 
    IPTR val1, val2, val3, val4, val5, val6; // storage variables for Get...
 
@@ -928,7 +946,7 @@ IPTR dtm_asynclayout(Class *cl, Object *obj, struct gpLayout *msg)
 
       if(GetDTAttrs(data->ag_Actual, DTA_Title, (IPTR) &title, TAG_DONE) == 0)
          if(GetDTAttrs(data->ag_Actual, DTA_Name, (IPTR) &title, TAG_DONE) == 0)
-            title = "unknown";
+            title = AROS_CONST_STRPTR("unknown");
       /* these values must be set explicitly
        * possible error in datatypesclass ?
        */
@@ -1086,7 +1104,8 @@ IPTR dtm_trigger(Class *cl, Object *obj, struct dtTrigger *msg)
    case STM_COMMAND:
       {
          ULONG cmdtype = CMDTYPE_UNKNOWN;
-         STRPTR dest = "";
+         UBYTE nodest[] = "";
+         STRPTR dest = nodest;
          STRPTR destend = NULL;
          LONG line = 0;
          UBYTE chr = '"';
@@ -1183,7 +1202,7 @@ IPTR dtm_trigger(Class *cl, Object *obj, struct dtTrigger *msg)
       {
 	 if(data->ag_ActualObject != NULL && data->ag_ActualObject->ago_AGNode != NULL &&
 	    data->ag_ActualObject->ago_AGNode->agn_Node.ln_Pred->ln_Pred != NULL)
-	    rv = GotoObject(cl, obj, msg->dtt_GInfo, data->ag_ActualObject->ago_AGNode->agn_Node.ln_Pred->ln_Name, 0);
+	    rv = GotoObject(cl, obj, msg->dtt_GInfo, AROS_STRPTR_BUFFER(data->ag_ActualObject->ago_AGNode->agn_Node.ln_Pred->ln_Name), 0);
       }
       break;
    case STM_BROWSE_NEXT:
@@ -1193,7 +1212,7 @@ IPTR dtm_trigger(Class *cl, Object *obj, struct dtTrigger *msg)
       {
 	 if(data->ag_ActualObject != NULL && data->ag_ActualObject->ago_AGNode != NULL &&
 	    data->ag_ActualObject->ago_AGNode->agn_Node.ln_Succ->ln_Succ != NULL)
-	    rv = GotoObject(cl, obj, msg->dtt_GInfo, data->ag_ActualObject->ago_AGNode->agn_Node.ln_Succ->ln_Name, 0);
+	    rv = GotoObject(cl, obj, msg->dtt_GInfo, AROS_STRPTR_BUFFER(data->ag_ActualObject->ago_AGNode->agn_Node.ln_Succ->ln_Name), 0);
       }
       break;
    default:
@@ -1215,7 +1234,7 @@ void UpdateNavigator(Class *cl, Object *obj, struct GadgetInfo *ginfo)
    STRPTR index = NULL;
    STRPTR prev = NULL;
    STRPTR next = NULL;
-   STRPTR help = NULL;
+   CONST_STRPTR help = NULL;
 
    /* Navigator creation is optional. A failed gadget allocation must not
     * prevent a successfully loaded document from becoming active. */
@@ -1233,11 +1252,13 @@ void UpdateNavigator(Class *cl, Object *obj, struct GadgetInfo *ginfo)
    if(help == NULL)
    {
       BOOL nodetype;
-      BPTR lock = GetFileLock(cl, obj, "sys/amigaguide.guide", &nodetype);
+      /* GetFileLock() temporarily patches the path, so it needs writable storage. */
+      UBYTE guidefile[] = "sys/amigaguide.guide";
+      BPTR lock = GetFileLock(cl, obj, guidefile, &nodetype);
       if(lock != BNULL)
       {
          UnLock(lock);
-         help = "sys/amigaguide.guide/MAIN";
+         help = AROS_CONST_STRPTR("sys/amigaguide.guide/MAIN");
          SetAttrs(data->ag_Actual,
                   AGNA_Help, (IPTR) help,
                   TAG_DONE);
@@ -1276,7 +1297,6 @@ void ActivateAGObject(Class *cl, Object *obj, struct GadgetInfo *ginfo,
 {
    INSTDATA;
    struct gpLayout layout;
-   struct IBox *domain;
 
    data->ag_Actual = agobj->ago_Object;
    data->ag_ActualObject = agobj;
@@ -1526,7 +1546,7 @@ IPTR dtm_goto(Class *cl, Object *obj, struct dtGoto *msg)
          agobj = AllocAGObjectNode(cl, obj, data->ag_File, agnode);
          if(agobj != NULL)
          {
-   	    char buf[64];
+   	    UBYTE buf[64];
             LONG i=0;
             do
             {
