@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2027, The AROS Development Team. All rights reserved.
 */
 
 #include <string.h>
@@ -60,6 +60,43 @@ VOID MathTestPrint( const char *format, ...)
 #else
 #define MathTestPrint Printf
 #endif
+
+#define DEF_DPTolerance         0x3e112e0be826d695ULL /* 1e-9 */
+
+union DoubleBits
+{
+    UQUAD bits;
+    double value;
+};
+
+static double DoubleFromBits(UQUAD bits)
+{
+    union DoubleBits rep;
+
+    rep.bits = bits;
+    return rep.value;
+}
+
+/* Returns 1 if res differs from the double with the bits cres by at most DEF_DPTolerance */
+static LONG CheckNear(const char *name, LONG line, double res, UQUAD cres)
+{
+    double diff = IEEEDPAbs(IEEEDPSub(res, DoubleFromBits(cres)));
+
+    if (IEEEDPCmp(diff, DoubleFromBits(DEF_DPTolerance)) > 0)
+    {
+        union DoubleBits rep;
+
+        rep.value = res;
+        MathTestPrint("FAIL: %s in line %ld (got=0x%08lx%08lx expected=0x%08lx%08lx)\n",
+            name, line,
+            (unsigned long)(rep.bits >> 32), (unsigned long)(ULONG)rep.bits,
+            (unsigned long)(cres >> 32), (unsigned long)(ULONG)cres);
+        return 0;
+    }
+
+    MathTestPrint("OK  : %s\n", name);
+    return 1;
+}
 
 int main(int argc, char **argv)
 {
@@ -189,6 +226,11 @@ MathTestPrint("two: %x <-> %x \n",SPTwo,*ptr);
         MathTestPrint ("OK  : " #func "\n"); \
     }
     
+/* For results that are not exactly rounded */
+#define CHECK_DOUBLE1N(func, arg1, cres) \
+    tested++; \
+    passed += CheckNear(#func " " #arg1, __LINE__, func (arg1), cres);
+
 #define CHECK_DOUBLE1B(func, arg1, cres) \
     QArg1 = arg1; \
     double_res = func (*Darg1); \
@@ -381,6 +423,10 @@ MathTestPrint("two: %x <-> %x \n",SPTwo,*ptr);
     CHECK_DOUBLE1A(IEEEDPSqrt, ((double)IEEEDPFlt(9)), DEF_DPThree);
     CHECK_DOUBLE1A(IEEEDPCos,  ((double)IEEEDPFlt(1)), 0x3fe14a280fb5068bULL);
     CHECK_DOUBLE1A(IEEEDPSin,  ((double)IEEEDPFlt(1)), 0x3feaed548f090ceeULL);
+    /* the remainder after removing multiples of pi is above pi/2 */
+    CHECK_DOUBLE1N(IEEEDPSin,  ((double)IEEEDPFlt(2)), 0x3fed18f6ead1b446ULL);
+    CHECK_DOUBLE1N(IEEEDPSin,  ((double)IEEEDPFlt(-2)), 0xbfed18f6ead1b446ULL);
+    CHECK_DOUBLE1N(IEEEDPCos,  ((double)IEEEDPFlt(3)), 0xbfefae04be85e5d2ULL);
     CHECK_DOUBLE1A(IEEEDPAsin, ((double)IEEEDPFlt(1)), 0x3ff921fb54442d18ULL);
     CHECK_DOUBLE1A(IEEEDPAsin, ((double)IEEEDPFlt(-1)), 0xbff921fb54442d18ULL);
 
