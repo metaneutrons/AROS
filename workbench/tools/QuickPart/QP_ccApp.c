@@ -1,10 +1,11 @@
 /*
-    Copyright © 2012-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 2012-2026, The AROS Development Team. All rights reserved.
     $Id$
 */
 
 #define DEBUG 1
 #define INTUITION_NO_INLINE_STDARG
+#include <inttypes.h>
 #include	<aros/debug.h>
 
 #include	<proto/expansion.h>
@@ -434,7 +435,7 @@ static IPTR QPApp__MUIM_QPart_ccApp_DeleteActive
                 newSpaceNode->PCCN_Delete = FALSE;
 
                 D(bug("[QuickPart:App] New Internal Child Node Created for FREESPACE Object @ 0x%p\n", newSpaceNode));
-                D(bug("[QuickPart:App] FREESPACE Weight = %u\n", newSpaceNode->PCCN_Weight));
+                D(bug("[QuickPart:App] FREESPACE Weight = %" PRIuPTR "\n", newSpaceNode->PCCN_Weight));
                 if (DoMethod(PartContObj, MUIM_Group_InitChange))
                 {
                     DoMethod(PartContObj, OM_REMMEMBER, Active_Part);

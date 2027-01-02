@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2004-2017, The AROS Development Team. All rights reserved.
+    Copyright (C) 2004-2026, The AROS Development Team. All rights reserved.
 
     Desc: ATI radeon driver. BIOS part.
 */
@@ -317,7 +317,7 @@ BOOL RADEONGetClockInfoFromBIOS(struct ati_staticdata *sd)
             if (sd->Card.sclk == 0) sd->Card.sclk = 200;
             if (sd->Card.mclk == 0) sd->Card.mclk = 200;
 
-            D(bug("[ATI] ref_freq: %d, min_pll: %ld, max_pll: %ld, xclk: %d, sclk: %f, mclk: %f\n",
+            D(bug("[ATI] ref_freq: %d, min_pll: %u, max_pll: %u, xclk: %d, sclk: %f, mclk: %f\n",
                        pll->reference_freq, pll->min_pll_freq, pll->max_pll_freq, pll->xclk, sd->Card.sclk, sd->Card.mclk));
 
         } else {
