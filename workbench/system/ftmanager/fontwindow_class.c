@@ -3,6 +3,7 @@
 #define NO_INLINE_STDARG
 
 #include <aros/debug.h>
+#include <aros/text.h>
 #include <aros/asmcall.h>
 #include <libraries/mui.h>
 
@@ -21,21 +22,26 @@ struct FontWindowData
 };
 typedef struct FontWindowData FontWindowData;
 
-AROS_UFH3(void, CloseWinFunc,
+AROS_UFH3(IPTR, CloseWinFunc,
         AROS_UFHA(struct Hook *, hook, A0),
-        AROS_UFHA(Object *, app, A2),
-        AROS_UFHA(Object **, winp, A1))
+        AROS_UFHA(APTR, obj, A2),
+        AROS_UFHA(APTR, msg, A1))
 {
     AROS_USERFUNC_INIT
+
+    Object *app = obj;
+    Object **winp = msg;
 
     set(*winp, MUIA_Window_Open, FALSE);
     DoMethod(app, OM_REMMEMBER, *winp);
     MUI_DisposeObject(*winp);
 
+    return 0;
+
     AROS_USERFUNC_EXIT
 }
 
-struct Hook CloseWinHook = {{NULL, NULL}, UFHN(CloseWinFunc) };
+struct Hook CloseWinHook = {{NULL, NULL}, UFHN(CloseWinFunc), NULL, NULL };
 
 struct MUI_CustomClass *FontWindowClass = NULL;
 
@@ -54,7 +60,7 @@ IPTR fwNew(Class *cl, Object *o, struct opSet *msg)
         return 0;
     }
 
-    error = FT_New_Face(ftlibrary, filename, 0, &face);
+    error = FT_New_Face(ftlibrary, AROS_CSTR(filename), 0, &face);
     if (error)
     {
         DEBUG_FONTWINDOW(bug("FontWindow: New_Face error %d.\n", error));
