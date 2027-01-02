@@ -16,8 +16,9 @@
  * characters, as it is for every other dos.library packet.
  * The result is released with dosrel_FreeBSTR().
  */
-BSTR dosrel_C2BSTR(struct DosRelativeBase *DOSRelativeBase, CONST_STRPTR name)
+BSTR dosrel_C2BSTR(struct DosRelativeBase *DOSRelativeBase, CONST_STRPTR bytes)
 {
+    const char *name = dosrel_CString(bytes);
     ULONG len = strlen(name);
     APTR  mem;
     BSTR  bstr;

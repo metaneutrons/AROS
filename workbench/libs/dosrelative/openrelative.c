@@ -98,7 +98,7 @@ static BPTR dosrel_Open(struct DosRelativeBase *DOSRelativeBase, BPTR lock,
      * Nothing to resolve relative to: dos.library already does this.
      * "*" is the only console alias without a ':' in it.
      */
-    if (lock == BNULL || dosrel_IsAbsolute(name) || strcmp(name, "*") == 0)
+    if (lock == BNULL || dosrel_IsAbsolute(name) || dosrel_IsConsole(name))
         return Open(name, accessMode);
 
     if (soft_nesting == 0)
