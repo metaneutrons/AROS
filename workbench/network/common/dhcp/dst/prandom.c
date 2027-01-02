@@ -240,7 +240,7 @@ do_ls(dst_work *work)
 	static int i = 0;
 	static unsigned long d_round = 0;
 	struct timeval tv;
-	int n = 0, tb_i = 0, out = 0;
+	int out = 0;
 	unsigned dir_len;
 
 	char file_name[1024];
@@ -264,7 +264,6 @@ do_ls(dst_work *work)
 	EREPORT(("do_ls i %d filled %4d in_temp %4d\n",
 		 i-1, work->filled, work->in_temp));
 	memcpy(tmp_buff, &buf, sizeof(buf)); 
-	tb_i += sizeof(buf);
 
 
 	if ((dir = opendir(dirs[i-1])) == NULL)/* open it for read */
@@ -282,7 +281,6 @@ do_ls(dst_work *work)
 		file_name[dir_len + len] = 0x0;
 		/* for all entries in dir get the stats */
 		if (stat(file_name, &buf) == 0) {
-			n++;	/* count successfull stat calls */
 			/* copy non static fields */
 			dir_info.uid   += buf.st_uid;
 			dir_info.gid   += buf.st_gid;
@@ -599,8 +597,8 @@ get_hmac_key(int step, int block)
 static unsigned
 own_random(dst_work *work)
 {
-	int dir = 0, b = 0;
-	int bytes, n, cmd = 0, dig = 0;
+	int b = 0;
+	int bytes, n;
 /* 
  * now get the initial seed to put into the quick random function from 
  * the address of the work structure 
@@ -621,7 +619,6 @@ own_random(dst_work *work)
 		    case 3:
 			if (sizeof(cmds) > 2 *sizeof(*cmds)) {
 				b = unix_cmd(work);
-				cmd += b;
 			}
 			break;
 
@@ -629,7 +626,6 @@ own_random(dst_work *work)
 		    case 7:
 			if (sizeof(dirs) > 2 *sizeof(*dirs)) {
 				b = do_ls(work);
-				dir += b;
 			}
 			break;
 
@@ -645,7 +641,6 @@ own_random(dst_work *work)
 		    case 6:
 			if (sizeof(files) > 2 * sizeof(*files)) {
 				b = digest_file(work);
-				dig += b;
 			}
 			break;
 
