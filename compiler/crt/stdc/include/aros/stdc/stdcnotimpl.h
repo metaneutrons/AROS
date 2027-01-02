@@ -2,7 +2,7 @@
 #define _STDC_STDCNOTIMPL_H_
 
 /*
-    Copyright © 2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 2025-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     Desc: Macros for exposing stdc function that are not yet implemented.

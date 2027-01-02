@@ -2,7 +2,7 @@
 #define _AROS_TYPES_SEEK_H
 
 /*
-    Copyright © 2010-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 2010-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     SEEK_SET, SEEK_CUR, SEEK_END

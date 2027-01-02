@@ -2,7 +2,7 @@
 #define _AROS_TYPES_OFF_T_H
 
 /*
-    Copyright © 2010-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 2010-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     definition(s) for the off_t type, used for 

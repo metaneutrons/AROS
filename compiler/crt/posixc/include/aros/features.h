@@ -1,7 +1,7 @@
 #ifndef _POSIXC_FEATURES_H
 #define _POSIXC_FEATURES_H
 /*
-    Copyright © 2020-2025, The AROS Development Team. All rights reserved.
+    Copyright (C) 2020-2026, The AROS Development Team. All rights reserved.
     $Id$
 */
 
