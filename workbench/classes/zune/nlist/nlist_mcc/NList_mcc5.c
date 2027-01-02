@@ -61,10 +61,9 @@ void NL_SetCols(struct NLData *data)
     if (data->cols)
     {
       LONG column;
-      LONG weight,weight_all,weight_num,width,width_all,colx,minwidth,maxwidth,mincolwidth,maxcolwidth;
+      LONG weight,weight_all,width,width_all,colx,minwidth,maxwidth,mincolwidth,maxcolwidth;
       BOOL do_colwidthmax = FALSE;
 
-      weight_num = 0;
       weight_all = 0;
       width_all = data->mwidth;
       column = 0;
@@ -91,7 +90,6 @@ void NL_SetCols(struct NLData *data)
         }
         else
         { weight_all += data->cols[column].c->width;
-          weight_num++;
         }
         if (column < data->numcols-1)
           width_all -= data->cols[column].c->delta;
