@@ -41,13 +41,14 @@ __END_DECLS
 #define MQ_OPEN_MAX                             _POSIX_MQ_OPEN_MAX
 #define MQ_PRIO_MAX                             _POSIX_MQ_PRIO_MAX
 #define OPEN_MAX                                _POSIX_OPEN_MAX
-#define PAGESIZE                                4096
-#define PAGE_SIZE                               PAGESIZE
+#include <aros/pagesize.h>
+#define PAGESIZE                                AROS_PAGE_SIZE
+#define PAGE_SIZE                               AROS_PAGE_SIZE
 #define PASS_MAX                                128
 #define PTHREAD_DESTRUCTOR_ITERATIONS           _POSIX_THREAD_DESTRUCTOR_ITERATIONS
-#define PTHREAD_KEYS_MAX                        _POSIX_THREAD_KEYS_MAX
-#define PTHREAD_STACK_MIN                       0
-#define PTHREAD_THREADS_MAX                     _POSIX_THREAD_THREADS_MAX
+#define PTHREAD_KEYS_MAX                        64
+#define PTHREAD_STACK_MIN                       40960
+#define PTHREAD_THREADS_MAX                     2019
 #define RE_DUP_MAX                              _POSIX2_RE_DUP_MAX
 #define RTSIG_MAX                               _POSIX_RTSIG_MAX
 #define SEM_NSEMS_MAX                           _POSIX_SEM_NSEMS_MAX
