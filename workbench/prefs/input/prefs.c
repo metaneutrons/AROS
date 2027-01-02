@@ -358,7 +358,7 @@ void Prefs_ScanDirectory(STRPTR pattern, struct List *list, LONG entrysize)
     }
 
     error = MatchFirst(pattern, &ap);
-    while((error == 0))
+    while (error == 0)
     {
         if (ap.ap_Info.fib_DirEntryType < 0)
         {
