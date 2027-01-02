@@ -82,7 +82,7 @@ static inline void BytePackWrite32LSB (BytePackBuffer *b, ULONG val) {
 	BytePackWrite8(b, val >> 24);
 }
 
-static inline void BytePackWriteText (BytePackBuffer *b, CONST_STRPTR txt, ULONG len) {
+static inline void BytePackWriteText (BytePackBuffer *b, const char *txt, ULONG len) {
 	ULONG space = b->end - b->current;
 	if (len > space) {
 		len = space;

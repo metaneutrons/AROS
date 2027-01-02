@@ -37,17 +37,17 @@ LONG CreateTempFile (APTR Self, struct DiskImageUnit *unit, CONST_STRPTR ext,
 	LONG error;
 
 	*tmpdir = ZERO;
-	*tmpname = "";
+	*tmpname = (CONST_STRPTR)"";
 
 	if (unit->TempDir) return ERROR_OBJECT_IN_USE;
 
 	path = NULL;
-	if (GetVar(TEMPDIR_VAR, buf, 4, LV_VAR|GVF_GLOBAL_ONLY) != -1) {
+	if (GetVar((CONST_STRPTR)TEMPDIR_VAR, buf, 4, LV_VAR|GVF_GLOBAL_ONLY) != -1) {
 		LONG size;
 		size = IoErr();
 		path = AllocVec(size+2, 0);
 		if (path) {
-			if (GetVar(TEMPDIR_VAR, path, size+1, LV_VAR|GVF_GLOBAL_ONLY) == -1) {
+			if (GetVar((CONST_STRPTR)TEMPDIR_VAR, path, size+1, LV_VAR|GVF_GLOBAL_ONLY) == -1) {
 				path[0] = '\0';
 			}
 		}
@@ -60,11 +60,11 @@ LONG CreateTempFile (APTR Self, struct DiskImageUnit *unit, CONST_STRPTR ext,
 	FreeVec(path);
 
 	if (!unit->TempDir)
-		unit->TempDir = Lock("T:", ACCESS_READ);
+		unit->TempDir = Lock((CONST_STRPTR)"T:", ACCESS_READ);
 
 	if (unit->TempDir) {
-		if (!ext) ext = "img";
-		unit->TempName = ASPrintf("unit_%ld.%s", unit->UnitNum, ext);
+		if (!ext) ext = (CONST_STRPTR)"img";
+		unit->TempName = ASPrintf((CONST_STRPTR)"unit_%ld.%s", unit->UnitNum, ext);
 		if (unit->TempName) {
 			*tmpdir = unit->TempDir;
 			*tmpname = unit->TempName;

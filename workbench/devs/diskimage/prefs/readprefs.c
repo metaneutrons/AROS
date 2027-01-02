@@ -101,7 +101,7 @@ BOOL ReadPrefs (PrefsObject *dict, CONST_STRPTR filename) {
 							break;
 						}
 						eof = (len == 0);
-						if (!XML_Parse(parser, buffer, len, eof)) {
+						if (!XML_Parse(parser, (const char *)buffer, len, eof)) {
 							break;
 						}
 						if (data->error) {
@@ -217,9 +217,9 @@ static void end_element_handler (void *user_data, const char *name) {
 			{
 				PrefsObject *obj;
 				if (!strcmp(name, "bool")) {
-					obj = AllocPrefsBoolean(!strcmp(data->value, "TRUE"));
+					obj = AllocPrefsBoolean(!strcmp((const char *)data->value, "TRUE"));
 				} else if (!strcmp(name, "integer")) {
-					obj = AllocPrefsInteger(atol(data->value));
+					obj = AllocPrefsInteger(atol((const char *)data->value));
 				} else if (!strcmp(name, "string")) {
 					obj = AllocPrefsString(data->value);
 				} else {
@@ -272,8 +272,8 @@ static void character_data_handler (void *user_data, const char *s, int len) {
 		return;
 	}
 	if (data->key_tag) {
-		append_text(data->key, sizeof(data->key), s, len);
+		append_text((char *)data->key, sizeof(data->key), s, len);
 	} else if (data->value_tag) {
-		append_text(data->value, sizeof(data->value), s, len);
+		append_text((char *)data->value, sizeof(data->value), s, len);
 	}
 }

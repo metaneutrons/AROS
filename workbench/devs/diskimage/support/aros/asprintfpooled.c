@@ -34,8 +34,6 @@ typedef struct {
 	ULONG TargetSize;
 } SNPrintfStream;
 
-void SNPrintfPutCh(SNPrintfStream * s, UBYTE c);
-
 VARARGS68K STRPTR ASPrintfPooled (APTR pool, CONST_STRPTR fmt, ...) {
 	VA_LIST args;
 	STRPTR res;
@@ -59,7 +57,7 @@ STRPTR VASPrintfPooled (APTR pool, CONST_STRPTR fmt, VA_LIST args) {
 	buf = AllocVecPooled(pool, len);
 	if (buf) {
 		SNPrintfStream s = { buf, len };
-		VNewRawDoFmt(fmt, (VOID_FUNC)SNPrintfPutCh, &s, args);
+		VNewRawDoFmt(fmt, (void (*)(void))SNPrintfPutCh, &s, args);
 	}
 	return buf;
 }
