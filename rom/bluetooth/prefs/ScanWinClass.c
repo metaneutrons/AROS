@@ -3,6 +3,7 @@
 */
 
 #include <exec/types.h>
+#include <aros/text.h>
 #include <exec/lists.h>
 #include <exec/memory.h>
 #include <intuition/classusr.h>
@@ -108,8 +109,8 @@ static void Populate(struct ScanWinData *data)
             e->bd = bd;
             e->icon = DeviceIconFor(cod, appear, isc);
             e->rssi = rssi;
-            strncpy(e->addr, addr ? addr : "?", sizeof(e->addr)-1);
-            strncpy(e->name, name ? name : "?", sizeof(e->name)-1);
+            strncpy(e->addr, addr ? AROS_CSTR(addr) : "?", sizeof(e->addr)-1);
+            strncpy(e->name, name ? AROS_CSTR(name) : "?", sizeof(e->name)-1);
             strcpy(e->type, (isc && isl) ? "dual" : (isl ? "LE" : "BR/EDR"));
             AddTail((struct List *)&fresh, (struct Node *)e);
         }
