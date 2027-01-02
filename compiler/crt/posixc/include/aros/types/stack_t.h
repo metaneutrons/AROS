@@ -2,7 +2,7 @@
 #define _AROS_TYPES_STACK_T_H
 
 /*
-    Copyright © 2010-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 2010-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     POSIX.1-2008 stack_t type definition

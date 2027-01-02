@@ -1,7 +1,7 @@
 #ifndef _STDC_COMPLEX_H_
 #define _STDC_COMPLEX_H_
 /*
-    Copyright © 1995-2018, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     Standard C Library: C99 complex.h

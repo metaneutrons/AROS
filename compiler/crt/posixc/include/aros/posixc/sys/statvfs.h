@@ -1,7 +1,7 @@
 #ifndef _POSIXC_SYS_STATVFS_H_
 #define _POSIXC_SYS_STATVFS_H_
 /*
-    Copyright © 2025, The AROS Development Team.
+    Copyright (C) 2025-2026, The AROS Development Team.
     All rights reserved.
     $Id$
 
