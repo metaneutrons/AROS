@@ -37,7 +37,7 @@ static LONG WebP_Export (Class *cl, Object *o, struct dtWrite *msg)
 {
     struct BitMapHeader *bmh = NULL;
     BPTR fh = msg->dtw_FileHandle;
-    ULONG width, height, depth;
+    ULONG width, height;
     UBYTE *buffer, *output;
     size_t size = 0;
 
@@ -51,7 +51,6 @@ static LONG WebP_Export (Class *cl, Object *o, struct dtWrite *msg)
     {
         width = bmh->bmh_Width;
         height = bmh->bmh_Height;
-        depth = bmh->bmh_Depth;
 
         if ((buffer = AllocVec(width * height * 4, MEMF_PRIVATE)) != NULL)
         {
@@ -79,7 +78,7 @@ static LONG WebP_Export (Class *cl, Object *o, struct dtWrite *msg)
 
 static LONG WebP_Decode (Class *cl, Object *o, BPTR file, struct BitMapHeader *bmh)
 {
-    LONG status, error = (0);
+    LONG error = (0);
     UBYTE *buffer = NULL, *output;
     QUAD size;
     LONG width, height;
