@@ -29,7 +29,7 @@
 #define UART_UBIR           0xA4
 #define UART_UBMR           0xA8
 #define UART_UBRC           0xAC
-#define UART_ONEMS          0xB0
+#define UART_ONEMS_OFFSET   0xB0
 #define UART_UTS            0xB4
 
 typedef struct {
