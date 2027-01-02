@@ -35,7 +35,7 @@ int mbedtls_hardware_poll(void *data, unsigned char *output,
     *olen = 0;
 
     if (entropyres == NULL)
-        entropyres = OpenResource(ENTROPYNAME);
+        entropyres = OpenResource((CONST_STRPTR)ENTROPYNAME);
     EntropyBase = entropyres;
 
     /* No system entropy source: fail loudly rather than degrade to
