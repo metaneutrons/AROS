@@ -4,6 +4,7 @@ include $(SRCDIR)/config/aros.cfg
 
 FILES := \
     AddBuffers \
+    Affinity \
     Automount \
     Avail \
     Break \
