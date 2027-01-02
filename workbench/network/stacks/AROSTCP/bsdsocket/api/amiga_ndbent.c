@@ -24,6 +24,7 @@
 
 #include <aros/asmcall.h>
 #include <aros/libcall.h>
+#include <aros/text.h>
 
 #include <sys/param.h>
 #include <sys/systm.h>
@@ -461,7 +462,7 @@ AROS_LH1(LONG, AddDynDomain,
     struct DomainentNode *dn;
     short  nodesize;
 
-    nodesize = sizeof(*dn) + strnlen(entry, MAXHOSTNAMELEN) + 1;
+    nodesize = sizeof(*dn) + strnlen(AROS_CSTR(entry), MAXHOSTNAMELEN) + 1;
     if((dn = bsd_malloc(nodesize, NULL, NULL)) == NULL) {
         writeErrnoValue(MiamiBase->_SocketBase, ENOMEM);
         return ENOMEM;

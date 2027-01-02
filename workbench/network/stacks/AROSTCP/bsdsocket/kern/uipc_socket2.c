@@ -143,8 +143,7 @@ u_long	sb_max = SB_MAX;		/* patchable */
  */
 
 void
-soisconnecting(so)
-register struct socket *so;
+soisconnecting(register struct socket *so)
 {
 
     so->so_state &= ~(SS_ISCONNECTED | SS_ISDISCONNECTING);
@@ -152,8 +151,7 @@ register struct socket *so;
 }
 
 void
-soisconnected(so)
-register struct socket *so;
+soisconnected(register struct socket *so)
 {
     register struct socket *head = so->so_head;
 
@@ -173,8 +171,7 @@ register struct socket *so;
 }
 
 void
-soisdisconnecting(so)
-register struct socket *so;
+soisdisconnecting(register struct socket *so)
 {
 
     so->so_state &= ~SS_ISCONNECTING;
@@ -187,8 +184,7 @@ register struct socket *so;
 }
 
 void
-soisdisconnected(so)
-register struct socket *so;
+soisdisconnected(register struct socket *so)
 {
 
     so->so_state &= ~(SS_ISCONNECTING | SS_ISCONNECTED | SS_ISDISCONNECTING);
@@ -209,9 +205,7 @@ register struct socket *so;
  * Connstatus may be 0, or SO_ISCONFIRMING, or SO_ISCONNECTED.
  */
 struct socket *
-sonewconn(head, connstatus)
-register struct socket *head;
-int connstatus;
+sonewconn(register struct socket *head, int connstatus)
 {
     register struct socket *so;
     int soqueue = connstatus ? 1 : 0;
@@ -254,9 +248,7 @@ int connstatus;
 }
 
 void
-soqinsque(head, so, q)
-register struct socket *head, *so;
-int q;
+soqinsque(register struct socket *head, register struct socket *so, int q)
 {
 
     register struct socket **prev;
@@ -276,9 +268,7 @@ int q;
 }
 
 int
-soqremque(so, q)
-register struct socket *so;
-int q;
+soqremque(register struct socket *so, int q)
 {
     register struct socket *head, *prev, *next;
 
@@ -315,8 +305,7 @@ int q;
  */
 
 void
-socantsendmore(so)
-struct socket *so;
+socantsendmore(struct socket *so)
 {
 
     so->so_state |= SS_CANTSENDMORE;
@@ -325,8 +314,7 @@ struct socket *so;
 }
 
 void
-socantrcvmore(so)
-struct socket *so;
+socantrcvmore(struct socket *so)
 {
 
     so->so_state |= SS_CANTRCVMORE;
@@ -343,9 +331,7 @@ struct socket *so;
  * Queue a process for a select on a socket buffer.
  */
 void
-sbselqueue(sb, w)
-struct sockbuf *sb;
-struct SocketWaiter *w;
+sbselqueue(struct sockbuf *sb, struct SocketWaiter *w)
 {
     SOCKBUF_LOCK(sb);
     selenter(w, &sb->sb_sel);
@@ -357,9 +343,7 @@ struct SocketWaiter *w;
  * Wait for data to arrive at/drain from a socket buffer.
  */
 int
-sbwait(sb, cp)
-struct sockbuf *sb;
-struct SocketBase *cp;
+sbwait(struct sockbuf *sb, struct SocketBase *cp)
 {
     int error;
 
@@ -382,10 +366,7 @@ struct SocketBase *cp;
  * return any error returned from sleep (EINTR), EWOULDBLOCK for nowait.
  */
 int
-sb_lock(sb, cp, nowait)
-struct sockbuf *sb;
-struct SocketBase *cp;
-int nowait;
+sb_lock(struct sockbuf *sb, struct SocketBase *cp, int nowait)
 {
     int error = 0;
 
@@ -411,9 +392,7 @@ int nowait;
  * if the socket has the SS_ASYNC flag set.
  */
 void
-sowakeup(so, sb)
-register struct socket *so;
-register struct sockbuf *sb;
+sowakeup(register struct socket *so, register struct sockbuf *sb)
 {
 #ifndef AMITCP
     struct proc *p;
@@ -528,9 +507,7 @@ void soevent(struct socket *so, u_long event)
  */
 
 int
-soreserve(so, sndcc, rcvcc)
-register struct socket *so;
-u_long sndcc, rcvcc;
+soreserve(register struct socket *so, u_long sndcc, u_long rcvcc)
 {
 
     /*
@@ -557,7 +534,7 @@ u_long sndcc, rcvcc;
         so->so_rcv.sb_lowat = 1;
     if(so->so_snd.sb_lowat == 0)
         so->so_snd.sb_lowat = mbconf.mclbytes;
-    if(so->so_snd.sb_lowat > so->so_snd.sb_hiwat)
+    if((u_long)so->so_snd.sb_lowat > so->so_snd.sb_hiwat)
         so->so_snd.sb_lowat = so->so_snd.sb_hiwat;
     return (0);
 bad2:
@@ -572,9 +549,7 @@ bad:
  * if buffering efficiency is near the normal case.
  */
 int
-sbreserve(sb, cc)
-struct sockbuf *sb;
-u_long cc;
+sbreserve(struct sockbuf *sb, u_long cc)
 {
     return (sbreserve_max(sb, cc, sb_max));
 }
@@ -585,10 +560,7 @@ u_long cc;
  * SO_RCVBUF are checked against, need not be raised for every socket.
  */
 static int
-sbreserve_max_locked(sb, cc, max)
-struct sockbuf *sb;
-u_long cc;
-u_long max;
+sbreserve_max_locked(struct sockbuf *sb, u_long cc, u_long max)
 {
 
     if(cc > max * mbconf.mclbytes / (MSIZE + mbconf.mclbytes))
@@ -604,7 +576,7 @@ u_long max;
         cc = 2 * mbconf.mclbytes;
     sb->sb_hiwat = cc;
     sb->sb_mbmax = MIN(cc * 2, max);
-    if(sb->sb_lowat > sb->sb_hiwat)
+    if((u_long)sb->sb_lowat > sb->sb_hiwat)
         sb->sb_lowat = sb->sb_hiwat;
     return (1);
 }
@@ -613,8 +585,7 @@ u_long max;
  * Free mbufs held by a socket, and reserved mbuf space.
  */
 static void
-sbrelease_locked(sb)
-struct sockbuf *sb;
+sbrelease_locked(struct sockbuf *sb)
 {
 
     sbflush(sb);
@@ -653,9 +624,7 @@ struct sockbuf *sb;
  * discarded and mbufs are compacted where possible.
  */
 static void
-sbappend_locked(sb, m)
-struct sockbuf *sb;
-struct mbuf *m;
+sbappend_locked(struct sockbuf *sb, struct mbuf *m)
 {
     register struct mbuf *n;
 
@@ -745,9 +714,7 @@ const char *where;
  * begins a new record.
  */
 static void
-sbappendrecord_locked(sb, m0)
-register struct sockbuf *sb;
-register struct mbuf *m0;
+sbappendrecord_locked(register struct sockbuf *sb, register struct mbuf *m0)
 {
     register struct mbuf *m;
 
@@ -784,9 +751,7 @@ register struct mbuf *m0;
  * but after any other OOB data.
  */
 static void
-sbinsertoob_locked(sb, m0)
-register struct sockbuf *sb;
-register struct mbuf *m0;
+sbinsertoob_locked(register struct sockbuf *sb, register struct mbuf *m0)
 {
     register struct mbuf *m;
     register struct mbuf **mp;
@@ -849,10 +814,7 @@ again:
  * Returns 0 if no space in sockbuf or insufficient mbufs.
  */
 static int
-sbappendaddr_locked(sb, asa, m0, control)
-register struct sockbuf *sb;
-struct sockaddr *asa;
-struct mbuf *m0, *control;
+sbappendaddr_locked(register struct sockbuf *sb, struct sockaddr *asa, struct mbuf *m0, struct mbuf *control)
 {
     register struct mbuf *m, *n;
     int space = asa->sa_len;
@@ -897,9 +859,7 @@ struct mbuf *m0, *control;
 }
 
 static int
-sbappendcontrol_locked(sb, m0, control)
-struct sockbuf *sb;
-struct mbuf *control, *m0;
+sbappendcontrol_locked(struct sockbuf *sb, struct mbuf *m0, struct mbuf *control)
 {
     register struct mbuf *m, *n;
     int space = 0;
@@ -1006,9 +966,7 @@ sbcreatetimestamp(struct socket *so)
  * back when the record it filled is not the last.
  */
 void
-sbcompress(sb, m, n)
-register struct sockbuf *sb;
-register struct mbuf *m, *n;
+sbcompress(register struct sockbuf *sb, register struct mbuf *m, register struct mbuf *n)
 {
 #ifdef USE_M_EOR
     register int eor = 0;
@@ -1071,8 +1029,7 @@ register struct mbuf *m, *n;
  * Check that all resources are reclaimed.
  */
 static void
-sbflush_locked(sb)
-register struct sockbuf *sb;
+sbflush_locked(register struct sockbuf *sb)
 {
 
     if(sb->sb_flags & SB_LOCK)
@@ -1087,9 +1044,7 @@ register struct sockbuf *sb;
  * Drop data from (the front of) a sockbuf.
  */
 static void
-sbdrop_locked(sb, len)
-register struct sockbuf *sb;
-register int len;
+sbdrop_locked(register struct sockbuf *sb, register int len)
 {
     register struct mbuf *m, *mn;
     struct mbuf *next;
@@ -1143,8 +1098,7 @@ register int len;
  * and move the next record to the front.
  */
 static void
-sbdroprecord_locked(sb)
-register struct sockbuf *sb;
+sbdroprecord_locked(register struct sockbuf *sb)
 {
     register struct mbuf *m, *mn;
 

@@ -1,6 +1,7 @@
 #include "conf.h"
 #include "version.h"
 
+#include <aros/text.h>
 #include <exec/libraries.h>
 #include <libraries/commodities.h>
 #include <proto/commodities.h>
@@ -18,8 +19,8 @@ static CxObj *Broker = NULL;
 struct NewBroker nb = {
     NB_VERSION,
     NULL,
-    STACK_RELEASE,
-    "The opensource TCP/IP stack",
+    AROS_CONST_STRPTR(STACK_RELEASE),
+    AROS_CONST_STRPTR("The opensource TCP/IP stack"),
     0,
     COF_SHOW_HIDE,
     0,
@@ -30,7 +31,7 @@ struct NewBroker nb = {
 ULONG
 cx_init(void)
 {
-    if(CxBase = OpenLibrary("commodities.library", 0L)) {
+    if(CxBase = OpenLibrary(AROS_CONST_STRPTR("commodities.library"), 0L)) {
         nb.nb_Port = CreateMsgPort();
         if(nb.nb_Port) {
             nb.nb_Name = REXX_PORT_NAME;

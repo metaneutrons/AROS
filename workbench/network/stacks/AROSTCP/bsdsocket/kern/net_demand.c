@@ -79,11 +79,11 @@ static struct netioctl_demand {
     struct netdemand    nid_slot;
 } netioctl_demands[] = {
 #ifdef ENABLE_PACKET_FILTER
-    { 'r', 60, 95,   { "packet" } },
+    { 'r', 60, 95,   { "packet", NULL, 0, 0 } },
 #endif
-    { 'z', 208, 209, { "demo" } },
+    { 'z', 208, 209, { "demo", NULL, 0, 0 } },
 };
-#define NETIOCTL_DEMANDS (sizeof(netioctl_demands) / sizeof(netioctl_demands[0]))
+#define NETIOCTL_DEMANDS ((int)(sizeof(netioctl_demands) / sizeof(netioctl_demands[0])))
 
 /*
  * THE SOCKET DOMAINS WHOSE MODULE THE CORE STARTS when socket() finds no
@@ -94,9 +94,9 @@ static struct netdomain_demand {
     int                 ndd_family;
     struct netdemand    ndd_slot;
 } netdomain_demands[] = {
-    { PF_ROUTE, { "admin" } },
+    { PF_ROUTE, { "admin", NULL, 0, 0 } },
 };
-#define NETDOMAIN_DEMANDS (sizeof(netdomain_demands) / sizeof(netdomain_demands[0]))
+#define NETDOMAIN_DEMANDS ((int)(sizeof(netdomain_demands) / sizeof(netdomain_demands[0])))
 
 /* the ranges that are served now (fenced: registered and taken back by modules) */
 static struct netioctl netioctls[NETIOCTL_MAX];
