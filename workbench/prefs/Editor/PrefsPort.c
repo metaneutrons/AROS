@@ -22,7 +22,7 @@
 static struct MsgPort *port, *reply;
 static struct JPacket *cmd;
 
-UBYTE *PortName = JANOPREFS_PORT;
+UBYTE *PortName = (UBYTE *)JANOPREFS_PORT;
 
 /** Look if prefs isn't alredy running **/
 char find_prefs( void )
@@ -65,7 +65,7 @@ ULONG create_port( void )
 char find_jano(PREFS *prefs)
 {
 	extern struct Screen *Scr;
-	if((reply = (struct MsgPort *) FindPort(JANO_PORT)))
+	if((reply = (struct MsgPort *) FindPort((CONST_STRPTR)JANO_PORT)))
 	{
 		/* Get a copy of the preferences that uses the editor */
 		cmd->class = CMD_PREF;
@@ -84,7 +84,7 @@ char find_jano(PREFS *prefs)
 char send_jano(PREFS *prefs, ULONG class)
 {
 	/* The port can be shutted down!! */
-	if(( reply = (struct MsgPort *) FindPort(JANO_PORT)))
+	if(( reply = (struct MsgPort *) FindPort((CONST_STRPTR)JANO_PORT)))
 	{
 		cmd->class = class;
 		CopyMem(prefs, &cmd->prefs, sizeof(*prefs));
