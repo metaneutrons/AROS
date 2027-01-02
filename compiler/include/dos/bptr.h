@@ -2,7 +2,7 @@
 #define DOS_BPTR_H
 
 /*
-    Copyright © 1995-2007, The AROS Development Team. All rights reserved.
+    Copyright © 1995-2026, The AROS Development Team. All rights reserved.
     $Id$
 
     Desc: AROS version of BPTRs
@@ -129,7 +129,7 @@ struct AROSSegment
  */
 #ifdef AROS_FAST_BSTR
 #   define AROS_BSTR_ADDR(s)        ((STRPTR)BADDR(s))
-#   define AROS_BSTR_strlen(s)      (strlen(AROS_BSTR_ADDR(s)))
+#   define AROS_BSTR_strlen(s)      (strlen((const char *)AROS_BSTR_ADDR(s)))
 #   define AROS_BSTR_setstrlen(s,l) (AROS_BSTR_ADDR(s)[l] = 0)
 #   define AROS_BSTR_MEMSIZE4LEN(l) ((l)+1)
 #else

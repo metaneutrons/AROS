@@ -352,8 +352,9 @@ static ULONG ReadFromRollover(fileentry_t *file, UBYTE *buffer, ULONG size,
 
 	struct extrafields extrafields;
 	ULONG read = 0;
-	LONG q; // quantity
-	LONG end, virtualoffset, virtualend, t;
+	ULONG q; // quantity
+	LONG end, virtualoffset, t;
+	ULONG virtualend;
 
 	DB(Trace(1,"ReadFromRollover","size = %lx offset = %lx\n",size,file->offset));
 	if (!size) return 0;
@@ -362,7 +363,7 @@ static ULONG ReadFromRollover(fileentry_t *file, UBYTE *buffer, ULONG size,
 	/* limit access to end of file */
 	virtualoffset = file->offset - extrafields.rollpointer;
 	if (virtualoffset < 0) virtualoffset += filesize_m;
-	virtualend = virtualoffset + size;
+	virtualend = (ULONG)virtualoffset + size;
 	virtualend = min(virtualend, extrafields.virtualsize);
 	end = virtualend - virtualoffset + file->offset;
 
@@ -407,7 +408,8 @@ static ULONG WriteToRollover(fileentry_t *file, UBYTE *buffer, ULONG size,
 	UBYTE entrybuffer[MAX_ENTRYSIZE];
 	LONG written = 0;
 	LONG q; // quantity
-	LONG end, virtualend, virtualoffset, t;
+	LONG end, virtualoffset, t;
+	ULONG virtualend;
 	BOOL extend = FALSE;
 
 	DB(Trace(1,"WriteToRollover","size = %lx offset=%lx, file=%lx\n",size,file->offset,file));
@@ -417,7 +419,7 @@ static ULONG WriteToRollover(fileentry_t *file, UBYTE *buffer, ULONG size,
 	/* new virtual size */
 	virtualoffset = file->offset - extrafields.rollpointer;
 	if (virtualoffset < 0) virtualoffset += filesize_m;
-	virtualend = virtualoffset + size;
+	virtualend = (ULONG)virtualoffset + size;
 	if (virtualend >= extrafields.virtualsize)
 	{
 		extrafields.virtualsize = min(filesize_m-1, virtualend);
@@ -498,7 +500,7 @@ static SFSIZE SeekInRollover(fileentry_t *file, SFSIZE offset, LONG mode, SIPTR 
 			return -1;
 	}
 
-	if ((virtualoffset > extrafields.virtualsize) || virtualoffset < 0)
+	if (virtualoffset < 0 || (ULONG)virtualoffset > extrafields.virtualsize)
 	{
 		*error = ERROR_SEEK_ERROR;
 		return -1;
@@ -1698,40 +1700,6 @@ retry:
 	return 0;
 }
 
-#if TRACKDISK
-static ULONG TD_Format(UBYTE *buffer, ULONG blocks, ULONG blocknr, globaldata *g)
-{
-	struct IOExtTD *request;
-	ULONG realblocknr;
-
-	DB(Trace(1, "TD_Format", "%ld blocks from %ld + %ld\n", blocks, blocknr,
-			g->firstblock));
-
-retry_format:
-	if (blocknr == (ULONG)-1)  // blocknr of uninitialised anode
-		return(1);
-
-	realblocknr = blocknr + g->firstblock;
-	if (!BoundsCheck(TRUE, realblocknr, 1, g))
-		return ERROR_SEEK_ERROR;
-
-	request = g->request;
-	request->iotd_Req.io_Command = TD_FORMAT;
-	request->iotd_Req.io_Length  = blocks*BLOCKSIZE;
-	request->iotd_Req.io_Data    = buffer;      // bufmemtype ??
-	request->iotd_Req.io_Offset  = realblocknr*BLOCKSIZE;
-	PROFILE_OFF();
-	if(DoIO((struct IORequest*)request) != 0)
-	{
-		PROFILE_ON();
-		if (ErrorRequest(TRUE, request->iotd_Req.io_Error, realblocknr, 1, g))
-			goto retry_format;
-		return ERROR_NOT_A_DOS_DISK;
-	} 
-	PROFILE_ON();
-	return 0;
-}
-#endif /* TRACKDISK */
 
 
 #endif /* TRACKDISK || TD64 || NSD */

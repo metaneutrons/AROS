@@ -28,18 +28,16 @@ const struct EmulLibEntry DiskChangeHandler __READONLY__ =
 
 #elif __AROS__
 
+#include <exec/interrupts.h>
 #undef SysBase
-
-AROS_UFH2(ULONG, DiskChangeHandler,
-	AROS_UFHA(struct globaldata *, g, A1),
-	AROS_UFHA(struct ExecBase *, SysBase, A6))
-{ 
-	AROS_USERFUNC_INIT
+AROS_INTH1(DiskChangeHandler, struct globaldata *, g)
+{
+	AROS_INTFUNC_INIT
 
 	Signal(&g->myproc->pr_Task, g->diskchangesignal);
 	return 0;
 
-	AROS_USERFUNC_EXIT
+	AROS_INTFUNC_EXIT
 }
 
 #elif __GNUC__

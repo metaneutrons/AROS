@@ -151,7 +151,8 @@ BOOL ddstricmp (DSTR dstr1, DSTR dstr2)
   BOOL result;
   UBYTE temp[PATHSIZE];
 
-	strncpy (temp,dstr1,*dstr1+1);
+	for (unsigned i = 0; i <= *dstr1; ++i)
+		temp[i] = dstr1[i];
 	intltoupper (temp);
 	result = intlcmp (temp,dstr2);
 	return result;
@@ -163,7 +164,7 @@ UBYTE *BCPLtoCString(STRPTR dest, DSTR src)
 {
 #ifdef AROS_FAST_BSTR
   /* At most 255 bytes: CheckNames() refuses longer names */
-  strcpy(dest, (CONST_STRPTR)src);
+  strcpy((char *)dest, (const char *)src);
   return dest;
 #else
   UBYTE len, *to;
