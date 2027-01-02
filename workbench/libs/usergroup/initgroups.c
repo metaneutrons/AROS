@@ -63,7 +63,8 @@
     D(bug("[UserGroup] %s()\n", __func__));
 
     ObtainSemaphore(&UserGroupBase->ni_lock);
-    if (nreq = ug_OpenUnit((struct Library *)UserGroupBase, NETINFO_GROUP_UNIT)) {
+    nreq = ug_OpenUnit((struct Library *)UserGroupBase, NETINFO_GROUP_UNIT);
+    if (nreq != NULL) {
         gid_t *groups = nreq->io_Data;
         short ngroups, i, j;
 
