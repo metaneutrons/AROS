@@ -31,7 +31,8 @@ ENVARC:AROSTCP/Config
 ----------------------
 If The ENV Variable "AROSTCP/Config" is specified - it is used to find
 the location of the database files that will configure AROSTCP.  If not
-specified AROSTCP will default to it's 'db' subdirectory. From here
+specified AROSTCP uses ENV:AROSTCP/db, the copy of ENVARC:AROSTCP/db that is
+made at boot, or its own 'db' subdirectory if there is none. From here
 on this dir will be refered to as the AROSTCP-CONFIG dir.
 
 This option is mostly of use to systems which boot from read only media,
@@ -40,6 +41,9 @@ necessary.
 
 DB/*
 ----
+Without AROSTCP/Config, edit the files in ENVARC:AROSTCP/db. AROSTCP uses
+them after the next boot, or once they are copied to ENV:AROSTCP/db.
+
 There are a number of files in the AROSTCP-CONFIG that need to
 be changed using a text editor (eg. 'Editor', found in AROS's Tools
 directory):
@@ -85,7 +89,7 @@ number, and then enter
 where N is the process number.
 
 ### 
-If you have configured your db files in a differing location to the default (ie not the /db/ subfolder) then use
+If you have configured your db files in a differing location to the default (ie not ENVARC:AROSTCP/db) then use
 
    SetEnv AROSTCP/Config <path to modified files>
    
@@ -93,14 +97,14 @@ to enable AROSTCP to use it.  Please note that this must be done before launchin
 
 ie.
 
-   CD SYS:System/Network/AROSTCP
-   Copy db SYS:NetConfig ALL
+   Copy ENVARC:AROSTCP/db SYS:NetConfig ALL
    SetEnv SAVE AROSTCP/Config SYS:NetConfig/
  
  ..
  edit the files in SYS:NetConfig/ to suit your network
  ..
 
+   CD SYS:System/Network/AROSTCP
    Execute s/startnet
 
 And AROSTCP will use your configuration on subsequent reboots (with no worry of it being overwritten during an update of your installation - unless ofcourse you reformat the partition ;P)

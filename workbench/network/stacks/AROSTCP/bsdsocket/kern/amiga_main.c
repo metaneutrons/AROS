@@ -2,7 +2,7 @@
  * Copyright (C) 1993 AmiTCP/IP Group, <amitcp-group@hut.fi>
  *                    Helsinki University of Technology, Finland.
  *                    All rights reserved.
- * Copyright (C) 2005-2026 The AROS Dev Team
+ * Copyright (C) 2005-2027 The AROS Dev Team
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License version 2 as
@@ -176,6 +176,24 @@ TEXT inetdconf_path[FILENAME_MAX];
 */
 STRPTR version = "$VER: " STACK_RELEASE;
 
+/* Read the configuration from dir, if there is such a directory */
+static void use_db_dir(CONST_STRPTR dir)
+{
+    BPTR lock = Lock(dir, ACCESS_READ);
+
+    if(lock == BNULL)
+        return;
+    UnLock(lock);
+
+#if defined(__AROS__)
+    D(bug("[AROSTCP](amiga_main.c) %s: using '%s'\n", __func__, dir));
+#endif
+    strlcpy(interfaces_path, dir, FILENAME_MAX);
+    strlcpy(netdb_path, dir, FILENAME_MAX);
+    strlcpy(db_path, dir, FILENAME_MAX);
+    strlcpy(config_path, dir, FILENAME_MAX);
+}
+
 int
 main(int argc, char *argv[])
 {
@@ -267,25 +285,19 @@ main(int argc, char *argv[])
     /*AddPart(hequiv_path, _PATH_HEQUIV, FILENAME_MAX);
       AddPart(inetdconf_path, _PATH_INETDCONF, FILENAME_MAX);*/
 
+    /*
+     * The package installs its files to ENVARC:AROSTCP/db, which is copied to
+     * ENV: at boot. Without them the directory beside the program is used.
+     */
+    use_db_dir("ENV:AROSTCP/db");
+
     /* NicJA : Allow user specified config location (from Env: variable) */
     if(GetVar("AROSTCP/Config", tmpconfigpath, 1024, GVF_GLOBAL_ONLY) != -1) {
-        db_path_lock = BNULL;
 #if defined(__AROS__)
         D(bug("[AROSTCP](amiga_main.c) main: Env: Var AROSTCP/Config set.\n"));
         D(bug("[AROSTCP](amiga_main.c) main: Attempting to use '%s' for config location..\n", tmpconfigpath));
 #endif
-        if(db_path_lock = Lock(tmpconfigpath, ACCESS_READ)) {
-#if defined(__AROS__)
-            D(bug("[AROSTCP](amiga_main.c) main: successfully locked config dir '%s'\n", tmpconfigpath));
-#endif
-            strncpy(interfaces_path, tmpconfigpath, FILENAME_MAX);
-            strncpy(netdb_path, tmpconfigpath, FILENAME_MAX);
-            strncpy(db_path, tmpconfigpath, FILENAME_MAX);
-            strncpy(config_path, tmpconfigpath, FILENAME_MAX);
-            /* Done validating the path; release the lock so it isn't leaked. */
-            UnLock(db_path_lock);
-            db_path_lock = BNULL;
-        }
+        use_db_dir(tmpconfigpath);
         /* TODO: NicJA - Attempt to create chosen config location */
         /* TODO: NicJA - and copy defaults if it doesnt currently exist and is possible? */
     }
