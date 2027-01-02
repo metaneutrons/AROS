@@ -224,7 +224,6 @@ ip_init()
     /* the raw protocol's entry, there whether raw sockets are or not */
     extern struct protosw *const in_defaultproto;   /* netinet/in_proto.c */
     register struct protosw *pr;
-    register int i;
 
     if(protodispatch_init(&ip_protos, in_defaultproto) != 0)
         panic("ip_init");
@@ -635,10 +634,7 @@ bad:
  * payload and mismatched struct ipq, crashing on the first fragment.
  */
 struct ip *
-ip_reass(ip, fp, mff)
-register struct ip *ip;
-register struct ipq *fp;
-int mff;
+ip_reass(register struct ip *ip, register struct ipq *fp, int mff)
 {
     register struct mbuf *m = dtom(ip);
     register struct ipqent *q, *nq;
@@ -822,8 +818,7 @@ dropfrag:
  * associated datagrams.
  */
 void
-ip_freef(fp)
-struct ipq *fp;
+ip_freef(struct ipq *fp)
 {
     register struct ipqent *q, *p;
     struct ipqent *sentinel = &fp->ipq_frag;
@@ -845,8 +840,7 @@ struct ipq *fp;
  * Like insque, but for ipqent nodes.
  */
 void
-ip_enq(p, prev)
-register struct ipqent *p, *prev;
+ip_enq(register struct ipqent *p, register struct ipqent *prev)
 {
 
     p->ipqe_prev = prev;
@@ -859,8 +853,7 @@ register struct ipqent *p, *prev;
  * To ip_enq as remque is to insque.
  */
 void
-ip_deq(p)
-register struct ipqent *p;
+ip_deq(register struct ipqent *p)
 {
 
     p->ipqe_prev->ipqe_next = p->ipqe_next;
@@ -918,8 +911,7 @@ ip_drain()
  * 0 if the packet should be processed further.
  */
 int
-ip_dooptions(m)
-struct mbuf *m;
+ip_dooptions(struct mbuf *m)
 {
     register struct ip *ip = mtod(m, struct ip *);
     register u_char *cp;
@@ -1098,8 +1090,7 @@ bad:
  * return internet address info of interface to be used to get there.
  */
 struct in_ifaddr *
-ip_rtaddr(dst)
-struct in_addr dst;
+ip_rtaddr(struct in_addr dst)
 {
     register struct sockaddr_in *sin;
 
@@ -1126,9 +1117,7 @@ struct in_addr dst;
  * to be picked up later by ip_srcroute if the receiver is interested.
  */
 void
-save_rte(option, dst)
-u_char *option;
-struct in_addr dst;
+save_rte(u_char *option, struct in_addr dst)
 {
     unsigned olen;
 
@@ -1219,9 +1208,7 @@ ip_srcroute()
  * XXX should be deleted; last arg currently ignored.
  */
 void
-ip_stripoptions(m, mopt)
-register struct mbuf *m;
-struct mbuf *mopt;
+ip_stripoptions(register struct mbuf *m, struct mbuf *mopt)
 {
     register int i;
     struct ip *ip = mtod(m, struct ip *);
@@ -1262,9 +1249,7 @@ u_char inetctlerrmap[PRC_NCMDS] = {
  * via a source route.
  */
 void
-ip_forward(m, srcrt)
-struct mbuf *m;
-int srcrt;
+ip_forward(struct mbuf *m, int srcrt)
 {
     register struct ip *ip = mtod(m, struct ip *);
     register struct sockaddr_in *sin;

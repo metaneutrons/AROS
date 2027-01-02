@@ -75,6 +75,10 @@
 #define STKARGFUN
 #endif
 
+struct mbuf;
+struct sockaddr;
+struct socket;
+
 struct protosw {
 	short	pr_type;		/* socket type used for */
 	struct	domain *pr_domain;	/* domain protocol a member of */

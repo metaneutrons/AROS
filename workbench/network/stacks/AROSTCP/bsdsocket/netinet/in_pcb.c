@@ -263,9 +263,7 @@ in_pcbsetfamily(struct inpcb *inp, const struct inetfamily *inf)
     ((inp)->inp_family == (inf) || inpcb_anyfamily(inp))
 
 int
-in_pcballoc(so, pcbinfo)
-struct socket *so;
-struct inpcbinfo *pcbinfo;
+in_pcballoc(struct socket *so, struct inpcbinfo *pcbinfo)
 {
     register struct inpcb *inp;
     int s;
@@ -772,8 +770,7 @@ in_pcbifgone(const struct inpcbhead *head, const struct ifnet *ifp)
 }
 
 void
-in_pcbdetach(inp)
-struct inpcb *inp;
+in_pcbdetach(struct inpcb *inp)
 {
     struct socket *so = inp->inp_socket;
     int s;
@@ -877,8 +874,7 @@ inpcb_notify(struct inpcbhead *head, const struct inetfamily *inf,
  * (by a redirect), time to try a default gateway again.
  */
 void
-in_losing(inp)
-struct inpcb *inp;
+in_losing(struct inpcb *inp)
 {
     register struct rtentry *rt;
 
@@ -905,9 +901,7 @@ struct inpcb *inp;
  * and allocate a (hopefully) better one.
  */
 void
-in_rtchange(inp, _errno)
-struct inpcb *inp;
-int _errno;
+in_rtchange(struct inpcb *inp, int _errno)
 {
     if(inp->inp_route.ro_rt) {
         rtfree(inp->inp_route.ro_rt);
