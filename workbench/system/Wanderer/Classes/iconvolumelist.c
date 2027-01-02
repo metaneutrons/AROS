@@ -3,6 +3,7 @@
 */
 
 #define DEBUG 0
+#include <aros/text.h>
 #include <aros/debug.h>
 
 #include <proto/exec.h>
@@ -75,8 +76,8 @@ struct DOSVolumeList
 struct DOSVolumeNode
 {
     struct Node dvn_Node;
-    STRPTR dvn_VolName;
-    STRPTR dvn_DosName;
+    char *dvn_VolName;
+    char *dvn_DosName;
     STRPTR dvn_Dev;
     ULONG dvn_Unit;
     ULONG dvn_Flags;
@@ -90,7 +91,7 @@ static BOOL VolumeIsOffline(struct DosList *dl)
 }
 
 ///IconVolumeList__IsDeviceAllowed()
-static BOOL IconVolumeList__IsDeviceAllowed(struct IClass * CLASS, Object * obj, char *devname)
+static BOOL IconVolumeList__IsDeviceAllowed(struct IClass * CLASS, Object * obj, const char *devname)
 {
     return TRUE;
 }
@@ -123,9 +124,9 @@ static struct DOSVolumeList *IconVolumeList__CreateDOSList(struct IClass * CLASS
             dl = LockDosList(LDF_VOLUMES | LDF_WRITE);
             while ((dl = NextDosEntry(dl, LDF_VOLUMES)))
             {
-                STRPTR vn_VolName;
+                char *vn_VolName;
 
-                UBYTE *dosname = (UBYTE *) AROS_BSTR_ADDR(dl->dol_Name);
+                const char *dosname = (const char *) AROS_BSTR_ADDR(dl->dol_Name);
                 LONG len = AROS_BSTR_strlen(dl->dol_Name);
 
                 D(bug("[IconVolumeList] %s: Found volume %b (length %u)\n", __func__,
@@ -133,7 +134,7 @@ static struct DOSVolumeList *IconVolumeList__CreateDOSList(struct IClass * CLASS
 
                 if ((vn_VolName = AllocPooled(newdvl->dvl_Pool, len + 2)))
                 {
-                    strncpy(vn_VolName, dosname, len + 1);
+                    memcpy(vn_VolName, dosname, len);
                     vn_VolName[len] = ':';
                     vn_VolName[len + 1] = 0;
 
@@ -175,7 +176,7 @@ static struct DOSVolumeList *IconVolumeList__CreateDOSList(struct IClass * CLASS
                 char *nd_nambuf = NULL;
                 struct InfoData *nd_paramblock = NULL;
 
-                UBYTE *dosname = (UBYTE *) AROS_BSTR_ADDR(dl->dol_Name);
+                const char *dosname = (const char *) AROS_BSTR_ADDR(dl->dol_Name);
                 LONG len = AROS_BSTR_strlen(dl->dol_Name);
 
                 D(bug
@@ -192,7 +193,7 @@ static struct DOSVolumeList *IconVolumeList__CreateDOSList(struct IClass * CLASS
                 if ((nd_nambuf =
                         AllocPooled(newdvl->dvl_Pool, len + 2)) != NULL)
                 {
-                    strncpy(nd_nambuf, dosname, len + 1);
+                    memcpy(nd_nambuf, dosname, len);
                     nd_nambuf[len] = ':';
                     nd_nambuf[len + 1] = 0;
 
@@ -262,7 +263,7 @@ static struct DOSVolumeList *IconVolumeList__CreateDOSList(struct IClass * CLASS
                                     && (nd_paramblock->id_DiskType !=
                                         ID_NO_DISK_PRESENT))
                                 {
-                                    STRPTR nd_namext;
+                                    const char *nd_namext;
                                     int nd_namext_len = 0;
 
                                     D(
@@ -357,7 +358,7 @@ static struct DOSVolumeList *IconVolumeList__CreateDOSList(struct IClass * CLASS
                                         *)AllocPooled(newdvl->dvl_Pool,
                                         sizeof(struct DOSVolumeNode))))
                             {
-                                STRPTR nd_namext;
+                                const char *nd_namext;
                                 int nd_namext_len = 0;
 
                                 newdvn->dvn_Flags |= ICONENTRY_VOL_DEVICE;
@@ -503,11 +504,9 @@ IPTR IconVolumeList__OM_SET(struct IClass * CLASS, Object * obj,
         case MUIA_IconVolumeList_HiddenVolumes:
             {
                 STRPTR names = (STRPTR) tag->ti_Data;
-                STRPTR copy = NULL;
-
-                if (names && (copy = AllocVec(strlen(names) + 1, MEMF_ANY)))
-                    strcpy(copy, names);
-
+                STRPTR copy = names ? StrDup(names) : NULL;
+                if (names && !copy)
+                    break;
                 if (data->ivld_HiddenVolumes)
                     FreeVec(data->ivld_HiddenVolumes);
                 data->ivld_HiddenVolumes = copy;
@@ -521,21 +520,10 @@ IPTR IconVolumeList__OM_SET(struct IClass * CLASS, Object * obj,
 
 ///
 
-static BOOL MatchIconlistNames(char *entryname, char *matchname)
+static BOOL MatchIconlistNames(const char *entryname, const char *matchname)
 {
-    char *enend;
-    char *mnend;
-    int enlen;
-    int mnlen;
-    enlen = strlen(entryname);
-    enend = strchr(entryname, ':');
-    mnlen = strlen(matchname);
-    mnend = strchr(matchname, ':');
-
-    if ((enend) && (((IPTR)enend - (IPTR)entryname) <= enlen))
-        enlen = ((IPTR)enend - (IPTR)entryname);
-    if ((mnend) && (((IPTR)mnend - (IPTR)matchname) <= mnlen))
-        mnlen = ((IPTR)mnend - (IPTR)matchname);
+    size_t enlen = strcspn(entryname, ":");
+    size_t mnlen = strcspn(matchname, ":");
 
     if ((enlen == mnlen)&& (strncasecmp(entryname, matchname, enlen) == 0))
         return TRUE;
@@ -549,15 +537,15 @@ static BOOL MatchIconlistNames(char *entryname, char *matchname)
  */
 static BOOL VolumeIsHidden(CONST_STRPTR hidden, struct DOSVolumeNode *dvn)
 {
-    CONST_STRPTR entry = hidden;
+    const char *entry = AROS_CSTR(hidden);
 
     if (!hidden)
         return FALSE;
 
     while (*entry)
     {
-        CONST_STRPTR end = strchr(entry, '\n');
-        LONG len = end ? (LONG)(end - entry) : (LONG)strlen(entry);
+        const char *end = strchr(entry, '\n');
+        size_t len = end ? (size_t)(end - entry) : strlen(entry);
 
         /* Tolerate a trailing colon and surrounding blanks in the stored name */
         while (len > 0 && (entry[len - 1] == ':' || entry[len - 1] == ' '
