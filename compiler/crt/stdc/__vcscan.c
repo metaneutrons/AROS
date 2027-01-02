@@ -94,7 +94,7 @@ extern const unsigned char *const __stdc_char_decimalpoint;
             size_t width = ULONG_MAX;
             char type, subtype = 'i', ignore = 0;
             char lltype = 0;
-            const unsigned char *ptr = format + 1;
+            const unsigned char *ptr = (const unsigned char *)format + 1;
             size_t i;
 
             if(*ptr == '*') {
@@ -133,7 +133,7 @@ extern const unsigned char *const __stdc_char_decimalpoint;
                     width = 1;
 
                 if(!ignore)
-                    bp = va_arg(args, char *);
+                    bp = (unsigned char *)va_arg(args, char *);
                 else
                     bp = NULL; /* Just to get the compiler happy */
 
@@ -181,7 +181,7 @@ extern const unsigned char *const __stdc_char_decimalpoint;
                 }
 
                 if(!ignore)
-                    bp = va_arg(args, char *);
+                    bp = (unsigned char *)va_arg(args, char *);
                 else
                     bp = NULL; /* Just to get the compiler happy */
 
@@ -203,7 +203,7 @@ extern const unsigned char *const __stdc_char_decimalpoint;
                 unsigned char *bp;
 
                 if(!ignore)
-                    bp = va_arg(args, char *);
+                    bp = (unsigned char *)va_arg(args, char *);
                 else
                     bp = NULL; /* Just to get the compiler happy */
 
@@ -432,7 +432,7 @@ extern const unsigned char *const __stdc_char_decimalpoint;
                 break;
             }
             }
-            format = ptr;
+            format = (const char *)ptr;
         } else {
             if(isspace(*format)) {
                 do
