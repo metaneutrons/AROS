@@ -86,7 +86,7 @@ struct Ent *GetNextEnt(struct Ent *e);
 /* Utility */
 static inline char *stpcopy(char *to, const char *from)
 {
-  while (*to++ = *from++)
+  while ((*to++ = *from++) != '\0')
     ;
   return to;
 }

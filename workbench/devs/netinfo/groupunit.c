@@ -275,7 +275,7 @@ static struct Ent *ParseGroup(struct NetInfoDevice *nid, register UBYTE *p)
         if (*memlist) {
             nmembers--;
             *members++ = p;
-            while (*p++ = *memlist++)
+            while ((*p++ = *memlist++) != '\0')
                 ;
         } else {
             memlist++;
@@ -334,7 +334,7 @@ static void GetGroups(struct NetInfoDevice *nid, struct NetInfoReq *req, struct 
 
     ge = (struct GroupEnt *)InternalSetEnts(nid, nim);
 
-    while (ge = (struct GroupEnt *)GetNextEnt((struct Ent *)ge)) {
+    while ((ge = (struct GroupEnt *)GetNextEnt((struct Ent *)ge)) != NULL) {
         for (i = 0; ge->ge_group->gr_mem[i]; i++)
             if (strcmp(AROS_CSTR(ge->ge_group->gr_mem[i]), AROS_CSTR(uname)) == 0) {
                 if (ngroups == maxgroups) {
