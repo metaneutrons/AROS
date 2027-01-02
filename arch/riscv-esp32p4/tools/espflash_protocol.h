@@ -19,4 +19,8 @@
 #define P4EF_ESP_IMAGE_MAX_SEGMENTS 16
 #define P4EF_ESP_CHIP_ID 18
 
+/* One application slot of the ESP32-C6 radio coprocessor. */
+#define P4EF_C6_LIMIT 0x180000UL
+#define P4EF_C6_CHIP_ID 13
+
 #endif
