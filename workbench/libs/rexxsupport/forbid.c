@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2018, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Disable task switching
 */
@@ -95,7 +95,7 @@ LONG rxsupp_forbid(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE *
         sprintf(val, "%d", forbid_nest);
     }
 
-    *argstring = CreateArgstring(val, strlen(val));
+    *argstring = CreateArgstring(AROS_CONST_STRPTR(val), strlen(val));
     return RC_OK;
 }
 
@@ -162,7 +162,7 @@ LONG rxsupp_permit(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYTE *
         }
     }
     
-    *argstring = CreateArgstring(val, strlen(val));
+    *argstring = CreateArgstring(AROS_CONST_STRPTR(val), strlen(val));
     return RC_OK;
 }
     

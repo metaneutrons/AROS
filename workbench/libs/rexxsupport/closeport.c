@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2002, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Rexx function to close a MsgPort
 */
@@ -86,11 +86,11 @@ LONG rxsupp_closeport(struct Library *RexxSupportBase, struct RexxMsg *msg, UBYT
 
         portcleanup(RexxSupportBase, (struct PortNode *)data->self);
       
-        *argstring = CreateArgstring("1", 1);
+        *argstring = CreateArgstring(AROS_CONST_STRPTR("1"), 1);
     }
     else
     {
-        *argstring = CreateArgstring("0", 1);
+        *argstring = CreateArgstring(AROS_CONST_STRPTR("0"), 1);
     }
     return RC_OK;
 }
