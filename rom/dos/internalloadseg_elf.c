@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2027, The AROS Development Team. All rights reserved.
 
     Desc: Code to dynamically load ELF executables
 */
@@ -494,12 +494,33 @@ static BOOL riscv_hi20_value(struct sheader *sh, struct sheader *toreloc,
 
 #endif
 
+#if defined(__i386__) || defined(__x86_64__)
+
+/* Returns the address of the section .got, or 0 if the file has none */
+static IPTR find_got(const struct sheader *sh, ULONG shnum, const struct sheader *strtab)
+{
+    ULONG i;
+
+    if (!strtab)
+        return 0;
+
+    for (i = 0; i < shnum; i++)
+    {
+        if (strcmp((const char *)strtab->addr + sh[i].name, ".got") == 0)
+            return (IPTR)sh[i].addr;
+    }
+
+    return 0;
+}
+
+#endif
+
 static int relocate
 (
-    struct elfheader  *eh,
     struct sheader    *sh,
     ULONG              shrel_idx,
     struct sheader    *symtab_shndx,
+    IPTR               got_base,
     BOOL              *reloc_out_of_range,
     struct DosLibrary *DOSBase
 )
@@ -528,17 +549,6 @@ static int relocate
     ULONG numrel = shrel->size / shrel->entsize;
     ULONG entsize = shrel->entsize;
     ULONG i;
-#if defined(__i386__) || defined(__x86_64__)
-    IPTR got_base = 0;
-
-    for (int i = 0; i < eh->shnum; ++i) {
-        const char *name = (const char *)((UBYTE *)sh[eh->shstrndx].addr + sh[i].name);
-        if (strcmp(name, ".got") == 0) {
-            got_base = (IPTR)sh[i].addr;
-            break;
-        }
-    }
-#endif
 
     for (i=0; i<numrel; i++)
     {
@@ -1755,6 +1765,7 @@ static BPTR load_seg_elf_int
     UBYTE *arena_cursor = NULL;
     IPTR   arena_size = 0;
     ULONG  arena_flags = 0;
+    IPTR   got_base = 0;
 
     /* load and validate ELF header */
     if (!load_header(file, &eh, funcarray, &srb, DOSBase))
@@ -1945,6 +1956,11 @@ static BPTR load_seg_elf_int
     }
 #endif
 
+#if defined(__i386__) || defined(__x86_64__)
+    /* Done once per file, as there can be thousands of sections */
+    got_base = find_got(sh, int_shnum, strtab);
+#endif
+
     /* Relocate the sections */
     for (i = 0; i < int_shnum; i++)
     {
@@ -1958,7 +1974,7 @@ static BPTR load_seg_elf_int
         if ((sh[i].type == SHT_REL || sh[i].type == SHT_RELA) && sh[i].size && sh[sh[i].info].addr)
         {
             sh[i].addr = load_block(file, sh[i].offset, sh[i].size, funcarray, &srb, DOSBase);
-            if (!sh[i].addr || !relocate(&eh, sh, i, symtab_shndx, reloc_out_of_range, DOSBase))
+            if (!sh[i].addr || !relocate(sh, i, symtab_shndx, got_base, reloc_out_of_range, DOSBase))
                 goto error;
 
             ilsFreeMem(sh[i].addr, sh[i].size);
