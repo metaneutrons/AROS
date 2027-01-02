@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2010-2020, The AROS Development Team. All rights reserved.
+    Copyright (C) 2010-2026, The AROS Development Team. All rights reserved.
 
     Desc:
 */
@@ -41,7 +41,7 @@ int main(int argc, char **argv)
 {
     Object *application;
     Object *window;
-    penarray_t pens = { NULL, -1 };
+    penarray_t pens = { NULL, { -1 } };
     APTR usepens = NULL;
 
     Locale_Initialize();
