@@ -8,6 +8,7 @@
 
 #define __OOP_NOATTRBASES__
 
+#define _LARGEFILE64_SOURCE 1
 #include <sys/types.h>
 #include <android/configuration.h>
 #include <fcntl.h>
@@ -152,7 +153,7 @@ OOP_Object *AGFXCl__Root__New(OOP_Class *cl, OOP_Object *o, struct pRoot_New *ms
             }
             else
             {
-                OOP_MethodID dispose_mid = OOP_GetMethodID(IID_Root, moRoot_Dispose);
+                OOP_MethodID dispose_mid = OOP_GetMethodID((CONST_STRPTR)IID_Root, moRoot_Dispose);
                 OOP_CoerceMethod(cl, o, (OOP_Msg)&dispose_mid);
                 o = NULL;
             }
@@ -285,7 +286,7 @@ OOP_Object *AGFXDisplay__Hidd_Display__Show(OOP_Class *cl, OOP_Object *o, struct
 /****************************************************************************************/
 
 /* The following two functions are candidates for inclusion into oop.library */
-static void FreeAttrBases(const STRPTR *iftable, OOP_AttrBase *bases)
+static void FreeAttrBases(const CONST_STRPTR *iftable, OOP_AttrBase *bases)
 {
     ULONG i;
     
@@ -298,7 +299,7 @@ static void FreeAttrBases(const STRPTR *iftable, OOP_AttrBase *bases)
     FreeVec(bases);
 }
 
-static OOP_AttrBase *AllocAttrBases(const STRPTR *iftable)
+static OOP_AttrBase *AllocAttrBases(const CONST_STRPTR *iftable)
 {
     ULONG cnt, i;
     OOP_AttrBase *ret;
@@ -322,18 +323,19 @@ static OOP_AttrBase *AllocAttrBases(const STRPTR *iftable)
     return ret;
 }
 
-static const STRPTR interfaces[] =
+static const CONST_STRPTR interfaces[] =
 {
-    IID_Hidd_ChunkyBM,
-    IID_Hidd_BitMap,
-    IID_Hidd_Sync,
-    IID_Hidd_PixFmt,
-    IID_Hidd_Gfx,
-    IID_Hidd_Display,
-    IID_Hidd_DMEnum,
-    IID_Hidd_Kbd,
-    IID_Hidd_Mouse,
-    IID_Hidd,
+    (CONST_STRPTR)IID_Hidd_ChunkyBM,
+    (CONST_STRPTR)IID_Hidd_BitMap,
+    (CONST_STRPTR)IID_Hidd_Sync,
+    (CONST_STRPTR)IID_Hidd_PixFmt,
+    (CONST_STRPTR)IID_Hidd_Gfx,
+    (CONST_STRPTR)IID_Hidd_Display,
+    (CONST_STRPTR)IID_Hidd_DMEnum,
+    (CONST_STRPTR)IID_Hidd_Kbd,
+    (CONST_STRPTR)IID_Hidd_Mouse,
+    (CONST_STRPTR)IID_Hidd,
+    (CONST_STRPTR)IID_Hidd_Input,
     NULL
 };
 
@@ -360,7 +362,7 @@ static int agfx_init(struct AGFXBase *agfxBase)
     int res;
     struct HelloRequest hello;
 
-    HostLibBase = OpenResource("hostlib.resource");
+    HostLibBase = OpenResource((CONST_STRPTR)"hostlib.resource");
     if (!HostLibBase)
         return FALSE;
 
@@ -382,7 +384,7 @@ static int agfx_init(struct AGFXBase *agfxBase)
     if (!agfxBase->xsd.AttrBases)
         return FALSE;
 
-    agfxBase->xsd.unixio = OOP_NewObject(NULL, CLID_Hidd_UnixIO, NULL);
+    agfxBase->xsd.unixio = OOP_NewObject(NULL, (CONST_STRPTR)CLID_Hidd_UnixIO, NULL);
     if (!agfxBase->xsd.unixio)
         return FALSE;
 
