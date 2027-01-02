@@ -1,0 +1,19 @@
+include $(SRCDIR)/config/aros.cfg
+include $(SRCDIR)/arch/riscv-esp32p4/board/board.mk
+
+#
+# The ESP32-P4's half of usb2otg.device: the high-speed OTG controller with
+# its UTMI PHY. The full-speed one and USB-Serial-JTAG are left alone.
+#
+
+USER_INCLUDES := -I$(SRCDIR)/rom/usb/usb2otg
+USER_CPPFLAGS := $(P4_BOARD_CPPFLAGS)
+
+ESP32P4USB2OTGFILES := usb2otg_esp32p4
+
+%build_archspecific \
+  mainmmake=kernel-usb-usb2otg maindir=rom/usb/usb2otg \
+  arch=esp32p4-riscv modname=usb2otg \
+  files="$(ESP32P4USB2OTGFILES)"
+
+%common
