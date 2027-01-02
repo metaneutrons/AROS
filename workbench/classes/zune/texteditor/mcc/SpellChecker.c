@@ -52,7 +52,7 @@ struct PathNode
 #endif
 
 /// SelectCode()
-HOOKPROTONH(SelectCode, void, void *lvobj, long **parms)
+HOOKPROTONH(SelectCode, IPTR, void *lvobj, long **parms)
 {
   struct InstData *data = (struct InstData *)*parms;
   struct marking block;
@@ -84,6 +84,7 @@ HOOKPROTONH(SelectCode, void, void *lvobj, long **parms)
   set(data->object, MUIA_TextEditor_AreaMarked, FALSE);
 
   LEAVE();
+  return 0;
 }
 MakeStaticHook(SelectHook, SelectCode);
 
@@ -139,17 +140,17 @@ static BOOL SendRexx(CONST_STRPTR word, CONST_STRPTR command)
     {
       char buffer[512];
 
-      snprintf(buffer, sizeof(buffer), command, word);
+      snprintf(buffer, sizeof(buffer), AROS_CSTR(command), AROS_CSTR(word));
       SHOWSTRING(DBF_SPELL, buffer);
 
       rxmsg->rm_Action = RXCOMM;
        #ifdef __AROS__
-      if((rxmsg->rm_Args[0] = (IPTR)CreateArgstring(buffer, strlen(buffer))) != 0)
+      if((rxmsg->rm_Args[0] = (IPTR)CreateArgstring(AROS_CONST_STRPTR(buffer), strlen(buffer))) != 0)
       #else
       if((rxmsg->rm_Args[0] = CreateArgstring(buffer, strlen(buffer))) != 0)
       #endif
       {
-        if(SafePutMsg("REXX", (struct Message *)rxmsg) == TRUE)
+        if(SafePutMsg(AROS_CONST_STRPTR("REXX"), (struct Message *)rxmsg) == TRUE)
         {
           if(Wait((1 << clipport->mp_SigBit) | SIGBREAKF_CTRL_C) != SIGBREAKF_CTRL_C)
           {
@@ -313,7 +314,7 @@ static BOOL SendCLI(CONST_STRPTR word, CONST_STRPTR command)
 
   ENTER();
 
-  snprintf(buffer, sizeof(buffer), command, word);
+  snprintf(buffer, sizeof(buffer), AROS_CSTR(command), AROS_CSTR(word));
 
   // path maybe 0, which is allowed
   path = CloneSearchPath();
@@ -402,16 +403,16 @@ static BOOL LookupWord(struct InstData *data, CONST_STRPTR word)
   if(data->LookupCmd[0] != '\0')
   {
     if(data->LookupSpawn == FALSE)
-      res = SendCLI(word, data->LookupCmd);
+      res = SendCLI(AROS_CONST_STRPTR(word), AROS_CONST_STRPTR(data->LookupCmd));
     else
-      res = SendRexx(word, data->LookupCmd);
+      res = SendRexx(AROS_CONST_STRPTR(word), AROS_CONST_STRPTR(data->LookupCmd));
 
     if(res == TRUE)
     {
       char buf[4];
 
       buf[0] = '\0';
-      if(GetVar("Found", &buf[0], sizeof(buf), GVF_GLOBAL_ONLY) != -1)
+      if(GetVar("Found", AROS_STRPTR_BUFFER(&buf[0]), sizeof(buf), GVF_GLOBAL_ONLY) != -1)
       {
         if(buf[0] == '0')
           res = FALSE;
@@ -496,11 +497,11 @@ void SuggestWord(struct InstData *data)
     {
       char word[256];
 
-      strlcpy(word, line->line.Contents+data->blockinfo.startx, data->blockinfo.stopx-data->blockinfo.startx+1);
+      strlcpy(word, AROS_CSTR(line->line.Contents+data->blockinfo.startx), data->blockinfo.stopx-data->blockinfo.startx+1);
 
       set(_win(data->object), MUIA_Window_Sleep, TRUE);
 
-      if(isFlagSet(data->flags, FLG_CheckWords) && LookupWord(data, word) == TRUE)
+      if(isFlagSet(data->flags, FLG_CheckWords) && LookupWord(data, AROS_CONST_STRPTR(word)) == TRUE)
       {
         Object *group = (Object *)xget(data->SuggestWindow, MUIA_Window_RootObject);
 
@@ -516,9 +517,9 @@ void SuggestWord(struct InstData *data)
         BOOL res;
 
         if(data->SuggestSpawn == FALSE)
-          res = SendCLI(word, data->SuggestCmd);
+          res = SendCLI(AROS_CONST_STRPTR(word), AROS_CONST_STRPTR(data->SuggestCmd));
         else
-          res = SendRexx(word, data->SuggestCmd);
+          res = SendRexx(AROS_CONST_STRPTR(word), AROS_CONST_STRPTR(data->SuggestCmd));
 
         if(res == TRUE)
         {
@@ -530,7 +531,7 @@ void SuggestWord(struct InstData *data)
             Object *group;
 
             DoMethod(data->SuggestListview, MUIM_List_Clear);
-            while(FGets(fh, entry, 128) != NULL)
+            while(FGets(fh, AROS_STRPTR_BUFFER(entry), 128) != NULL)
             {
               entry[strlen(entry)-1] = '\0';
               DoMethod(data->SuggestListview, MUIM_List_InsertSingle, entry, MUIV_List_Insert_Sorted);
@@ -583,9 +584,9 @@ void SpellCheckWord(struct InstData *data)
     {
       char word[256];
 
-      strlcpy(word, &data->actualline->line.Contents[start], end-start+1);
+      strlcpy(word, AROS_CSTR(&data->actualline->line.Contents[start]), end-start+1);
 
-      if(LookupWord(data, word) == FALSE)
+      if(LookupWord(data, AROS_CONST_STRPTR(word)) == FALSE)
         DisplayBeep(NULL);
     }
     else
@@ -741,7 +742,7 @@ void KeywordCheck(struct InstData *data)
   if(data->Keywords != NULL)
   {
     ULONG start = data->CPos_X;
-    char *contents = data->actualline->line.Contents;
+    const char *contents = AROS_CSTR(data->actualline->line.Contents);
     char word[256];
 
     // extract the last entered word

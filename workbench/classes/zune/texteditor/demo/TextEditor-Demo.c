@@ -44,6 +44,7 @@
 #include <proto/exec.h>
 #include <proto/graphics.h>
 #include <proto/rexxsyslib.h>
+#include <aros/text.h>
 
 #include <mui/TextEditor_mcc.h>
 
@@ -85,7 +86,7 @@ Object *app, *window, *editorgad;
 const char *StdEntries[] = { "Kind regards ", "Yours ", "Mvh ", NULL };
 LONG cmap[8];
 
-HOOKPROTONH(ARexxHookCode, LONG, Object *app, struct RexxMsg *rexxmsg)
+HOOKPROTONH(ARexxHookCode, IPTR, Object *app, struct RexxMsg *rexxmsg)
 {
   IPTR result;
 
@@ -279,9 +280,9 @@ int main(VOID)
 {
   struct RDArgs *args;
   Object *slider;
-  IPTR argarray[6] = { 0,0,0,0,0,0 };
+  SIPTR argarray[6] = { 0,0,0,0,0,0 };
 
-  if((args = ReadArgs("Filename/F,EMail/S,MIME/S,MIMEQuoted/S,SkipHeader/S,Fixed/S", (IPTR *)argarray, NULL)))
+  if((args = ReadArgs("Filename/F,EMail/S,MIME/S,MIMEQuoted/S,SkipHeader/S,Fixed/S", argarray, NULL)))
   {
     if(OpenLibs() == TRUE)
     {
@@ -493,13 +494,14 @@ int main(VOID)
                   {
                     struct MsgPort *rexxport;
                     const char *script = "Rexx:TextEditor/Demo.Rexx";
+                    UBYTE rxhost[] = "TEXTEDITOR-DEMO.1";
 
                     if((rexxport = FindPort((STRPTR)"REXX")) && (myport = CreateMsgPort()))
                     {
                       if(!rxstdout)
                         rxstdout = Open("CON://640/100/TextEditor-Demo, ARexx output:/Close/Wait/Auto/InActive", MODE_READWRITE);
 
-                      rxmsg = CreateRexxMsg(myport, NULL, "TEXTEDITOR-DEMO.1");
+                      rxmsg = CreateRexxMsg(myport, NULL, rxhost);
                       rxmsg->rm_Action = RXCOMM;
                       rxmsg->rm_Stdin = rxstdout;
                       rxmsg->rm_Stdout = rxstdout;
@@ -543,7 +545,7 @@ int main(VOID)
 
                 if(argarray[0] && (fh = Open((STRPTR)argarray[0], MODE_NEWFILE)))
                 {
-                  Write(fh, text, strlen(text));
+                  Write(fh, text, strlen(AROS_CSTR(text)));
                   Close(fh);
                 }
                 FreeVec(text);
@@ -567,7 +569,7 @@ int main(VOID)
   }
   else
   {
-    char prgname[32];
+    UBYTE prgname[32];
     LONG error = IoErr();
 
     GetProgramName(prgname, 32);

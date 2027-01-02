@@ -633,7 +633,7 @@ IPTR ClientStartSession(ULONG mode)
     sd.sd_Mode = mode;
 
     // set up the message, send it and wait for a reply
-    msg.mn_Node.ln_Name = (STRPTR)&sd;
+    msg.mn_Node.ln_Name = (APTR)&sd;
     replyPort.mp_SigTask = FindTask(NULL);
 
     PutMsg(serverPort, &msg);
@@ -665,7 +665,7 @@ void ClientEndSession(IPTR session)
     sd.sd_Session = session;
 
     // set up the message, send it and wait for a reply
-    msg.mn_Node.ln_Name = (STRPTR)&sd;
+    msg.mn_Node.ln_Name = (APTR)&sd;
     replyPort.mp_SigTask = FindTask(NULL);
 
     PutMsg(serverPort, &msg);
@@ -695,7 +695,7 @@ void ClientWriteChars(IPTR session, struct line_node *line, LONG start, LONG len
     sd.sd_Length = length;
 
     // set up the message, send it and wait for a reply
-    msg.mn_Node.ln_Name = (STRPTR)&sd;
+    msg.mn_Node.ln_Name = (APTR)&sd;
     replyPort.mp_SigTask = FindTask(NULL);
 
     PutMsg(serverPort, &msg);
@@ -723,7 +723,7 @@ void ClientWriteLine(IPTR session, struct line_node *line)
     sd.sd_Line = line;
 
     // set up the message, send it and wait for a reply
-    msg.mn_Node.ln_Name = (STRPTR)&sd;
+    msg.mn_Node.ln_Name = (APTR)&sd;
     replyPort.mp_SigTask = FindTask(NULL);
 
     PutMsg(serverPort, &msg);
@@ -752,7 +752,7 @@ LONG ClientReadLine(IPTR session, struct line_node **line, ULONG *cset)
     sd.sd_Session = session;
 
     // set up the message, send it and wait for a reply
-    msg.mn_Node.ln_Name = (STRPTR)&sd;
+    msg.mn_Node.ln_Name = (APTR)&sd;
     replyPort.mp_SigTask = FindTask(NULL);
 
     PutMsg(serverPort, &msg);
@@ -809,7 +809,7 @@ static SAVEDS ASM LONG ClipboardServer(UNUSED REG(a0, STRPTR args), UNUSED REG(d
       BOOL running = TRUE;
 
       // return something as a valid reply
-      msg->mn_Node.ln_Name = (STRPTR)mp;
+      msg->mn_Node.ln_Name = (APTR)mp;
       ReplyMsg(msg);
 
       do
@@ -940,7 +940,7 @@ BOOL StartClipboardServer(void)
       replyPort.mp_SigTask = FindTask(NULL);
 
       msg.mn_ReplyPort = &replyPort;
-      msg.mn_Node.ln_Name = (STRPTR)NULL;
+      msg.mn_Node.ln_Name = NULL;
 
       // send out the startup message and wait for a reply
       PutMsg(&serverProcess->pr_MsgPort, &msg);
@@ -975,7 +975,7 @@ void ShutdownClipboardServer(void)
 
     sd.sd_Command = SERVER_SHUTDOWN;
 
-    msg.mn_Node.ln_Name = (STRPTR)&sd;
+    msg.mn_Node.ln_Name = (APTR)&sd;
     replyPort.mp_SigTask = FindTask(NULL);
 
     PutMsg(serverPort, &msg);

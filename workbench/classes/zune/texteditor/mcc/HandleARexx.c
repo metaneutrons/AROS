@@ -181,7 +181,7 @@ static IPTR CallFunction(struct InstData *data, UWORD function, IPTR *args, cons
             set(data->object, MUIA_TextEditor_CursorY, *(ULONG *)*args);
 
             // return the current line number, this may differ from the input value!
-            snprintf(buffer, 16, "%ld", xget(data->object, MUIA_TextEditor_CursorY));
+            snprintf(AROS_CHAR_BUFFER(buffer), 16, "%ld", xget(data->object, MUIA_TextEditor_CursorY));
             result = (IPTR)buffer;
           }
         }
@@ -198,7 +198,7 @@ static IPTR CallFunction(struct InstData *data, UWORD function, IPTR *args, cons
           {
             set(data->object, MUIA_TextEditor_CursorX, *(ULONG *)*args);
             // return the current column number, this may differ from the input value!
-            snprintf(buffer, 16, "%ld", xget(data->object, MUIA_TextEditor_CursorX));
+            snprintf(AROS_CHAR_BUFFER(buffer), 16, "%ld", xget(data->object, MUIA_TextEditor_CursorX));
             result = (IPTR)buffer;
           }
         }
@@ -322,7 +322,7 @@ static IPTR CallFunction(struct InstData *data, UWORD function, IPTR *args, cons
 
         if((buffer = AllocVecShared(data->actualline->line.Length+1, MEMF_ANY)) != NULL)
         {
-          strlcpy(buffer, data->actualline->line.Contents, data->actualline->line.Length+1);
+          strlcpy(AROS_CHAR_BUFFER(buffer), AROS_CSTR(data->actualline->line.Contents), data->actualline->line.Length+1);
           result = (IPTR)buffer;
         }
         break;
@@ -341,7 +341,7 @@ static IPTR CallFunction(struct InstData *data, UWORD function, IPTR *args, cons
           else
             pos = xget(data->object, MUIA_TextEditor_CursorX);
 
-          snprintf(buffer, 16, "%d", (int)pos);
+          snprintf(AROS_CHAR_BUFFER(buffer), 16, "%d", (int)pos);
 
           result = (IPTR)buffer;
         }
@@ -500,10 +500,10 @@ IPTR mHandleARexx(struct IClass *cl, Object *obj, struct MUIP_TextEditor_ARexxCm
     {
       int cmdlen = strlen(cmd);
 
-      if(strnicmp(command, cmd, cmdlen) == 0 &&
+      if(strnicmp(AROS_CSTR(command), cmd, cmdlen) == 0 &&
          (command[cmdlen] == ' ' || command[cmdlen] == '\0'))
       {
-        txtargs = &command[cmdlen];
+        txtargs = AROS_CSTR(&command[cmdlen]);
         break;
       }
     }
@@ -536,7 +536,7 @@ IPTR mHandleARexx(struct IClass *cl, Object *obj, struct MUIP_TextEditor_ARexxCm
 
             snprintf(buffer, length+2, "%s\n", txtargs);
 
-            myrdargs->RDA_Source.CS_Buffer = buffer;
+            myrdargs->RDA_Source.CS_Buffer = AROS_STRPTR_BUFFER(buffer);
             myrdargs->RDA_Source.CS_Length = length+1;
             myrdargs->RDA_Source.CS_CurChr = 0;
             myrdargs->RDA_Flags |= RDAF_NOPROMPT;

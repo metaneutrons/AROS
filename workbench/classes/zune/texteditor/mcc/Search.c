@@ -56,7 +56,11 @@ static void SimpleMarkText(struct InstData *data, LONG startx, struct line_node 
 
 ///
 
-static LONG Native_strncmp (STRPTR str1, STRPTR str2, LONG len) { return strncmp(str1, str2, len); }
+static LONG Native_strncmp (STRPTR str1, STRPTR str2, LONG len)
+{
+  return strncmp(AROS_CSTR(str1), AROS_CSTR(str2), len);
+}
+
 static LONG Utility_strnicmp (STRPTR str1, STRPTR str2, LONG len) { return Strnicmp(str1, str2, len); }
 
 /// mSearch()
@@ -64,13 +68,14 @@ IPTR mSearch(UNUSED struct IClass *cl, Object *obj, struct MUIP_TextEditor_Searc
 {
   struct InstData *data = INST_DATA(cl, obj);
   STRPTR str = msg->SearchString;
-  LONG len = strlen(str), step = 0;
+  LONG len = strlen(AROS_CSTR(str));
 
   ENTER();
 
   if(len > 0 && len <= 120)
   {
     BYTE map[256];
+    LONG step = 0;
     LONG (*StrCmp)(STRPTR, STRPTR, LONG);
     LONG cursor;
     struct line_node *line;

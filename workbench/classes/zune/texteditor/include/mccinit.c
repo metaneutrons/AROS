@@ -194,6 +194,7 @@
 
 #ifdef __AROS__
 #include <aros/libcall.h>
+#include <aros/text.h>
 #include <utility/utility.h>
 #ifdef AROS_ABI_V1
 #include <aros/config.h>
@@ -555,8 +556,13 @@ STATIC const USED_VAR struct Resident ROMTag =
   VERSION,
   NT_LIBRARY,
   0,
+  #if defined(__AROS__)
+  AROS_CONST_STRPTR(UserLibName),
+  AROS_CONST_STRPTR(UserLibID+6), // +6 to skip '$VER: '
+  #else
   (char *)UserLibName,
   (char *)UserLibID+6,          // +6 to skip '$VER: '
+  #endif
   #if defined(__amigaos4__)
   (APTR)libCreateTags,          // This table is for initializing the Library.
   #else

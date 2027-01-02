@@ -24,6 +24,7 @@
 #define TEXTEDITOR_MCP_PRIV_H
 
 #include <mui/TextEditor_mcc.h>
+#include <aros/text.h>
 
 #include "TextEditor_mcp.h"
 
@@ -198,7 +199,7 @@ void ImportKeys(struct InstData_MCP *data, void *);
 void ExportKeys(struct InstData_MCP *data, void *);
 void AddKeyBinding (STRPTR keystring, UWORD action, struct KeyAction *storage);
 void ConvertKeyString (STRPTR keystring, UWORD action, struct KeyAction *storage);
-void KeyToString(STRPTR buffer, ULONG buffer_len, struct KeyAction *ka);
+void KeyToString(char *buffer, ULONG buffer_len, const struct KeyAction *ka);
 const char *FunctionName(UWORD func);
 BOOL CreateSubClasses(void);
 void DeleteSubClasses(void);
