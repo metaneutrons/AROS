@@ -126,7 +126,7 @@ void **GetTLSValues(BOOL create)
             if (!create)
                 return NULL;
             ObtainSemaphore(&tls_sem);
-            if (!tlsslot && (TaskResBase = tlstaskres = OpenResource("task.resource")))
+            if (!tlsslot && (TaskResBase = tlstaskres = OpenResource((CONST_STRPTR)"task.resource")))
                 tlsslot = AllocTaskStorageSlot();
             ReleaseSemaphore(&tls_sem);
             if (!tlsslot)
@@ -202,7 +202,7 @@ pthread_t GetForeignThreadId(void)
     {
         ObtainSemaphore(&tls_sem);
         if (!tlstaskres)
-            tlstaskres = OpenResource("task.resource");
+            tlstaskres = OpenResource((CONST_STRPTR)"task.resource");
         if (!idslot && (TaskResBase = tlstaskres))
             idslot = AllocTaskStorageSlot();
         ReleaseSemaphore(&tls_sem);

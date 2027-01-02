@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2013, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Internal utility functions.
 */
@@ -79,8 +79,8 @@
 ******************************************************************************/
 {
     size_t len = dataSize ? *dataSize : 0;
-    int    ilen = (indexSize ? *indexSize : 0) / sizeof(indexStream[0]);
-    int    imax = 0;
+    size_t ilen = (indexSize ? *indexSize : 0) / sizeof(indexStream[0]);
+    size_t imax = 0;
     size_t size = 0;
     size_t isize = 0;
     size_t size_force = 0;
@@ -198,7 +198,7 @@
      * data from the va_list.
      */
     if (indexStream) {
-        int i;
+        size_t i;
 
         for (i = 0; i < imax && i < ilen; i++) {
             IPTR arg_val;

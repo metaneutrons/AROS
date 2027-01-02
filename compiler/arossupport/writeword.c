@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 1995-2001, The AROS Development Team. All rights reserved.
+    Copyright (C) 1995-2026, The AROS Development Team. All rights reserved.
 
     Desc: Write a big endian word (16bit) from a streamhook
 */
@@ -50,10 +50,10 @@
 ******************************************************************************/
 {
     struct BEIOM_Write wr = { BEIO_WRITE, data >>8 };
-    if (CallHookA (hook, stream, &wr) == EOF)
+    if (CallHookA (hook, stream, &wr) == (IPTR)EOF)
         return FALSE;
 
     wr.Data = data & 0xff;
-    return (CallHookA (hook, stream, &wr) != EOF);
+    return (CallHookA (hook, stream, &wr) != (IPTR)EOF);
 } /* WriteWord */
 

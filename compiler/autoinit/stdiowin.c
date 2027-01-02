@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2009-2011, The AROS Development Team. All rights reserved.
+    Copyright (C) 2009-2026, The AROS Development Team. All rights reserved.
 
     Desc: autoinit library - open IO window when started from WB
 */
@@ -30,7 +30,7 @@ static BPTR DupFH(BPTR fh, LONG mode, struct DosLibrary * DOSBase)
     if (!fh)
         return BNULL;
     old = SetConsoleTask(((struct FileHandle*)BADDR(fh))->fh_Type);
-    nfh = Open("*", mode);
+    nfh = Open((CONST_STRPTR)"*", mode);
     SetConsoleTask(old);
     return nfh;
 }
@@ -49,7 +49,7 @@ static void __startup_stdiowin(struct ExecBase *SysBase)
 
     D(bug("[__startup_stdiowin] Opening console window: '%s'\n", __stdiowin));
 
-    __iowinw = Open(__stdiowin, MODE_OLDFILE);
+    __iowinw = Open((CONST_STRPTR)__stdiowin, MODE_OLDFILE);
     __iowinr = DupFH(__iowinw, MODE_OLDFILE, DOSBase);
     if (__iowinr) {
         /* this is so ugly but ReadArgs() needs EOF or
