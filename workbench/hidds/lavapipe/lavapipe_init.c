@@ -26,7 +26,6 @@ static int HiddLavapipe_InitLib(LIBBASETYPEPTR LIBBASE)
     {
         if ((LIBBASE->sd.hiddVulkanAB = OOP_ObtainAttrBase((STRPTR)IID_Hidd_Vulkan)))
         {
-            Lavapipe_ForceLLVMPipeRTTI();
             return TRUE;
         }
         CloseLibrary(LIBBASE->sd.UtilityBase);
