@@ -2,8 +2,8 @@
 #MM- test : test-smp
 #MM- test-quick : test-smp-quick
 #
-#MM- test-smp : test-smp-stress test-smp-trace test-smp-smp test-smp-smp-smallpt test-smp-preempt test-smp-sigrace test-smp-sem test-smp-sched test-smp-doio test-smp-lists test-smp-proc test-smp-affinity test-smp-net test-smp-pthreads test-smp-pthreads-net test-smp-timer test-smp-mmap test-smp-intctx
-#MM- test-smp-quick : test-smp-stress-quick test-smp-trace-quick test-smp-smp-quick test-smp-smp-smallpt-quick test-smp-preempt-quick test-smp-sigrace-quick test-smp-sem-quick test-smp-sched-quick test-smp-doio-quick test-smp-lists-quick test-smp-proc-quick test-smp-affinity-quick test-smp-net-quick test-smp-pthreads-quick test-smp-pthreads-net-quick test-smp-timer-quick test-smp-mmap-quick test-smp-intctx-quick
+#MM- test-smp : test-smp-stress test-smp-trace test-smp-smp test-smp-smp-smallpt test-smp-preempt test-smp-sigrace test-smp-sem test-smp-sched test-smp-doio test-smp-lists test-smp-proc test-smp-affinity test-smp-net test-smp-pthreads test-smp-pthreads-net test-smp-timer test-smp-mmap test-smp-intctx test-smp-migrate
+#MM- test-smp-quick : test-smp-stress-quick test-smp-trace-quick test-smp-smp-quick test-smp-smp-smallpt-quick test-smp-preempt-quick test-smp-sigrace-quick test-smp-sem-quick test-smp-sched-quick test-smp-doio-quick test-smp-lists-quick test-smp-proc-quick test-smp-affinity-quick test-smp-net-quick test-smp-pthreads-quick test-smp-pthreads-net-quick test-smp-timer-quick test-smp-mmap-quick test-smp-intctx-quick test-smp-migrate-quick
 
 include $(SRCDIR)/config/aros.cfg
 
@@ -86,6 +86,10 @@ USER_CFLAGS := $(PARANOIA_CFLAGS)
 %build_prog mmake=test-smp-intctx \
     files=smpintctx targetdir=$(EXEDIR) \
     progname=SMP-IntCtx
+
+%build_prog mmake=test-smp-migrate \
+    files=smpmigrate targetdir=$(EXEDIR) \
+    progname=SMP-Migrate
 
 %build_prog mmake=test-smp-irqchurn \
     files=smpirqchurn targetdir=$(EXEDIR) \
