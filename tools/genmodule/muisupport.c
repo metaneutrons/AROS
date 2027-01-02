@@ -93,7 +93,7 @@ void writemccinit(struct config *cfg, FILE *out, int inclass, struct classinfo *
             fprintf
             (
                 out,
-                "    %s_CLASSPTR_FIELD(LIBBASE) = MUI_CreateCustomClass(%s, %s, NULL, %s_DATA_SIZE, %s);\n",
+                "    %s_CLASSPTR_FIELD(LIBBASE) = MUI_CreateCustomClass(%s, (ClassID)(%s), NULL, %s_DATA_SIZE, %s);\n",
                 cl->basename, base, cl->superclass, cl->basename, disp
             );
         else if (cl->superclass_field != NULL)
@@ -115,7 +115,7 @@ void writemccinit(struct config *cfg, FILE *out, int inclass, struct classinfo *
             fprintf
             (
                 out,
-                "    Class *superclass = MUI_GetClass(%s),\n",
+                "    Class *superclass = MUI_GetClass((ClassID)(%s)),\n",
                 cl->superclass
             );
         else if (cl->superclass_field != NULL)
@@ -137,7 +137,7 @@ void writemccinit(struct config *cfg, FILE *out, int inclass, struct classinfo *
             "          *cl = NULL;\n"
             "\n"
             "    if (superclass)\n"
-            "        cl = MakeClass(%s, NULL, superclass, %s_DATA_SIZE, 0);\n"
+            "        cl = MakeClass((ClassID)(%s), NULL, superclass, %s_DATA_SIZE, 0);\n"
             "    if (cl)\n"
             "        cl->cl_Dispatcher.h_Entry = %s;\n"
             "    %s_CLASSPTR_FIELD(LIBBASE) = cl;\n",
