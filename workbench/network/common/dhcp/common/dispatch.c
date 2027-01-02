@@ -127,12 +127,8 @@ dispatch(void)
 /* maximum value for usec */
 #define USEC_MAX 1000000
 
-void add_timeout (when, where, what, ref, unref)
-	struct timeval *when;
-	void (*where) (void *);
-	void *what;
-	tvref_t ref;
-	tvunref_t unref;
+void add_timeout (struct timeval *when, void (*where) (void *), void *what,
+    tvref_t ref, tvunref_t unref)
 {
 	struct timeout *t, *q;
 
@@ -198,9 +194,7 @@ void add_timeout (when, where, what, ref, unref)
 	q -> next = (struct timeout *)0;
 }
 
-void cancel_timeout (where, what)
-	void (*where) (void *);
-	void *what;
+void cancel_timeout (void (*where) (void *), void *what)
 {
 	struct timeout *t, *q;
 

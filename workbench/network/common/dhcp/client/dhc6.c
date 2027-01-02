@@ -3043,7 +3043,7 @@ dhc6_check_reply(struct client_state *client, struct dhc6_lease *new)
 	const char *scope;
 	int nscore, sscore;
 	int have_addrs = ISC_FALSE;
-	int got_na = 0, got_ta = 0, got_pd = 0;
+	int got_na = 0, got_pd = 0;
 
 	if ((client == NULL) || (new == NULL))
 		return DHCP_R_INVALIDARG;
@@ -3092,7 +3092,6 @@ dhc6_check_reply(struct client_state *client, struct dhc6_lease *new)
 				break;
 			case D6O_IA_TA:
 				scope = "IA_TA";
-				got_ta++;
 				break;
 			case D6O_IA_PD:
 				scope = "IA_PD";
@@ -3128,7 +3127,6 @@ dhc6_check_reply(struct client_state *client, struct dhc6_lease *new)
 	if ((have_addrs != ISC_TRUE) ||
 	    ((require_all_ias != 0) &&
 	     ((got_na < wanted_ia_na) ||
-	      /*(got_ta < wanted_ia_ta) ||*/
 	      (got_pd < wanted_ia_pd)))) {
 		rval = ISC_R_FAILURE;
 		if (action(client, &rval, STATUS_NoAddrsAvail) == ISC_TRUE) {
@@ -5908,8 +5906,7 @@ script_write_params6(struct client_state *client, const char *prefix,
  * requested_<option_name>=1
  * If it wasn't requested there won't be a variable.
  */
-static void script_write_requested6(client)
-	struct client_state *client;
+static void script_write_requested6(struct client_state *client)
 {
 	int i;
 	struct option **req;

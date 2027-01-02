@@ -32,8 +32,7 @@ struct name_server *name_servers;
 struct domain_search_list *domains;
 char path_resolv_conf [] = _PATH_RESOLV_CONF;
 
-void read_resolv_conf (parse_time)
-	TIME parse_time;
+void read_resolv_conf (TIME parse_time)
 {
 	int file;
 	struct parse *cfile;
